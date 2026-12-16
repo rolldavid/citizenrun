@@ -1,0 +1,11 @@
+{
+  "url": "https://sos.wyo.gov/Elections/Docs/2026/2026GeneralResults.aspx",
+  "fetchedAt": "2026-12-14T17:26:00.000Z",
+  "sha256": "361bfb2799b4bcf38938b2a33e6e4a9dcacb131b4c1e089246d5f4aa0c3ebcbe",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "a74f36589fe0eeaad8ade9356e1b8e91518b2515f5d52302f691c0105096dcb4",
+  "transformations": [
+    "kept the title and, unchanged and in page order, the first of each of the page's 4 distinct links to the results zip, the statewide candidates summary and the Niobrara County files;",
+    "every other element of the page was dropped; line endings written as LF"
+  ]
+}

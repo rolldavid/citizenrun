@@ -215,6 +215,8 @@ export async function rawContext(
     refused?: ReadonlySet<number>;
     other?: (url: URL) => Scripted | null;
     runId?: string;
+    /** An OpenFEC key, so the filing lists come from `other`'s answers for api.open.fec.gov. */
+    fecApiKey?: string;
   } = {},
 ): Promise<{
   ctx: RunContext;
@@ -244,7 +246,7 @@ export async function rawContext(
     },
   });
   const ctx = createRunContext({
-    env: { ...RAW_ENV, PIPELINE_RUN_ID: opts.runId ?? null },
+    env: { ...RAW_ENV, PIPELINE_RUN_ID: opts.runId ?? null, FEC_API_KEY: opts.fecApiKey ?? null },
     now: new Date(RAW_NOW),
     bucket,
     fetcher: made.fetcher,

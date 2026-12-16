@@ -1,0 +1,209 @@
+// The earlier-office record inside `records-build` (PIPE-prior-office; PIPE-records-claims step 8):
+// links applied per body, the current holders of every body, and the former memberships the
+// queue proposes from. The fixture people of the local stage's tests on a memory bucket; fixture
+// keys only.
+import { describe, expect, it } from 'vitest';
+import type { RecordsBodyEntry } from '../lib/data-files-records.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import {
+  applyBodyLinks,
+  earlierOfficeInputs,
+  earlierOfficeQueue,
+  formerMemberships,
+} from './build-prior-office.ts';
+import { buildContext } from './build-testing.ts';
+import { readPeopleFacts } from './own-words-people.ts';
+import type { PeopleFacts } from './own-words-people.ts';
+import type { PriorOfficeLink } from './prior-office.ts';
+import { cityBody, cityRoot } from './__fixtures__/local-bundle/zz-local-bundle.ts';
+import { person, publishLocalPeople } from './__fixtures__/local/zz-local-stage.ts';
+
+const EARLIER = 'openstates:ocd-person/00000000-0000-4000-8000-000000000096';
+const RC = (n: number): string =>
+  `openstates:ocd-vote/00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+/** A ZZ state chamber of the fixture tree's shape. */
+function zzSenate(over: Partial<RecordsBodyEntry> = {}): RecordsBodyEntry {
+  return {
+    key: 'zz-senate',
+    name: 'Fixture State Senate',
+    tier: 'state',
+    scope: 'ZZ',
+    state: 'ZZ',
+    office_type_ids: ['state-senate'],
+    jurisdiction: null,
+    legistar_client: null,
+    source: 'openstates',
+    screen: 'on',
+    clerk_contact_url: null,
+    coverage: 'votes',
+    coverage_reason: null,
+    stage_target: 'directed',
+    window_from: '2023-01-09',
+    minutes_url: null,
+    official_hosts: ['zz-senate.example.test'],
+    sort: 900,
+    ...over,
+  };
+}
+
+function link(over: Partial<PriorOfficeLink> = {}): PriorOfficeLink {
+  return {
+    person: person(6),
+    earlierPerson: EARLIER,
+    body: 'zz-senate',
+    from: '2023-01-09',
+    to: '2024-12-31',
+    reviewedOn: '2025-12-15',
+    ...over,
+  };
+}
+
+async function people(): Promise<PeopleFacts> {
+  const bucket = createMemoryBucket();
+  await publishLocalPeople(bucket);
+  return readPeopleFacts(buildContext(bucket));
+}
+
+const DATES = new Map([
+  [RC(1), '2023-03-01'],
+  [RC(2), '2024-02-01'],
+  [RC(3), '2025-03-01'],
+]);
+
+function votesOf(personKey: string) {
+  return [...DATES.keys()].map((rollCall) => ({
+    source_key: `${rollCall}|${personKey}`,
+    roll_call_key: rollCall,
+    person_key: personKey,
+    option: 'yes' as const,
+  }));
+}
+
+describe('the earlier-office record in records-build', () => {
+  it('links of another scope’s body do not apply', async () => {
+    const facts = await people();
+    const votes = votesOf(EARLIER);
+    const service = [{ personKey: EARLIER, firstDay: '2023-01-09', lastDay: '2025-12-31' }];
+    // A link of zz-senate applied to the city council's rows changes nothing there.
+    const elsewhere = applyBodyLinks({
+      bodyKey: 'legistar:fixture-city',
+      links: [link()],
+      votes,
+      rollCallDates: DATES,
+      service,
+      known: facts.known,
+    });
+    expect(elsewhere.votes).toEqual(votes);
+    expect(elsewhere.windows.size).toBe(0);
+    expect(elsewhere.counts).toEqual({ links_applied: 0, person_unknown: 0, moved: 0 });
+    // In its own body the link moves the votes inside its dates, re-keyed to the person.
+    const own = applyBodyLinks({
+      bodyKey: 'zz-senate',
+      links: [link()],
+      votes,
+      rollCallDates: DATES,
+      service,
+      known: facts.known,
+    });
+    expect(own.counts).toEqual({ links_applied: 1, person_unknown: 0, moved: 2 });
+    expect(own.votes.filter((vote) => vote.person_key === person(6))).toEqual([
+      {
+        source_key: `${RC(1)}|${person(6)}`,
+        roll_call_key: RC(1),
+        person_key: person(6),
+        option: 'yes',
+      },
+      {
+        source_key: `${RC(2)}|${person(6)}`,
+        roll_call_key: RC(2),
+        person_key: person(6),
+        option: 'yes',
+      },
+    ]);
+    expect(
+      own.votes.filter((vote) => vote.person_key === EARLIER).map((v) => v.roll_call_key),
+    ).toEqual([RC(3)]);
+    expect(own.windows.get(person(6))).toEqual({ from: '2023-01-09', to: '2024-12-31' });
+    // A link whose person is in no people file is counted and not applied.
+    const unknown = applyBodyLinks({
+      bodyKey: 'zz-senate',
+      links: [link({ person: person(99) })],
+      votes,
+      rollCallDates: DATES,
+      service,
+      known: facts.known,
+    });
+    expect(unknown.counts).toEqual({ links_applied: 0, person_unknown: 1, moved: 0 });
+  });
+
+  it('current holders of every body are listed with since', async () => {
+    const facts = await people();
+    const { files } = await cityRoot('none');
+    const zzHouse = zzSenate({ key: 'zz-house', office_type_ids: ['state-house'], sort: 901 });
+    const bodies = [...(files.bodies ?? []), zzSenate(), zzHouse];
+    const inputs = earlierOfficeInputs(files, facts, bodies);
+    expect(inputs.links).toEqual([
+      {
+        person: person(6),
+        earlierPerson: person(6),
+        body: 'legistar:fixture-city',
+        from: '2025-01-01',
+        to: '2025-12-31',
+        reviewedOn: '2025-12-15',
+      },
+    ]);
+    const byBody = (key: string) =>
+      inputs.current.filter((holder) => holder.bodyKey === key).map((holder) => holder.personKey);
+    expect(byBody('legistar:fixture-city')).toEqual([1, 2, 3, 4, 5].map(person));
+    expect(byBody('zz-house')).toEqual([person(6)]);
+    expect(byBody('zz-senate')).toEqual([]);
+    for (const holder of inputs.current) {
+      expect(holder.since, holder.personKey).toBe('2024-01-02');
+      expect(holder.state).toBe('ZZ');
+    }
+    expect(cityBody(files).jurisdiction).toBe('census:999004');
+  });
+
+  it('former memberships are taken before the known-people filter', async () => {
+    const facts = await people();
+    const { files } = await cityRoot('none');
+    expect(facts.known.has(EARLIER)).toBe(false);
+    const body = zzSenate();
+    const former = formerMemberships({
+      body,
+      service: [
+        { personKey: EARLIER, firstDay: '2023-01-09', lastDay: null },
+        { personKey: person(11), firstDay: '2023-01-09', lastDay: '2024-06-30' },
+        { personKey: person(12), firstDay: '2023-01-09', lastDay: null },
+      ],
+      current: new Map([[person(12), 'zz-senate-12']]),
+      votes: votesOf(EARLIER).slice(0, 2),
+      rollCallDates: DATES,
+    });
+    // The unknown earlier key is a former member, its last day its last roll call's date; the
+    // current member is not. Sorted by person key.
+    expect(former).toEqual([
+      {
+        personKey: person(11),
+        bodyKey: 'zz-senate',
+        state: 'ZZ',
+        firstDay: '2023-01-09',
+        lastDay: '2024-06-30',
+      },
+      {
+        personKey: EARLIER,
+        bodyKey: 'zz-senate',
+        state: 'ZZ',
+        firstDay: '2023-01-09',
+        lastDay: '2024-02-01',
+      },
+    ]);
+    // The queue proposes from them; Fixture Member 6's earlier key shares no name, so it is unnamed.
+    const inputs = earlierOfficeInputs(files, facts, [...(files.bodies ?? []), body]);
+    const queue = earlierOfficeQueue('ZZ', inputs, former, facts);
+    expect(queue.scope).toBe('ZZ');
+    expect(queue.counts['former']).toBe(2);
+    expect(queue.unnamed.map((row) => row.earlier_person)).toContain(EARLIER);
+  });
+});

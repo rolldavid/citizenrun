@@ -12,6 +12,7 @@ import { CANVAS } from '../canvas.ts';
 import type { CanvasColors, CardTheme } from '../colors.ts';
 import type { CanvasPage } from '../feed.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
+import { runForApplies } from '../model/office-text.ts';
 import type { BigNumberModel, FactModel } from '../model/region-models.ts';
 import { altText, altTextSentences, buildRunAgainstModel } from '../model/run-against.ts';
 import type { RunAgainstData, RunAgainstModel } from '../model/run-against.ts';
@@ -229,7 +230,53 @@ describe('card checks', () => {
 
   it('no line leaves its slot', () => {
     for (const name of FIXTURE_NAMES) {
-      expect(runAgainstFitProblems(modelOf(RUN_AGAINST_FIXTURES[name])), name).toEqual([]);
+      const data = RUN_AGAINST_FIXTURES[name];
+      // A kicker that names the office holds data, which the region cuts when it is drawn.
+      expect(
+        runAgainstFitProblems(modelOf(data), { kickerHoldsData: runForApplies(data) }),
+        name,
+      ).toEqual([]);
+    }
+  });
+
+  it('the run for kicker is one capital label in the kicker row', () => {
+    const kickerOf = (name: FixtureName, theme: CardTheme): { x: string; content: string } => {
+      const [first] = textsOf(markupOf(RUN_AGAINST_FIXTURES[name], theme));
+      if (first === undefined) {
+        throw new Error(`${name} draws no text`);
+      }
+      expect(first.attributes, name).toContain('y="108"');
+      expect(first.attributes, name).toContain('font-weight="700"');
+      return { x: /\bx="([^"]*)"/.exec(first.attributes)?.[1] ?? '', content: first.content };
+    };
+    for (const theme of THEMES) {
+      expect(kickerOf('runForNoHolder', theme)).toEqual({
+        x: '148',
+        content: 'RUN FOR COUNTY TREASURER',
+      });
+      expect(kickerOf('allUnknown', theme)).toEqual({
+        x: '66',
+        content: 'RUN FOR COUNTY TREASURER',
+      });
+      expect(kickerOf('runForNoIssue', theme)).toEqual({
+        x: '66',
+        content: 'RUN FOR COUNTY TREASURER',
+      });
+      expect(kickerOf('runForTitleNotDrawable', theme).content).toBe('RUN FOR COUNTY TREASURER');
+      const long = kickerOf('runForLongTitle', theme);
+      expect(long.x).toBe('148');
+      expect(long.content.startsWith('RUN FOR FIXTURE REGIONAL WATER')).toBe(true);
+      expect(long.content.endsWith('…')).toBe(true);
+      // An ampersand is drawn as it is written: escaped once by the markup, and no more.
+      expect(
+        kickerOf('runForAmpersand', theme).content.startsWith('RUN FOR FIXTURE SOIL & WATER'),
+      ).toBe(true);
+      expect(markupOf(RUN_AGAINST_FIXTURES.runForAmpersand, theme)).not.toContain('&amp;amp;');
+      expect(kickerOf('openSeatKeepsIssueKicker', theme)).toEqual({
+        x: '148',
+        content: 'PROPERTY TAXES',
+      });
+      expect(kickerOf('known', theme)).toEqual({ x: '148', content: 'PROPERTY TAXES' });
     }
   });
 

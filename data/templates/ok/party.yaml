@@ -1,0 +1,100 @@
+# Oklahoma: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Title 26 of the Oklahoma Statutes puts no party office on a public ballot: the primary is where
+# "each political party recognized by the laws of this state shall nominate its candidates for the
+# offices to be filled at the next succeeding General Election" (26 O.S. § 1-102). The code names
+# each party's county central committee and its county chair only as bodies that already exist:
+# the committee nominates county election board members (§ 2-111) and precinct officials (§ 2-124),
+# its chair submits names for the absentee voting boards (§ 14-115.5) and receives notice of the
+# testing of voting devices (§ 9-115), and § 2-111 provides for a county where a party has no
+# county central committee at all. No section says how a committee's members or its chair are
+# chosen, how many members there are or how long they serve, and no section names a precinct party
+# office. The selection is the party's own (D-318): the county chair and the committee members are
+# the offices, with no election and no filing.
+schema_version: 1
+state: 'OK'
+party_committee:
+  selection:
+    value: 'party_meeting'
+    source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+    quote: 'If the county central committee for a party in a county fails to submit a nominee or if there is no county central committee for a party in a county, the state central committee for the party may submit to the State Election Board a nominee for membership on the county election board and a nominee to serve as the alternate.'
+    citation: '26 O.S. § 2-111'
+  unit: 'county'
+  seats_rule:
+    value: 'a county central committee of each political party in each county, with one county chair; the party chooses them under its own rules, and the code sets no number of members'
+    source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+    quote: 'the secretary of the county election board shall mail a notice to the county chair of each political party stating the time and place the voting devices will be tested for the election'
+    citation: '26 O.S. § 9-115'
+  # No section of Title 26 states a term for a county chair or a committee member.
+  term_years: null
+  # The three parties the State Election Board's Political Parties page lists ("The State of
+  # Oklahoma currently recognizes three political parties: Democratic Party Republican Party
+  # Libertarian Party"); § 9-115 gives every political party a county chair.
+  parties:
+    - 'democratic'
+    - 'libertarian'
+    - 'republican'
+  offices:
+    - key: 'county-central-committee-chair'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} Chair'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+          quote: 'the secretary of the county election board shall mail a notice to the county chair of each political party stating the time and place the voting devices will be tested for the election'
+          citation: '26 O.S. § 9-115'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'ok_party_county_central_committee'
+      track_set: 'ok_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+        quote: 'the chair of the county central committees of the two political parties having the highest number of registered voters in the county shall each submit a list of ten names to the secretary.'
+        citation: '26 O.S. § 14-115.5(B)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+    # The number of members is the party's to set: no count is written.
+    - key: 'county-central-committee-member'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} Central Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'ok_party_county_central_committee'
+      track_set: 'ok_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+        quote: 'The nominations must be submitted in writing and signed by at least two members of each county central committee.'
+        citation: '26 O.S. § 2-111'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

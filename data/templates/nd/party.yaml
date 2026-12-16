@@ -1,0 +1,87 @@
+# North Dakota: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Every party is organized by legislative district (N.D.C.C. 16.1-03-01(1)), and each legislative district
+# party holds a caucus on or before May fifteenth after each general election (16.1-03-01(2)). Where the
+# district party organizes by precinct, the caucus elects the precinct committeemen (16.1-03-03), whose
+# number in a precinct follows the party's vote there at the last general election. No party office is on
+# a public ballot, so the selection is a caucus and the office has no election and no filing deadline
+# (D-318). The district committee selects its own officers (16.1-03-07(2)) and the state committee is the
+# district chairmen and the persons its bylaws provide (16.1-03-08), so neither is an office of this fragment.
+schema_version: 1
+state: 'ND'
+party_committee:
+  selection:
+    value: 'caucus'
+    source_url: 'https://ndlegis.gov/cencode/t16-1c03.pdf'
+    quote: 'On or before May fifteenth following the last preceding general election, a party caucus must be held by every legislative district party. The legislative district party may organize the caucus by precinct or on an at-large basis for the entire district.'
+    citation: 'N.D.C.C. § 16.1-03-01(2)'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one or more seats per precinct: where the district party organizes by precinct, one precinct committeeman for each 250 votes, or majority of a fraction thereof, cast in the precinct for the party at the last general election'
+    source_url: 'https://ndlegis.gov/cencode/t16-1c03.pdf'
+    quote: "If a political party chooses to organize by precinct, the party in each voting precinct of this state is entitled to elect one precinct committeeman for each two hundred fifty votes, or majority of a fraction thereof, cast for the party's presidential electors, governor, attorney general, or secretary of state in the precinct in the last general election."
+    citation: 'N.D.C.C. § 16.1-03-03'
+  term_years:
+    value: 2
+    source_url: 'https://ndlegis.gov/cencode/t16-1c03.pdf'
+    quote: 'Each precinct committeeman must be an elector of the precinct in which the committeeman resides and must be elected for a two-year term.'
+    citation: 'N.D.C.C. § 16.1-03-03'
+  # The established parties with ballot access that the Secretary of State's "Political Parties" page
+  # names (https://www.sos.nd.gov/elections/candidate/political-parties): the North Dakota Republican
+  # Party and the North Dakota Democratic-NPL Party, keys of data/parties.yaml.
+  parties:
+    - 'democratic_nonpartisan_league'
+    - 'republican'
+  offices:
+    # The number of committeemen of a precinct follows the party's vote there (16.1-03-03), which the
+    # pipeline does not hold, so the entry is a placeholder entry with no count.
+    - key: 'precinct-committeeman'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committeeman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://ndlegis.gov/cencode/t16-1c03.pdf'
+        quote: 'Each precinct committeeman must be an elector of the precinct in which the committeeman resides and must be elected for a two-year term.'
+        citation: 'N.D.C.C. § 16.1-03-03'
+      term_limit_terms: null
+      # O-D: chapter 16.1-03 fixes no day on which a committeeman's term begins.
+      term_start: null
+      schedule: 'nd_party_caucus'
+      track_set: 'nd_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://ndlegis.gov/cencode/t16-1c03.pdf'
+        quote: "If a political party chooses to organize by precinct, the party in each voting precinct of this state is entitled to elect one precinct committeeman for each two hundred fifty votes, or majority of a fraction thereof, cast for the party's presidential electors, governor, attorney general, or secretary of state in the precinct in the last general election."
+        citation: 'N.D.C.C. § 16.1-03-03'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'an elector of the precinct in which the committeeman resides'
+          source_url: 'https://ndlegis.gov/cencode/t16-1c03.pdf'
+          quote: 'Each precinct committeeman must be an elector of the precinct in which the committeeman resides and must be elected for a two-year term.'
+          citation: 'N.D.C.C. § 16.1-03-03'
+        - kind: 'other'
+          value: 'a qualified elector, to be elected at the party caucus'
+          source_url: 'https://ndlegis.gov/cencode/t16-1c03.pdf'
+          quote: 'Only those individuals who are qualified electors under section 16.1-01-04 may vote or be elected as officers at the party caucus.'
+          citation: 'N.D.C.C. § 16.1-03-02(1)'
+        - kind: 'other'
+          value: 'takes part in no more than one caucus in a year'
+          source_url: 'https://ndlegis.gov/cencode/t16-1c03.pdf'
+          quote: 'An individual may not vote or participate at more than one caucus in any one year.'
+          citation: 'N.D.C.C. § 16.1-03-02(3)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

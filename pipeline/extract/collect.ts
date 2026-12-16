@@ -1,14 +1,15 @@
 // `ai-collect` (PIPE-ai-runner "Collect", D-284): adopt orphan batches, then for every ended batch
 // store its results, write a findings file per item, settle each reservation once in its own month,
 // put failed items back in the queue, queue pass B, rebuild the touched states' `s06-extract`
-// output, and write the ledger with the month total last.
+// output, and write the ledger with the month total last. Donor category batches (D-946) go to
+// PIPE-money-categories' collect and settle on the `donors` line.
 import { gunzipSync } from 'node:zlib';
 import {
-  ACT_ON_FIELDS,
   AI_MODEL,
   EXTRACTION_FIELDS,
   LedgerSession,
   PROMPT_TOKEN_LIMIT,
+  SECOND_PASS_FIELDS,
   allowedFieldKeys,
   costMicroUsd,
   estimateExtractionTokens,
@@ -31,10 +32,14 @@ import type {
 import { newId } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { storeText } from '../crawlers/text-store.ts';
+import { DonorCollector } from '../money/categories/collect.ts';
 import { collectLabelItem } from '../records/label-collect.ts';
 import { enqueueLabels } from '../records/label-queue.ts';
 import type { LabelQueueEntry } from '../records/label-queue.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { loadCategoryFiles } from '../lib/data-files-categories.ts';
+import type { CategoryFiles } from '../lib/data-files-categories.ts';
 import type { RunContext, StageId } from '../lib/runner.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
@@ -44,16 +49,17 @@ import {
   BatchResultLineSchema,
   UsageSchema,
   listOpenMarkers,
-  readManifest,
   writeBatchResults,
-  writeManifest,
   writeOpenMarker,
 } from './batch-files.ts';
-import type { BatchResultLine, Manifest } from './batch-files.ts';
+import type { BatchResultLine } from './batch-files.ts';
 import { readFindings, writeFindings } from './findings-file.ts';
+import { AnyManifestSchema } from './manifest.ts';
+import type { AnyManifest } from './manifest.ts';
 import type { Finding, FindingsFile } from './findings-file.ts';
 import { keptFindings } from './findings.ts';
 import {
+  donorsCapOf,
   labelsCapOf,
   ledgerMonth,
   readLedgerObjects,
@@ -62,13 +68,15 @@ import {
 } from './ledger.ts';
 import { combineEntries, logUnionMismatches, queueKey, readQueue, writeQueue } from './queue.ts';
 import type { QueueEntry, QueueRef, QueueUnionMismatchSample } from './queue.ts';
-import { findingsExist, mergeIncoming } from './queue.ts';
+import { mergeIncoming } from './queue.ts';
 import { appendAll } from '../lib/arrays.ts';
 
 export type CollectDeps = {
   readonly ai: AiClient;
   readonly budgetUsd: number;
   readonly rebuildStates: (ctx: RunContext, states: readonly string[]) => Promise<void>;
+  /** The donor category files a donor batch is grounded under; the data folder's when absent. */
+  readonly categoryFiles?: () => Promise<CategoryFiles>;
 };
 
 export type CollectReport = {
@@ -211,6 +219,11 @@ async function batchResultsOf(
   return lines;
 }
 
+/** A page, label or donor category manifest; null when absent. */
+async function readAnyManifest(bucket: DataBucket, key: string): Promise<AnyManifest | null> {
+  return bucket.getJson(key, AnyManifestSchema);
+}
+
 /** The stored text a request sent, exactly as stored; null when it is not in the bucket. */
 async function readStoredText(ctx: RunContext, textSha256: string): Promise<string | null> {
   const bytes = await ctx.bucket.getBytes(bucketKeys.textCache(textSha256));
@@ -273,14 +286,43 @@ function secondPassKeys(entry: QueueEntry, passA: FindingsFile | null): string[]
   return keys;
 }
 
-/** The pass B entry of a pass A text with kept act-on findings, or null (PIPE-second-pass). */
+/**
+ * True when a pass A text with kept findings needs pass B: it has no pass B file yet, or its pass B
+ * file did not ask a `(ref, field)` pair pass B re-reads that pass A now kept (a text extracted
+ * once more under `extract-v3` kept a holder's seat or term end; D-1017).
+ */
+async function passBWanted(
+  bucket: DataBucket,
+  textSha256: string,
+  refs: readonly QueueRef[],
+  findings: readonly Finding[],
+): Promise<boolean> {
+  const b = await readFindings(bucket, textSha256, 'B');
+  if (b === null) {
+    return true;
+  }
+  const keyOf = new Map(refs.map((ref) => [ref.ref, ref.key]));
+  const asked = new Set<string>();
+  for (const ref of b.refs) {
+    for (const field of b.fields) {
+      asked.add(JSON.stringify([ref.key, field]));
+    }
+  }
+  return findings.some(
+    (f) =>
+      SECOND_PASS_FIELDS.has(f.field) &&
+      !asked.has(JSON.stringify([keyOf.get(f.ref) ?? '', f.field])),
+  );
+}
+
+/** The pass B entry of a pass A text with kept findings pass B re-reads, or null (PIPE-second-pass). */
 function passBEntry(
   entry: QueueEntry,
   findings: readonly Finding[],
   text: string,
   now: Date,
 ): QueueEntry | null {
-  const actOn = findings.filter((f) => ACT_ON_FIELDS.has(f.field));
+  const actOn = findings.filter((f) => SECOND_PASS_FIELDS.has(f.field));
   if (actOn.length === 0) {
     return null;
   }
@@ -402,7 +444,7 @@ class CollectLedger {
    * settle goes to the reservation's line; a missing reservation is recorded on `line`.
    */
   async settle(
-    manifest: Pick<Manifest, 'created_at'>,
+    manifest: Pick<AnyManifest, 'created_at'>,
     batchId: string,
     item: { readonly custom_id: string; readonly reserved_micro_usd: number },
     usage: AiUsage,
@@ -496,9 +538,9 @@ async function adoptOrphans(
     return { adopted: 0, results };
   }
   pendingKeys.sort(byString);
-  const pending = new Map<string, Manifest>();
+  const pending = new Map<string, AnyManifest>();
   for (const key of pendingKeys) {
-    const manifest = await readManifest(bucket, key);
+    const manifest = await readAnyManifest(bucket, key);
     if (manifest !== null) {
       pending.set(key, manifest);
     }
@@ -519,10 +561,11 @@ async function adoptOrphans(
     );
     if (match === undefined) continue;
     const [key, manifest] = match;
-    await writeManifest(bucket, bucketKeys.aiBatchManifest(batch.batchId), {
-      ...manifest,
-      batch_id: batch.batchId,
-    });
+    await bucket.putJson(
+      bucketKeys.aiBatchManifest(batch.batchId),
+      { ...manifest, batch_id: batch.batchId },
+      AnyManifestSchema,
+    );
     await writeOpenMarker(bucket, {
       batch_id: batch.batchId,
       created_at: manifest.created_at,
@@ -590,6 +633,8 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   const toQueue: QueueEntry[] = [];
   const toLabelQueue: LabelQueueEntry[] = [];
   let labelItems = 0;
+  let donorItems = 0;
+  let donors: DonorCollector | null = null;
   const processed: string[] = [];
   const touched = new Set<string>();
   let ended = 0;
@@ -608,17 +653,36 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
       open += 1;
       continue;
     }
-    const manifest = await readManifest(bucket, bucketKeys.aiBatchManifest(batchId));
+    const manifest = await readAnyManifest(bucket, bucketKeys.aiBatchManifest(batchId));
     if (manifest === null) {
       log.error('ai_collect.manifest_missing', { batchId });
       exitCode = 1;
       continue;
     }
-    // Collect step 2: the results are stored as received before any findings file is written.
+    // Collect step 2: the results are stored as received before any findings file is written. A
+    // donor batch's answers quote private texts (12b invariant 6), so they are not stored.
     const lines = orphans.results.get(batchId) ?? (await batchResultsOf(ai, log, batchId));
-    await writeBatchResults(bucket, batchId, lines);
+    if (manifest.purpose !== 'donors') await writeBatchResults(bucket, batchId, lines);
     const byCustomId = new Map(lines.map((line) => [line.customId, line]));
     ended += 1;
+
+    if (manifest.purpose === 'donors') {
+      // PIPE-money-categories: grounded into the cache, settled on the `donors` line.
+      donors ??= await DonorCollector.open(
+        ctx,
+        await (deps.categoryFiles ?? (() => loadCategoryFiles()))(),
+      );
+      for (const item of manifest.items) {
+        items += 1;
+        donorItems += 1;
+        const result = byCustomId.get(item.custom_id);
+        if (result === undefined) missingResults += 1;
+        const settle = donors.item(manifest, item, result);
+        await ledger.settle(manifest, batchId, item, settle.usage, settle.microUsd, 'donors');
+      }
+      processed.push(batchId);
+      continue;
+    }
 
     if (manifest.purpose === 'labels') {
       // PIPE-ai-label: every label kind is collected here, settled on the `labels` line.
@@ -664,7 +728,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
         batch_id: batchId,
         custom_id: item.custom_id,
         model: AI_MODEL,
-        prompt_version: manifest.prompt_versions[item.pass],
+        prompt_version: item.prompt_version ?? manifest.prompt_versions[item.pass],
         collected_at: ctx.now.toISOString(),
       };
       if (result === undefined || result.type !== 'succeeded') {
@@ -752,7 +816,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
           item.pass === 'A' &&
           entry.content === 'text' &&
           text !== null &&
-          !(await findingsExist(bucket, item.text_sha256, 'B'))
+          (await passBWanted(bucket, item.text_sha256, item.refs, kept.findings))
         ) {
           // Native PDFs get no pass B: scanned documents are not citable (PIPE-second-pass).
           const second = passBEntry(entry, kept.findings, text, ctx.now);
@@ -795,6 +859,9 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
       ? await enqueueLabels(bucket, toLabelQueue)
       : { added: 0, skippedDone: 0 };
 
+  // The donor categories' cache and queue, each written once.
+  if (donors !== null) await donors.finish();
+
   // Collect step 5: facts rebuilt from all findings of the touched and re-checked states.
   const states = [...new Set([...touched, ...(await recheckedStates(ctx))])].sort(byString);
   if (states.length > 0) {
@@ -808,7 +875,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     await bucket.delete(markers);
   }
   for (const month of months) {
-    await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log);
+    await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log, donorsCapOf(ctx.env));
   }
 
   const report: CollectReport = {
@@ -834,6 +901,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     missingResults,
     textMissing,
     labelItems,
+    donorItems,
     labelsQueued: labelQueued.added,
     exitCode,
   });

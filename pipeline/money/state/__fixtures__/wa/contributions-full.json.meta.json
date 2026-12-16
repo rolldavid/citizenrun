@@ -1,0 +1,13 @@
+{
+  "url": "https://data.wa.gov/resource/kv7h-kjye.json?%24select=*&%24where=election_year%3D2024+AND+committee_id%3D%2731714%27&%24order=id&%24limit=2000",
+  "fetchedAt": "2026-12-14T06:14:24.455Z",
+  "sha256": "7b68cbcc334569bc3031c3dc72fcfa86f6c1aab0676bb1b0390f0ab8e2e7ad84",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "272f87d1c3ea6e6a8d79c85351a74de173c92b842af313971d47cc9df8a13326",
+  "transformations": [
+    "cut to 12 rows of committee 31714, election year 2024: the first individual and organisation rows by id",
+    "ids replaced by FIXTURE-<n>",
+    "redacted: contributor_{address,city,employer_city,employer_name,employer_state,name,occupation,state,zip}, description replaced by fixture values; contributor_location removed",
+    "an individual contributor_name became Fixture Person; an organisation name without an organisation word became Fixture Organisation"
+  ]
+}

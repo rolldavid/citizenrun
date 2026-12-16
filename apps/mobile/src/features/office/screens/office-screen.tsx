@@ -41,8 +41,10 @@ import { goBack } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import { head } from '@/platform/head';
 import { ActionRow } from '@/ui/components/action-row';
+import { Button } from '@/ui/components/button';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit, useHeroTop, useScreenScrollProps } from '@/ui/components/screen';
+import { focusTarget } from '@/ui/focus';
 import { useEntrance } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
@@ -59,7 +61,14 @@ const CONTENT: ViewStyle = { paddingBottom: space.x12 };
 const HERO: ViewStyle = { zIndex: 1 };
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
 // The room above a block: the deal stands close under the hero, a section stands apart.
-const UNDER_HERO: ViewStyle = { paddingTop: space.x6 };
+const UNDER_HERO: ViewStyle = { paddingTop: space.x3 };
+const SHORTCUTS: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  columnGap: space.x1,
+  justifyContent: 'space-between',
+  marginBottom: space.x4,
+};
 const SECTION: ViewStyle = { paddingTop: space.x8 };
 
 /** Back from the office page: where the person came from, or Home on a direct load. */
@@ -89,6 +98,7 @@ function StateFrame({ children }: { children: ReactNode }): JSX.Element {
 
 type BlockProps = {
   id: OfficeBlockId;
+  target?: RefObject<ViewInstance | null>;
   /** The block's place in the page's entrance; later blocks stand below the first screen and take none. */
   enter?: number;
   style?: ViewStyle;
@@ -101,7 +111,7 @@ type BlockProps = {
  * One block of the page, which reports where it starts so the page can move to it. The blocks of
  * the first screen rise in, one after another, the first time the page is shown (MO-entrance).
  */
-function Block({ id, enter, style, onPlace, children }: BlockProps): JSX.Element {
+function Block({ id, enter, style, onPlace, children, target }: BlockProps): JSX.Element {
   const entrance = useEntrance(enter ?? 0);
   return (
     <Animated.View
@@ -110,7 +120,13 @@ function Block({ id, enter, style, onPlace, children }: BlockProps): JSX.Element
         onPlace(id, event.nativeEvent.layout.y);
       }}
     >
-      {children}
+      {target === undefined ? (
+        children
+      ) : (
+        <View ref={target} tabIndex={-1}>
+          {children}
+        </View>
+      )}
     </Animated.View>
   );
 }
@@ -178,6 +194,14 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
   const scrollRef = useRef<ScrollViewInstance>(null);
   const shareAnchor = useRef<ViewInstance>(null);
   const tops = useRef(new Map<OfficeBlockId, number>());
+  const controls = useRef<ViewInstance>(null);
+  const holders = useRef<ViewInstance>(null);
+  const filing = useRef<ViewInstance>(null);
+  const shortcuts = [
+    { id: 'controls', icon: 'layers', target: controls, label: t('office:jump.controls') },
+    { id: 'holders', icon: 'people', target: holders, label: t('office:jump.holders') },
+    { id: 'filing', icon: 'calendar', target: filing, label: t('office:jump.filing') },
+  ] as const;
 
   const scrollToBlock = useCallback((id: OfficeBlockId): void => {
     const y = tops.current.get(id);
@@ -251,6 +275,22 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
             <OfficeNotices data={data} t={t} />
           </Block>
           <Block id="deal" enter={2} style={UNDER_HERO} onPlace={place}>
+            <View style={SHORTCUTS}>
+              {shortcuts.map(({ id, target, label, icon }) => (
+                <Button
+                  variant="quiet"
+                  icon={icon}
+                  size="sm"
+                  key={id}
+                  label={label}
+                  onPress={() => {
+                    if (target.current !== null) focusTarget(target.current);
+                    scrollToBlock(id);
+                  }}
+                  testID={`${OFFICE_TEST_IDS.jump}-${id}`}
+                />
+              ))}
+            </View>
             <OfficeDeal {...block} onOpenPanel={openPanel} />
           </Block>
           <Block id="where" enter={3} style={SECTION} onPlace={place}>
@@ -259,7 +299,7 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
           <Block id="pay" enter={4} style={SECTION} onPlace={place}>
             <OfficePay {...block} />
           </Block>
-          <Block id="controls" style={SECTION} onPlace={place}>
+          <Block id="controls" target={controls} style={SECTION} onPlace={place}>
             <OfficeControls {...block} />
           </Block>
           <Block id="budget" style={SECTION} onPlace={place}>
@@ -273,7 +313,7 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
               <OfficeLean lean={lean} t={t} />
             </Block>
           )}
-          <Block id="holders" style={SECTION} onPlace={place}>
+          <Block id="holders" target={holders} style={SECTION} onPlace={place}>
             <OfficeHolders {...block} />
           </Block>
           {office.boardControl === null ? null : (
@@ -281,7 +321,7 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
               <OfficeBoard data={data} t={t} />
             </Block>
           )}
-          <Block id="filing" style={SECTION} onPlace={place}>
+          <Block id="filing" target={filing} style={SECTION} onPlace={place}>
             <OfficeFiling {...block} />
           </Block>
           <Block id="effort" style={SECTION} onPlace={place}>

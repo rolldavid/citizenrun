@@ -34,7 +34,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
+        quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
+        citation: 'NRS 178.488(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -111,7 +116,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
+        quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
+        citation: 'NRS 178.488(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -188,7 +198,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
+        quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
+        citation: 'NRS 178.488(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -265,7 +280,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
+        quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
+        citation: 'NRS 178.488(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -342,7 +362,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
+        quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
+        citation: 'NRS 178.488(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -419,7 +444,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
+        quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
+        citation: 'NRS 178.488(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -496,7 +526,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
+        quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
+        citation: 'NRS 178.488(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -573,7 +608,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
+        quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
+        citation: 'NRS 178.488(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -650,7 +690,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
+        quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
+        citation: 'NRS 178.488(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -727,7 +772,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
+        quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
+        citation: 'NRS 178.488(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -804,7 +854,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -881,7 +941,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -958,7 +1028,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1035,7 +1115,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1112,7 +1202,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1189,7 +1289,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1266,7 +1376,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1343,7 +1463,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1420,7 +1550,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1497,7 +1637,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1574,7 +1724,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1651,7 +1811,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1728,7 +1898,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1805,7 +1985,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1882,7 +2072,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1959,7 +2159,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2036,7 +2246,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2113,7 +2333,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2190,7 +2420,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2267,7 +2507,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2344,7 +2594,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2421,7 +2681,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2498,7 +2768,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2575,7 +2855,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2652,7 +2942,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2729,7 +3029,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2806,7 +3116,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2883,7 +3203,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2960,7 +3290,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3037,7 +3377,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3114,7 +3464,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3191,7 +3551,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3268,7 +3638,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3345,7 +3725,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3422,7 +3812,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3499,7 +3899,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3576,7 +3986,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3653,7 +4073,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3730,7 +4160,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3807,7 +4247,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3884,7 +4334,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -3961,7 +4421,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4038,7 +4508,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4115,7 +4595,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4192,7 +4682,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4269,7 +4769,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4346,7 +4856,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4423,7 +4943,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4500,7 +5030,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4577,7 +5117,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4654,7 +5204,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4731,7 +5291,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4808,7 +5378,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4885,7 +5465,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -4962,7 +5552,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5039,7 +5639,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5116,7 +5726,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5193,7 +5813,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5270,7 +5900,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5347,7 +5987,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5424,7 +6074,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5501,7 +6161,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5578,7 +6248,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5655,7 +6335,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5732,7 +6422,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5809,7 +6509,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5886,7 +6596,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -5963,7 +6683,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6040,7 +6770,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6117,7 +6857,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6194,7 +6944,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6271,7 +7031,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6348,7 +7118,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6425,7 +7205,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6502,7 +7292,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6579,7 +7379,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6656,7 +7466,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6733,7 +7553,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6810,7 +7640,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6887,7 +7727,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -6964,7 +7814,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -7041,7 +7901,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -7118,7 +7988,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-176.html'
+        quote: 'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:'
+        citation: 'NRS 176.063'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+        quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+        citation: 'NRS 40.253(5)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -7261,7 +8141,17 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
           citation: 'NRS 293.195(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-004.html'
+            quote: 'Justice courts have jurisdiction of all misdemeanors and no other criminal offenses except as otherwise provided by specific statute.'
+            citation: 'NRS 4.370(3)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
+            quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
+            citation: 'NRS 40.253(5)(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -7308,7 +8198,12 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
           citation: 'NRS 293.195(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: 'the municipal courts have jurisdiction of all misdemeanors committed in violation of the ordinances of their respective cities.'
+            citation: 'NRS 5.050(2)'
         pay: null
         pay_range: null
         benefits: null

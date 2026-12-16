@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { iaRules } from '@citizenrun/rules/states/ia';
 import {
   IA_COUNTY_PARTISAN,
   IA_COUNTY_SUPERVISOR_DISTRICT,
@@ -17,7 +18,7 @@ import {
 } from '@citizenrun/rules/states/ia/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -353,5 +354,177 @@ describe('Iowa counties fragment', () => {
         }
       }
     }
+  });
+});
+
+// The statute pass (D-942): the merged template, data/templates/ia/, expanded with the registered
+// module over the same saved county units. Every expected power, relevance and URL below is
+// written by hand from the cited sections of the Iowa Code (2026).
+const MERGED = join(repoRoot(), 'data', 'templates', 'ia');
+const CODE = 'https://www.legis.iowa.gov/docs/code/';
+
+type PowerRow = readonly [string, number, string];
+
+/** The board of supervisors' powers every board entry carries. */
+const BOARD: readonly PowerRow[] = [
+  ['zoning-land-use', 3, `${CODE}335.3.pdf`],
+  ['building-energy-codes', 2, `${CODE}331.304.pdf`],
+  ['tax-abatements', 3, `${CODE}427B.1.pdf`],
+  ['police-jail-budget', 2, `${CODE}331.658.pdf`],
+  ['public-health-programs', 1, `${CODE}137.105.pdf`],
+  ['local-transport-funding', 2, `${CODE}309.67.pdf`],
+  ['property-tax-levy', 2, `${CODE}331.423.pdf`],
+  ['public-employee-bargaining', 2, `${CODE}20.9.pdf`],
+  ['election-administration', 2, `${CODE}331.383.pdf`],
+];
+
+describe('Iowa statute pass, county', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: iaRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function countyEntry(key: string): OfficeEntry {
+    const county = merged.template.template.government_types.find((t) => t.key === 'county');
+    const entry = county?.offices.find((o) => o.key === key);
+    if (entry === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return entry;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [first] = found;
+    if (first === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return first;
+  }
+
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  function sorted(rows: readonly PowerRow[]): PowerRow[] {
+    return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  it('statute powers carry their quotes', () => {
+    const cases: readonly (readonly [string, string, string, readonly PowerRow[]])[] = [
+      [
+        POLK_COUNTY,
+        'Polk County Board of Supervisors, District 2',
+        'polk-board-of-supervisors',
+        BOARD,
+      ],
+      [
+        JOHNSON_COUNTY,
+        'Johnson County Board of Supervisors, District 4',
+        'johnson-supervisor-district-4',
+        BOARD,
+      ],
+      [
+        STORY_COUNTY,
+        'Story County Board of Supervisors, District 1',
+        'story-supervisor-district-1',
+        BOARD,
+      ],
+      [
+        DES_MOINES_COUNTY,
+        'Des Moines County Sheriff',
+        'sheriff',
+        [['jail-and-patrol', 3, `${CODE}356.1.pdf`]],
+      ],
+      [
+        POLK_COUNTY,
+        'Polk County Attorney',
+        'county-attorney',
+        [['charging-decisions', 3, `${CODE}331.756.pdf`]],
+      ],
+      [
+        STORY_COUNTY,
+        'Story County Auditor',
+        'county-auditor',
+        [['election-administration', 2, `${CODE}47.2.pdf`]],
+      ],
+      [
+        JOHNSON_COUNTY,
+        'Johnson County Treasurer',
+        'county-treasurer',
+        [['public-fund-investment', 2, `${CODE}331.555.pdf`]],
+      ],
+    ];
+    for (const [jurisdiction, title, key, expected] of cases) {
+      const rows = powerRows(jurisdiction, title);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.source_url]),
+        title,
+      ).toEqual(sorted(expected));
+      // Each row carries its entry's own quote, never a national default's empty one.
+      const quotes = new Map(countyEntry(key).powers.map((p) => [p.power, p.quote]));
+      for (const row of rows) {
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+        expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+      }
+    }
+    // Two quotes as the Iowa Code gives them.
+    expect(powerRows(DES_MOINES_COUNTY, 'Des Moines County Sheriff')[0]?.quote).toBe(
+      'The jails in the several counties in the state shall be in the charge of the respective sheriffs and used as prisons:',
+    );
+    const levy = powerRows(POLK_COUNTY, 'Polk County Board of Supervisors, District 5').find(
+      (p) => p.power_id === 'property-tax-levy',
+    );
+    expect(levy?.quote).toBe(
+      'Annually, the board may certify basic levies, subject to the following limits:',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The recorder's entry gives no powers and its type has no national default, so it has none.
+    expect(countyEntry('county-recorder').powers).toEqual([]);
+    expect(powerRows(STORY_COUNTY, 'Story County Recorder')).toEqual([]);
+    // A board entry with statute powers carries no default the pass could not quote: the national
+    // county-commission default local-wage-labor-standards is gone (331.304(12)(a) bars a county
+    // from setting wage and leave terms), and no row is left without its quote.
+    for (const [jurisdiction, title] of [
+      [POLK_COUNTY, 'Polk County Board of Supervisors, District 1'],
+      [STORY_COUNTY, 'Story County Board of Supervisors, District 3'],
+    ] as const) {
+      const rows = powerRows(jurisdiction, title);
+      expect(rows.map((p) => p.power_id)).not.toContain('local-wage-labor-standards');
+      expect(rows.every((p) => p.quote !== null && p.source_url !== null)).toBe(true);
+    }
+    // The board's placeholder entry gives none: its office is a placeholder, which has no powers
+    // (PIPE-expand step 2), until a county's size and plan are cited.
+    expect(countyEntry('county-commission-placeholder').powers).toEqual([]);
+    expect(powerRows(DES_MOINES_COUNTY, 'Des Moines County Board of Supervisors')).toEqual([]);
+    // The auditor's default election-rules-enforcement (statewide rules, 47.1) is not carried.
+    expect(
+      powerRows(DES_MOINES_COUNTY, 'Des Moines County Auditor').map((p) => p.power_id),
+    ).toEqual(['election-administration']);
+  });
+
+  it('terms start as the law says', async () => {
+    // Iowa Code 39.8 starts a county officer's term "on the first day of January following the
+    // election which is not a Sunday or legal holiday"; January 1 is a legal holiday (1C.1), so
+    // the day is January 2, or January 3 when January 2 is a Sunday. Neither a fixed day nor an
+    // nth weekday states that rule, so no county entry carries one.
+    const fragment = (await fragmentTemplateForTest(FRAGMENT)).template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices.map((o) => o.key));
+    expect(fragment).toHaveLength(20);
+    const rules = fragment.map((key) => [key, countyEntry(key).term_start]);
+    expect(rules).toEqual(fragment.map((key) => [key, null]));
   });
 });

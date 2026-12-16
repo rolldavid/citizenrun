@@ -12,7 +12,7 @@ export const FIXTURE_LIVE_MAP_VERSION = 'live';
 export const FIXTURE_BROKEN_MAP_VERSION = 'broken';
 
 /** A style address that is never fetched: the dev wrapper replaces it before the map mounts. */
-export const FIXTURE_LIVE_STYLE_URL = 'fixture:live-style';
+export { FIXTURE_LIVE_STYLE_URL } from '@/lib/view-models/__fixtures__/district-map';
 
 function sentinelMeta(tileVersion: string): MapMeta {
   return {

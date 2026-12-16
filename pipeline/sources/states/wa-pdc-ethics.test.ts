@@ -83,7 +83,7 @@ function waFetcher(
         url: url.hostname === 'data.wa.gov' ? `${url.origin}${url.pathname}` : req.url,
       });
     },
-    download: (req, key) => inner.download(req, key),
+    download: inner.download.bind(inner),
     stream: (req, consume) => inner.stream(req, consume),
   };
 }

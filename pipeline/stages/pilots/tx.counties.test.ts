@@ -1,0 +1,360 @@
+// Texas's counties fragment, alone (D-950, D-951): checked as a fragment, composed with the base
+// module (whose ids every entry names) and the counties part, and expanded over four saved units
+// (Galveston, whose treasurer's office the constitution abolishes; Delta, Franklin and Hopkins,
+// whose voters elect the 8th Judicial District's district attorney). Every expected value is
+// written by hand from the fragment, the saved units and the cited sources; only this family's
+// offices are asserted.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { txBaseRules } from '@citizenrun/rules/states/tx/base';
+import {
+  TX_COUNTIES_BASE_SCHEDULES,
+  TX_COUNTIES_BASE_TRACK_SETS,
+  txCountiesPart,
+} from '@citizenrun/rules/states/tx/counties';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
+import { parseYaml } from '../../lib/yaml.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { patternMatches } from '../expand/match.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'tx', 'counties.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'tx', 'counties');
+const TODAY = '2026-12-09';
+const NOW = new Date('2026-12-09T12:00:00.000Z');
+/** The saved units. */
+const DELTA = 'census:175873';
+const GALVESTON = 'census:175884';
+const HOPKINS = 'census:175897';
+const FRANKLIN = 'census:209533';
+/** The offices the counties family gives, so the stubbed sections' offices are left out. */
+const FAMILY_TYPES = new Set([
+  'county-commission',
+  'county-executive',
+  'sheriff',
+  'district-attorney',
+  'county-clerk',
+  'county-treasurer',
+  'county-assessor',
+  'board-of-review',
+  'county-row-other',
+]);
+/** The milestone 2 keys of the county type, kept in their order (PIPE-slugs). */
+const MILESTONE_2_KEYS = [
+  'county-judge',
+  'county-commissioner-precinct-1',
+  'county-commissioner-precinct-2',
+  'county-commissioner-precinct-3',
+  'county-commissioner-precinct-4',
+  'county-clerk',
+  'district-clerk',
+  'sheriff',
+  'tax-assessor-collector',
+];
+
+/**
+ * The sections fragmentTemplateForTest takes from the fixture template name ids that neither the
+ * base nor the counties part exports. A test-only part declares those ids, and only those, with no
+ * contests, so the merged template validates while every id of this fragment is the base's.
+ */
+function withStubbedIds(template: StateTemplate): StateRules {
+  const offices: { schedule: string; track_set: string }[] = [
+    ...template.legislature,
+    ...Object.values(template.federal),
+    ...template.special_districts.flatMap((block) => block.offices),
+    ...template.party_committee.offices,
+    ...template.government_types.filter((t) => t.kind !== 'county').flatMap((t) => t.offices),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed sections',
+    schedules: [...new Set(offices.map((o) => o.schedule))].filter(
+      (id) => !txBaseRules.schedules.includes(id),
+    ),
+    trackSets: [...new Set(offices.map((o) => o.track_set))].filter(
+      (id) => !txBaseRules.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({
+    state: 'TX',
+    holidays: (year) => txBaseRules.holidays(year),
+    base: txBaseRules,
+    parts: [txCountiesPart, stubs],
+  });
+}
+
+let fragmentText: string;
+let fragment: StateTemplate;
+let wholeText: string;
+let template: StateTemplate;
+let rules: StateRules;
+let run: PilotRun;
+let dir: string;
+
+beforeAll(async () => {
+  fragmentText = await readFile(FRAGMENT, 'utf8');
+  fragment = parseYaml(fragmentText, 'counties.yaml') as StateTemplate;
+  const whole = await fragmentTemplateForTest(FRAGMENT);
+  wholeText = whole.text;
+  template = whole.template;
+  rules = withStubbedIds(template);
+  dir = await mkdtemp(join(tmpdir(), 'tx-counties-'));
+  const templatePath = join(dir, 'tx.yaml');
+  await writeFile(templatePath, serializeTemplate(template));
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+function countyType() {
+  const types = template.government_types.filter((t) => t.kind === 'county');
+  expect(types).toHaveLength(1);
+  const [county] = types;
+  if (county === undefined) {
+    throw new Error('no county type');
+  }
+  return county;
+}
+
+/** The family's offices of one saved unit: title, type, seats, district, placeholder. */
+function familyOffices(key: string) {
+  return officesOf(run, key)
+    .filter((o) => FAMILY_TYPES.has(o.office_type_id))
+    .map((o) => [o.title, o.office_type_id, o.seats, o.district_key, o.placeholder]);
+}
+
+function officeTitled(key: string, title: string) {
+  const found = officesOf(run, key).find((o) => o.title === title);
+  if (found === undefined) {
+    throw new Error(`no ${title}`);
+  }
+  return found;
+}
+
+const dates = (slug: string): readonly string[] =>
+  electionsOf(run, slug).map(
+    (e) => `${e.election_date} ${e.kind}${e.party === null ? '' : ` ${e.party}`}`,
+  );
+
+/** The titles PIPE-expand step 2 gives a county unit of this name and population. */
+function titlesFor(name: string, population: number): string[] {
+  const holds = (entry: StateTemplate['statewide'][number]) => {
+    const pattern = entry.applies_to?.name_pattern ?? null;
+    const min = entry.applies_to?.population_min ?? null;
+    return (
+      (pattern === null || patternMatches(pattern, name)) && (min === null || population >= min)
+    );
+  };
+  return countyType()
+    .offices.filter((e) => e.placeholder !== true && holds(e))
+    .map((entry) =>
+      entry.title
+        .replace('{jurisdiction}', name)
+        .replace('{label}', entry.seats.label_pattern ?? ''),
+    )
+    .sort();
+}
+
+describe('Texas counties fragment', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(fragmentText, 'counties', { officeTypeIds }, { state: 'TX' })).toEqual({
+      ok: true,
+    });
+    const result = validateTemplateText(wholeText, {
+      state: 'TX',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it("the fragment names only the base's ids", () => {
+    const entries = [...countyType().offices, ...fragment.statewide];
+    expect([...new Set(entries.map((o) => o.schedule))].sort()).toEqual(
+      [...TX_COUNTIES_BASE_SCHEDULES].sort(),
+    );
+    expect([...new Set(entries.map((o) => o.track_set))]).toEqual([...TX_COUNTIES_BASE_TRACK_SETS]);
+    expect(txCountiesPart.schedules).toEqual([]);
+    expect(txCountiesPart.trackSets).toEqual([]);
+    // Each commissioners court sets its officers' pay (Local Gov't Code § 152.013, D-317).
+    expect(fragment.county_pay).toBe('local');
+    expect(txCountiesPart.countyPay).toBeUndefined();
+  });
+
+  it('the milestone 2 county offices are kept and the treasurer is added', () => {
+    const fragmentCounty = fragment.government_types.find((t) => t.key === 'county');
+    expect(fragmentCounty?.offices.map((o) => o.key)).toEqual([
+      ...MILESTONE_2_KEYS,
+      'county-treasurer',
+    ]);
+    const treasurer = fragmentCounty?.offices.find((o) => o.key === 'county-treasurer');
+    // Tex. Const. art. XVI, § 44(a): a treasurer in each county for four years; § 44(d): none in
+    // Galveston County; Local Gov't Code § 83.001: elected with the governor (2026, 2030).
+    expect(treasurer?.office_type).toBe('county-treasurer');
+    expect(treasurer?.applies_to?.name_pattern).toBe('^(?!Galveston County$)');
+    expect(treasurer?.term_years?.value).toBe(4);
+    expect(treasurer?.term_years?.citation).toBe('Tex. Const. art. 16, § 44(a)');
+    expect(treasurer?.stagger).toEqual([{ group: 'A', seats: 1, every: 4, first: 2026 }]);
+    expect([treasurer?.schedule, treasurer?.track_set]).toEqual([
+      'tx_county_general',
+      'tx_partisan',
+    ]);
+  });
+
+  it('district attorneys stand on the counties their section names', () => {
+    const das = fragment.statewide;
+    expect(das).toHaveLength(82);
+    const sets = new Map(fragment.county_sets.map((s) => [s.id, s]));
+    expect(sets.size).toBe(fragment.county_sets.length);
+    for (const da of das) {
+      expect(da.office_type, da.key).toBe('district-attorney');
+      expect(da.key, da.key).toMatch(/^district-attorney-[a-z0-9-]+$/);
+      expect(da.seats.count?.citation, da.key).toMatch(/^Tex\. Gov't Code § 43\.1\d*$/);
+      expect(da.seats.count?.quote, da.key).toMatch(/^The voters of .+ elect a district attorney/);
+      // Const. art. V, § 21: four years. No text read gives their years, so no election (D-923).
+      expect(da.term_years?.value, da.key).toBe(4);
+      expect(da.term_years?.citation, da.key).toBe('Tex. Const. art. 5, § 21');
+      expect([da.schedule, da.stagger], da.key).toEqual(['tx_no_public_election', []]);
+      expect(da.wikidata_position, da.key).toBeNull();
+      const union = da.district?.county_union ?? '';
+      expect(union, da.key).toMatch(/^da-/);
+      const set = sets.get(union);
+      expect(
+        set?.counties.every((g) => /^48\d{3}$/.test(g)),
+        da.key,
+      ).toBe(true);
+    }
+    expect(fragment.county_sets.every((s) => s.id.startsWith('da-'))).toBe(true);
+    // § 43.104: the 8th Judicial District's attorney, elected by Delta, Franklin and Hopkins.
+    const eighth = das.find((d) => d.key === 'district-attorney-8');
+    expect(eighth?.title).toBe('District Attorney, 8th Judicial District');
+    expect(sets.get(eighth?.district?.county_union ?? '')?.counties).toEqual([
+      '48119',
+      '48159',
+      '48223',
+    ]);
+    // § 43.119 names two districts; § 43.180 and § 43.182 name counties, not a district.
+    expect(das.find((d) => d.key === 'district-attorney-33')?.title).toBe(
+      'District Attorney, 33rd and 424th Judicial Districts',
+    );
+    expect(das.find((d) => d.key === 'district-attorney-harris-county')?.title).toBe(
+      'Harris County District Attorney',
+    );
+    expect(das.find((d) => d.key === 'district-attorney-kleberg-kenedy')?.title).toBe(
+      'District Attorney for Kleberg and Kenedy Counties',
+    );
+    // A district by number takes the composition the courts family cites (Gov't Code ch. 24).
+    const second = sets.get('da-judicial-district-2');
+    expect(second?.citation).toBe("Tex. Gov't Code § 24.102(a)");
+    expect(second?.counties).toEqual(['48073']);
+  });
+
+  it('each county gets the offices its population and the constitution give', () => {
+    // The family's share of the full-state check: the county judge, commissioners, clerks and
+    // sheriff apply to every county unit, so none is left without an office.
+    expect(countyType().offices.filter((o) => o.applies_to === null).length).toBeGreaterThan(0);
+    const fixed = [
+      'Commissioner, Precinct 1',
+      'Commissioner, Precinct 2',
+      'Commissioner, Precinct 3',
+      'Commissioner, Precinct 4',
+      'Clerk',
+      'District Clerk',
+      'Judge',
+      'Sheriff',
+    ];
+    const titles = (name: string, extra: string[]) =>
+      [...fixed, ...extra].map((t) => `${name} ${t}`).sort();
+    expect(titlesFor('Galveston County', 367_407)).toEqual(
+      titles('Galveston County', ['Tax Assessor-Collector']),
+    );
+    expect(titlesFor('Hopkins County', 38_784)).toEqual(
+      titles('Hopkins County', ['Tax Assessor-Collector', 'Treasurer']),
+    );
+    // Under 10,000 the sheriff is the assessor-collector (art. VIII, § 14(b)).
+    expect(titlesFor('Delta County', 5_647)).toEqual(titles('Delta County', ['Treasurer']));
+  });
+
+  it('each saved unit expands to its offices', () => {
+    const galveston = 'tiger:county:48167';
+    // The commissioners sit on their precincts, which no loaded layer draws: each is the county's
+    // parent fallback district (milestone 2's entries).
+    const precinct = (n: number) => `parent_fallback:census:175884:precinct-${String(n)}`;
+    expect(familyOffices(GALVESTON)).toEqual([
+      ['Galveston County Clerk', 'county-clerk', 1, galveston, false],
+      ['Galveston County Commissioner, Precinct 1', 'county-commission', 1, precinct(1), false],
+      ['Galveston County Commissioner, Precinct 2', 'county-commission', 1, precinct(2), false],
+      ['Galveston County Commissioner, Precinct 3', 'county-commission', 1, precinct(3), false],
+      ['Galveston County Commissioner, Precinct 4', 'county-commission', 1, precinct(4), false],
+      ['Galveston County District Clerk', 'county-row-other', 1, galveston, false],
+      ['Galveston County Judge', 'county-executive', 1, galveston, false],
+      ['Galveston County Sheriff', 'sheriff', 1, galveston, false],
+      ['Galveston County Tax Assessor-Collector', 'county-assessor', 1, galveston, false],
+    ]);
+    expect(
+      familyOffices(HOPKINS)
+        .filter(([, type]) => type === 'county-treasurer' || type === 'county-assessor')
+        .sort(),
+    ).toEqual([
+      ['Hopkins County Tax Assessor-Collector', 'county-assessor', 1, 'tiger:county:48223', false],
+      ['Hopkins County Treasurer', 'county-treasurer', 1, 'tiger:county:48223', false],
+    ]);
+    expect(
+      familyOffices(DELTA)
+        .filter(([, type]) => type === 'county-treasurer' || type === 'county-assessor')
+        .sort(),
+    ).toEqual([['Delta County Treasurer', 'county-treasurer', 1, 'tiger:county:48119', false]]);
+    expect(familyOffices(FRANKLIN).map(([title]) => title)).toContain('Franklin County Treasurer');
+  });
+
+  it("the 8th Judicial District's attorney sits on its three counties", () => {
+    const das = officesOf(run, 'state:TX').filter((o) => o.office_type_id === 'district-attorney');
+    expect(das.map((o) => [o.title, o.seats, o.placeholder, o.term_years])).toEqual([
+      ['District Attorney, 8th Judicial District', 1, false, 4],
+    ]);
+    // No text read gives the district attorneys' years: no election (D-923).
+    expect(electionsOf(run, das[0]?.slug ?? '')).toEqual([]);
+  });
+
+  it('elections follow the schedules', () => {
+    // The window runs from 400 days before 9 December 2026 to 1,095 days after it. The treasurer is
+    // elected with the governor (Local Gov't Code § 83.001): the 2026 primaries, runoffs and general
+    // election; the next, in 2030, is after the window.
+    const treasurer = officeTitled(HOPKINS, 'Hopkins County Treasurer');
+    expect(dates(treasurer.slug)).toEqual([
+      '2026-03-03 primary democratic',
+      '2026-03-03 primary republican',
+      '2026-05-26 primary_runoff democratic',
+      '2026-05-26 primary_runoff republican',
+      '2026-11-03 general',
+    ]);
+    const general = electionsOf(run, treasurer.slug).find((e) => e.kind === 'general');
+    expect(
+      tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.closes_on, t.petition_due]),
+    ).toEqual([['independent', '2025-12-08', '2026-06-25']]);
+  });
+});

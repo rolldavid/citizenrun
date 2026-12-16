@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-16 23:59:57.406884+00",
+      "2026-06-16 23:59:57.406913+00",
+      "{}",
+      "ocd-vote/8c87c633-d5f8-4ca9-9bd9-ed95a8609899",
+      "1023-H",
+      "House/ substituted",
+      "{passage}",
+      "2026-02-27T23:04:50+00:00",
+      "pass",
+      "ocd-bill/af2e7df6-e13f-4988-8d05-76637fbd5f78",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9dc04141-182b-4807-b151-d74b2a894a2f",
+        "yes",
+        "40",
+        "ocd-vote/8c87c633-d5f8-4ca9-9bd9-ed95a8609899"
+      ],
+      [
+        "ace47fc9-32d7-4808-bf96-dd3caedfbfb4",
+        "no",
+        "31",
+        "ocd-vote/8c87c633-d5f8-4ca9-9bd9-ed95a8609899"
+      ],
+      [
+        "dc31f004-118a-49e1-8682-8fbadfe47284",
+        "other",
+        "4",
+        "ocd-vote/8c87c633-d5f8-4ca9-9bd9-ed95a8609899"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-27 01:23:56.735845+00",
+      "2026-10-27 13:51:04.961064+00",
+      "{}",
+      "ocd-bill/af2e7df6-e13f-4988-8d05-76637fbd5f78",
+      "HB 386",
+      "Immigration Amendments",
+      "{bill}",
+      "{Education,\"Higher Education\",Immigration,\"Labor and Employment\",\"Law Enforcement and Criminal Justice\",\"Legislative Operations\",\"Sunsets and Repealers\"}",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2026-01-26T21:40:39+00:00",
+      "2026-03-07T06:59:59+00:00",
+      "House/ filed",
+      "2026-02-27T23:18:41+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"13-2-11\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"13-47-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"17-72-802\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"34-50-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"52-4-205\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"53-13-106.13\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-2-206\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-2-305\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-2-305.5\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-103\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-106\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-201\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-202\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-203\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-204\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-205\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-206\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-207\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-208\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-209\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-210\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-211\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-212\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-301\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-302\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-303\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-304\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-305\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-306\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-401\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-201\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-202\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-203\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-204\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-205\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-206\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-301\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-302\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63I-2-213\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63M-14-205\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63N-16-201\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"67-5-22.7\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"76-14-209\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"13-2-11\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"13-47-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"17-72-802\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"34-50-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"52-4-205\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"53-13-106.13\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-2-206\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-2-305\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-2-305.5\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-103\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-106\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-201\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-202\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-203\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-204\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-205\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-206\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-207\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-208\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-209\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-210\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-211\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-212\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-301\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-302\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-303\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-304\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-305\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-306\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-401\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-201\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-202\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-203\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-204\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-205\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-206\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-301\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-302\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63I-2-213\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63M-14-205\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63N-16-201\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"67-5-22.7\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"76-14-209\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"13-2-11\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"13-47-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"17-72-802\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"34-50-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"52-4-205\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"53-13-106.13\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"53H-11-203\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"53H-11-414\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-2-206\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-2-305\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-2-305.5\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-103\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-106\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-201\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-202\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-203\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-204\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-205\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-206\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-207\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-208\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-209\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-210\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-211\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-212\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-301\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-302\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-303\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-304\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-305\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-306\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-401\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-402\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-201\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-202\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-203\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-204\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-205\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-206\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-301\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-302\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63I-2-213\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63M-14-205\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63N-16-201\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"67-5-22.7\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"76-14-207\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"76-14-209\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-12-202\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-14-201\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "68f815a6-c2f0-404f-97b1-53c333ce47bf",
+        "Introduced",
+        "",
+        "ocd-bill/af2e7df6-e13f-4988-8d05-76637fbd5f78",
+        "{}",
+        ""
+      ],
+      [
+        "797f35bf-44f5-42d5-8c15-36cae228ff0e",
+        "Comparison to Original Bill",
+        "",
+        "ocd-bill/af2e7df6-e13f-4988-8d05-76637fbd5f78",
+        "{}",
+        ""
+      ],
+      [
+        "1f740dd5-dfae-45b5-a898-eed341e13297",
+        "Substitute #1",
+        "",
+        "ocd-bill/af2e7df6-e13f-4988-8d05-76637fbd5f78",
+        "{}",
+        ""
+      ],
+      [
+        "15f34514-73a7-46ba-9304-1e53813c0d4e",
+        "Comparison to Sub #1",
+        "",
+        "ocd-bill/af2e7df6-e13f-4988-8d05-76637fbd5f78",
+        "{}",
+        ""
+      ],
+      [
+        "96063d87-81a6-4617-8e83-59ecfd51fa1d",
+        "House Amendment 1",
+        "",
+        "ocd-bill/af2e7df6-e13f-4988-8d05-76637fbd5f78",
+        "{}",
+        ""
+      ],
+      [
+        "d9a5a937-fef9-413f-bd53-34123d7b7a10",
+        "Substitute #2",
+        "",
+        "ocd-bill/af2e7df6-e13f-4988-8d05-76637fbd5f78",
+        "{}",
+        ""
+      ],
+      [
+        "44f3ff71-0bcd-4048-9a52-62284fefecbd",
+        "Comparison to Sub #2",
+        "",
+        "ocd-bill/af2e7df6-e13f-4988-8d05-76637fbd5f78",
+        "{}",
+        ""
+      ],
+      [
+        "a1cefd45-6462-4e61-9a0d-3f5211c9a05c",
+        "Substitute #3",
+        "",
+        "ocd-bill/af2e7df6-e13f-4988-8d05-76637fbd5f78",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

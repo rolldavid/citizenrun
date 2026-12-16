@@ -74,6 +74,7 @@ const recorded = {
   maxZoom: 16,
   attributionPosition: 'bottom-right',
   attributionCompact: false,
+  focusable: true,
   attributionButton: true,
   webStyle: {
     css: '.fixture-attribution { font-family: inherit; }',

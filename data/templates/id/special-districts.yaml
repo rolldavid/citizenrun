@@ -41,11 +41,27 @@ special_districts:
           quote: 'At the first election following organization of a fire protection district, the commissioner from fire protection subdistrict one shall be elected to a term of two (2) years and the commissioners from subdistricts two and three shall be elected to a term of four (4) years; thereafter, the term of office of all commissioners shall be four (4) years.'
           citation: 'Idaho Code § 31-1410(3)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH14/SECT31-1409/'
+          quote: 'The term of office for fire protection commissioners shall commence on the second Monday of January succeeding the general election.'
+          citation: 'Idaho Code § 31-1409(1)'
         schedule: 'id_district_november_odd'
         track_set: 'id_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH14/SECT31-1417/'
+            quote: '(3) To levy and apply such taxes for purposes under its exclusive jurisdiction as are authorized by law, and to approve the annual district budget by resolution of the board.'
+            citation: 'Idaho Code § 31-1417(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH14/SECT31-1417/'
+            quote: '(7) To set compensation and benefit levels for employees, commissioners, contractors and agents.'
+            citation: 'Idaho Code § 31-1417(7)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -111,7 +127,17 @@ special_districts:
         schedule: 'id_district_may_odd'
         track_set: 'id_district_nonpartisan'
         partisan: null
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH32/SECT42-3212/'
+            quote: '(l) To fix and from time to time to increase or decrease water and sewer rates, tolls or charges for services or facilities furnished by the district, and to pledge such revenue for the payment of any indebtedness of the district.'
+            citation: 'Idaho Code § 42-3212(l)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH32/SECT42-3213/'
+            quote: 'In addition to the other means providing revenue for such districts as herein provided, the board shall have power and authority to levy and collect ad valorem taxes on and against all taxable property within the district.'
+            citation: 'Idaho Code § 42-3213'
         pay: null
         pay_range: null
         benefits: null
@@ -243,8 +269,19 @@ special_districts:
         schedule: 'id_district_may_odd'
         track_set: 'id_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title39/T39CH13/SECT39-1331/'
+            quote: 'h. To have the management, control and supervision of all the business and affairs of the district, and the construction, installation, operation and maintenance of district improvements therein or therefor.'
+            citation: 'Idaho Code § 39-1331(h)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title39/T39CH13/SECT39-1331/'
+            quote: 'e. In addition to the other means providing revenue for such districts as herein provided, the board shall have the power and authority to levy and collect ad valorem taxes on and against all taxable property within the district, as hereinafter provided.'
+            citation: 'Idaho Code § 39-1331(e)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -302,10 +339,25 @@ special_districts:
           quote: 'The term of office of each supervisor shall be four (4) years commencing on the first day of January next following election, except that the two (2) supervisors who are first appointed shall be designated to serve for terms of two (2) years.'
           citation: 'Idaho Code § 22-2721(5)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title22/T22CH27/SECT22-2721/'
+          quote: 'The term of office of each supervisor shall be four (4) years commencing on the first day of January next following election, except that the two (2) supervisors who are first appointed shall be designated to serve for terms of two (2) years.'
+          citation: 'Idaho Code § 22-2721(5)'
         schedule: 'id_district_november_odd'
         track_set: 'id_district_nonpartisan'
         partisan: null
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title22/T22CH27/SECT22-2722/'
+            quote: '(8) To develop comprehensive plans for the conservation of soil resources and for the control and prevention of soil erosion and for flood prevention or the conservation, development, utilization, and disposal of water within the district'
+            citation: 'Idaho Code § 22-2722(8)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title22/T22CH27/SECT22-2721/'
+            quote: '(8) The supervisors may employ a secretary, technical experts, and such other officers, agents, and employees, permanent and temporary, as they may require and shall determine their qualifications, duties and compensation.'
+            citation: 'Idaho Code § 22-2721(8)'
         pay: null
         pay_range: null
         benefits: null
@@ -367,8 +419,19 @@ special_districts:
         schedule: 'id_district_november_odd'
         track_set: 'id_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title27/T27CH1/SECT27-120/'
+            quote: 'thereafter the cemetery board shall levy the taxes herein provided for.'
+            citation: 'Idaho Code § 27-120'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title27/T27CH1/SECT27-119/'
+            quote: 'The board shall fix the compensation, if any, to be paid to the commissioners and other officers named in this chapter, and of the agents and employees of the board to be paid out of the treasury of the district.'
+            citation: 'Idaho Code § 27-119'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -429,11 +492,27 @@ special_districts:
           quote: 'Thereafter, all commissioners shall be elected for four (4) year terms.'
           citation: 'Idaho Code § 40-1404A(1)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404A/'
+          quote: '(4) The highway commissioners shall take office on January 1 of the year immediately following their election'
+          citation: 'Idaho Code § 40-1404A(4)'
         schedule: 'id_district_ada_highway'
         track_set: 'id_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1406/'
+            quote: 'The highway commissioners of a county-wide highway district shall exercise all of the powers and duties provided in chapter 13, title 40 , Idaho Code, and are empowered to make highway ad valorem tax levies as provided by chapter 8, title 40 , Idaho Code.'
+            citation: 'Idaho Code § 40-1406'
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1406/'
+            quote: 'The district shall specifically be responsible for all county secondary and city highways and is hereby recognized as a body politic of this state.'
+            citation: 'Idaho Code § 40-1406'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -479,11 +558,27 @@ special_districts:
           quote: 'The originally appointed commissioners shall serve until the next general election when two (2) members shall be elected for two (2) years and one (1) member shall be elected for a term of four (4) years, the commissioner from subdistrict number one being elected for a term of four (4) years.'
           citation: 'Idaho Code § 40-1404'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404/'
+          quote: 'The highway commissioners shall take office on January 1 of the year immediately following their election'
+          citation: 'Idaho Code § 40-1404'
         schedule: 'id_district_general_even'
         track_set: 'id_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1406/'
+            quote: 'The highway commissioners of a county-wide highway district shall exercise all of the powers and duties provided in chapter 13, title 40 , Idaho Code, and are empowered to make highway ad valorem tax levies as provided by chapter 8, title 40 , Idaho Code.'
+            citation: 'Idaho Code § 40-1406'
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1406/'
+            quote: 'The district shall specifically be responsible for all county secondary and city highways and is hereby recognized as a body politic of this state.'
+            citation: 'Idaho Code § 40-1406'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -540,8 +635,24 @@ special_districts:
         schedule: 'id_district_may_odd'
         track_set: 'id_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH13/SECT40-1310/'
+            quote: '(1) The commissioners of a highway district have exclusive general supervision and jurisdiction over all highways and public rights-of-way within their highway system, with full power to construct, maintain, repair, acquire, purchase and improve all highways within their highway system, whether directly or by their own agents and employees or by contract.'
+            citation: 'Idaho Code § 40-1310(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH8/SECT40-802/'
+            quote: 'The highway district board shall levy the taxes provided for.'
+            citation: 'Idaho Code § 40-802'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH13/SECT40-1314/'
+            quote: 'The board shall fix the salary and benefits to be paid to the other officers and agents and employees of the highway district, to be paid out of the treasury of the highway district.'
+            citation: 'Idaho Code § 40-1314(3)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -607,7 +718,22 @@ special_districts:
         schedule: 'id_district_may_odd'
         track_set: 'id_district_nonpartisan'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH27/SECT33-2724/'
+            quote: 'For the maintenance and operation of the library district, the board of trustees may also levy upon the taxable property within the district a tax not to exceed six hundredths percent (.06%) of market value for assessment purposes.'
+            citation: 'Idaho Code § 33-2724(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH27/SECT33-2721/'
+            quote: '(2) The board shall fix and pay employee salaries and compensation, classify employees, adopt personnel policies, and discipline or discharge any library director or director team member for cause.'
+            citation: 'Idaho Code § 33-2721(2)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH27/SECT33-2720/'
+            quote: '(k) To invest any funds of the district in accordance with the public depository law and other applicable state and federal laws;'
+            citation: 'Idaho Code § 33-2720(1)(k)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -672,10 +798,30 @@ special_districts:
           quote: 'a director shall be elected for a term of four (4) years which shall begin on the first day of January of the year following such election and shall continue until a successor is elected and has qualified.'
           citation: 'Idaho Code § 31-4305'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH43/SECT31-4305/'
+          quote: 'a director shall be elected for a term of four (4) years which shall begin on the first day of January of the year following such election and shall continue until a successor is elected and has qualified.'
+          citation: 'Idaho Code § 31-4305'
         schedule: 'id_district_november_odd'
         track_set: 'id_district_nonpartisan'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH43/SECT31-4318/'
+            quote: '(3) The board shall by resolution fix the levy to be made for such district for such year'
+            citation: 'Idaho Code § 31-4318(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH43/SECT31-4317/'
+            quote: '(k) to hire and to dismiss all necessary agents, attorneys and other employees and to fix and pay their compensation and expenses out of the district funds;'
+            citation: 'Idaho Code § 31-4317(k)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH43/SECT31-4317/'
+            quote: '(o) to invest any funds of the district not then required for district purposes in any securities of the state or the United States or in time certificates of deposit of authorized public depositories;'
+            citation: 'Idaho Code § 31-4317(o)'
         pay:
           kind: 'none'
           amount_cents: 0

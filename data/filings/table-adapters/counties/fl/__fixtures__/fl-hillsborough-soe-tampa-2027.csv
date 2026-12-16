@@ -1,0 +1,13 @@
+Name,Address1,Address2,City,State,Zip,email,phone1,phone2,party,office,status
+Aaron Jeffrey Pickern,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,,,,"Mayor, Tampa",Filed
+Alan Jared Henderson,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Mayor, Tampa",Filed
+Andrew Weitzman,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Mayor, Tampa",Withdrawn
+Bill Carlson,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Mayor, Tampa",Filed
+Bob Buckhorn,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Mayor, Tampa",Filed
+Alan Clendenin,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Tampa City Council, Dist. 1",Filed
+Guido Maniscalco,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Tampa City Council, Dist. 2",Filed
+Belinda Gail Quarterman Noah,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Tampa City Council, Dist. 3",Filed
+Jamie Adair,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Tampa City Council, Dist. 4",Filed
+"Ant ""Prince of Mars"" Lopez",123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Tampa City Council, Dist. 5",Filed
+Grant Casillas,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Tampa City Council, Dist. 6",Filed
+Alan Cohn,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Tampa City Council, Dist. 7",Filed

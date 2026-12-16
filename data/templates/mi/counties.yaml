@@ -1,0 +1,906 @@
+schema_version: 1
+state: 'MI'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://www.waynecountymi.gov/files/assets/mainsite/v/1/clerk/documents/elections/aug-nov-election-dates-2026.pdf'
+    scope: 'county'
+    notes: "Wayne County Clerk: the Bureau of Elections' August to November election dates"
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VII-4'
+      quote: 'There shall be elected for four-year terms in each organized county a sheriff, a county clerk, a county treasurer, a register of deeds and a prosecuting attorney, whose duties and powers shall be provided by law.'
+      citation: 'Mich. Const. 1963, art. VII, § 4'
+    offices:
+      - key: 'wayne-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Wayne County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 15
+            source_url: 'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf'
+            quote: 'The Commission has 15 members.'
+            citation: 'Wayne County Charter § 3.111'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 15
+          source_url: 'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf'
+          quote: 'The Commission has 15 members.'
+          citation: 'Wayne County Charter § 3.111'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-410'
+          quote: 'The term of office of each commissioner elected at or after the 2024 general November election is 4 years.'
+          citation: 'MCL 46.410(2)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-410'
+          quote: 'The term of office begins on January 1 following the election and continues until a successor is elected and qualified.'
+          citation: 'MCL 46.410(2)'
+        schedule: 'mi_county_commission'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+          quote: 'Nominations and elections for commissioners must be by partisan elections.'
+          citation: 'MCL 46.411'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of the commissioner district'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+            quote: 'A candidate for the office of county commissioner must be a resident and registered voter of the district that he or she seeks to represent and must remain a resident and registered voter to hold his or her office, if elected.'
+            citation: 'MCL 46.411'
+          - kind: 'other'
+            value: 'not eligible for 20 years after a conviction under MCL 38.412a(1)'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+            quote: 'An individual who has been convicted of a violation of section 12a(1) of 1941 PA 370, MCL 38.412a, is not eligible to be a county commissioner for 20 years after the conviction.'
+            citation: 'MCL 46.411'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'oakland-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Oakland County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 19
+            source_url: 'https://www.oaklandcountymi.gov/government/board-of-commissioners/about-us'
+            quote: 'The county is divided into 19 equally populated districts with each district representing approximately 63,000 residents.'
+            citation: 'MCL 46.401, 46.409; Oakland County Board of Commissioners, 2023-2032 districts'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 19
+          source_url: 'https://www.oaklandcountymi.gov/government/board-of-commissioners/about-us'
+          quote: 'The county is divided into 19 equally populated districts with each district representing approximately 63,000 residents.'
+          citation: 'MCL 46.401, 46.409; Oakland County Board of Commissioners, 2023-2032 districts'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-410'
+          quote: 'The term of office of each commissioner elected at or after the 2024 general November election is 4 years.'
+          citation: 'MCL 46.410(2)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-410'
+          quote: 'The term of office begins on January 1 following the election and continues until a successor is elected and qualified.'
+          citation: 'MCL 46.410(2)'
+        schedule: 'mi_county_commission'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+          quote: 'Nominations and elections for commissioners must be by partisan elections.'
+          citation: 'MCL 46.411'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of the commissioner district'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+            quote: 'A candidate for the office of county commissioner must be a resident and registered voter of the district that he or she seeks to represent and must remain a resident and registered voter to hold his or her office, if elected.'
+            citation: 'MCL 46.411'
+          - kind: 'other'
+            value: 'not eligible for 20 years after a conviction under MCL 38.412a(1)'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+            quote: 'An individual who has been convicted of a violation of section 12a(1) of 1941 PA 370, MCL 38.412a, is not eligible to be a county commissioner for 20 years after the conviction.'
+            citation: 'MCL 46.411'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'macomb-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Macomb County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 13
+            source_url: 'https://www.macombgov.org/sites/default/files/files/2022-12/ethics_charter-final.pdf'
+            quote: 'The Commission consists of 13 members'
+            citation: 'Macomb County Charter § 4.1'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 13
+          source_url: 'https://www.macombgov.org/sites/default/files/files/2022-12/ethics_charter-final.pdf'
+          quote: 'The Commission consists of 13 members'
+          citation: 'Macomb County Charter § 4.1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-410'
+          quote: 'The term of office of each commissioner elected at or after the 2024 general November election is 4 years.'
+          citation: 'MCL 46.410(2)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-410'
+          quote: 'The term of office begins on January 1 following the election and continues until a successor is elected and qualified.'
+          citation: 'MCL 46.410(2)'
+        schedule: 'mi_county_commission'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+          quote: 'Nominations and elections for commissioners must be by partisan elections.'
+          citation: 'MCL 46.411'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of the commissioner district'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+            quote: 'A candidate for the office of county commissioner must be a resident and registered voter of the district that he or she seeks to represent and must remain a resident and registered voter to hold his or her office, if elected.'
+            citation: 'MCL 46.411'
+          - kind: 'other'
+            value: 'not eligible for 20 years after a conviction under MCL 38.412a(1)'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+            quote: 'An individual who has been convicted of a violation of section 12a(1) of 1941 PA 370, MCL 38.412a, is not eligible to be a county commissioner for 20 years after the conviction.'
+            citation: 'MCL 46.411'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'genesee-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Genesee County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://www.geneseecountymi.gov/government/board_of_commissioners/index.php'
+            quote: 'a dedicated group of publicly-elected citizens representing the residents of nine county districts'
+            citation: 'MCL 46.401, 46.409; Genesee County Board of Commissioners'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.geneseecountymi.gov/government/board_of_commissioners/index.php'
+          quote: 'a dedicated group of publicly-elected citizens representing the residents of nine county districts'
+          citation: 'MCL 46.401, 46.409; Genesee County Board of Commissioners'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-410'
+          quote: 'The term of office of each commissioner elected at or after the 2024 general November election is 4 years.'
+          citation: 'MCL 46.410(2)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-410'
+          quote: 'The term of office begins on January 1 following the election and continues until a successor is elected and qualified.'
+          citation: 'MCL 46.410(2)'
+        schedule: 'mi_county_commission'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+          quote: 'Nominations and elections for commissioners must be by partisan elections.'
+          citation: 'MCL 46.411'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of the commissioner district'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+            quote: 'A candidate for the office of county commissioner must be a resident and registered voter of the district that he or she seeks to represent and must remain a resident and registered voter to hold his or her office, if elected.'
+            citation: 'MCL 46.411'
+          - kind: 'other'
+            value: 'not eligible for 20 years after a conviction under MCL 38.412a(1)'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+            quote: 'An individual who has been convicted of a violation of section 12a(1) of 1941 PA 370, MCL 38.412a, is not eligible to be a county commissioner for 20 years after the conviction.'
+            citation: 'MCL 46.411'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commissioners'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-410'
+          quote: 'The term of office of each commissioner elected at or after the 2024 general November election is 4 years.'
+          citation: 'MCL 46.410(2)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-410'
+          quote: 'The term of office begins on January 1 following the election and continues until a successor is elected and qualified.'
+          citation: 'MCL 46.410(2)'
+        schedule: 'mi_county_commission'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+          quote: 'Nominations and elections for commissioners must be by partisan elections.'
+          citation: 'MCL 46.411'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of the commissioner district'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+            quote: 'A candidate for the office of county commissioner must be a resident and registered voter of the district that he or she seeks to represent and must remain a resident and registered voter to hold his or her office, if elected.'
+            citation: 'MCL 46.411'
+          - kind: 'other'
+            value: 'not eligible for 20 years after a conviction under MCL 38.412a(1)'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
+            quote: 'An individual who has been convicted of a violation of section 12a(1) of 1941 PA 370, MCL 38.412a, is not eligible to be a county commissioner for 20 years after the conviction.'
+            citation: 'MCL 46.411'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'wayne-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Wayne County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf'
+            quote: 'The CEO shall be elected at large on a partisan basis for a 4 year term.'
+            citation: 'Wayne County Charter § 9.111(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf'
+          quote: 'The CEO shall be elected at large on a partisan basis for a 4 year term.'
+          citation: 'Wayne County Charter § 9.111(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf'
+          quote: 'The CEO shall be elected at large on a partisan basis for a 4 year term.'
+          citation: 'Wayne County Charter § 9.111(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'mi_county_partisan'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf'
+          quote: 'The CEO shall be elected at large on a partisan basis for a 4 year term.'
+          citation: 'Wayne County Charter § 9.111(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county at the time of election'
+            source_url: 'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf'
+            quote: 'A candidate for the office of CEO must be a qualified elector of the County at the time of election.'
+            citation: 'Wayne County Charter § 9.111(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'oakland-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Oakland County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.oaklandcountymi.gov/government/about-oakland-county'
+            quote: 'It is governed by a County Executive, who is elected countywide, and a 19-member Board of Commissioners, who are elected from districts across the county.'
+            citation: 'MCL 45.559; Oakland County, About Oakland County'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.oaklandcountymi.gov/government/about-oakland-county'
+          quote: 'It is governed by a County Executive, who is elected countywide, and a 19-member Board of Commissioners, who are elected from districts across the county.'
+          citation: 'MCL 45.559; Oakland County, About Oakland County'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-45-559'
+          quote: 'A county executive who is a qualified elector in the county shall be elected on a partisan basis for a term of 4 years concurrent with the term of the county prosecuting attorney, county clerk, county register of deeds, county treasurer, county sheriff, elected county auditors, and county drain commissioner.'
+          citation: 'MCL 45.559(1)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'mi_county_partisan'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-45-559'
+          quote: 'A county executive who is a qualified elector in the county shall be elected on a partisan basis for a term of 4 years concurrent with the term of the county prosecuting attorney, county clerk, county register of deeds, county treasurer, county sheriff, elected county auditors, and county drain commissioner.'
+          citation: 'MCL 45.559(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector in the county'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-45-559'
+            quote: 'A county executive who is a qualified elector in the county shall be elected on a partisan basis for a term of 4 years concurrent with the term of the county prosecuting attorney, county clerk, county register of deeds, county treasurer, county sheriff, elected county auditors, and county drain commissioner.'
+            citation: 'MCL 45.559(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'macomb-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Macomb County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.macombgov.org/sites/default/files/files/2022-12/ethics_charter-final.pdf'
+            quote: 'The Executive shall be elected at large on a partisan basis for a 4 -year term.'
+            citation: 'Macomb County Charter § 3.2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.macombgov.org/sites/default/files/files/2022-12/ethics_charter-final.pdf'
+          quote: 'The Executive shall be elected at large on a partisan basis for a 4 -year term.'
+          citation: 'Macomb County Charter § 3.2'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.macombgov.org/sites/default/files/files/2022-12/ethics_charter-final.pdf'
+          quote: 'The Executive shall be elected at large on a partisan basis for a 4 -year term.'
+          citation: 'Macomb County Charter § 3.2'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'mi_county_partisan'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.macombgov.org/sites/default/files/files/2022-12/ethics_charter-final.pdf'
+          quote: 'The Executive shall be elected at large on a partisan basis for a 4 -year term.'
+          citation: 'Macomb County Charter § 3.2'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+            quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+            citation: 'MCL 168.200(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+          quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+          citation: 'MCL 168.200(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VII-4'
+          quote: 'There shall be elected for four-year terms in each organized county a sheriff, a county clerk, a county treasurer, a register of deeds and a prosecuting attorney, whose duties and powers shall be provided by law.'
+          citation: 'Mich. Const. 1963, art. VII, § 4'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203'
+          quote: 'The term of office of the county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor and coroner shall begin on January 1 next following the election'
+          citation: 'MCL 168.203'
+        schedule: 'mi_county_partisan'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
+          quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
+          citation: 'MCL 168.192'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered and qualified elector of the county by the filing deadline'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-191'
+            quote: 'A person is not eligible to the office of county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor, or coroner if the person is not a registered and qualified elector of the county in which election is sought by the filing deadline.'
+            citation: 'MCL 168.191'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+            quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+            citation: 'MCL 168.200(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+          quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+          citation: 'MCL 168.200(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VII-4'
+          quote: 'There shall be elected for four-year terms in each organized county a sheriff, a county clerk, a county treasurer, a register of deeds and a prosecuting attorney, whose duties and powers shall be provided by law.'
+          citation: 'Mich. Const. 1963, art. VII, § 4'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203'
+          quote: 'The term of office of the county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor and coroner shall begin on January 1 next following the election'
+          citation: 'MCL 168.203'
+        schedule: 'mi_county_partisan'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
+          quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
+          citation: 'MCL 168.192'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered and qualified elector of the county by the filing deadline'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-191'
+            quote: 'A person is not eligible to the office of county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor, or coroner if the person is not a registered and qualified elector of the county in which election is sought by the filing deadline.'
+            citation: 'MCL 168.191'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+            quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+            citation: 'MCL 168.200(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+          quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+          citation: 'MCL 168.200(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VII-4'
+          quote: 'There shall be elected for four-year terms in each organized county a sheriff, a county clerk, a county treasurer, a register of deeds and a prosecuting attorney, whose duties and powers shall be provided by law.'
+          citation: 'Mich. Const. 1963, art. VII, § 4'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'mi_county_partisan'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
+          quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
+          citation: 'MCL 168.192'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered and qualified elector of the county by the filing deadline'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-191'
+            quote: 'A person is not eligible to the office of county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor, or coroner if the person is not a registered and qualified elector of the county in which election is sought by the filing deadline.'
+            citation: 'MCL 168.191'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+            quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+            citation: 'MCL 168.200(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+          quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+          citation: 'MCL 168.200(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VII-4'
+          quote: 'There shall be elected for four-year terms in each organized county a sheriff, a county clerk, a county treasurer, a register of deeds and a prosecuting attorney, whose duties and powers shall be provided by law.'
+          citation: 'Mich. Const. 1963, art. VII, § 4'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203'
+          quote: 'The term of office of the county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor and coroner shall begin on January 1 next following the election'
+          citation: 'MCL 168.203'
+        schedule: 'mi_county_partisan'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
+          quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
+          citation: 'MCL 168.192'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered and qualified elector of the county by the filing deadline'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-191'
+            quote: 'A person is not eligible to the office of county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor, or coroner if the person is not a registered and qualified elector of the county in which election is sought by the filing deadline.'
+            citation: 'MCL 168.191'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'register-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Macomb County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+            quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+            citation: 'MCL 168.200(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+          quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+          citation: 'MCL 168.200(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VII-4'
+          quote: 'There shall be elected for four-year terms in each organized county a sheriff, a county clerk, a county treasurer, a register of deeds and a prosecuting attorney, whose duties and powers shall be provided by law.'
+          citation: 'Mich. Const. 1963, art. VII, § 4'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203'
+          quote: 'The term of office of the county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor and coroner shall begin on January 1 next following the election'
+          citation: 'MCL 168.203'
+        schedule: 'mi_county_partisan'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
+          quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
+          citation: 'MCL 168.192'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered and qualified elector of the county by the filing deadline'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-191'
+            quote: 'A person is not eligible to the office of county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor, or coroner if the person is not a registered and qualified elector of the county in which election is sought by the filing deadline.'
+            citation: 'MCL 168.191'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'drain-commissioner'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Wayne County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Drain Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-280-21'
+            quote: 'At the general election to be held in November, 1976, and each fourth year after November, 1976, a county drain commissioner shall be elected in each county having a drain commissioner by the qualified electors of the county.'
+            citation: 'MCL 280.21(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-280-21'
+          quote: 'At the general election to be held in November, 1976, and each fourth year after November, 1976, a county drain commissioner shall be elected in each county having a drain commissioner by the qualified electors of the county.'
+          citation: 'MCL 280.21(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-280-21'
+          quote: "The term of office of a commissioner shall begin on the January 1 following the drain commissioner's election and continue for a period of 4 years"
+          citation: 'MCL 280.21(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203'
+          quote: 'The term of office of the county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor and coroner shall begin on January 1 next following the election'
+          citation: 'MCL 168.203'
+        schedule: 'mi_county_partisan'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
+          quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
+          citation: 'MCL 168.192'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered and qualified elector of the county by the filing deadline'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-191'
+            quote: 'A person is not eligible to the office of county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor, or coroner if the person is not a registered and qualified elector of the county in which election is sought by the filing deadline.'
+            citation: 'MCL 168.191'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'surveyor'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+            quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+            citation: 'MCL 168.200(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+          quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+          citation: 'MCL 168.200(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+          quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+          citation: 'MCL 168.200(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203'
+          quote: 'The term of office of the county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor and coroner shall begin on January 1 next following the election'
+          citation: 'MCL 168.203'
+        schedule: 'mi_county_partisan'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
+          quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
+          citation: 'MCL 168.192'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered and qualified elector of the county by the filing deadline'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-191'
+            quote: 'A person is not eligible to the office of county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor, or coroner if the person is not a registered and qualified elector of the county in which election is sought by the filing deadline.'
+            citation: 'MCL 168.191'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

@@ -51,6 +51,9 @@ party_committee:
         quote: The term of office of a member shall begin at the time specified by the party’s state constitution or bylaws and shall continue for two years and until a successor is elected and qualified, unless sooner removed by the county central committee for inattention to duty or incompetency.
         citation: Iowa Code § 43.99
       term_limit_terms: null
+      # No term start: a member's term begins "at the time specified by the party’s state constitution
+      # or bylaws" (§ 43.99), so the Code fixes no day (O-D).
+      term_start: null
       schedule: ia_party_precinct_caucus
       track_set: ia_party_no_filing
       partisan:
@@ -62,6 +65,8 @@ party_committee:
       pay: null
       pay_range: null
       benefits: null
+      # § 43.99 states no qualification for a member; § 43.91(1) qualifies the persons voting at the
+      # caucus, not those it elects.
       eligibility: []
       job_restrictions: []
       district: null
@@ -86,6 +91,10 @@ party_committee:
         quote: The term of office of delegates to the county convention shall begin on the day following their election at the precinct caucus, and shall continue for two years and until their successors are elected.
         citation: Iowa Code § 43.94
       term_limit_terms: null
+      # No term start: a delegate's term begins "on the day following their election at the precinct
+      # caucus" (§ 43.94), a day after a caucus whose date the state central committees set (§ 43.4(1)),
+      # which no calendar-day rule of O-D can state.
+      term_start: null
       schedule: ia_party_precinct_caucus
       track_set: ia_party_no_filing
       partisan:

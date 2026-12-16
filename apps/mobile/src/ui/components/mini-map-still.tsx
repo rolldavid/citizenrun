@@ -1,20 +1,27 @@
 import { DistrictShapeSvg } from '@citizenrun/cards';
 import { assertNever } from '@citizenrun/shared';
 import type { DistrictRef, OutlineInput, TFunction } from '@citizenrun/shared';
-import type { JSX } from 'react';
+import { useState } from 'react';
+import type { JSX, ReactNode } from 'react';
+import Animated from 'react-native-reanimated';
+import { useFade } from '@/ui/motion';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
-import { radius, size, space } from '@/ui/tokens';
+import { radius, size, space, mapStyle } from '@/ui/tokens';
 
 import { Icon } from './icon';
 import { Pressable } from './pressable';
 import { Text } from './text';
 
 export type MiniMapStillProps = {
-  /** The district's outline; null draws the empty square. */
+  map?: ReactNode;
+  credit?: ReactNode;
+  mapReady?: boolean;
+  mapAlt?: string;
+  /** Without an outline the card only shows its words. */
   outline: OutlineInput | null;
   /** The district's name. */
   placeName: string;
@@ -51,8 +58,9 @@ function levelLabelOf(level: DistrictRef['level'], t: TFunction): string {
 export function miniMapText(
   district: Pick<DistrictRef, 'name' | 'level' | 'geometryQuality'>,
   t: TFunction,
-): Pick<MiniMapStillProps, 'levelLabel' | 'approximateText' | 'openLabel'> {
+): Pick<MiniMapStillProps, 'levelLabel' | 'approximateText' | 'openLabel' | 'mapAlt'> {
   return {
+    mapAlt: t('explore:map.districtMapAlt', { place: district.name }),
     levelLabel: levelLabelOf(district.level, t),
     // A shape that is not the district's own says so (D-210).
     approximateText: district.geometryQuality === 'exact' ? null : t('explore:map.miniApproximate'),
@@ -60,28 +68,25 @@ export function miniMapText(
   };
 }
 
-/** The room between the square's edge and the shape. */
-const INSET = space.x2;
-/** The side of the shape's box. */
-const SHAPE = size.miniMap - 2 * INSET;
-
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', minHeight: size.target };
-const SQUARE: ViewStyle = {
-  width: size.miniMap,
-  height: size.miniMap,
-  borderRadius: radius.tile,
-  padding: INSET,
+const FRAME: ViewStyle = {
+  width: '100%',
+  aspectRatio: mapStyle.districtMapAspect,
+  borderRadius: radius.card,
+  overflow: 'hidden',
 };
-const WORDS: ViewStyle = { flex: 1, minWidth: 0, marginLeft: space.x3 };
+const COVER: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const CHEVRON: ViewStyle = { marginLeft: space.x2 };
 
-/**
- * MAP-mini-map: where an office is, as a still. The district as one solid shape in a raised
- * square with round corners and no edge line, beside its name and its level. It draws our own
- * shape alone: no base map, no map library and no credit (D-207). The row is a target, with its
- * chevron, only where it opens something: given `onPress` and an outline, the whole row is one
- * button that opens the map on the district.
- */
 export function MiniMapStill({
   outline,
   placeName,
@@ -90,50 +95,71 @@ export function MiniMapStill({
   openLabel,
   onPress,
   testID,
+  mapAlt,
+  map = null,
+  mapReady = false,
+  credit = null,
 }: MiniMapStillProps): JSX.Element {
   const theme = useTheme();
-  // With no outline there is nothing to show on a map.
+  const [height, setHeight] = useState(size.miniMap as number);
+  const side = Math.max(0, height - 2 * space.x4);
   const press = outline === null ? null : onPress;
   const opens = press !== null;
-  /** The row, on `fill` when it shows its pressed state as a fill. */
+  const drawn = mapReady && map !== null && outline !== null;
+  const fadeIn = useFade(drawn);
+  const fadeOut = useFade(!drawn);
   const rowOn = (fill: string | null): JSX.Element => (
     <View
-      style={[ROW, fill === null ? null : { backgroundColor: fill, borderRadius: radius.control }]}
+      style={{
+        minHeight: size.target,
+        gap: space.x3,
+        backgroundColor: fill ?? 'transparent',
+        borderRadius: radius.card,
+      }}
     >
-      {/* The square is a picture of what the words beside it name. */}
-      <View
-        style={[
-          SQUARE,
-          elevationStyle(theme.name, 'raised'),
-          { backgroundColor: theme.color.surface },
-        ]}
-        aria-hidden={true}
-        accessibilityElementsHidden={true}
-        importantForAccessibility="no-hide-descendants"
-      >
-        {outline === null ? null : (
-          // Only path data is read from the outline; a string that is anything else draws nothing.
-          <DistrictShapeSvg
-            svg={outline.svg}
-            bbox={outline.bbox}
-            size={SHAPE}
-            fill={theme.color.text}
-          />
-        )}
-      </View>
-      <View style={WORDS}>
-        {/* A line with another under it ends in a space, so the row's text reads as separate words
+      {outline === null ? null : (
+        <View
+          testID={`${testID}-frame`}
+          pointerEvents="none"
+          accessible={false}
+          aria-hidden={true}
+          accessibilityElementsHidden={true}
+          importantForAccessibility="no-hide-descendants"
+          onLayout={(event) => {
+            setHeight(event.nativeEvent.layout.height);
+          }}
+          style={[
+            FRAME,
+            elevationStyle(theme.name, 'raised'),
+            { backgroundColor: theme.color.surface },
+          ]}
+        >
+          <Animated.View style={[COVER, fadeOut]}>
+            <DistrictShapeSvg
+              svg={outline.svg}
+              bbox={outline.bbox}
+              size={side}
+              fill={theme.color.text}
+            />
+          </Animated.View>
+          {map !== null ? <Animated.View style={[{ flex: 1 }, fadeIn]}>{map}</Animated.View> : null}
+        </View>
+      )}
+      <View style={ROW}>
+        <View style={WORDS}>
+          {/* A line with another under it ends in a space, so the row's text reads as separate words
             ("Fixture Wren County County", not "Fixture Wren CountyCounty") and the words it shows
             are found in its accessible name (D-874, D-875). The space falls at the line's end. */}
-        <Text role="label">{`${placeName} `}</Text>
-        <Text role="caption">{approximateText === null ? levelLabel : `${levelLabel} `}</Text>
-        {approximateText === null ? null : <Text role="caption">{approximateText}</Text>}
-      </View>
-      {opens ? (
-        <View style={CHEVRON}>
-          <Icon name="chevronRight" size="small" tone="secondary" />
+          <Text role="label">{`${placeName} `}</Text>
+          <Text role="caption">{approximateText === null ? levelLabel : `${levelLabel} `}</Text>
+          {approximateText === null ? null : <Text role="caption">{approximateText}</Text>}
         </View>
-      ) : null}
+        {opens ? (
+          <View style={CHEVRON}>
+            <Icon name="chevronRight" size="small" tone="secondary" />
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 
@@ -142,21 +168,24 @@ export function MiniMapStill({
   }
   // The name starts with the words the row shows, in the order it draws them, then says what a
   // press does (D-874). A line that ends a sentence is not given a second full stop.
-  const said = [placeName, levelLabel, approximateText, openLabel]
+  const said = [mapAlt ?? placeName, levelLabel, approximateText, openLabel]
     .filter((part): part is string => part !== null && part !== '')
     .map((part) => part.replace(/\.$/, ''))
     .join('. ');
   return (
-    <Pressable
-      role="button"
-      label={said}
-      feedback="move"
-      hover="fill"
-      testID={testID}
-      onPress={press}
-    >
-      {/* MO-press: the row scales under a finger. Where nothing may scale, it fills instead. */}
-      {({ swapsFill }) => rowOn(swapsFill ? theme.color.pressedBg : null)}
-    </Pressable>
+    <View style={{ gap: space.x2 }}>
+      <Pressable
+        role="button"
+        label={said}
+        feedback="move"
+        hover="fill"
+        testID={testID}
+        onPress={press}
+      >
+        {/* MO-press: the row scales under a finger. Where nothing may scale, it fills instead. */}
+        {({ swapsFill }) => rowOn(swapsFill ? theme.color.pressedBg : null)}
+      </Pressable>
+      {drawn ? credit : null}
+    </View>
   );
 }

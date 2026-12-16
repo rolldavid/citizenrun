@@ -1,0 +1,13 @@
+{
+  "url": "https://elections.hawaii.gov/wp-content/results/2026%20General/media.txt",
+  "fetchedAt": "2026-12-14T15:05:00.000Z",
+  "sha256": "ecbd9cd7891a681013116c5ef9001732fccee145e361e87c0ef9a60dd086a55f",
+  "contentType": "text/plain; charset=UTF-8",
+  "originalSha256": "c8cc8576e80bd32161118111e1d353460d0b58a6b0fdd34bddb6e56639ae1a5a",
+  "transformations": [
+    "kept the three header lines and the rows below, unchanged and in file order",
+    "contest 3 (Mayor): every row",
+    "contest 43 (Governor and Lieutenant Governor) and 38 (Question #1): the rows of precincts 01-01 to 01-99",
+    "CRLF line ends converted to LF, as the repository stores text files with LF"
+  ]
+}

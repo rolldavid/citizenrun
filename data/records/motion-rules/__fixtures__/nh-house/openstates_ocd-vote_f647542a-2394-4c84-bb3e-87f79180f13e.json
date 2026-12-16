@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-31 04:15:36.183447+00",
+      "2024-12-13 08:19:08.820048+00",
+      "{}",
+      "ocd-vote/f647542a-2394-4c84-bb3e-87f79180f13e",
+      "",
+      "Non Concur",
+      "{passage}",
+      "2024-05-30T10:47:18-04:00",
+      "fail",
+      "ocd-bill/2d3f5d4f-51c2-468e-9f63-d8c3600ad78a",
+      null,
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2024H271"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1a32cb5c-6b4b-4c72-94d9-8d62a48d724e",
+        "yes",
+        "180",
+        "ocd-vote/f647542a-2394-4c84-bb3e-87f79180f13e"
+      ],
+      [
+        "e099efca-2b3c-44e3-9e87-e6f37ecb9adf",
+        "no",
+        "190",
+        "ocd-vote/f647542a-2394-4c84-bb3e-87f79180f13e"
+      ],
+      [
+        "43dfbdd4-0486-4d93-9a87-7765bf710246",
+        "other",
+        "24",
+        "ocd-vote/f647542a-2394-4c84-bb3e-87f79180f13e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-09 04:02:10.543438+00",
+      "2024-12-04 06:13:34.957841+00",
+      "{\"_code\": \"4099\"}",
+      "ocd-bill/2d3f5d4f-51c2-468e-9f63-d8c3600ad78a",
+      "HB 1018",
+      "relative to on-premise and off-premise liquor licenses and relative to land in current use.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "2023-11-27",
+      "2024-08-07",
+      "Signed by Governor Sununu 08/02/2024; Chapter 321; I. Sections 8&9 eff 1/1/25  II. Remainder eff 10/1/24  HJ 16",
+      "2024-05-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "50b4f65f-cd9c-4e5b-b346-257651e1d085",
+        "latest version",
+        "",
+        "ocd-bill/2d3f5d4f-51c2-468e-9f63-d8c3600ad78a",
+        "{}",
+        ""
+      ],
+      [
+        "56c15878-a483-49b5-be18-3791a4b45176",
+        "Amendment #2024-2103s",
+        "",
+        "ocd-bill/2d3f5d4f-51c2-468e-9f63-d8c3600ad78a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

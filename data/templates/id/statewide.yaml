@@ -51,7 +51,42 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
       quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
       citation: 'Idaho Code § 34-704(2)'
-    powers: []
+    powers:
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title41/T41CH2/SECT41-202/'
+        quote: 'The director shall be appointed by the governor and shall hold office for a term of four (4) years, subject to earlier removal by the governor.'
+        citation: 'Idaho Code § 41-202(2) (the director rules on rates, § 41-1405)'
+      - power: 'oil-gas-permits'
+        relevance: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title47/T47CH3/SECT47-314/'
+        quote: 'The commission shall consist of a county commissioner as described in this section and four (4) members appointed by the governor with the advice and consent of the senate.'
+        citation: 'Idaho Code § 47-314(1) (the commission regulates oil and gas exploration and production, § 47-315(1))'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH13/SECT59-1304/'
+        quote: 'Each member of the board shall be appointed by the governor to serve a term of five (5) years.'
+        citation: 'Idaho Code § 59-1304(1) (the retirement board designates the investments, § 59-1312(3))'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH1/SECT33-102/'
+        quote: 'The state board of education shall consist of the state superintendent of public instruction, who shall be an ex officio voting member and who shall serve as executive secretary of the board for all elementary and secondary school matters, and seven (7) members appointed by the governor, each for a term of five (5) years.'
+        citation: 'Idaho Code § 33-102(1) (the board supervises the public school system, Idaho Const. art. IX, § 2)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIX/Sect7/'
+        quote: 'The governor, superintendent of public instruction, secretary of state, attorney general and state controller shall constitute the state board of land commissioners, who shall have the direction, control and disposition of the public lands of the state, under such regulations as may be prescribed by law.'
+        citation: 'Idaho Const. art. IX, § 7'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect10/'
+        quote: 'Every bill passed by the legislature shall, before it becomes a law, be presented to the governor. If he approve, he shall sign it, and thereupon it shall become a law; but if he do not approve, he shall return it with his objections to the house in which it originated, which house shall enter the objections at large upon its journals and proceed to reconsider the bill.'
+        citation: 'Idaho Const. art. IV, § 10'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title61/T61CH2/SECT61-201/'
+        quote: 'The commission shall be comprised of three (3) members appointed by the governor, with the approval of the senate.'
+        citation: 'Idaho Code § 61-201 (the commission fixes rates, § 61-502)'
     pay: null
     pay_range: null
     benefits: null
@@ -116,7 +151,12 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
       quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
       citation: 'Idaho Code § 34-704(2)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect13/'
+        quote: 'The lieutenant governor shall be president of the senate, but shall vote only when the senate is equally divided.'
+        citation: 'Idaho Const. art. IV, § 13'
     pay: null
     pay_range: null
     benefits: null
@@ -181,7 +221,22 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
       quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
       citation: 'Idaho Code § 34-704(2)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH2/SECT34-201/'
+        quote: 'The secretary of state is the chief election officer of this state, and it is his responsibility to obtain and maintain uniformity in the application, operation and interpretation of the election laws.'
+        citation: 'Idaho Code § 34-201'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH66/SECT67-6623/'
+        quote: 'The secretary of state and each county clerk is charged with enforcement of the provisions of this chapter.'
+        citation: 'Idaho Code § 67-6623(1)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIX/Sect7/'
+        quote: 'The governor, superintendent of public instruction, secretary of state, attorney general and state controller shall constitute the state board of land commissioners, who shall have the direction, control and disposition of the public lands of the state, under such regulations as may be prescribed by law.'
+        citation: 'Idaho Const. art. IX, § 7'
     pay: null
     pay_range: null
     benefits: null
@@ -246,7 +301,12 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
       quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
       citation: 'Idaho Code § 34-704(2)'
-    powers: []
+    powers:
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIX/Sect7/'
+        quote: 'The governor, superintendent of public instruction, secretary of state, attorney general and state controller shall constitute the state board of land commissioners, who shall have the direction, control and disposition of the public lands of the state, under such regulations as may be prescribed by law.'
+        citation: 'Idaho Const. art. IX, § 7'
     pay: null
     pay_range: null
     benefits: null
@@ -311,7 +371,12 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
       quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
       citation: 'Idaho Code § 34-704(2)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH12/SECT67-1210/'
+        quote: 'It shall be the duty of the state treasurer to invest idle moneys in the state treasury in any of the following:'
+        citation: 'Idaho Code § 67-1210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -376,7 +441,22 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
       quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
       citation: 'Idaho Code § 34-704(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH14/SECT67-1401/'
+        quote: 'To establish a medicaid fraud control unit pursuant to the provisions of section 56-226, Idaho Code, and to exercise concurrent investigative and prosecutorial authority and responsibility with county prosecutors to prosecute persons for the violation of the criminal provisions of chapter 2, title 56, Idaho Code'
+        citation: 'Idaho Code § 67-1401(14)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH66/SECT67-6625/'
+        quote: 'The attorney general or the appropriate prosecuting attorney may prosecute any violations of this chapter.'
+        citation: 'Idaho Code § 67-6625(3)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIX/Sect7/'
+        quote: 'The governor, superintendent of public instruction, secretary of state, attorney general and state controller shall constitute the state board of land commissioners, who shall have the direction, control and disposition of the public lands of the state, under such regulations as may be prescribed by law.'
+        citation: 'Idaho Const. art. IX, § 7'
     pay: null
     pay_range: null
     benefits: null
@@ -450,6 +530,16 @@ legislature:
         source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect6/'
         quote: 'No person shall be a senator or representative who, at the time of his election, is not a citizen of the United States, and an elector of this state, nor anyone who has not been for one year next preceding his election an elector of the county or district whence he may be chosen.'
         citation: 'Idaho Const. art. III, § 6'
+      - kind: 'registered_voter'
+        value: 'elector of Idaho at the time of the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect6/'
+        quote: 'No person shall be a senator or representative who, at the time of his election, is not a citizen of the United States, and an elector of this state, nor anyone who has not been for one year next preceding his election an elector of the county or district whence he may be chosen.'
+        citation: 'Idaho Const. art. III, § 6'
+      - kind: 'residency'
+        value: 'fixed habitation in the legislative district for the year before filing the declaration of candidacy (from January 1, 2027)'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-614/'
+        quote: 'has maintained a fixed habitation within the legislative district boundaries for one (1) year immediately preceding the date such candidate files a declaration of candidacy for the office of representative or senator'
+        citation: 'Idaho Code § 34-614(2) (effective January 1, 2027)'
     job_restrictions: []
   - office_type: 'state-house'
     title: 'State Representative, District {label}, {position}'
@@ -502,6 +592,16 @@ legislature:
         source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect6/'
         quote: 'No person shall be a senator or representative who, at the time of his election, is not a citizen of the United States, and an elector of this state, nor anyone who has not been for one year next preceding his election an elector of the county or district whence he may be chosen.'
         citation: 'Idaho Const. art. III, § 6'
+      - kind: 'registered_voter'
+        value: 'elector of Idaho at the time of the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect6/'
+        quote: 'No person shall be a senator or representative who, at the time of his election, is not a citizen of the United States, and an elector of this state, nor anyone who has not been for one year next preceding his election an elector of the county or district whence he may be chosen.'
+        citation: 'Idaho Const. art. III, § 6'
+      - kind: 'residency'
+        value: 'fixed habitation in the legislative district for the year before filing the declaration of candidacy (from January 1, 2027)'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-614/'
+        quote: 'has maintained a fixed habitation within the legislative district boundaries for one (1) year immediately preceding the date such candidate files a declaration of candidacy for the office of representative or senator'
+        citation: 'Idaho Code § 34-614(2) (effective January 1, 2027)'
     job_restrictions: []
 federal:
   us_house:

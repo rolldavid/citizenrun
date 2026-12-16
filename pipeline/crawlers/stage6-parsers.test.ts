@@ -121,10 +121,10 @@ describe('stage 6 parsers', () => {
     const pages = long.text.split('\f');
     const windowed = windowText(long.text, 'pdf');
     expect(windowed.windowed).toBe(true);
-    // The keyword rule matches pages 5 to 17 and 19 to 24 of the ordinance; with one page on
-    // either side, pages 4 to 25 are kept and pages 1 to 3 and 26 to 36 are dropped.
-    expect(windowed.text).toBe(pages.slice(3, 25).join('\f'));
-    expect(windowed.text.split('\f')).toHaveLength(22);
+    // The keyword rule matches pages 3 and 5 to 24 of the ordinance (benefits on page 3); with one
+    // page on either side, pages 2 to 25 are kept and pages 1 and 26 to 36 are dropped.
+    expect(windowed.text).toBe(pages.slice(1, 25).join('\f'));
+    expect(windowed.text.split('\f')).toHaveLength(24);
   });
 
   it('change detection on normalised text', async () => {

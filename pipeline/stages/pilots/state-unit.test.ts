@@ -1,13 +1,16 @@
 // The five pilot state units, Illinois, California and Ohio, Nebraska, Minnesota, Maine, South
 // Dakota, Mississippi, Utah and Tennessee, West Virginia, Indiana, Montana, Colorado, Pennsylvania,
-// the District of Columbia and Hawaii, and New Mexico, Maryland, Massachusetts, Idaho, Missouri and
-// New York (PIPE-state-unit items 1, 2, 3, 6 and 7): each
+// the District of Columbia and Hawaii, New Mexico, Maryland, Massachusetts, Idaho, Missouri and New
+// York, Georgia, Iowa, Nevada, Arizona, South Carolina and New Jersey, Oregon, Alabama, Arkansas,
+// Kentucky and Wisconsin, and Oklahoma, Michigan, North Dakota, Florida, Kansas and Alaska
+// (PIPE-state-unit items 1, 2, 3, 6 and 7): each
 // state's template, registered rules module, fixtures, time-zone entry and legislator mapping, read
 // from the committed files and the rules package's public entry. PILOT_EXPECT is written by hand
 // from the states' unit records, never computed by the code under test.
 import { access, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
+import { US_ZONE_NAMES } from '@citizenrun/shared';
 import type { Citation, ContestOut, OfficeRef, StateRules, TrackOut } from '@citizenrun/rules';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadTimezones } from '../../lib/data-files.ts';
@@ -56,6 +59,11 @@ type PilotExpect = {
    * statewide and federal general has one.
    */
   readonly certificationNotFixed?: readonly string[];
+  /**
+   * A county whose GEOID the county pay rule reads, for a state whose statute sets pay by a county
+   * class the rule looks up by county (a rule with no county answers no pay).
+   */
+  readonly countyPayCounty?: string;
 };
 
 const FIRE = '24 - LOCAL FIRE PROTECTION';
@@ -93,7 +101,24 @@ const PILOT_EXPECT: Readonly<
     | 'MA'
     | 'ID'
     | 'MO'
-    | 'NY',
+    | 'NY'
+    | 'GA'
+    | 'IA'
+    | 'NV'
+    | 'AZ'
+    | 'SC'
+    | 'NJ'
+    | 'OR'
+    | 'AL'
+    | 'AR'
+    | 'KY'
+    | 'WI'
+    | 'OK'
+    | 'MI'
+    | 'ND'
+    | 'FL'
+    | 'KS'
+    | 'AK',
     PilotExpect
   >
 > = {
@@ -148,16 +173,25 @@ const PILOT_EXPECT: Readonly<
     name: 'Texas',
     fips: '48',
     unitKinds: ['county', 'city', 'school_district', 'special_district'],
-    specialDistrictsDeferred: true,
+    // From the family records (D-950): the special-district blocks, the State Board of Education,
+    // the appellate courts, the district attorneys on their county unions and the Employees
+    // Retirement System's elected trustees.
+    specialDistrictsDeferred: false,
     statewideOfficeTypes: [
       'attorney-general',
+      'district-attorney',
       'governor',
       'oil-gas-land-commission',
+      'pension-board',
+      'state-appellate-judge',
+      'state-education-board',
       'state-treasurer',
       'statewide-executive-other',
       'trial-judge',
     ],
-    specialDistrictFunctions: [],
+    // Fire and hospital districts have no block: the listing does not tell an elected board from
+    // an appointed one (Health & Safety Code §§ 775.034, 775.0345; chs. 281 to 286).
+    specialDistrictFunctions: [WATER, SOIL],
     partySelection: 'primary_ballot',
     countyPay: 'local',
     countyPayRuleEntries: false,
@@ -165,7 +199,7 @@ const PILOT_EXPECT: Readonly<
       { officeType: 'state-senate', highest: 31 },
       { officeType: 'state-house', highest: 150 },
     ],
-    pensionBoard: false,
+    pensionBoard: true,
   },
   LA: {
     name: 'Louisiana',
@@ -924,9 +958,555 @@ const PILOT_EXPECT: Readonly<
     // No section read gives the State Board's certification a computable day.
     certificationNotFixed: ['ny_primary_general', 'ny_court_general'],
   },
+  GA: {
+    name: 'Georgia',
+    fips: '13',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'insurance-commissioner',
+      'labor-commissioner',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'statewide-executive-other',
+      'trial-judge',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 56 },
+      { officeType: 'state-house', highest: 180 },
+    ],
+    pensionBoard: false,
+    // The certification sections were not read on an official page for the courts' nonpartisan
+    // elections (O.C.G.A. 21-2-493, 21-2-499), nor any canvass section for the State School
+    // Superintendent's schedule: no computable day.
+    certificationNotFixed: ['ga_court_nonpartisan', 'ga_school_superintendent'],
+  },
+  IA: {
+    name: 'Iowa',
+    fips: '19',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, SOIL],
+    partySelection: 'caucus',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 50 },
+      { officeType: 'state-house', highest: 100 },
+    ],
+    pensionBoard: true,
+    // The state board of canvassers canvasses the judicial returns on a day the Code leaves open
+    // within twenty-seven days (Iowa Code 46.24, 50.38).
+    certificationNotFixed: ['ia_court_retention'],
+  },
+  NV: {
+    name: 'Nevada',
+    fips: '32',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'university-regent',
+    ],
+    specialDistrictFunctions: [WATER, SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    chambers: [
+      { officeType: 'state-senate', highest: 21 },
+      { officeType: 'state-house', highest: 42 },
+    ],
+    pensionBoard: false,
+  },
+  AZ: {
+    name: 'Arizona',
+    fips: '04',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL],
+    partySelection: 'primary_ballot',
+    countyPay: 'statute',
+    countyPayRuleEntries: true,
+    // Each House district elects two members to its one office (seats 2).
+    chambers: [
+      { officeType: 'state-senate', highest: 30 },
+      { officeType: 'state-house', highest: 30 },
+    ],
+    pensionBoard: false,
+    // A.R.S. 15-426(B) sets a latest day for the canvass of the school offices (within thirty days).
+    certificationNotFixed: ['az_school_partisan'],
+    // A.R.S. 11-419 and 12-281 pay by the county's population class, and the rule leaves out a county
+    // whose class it has not read (Pinal), so it needs the county: Maricopa.
+    countyPayCounty: '04013',
+  },
+  SC: {
+    name: 'South Carolina',
+    fips: '45',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'secretary-of-state',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+    ],
+    specialDistrictFunctions: [WATER, SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 46 },
+      { officeType: 'state-house', highest: 124 },
+    ],
+    pensionBoard: false,
+    // S.C. Code 7-17-10 and 7-17-510 set the canvassers' meetings and a transmittal deadline, not
+    // one day for the solicitors; no canvass section was read for the State Superintendent.
+    certificationNotFixed: ['sc_county_partisan', 'sc_school_partisan'],
+  },
+  NJ: {
+    name: 'New Jersey',
+    fips: '34',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: ['governor', 'pension-board', 'statewide-executive-other'],
+    specialDistrictFunctions: [FIRE, WATER, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    // Each Assembly district elects two members to its one office (seats 2).
+    chambers: [
+      { officeType: 'state-senate', highest: 40 },
+      { officeType: 'state-house', highest: 40 },
+    ],
+    pensionBoard: true,
+    // N.J.S.A. 19:21-1 sets the Board of State Canvassers' last day to meet, not a day the results
+    // are final.
+    certificationNotFixed: ['nj_federal'],
+  },
+  OR: {
+    name: 'Oregon',
+    fips: '41',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'labor-commissioner',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL, SOIL, FIRE_AND_WATER],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 30 },
+      { officeType: 'state-house', highest: 60 },
+    ],
+    pensionBoard: false,
+    // ORS 254.555(1) leaves out the Governor after the general election, whose returns the
+    // Legislative Assembly opens (Or. Const. art. V, § 4), and no section read fixes the judges' day.
+    certificationNotFixed: ['or_governor', 'or_court_judicial'],
+  },
+  AL: {
+    name: 'Alabama',
+    fips: '01',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL, SOIL, FIRE_AND_WATER],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 35 },
+      { officeType: 'state-house', highest: 105 },
+    ],
+    pensionBoard: true,
+    // A circuit office's and a State Board member's result is the state's to declare, by a section
+    // not read (Ala. Code § 17-12-15 covers the county canvassing board only).
+    certificationNotFixed: ['al_county_partisan', 'al_school_partisan'],
+  },
+  AR: {
+    name: 'Arkansas',
+    fips: '05',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'oil-gas-land-commission',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, SOIL, FIRE_AND_WATER],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 35 },
+      { officeType: 'state-house', highest: 100 },
+    ],
+    pensionBoard: true,
+    // The texts read give no computable day for the state canvass of the statewide, federal,
+    // prosecuting attorney and judicial offices.
+    certificationNotFixed: ['ar_preferential_primary', 'ar_county_prosecutor', 'ar_court_judicial'],
+  },
+  KY: {
+    name: 'Kentucky',
+    fips: '21',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL, SOIL, FIRE_AND_WATER],
+    partySelection: 'party_meeting',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    chambers: [
+      { officeType: 'state-senate', highest: 38 },
+      { officeType: 'state-house', highest: 100 },
+    ],
+    pensionBoard: true,
+  },
+  WI: {
+    name: 'Wisconsin',
+    fips: '55',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 33 },
+      { officeType: 'state-house', highest: 99 },
+    ],
+    pensionBoard: true,
+  },
+  OK: {
+    name: 'Oklahoma',
+    fips: '40',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'insurance-commissioner',
+      'labor-commissioner',
+      'pension-board',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [FIRE, FIRE_AND_WATER, WATER, SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 48 },
+      { officeType: 'state-house', highest: 101 },
+    ],
+    pensionBoard: true,
+    // No canvass section for the district attorneys' or the district judges' elections has been
+    // read, so the module computes no certification day for them (D-322).
+    certificationNotFixed: ['ok_county_partisan', 'ok_court_district'],
+  },
+  MI: {
+    name: 'Michigan',
+    fips: '26',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'statewide-executive-other',
+      'trial-judge',
+      'university-regent',
+    ],
+    specialDistrictFunctions: [HOSPITAL, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 38 },
+      { officeType: 'state-house', highest: 110 },
+    ],
+    pensionBoard: true,
+  },
+  ND: {
+    name: 'North Dakota',
+    fips: '38',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'insurance-commissioner',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL, SOIL],
+    partySelection: 'caucus',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 47 },
+      // District 4's two House members are elected from sub-districts 4A and 4B (D-313).
+      {
+        officeType: 'state-house',
+        highest: 47,
+        labels: [
+          ['1', '38001'],
+          ['4A', '3804A'],
+          ['4B', '3804B'],
+          ['9', '38009'],
+          ['47', '38047'],
+        ],
+      },
+    ],
+    pensionBoard: true,
+  },
+  FL: {
+    name: 'Florida',
+    fips: '12',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'county-row-other',
+      'district-attorney',
+      'governor',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    chambers: [
+      { officeType: 'state-senate', highest: 40 },
+      { officeType: 'state-house', highest: 120 },
+    ],
+    pensionBoard: false,
+    // The state attorneys' and public defenders' results and those of a one-county circuit and of
+    // Duval's county court are certified by the county canvassing board, on no day a section read
+    // gives (D-322).
+    certificationNotFixed: [
+      'fl_county_state_attorney',
+      'circuit-judge-circuit-11',
+      'circuit-judge-circuit-13',
+      'circuit-judge-circuit-15',
+      'circuit-judge-circuit-16',
+      'circuit-judge-circuit-17',
+      'county-court-judge-duval',
+    ],
+  },
+  KS: {
+    name: 'Kansas',
+    fips: '20',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'insurance-commissioner',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, FIRE_AND_WATER, WATER, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 40 },
+      { officeType: 'state-house', highest: 125 },
+    ],
+    pensionBoard: true,
+  },
+  AK: {
+    name: 'Alaska',
+    fips: '02',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: ['governor', 'state-appellate-judge', 'statewide-executive-other'],
+    specialDistrictFunctions: [],
+    partySelection: 'none',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      // The Senate's twenty districts are lettered A to T (D-313).
+      {
+        officeType: 'state-senate',
+        highest: 20,
+        labels: [
+          ['A', '0200A'],
+          ['M', '0200M'],
+          ['T', '0200T'],
+        ],
+      },
+      { officeType: 'state-house', highest: 40 },
+    ],
+    pensionBoard: false,
+    // The state ballot counting review ends on no day the code fixes (AS 15.15.440, 15.15.450).
+    certificationNotFixed: ['ak_gubernatorial', 'ak_federal'],
+  },
 };
 
 const YEARS = [2026, 2027, 2028] as const;
+
+/** The six states of the newest wave with their FIPS codes, for the display check of their zones. */
+const WAVE_ZONE_STATES: readonly (readonly [string, string])[] = [
+  ['OK', '40'],
+  ['MI', '26'],
+  ['ND', '38'],
+  ['FL', '12'],
+  ['KS', '20'],
+  ['AK', '02'],
+];
+
+/** True when the GEOID is a five-digit county code that starts with the state's FIPS code. */
+function countyOfState(geoid: string, fips: string): boolean {
+  return /^\d{5}$/.test(geoid) && geoid.startsWith(fips);
+}
+
+describe('time zones', () => {
+  it('every wave zone is named for display', async () => {
+    const zones = await loadTimezones();
+    const problems: string[] = [];
+    let overrides = 0;
+    for (const [state, fips] of WAVE_ZONE_STATES) {
+      const entry = zones.find((zone) => zone.state === state);
+      if (entry === undefined) {
+        problems.push(`${state}: no entry`);
+        continue;
+      }
+      if (!Object.hasOwn(US_ZONE_NAMES, entry.default)) {
+        problems.push(`${state}: ${entry.default} has no display name`);
+      }
+      for (const override of entry.county_overrides) {
+        overrides += 1;
+        if (!Object.hasOwn(US_ZONE_NAMES, override.zone)) {
+          problems.push(`${state} ${override.county_geoid}: ${override.zone} has no display name`);
+        }
+        if (!countyOfState(override.county_geoid, fips)) {
+          problems.push(`${state} ${override.county_geoid}: not a county of the state`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+    // Michigan's four Central counties, North Dakota's nine and Kansas's four Mountain counties and
+    // Florida's nine Central counties, as their unit records give them.
+    expect(overrides).toBe(26);
+  });
+
+  it('the display check catches an unnamed zone and a county of another state', () => {
+    expect(Object.hasOwn(US_ZONE_NAMES, 'America/Menominee')).toBe(true);
+    expect(Object.hasOwn(US_ZONE_NAMES, 'Europe/London')).toBe(false);
+    expect(countyOfState('26043', '26')).toBe(true);
+    expect(countyOfState('55037', '26')).toBe(false);
+    expect(countyOfState('2604', '26')).toBe(false);
+  });
+});
 const PLAN_TEXT = [/plans\//, /milestone/i, /\bresearch\/\d/, /\bR0\d\b/];
 
 /** One office entry of the template as the rules see it, with its scope's jurisdiction kind. */
@@ -1233,7 +1813,8 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
         if (entry?.pay === null || entry?.pay === undefined || !('rule' in entry.pay)) continue;
         countyPayEntries += 1;
         for (const population of [10_000, 1_000_000]) {
-          const pay = rules.countyPay({ office: { ...ref, population }, year: 2026 });
+          const countyGeoid = expected.countyPayCounty ?? ref.countyGeoid;
+          const pay = rules.countyPay({ office: { ...ref, population, countyGeoid }, year: 2026 });
           const where = `${path} population ${String(population)}`;
           if (pay === null) {
             // A mixed state's entry with no cited amount resolves to null, "not known yet" (D-902).

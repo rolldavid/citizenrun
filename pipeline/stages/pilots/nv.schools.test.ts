@@ -7,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { nvRules } from '@citizenrun/rules/states/nv';
 import { nvSchoolsPart } from '@citizenrun/rules/states/nv/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -21,6 +26,7 @@ import type { PilotRun, PilotUnits } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'nv', 'schools.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'nv', 'schools');
+const MERGED = join(repoRoot(), 'data', 'templates', 'nv');
 const TODAY = '2026-01-15';
 const NOW = new Date('2026-01-15T12:00:00.000Z');
 
@@ -290,5 +296,219 @@ describe('NV school and education boards', () => {
       ['2026-11-03', 'general', null],
     ]);
     expect(elections('Board of Regents, District 12')).toEqual([]);
+  });
+});
+
+describe('Nevada statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same saved units of Clark, Esmeralda and Washoe counties and the state.
+  const NRS = 'https://www.leg.state.nv.us/NRS/';
+  const LARGE_BOARD = [
+    'school-governance',
+    3,
+    'The board of trustees of a school district located in a county whose population is 100,000 or more shall: (a) Employ any person who meets the requirements of this paragraph to serve as the superintendent of schools of the school district.',
+    `${NRS}NRS-391.html`,
+  ];
+  const SMALL_BOARD = [
+    'school-governance',
+    3,
+    'The board of trustees of a school district that is located in a county whose population is less than 100,000 may: (a) Employ any person the board of trustees of the school district determines is qualified to serve as superintendent of schools of the school district.',
+    `${NRS}NRS-391.html`,
+  ];
+  const TEACHERS = [
+    'public-employee-bargaining',
+    2,
+    'Boards of trustees of the school districts in this State may employ legally qualified teachers and other licensed personnel and may determine their salaries and the length of the term of school for which they are employed.',
+    `${NRS}NRS-391.html`,
+  ];
+  const STATE_BOARD = [
+    [
+      'state-education-policy',
+      2,
+      'Except as otherwise provided in subsections 2 and 3, the State Board shall prescribe and cause to be enforced the courses of study for the public schools of this State.',
+      `${NRS}NRS-385.html`,
+    ],
+  ];
+  const REGENTS = [
+    [
+      'public-employee-bargaining',
+      2,
+      'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.',
+      `${NRS}NRS-396.html`,
+    ],
+  ];
+
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nvRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'nv'));
+    entries = new Map(
+      [...template.government_types.flatMap((g) => g.offices), ...template.statewide].map((o) => [
+        o.key,
+        o,
+      ]),
+    );
+  }, 120_000);
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const office = officesOf(merged, jurisdictionKey).find((o) => o.title === title);
+    expect(office, title).toBeDefined();
+    return office;
+  }
+
+  function powerRows(slug: string | undefined) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]);
+  }
+
+  function listed(key: string) {
+    return (entries.get(key)?.powers ?? []).map((p) => [
+      p.power,
+      p.relevance,
+      p.quote,
+      p.source_url,
+    ]);
+  }
+
+  function payColumns(jurisdictionKey: string, title: string) {
+    const office = mergedOffice(jurisdictionKey, title);
+    return [
+      office?.pay_kind,
+      office?.pay_amount_cents,
+      office?.pay_period,
+      office?.pay_max_cents,
+      office?.pay_max_period,
+    ];
+  }
+
+  it('statute powers carry their quotes', () => {
+    // NRS 391.110(1)(a) for the boards of the two districts in counties of 100,000 or more, and
+    // 391.110(5)(a) for the others; NRS 391.120(1) for every board.
+    for (const key of [
+      'clark-county-school-district-trustees',
+      'washoe-county-school-district-trustees',
+    ]) {
+      expect(listed(key), key).toEqual([LARGE_BOARD, TEACHERS]);
+    }
+    expect(listed('school-board-placeholder')).toEqual([SMALL_BOARD, TEACHERS]);
+    for (const [key, title] of [
+      [CLARK, 'Clark County School District Board of Trustees, District A'],
+      [WASHOE, 'Washoe County School District Board of Trustees, District G'],
+    ] as const) {
+      // The expansion writes an office's rows in power id order.
+      expect(powerRows(mergedOffice(key, title)?.slug), title).toEqual([TEACHERS, LARGE_BOARD]);
+    }
+    // The other boards are the `placeholder: true` entry's offices, which carry no powers
+    // (PIPE-expand step 2), so the statute's list stays in the template.
+    const esmeralda = mergedOffice(ESMERALDA, 'Esmeralda County School District Board of Trustees');
+    expect(esmeralda?.placeholder).toBe(true);
+    expect(powerRows(esmeralda?.slug)).toEqual([]);
+    // NRS 385.114(1): the State Board prescribes the courses of study; the Legislature funds the
+    // schools, so the national default's 2 stands.
+    for (const key of STATE_BOARD_KEYS) {
+      expect(listed(key), key).toEqual(STATE_BOARD);
+    }
+    expect(powerRows(mergedOffice(STATE, 'State Board of Education, District 2')?.slug)).toEqual(
+      STATE_BOARD,
+    );
+    // NRS 396.280: the Regents fix the academic staff's salaries.
+    for (const key of REGENTS_KEYS) {
+      expect(listed(key), key).toEqual(REGENTS);
+    }
+    for (const n of [1, 10, 13]) {
+      const title = `Board of Regents, District ${String(n)}`;
+      expect(powerRows(mergedOffice(STATE, title)?.slug), title).toEqual(REGENTS);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // NRS 386.165(7): "commencing on the first Monday of January thereafter next following the
+    // election of the trustee", for the districts of more than 25,000 pupils.
+    for (const key of [
+      'clark-county-school-district-trustees',
+      'washoe-county-school-district-trustees',
+    ]) {
+      const rule = entries.get(key)?.term_start;
+      expect(rule?.value, key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 1,
+      });
+      expect(rule?.citation, key).toBe('NRS 386.165(7)');
+      if (rule) {
+        // 1 January 2027 is a Friday; 1 January 2029 is itself a Monday.
+        expect(termStartDate(rule.value, 2026), key).toBe('2027-01-04');
+        expect(termStartDate(rule.value, 2028), key).toBe('2029-01-01');
+      }
+    }
+    // No section read fixes the start for the smaller districts (NRS 386.160 gives only the
+    // length), the State Board (NRS 385.021) or the Regents (NRS 396.040): no rule.
+    for (const key of ['school-board-placeholder', ...STATE_BOARD_KEYS, ...REGENTS_KEYS]) {
+      expect(entries.get(key)?.term_start ?? null, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // NRS 386.320(3): $750 a month for each trustee in a county of 100,000 or more.
+    for (const [key, title] of [
+      [CLARK, 'Clark County School District Board of Trustees, District B'],
+      [WASHOE, 'Washoe County School District Board of Trustees, District B'],
+    ] as const) {
+      expect(payColumns(key, title), title).toEqual(['salary', 75000, 'month', null, null]);
+    }
+    // NRS 386.320(1), (2) pay $250 or $400 a month by the county's population, which a
+    // placeholder office does not take (PIPE-expand step 2).
+    expect(entries.get('school-board-placeholder')?.pay).toBeNull();
+    expect(payColumns(ESMERALDA, 'Esmeralda County School District Board of Trustees')).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
+    // NRS 385.050(1): "not more than $80 per day, as fixed by the State Board": a ceiling, so the
+    // entry's pay is the board's own and the office has no pay figure (D-317).
+    expect(entries.get('state-board-of-education-district-2')?.pay).toEqual({ local: true });
+    expect(payColumns(STATE, 'State Board of Education, District 2')).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
+    // NRS 396.070(1): $80 for each meeting a Regent attends.
+    expect(payColumns(STATE, 'Board of Regents, District 2')).toEqual([
+      'per_meeting',
+      8000,
+      'meeting',
+      null,
+      null,
+    ]);
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // NRS 396.040(1): the Regents by district; the Superintendent of Public Instruction is
+    // appointed (NRS 385.150(1)) and each district's superintendent is employed by its board
+    // (NRS 391.110), so no superintendent is an office.
+    const regents = officesOf(merged, STATE)
+      .filter((o) => o.office_type_id === 'university-regent')
+      .map((o) => o.title)
+      .sort();
+    expect(regents).toEqual(
+      Array.from({ length: 13 }, (_, i) => `Board of Regents, District ${String(i + 1)}`).sort(),
+    );
+    expect(
+      merged.expand.offices.filter((o) => o.office_type_id === 'school-superintendent'),
+    ).toEqual([]);
   });
 });

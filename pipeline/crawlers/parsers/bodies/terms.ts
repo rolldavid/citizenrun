@@ -1,0 +1,141 @@
+// Term dates as a governing body's page writes them: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, as precise
+// as written, never completed by guess (a year alone stays a year). Pure.
+
+const MONTH_NAMES: readonly string[] = [
+  'jan',
+  'feb',
+  'mar',
+  'apr',
+  'may',
+  'jun',
+  'jul',
+  'aug',
+  'sep',
+  'oct',
+  'nov',
+  'dec',
+];
+
+const MONTH = String.raw`(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?`;
+
+/** One date as a page writes it: numeric, a month name with or without a day, or a year alone. */
+export const WRITTEN_DATE = String.raw`(?:\d{1,2}/\d{1,2}/(?:\d{4}|\d{2})(?![\d/])|\d{4}-\d{2}-\d{2}|${MONTH}\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|${MONTH},?\s+\d{4}|\d{1,2}/\d{4}(?![\d/])|(?:19|20)\d{2}(?!\d)(?!-\d{2}-\d))`;
+
+const YEAR_MIN = 1950;
+const YEAR_MAX = 2100;
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function monthOf(name: string): number | null {
+  const index = MONTH_NAMES.indexOf(name.slice(0, 3).toLowerCase());
+  return index === -1 ? null : index + 1;
+}
+
+function isLeapYear(y: number): boolean {
+  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+}
+
+function daysIn(y: number, m: number): number {
+  if (m === 2) return isLeapYear(y) ? 29 : 28;
+  return [4, 6, 9, 11].includes(m) ? 30 : 31;
+}
+
+function yearOk(y: number): boolean {
+  return Number.isInteger(y) && y >= YEAR_MIN && y <= YEAR_MAX;
+}
+
+function full(y: number, m: number, d: number): string | null {
+  if (!yearOk(y) || m < 1 || m > 12 || d < 1 || d > daysIn(y, m)) return null;
+  return `${String(y)}-${pad2(m)}-${pad2(d)}`;
+}
+
+function monthOnly(y: number, m: number): string | null {
+  if (!yearOk(y) || m < 1 || m > 12) return null;
+  return `${String(y)}-${pad2(m)}`;
+}
+
+/**
+ * One written date as `YYYY-MM-DD`, `YYYY-MM` or `YYYY`, as precise as written; a two-digit year
+ * after a day and month is read in the 2000s, as the date check of PIPE-grounding reads it. Null
+ * when the text is not one date.
+ */
+export function writtenDate(raw: string): string | null {
+  const text = raw.replace(/\s+/g, ' ').trim();
+  let match = /^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/.exec(text);
+  if (match !== null) {
+    const year = (match[3] ?? '').length === 2 ? 2000 + Number(match[3]) : Number(match[3]);
+    return full(year, Number(match[1]), Number(match[2]));
+  }
+  match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (match !== null) return full(Number(match[1]), Number(match[2]), Number(match[3]));
+  match = /^([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/i.exec(text);
+  if (match !== null) {
+    const month = monthOf(match[1] ?? '');
+    return month === null ? null : full(Number(match[3]), month, Number(match[2]));
+  }
+  match = /^([a-z]+)\.?,?\s+(\d{4})$/i.exec(text);
+  if (match !== null) {
+    const month = monthOf(match[1] ?? '');
+    return month === null ? null : monthOnly(Number(match[2]), month);
+  }
+  match = /^(\d{1,2})\/(\d{4})$/.exec(text);
+  if (match !== null) return monthOnly(Number(match[2]), Number(match[1]));
+  match = /^(\d{4})$/.exec(text);
+  if (match !== null) return yearOk(Number(match[1])) ? (match[1] ?? null) : null;
+  return null;
+}
+
+/** True when the written date `a` is not after `b`, compared at the precision both share. */
+export function notAfter(a: string, b: string): boolean {
+  const n = Math.min(a.length, b.length);
+  return a.slice(0, n) <= b.slice(0, n);
+}
+
+export type WrittenTerm = { readonly start: string | null; readonly end: string | null };
+
+const RANGE_SEPARATOR = String.raw`\s*(?:-|–|—|\bto\b|\bthrough\b|\bthru\b|\buntil\b)\s*`;
+const DATE_GROUP = `(${WRITTEN_DATE})`;
+
+/** `Term: 2023 – 2027`, `Serving 1/3/2023 to 1/5/2027`: a start and an end. */
+const RANGE = new RegExp(
+  String.raw`\b(?:current\s+)?(?:term(?:\s+of\s+office)?|serv(?:es|ing)|in\s+office)\b[^.;|]{0,20}?${DATE_GROUP}${RANGE_SEPARATOR}${DATE_GROUP}`,
+  'iu',
+);
+/** A cell or line that is only a range: `2023-2027`, `Jan 2023 – Dec 2026`. */
+const BARE_RANGE = new RegExp(String.raw`^${DATE_GROUP}${RANGE_SEPARATOR}${DATE_GROUP}$`, 'iu');
+/** `Term expires December 2026`, `Term ends: 12/31/2026`, `serving through 2027`. */
+const END = new RegExp(
+  String.raw`\b(?:(?:current\s+)?term(?:\s+of\s+office)?\s*(?:expires?|expiration(?:\s+date)?|ends?|ending)|expires|serv(?:es|ing)\s+(?:through|until)|term\s+through)\b\s*(?:on|in|:|-)?\s*${DATE_GROUP}`,
+  'iu',
+);
+/** `Term began January 2023`, `took office December 2022`, `in office since 2019`, `sworn in 1/3/2023`. */
+const START = new RegExp(
+  String.raw`\b(?:term\s*(?:began|begins|start(?:s|ed)?)|took\s+office|in\s+office\s+since|serving\s+since|sworn\s+in)\b\s*(?:on|in|:|-)?\s*${DATE_GROUP}`,
+  'iu',
+);
+
+/**
+ * The term a line of text states: a range after `term`, `serving` or `in office`, or a cell that is
+ * only a range, or an end (`term expires`) and a start (`took office`) stated apart. Either side is
+ * null when not stated; null when neither is, or when the end is before the start.
+ */
+export function termFromText(raw: string): WrittenTerm | null {
+  const text = raw.replace(/\s+/g, ' ').trim();
+  const range = RANGE.exec(text) ?? BARE_RANGE.exec(text);
+  let start: string | null = null;
+  let end: string | null = null;
+  if (range !== null) {
+    start = writtenDate(range[1] ?? '');
+    end = writtenDate(range[2] ?? '');
+  } else {
+    const ends = END.exec(text);
+    const starts = START.exec(text);
+    end = ends === null ? null : writtenDate(ends[1] ?? '');
+    start = starts === null ? null : writtenDate(starts[1] ?? '');
+  }
+  if (start === null && end === null) return null;
+  if (start !== null && end !== null && !notAfter(start, end)) return null;
+  return { start, end };
+}

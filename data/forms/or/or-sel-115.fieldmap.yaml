@@ -1,0 +1,49 @@
+form_id: or-sel-115
+sha256: b5faf50f6a545a282446740b2c7138cd5e6eefb936854df1e6a398d170e02b7d
+flatten: true
+rows_per_sheet: null
+# The candidate's signature and date, the presiding officer's and the secretary's signatures, and the
+# notary block of the certificate of nomination.
+never_fill:
+  - Candidate Signature
+  - Date
+  - Signature of Presiding Officer
+  - Signature of Secretary
+  - County of
+  - Notary Date
+  - Printed Name of Presiding Officer 2
+  - Printed Name of Secretary 2
+  - Notary Public of Oregon
+fields:
+  - {
+      pdf_name: Filing for Office of,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Office Information, the office sought.',
+    }
+  - {
+      pdf_name: District Position or County,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Office Information, the district, position number or county of the office.',
+    }
+  - {
+      pdf_name: How you would like your name to appear on the ballotRow1,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Candidate Information, the name as it should appear on the ballot.',
+    }
+  - {
+      pdf_name: Residence Address,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's residence address, the street address box; city, state, zip and county have their own boxes.",
+    }

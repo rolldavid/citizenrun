@@ -167,6 +167,11 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
     adminActionId: null,
     reason: 'under_18',
   },
+  'suggestions.build': {},
+  'affinity.decay': {},
+  'ml.export': {},
+  'models.poll': {},
+  'partitions.ensure': {},
   'money.poll': {},
   'money.load': { bundleId: SAMPLE_ID, mode: 'reload' },
   'record-reports.export': {},
@@ -265,8 +270,67 @@ describe('the job list', () => {
 
   it('ops.alert refuses an unknown kind and an extra key', () => {
     const alert = JOB_PAYLOADS['ops.alert'];
-    expect(alert.safeParse({ kind: 'db_logging_paused', values: {} }).success).toBe(false);
+    expect(alert.safeParse({ kind: 'bundle_blocked', values: {} }).success).toBe(false);
     expect(alert.safeParse({ kind: 'job_failed', values: {}, extra: 1 }).success).toBe(false);
+  });
+
+  it('the partition alert kind', () => {
+    const kinds = OpsAlertKindSchema.options;
+    expect(kinds.slice(kinds.indexOf('db_size_high'), kinds.indexOf('db_size_high') + 3)).toEqual([
+      'db_size_high',
+      'db_logging_paused',
+      'partition_missing',
+    ]);
+    expect(
+      JOB_PAYLOADS['ops.alert'].safeParse({
+        kind: 'partition_missing',
+        values: { table: 'feed_events' },
+      }).success,
+    ).toBe(true);
+  });
+
+  it('the feed job names take an empty payload', () => {
+    for (const name of ['suggestions.build', 'affinity.decay', 'partitions.ensure'] as const) {
+      expect(JOB_POLICIES[name], name).toBe('stately');
+      expect(JOB_PAYLOADS[name].safeParse({}).success, name).toBe(true);
+      expect(JOB_PAYLOADS[name].safeParse({ x: 1 }).success, name).toBe(false);
+    }
+  });
+
+  it('ml.export takes an empty payload', () => {
+    expect(
+      JOB_NAMES.slice(JOB_NAMES.indexOf('affinity.decay'), JOB_NAMES.indexOf('affinity.decay') + 3),
+    ).toEqual(['affinity.decay', 'ml.export', 'models.poll']);
+    expect(JOB_POLICIES['ml.export']).toBe('stately');
+    expect(JOB_PAYLOADS['ml.export'].safeParse({}).success).toBe(true);
+    // The permanent-failure path of the job: any key is refused.
+    expect(JOB_PAYLOADS['ml.export'].safeParse({ x: 1 }).success).toBe(false);
+  });
+
+  it('models.poll takes an empty payload', () => {
+    expect(
+      JOB_NAMES.slice(JOB_NAMES.indexOf('ml.export'), JOB_NAMES.indexOf('ml.export') + 3),
+    ).toEqual(['ml.export', 'models.poll', 'partitions.ensure']);
+    expect(JOB_POLICIES['models.poll']).toBe('stately');
+    expect(JOB_PAYLOADS['models.poll'].safeParse({}).success).toBe(true);
+    // The permanent-failure path of the job: any key is refused.
+    expect(JOB_PAYLOADS['models.poll'].safeParse({ x: 1 }).success).toBe(false);
+  });
+
+  it('the model rejected alert kind', () => {
+    const kinds = OpsAlertKindSchema.options;
+    const at = kinds.indexOf('model_rejected');
+    expect(kinds.slice(at - 1, at + 2)).toEqual([
+      'bundle_held',
+      'model_rejected',
+      'push_credentials',
+    ]);
+    expect(
+      JOB_PAYLOADS['ops.alert'].safeParse({
+        kind: 'model_rejected',
+        values: { name: 'feed_engage', version: '20270104-aaaaaaa', reason: 'parity_failed' },
+      }).success,
+    ).toBe(true);
   });
 
   it('the push credentials alert kind', () => {
@@ -653,6 +717,11 @@ describe('the job list', () => {
       'reports.sla',
       'ai.ledger-sync',
       'replay.log',
+      'suggestions.build',
+      'affinity.decay',
+      'ml.export',
+      'models.poll',
+      'partitions.ensure',
       'money.poll',
       'money.load',
       'record-reports.export',

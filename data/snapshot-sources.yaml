@@ -132,14 +132,6 @@
     page: https://elections.delaware.gov/candidates/candidatelist/
     link_pattern: '/candidates/candidatelist/sb_fcddt_\d{4}\.html$'
 
-- source: fl-elections
-  state: FL
-  always: true
-  recipe:
-    kind: playwright_export
-    url: https://dos.elections.myflorida.com/candidates/downloadcanlist.asp
-    export_button_text: Download Candidate List
-
 - source: ky-sos-statewide
   state: KY
   always: true

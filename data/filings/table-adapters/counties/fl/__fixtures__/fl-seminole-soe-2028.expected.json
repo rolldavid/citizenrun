@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-seminole-soe-2028|2028-11-07|county judge, group 1|Nathan Skop",
+      "election_kind": "general",
+      "row": {
+        "name": "Nathan Skop",
+        "first_name": "Nathan",
+        "middle_name": null,
+        "last_name": "Skop",
+        "suffix": null,
+        "office_text": "County Judge, Group 1",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=seminole&election=130"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [],
+  "statusLabels": [
+    "Filed"
+  ]
+}

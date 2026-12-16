@@ -1,0 +1,13 @@
+{
+  "url": "https://sos.wyo.gov/Elections/Docs/2024/Results/General/2024_Wyoming_General_Results.zip",
+  "fetchedAt": "2026-12-14T16:58:00.000Z",
+  "sha256": "daf2c096aabdf75f1752c64407d5e146a18ff874ae01206c93dc6da921f5b82c",
+  "contentType": "application/zip",
+  "originalSha256": "71d1918528e25f2c39e4274b57b6ca608a4463776d5ab29079a6456ce7a22541",
+  "transformations": [
+    "rewrote the zip with one of its 3 workbooks, 2024 County General PbP - OFFICIAL.xlsx, and that workbook",
+    "with two of its 23 county sheets, Niobrara and Weston, each unchanged; the other sheets and their drawings were dropped",
+    "the workbook rewritten with its author and last editor names blanked in docProps/core.xml and the local folder path dropped from xl/workbook.xml;",
+    "its printer settings and calculation chain parts dropped; every kept cell unchanged"
+  ]
+}

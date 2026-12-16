@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-25 22:09:06.779857+00",
+      "2026-10-17 07:26:36.934888+00",
+      "{}",
+      "ocd-vote/3739b2d6-b434-4267-b55e-bdc756d6db50",
+      "S-RC 642",
+      "VETO OVERRIDE (2/3)",
+      "{passage}",
+      "2025-06-25",
+      "fail",
+      "ocd-bill/bee58442-32d2-4898-966d-5f14fdfa4181",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280096598&chamber=Senate&serialnumber=642"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1d2b6c3d-010a-40de-a37a-99fc5552c92d",
+        "yes",
+        "18",
+        "ocd-vote/3739b2d6-b434-4267-b55e-bdc756d6db50"
+      ],
+      [
+        "d46802cd-c6b6-4157-b46f-e4f2f34ef57b",
+        "no",
+        "14",
+        "ocd-vote/3739b2d6-b434-4267-b55e-bdc756d6db50"
+      ],
+      [
+        "18f9a985-466d-439c-92ab-7c2e4f467f6e",
+        "other",
+        "3",
+        "ocd-vote/3739b2d6-b434-4267-b55e-bdc756d6db50"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-19 18:31:31.739773+00",
+      "2026-10-17 07:03:26.19867+00",
+      "{\"ld_number\": \"LD 588\"}",
+      "ocd-bill/bee58442-32d2-4898-966d-5f14fdfa4181",
+      "LD 588",
+      "An Act To Enact The Agricultural Employees Concerted Activity Protection Act",
+      "{bill}",
+      "{\"AGRICULTURAL WORKERS\",\"COLLECTIVE BARGAINING\",\"LABOR RELATIONS\"}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-02-19",
+      "2025-06-25",
+      "Placed in Legislative Files (DEAD)",
+      "2025-06-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f0107e0b-7916-4cb7-9a37-de5d0039e3fc",
+        "LD 588 SP 272",
+        "",
+        "ocd-bill/bee58442-32d2-4898-966d-5f14fdfa4181",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

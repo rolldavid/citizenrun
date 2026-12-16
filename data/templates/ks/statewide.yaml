@@ -1,0 +1,572 @@
+schema_version: 1
+state: 'KS'
+calendar_pages:
+  - url: 'https://sos.ks.gov/elections/important-election-dates.html'
+    scope: 'state'
+    notes: "Secretary of State: the important dates of the primary and the general election of the year, with the State Board of Canvassers' last day"
+  - url: 'https://sos.ks.gov/elections/candidate-information.html'
+    scope: 'state'
+    notes: 'Secretary of State: candidate information, with the primary and independent filing deadlines, the offices on the ballot and the filing fees'
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Kansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+        quote: 'The constitutional officers of the executive department shall be the governor, lieutenant governor, secretary of state, and attorney general, who shall have such qualifications as are provided by law.'
+        citation: 'Kan. Const. art. 1, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'The constitutional officers of the executive department shall be the governor, lieutenant governor, secretary of state, and attorney general, who shall have such qualifications as are provided by law.'
+      citation: 'Kan. Const. art. 1, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'Such officers shall be chosen by the electors of this state at the time of voting for members of the legislature in the year 1974 and every four years thereafter, and such officers elected in 1974 and thereafter shall have terms of four years which shall begin on the second Monday of January next after their election, and until their successors are elected and qualified.'
+      citation: 'Kan. Const. art. 1, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'No person may be elected to more than two successive terms as governor nor to more than two successive terms as lieutenant governor.'
+      citation: 'Kan. Const. art. 1, § 1'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'Such officers shall be chosen by the electors of this state at the time of voting for members of the legislature in the year 1974 and every four years thereafter, and such officers elected in 1974 and thereafter shall have terms of four years which shall begin on the second Monday of January next after their election, and until their successors are elected and qualified.'
+      citation: 'Kan. Const. art. 1, § 1'
+    schedule: 'ks_quadrennial'
+    track_set: 'ks_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+      quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
+      citation: 'K.S.A. 25-202(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Every candidate for the office of governor and lieutenant governor shall be a qualified elector and shall be 25 years of age or older by the deadline for filing for such office as provided in K.S.A. 25-205, and amendments thereto.'
+        citation: 'K.S.A. 25-101a(c)'
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Kansas by the filing deadline'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Every candidate for the office of governor and lieutenant governor shall be a qualified elector and shall be 25 years of age or older by the deadline for filing for such office as provided in K.S.A. 25-205, and amendments thereto.'
+        citation: 'K.S.A. 25-101a(c)'
+      - kind: 'residency'
+        value: 'a qualified elector who resides in Kansas, as a candidate and through the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of governor, lieutenant governor, secretary of state, attorney general, state treasurer or state commissioner of insurance, at the time of election or appointment, and during the term of such office, shall be and must remain a qualified elector who resides in the state of Kansas.'
+        citation: 'K.S.A. 25-101a(e)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Kansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+        quote: 'The constitutional officers of the executive department shall be the governor, lieutenant governor, secretary of state, and attorney general, who shall have such qualifications as are provided by law.'
+        citation: 'Kan. Const. art. 1, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'The constitutional officers of the executive department shall be the governor, lieutenant governor, secretary of state, and attorney general, who shall have such qualifications as are provided by law.'
+      citation: 'Kan. Const. art. 1, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'Such officers shall be chosen by the electors of this state at the time of voting for members of the legislature in the year 1974 and every four years thereafter, and such officers elected in 1974 and thereafter shall have terms of four years which shall begin on the second Monday of January next after their election, and until their successors are elected and qualified.'
+      citation: 'Kan. Const. art. 1, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'No person may be elected to more than two successive terms as governor nor to more than two successive terms as lieutenant governor.'
+      citation: 'Kan. Const. art. 1, § 1'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'Such officers shall be chosen by the electors of this state at the time of voting for members of the legislature in the year 1974 and every four years thereafter, and such officers elected in 1974 and thereafter shall have terms of four years which shall begin on the second Monday of January next after their election, and until their successors are elected and qualified.'
+      citation: 'Kan. Const. art. 1, § 1'
+    schedule: 'ks_quadrennial'
+    track_set: 'ks_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+      quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
+      citation: 'K.S.A. 25-202(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Every candidate for the office of governor and lieutenant governor shall be a qualified elector and shall be 25 years of age or older by the deadline for filing for such office as provided in K.S.A. 25-205, and amendments thereto.'
+        citation: 'K.S.A. 25-101a(c)'
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Kansas by the filing deadline'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Every candidate for the office of governor and lieutenant governor shall be a qualified elector and shall be 25 years of age or older by the deadline for filing for such office as provided in K.S.A. 25-205, and amendments thereto.'
+        citation: 'K.S.A. 25-101a(c)'
+      - kind: 'residency'
+        value: 'a qualified elector who resides in Kansas, as a candidate and through the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of governor, lieutenant governor, secretary of state, attorney general, state treasurer or state commissioner of insurance, at the time of election or appointment, and during the term of such office, shall be and must remain a qualified elector who resides in the state of Kansas.'
+        citation: 'K.S.A. 25-101a(e)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Secretary of State of Kansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+        quote: 'The constitutional officers of the executive department shall be the governor, lieutenant governor, secretary of state, and attorney general, who shall have such qualifications as are provided by law.'
+        citation: 'Kan. Const. art. 1, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'The constitutional officers of the executive department shall be the governor, lieutenant governor, secretary of state, and attorney general, who shall have such qualifications as are provided by law.'
+      citation: 'Kan. Const. art. 1, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'Such officers shall be chosen by the electors of this state at the time of voting for members of the legislature in the year 1974 and every four years thereafter, and such officers elected in 1974 and thereafter shall have terms of four years which shall begin on the second Monday of January next after their election, and until their successors are elected and qualified.'
+      citation: 'Kan. Const. art. 1, § 1'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'Such officers shall be chosen by the electors of this state at the time of voting for members of the legislature in the year 1974 and every four years thereafter, and such officers elected in 1974 and thereafter shall have terms of four years which shall begin on the second Monday of January next after their election, and until their successors are elected and qualified.'
+      citation: 'Kan. Const. art. 1, § 1'
+    schedule: 'ks_quadrennial'
+    track_set: 'ks_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+      quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
+      citation: 'K.S.A. 25-202(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Kansas by the filing deadline'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Every candidate for the office of secretary of state, attorney general, state treasurer or state commissioner of insurance shall be a qualified elector of the state of Kansas by the deadline for filing for such office as provided in K.S.A. 25-205, and amendments thereto.'
+        citation: 'K.S.A. 25-101a(b)'
+      - kind: 'residency'
+        value: 'a qualified elector who resides in Kansas, as a candidate and through the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of governor, lieutenant governor, secretary of state, attorney general, state treasurer or state commissioner of insurance, at the time of election or appointment, and during the term of such office, shall be and must remain a qualified elector who resides in the state of Kansas.'
+        citation: 'K.S.A. 25-101a(e)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Kansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+        quote: 'The constitutional officers of the executive department shall be the governor, lieutenant governor, secretary of state, and attorney general, who shall have such qualifications as are provided by law.'
+        citation: 'Kan. Const. art. 1, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'The constitutional officers of the executive department shall be the governor, lieutenant governor, secretary of state, and attorney general, who shall have such qualifications as are provided by law.'
+      citation: 'Kan. Const. art. 1, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'Such officers shall be chosen by the electors of this state at the time of voting for members of the legislature in the year 1974 and every four years thereafter, and such officers elected in 1974 and thereafter shall have terms of four years which shall begin on the second Monday of January next after their election, and until their successors are elected and qualified.'
+      citation: 'Kan. Const. art. 1, § 1'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_001_0001.html'
+      quote: 'Such officers shall be chosen by the electors of this state at the time of voting for members of the legislature in the year 1974 and every four years thereafter, and such officers elected in 1974 and thereafter shall have terms of four years which shall begin on the second Monday of January next after their election, and until their successors are elected and qualified.'
+      citation: 'Kan. Const. art. 1, § 1'
+    schedule: 'ks_quadrennial'
+    track_set: 'ks_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+      quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
+      citation: 'K.S.A. 25-202(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Kansas by the filing deadline'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Every candidate for the office of secretary of state, attorney general, state treasurer or state commissioner of insurance shall be a qualified elector of the state of Kansas by the deadline for filing for such office as provided in K.S.A. 25-205, and amendments thereto.'
+        citation: 'K.S.A. 25-101a(b)'
+      - kind: 'residency'
+        value: 'a qualified elector who resides in Kansas, as a candidate and through the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of governor, lieutenant governor, secretary of state, attorney general, state treasurer or state commissioner of insurance, at the time of election or appointment, and during the term of such office, shall be and must remain a qualified elector who resides in the state of Kansas.'
+        citation: 'K.S.A. 25-101a(e)'
+      - kind: 'other'
+        value: 'licensed to practice law in Kansas'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Every candidate for the office of attorney general must be licensed to practice law within the state of Kansas.'
+        citation: 'K.S.A. 25-101a(d)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'State Treasurer of Kansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'On the Tuesday succeeding the first Monday in November in 1978, and each four years thereafter, there shall be elected a governor and lieutenant governor running together, a secretary of state, an attorney general, a state treasurer and a state commissioner of insurance.'
+        citation: 'K.S.A. 25-101a(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+      quote: 'On the Tuesday succeeding the first Monday in November in 1978, and each four years thereafter, there shall be elected a governor and lieutenant governor running together, a secretary of state, an attorney general, a state treasurer and a state commissioner of insurance.'
+      citation: 'K.S.A. 25-101a(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years: null
+    term_limit_terms: null
+    term_start: null
+    schedule: 'ks_quadrennial'
+    track_set: 'ks_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+      quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
+      citation: 'K.S.A. 25-202(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Kansas by the filing deadline'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Every candidate for the office of secretary of state, attorney general, state treasurer or state commissioner of insurance shall be a qualified elector of the state of Kansas by the deadline for filing for such office as provided in K.S.A. 25-205, and amendments thereto.'
+        citation: 'K.S.A. 25-101a(b)'
+      - kind: 'residency'
+        value: 'a qualified elector who resides in Kansas, as a candidate and through the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of governor, lieutenant governor, secretary of state, attorney general, state treasurer or state commissioner of insurance, at the time of election or appointment, and during the term of such office, shall be and must remain a qualified elector who resides in the state of Kansas.'
+        citation: 'K.S.A. 25-101a(e)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.kansasstatetreasurer.com/'
+  - key: 'commissioner-of-insurance'
+    office_type: 'insurance-commissioner'
+    applies_to: null
+    title: 'Commissioner of Insurance of Kansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'On the Tuesday succeeding the first Monday in November in 1978, and each four years thereafter, there shall be elected a governor and lieutenant governor running together, a secretary of state, an attorney general, a state treasurer and a state commissioner of insurance.'
+        citation: 'K.S.A. 25-101a(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+      quote: 'On the Tuesday succeeding the first Monday in November in 1978, and each four years thereafter, there shall be elected a governor and lieutenant governor running together, a secretary of state, an attorney general, a state treasurer and a state commissioner of insurance.'
+      citation: 'K.S.A. 25-101a(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years: null
+    term_limit_terms: null
+    term_start: null
+    schedule: 'ks_quadrennial'
+    track_set: 'ks_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+      quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
+      citation: 'K.S.A. 25-202(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Kansas by the filing deadline'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Every candidate for the office of secretary of state, attorney general, state treasurer or state commissioner of insurance shall be a qualified elector of the state of Kansas by the deadline for filing for such office as provided in K.S.A. 25-205, and amendments thereto.'
+        citation: 'K.S.A. 25-101a(b)'
+      - kind: 'residency'
+        value: 'a qualified elector who resides in Kansas, as a candidate and through the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of governor, lieutenant governor, secretary of state, attorney general, state treasurer or state commissioner of insurance, at the time of election or appointment, and during the term of such office, shall be and must remain a qualified elector who resides in the state of Kansas.'
+        citation: 'K.S.A. 25-101a(e)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://insurance.kansas.gov/'
+  - key: 'kpers-board-member-elected-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Board of Trustees of the Kansas Public Employees Retirement System, members elected by the members and retirants of the system'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_049_0005.html'
+        quote: '(2) two retirement system members elected by the members and retirants of the system as provided in K.S.A. 74-4909(12), and amendments thereto.'
+        citation: 'K.S.A. 74-4905(a)(2)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 9
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_049_0005.html'
+      quote: 'Such board established on July 1, 1993, shall consist of nine members, as follows:'
+      citation: 'K.S.A. 74-4905(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_049_0005.html'
+      quote: 'Except as provided by this paragraph and paragraph (2), all members of the board as provided in subsection (a)(1) and (a)(2) shall serve four-year terms,'
+      citation: 'K.S.A. 74-4905(b)(1)'
+    term_limit_terms: null
+    schedule: 'ks_pension_board'
+    track_set: 'ks_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "an active or retired member of the system (KPERS, the Kansas police and firemen's retirement system or the retirement system for judges)"
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_049_0005.html'
+        quote: 'As provided in this subsection, only active and retired members of the system shall be eligible to be elected to the board and only active and retired members of the system shall be eligible to elect the two retirement system members pursuant to this subsection.'
+        citation: 'K.S.A. 74-4905(a)(2)'
+      - kind: 'other'
+        value: 'one seat for a member in school employment and one for a member other than in school employment'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_049_0005.html'
+        quote: 'Of the two retirement system members elected pursuant to this subsection, one shall be a member of the retirement system who is in school employment as provided in K.S.A. 74-4931 et seq., and amendments thereto and one shall be a member of the retirement system other than a member who is in school employment.'
+        citation: 'K.S.A. 74-4905(a)(2)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0002.html'
+      quote: 'Senators shall be elected for four year terms.'
+      citation: 'Kan. Const. art. 2, § 2'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0002.html'
+      quote: 'The terms of representatives and senators shall commence on the second Monday of January of the year following election.'
+      citation: 'Kan. Const. art. 2, § 2'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+      quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
+      citation: 'K.S.A. 25-202(a)'
+    pay: null
+    schedule: 'ks_legislature'
+    track_set: 'ks_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'a qualified elector who resides in the district, as a candidate and through the term'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0004.html'
+        quote: 'During the time that any person is a candidate for nomination or election to the legislature and during the term of each legislator, such candidate or legislator shall be and remain a qualified elector who resides in his or her district.'
+        citation: 'Kan. Const. art. 2, § 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress and no civil officer or employee of the United States may be a member of the Legislature'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0005.html'
+        quote: 'No member of congress and no civil officer or employee of the United States or of any department, agency, or instrumentality thereof shall be eligible to be a member of the legislature.'
+        citation: 'Kan. Const. art. 2, § 5'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0002.html'
+      quote: 'Representatives shall be elected for two year terms.'
+      citation: 'Kan. Const. art. 2, § 2'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0002.html'
+      quote: 'The terms of representatives and senators shall commence on the second Monday of January of the year following election.'
+      citation: 'Kan. Const. art. 2, § 2'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+      quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
+      citation: 'K.S.A. 25-202(a)'
+    pay: null
+    schedule: 'ks_legislature'
+    track_set: 'ks_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'a qualified elector who resides in the district, as a candidate and through the term'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0004.html'
+        quote: 'During the time that any person is a candidate for nomination or election to the legislature and during the term of each legislator, such candidate or legislator shall be and remain a qualified elector who resides in his or her district.'
+        citation: 'Kan. Const. art. 2, § 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress and no civil officer or employee of the United States may be a member of the Legislature'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0005.html'
+        quote: 'No member of congress and no civil officer or employee of the United States or of any department, agency, or instrumentality thereof shall be eligible to be a member of the legislature.'
+        citation: 'Kan. Const. art. 2, § 5'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+      quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
+      citation: 'K.S.A. 25-202(a)'
+    schedule: 'ks_biennial'
+    track_set: 'ks_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+      quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
+      citation: 'K.S.A. 25-202(a)'
+    schedule: 'ks_biennial'
+    track_set: 'ks_partisan'
+eligibility_common:
+  - kind: 'other'
+    value: 'a candidate may not file both as a party candidate in the primary and as an independent in the general election that follows'
+    source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+    quote: 'No candidate for any national, state, county or township office shall file for office as a partisan candidate in a primary election and also file for office as an independent candidate for any national, state, county or township office in the general election immediately following.'
+    citation: 'K.S.A. 25-202(c)'
+  - kind: 'registered_voter'
+    value: 'an independent candidate: not affiliated with a party'
+    source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0003.html'
+    quote: 'No person who has declared and retains a party affiliation in accordance with K.S.A. 25-3301, and amendments thereto, shall be eligible to accept an independent nomination for any office.'
+    citation: 'K.S.A. 25-303(b)'

@@ -11,11 +11,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { azRules } from '@citizenrun/rules/states/az';
 import { azSchoolsPart } from '@citizenrun/rules/states/az/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { PowerEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -572,5 +574,296 @@ describe('AZ school and education boards', () => {
     ]);
     // A dependent district's placeholder has no elections.
     expect(elections(MARICOPA_REGIONAL)).toEqual([]);
+  });
+});
+
+// The statute pass (D-942): the merged template, data/templates/az/ composed from every family's
+// fragment, expanded with the registered module over this family's saved units. Every expected
+// value is written by hand from the fragment and the cited sections.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'az');
+const ARS_15 = 'https://www.azleg.gov/ars/15';
+
+type PowerRow = readonly [string, number, string | null, string | null];
+
+/** A school district governing board: A.R.S. 15-341(A)(1), 15-991(B) and 15-502(A). */
+const BOARD_POWERS: readonly PowerRow[] = [
+  [
+    'school-governance',
+    3,
+    `${ARS_15}/00341.htm`,
+    'Prescribe and enforce policies and procedures to govern the schools that are not inconsistent with the laws or rules prescribed by the state board of education.',
+  ],
+  [
+    'property-tax-levy',
+    2,
+    `${ARS_15}/00991.htm`,
+    'The county school superintendent must prepare and file with the governing board of each school district in the county and the property tax oversight commission on or before July 25 of each year a written estimate of the amount of monies required by each school district for the ensuing school year based on the proposed budget adopted by each school district governing board.',
+  ],
+  [
+    'public-employee-bargaining',
+    3,
+    `${ARS_15}/00502.htm`,
+    'The governing board at any time may employ and fix the salaries and benefits of employees necessary for the succeeding year.',
+  ],
+];
+
+/** A career technical education district board: its management, courses and salaries (15-393(A)). */
+const CTE_SENTENCE =
+  'The management and control of a career technical education district are vested in the career technical education district governing board, including the content and quality of the courses offered by the district, the quality of teachers who provide instruction on behalf of the district, the salaries of teachers who provide instruction on behalf of the district and the reimbursement of other entities for the facilities used by the district.';
+const CTE_POWERS: readonly PowerRow[] = [
+  ['school-governance', 3, `${ARS_15}/00393.htm`, CTE_SENTENCE],
+  ['public-employee-bargaining', 3, `${ARS_15}/00393.htm`, CTE_SENTENCE],
+];
+
+/** A community college district board: 15-1445(1), 15-1461.01(A)(4) and 15-1444(A)(7). */
+const COLLEGE_POWERS: readonly PowerRow[] = [
+  [
+    'school-governance',
+    3,
+    `${ARS_15}/01445.htm`,
+    'Adopt policies for the government of the community colleges under its jurisdiction.',
+  ],
+  [
+    'property-tax-levy',
+    3,
+    `${ARS_15}/01461-01.htm`,
+    'The district board shall consider a motion to levy the increased property taxes by roll call vote.',
+  ],
+  [
+    'public-employee-bargaining',
+    3,
+    `${ARS_15}/01444.htm`,
+    'Determine the salaries of persons it appoints and employs.',
+  ],
+];
+
+/** The county school superintendent shares the special school district elections (15-302(A)(8)). */
+const COUNTY_SUPERINTENDENT_POWERS: readonly PowerRow[] = [
+  [
+    'election-administration',
+    2,
+    `${ARS_15}/00302.htm`,
+    'Be responsible, in cooperation with the school district governing boards and the board of supervisors, for all special school district elections.',
+  ],
+];
+
+/** The Superintendent of Public Instruction is one of the bodies of Const. art. 11, § 2. */
+const STATE_SUPERINTENDENT_POWERS: readonly PowerRow[] = [
+  [
+    'state-education-policy',
+    2,
+    'https://www.azleg.gov/const/11/2.htm',
+    'The general conduct and supervision of the public school system shall be vested in a state board of education, a state superintendent of public instruction, county school superintendents, and such governing boards for the state institutions as may be provided by law.',
+  ],
+];
+
+const BOARD_ENTRIES: readonly (readonly [string, string])[] = [
+  ['elementary-school-district', 'elementary-school-board'],
+  ['union-high-school-district', 'union-high-school-board'],
+  ['unified-school-district', 'unified-school-board'],
+  ['non-operating-school-district', 'non-operating-school-board'],
+];
+const CTE_ENTRY = ['career-technical-education-district', 'cte-district-board'] as const;
+const COLLEGE_KEYS = [
+  'college-precinct-board',
+  'maricopa-college-precinct-board',
+  'maricopa-college-at-large-board',
+] as const;
+
+function byPowerId(a: PowerRow, b: PowerRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+describe('Arizona statute pass, school', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: azRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(ownerKey: string, key: string) {
+    const entry = templateOfficeEntries(merged.template.template).find(
+      (e) => e.ownerKey === ownerKey && e.entry.key === key,
+    )?.entry;
+    if (entry === undefined) {
+      throw new Error(`no entry ${ownerKey}/${key}`);
+    }
+    return entry;
+  }
+
+  function stateSuperintendent() {
+    const entry = merged.template.template.statewide.find(
+      (e) => e.key === 'superintendent-of-public-instruction',
+    );
+    if (entry === undefined) {
+      throw new Error('no Superintendent of Public Instruction');
+    }
+    return entry;
+  }
+
+  function mergedOffices(jurisdictionKey: string, officeType: string) {
+    return merged.expand.offices.filter(
+      (o) => o.jurisdiction_key === jurisdictionKey && o.office_type_id === officeType,
+    );
+  }
+
+  function mergedOffice(jurisdictionKey: string, officeType: string) {
+    const found = mergedOffices(jurisdictionKey, officeType);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(
+        `expected one ${officeType} of ${jurisdictionKey}, got ${String(found.length)}`,
+      );
+    }
+    return office;
+  }
+
+  function powerRows(slug: string): PowerRow[] {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote])
+      .sort(byPowerId);
+  }
+
+  function entryPowers(entry: { readonly powers: readonly PowerEntry[] }): PowerRow[] {
+    return entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.quote]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const [type, key] of BOARD_ENTRIES) {
+      expect(entryPowers(mergedEntry(type, key)), key).toEqual(BOARD_POWERS);
+    }
+    expect(entryPowers(mergedEntry(...CTE_ENTRY))).toEqual(CTE_POWERS);
+    for (const key of COLLEGE_KEYS) {
+      expect(entryPowers(mergedEntry('community-college-district', key)), key).toEqual(
+        COLLEGE_POWERS,
+      );
+    }
+    expect(entryPowers(mergedEntry('county', 'county-school-superintendent'))).toEqual(
+      COUNTY_SUPERINTENDENT_POWERS,
+    );
+    expect(entryPowers(stateSuperintendent())).toEqual(STATE_SUPERINTENDENT_POWERS);
+
+    // The expansion writes them with their quotes and sources, in place of the type's national
+    // defaults (school-tax-abatements is not carried).
+    for (const unit of [KYRENE, TEMPE_UNION, MESA, BLUE]) {
+      expect(powerRows(mergedOffice(unit, 'school-board').slug), unit).toEqual(
+        [...BOARD_POWERS].sort(byPowerId),
+      );
+    }
+    const cte = mergedOffices(EVIT, 'school-board');
+    expect(cte).toHaveLength(5);
+    for (const office of cte) {
+      expect(powerRows(office.slug), office.title).toEqual([...CTE_POWERS].sort(byPowerId));
+    }
+    const colleges = [
+      ...mergedOffices(PIMA_COLLEGE, 'community-college-board'),
+      ...mergedOffices(MARICOPA_COLLEGE, 'community-college-board'),
+    ];
+    expect(colleges).toHaveLength(11);
+    for (const office of colleges) {
+      expect(powerRows(office.slug), office.title).toEqual([...COLLEGE_POWERS].sort(byPowerId));
+    }
+    for (const county of [MARICOPA, GREENLEE]) {
+      expect(powerRows(mergedOffice(county, 'school-superintendent').slug), county).toEqual(
+        COUNTY_SUPERINTENDENT_POWERS,
+      );
+    }
+    expect(powerRows(mergedOffice('state:AZ', 'state-education-board').slug)).toEqual(
+      STATE_SUPERINTENDENT_POWERS,
+    );
+  });
+
+  it('a dependent district has no board and no powers', () => {
+    // A county regional district is the step 3 placeholder (15-308(A)), with no office_powers rows.
+    const placeholder = mergedOffice(MARICOPA_REGIONAL, 'school-board');
+    expect(placeholder.placeholder).toBe(true);
+    expect(powerRows(placeholder.slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 15-424(B): four years from 1 January next following the election, for every school district
+    // board and, through 15-393(C)(5), the career technical education district boards.
+    const board = {
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      source_url: `${ARS_15}/00424.htm`,
+      quote:
+        "Except as provided in subsection C of this section and sections 15-429 and 15-430, the term of office for each member shall be four years from January 1 next following the member's election.",
+      citation: 'A.R.S. § 15-424(B)',
+    };
+    for (const [type, key] of [...BOARD_ENTRIES, CTE_ENTRY]) {
+      expect(mergedEntry(type, key).term_start, key).toEqual(board);
+    }
+    // The county superintendent: Const. art. 12, § 3, 1 January next after the election.
+    const county = mergedEntry('county', 'county-school-superintendent').term_start;
+    expect([county?.value, county?.source_url, county?.citation]).toEqual([
+      { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      'https://www.azleg.gov/const/12/3.htm',
+      'Ariz. Const. art. 12, § 3',
+    ]);
+    // The Superintendent of Public Instruction: Const. art. 5, § 1(A), the first Monday of January
+    // next after the general election.
+    const state = stateSuperintendent().term_start;
+    expect([state?.value, state?.source_url, state?.citation]).toEqual([
+      { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+      'https://www.azleg.gov/const/5/1.htm',
+      'Ariz. Const. art. 5, § 1(A)',
+    ]);
+    // A board member elected on 3 November 2026 takes office on 1 January 2027, the county
+    // superintendent elected in 2028 on 1 January 2029, and the state superintendent elected in
+    // 2026 on Monday 4 January 2027.
+    expect(termStartDate(board.value, 2026)).toBe('2027-01-01');
+    expect(county === null ? null : termStartDate(county.value, 2028)).toBe('2029-01-01');
+    expect(state === null ? null : termStartDate(state.value, 2026)).toBe('2027-01-04');
+    // No section read fixes when a community college board member's term begins (15-1441, 15-1443).
+    for (const key of COLLEGE_KEYS) {
+      expect(mergedEntry('community-college-district', key).term_start, key).toBeNull();
+    }
+  });
+
+  it('school and college board pay is not known yet', () => {
+    // Title 15 fixes no compensation and no ceiling for a board member: 15-342(5) and 15-1406(B)
+    // allow only the reimbursement of travel expenses.
+    for (const [type, key] of [
+      ...BOARD_ENTRIES,
+      CTE_ENTRY,
+      ...COLLEGE_KEYS.map((k) => ['community-college-district', k] as const),
+    ]) {
+      expect(mergedEntry(type, key).pay, key).toBeNull();
+    }
+    const offices = [
+      ...mergedOffices(KYRENE, 'school-board'),
+      ...mergedOffices(PIMA_COLLEGE, 'community-college-board'),
+    ];
+    expect(offices).toHaveLength(6);
+    for (const office of offices) {
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_max_cents, office.pay_max_period],
+        office.title,
+      ).toEqual([null, null, null, null]);
+    }
+  });
+
+  it('elected superintendents, and no elected regents', () => {
+    for (const [county, name] of [
+      [MARICOPA, 'Maricopa'],
+      [GREENLEE, 'Greenlee'],
+    ] as const) {
+      const office = mergedOffice(county, 'school-superintendent');
+      expect([office.title, office.seats]).toEqual([`${name} County School Superintendent`, 1]);
+    }
+    const state = mergedOffice('state:AZ', 'state-education-board');
+    expect([state.title, state.seats]).toEqual(['Superintendent of Public Instruction', 1]);
+    // The regents are appointed (Const. art. 11, § 5), as are the district superintendents
+    // (15-503(A)(1)).
+    expect(merged.expand.offices.filter((o) => o.office_type_id === 'university-regent')).toEqual(
+      [],
+    );
   });
 });

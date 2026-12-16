@@ -1,0 +1,707 @@
+// Kansas's template, the folder data/templates/ks/ merged from its family fragments, expanded in
+// process with the registered module composed from its family parts (PIPE-state-unit; D-950): over
+// each family's own saved units. Every expected value below is written by hand from the fragments,
+// the captures' listing rows, the cited sections and the calendars the fixtures reproduce: each
+// party's primary on the first Tuesday of August (K.S.A. 25-203), 4 August 2026 and 1 August 2028;
+// the general on the Tuesday succeeding the first Monday in November (25-101(a)), 3 November 2026
+// and 7 November 2028; city, school and college elections on the first Tuesday of August and the
+// Tuesday after the first Monday in November of odd years (25-21a01(a), 25-2010, 71-1413), 3 August
+// and 2 November 2027, 7 August and 6 November 2029; declarations by noon on June 1, moved off a
+// Saturday, Sunday or holiday (25-205(a), 25-21a03(b)). The window runs from 400 days before
+// 14 December 2026 (9 November 2025) to 1,095 days after it (13 December 2029). Stage 2 ran before
+// the state had a template, so its legislative and congressional refs carry no schedule; the test
+// gives the ones it reads what stage 2 gives a ref from the statewide fragment's entries, written
+// by hand.
+import { join } from 'node:path';
+import { rulesFor } from '@citizenrun/rules';
+import { ksRules } from '@citizenrun/rules/states/ks';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun, PilotUnits } from './harness.ts';
+
+const TODAY = '2026-12-14';
+const NOW = new Date('2026-12-14T12:00:00.000Z');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ks');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ks');
+/** Each family's saved units, by the folder that holds them. */
+const CAPTURES = [
+  'statewide',
+  'counties/four',
+  'counties/unified',
+  'municipal',
+  'schools',
+  'special-districts',
+  'special-districts/others',
+  'courts/four',
+  'courts/unified',
+  'party',
+] as const;
+type Capture = (typeof CAPTURES)[number];
+type Family = keyof typeof FAMILY_OFFICE_TYPES;
+
+const STATE = 'state:KS';
+const STATE_DISTRICT = 'tiger:state:20';
+const SEDGWICK = 'census:164658';
+const WALLACE = 'census:104660'; // in the mountain zone (49 CFR 71.7(d))
+const JOHNSON = 'census:208083'; // a charter county
+const DOUGLAS = 'census:164630'; // a board of five, cited
+const KANSAS_CITY = 'census:164911'; // the Unified Government of Wyandotte County, a city unit
+const GREELEY = 'census:164742'; // Greeley County unified government, a city unit
+const LAWRENCE = 'census:184274'; // first class
+const EUDORA = 'census:126890'; // second class
+const LECOMPTON = 'census:164724'; // third class
+const OVERLAND_PARK = 'census:208111';
+const WAKARUSA = 'census:127036';
+const KCK_USD = 'census:213286';
+const FORT_LEAVENWORTH = 'census:203196'; // an appointed board (K.S.A. 72-1210(a))
+const WASHBURN = 'census:179627'; // appointed regents (K.S.A. 13-13a04)
+const KCKCC = 'census:105315';
+const BUTLER = 'census:210341';
+const WATER_ONE = 'census:148355';
+const JOHNSON_CONSERVATION = 'census:148354';
+const CROSS_CREEK_WATERSHED = 'census:127493';
+const MERRIAM_DRAINAGE = 'census:190313'; // no block classifies it
+const JOHNSON_RURAL_WATER = 'census:127363'; // members elect the board
+const LINN_BOURBON_HOSPITAL = 'census:138433'; // no block classifies it
+const DOUGLAS_DEMOCRATS = 'party:KS:20045:democratic';
+const SALINE_REPUBLICANS = 'party:KS:20169:republican';
+
+const PARTISAN: Partial<OfficeRefRow> = { track_set: 'ks_partisan', partisan: true };
+const BIENNIAL: Partial<OfficeRefRow> = { ...PARTISAN, schedule: 'ks_biennial' };
+/** What stage 2 gives a ref from the statewide fragment (PIPE-known-bodies), written by hand. */
+const FROM_FRAGMENT: Readonly<Record<string, Partial<OfficeRefRow>>> = {
+  // Every senator together, 2024 and every fourth year (K.S.A. 25-101(a)(8)).
+  'tiger:sldu:20001': {
+    ...PARTISAN,
+    schedule: 'ks_legislature',
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2024 }],
+    stagger_group: 'A',
+    term_years: 4,
+  },
+  // The House every even year (Kan. Const. art. 2, § 2).
+  'tiger:sldl:20001': {
+    ...PARTISAN,
+    schedule: 'ks_legislature',
+    stagger: [{ group: 'A', seats: 1, every: 2, first: 2024 }],
+    stagger_group: 'A',
+    term_years: 2,
+  },
+  'tiger:cd:2001': BIENNIAL,
+};
+
+type Row = [string, string, number, boolean];
+
+const runs = new Map<Capture, PilotRun>();
+let statewideUnits: PilotUnits;
+
+function capture(name: Capture): PilotRun {
+  const found = runs.get(name);
+  if (found === undefined) {
+    throw new Error(`no run for ${name}`);
+  }
+  return found;
+}
+
+function byFirst(a: readonly unknown[], b: readonly unknown[]): number {
+  const left = JSON.stringify(a);
+  const right = JSON.stringify(b);
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+/** The unit's offices of one family, as [title, type, seats, placeholder], sorted. */
+function rows(run: PilotRun, jurisdictionKey: string, family: Family): Row[] {
+  return officesOf(run, jurisdictionKey)
+    .filter((o) => FAMILY_OFFICE_TYPES[family].includes(o.office_type_id))
+    .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder])
+    .sort(byFirst);
+}
+
+function officeByTitle(run: PilotRun, jurisdictionKey: string, title: string) {
+  const found = officesOf(run, jurisdictionKey).filter((o) => o.title === title);
+  const [office] = found;
+  if (office === undefined || found.length !== 1) {
+    throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+  }
+  return office;
+}
+
+/** Each election of the office as `date kind party`. */
+function dates(run: PilotRun, slug: string): string[] {
+  return electionsOf(run, slug).map((e) => `${e.election_date} ${e.kind} ${String(e.party)}`);
+}
+
+function datesOf(run: PilotRun, jurisdictionKey: string, title: string): string[] {
+  return dates(run, officeByTitle(run, jurisdictionKey, title).slug);
+}
+
+/** The tracks of the office's election on `date` (and of `party`), as [track, opens, closes, time]. */
+function tracksOn(
+  run: PilotRun,
+  slug: string,
+  date: string,
+  party: string | null = null,
+): [string, string | null, string | null, string | null][] {
+  const election = electionsOf(run, slug).find(
+    (e) => e.election_date === date && e.party === party,
+  );
+  if (election === undefined) {
+    throw new Error(`no election on ${date} for ${String(party)}`);
+  }
+  return tracksOf(run, election.source_key)
+    .map((t): [string, string | null, string | null, string | null] => [
+      t.track,
+      t.opens_on,
+      t.closes_on,
+      t.closes_time,
+    ])
+    .sort(byFirst);
+}
+
+beforeAll(async () => {
+  for (const name of CAPTURES) {
+    const loaded = await loadPilotUnits(join(FIXTURE, name));
+    const units =
+      name === 'statewide'
+        ? {
+            ...loaded,
+            knownRefs: loaded.knownRefs.map((ref) => ({
+              ...ref,
+              ...(FROM_FRAGMENT[ref.district_key] ??
+                (ref.office_type_id === 'us-senate' ? BIENNIAL : {})),
+            })),
+          }
+        : loaded;
+    if (name === 'statewide') {
+      statewideUnits = units;
+    }
+    runs.set(
+      name,
+      await runPilotExpansion({
+        templatePath: TEMPLATE,
+        rules: ksRules,
+        units,
+        today: TODAY,
+        now: NOW,
+      }),
+    );
+  }
+}, 300_000);
+
+const PARTY_CYCLE = (primary: string, general: string) => [
+  `${primary} primary democratic`,
+  `${primary} primary republican`,
+  `${general} general null`,
+];
+const Y2026 = PARTY_CYCLE('2026-08-04', '2026-11-03');
+const Y2028 = PARTY_CYCLE('2028-08-01', '2028-11-07');
+const RETAINED = ['2026-11-03 retention null', '2028-11-07 retention null'];
+const LOCAL = [
+  '2027-08-03 primary null',
+  '2027-11-02 general null',
+  '2029-08-07 primary null',
+  '2029-11-06 general null',
+];
+
+const EXECUTIVES: Row[] = (
+  [
+    ['Attorney General of Kansas', 'attorney-general'],
+    ['Commissioner of Insurance of Kansas', 'insurance-commissioner'],
+    ['Governor of Kansas', 'governor'],
+    ['Lieutenant Governor of Kansas', 'statewide-executive-other'],
+    ['Secretary of State of Kansas', 'secretary-of-state'],
+    ['State Treasurer of Kansas', 'state-treasurer'],
+  ] as const
+).map(([title, type]): Row => [title, type, 1, false]);
+const TRUSTEES =
+  'Board of Trustees of the Kansas Public Employees Retirement System, members elected by the members and retirants of the system';
+
+/** A board of `n` commissioners elected by district (K.S.A. 19-202). */
+function commissioners(county: string, n: number): Row[] {
+  return Array.from({ length: n }, (_, i): Row => [
+    `${county} Commissioner, District ${String(i + 1)}`,
+    'county-commission',
+    1,
+    false,
+  ]);
+}
+
+/** The county officers of 25-101(a)(10) a county elects, by name. */
+function officers(county: string, names: readonly string[]): Row[] {
+  const types: Record<string, string> = {
+    Attorney: 'district-attorney',
+    Clerk: 'county-clerk',
+    'Register of Deeds': 'county-row-other',
+    Sheriff: 'sheriff',
+    Treasurer: 'county-treasurer',
+  };
+  return names.map((name): Row => [`${county} ${name}`, types[name] ?? '', 1, false]);
+}
+
+function sorted(list: Row[]): Row[] {
+  return [...list].sort(byFirst);
+}
+
+describe('Kansas, the merged template', () => {
+  it('the template validates', async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(text, {
+      state: 'KS',
+      officeTypeIds,
+      powerIds,
+      rules: ksRules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+    if (!result.ok) {
+      return;
+    }
+    const { template } = result;
+    expect([template.state, template.name, template.rules_module]).toEqual(['KS', 'Kansas', 'ks']);
+    expect(template.legislature.map((chamber) => chamber.office_type)).toEqual([
+      'state-senate',
+      'state-house',
+    ]);
+    expect(template.parties_with_primaries).toEqual(['democratic', 'republican']);
+  });
+
+  it('the registered module is the composed one', () => {
+    expect(rulesFor('KS')).toBe(ksRules);
+  });
+
+  it("the merged template expands each family's unit", () => {
+    // Statewide: the six executive officers (K.S.A. 25-101a(a)) and the retirement system's two
+    // member-elected trustees (K.S.A. 74-4905(a)), on the state's district.
+    const statewide = capture('statewide');
+    expect(rows(statewide, STATE, 'statewide')).toEqual(
+      sorted([...EXECUTIVES, [TRUSTEES, 'pension-board', 2, false]]),
+    );
+    // The schools family's ten State Board of Education members, one a member district (Kan.
+    // Const. art. 6, § 3(a)).
+    expect(rows(statewide, STATE, 'schools')).toEqual(
+      [1, 10, 2, 3, 4, 5, 6, 7, 8, 9].map((n): Row => [
+        `State Board of Education, District ${String(n)}`,
+        'state-education-board',
+        1,
+        false,
+      ]),
+    );
+    expect(
+      officesOf(statewide, STATE)
+        .filter((o) => EXECUTIVES.some(([title]) => title === o.title))
+        .every((o) => o.district_key === STATE_DISTRICT),
+    ).toBe(true);
+    // Stage 2's refs: 40 Senate and 125 House districts, 4 congressional districts and the two
+    // U.S. Senate seats.
+    const count = (type: string) =>
+      statewideUnits.knownRefs.filter((r) => r.office_type_id === type).length;
+    expect([
+      count('state-senate'),
+      count('state-house'),
+      count('us-house'),
+      count('us-senate'),
+    ]).toEqual([40, 125, 4, 2]);
+
+    // Counties: Wallace on the default board of three and the five officers; Douglas's cited board
+    // of five, its district attorney (K.S.A. 22a-101) in place of a county attorney; Johnson's
+    // charter chair and six districts, three officers appointed.
+    const four = capture('counties/four');
+    expect(rows(four, WALLACE, 'counties')).toEqual(
+      sorted([
+        ...commissioners('Wallace County', 3),
+        ...officers('Wallace County', [
+          'Attorney',
+          'Clerk',
+          'Register of Deeds',
+          'Sheriff',
+          'Treasurer',
+        ]),
+      ]),
+    );
+    expect(rows(four, JOHNSON, 'counties')).toEqual(
+      sorted([
+        ['Johnson County Board of County Commissioners Chair', 'county-commission', 1, false],
+        ...commissioners('Johnson County', 6),
+        ['Johnson County Sheriff', 'sheriff', 1, false],
+        ['District Attorney, 10th Judicial District', 'district-attorney', 1, false],
+      ]),
+    );
+    const unified = capture('counties/unified');
+    expect(rows(unified, DOUGLAS, 'counties')).toEqual(
+      sorted([
+        ...commissioners('Douglas County', 5),
+        ...officers('Douglas County', ['Clerk', 'Register of Deeds', 'Sheriff', 'Treasurer']),
+        ['District Attorney, 7th Judicial District', 'district-attorney', 1, false],
+      ]),
+    );
+    // The Unified Government of Wyandotte County: the counties family's district attorney, the
+    // municipal family's mayor/CEO and commission (K.S.A. 12-344).
+    expect(rows(unified, KANSAS_CITY, 'counties')).toEqual([
+      ['District Attorney, 29th Judicial District', 'district-attorney', 1, false],
+    ]);
+    expect(rows(unified, KANSAS_CITY, 'municipal')).toEqual(
+      sorted([
+        ...Array.from({ length: 8 }, (_, i): Row => [
+          `Kansas City city Commission, District ${String(i + 1)}`,
+          'city-council',
+          1,
+          false,
+        ]),
+        ['Kansas City city Commission, At-Large', 'city-council', 2, false],
+        ['Kansas City city Mayor/CEO', 'mayor', 1, false],
+      ]),
+    );
+
+    // Municipal: a city of each class, Overland Park's six wards of two, a township's officers.
+    const municipal = capture('municipal');
+    expect(rows(municipal, LECOMPTON, 'municipal')).toEqual([
+      ['Lecompton city City Council', 'city-council', 5, false],
+      ['Lecompton city Mayor', 'mayor', 1, false],
+    ]);
+    expect(rows(municipal, EUDORA, 'municipal')).toEqual([
+      ['Eudora city City Council', 'city-council', 1, true],
+      ['Eudora city City Treasurer', 'city-officer', 1, false],
+      ['Eudora city Mayor', 'mayor', 1, false],
+    ]);
+    expect(rows(municipal, LAWRENCE, 'municipal')).toEqual([
+      ['Lawrence city Governing Body', 'city-council', 1, true],
+    ]);
+    expect(rows(municipal, OVERLAND_PARK, 'municipal')).toEqual(
+      sorted([
+        ...Array.from({ length: 6 }, (_, i): Row => [
+          `Overland Park city City Council, Ward ${String(i + 1)}`,
+          'city-council',
+          2,
+          false,
+        ]),
+        ['Overland Park city Mayor', 'mayor', 1, false],
+      ]),
+    );
+    expect(rows(municipal, WAKARUSA, 'municipal')).toEqual([
+      ['Wakarusa township Clerk', 'township-officer', 1, false],
+      ['Wakarusa township Treasurer', 'township-officer', 1, false],
+      ['Wakarusa township Trustee', 'township-board', 1, false],
+    ]);
+
+    // Schools: a unified district's seven (K.S.A. 72-1072), community college trustees (seven
+    // under its plan; the statute's six), the ten State Board members on the state.
+    const schools = capture('schools');
+    expect(rows(schools, KCK_USD, 'schools')).toEqual([
+      ['Kansas City Unified School District 500 Board of Education', 'school-board', 7, false],
+    ]);
+    expect(rows(schools, KCKCC, 'schools')).toEqual([
+      [
+        'Kansas City Community College District Board of Trustees',
+        'community-college-board',
+        7,
+        false,
+      ],
+    ]);
+    expect(rows(schools, BUTLER, 'schools')).toEqual([
+      ['Butler County Community College Board of Trustees', 'community-college-board', 6, false],
+    ]);
+    expect(officeByTitle(schools, STATE, 'State Board of Education, District 7').district_key).toBe(
+      'parent_fallback:state:KS:district-7',
+    );
+
+    // Special districts: Water District No. 1's seven (K.S.A. 19-3505(b)), five conservation
+    // supervisors (K.S.A. 2-1907); a rural water district's members elect its board: no office.
+    const districts = capture('special-districts');
+    expect(rows(districts, WATER_ONE, 'special-districts')).toEqual([
+      ['Water District No. 1 of Johnson County Board Member', 'water-district-board', 7, false],
+    ]);
+    expect(rows(districts, JOHNSON_CONSERVATION, 'special-districts')).toEqual([
+      [
+        'Johnson County Conservation District Supervisor',
+        'soil-water-conservation-board',
+        5,
+        false,
+      ],
+    ]);
+    expect(officesOf(districts, JOHNSON_RURAL_WATER)).toEqual([]);
+
+    // Courts: the appellate courts and the captured counties' district courts on the state, each
+    // on its county union; a district magistrate judge on Wallace County (K.S.A. 20-338).
+    const courts = capture('courts/four');
+    expect(
+      officesOf(courts, STATE)
+        .filter((o) => FAMILY_OFFICE_TYPES.courts.includes(o.office_type_id))
+        .map((o) => [o.title, o.office_type_id, o.seats, o.district_key])
+        .sort(byFirst),
+    ).toEqual(
+      [
+        [
+          'District Judge, 10th Judicial District',
+          'trial-judge',
+          16,
+          'county_union:KS:court-district-10',
+        ],
+        [
+          'District Judge, 15th Judicial District',
+          'trial-judge',
+          2,
+          'county_union:KS:court-district-15',
+        ],
+        [
+          'District Judge, 18th Judicial District',
+          'trial-judge',
+          24,
+          'county_union:KS:court-district-18',
+        ],
+        [
+          'District Judge, 21st Judicial District',
+          'trial-judge',
+          3,
+          'county_union:KS:court-district-21',
+        ],
+        ['Judge, Kansas Court of Appeals', 'state-appellate-judge', 14, STATE_DISTRICT],
+        ['Justice, Kansas Supreme Court', 'state-appellate-judge', 7, STATE_DISTRICT],
+      ].sort(byFirst),
+    );
+    expect(rows(courts, WALLACE, 'courts')).toEqual([
+      ['Wallace County District Magistrate Judge', 'trial-judge', 1, false],
+    ]);
+    expect(rows(courts, SEDGWICK, 'courts')).toEqual([]);
+
+    // Party: one precinct committee office per county and primary party (K.S.A. 25-3801(a)).
+    const party = capture('party');
+    expect(
+      officesOf(party, SALINE_REPUBLICANS).map((o) => [
+        o.title,
+        o.office_type_id,
+        o.seats,
+        o.placeholder,
+        o.district_key,
+      ]),
+    ).toEqual([
+      [
+        'Saline County Republican Party Precinct Committeeman or Committeewoman',
+        'party-precinct-committee',
+        1,
+        true,
+        `county_approx:${SALINE_REPUBLICANS}`,
+      ],
+    ]);
+  });
+
+  it('a unit no entry applies to gets its placeholder', () => {
+    // An appointed school board and university, and two districts no block classifies: PIPE-expand
+    // step 3's placeholder, the unit's name, no election.
+    const schools = capture('schools');
+    const districts = capture('special-districts');
+    const others = capture('special-districts/others');
+    for (const [run, key, type, title] of [
+      [schools, FORT_LEAVENWORTH, 'school-board', 'Fort Leavenworth Unified School District 207'],
+      [schools, WASHBURN, 'school-board', 'Washburn University of Topeka'],
+      [districts, MERRIAM_DRAINAGE, 'special-district-other', 'Merriam Drainage District'],
+      [
+        districts,
+        CROSS_CREEK_WATERSHED,
+        'special-district-other',
+        'Cross Creek Watershed Joint District 42',
+      ],
+      [others, LINN_BOURBON_HOSPITAL, 'special-district-other', 'Linn Bourbon Hospital District 1'],
+    ] as const) {
+      const offices = officesOf(run, key);
+      expect(
+        offices.map((o) => [o.office_type_id, o.title, o.seats, o.placeholder]),
+        key,
+      ).toEqual([[type, title, 1, true]]);
+      const [office] = offices;
+      expect(office?.filing_fee_cents ?? null, key).toBeNull();
+      expect(office?.where_to_file ?? null, key).toBeNull();
+      expect(electionsOf(run, office?.slug ?? ''), key).toEqual([]);
+    }
+  });
+
+  it("a unit with no sourced count gets the placeholder entry's office", () => {
+    // Eudora's council (two a ward, wards the city sets, K.S.A. 14-103): the placeholder entry's
+    // office, its elections from the schedule, no powers; Lecompton keeps its cited five.
+    const municipal = capture('municipal');
+    const council = officeByTitle(municipal, EUDORA, 'Eudora city City Council');
+    expect([council.placeholder, council.seats, council.seats_up_next, council.partisan]).toEqual([
+      true,
+      1,
+      null,
+      false,
+    ]);
+    expect(dates(municipal, council.slug)).toEqual(LOCAL);
+    expect(municipal.expand.officePowers.filter((p) => p.office_key === council.slug)).toEqual([]);
+    expect(officesOf(municipal, LECOMPTON).filter((o) => o.placeholder)).toEqual([]);
+    // Greeley County's board of supervisors: no source gives its count, so the counties family's
+    // placeholder entry gives one office, elected with the county officers' cycle; Douglas County's
+    // cited board gets no placeholder.
+    const unified = capture('counties/unified');
+    const supervisors = officeByTitle(unified, GREELEY, 'Greeley County Board of Supervisors');
+    expect([
+      supervisors.placeholder,
+      supervisors.office_type_id,
+      supervisors.seats,
+      supervisors.seats_up_next,
+      supervisors.partisan,
+    ]).toEqual([true, 'county-commission', 1, null, true]);
+    expect(dates(unified, supervisors.slug)).toEqual([...Y2026, ...Y2028]);
+    expect(officesOf(unified, DOUGLAS).filter((o) => o.placeholder)).toEqual([]);
+    // No step 3 placeholder beside the fixed officers.
+    expect(
+      officesOf(unified, GREELEY).filter((o) => o.title === 'Greeley County unified government'),
+    ).toEqual([]);
+  });
+
+  it('elections follow the schedules', () => {
+    const statewide = capture('statewide');
+    // The executive officers: every fourth year from 1978 (K.S.A. 25-101a(a)): 2026.
+    for (const [title] of EXECUTIVES) {
+      expect(datesOf(statewide, STATE, title), title).toEqual(Y2026);
+    }
+    expect(datesOf(statewide, STATE, TRUSTEES)).toEqual([]);
+    const ref = (district: string) => {
+      const found = statewideUnits.knownRefs.find((r) => r.district_key === district);
+      return found?.slug ?? '';
+    };
+    // The Senate in 2028 (2024 is before the window), the House and the seats in Congress every
+    // even year.
+    expect(dates(statewide, ref('tiger:sldu:20001'))).toEqual(Y2028);
+    expect(dates(statewide, ref('tiger:sldl:20001'))).toEqual([...Y2026, ...Y2028]);
+    expect(dates(statewide, ref('tiger:cd:2001'))).toEqual([...Y2026, ...Y2028]);
+    // County officers 1976 + 4k (19-301, 19-501, 19-1201, 19-701, 19-801a); Johnson's chair in
+    // 2026 on a nonpartisan ballot (charter § 2.02); a commissioner district's years are not known.
+    const four = capture('counties/four');
+    expect(datesOf(four, WALLACE, 'Wallace County Sheriff')).toEqual(Y2028);
+    expect(datesOf(four, JOHNSON, 'Johnson County Board of County Commissioners Chair')).toEqual([
+      '2026-08-04 primary null',
+      '2026-11-03 general null',
+    ]);
+    expect(datesOf(four, WALLACE, 'Wallace County Commissioner, District 2')).toEqual([]);
+    // City offices in odd years (25-21a01(a)); Overland Park's mayor in 2029 (2025's general is
+    // before the window); township clerks 1994 + 4k, trustees and treasurers 1992 + 4k (25-1601).
+    const municipal = capture('municipal');
+    expect(datesOf(municipal, EUDORA, 'Eudora city Mayor')).toEqual(LOCAL);
+    expect(datesOf(municipal, OVERLAND_PARK, 'Overland Park city Mayor')).toEqual([
+      '2029-08-07 primary null',
+      '2029-11-06 general null',
+    ]);
+    expect(datesOf(municipal, WAKARUSA, 'Wakarusa township Clerk')).toEqual(Y2026);
+    expect(datesOf(municipal, WAKARUSA, 'Wakarusa township Trustee')).toEqual(Y2028);
+    // School and college boards in odd years (25-2010, 71-1413); the State Board's odd positions
+    // in 2026, even ones in 2028 (25-1906(b)).
+    const schools = capture('schools');
+    expect(
+      datesOf(schools, KCK_USD, 'Kansas City Unified School District 500 Board of Education'),
+    ).toEqual(LOCAL);
+    expect(datesOf(schools, STATE, 'State Board of Education, District 1')).toEqual(Y2026);
+    expect(datesOf(schools, STATE, 'State Board of Education, District 10')).toEqual(Y2028);
+    // Water District No. 1 in November of odd years, with no primary (19-3505(c), 19-3507(b));
+    // the conservation district's annual meeting has no fixed day.
+    const districts = capture('special-districts');
+    expect(
+      datesOf(districts, WATER_ONE, 'Water District No. 1 of Johnson County Board Member'),
+    ).toEqual(['2027-11-02 general null', '2029-11-06 general null']);
+    expect(
+      datesOf(districts, JOHNSON_CONSERVATION, 'Johnson County Conservation District Supervisor'),
+    ).toEqual([]);
+    // Courts: the 18th elected in part on the party ballot each even year (D-993), the 10th and
+    // the appellate courts retained; a one-seat magistrate's years are not known (D-923).
+    const courts = capture('courts/four');
+    expect(datesOf(courts, STATE, 'District Judge, 18th Judicial District')).toEqual([
+      ...Y2026,
+      ...Y2028,
+    ]);
+    expect(datesOf(courts, STATE, 'District Judge, 10th Judicial District')).toEqual(RETAINED);
+    expect(datesOf(courts, STATE, 'Justice, Kansas Supreme Court')).toEqual(RETAINED);
+    expect(datesOf(courts, WALLACE, 'Wallace County District Magistrate Judge')).toEqual([]);
+    // Precinct committees at each even year's primary, one contest for the committee's party.
+    const party = capture('party');
+    const [committee] = officesOf(party, DOUGLAS_DEMOCRATS);
+    expect(dates(party, committee?.slug ?? '')).toEqual([
+      '2026-08-04 primary democratic',
+      '2028-08-01 primary democratic',
+    ]);
+  });
+
+  it('filing tracks follow the rules', () => {
+    // A state representative in 2026: the Candidate Information page's "12:00 p.m. Monday, June
+    // 1, 2026" and "12:00 p.m. Monday, August 3, 2026"; a write-in by noon on the fourth Monday
+    // before each election (25-305(g)), 13 July and 12 October (Columbus Day, not moved).
+    const statewide = capture('statewide');
+    const house = statewideUnits.knownRefs.find((r) => r.district_key === 'tiger:sldl:20001');
+    expect(tracksOn(statewide, house?.slug ?? '', '2026-08-04', 'republican')).toEqual([
+      ['party_primary', null, '2026-06-01', '12:00'],
+      ['write_in', null, '2026-07-13', '12:00'],
+    ]);
+    expect(tracksOn(statewide, house?.slug ?? '', '2026-11-03')).toEqual([
+      ['independent', null, '2026-08-03', '12:00'],
+      ['write_in', null, '2026-10-12', '12:00'],
+    ]);
+    // A county officer in 2028: June 1 a Thursday; the independent's Monday before the primary,
+    // 31 July; write-ins 10 July and 16 October.
+    const four = capture('counties/four');
+    const sheriff = officeByTitle(four, WALLACE, 'Wallace County Sheriff');
+    expect(tracksOn(four, sheriff.slug, '2028-08-01', 'democratic')).toEqual([
+      ['party_primary', null, '2028-06-01', '12:00'],
+      ['write_in', null, '2028-07-10', '12:00'],
+    ]);
+    expect(tracksOn(four, sheriff.slug, '2028-11-07')).toEqual([
+      ['independent', null, '2028-07-31', '12:00'],
+      ['write_in', null, '2028-10-16', '12:00'],
+    ]);
+    // A city mayor's and a school board's declarations by noon on Tuesday, 1 June 2027
+    // (25-21a03(b)); the general takes none.
+    const municipal = capture('municipal');
+    const mayor = officeByTitle(municipal, EUDORA, 'Eudora city Mayor');
+    expect(tracksOn(municipal, mayor.slug, '2027-08-03')).toEqual([
+      ['nonpartisan', null, '2027-06-01', '12:00'],
+    ]);
+    expect(tracksOn(municipal, mayor.slug, '2027-11-02')).toEqual([]);
+    const schools = capture('schools');
+    const board = officeByTitle(
+      schools,
+      KCK_USD,
+      'Kansas City Unified School District 500 Board of Education',
+    );
+    expect(tracksOn(schools, board.slug, '2027-08-03')).toEqual([
+      ['nonpartisan', null, '2027-06-01', '12:00'],
+    ]);
+    // Water District No. 1: the declaration by noon on June 1, 2027 for the November general.
+    const districts = capture('special-districts');
+    const water = officeByTitle(
+      districts,
+      WATER_ONE,
+      'Water District No. 1 of Johnson County Board Member',
+    );
+    expect(tracksOn(districts, water.slug, '2027-11-02')).toEqual([
+      ['nonpartisan', null, '2027-06-01', '12:00'],
+    ]);
+    // An elected district judge files with the Secretary of State by noon on June 1; a retained
+    // judge files nothing.
+    const courts = capture('courts/four');
+    const judge = officeByTitle(courts, STATE, 'District Judge, 18th Judicial District');
+    expect(tracksOn(courts, judge.slug, '2026-08-04', 'republican')).toEqual([
+      ['party_primary', null, '2026-06-01', '12:00'],
+      ['write_in', null, '2026-07-13', '12:00'],
+    ]);
+    const retained = officeByTitle(courts, STATE, 'District Judge, 10th Judicial District');
+    expect(tracksOn(courts, retained.slug, '2026-11-03')).toEqual([]);
+    // A precinct committee member's declaration, noon on June 1 (25-205(a)), no write-in filing.
+    const party = capture('party');
+    const [committee] = officesOf(party, SALINE_REPUBLICANS);
+    expect(tracksOn(party, committee?.slug ?? '', '2026-08-04', 'republican')).toEqual([
+      ['party_primary', null, '2026-06-01', '12:00'],
+    ]);
+  });
+
+  it('every capture passes the expansion checks', () => {
+    expect(runs.size).toBe(CAPTURES.length);
+    for (const [name, run] of runs) {
+      expect(run.expand.checks.filter((c) => !c.passed).map((c) => `${name}: ${c.name}`)).toEqual(
+        [],
+      );
+    }
+  });
+});

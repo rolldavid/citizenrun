@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-17 00:09:13.049335+00",
+      "2026-06-17 00:09:13.04936+00",
+      "{}",
+      "ocd-vote/74d28351-4c69-4c74-ab0f-20938acdba4c",
+      "162-H",
+      "House/ failed",
+      "{passage}",
+      "2026-02-03T22:11:04+00:00",
+      "fail",
+      "ocd-bill/ec5739fa-025a-4fd5-ad16-c346778e3362",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0ca6ba6c-2a8b-4c06-9185-3b2774869177",
+        "yes",
+        "36",
+        "ocd-vote/74d28351-4c69-4c74-ab0f-20938acdba4c"
+      ],
+      [
+        "559b9baa-8d10-4f65-9369-77d9ab4d09c8",
+        "no",
+        "32",
+        "ocd-vote/74d28351-4c69-4c74-ab0f-20938acdba4c"
+      ],
+      [
+        "9327f362-5d63-431d-aded-1ae81d6c15f8",
+        "other",
+        "7",
+        "ocd-vote/74d28351-4c69-4c74-ab0f-20938acdba4c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-31 01:04:22.47808+00",
+      "2026-10-27 13:43:03.185508+00",
+      "{}",
+      "ocd-bill/ec5739fa-025a-4fd5-ad16-c346778e3362",
+      "HB 120",
+      "Tail Light Obstruction Amendments",
+      "{bill}",
+      "{\"Motor Vehicles\",Transportation,\"Vehicle Safety Equipment\"}",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2025-10-29T14:42:17+00:00",
+      "2026-03-07T06:59:59+00:00",
+      "House/ filed",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a8cb63f1-6e65-4b0a-8004-ca63ceceb1b0",
+        "Introduced",
+        "",
+        "ocd-bill/ec5739fa-025a-4fd5-ad16-c346778e3362",
+        "{}",
+        ""
+      ],
+      [
+        "8307904e-84fe-4afd-9547-34f432525cf7",
+        "House Amendment 1",
+        "",
+        "ocd-bill/ec5739fa-025a-4fd5-ad16-c346778e3362",
+        "{}",
+        ""
+      ],
+      [
+        "f6bac693-483e-477e-89a7-c2b01a4db74c",
+        "Comparison to Original Bill",
+        "",
+        "ocd-bill/ec5739fa-025a-4fd5-ad16-c346778e3362",
+        "{}",
+        ""
+      ],
+      [
+        "ce3688a3-d1ff-4d87-baa5-f09aef84c2cf",
+        "Substitute #1",
+        "",
+        "ocd-bill/ec5739fa-025a-4fd5-ad16-c346778e3362",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

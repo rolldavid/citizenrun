@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-27 22:24:30.01993+00",
+      "2023-02-27 22:24:30.019947+00",
+      "{}",
+      "ocd-vote/279690b8-f3ea-47dd-8485-250400acdc23",
+      "40",
+      "House Conference Committee - Final Passage",
+      "{passage}",
+      "2023-02-27",
+      "pass",
+      "ocd-bill/8ae37b1a-84d1-47f5-b771-6aaf0485fd5c",
+      null,
+      "ac859f40-840f-4d9e-a27e-56b652fa14c0",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "aa2f6367-7065-4794-8831-79a44899dbb7",
+        "yes",
+        "56",
+        "ocd-vote/279690b8-f3ea-47dd-8485-250400acdc23"
+      ],
+      [
+        "99978d42-a42c-4466-afde-7c2cbdb0cb00",
+        "no",
+        "14",
+        "ocd-vote/279690b8-f3ea-47dd-8485-250400acdc23"
+      ],
+      [
+        "6d2a3840-4d6c-4ed3-91fc-99a681000bf0",
+        "other",
+        "5",
+        "ocd-vote/279690b8-f3ea-47dd-8485-250400acdc23"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-29 06:05:37.510255+00",
+      "2023-04-10 16:43:02.851998+00",
+      "{}",
+      "ocd-bill/8ae37b1a-84d1-47f5-b771-6aaf0485fd5c",
+      "SB 55",
+      "S.B. 55 Public School Instructional Material Requirements",
+      "{bill}",
+      "{Education,\"K-12 Education\",\"Online Learning and/or Technology\",\"School Districts\",\"Standards and Curriculum\",\"State Board of Education\"}",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "ac859f40-840f-4d9e-a27e-56b652fa14c0",
+      "2022-12-27",
+      "2023-03-17",
+      "Governor Signed",
+      "2023-02-28",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "37d6e55b-0656-48c2-89e1-22ed4b82e1b0",
+        "Introduced",
+        "",
+        "ocd-bill/8ae37b1a-84d1-47f5-b771-6aaf0485fd5c",
+        "{}",
+        ""
+      ],
+      [
+        "2e6e0d88-085e-4538-baef-5c6e4640c5aa",
+        "Enrolled",
+        "",
+        "ocd-bill/8ae37b1a-84d1-47f5-b771-6aaf0485fd5c",
+        "{}",
+        ""
+      ],
+      [
+        "6eaa9fcd-051c-4005-9a4e-e1fe95fae525",
+        "Conference Committee Report 1",
+        "",
+        "ocd-bill/8ae37b1a-84d1-47f5-b771-6aaf0485fd5c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

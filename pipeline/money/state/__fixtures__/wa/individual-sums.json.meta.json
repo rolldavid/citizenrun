@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/kv7h-kjye.json?%24select=committee_id%2Ccode%2Ccontributor_category%2Csum%28amount%29+AS+amount_sum%2Ccount%28id%29+AS+row_count%2Cmax%28receipt_date%29+AS+last_date%2Cmax%28report_number%29+AS+last_report&%24where=election_year%3D2024+AND+committee_id+in%28%2731714%27%2C%2726387%27%29+AND+%28contributor_category%3D%27Individual%27+OR+contributor_category+IS+NULL%29&%24group=committee_id%2Ccode%2Ccontributor_category&%24order=committee_id%2Ccode&%24limit=50000&%24offset=0",
+  "fetchedAt": "2026-12-14T06:14:24.455Z",
+  "sha256": "46f59cbc818853f1a1d532518eccd84be37f4f20e2f77f671678ec5772a1fb81",
+  "contentType": "application/json;charset=utf-8"
+}

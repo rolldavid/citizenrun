@@ -4,13 +4,14 @@ import type { ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { color, radius, size, space } from '@/ui/tokens';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Avatar } from './avatar';
 import { Button } from './button';
+import { IconButton } from './icon-button';
 import { IssueTile } from './issue-tile';
 import { ListRow } from './list-row';
 import type { ListRowProps } from './list-row';
@@ -113,10 +114,25 @@ function drawState(
 }
 
 /** Renders one row under the probe id. */
-function draw(given: Partial<ListRowProps> = {}): HTMLElement {
+function draw(
+  given: Partial<ListRowProps> = {},
+  options: RenderWithProvidersOptions = {},
+): HTMLElement {
   cleanup();
-  renderWithProviders(<ListRow title="Notifications" testID={PROBE} {...given} />);
+  renderWithProviders(<ListRow title="Notifications" testID={PROBE} {...given} />, options);
   return screen.getByTestId(PROBE);
+}
+
+/** The window's size as the page reads it now, and a way back to it. */
+function viewportNow(): () => void {
+  const root = document.documentElement;
+  const [width, height] = [root.clientWidth, root.clientHeight];
+  const [innerWidth, innerHeight] = [window.innerWidth, window.innerHeight];
+  return () => {
+    setViewport(width, height);
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: innerWidth });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: innerHeight });
+  };
 }
 
 /** The frame of a row: the line that holds its minimum height and the rule under it. */
@@ -180,6 +196,9 @@ describe('ListRow', () => {
   it('renders every state', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
+    // The narrowest phone.
+    const restore = viewportNow();
+    setViewport(360, 740);
     for (const theme of ['light', 'dark'] as const) {
       for (const scale of [1, 1.3]) {
         for (const state of STATE_NAMES) {
@@ -190,7 +209,11 @@ describe('ListRow', () => {
           // At least 56 points, or 44 when compact, with 8 above and below.
           expect(frame.style.minHeight, name).toBe(fixture.size === 'compact' ? '44px' : '56px');
           expect(frame.style.paddingBottom, name).toBe('8px');
-          expect(frame.style.alignItems, name).toBe('center');
+          // One line of parts, but for a row with a button at 130% in this narrow window: its
+          // button stands under the words. Every action of the fixtures is a button.
+          const under = scale > 1 && fixture.trailing?.kind === 'action';
+          expect(frame.style.flexDirection, name).toBe(under ? 'column' : 'row');
+          expect(frame.style.alignItems, name).toBe(under ? 'stretch' : 'center');
           // No line under a row, whatever the caller asks: a surface groups rows, and space parts them.
           expect(frame.style.borderBottomWidth, name).toBe('');
           expect(frame.style.borderWidth, name).toBe('');
@@ -219,6 +242,7 @@ describe('ListRow', () => {
         }
       }
     }
+    restore();
     expect(errors).not.toHaveBeenCalled();
     expect(warnings).not.toHaveBeenCalled();
     errors.mockRestore();
@@ -480,6 +504,121 @@ describe('ListRow', () => {
     }
   });
 
+  it('on a narrow screen with larger text a button stands under the words', () => {
+    const restore = viewportNow();
+    const long = STATES.longTitle.title;
+    const line = 'Mentions and replies';
+    const forms: Partial<ListRowProps>[] = [
+      {},
+      { href: '/dev/gallery' },
+      { form: 'floating' },
+      { form: 'floating', href: '/dev/gallery', unread: true },
+    ];
+    /** The row with a button, as the window and the text size draw it now. */
+    const drawn = (
+      given: Partial<ListRowProps>,
+      scale: number,
+    ): { row: HTMLElement; frame: HTMLElement; button: HTMLElement } => {
+      texts.props = [];
+      const row = draw(
+        { title: long, subtitle: line, trailing: edit(() => undefined), ...given },
+        { textScale: scale },
+      );
+      return { row, frame: frameOf(row), button: screen.getByTestId(EDIT) };
+    };
+    /** The button in the tail, beside the words. */
+    const beside = (frame: HTMLElement, button: HTMLElement, where: string): void => {
+      const tail = frame.lastElementChild as HTMLElement;
+      expect(frame.style.flexDirection, where).toBe('row');
+      expect(frame.style.alignItems, where).toBe('center');
+      expect(tail.contains(button), where).toBe(true);
+      expect(tail.style.marginLeft, where).toBe(`${String(space.x3)}px`);
+      expect(tail.style.marginTop, where).toBe('');
+    };
+    try {
+      // The narrowest phone at 130% text: beside the button the words had a column a few letters
+      // wide, where a word broke in two.
+      setViewport(360, 740);
+      for (const given of forms) {
+        const where = JSON.stringify(given);
+        const { row, frame, button } = drawn(given, 1.3);
+        const title = screen.getByText(long);
+        // The row is its words, then the button under them: two parts, one above the other.
+        expect(frame.style.flexDirection, where).toBe('column');
+        expect(frame.style.alignItems, where).toBe('stretch');
+        expect(frame.style.minHeight, where).toBe(`${String(size.listRowMin)}px`);
+        expect(frame.children, where).toHaveLength(2);
+        const [words, under] = [...frame.children] as [HTMLElement, HTMLElement];
+        // The words have the row's whole measure: the button takes no width off them.
+        expect(words.contains(title), where).toBe(true);
+        expect(words.contains(screen.getByText(line)), where).toBe(true);
+        expect(words.contains(button), where).toBe(false);
+        expect(words.style.flexBasis, where).not.toBe('0%');
+        // The button under them, at the row's end, 8 points down.
+        expect(under.contains(button), where).toBe(true);
+        expect(under.style.flexDirection, where).toBe('row');
+        expect(under.style.justifyContent, where).toBe('flex-end');
+        expect(under.style.marginTop, where).toBe(`${String(space.x2)}px`);
+        // The title is drawn whole, and a link still never holds its button.
+        expect(
+          texts.props.find((props) => props['children'] === long)?.['numberOfLines'],
+          where,
+        ).toBeUndefined();
+        if (given.href !== undefined) {
+          expect(row.getAttribute('role'), where).toBe('link');
+          expect(row.contains(button), where).toBe(false);
+        }
+      }
+      // The button still runs its own press and never the row's.
+      const onEdit = vi.fn();
+      const onRow = vi.fn();
+      draw({ href: '/dev/gallery', onPress: onRow, trailing: edit(onEdit) }, { textScale: 1.3 });
+      fireEvent.click(screen.getByTestId(EDIT));
+      expect(onEdit).toHaveBeenCalledTimes(1);
+      expect(onRow).not.toHaveBeenCalled();
+      // The fixtures, as the gallery draws them at 130%.
+      for (const [state, id] of [
+        ['action', 'gallery.list-row-action-edit'],
+        ['hrefWithAction', 'gallery.list-row-href-with-action-edit'],
+      ] as const) {
+        const frame = frameOf(drawState(state, { textScale: 1.3 }));
+        expect(frame.style.flexDirection, state).toBe('column');
+        expect(frame.lastElementChild?.contains(screen.getByTestId(id)), state).toBe(true);
+        expect((frame.lastElementChild as HTMLElement).style.justifyContent, state).toBe(
+          'flex-end',
+        );
+      }
+      // An icon alone is no wider than a target: it keeps its place beside the words.
+      const icon: NonNullable<ListRowProps['trailing']> = {
+        kind: 'action',
+        node: <IconButton icon="more" label="More" onPress={() => undefined} testID={EDIT} />,
+      };
+      for (const given of forms) {
+        const row = draw(
+          { title: long, subtitle: line, trailing: icon, ...given },
+          { textScale: 1.3 },
+        );
+        beside(frameOf(row), screen.getByTestId(EDIT), `icon ${JSON.stringify(given)}`);
+      }
+      // A row with no action is one line of parts at any size.
+      const plain = frameOf(draw({ onPress: () => undefined }, { textScale: 1.3 }));
+      expect(plain.style.flexDirection).toBe('row');
+      // The same phone at the size the type roles are drawn at keeps the button beside the words,
+      // and so does a wider phone with larger text.
+      for (const given of forms) {
+        const narrow = drawn(given, 1);
+        beside(narrow.frame, narrow.button, `360 at 1 ${JSON.stringify(given)}`);
+      }
+      setViewport(430, 932);
+      for (const given of forms) {
+        const wide = drawn(given, 1.3);
+        beside(wide.frame, wide.button, `430 at 1.3 ${JSON.stringify(given)}`);
+      }
+    } finally {
+      restore();
+    }
+  });
+
   it("an avatar's initials stand over the target, never in it", () => {
     const carol = (
       <Avatar size="sm" image={null} name="Carol Wynn" handle="carol_wynn" decorative={true} />
@@ -668,6 +807,8 @@ describe('ListRow', () => {
       trailing: edit(onEdit),
     });
     const button = screen.getByTestId(EDIT);
+    // The action can flow underneath its link when there is too little room beside it.
+    expect(row.parentElement?.parentElement?.style.flexWrap).toBe('wrap');
     // Neither target holds the other.
     expect(row.contains(button)).toBe(false);
     expect(button.contains(row)).toBe(false);

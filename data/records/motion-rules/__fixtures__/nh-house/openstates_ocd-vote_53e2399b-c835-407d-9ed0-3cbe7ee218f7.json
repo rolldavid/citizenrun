@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-11 04:13:17.871726+00",
+      "2024-12-13 08:18:28.151154+00",
+      "{}",
+      "ocd-vote/53e2399b-c835-407d-9ed0-3cbe7ee218f7",
+      "",
+      "Veto Override",
+      "{passage}",
+      "2024-10-10T10:28:59-04:00",
+      "pass",
+      "ocd-bill/6af4a1bf-1141-45f1-ba58-a0887bf2299b",
+      null,
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2024H287"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b8353ffb-6375-490f-b3e7-8e94f456651f",
+        "yes",
+        "324",
+        "ocd-vote/53e2399b-c835-407d-9ed0-3cbe7ee218f7"
+      ],
+      [
+        "5a1e6f70-92cc-4fdb-9d7b-f6d40a8dc07f",
+        "no",
+        "5",
+        "ocd-vote/53e2399b-c835-407d-9ed0-3cbe7ee218f7"
+      ],
+      [
+        "2cbfd7dd-c963-4244-a1f1-53bb2b8397c2",
+        "other",
+        "60",
+        "ocd-vote/53e2399b-c835-407d-9ed0-3cbe7ee218f7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-09 04:01:52.963537+00",
+      "2024-12-04 06:07:03.917425+00",
+      "{\"_code\": \"3069\"}",
+      "ocd-bill/6af4a1bf-1141-45f1-ba58-a0887bf2299b",
+      "HB 274",
+      "relative to the administrative rulemaking process.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "2023-01-25",
+      "2024-10-10",
+      "Notwithstanding the Governor's Veto, Shall HB274 Become Law: RC 11Y-12N, Veto Sustained, lacking the necessary two-thirds vote; 10/10/2024;  SJ 18",
+      "2024-05-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a26cda42-4a9e-4515-a82c-adacc1196e3b",
+        "Amendment #2024-1729s",
+        "",
+        "ocd-bill/6af4a1bf-1141-45f1-ba58-a0887bf2299b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

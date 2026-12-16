@@ -1,0 +1,24 @@
+{
+  "state": "OK",
+  "counties": [
+    "40111",
+    "40143"
+  ],
+  "captured_at": "2026-12-14T21:47:15.094Z",
+  "stage1_finished_at": "2026-12-14T05:04:30.099Z",
+  "stage2_finished_at": "2026-12-04T11:39:02.203Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 3,
+    "districts": 5,
+    "district_fallbacks": 2,
+    "geometry": 5,
+    "listing": 2,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and 2 special districts chosen by PID6 in the counties 40111, 40143.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

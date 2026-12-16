@@ -1,0 +1,32 @@
+[
+  {
+    "EventId": 4101,
+    "EventLastModifiedUtc": "2025-11-20T10:00:00.5",
+    "EventBodyId": 1,
+    "EventBodyName": "Fixture City Council",
+    "EventDate": "2025-11-18T00:00:00",
+    "EventTime": "6:00 PM",
+    "EventComment": null,
+    "EventInSiteURL": "https://fixture-acts.example.test/meetings/4101"
+  },
+  {
+    "EventId": 4102,
+    "EventLastModifiedUtc": "2025-12-10T10:00:00.5",
+    "EventBodyId": 1,
+    "EventBodyName": "Fixture City Council",
+    "EventDate": "2025-12-09T00:00:00",
+    "EventTime": "6:00 PM",
+    "EventComment": null,
+    "EventInSiteURL": "https://fixture-acts.example.test/meetings/4102"
+  },
+  {
+    "EventId": 4103,
+    "EventLastModifiedUtc": "2025-12-12T10:00:00.5",
+    "EventBodyId": 2,
+    "EventBodyName": "Fixture Planning Committee",
+    "EventDate": "2025-12-11T00:00:00",
+    "EventTime": "5:00 PM",
+    "EventComment": null,
+    "EventInSiteURL": "https://fixture-acts.example.test/meetings/4103"
+  }
+]

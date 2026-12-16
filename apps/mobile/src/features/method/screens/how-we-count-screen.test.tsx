@@ -1,17 +1,20 @@
 import { formatMoney, formatNumber } from '@citizenrun/shared';
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { publicPageVisitor } from '@/features/record';
+import { publicPageVisitor, reportFlowStates } from '@/features/record';
+import type { RecordReportFlow, ReportSheetTarget } from '@/features/record';
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { setScreenFocused } from '@/test/router';
 import { Text } from '@/ui/components/text';
+import { color } from '@/ui/tokens';
 
 import { METHOD_ANCHORS } from '../view-models/constants';
 import * as fixtures from '../view-models/how-we-count.fixtures';
-import type { HowWeCountViewModel } from '../view-models/how-we-count.types';
+import type { HowWeCountViewModel, TopicListState } from '../view-models/how-we-count.types';
 
 import { HowWeCountScreenView } from './how-we-count-screen';
 
@@ -32,6 +35,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('a drawing of the app loads no asset');
   },
 }));
+
+// The page is long, and each test draws it whole more than once.
+vi.setConfig({ testTimeout: 30_000 });
 
 const FIXTURES: Readonly<Record<string, HowWeCountViewModel>> = fixtures;
 const NOW = new Date('2026-11-02T17:00:00.000Z');
@@ -61,18 +67,44 @@ const STATUS_ORDER = [
   'held',
   'partial',
 ] as const;
-const SECTION_TITLES = [
-  'What Funding shows',
-  'The kinds of row',
-  'The numbers',
-  'Order and comparison',
-  'Which committees have a page',
-  'Payment platforms',
-  "How complete each committee's rows are",
-  'Committees whose rows are not shown',
-  'What public records do not show',
-  'Corrections',
-];
+/** The heading of each section, by its anchor. */
+const TITLES: Readonly<Record<(typeof METHOD_ANCHORS)[number], string>> = {
+  money: 'What Funding shows',
+  kinds: 'The kinds of row',
+  numbers: 'The numbers',
+  order: 'Order and comparison',
+  pages: 'Which committees have a page',
+  platforms: 'Payment platforms',
+  status: "How complete each committee's rows are",
+  'not-shown': 'Committees whose rows are not shown',
+  'cannot-show': 'What public records do not show',
+  topics: 'Topic lists',
+  record: 'What the Record shows',
+  counting: 'What counts as one vote',
+  rubric: 'The rubric',
+  motions: 'Motion rules',
+  coverage: 'Coverage by body',
+  corrections: 'Corrections',
+};
+const MONEY_SECTIONS = [
+  'money',
+  'kinds',
+  'numbers',
+  'order',
+  'pages',
+  'platforms',
+  'status',
+  'not-shown',
+  'cannot-show',
+] as const;
+const RUBRIC_SECTIONS = ['record', 'counting', 'rubric', 'motions'] as const;
+/** The sections of the page when only its money part is switched on. */
+const MONEY_PAGE = [...MONEY_SECTIONS, 'corrections'] as const;
+
+/** The issue of the fixtures' opened list, and the topic with no listed committee. */
+const TOPIC = 'climate';
+const EMPTY_TOPIC = 'healthcare';
+const REPORT_FORM = 'Report a problem with the correction form';
 
 type ReadyModel = Extract<HowWeCountViewModel, { status: 'ready' }>;
 type ReadyData = ReadyModel['data'];
@@ -111,6 +143,54 @@ function moneyOf(vm: HowWeCountViewModel): Money {
 function withData(vm: HowWeCountViewModel, over: Partial<ReadyData>): ReadyModel {
   const ready = readyOf(vm);
   return { ...ready, data: { ...ready.data, ...over } };
+}
+
+/** The sections a ready page draws, in the page's order: a part that is switched off has none. */
+function sectionsOf(vm: ReadyModel): (typeof METHOD_ANCHORS)[number][] {
+  const { money, rubric, coverage } = vm.data;
+  const topics = money?.status === 'ready' && money.data.topics !== null;
+  return [
+    ...(money === null ? [] : MONEY_SECTIONS),
+    ...(topics ? (['topics'] as const) : []),
+    ...(rubric === null ? [] : RUBRIC_SECTIONS),
+    ...(coverage === null ? [] : (['coverage'] as const)),
+    'corrections',
+  ];
+}
+
+/** The ids of the sections drawn inside `root`, in the order drawn. */
+function drawnSections(root: HTMLElement): string[] {
+  const sections: readonly string[] = METHOD_ANCHORS.map((anchor) => `method.section-${anchor}`);
+  return [...root.querySelectorAll('[data-testid^="method.section-"]')]
+    .map((part) => part.getAttribute('data-testid') ?? '')
+    .filter((id) => sections.includes(id));
+}
+
+/** The same page with the opened topic's list in another state. */
+function withList(vm: HowWeCountViewModel, over: Partial<TopicListState>): ReadyModel {
+  const ready = readyOf(vm);
+  const state = ready.data.topicLists[TOPIC];
+  if (state === undefined) {
+    throw new Error('the fixture has no opened list');
+  }
+  return withData(ready, { topicLists: { [TOPIC]: { ...state, ...over } } });
+}
+
+/** A report flow that records what it is asked to open. */
+function signedIn(onOpen: (target: ReportSheetTarget) => void): RecordReportFlow {
+  return { ...reportFlowStates.reportIdleSignedIn, onOpen };
+}
+
+/** The rows of the opened topic's list, in the order drawn. */
+function committeeRows(): HTMLElement[] {
+  return screen.queryAllByTestId(new RegExp(`^method\\.topic-${TOPIC}-committee-\\d+$`, 'u'));
+}
+
+/** A color as the page writes it back, so a token and a rendered color compare. */
+function written(value: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  return probe.style.color;
 }
 
 /** The same page around other money rules. */
@@ -155,6 +235,81 @@ function stylesOf(roles: readonly Parameters<typeof Text>[0]['role'][]): string[
   return roles.map((role) => styleOf(screen.getByTestId(`sample.${role}`)));
 }
 
+type TypeRules = { allowed: string[]; numerals: string[]; bodyStrong: string | undefined };
+let typeRules: TypeRules | null = null;
+
+/** The type roles the page may set, and the numeral roles it never does; read once. */
+function typeRulesOf(): TypeRules {
+  if (typeRules === null) {
+    const allowed = stylesOf([
+      'heading',
+      'title',
+      'body',
+      'bodyStrong',
+      'label',
+      'caption',
+      'captionStrong',
+      'meta',
+      'eyebrow',
+    ]);
+    const [bodyStrong] = stylesOf(['bodyStrong']);
+    const numerals = stylesOf([
+      'numeralHero',
+      'numeralDisplay',
+      'numeralTitle',
+      'numeralHeading',
+      'display',
+    ]).filter((style) => !allowed.includes(style));
+    typeRules = { allowed, numerals, bodyStrong };
+  }
+  return typeRules;
+}
+
+/**
+ * The page is words, tables and rules in plain type: every text has one of the plain roles and none
+ * a numeral role, the strong weight stands only on headings, a table's column headings, controls
+ * and the value of a fact in a named list, and nothing is drawn but the mark of a control or a
+ * notice.
+ */
+function expectPlainType(root: HTMLElement, name: string, rules: TypeRules): void {
+  for (const node of words(root)) {
+    if (node.style.fontFamily === '') {
+      // A link inside a line takes its line's type.
+      expect(node.closest('[dir="auto"][style*="font-family"]'), name).not.toBeNull();
+      continue;
+    }
+    const style = styleOf(node);
+    expect(rules.allowed, `${name}: ${node.textContent}`).toContain(style);
+    expect(rules.numerals, `${name}: ${node.textContent}`).not.toContain(style);
+    // The tag of a value nobody sent is a label of its own.
+    const strong =
+      style === rules.bodyStrong || /-(?:Bold|ExtraBold)$/u.test(node.style.fontFamily);
+    if (strong && node.textContent !== UNKNOWN) {
+      expect(
+        node.closest(
+          '[role="heading"], [role="columnheader"], [role="button"], [role="link"], a, [role="list"][aria-label]',
+        ),
+        `${name}: ${node.textContent}`,
+      ).not.toBeNull();
+    }
+  }
+}
+
+/** A ready page holds no bar, meter, ring, chart or picture: only the marks of controls and notices. */
+function expectNoDrawing(root: HTMLElement, name: string): void {
+  // The lines that stand for a part while it loads are no figure.
+  expect(
+    root.querySelector('img, [role="meter"], [role="progressbar"]:not([aria-busy="true"])'),
+    name,
+  ).toBeNull();
+  for (const drawing of root.querySelectorAll<HTMLElement>('svg')) {
+    expect(
+      drawing.closest('a, [role="button"], [role="link"], [role="status"], [role="alert"]'),
+      name,
+    ).not.toBeNull();
+  }
+}
+
 function money(cents: number): string {
   return formatMoney(cents, 'en');
 }
@@ -177,63 +332,78 @@ function numberSentences(thresholds: Money['thresholds']): string[] {
 }
 
 describe('HowWeCountScreenView', () => {
-  it('renders every fixture', { timeout: 30_000 }, () => {
+  it('the fixtures hold the states', () => {
     expect(Object.keys(FIXTURES).sort()).toEqual([
       'howWeCountAllUnknown',
       'howWeCountAnchor',
+      'howWeCountBasisUnderReview',
       'howWeCountError',
+      'howWeCountFull',
       'howWeCountLoading',
       'howWeCountLoggedOut',
+      'howWeCountLongPhrases',
       'howWeCountMoney',
+      'howWeCountMoneyOnly',
       'howWeCountNotFound',
       'howWeCountNotShownEmpty',
       'howWeCountOffline',
+      'howWeCountRecordEmpty',
+      'howWeCountRecordOnly',
+      'howWeCountRecordPartError',
+      'howWeCountRecordPartLoading',
+      'howWeCountReportOpen',
       'howWeCountStale',
+      'howWeCountTextScale',
+      'howWeCountTopicLoading',
+      'howWeCountTopicMoreFailed',
+      'howWeCountTopicOpen',
+      'howWeCountTopicsNotPublished',
     ]);
+  });
+
+  // "renders every fixture" and "plain type only", one fixture a test: each draws the whole page
+  // on a phone in light and on a desktop in dark.
+  it.each(Object.keys(FIXTURES))('renders %s, in plain type only', { timeout: 30_000 }, (name) => {
+    const vm = FIXTURES[name];
+    if (vm === undefined) {
+      throw new Error('the fixture is missing');
+    }
+    const rules = typeRulesOf();
+    expect(rules.numerals.length).toBeGreaterThan(0);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
     ] as const) {
       setViewport(viewport[0], viewport[1]);
-      for (const [name, vm] of Object.entries(FIXTURES)) {
-        const root = draw(vm, { theme });
-        for (const leak of [
-          '{{',
-          'method:',
-          'funding:',
-          'record:',
-          'errors:',
-          'common:',
-          'money.',
-        ]) {
-          expect(document.body.textContent, `${name}: ${leak}`).not.toContain(leak);
-        }
-        // One level 1 heading in every state: the bar's title.
-        const headings = within(root).getAllByRole('heading', { level: 1 });
-        expect(
-          headings.map((heading) => heading.textContent),
-          name,
-        ).toEqual(['How we count']);
-        // The typed shell is gone.
-        expect(document.querySelector('[data-testid$="typed-shell"]'), name).toBeNull();
-        if (vm.status !== 'ready') {
-          expect(screen.queryByTestId('method.contents'), name).toBeNull();
-          continue;
-        }
-        // The sections in the page's order, each a level 2 heading, and nothing else at that level.
-        expect(
-          within(root)
-            .getAllByRole('heading', { level: 2 })
-            .map((heading) => heading.textContent),
-          name,
-        ).toEqual(SECTION_TITLES);
-        expect(
-          [...root.querySelectorAll('[data-testid^="method.section-"]')]
-            .map((part) => part.getAttribute('data-testid') ?? '')
-            .filter((id) => !/-(?:table|table-\d+|log|form)$/u.test(id)),
-          name,
-        ).toEqual(METHOD_ANCHORS.map((anchor) => `method.section-${anchor}`));
+      const root = draw(vm, { theme });
+      for (const leak of ['{{', 'method:', 'funding:', 'record:', 'errors:', 'common:', 'money.']) {
+        expect(document.body.textContent, leak).not.toContain(leak);
       }
+      // One level 1 heading in every state: the bar's title.
+      const headings = within(root).getAllByRole('heading', { level: 1 });
+      expect(headings.map((heading) => heading.textContent)).toEqual(['How we count']);
+      // The typed shell is gone.
+      expect(document.querySelector('[data-testid$="typed-shell"]')).toBeNull();
+      expectPlainType(root, `${name} ${theme}`, rules);
+      if (vm.status !== 'ready') {
+        expect(screen.queryByTestId('method.contents')).toBeNull();
+        continue;
+      }
+      expectNoDrawing(root, `${name} ${theme}`);
+      // The sections in the page's order, each a level 2 heading, and nothing else at that level.
+      const sections = sectionsOf(vm);
+      expect(
+        within(root)
+          .getAllByRole('heading', { level: 2 })
+          .map((heading) => heading.textContent),
+      ).toEqual(sections.map((anchor) => TITLES[anchor]));
+      expect(drawnSections(root)).toEqual(sections.map((anchor) => `method.section-${anchor}`));
+      // The contents list names the sections drawn, and no other.
+      expect(
+        within(within(root).getByTestId('method.contents'))
+          .getAllByRole('link')
+          .map((link) => link.getAttribute('href')),
+      ).toEqual(sections.map((anchor) => `/how-we-count#${anchor}`));
     }
   });
 
@@ -272,15 +442,17 @@ describe('HowWeCountScreenView', () => {
     const root = draw(fixtures.howWeCountMoney);
     const contents = within(root).getByTestId('method.contents');
     const links = within(contents).getAllByRole('link');
-    expect(links.map((link) => link.textContent)).toEqual(SECTION_TITLES);
+    expect(links.map((link) => link.textContent)).toEqual(
+      MONEY_PAGE.map((anchor) => TITLES[anchor]),
+    );
     expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      METHOD_ANCHORS.map((anchor) => `/how-we-count#${anchor}`),
+      MONEY_PAGE.map((anchor) => `/how-we-count#${anchor}`),
     );
     expect(links.map((link) => link.getAttribute('data-testid'))).toEqual(
-      METHOD_ANCHORS.map((anchor) => `method.contents-${anchor}`),
+      MONEY_PAGE.map((anchor) => `method.contents-${anchor}`),
     );
     // Each link's anchor is the id of its section's heading, and the list stands before them all.
-    for (const anchor of METHOD_ANCHORS) {
+    for (const anchor of MONEY_PAGE) {
       const heading = section(anchor).querySelector(`[id="${anchor}"]`);
       expect(heading, anchor).not.toBeNull();
       expect(contents.compareDocumentPosition(section(anchor)), anchor).toBe(
@@ -511,17 +683,22 @@ describe('HowWeCountScreenView', () => {
   it('anchor focuses its heading', () => {
     setViewport(...COMPACT);
     cleanup();
-    const view = renderWithProviders(frame(fixtures.howWeCountAnchor));
+    const landing = withData(fixtures.howWeCountMoney, { anchor: 'not-shown' });
+    const view = renderWithProviders(frame(landing));
     const focused = (): string | null => document.activeElement?.getAttribute('id') ?? null;
     expect(focused()).toBe('not-shown');
     expect(section('not-shown').contains(document.activeElement)).toBe(true);
     expect(document.activeElement?.textContent).toBe('Committees whose rows are not shown');
 
     // The same address again moves nothing; another one moves focus to its section.
-    view.rerender(frame({ ...fixtures.howWeCountAnchor, refreshing: true }));
+    view.rerender(frame({ ...landing, refreshing: true }));
     expect(focused()).toBe('not-shown');
-    view.rerender(frame(withData(fixtures.howWeCountAnchor, { anchor: 'corrections' })));
+    view.rerender(frame(withData(landing, { anchor: 'corrections' })));
     expect(focused()).toBe('corrections');
+    // A section of the record part is landed on the same way.
+    view.rerender(frame(withData(fixtures.howWeCountFull, { anchor: 'coverage' })));
+    expect(focused()).toBe('coverage');
+    expect(document.activeElement?.textContent).toBe('Coverage by body');
 
     // No anchor, or one the page does not have: no section's heading takes focus.
     for (const anchor of [null, 'topics', '']) {
@@ -533,83 +710,486 @@ describe('HowWeCountScreenView', () => {
     }
   });
 
-  it('no milestone 15 section', () => {
+  it('sixteen sections in order', () => {
     setViewport(...EXPANDED);
-    for (const [name, vm] of Object.entries(FIXTURES)) {
-      const root = draw(vm);
-      for (const anchor of ['topics', 'record', 'counting', 'rubric', 'motions', 'coverage']) {
-        expect(screen.queryByTestId(`method.section-${anchor}`), `${name}: ${anchor}`).toBeNull();
-        expect(screen.queryByTestId(`method.contents-${anchor}`), `${name}: ${anchor}`).toBeNull();
-      }
-      // No part of the page opens a sheet or reports from here.
-      expect(root.querySelector('[data-testid^="method.topic-"]'), name).toBeNull();
-      expect(root.querySelector('[data-testid^="method.basis-sheet"]'), name).toBeNull();
+    const root = draw(fixtures.howWeCountFull);
+    expect(drawnSections(root)).toEqual(METHOD_ANCHORS.map((anchor) => `method.section-${anchor}`));
+    expect(drawnSections(root)).toHaveLength(16);
+    // Each section's heading carries its anchor, so the page's address can name it.
+    for (const anchor of METHOD_ANCHORS) {
+      const heading = section(anchor).querySelector(`[id="${anchor}"]`);
+      expect(heading?.textContent, anchor).toBe(TITLES[anchor]);
     }
   });
 
-  it('plain type only', { timeout: 30_000 }, () => {
-    setViewport(...COMPACT);
-    const allowed = stylesOf([
-      'heading',
-      'title',
-      'body',
-      'bodyStrong',
-      'label',
-      'caption',
-      'captionStrong',
-      'meta',
-      'eyebrow',
+  it('contents follow the drawn sections', () => {
+    setViewport(...EXPANDED);
+    const linked = (vm: HowWeCountViewModel): string[] => {
+      const root = draw(vm);
+      return within(within(root).getByTestId('method.contents'))
+        .getAllByRole('link')
+        .map((link) => (link.getAttribute('href') ?? '').replace('/how-we-count#', ''));
+    };
+    // The records switch off: no link to sections 10 to 15, and none of them drawn.
+    expect(linked(fixtures.howWeCountMoneyOnly)).toEqual([...MONEY_PAGE]);
+    for (const anchor of ['topics', ...RUBRIC_SECTIONS, 'coverage']) {
+      expect(screen.queryByTestId(`method.section-${anchor}`), anchor).toBeNull();
+    }
+    expect(document.querySelector('[data-testid^="method.topic-"]')).toBeNull();
+    // The funding switch off: no link to sections 1 to 10.
+    expect(linked(fixtures.howWeCountRecordOnly)).toEqual([
+      ...RUBRIC_SECTIONS,
+      'coverage',
+      'corrections',
     ]);
-    const [bodyStrong] = stylesOf(['bodyStrong']);
-    const numerals = stylesOf([
-      'numeralHero',
-      'numeralDisplay',
-      'numeralTitle',
-      'numeralHeading',
-      'display',
-    ]).filter((style) => !allowed.includes(style));
-    expect(numerals.length).toBeGreaterThan(0);
-    for (const viewport of [COMPACT, EXPANDED]) {
+    expect(screen.queryByTestId('method.section-money')).toBeNull();
+    expect(screen.queryByTestId('method.section-topics')).toBeNull();
+    // The topic lists not published: every section but the tenth.
+    expect(linked(fixtures.howWeCountTopicsNotPublished)).toEqual(
+      METHOD_ANCHORS.filter((anchor) => anchor !== 'topics'),
+    );
+    expect(screen.queryByTestId('method.section-topics')).toBeNull();
+    expect(linked(fixtures.howWeCountFull)).toEqual([...METHOD_ANCHORS]);
+  });
+
+  it('the list opens on demand', () => {
+    setViewport(...COMPACT);
+    const onOpenTopic = vi.fn<(issueId: string) => void>();
+    draw(withData(fixtures.howWeCountFull, { onOpenTopic }));
+    // Each topic says what was sent about it, and no committee is listed until asked for.
+    const topic = screen.getByTestId(`method.topic-${TOPIC}`);
+    expect(within(topic).getByRole('heading', { level: 3 }).textContent).toBe('Fixture Topic A');
+    for (const words of [
+      'Fixture subject A: committees whose stated purpose is fixture program A.',
+      'fixture term one, fixture term two, and fixture term three',
+      'fixture exclusion one and fixture exclusion two',
+      'People named, by party',
+      'Democratic: 31',
+      'Republican: 18',
+    ]) {
+      expect(topic.textContent, words).toContain(words);
+    }
+    expect(committeeRows()).toHaveLength(0);
+    expect(screen.queryByTestId('method.basis-sheet')).toBeNull();
+    const show = screen.getByTestId(`method.topic-show-${TOPIC}`);
+    expect(show.textContent).toBe('Show the 12 listed committees');
+    fireEvent.click(show);
+    expect(onOpenTopic).toHaveBeenCalledTimes(1);
+    expect(onOpenTopic).toHaveBeenCalledWith(TOPIC);
+    // A topic with no listed committee has no list to show.
+    expect(screen.getByTestId(`method.topic-${EMPTY_TOPIC}`)).toBeTruthy();
+    expect(screen.queryByTestId(`method.topic-show-${EMPTY_TOPIC}`)).toBeNull();
+  });
+
+  it('rows open the basis sheet', () => {
+    setViewport(...COMPACT);
+    const sent = readyOf(fixtures.howWeCountTopicOpen).data.topicLists[TOPIC]?.list?.items ?? [];
+    const onOpen = vi.fn<ReadyData['basis']['onOpen']>();
+    const { basis } = fixtures.howWeCountTopicOpen.data;
+    draw(withData(fixtures.howWeCountTopicOpen, { basis: { ...basis, onOpen } }));
+    // The committees in the order sent, each named and nothing more, behind one press.
+    const rows = committeeRows();
+    expect(rows.map((row) => row.textContent)).toEqual(sent.map((item) => item.name));
+    expect(sent).toHaveLength(5);
+    expect(screen.queryByTestId(`method.topic-show-${TOPIC}`)).toBeNull();
+    const third = rows[2];
+    if (third === undefined) {
+      throw new Error('a row is missing');
+    }
+    fireEvent.click(third);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledWith(sent[2], TOPIC);
+
+    // The sheet of the open item: the committee names it, with its topic, its basis and its page.
+    const item = sent[1];
+    if (item === undefined) {
+      throw new Error('the list has no second item');
+    }
+    const sheet = screen.getByRole('dialog', { name: item.name });
+    expect(sheet.getAttribute('data-testid')).toBe('method.basis-sheet');
+    expect(sheet.textContent).toContain('Fixture Topic A');
+    expect(sheet.textContent).toContain(
+      "On this topic's list because its own description says: 'a committee that supports fixture program A in every fixture election' (fixture-committee-b.example, read Monday, March 1, 2027).",
+    );
+    expect(sheet.textContent).toContain('Reviewed Wednesday, March 3, 2027');
+    const page = within(sheet).getByTestId('method.basis-sheet-committee');
+    expect(page.getAttribute('href')).toBe(`/committees/${item.fecId}`);
+    expect(within(sheet).getByTestId('method.basis-sheet-report').textContent).toBe(
+      'Report a problem',
+    );
+    // One sheet: the report sheet is closed while the basis is shown.
+    expect(screen.queryByTestId('record.report-sheet')).toBeNull();
+  });
+
+  it('the report closes the basis first', () => {
+    setViewport(...COMPACT);
+    const calls: string[] = [];
+    const targets: ReportSheetTarget[] = [];
+    const { basis } = fixtures.howWeCountTopicOpen.data;
+    draw(
+      withData(fixtures.howWeCountTopicOpen, {
+        basis: {
+          ...basis,
+          onClose: () => {
+            calls.push('close');
+          },
+        },
+        report: signedIn((target) => {
+          calls.push('open');
+          targets.push(target);
+        }),
+      }),
+    );
+    fireEvent.click(screen.getByTestId('method.basis-sheet-report'));
+    // Never a sheet over a sheet: the basis goes first, then the report opens for the same item.
+    expect(calls).toEqual(['close', 'open']);
+    expect(targets).toEqual([
+      {
+        targetType: 'entity_topic_link',
+        targetKey: basis.item?.reportTarget.targetKey,
+        subject: basis.item?.name,
+      },
+    ]);
+  });
+
+  it('the report sheet is drawn once, for the placement reported', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.howWeCountReportOpen);
+    const sheets = screen.getAllByTestId('record.report-sheet');
+    expect(sheets).toHaveLength(1);
+    const sheet = sheets[0] ?? document.body;
+    expect(sheet.getAttribute('role')).toBe('dialog');
+    // It names the committee, says what a report on a placement is checked against, and offers
+    // no choice of reasons: a placement has one.
+    expect(sheet.textContent).toContain('Report a problem');
+    expect(sheet.textContent).toContain('Fixture Committee B Fund');
+    expect(sheet.textContent).toContain(
+      "Accepted: the committee's own published description, or its FEC registration.",
+    );
+    expect(within(sheet).queryByRole('radiogroup')).toBeNull();
+    expect(within(sheet).queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.queryByTestId('method.basis-sheet')).toBeNull();
+  });
+
+  it('held placement in the sheet', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.howWeCountBasisUnderReview);
+    const held = fixtures.howWeCountBasisUnderReview.data.basis.item;
+    const sheet = screen.getByTestId('method.basis-sheet');
+    expect(screen.getByRole('dialog', { name: held?.name ?? '' })).toBe(sheet);
+    expect(within(sheet).getByRole('status').textContent).toBe('Under review');
+    // Nothing of the held placement's basis or of its review is in the tree.
+    expect(document.body.textContent).not.toContain("its name includes 'fixture term two'");
+    expect(sheet.textContent).not.toContain("On this topic's list");
+    expect(sheet.textContent).not.toContain('Reviewed');
+    // Its row keeps its place in the list, by the committee's name alone.
+    expect(committeeRows()[3]?.textContent).toBe(held?.name);
+  });
+
+  it('leaving the page closes the basis sheet', () => {
+    setViewport(...COMPACT);
+    const onClose = vi.fn<() => void>();
+    const { basis } = fixtures.howWeCountTopicOpen.data;
+    draw(withData(fixtures.howWeCountTopicOpen, { basis: { ...basis, onClose } }));
+    expect(onClose).not.toHaveBeenCalled();
+    // Another screen covers this one, as following the committee's link does.
+    act(() => {
+      setScreenFocused(false);
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    // With no sheet open, leaving closes nothing.
+    onClose.mockClear();
+    act(() => {
+      setScreenFocused(true);
+    });
+    draw(withData(fixtures.howWeCountFull, { basis: { ...basis, item: null, onClose } }));
+    act(() => {
+      setScreenFocused(false);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('paging states', () => {
+    setViewport(...COMPACT);
+    // The first page loading: rows of lines, and neither the control nor a committee.
+    draw(fixtures.howWeCountTopicLoading);
+    const loading = screen.getByTestId(`method.topic-${TOPIC}-loading`);
+    expect(loading.querySelectorAll('[aria-busy="true"]')).toHaveLength(3);
+    expect(committeeRows()).toHaveLength(0);
+    expect(screen.queryByTestId(`method.topic-show-${TOPIC}`)).toBeNull();
+
+    // A page that failed: the rows that loaded, then what failed with another try.
+    const onMore = vi.fn<() => void>();
+    draw(withList(fixtures.howWeCountTopicMoreFailed, { onMore }));
+    expect(committeeRows()).toHaveLength(5);
+    const failed = screen.getByTestId(`method.topic-${TOPIC}-error`);
+    expect(failed.textContent).toContain('Try again');
+    expect(screen.queryByTestId(`method.topic-${TOPIC}-more`)).toBeNull();
+    fireEvent.click(screen.getByTestId(`method.topic-${TOPIC}-error-retry`));
+    expect(onMore).toHaveBeenCalledTimes(1);
+
+    // More to read: one control for the next page.
+    draw(withList(fixtures.howWeCountTopicOpen, { status: 'ready', onMore }));
+    const more = screen.getByTestId(`method.topic-${TOPIC}-more`);
+    expect(more.textContent).toBe('Show more');
+    fireEvent.click(more);
+    expect(onMore).toHaveBeenCalledTimes(2);
+    // The next page on its way: a row of lines under the rows, and no control.
+    draw(withList(fixtures.howWeCountTopicOpen, { status: 'loadingMore' }));
+    expect(committeeRows()).toHaveLength(5);
+    expect(screen.queryByTestId(`method.topic-${TOPIC}-more`)).toBeNull();
+    expect(
+      screen.getByTestId(`method.topic-${TOPIC}`).querySelector('[aria-busy="true"]'),
+    ).not.toBeNull();
+    // The whole list read: the rows and nothing after them.
+    draw(withList(fixtures.howWeCountTopicOpen, { status: 'end' }));
+    expect(committeeRows()).toHaveLength(5);
+    expect(screen.queryByTestId(`method.topic-${TOPIC}-more`)).toBeNull();
+    expect(screen.queryByTestId(`method.topic-${TOPIC}-error`)).toBeNull();
+    expect(
+      screen.getByTestId(`method.topic-${TOPIC}`).querySelector('[aria-busy="true"]'),
+    ).toBeNull();
+  });
+
+  it('topic anchor focuses its heading', () => {
+    setViewport(...COMPACT);
+    cleanup();
+    renderWithProviders(frame(fixtures.howWeCountAnchor));
+    // The address names a topic: its heading takes focus, and its list stands open under it.
+    const topic = screen.getByTestId(`method.topic-${TOPIC}`);
+    expect(document.activeElement?.getAttribute('id')).toBe(`topic-${TOPIC}`);
+    expect(topic.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement?.textContent).toBe('Fixture Topic A');
+    expect(committeeRows()).toHaveLength(5);
+    // A topic whose block is not drawn takes no focus.
+    for (const vm of [
+      withData(fixtures.howWeCountTopicsNotPublished, { anchor: `topic-${TOPIC}` }),
+      withData(fixtures.howWeCountFull, { anchor: 'topic-transit' }),
+    ]) {
+      draw(vm);
+      expect(document.activeElement?.getAttribute('id') ?? '').not.toMatch(/^topic-/u);
+    }
+  });
+
+  it('the record part says what was sent', () => {
+    setViewport(...EXPANDED);
+    draw(fixtures.howWeCountFull);
+    const rubric = fixtures.howWeCountFull.data.rubric;
+    if (rubric?.status !== 'ready') {
+      throw new Error('the fixture has no rubric');
+    }
+    const { thresholds } = rubric.data;
+    // The counting rule: five numbered conditions, then the thresholds and the smallest counts.
+    const counting = section('counting');
+    expect(within(counting).getAllByRole('listitem')).toHaveLength(5);
+    expect(tableRows('counting').map((row) => row.textContent)).toEqual([
+      `Direction lines from ${count(thresholds.directionLineMin)} counted votes`,
+      `A category from ${count(thresholds.categoryMin)} counted votes`,
+      `Contested from ${(thresholds.contestedShareBp / 100).toFixed(1)}% on the losing side`,
+      `Complete vote data from ${(thresholds.completenessBp / 100).toFixed(1)}% of roll calls linked`,
+    ]);
+    const smallest = screen.getAllByTestId(/^method\.section-counting-smallest-\d+$/u);
+    expect(smallest.map((row) => row.textContent)).toEqual(
+      thresholds.smallestPassing.map((row) => `${count(row.of)}${count(row.for)}`),
+    );
+    expect(smallest).toHaveLength(12);
+    expect(counting.textContent).toContain(`Rule version ${rubric.data.ruleVersion}`);
+
+    // The rubric issue by issue, and each body's motion rules, under level 3 headings.
+    expect(
+      within(section('rubric'))
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(rubric.data.issues.map((issue) => issue.topicName));
+    expect(section('rubric').textContent).toContain('expand fixture program A1');
+    expect(section('rubric').textContent).toContain('Version v3');
+    const motions = section('motions');
+    expect(within(motions).getByRole('heading', { level: 3 }).textContent).toBe('Fixture House');
+    expect(
+      within(motions)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['Kind', 'Examples', 'A yes vote', 'Treated as']);
+    expect(motions.textContent).toContain('Counted, with the motion named');
+
+    // Coverage: one table per scope, then the counted body's composition and its checks.
+    const coverage = section('coverage');
+    expect(within(coverage).getByTestId('method.coverage-0').textContent).toContain(
+      'Fixture Senate',
+    );
+    expect(within(coverage).getByTestId('method.coverage-1').textContent).toContain(
+      'Fixture State House',
+    );
+    expect(coverage.textContent).toContain('The fixture chamber publishes no roll calls yet.');
+    expect(coverage.textContent).toContain(
+      'Of the 48 measures counted in the Fixture House since 2025, 17 were backed by most Republicans and opposed by most Democrats, 14 the reverse, and 11 had majorities of both.',
+    );
+    expect(coverage.textContent).toContain(
+      '6 measures decided only on procedural votes are listed, not counted.',
+    );
+    const checks = within(coverage).getByTestId('method.asymmetry-0');
+    expect(
+      screen
+        .getAllByTestId(/^method\.asymmetry-0-\d+$/u)
+        .map((row) => within(row).getAllByRole('cell')[0]?.textContent),
+    ).toEqual([
+      'Most Republicans',
+      'Most Democrats',
+      'Majorities of both',
+      "Neither party's majority",
+    ]);
+    expect(checks.getAttribute('aria-label') ?? checks.textContent).toContain('Fixture House');
+    expect(screen.queryByTestId('method.asymmetry-1')).toBeNull();
+
+    // A day nobody sent is "not known yet", in the table and never a blank.
+    draw(fixtures.howWeCountAllUnknown);
+    expect(
+      screen
+        .getAllByTestId(/^method\.coverage-0-\d+$/u)
+        .map((row) => within(row).queryAllByText(UNKNOWN).length),
+    ).toEqual([1, 1]);
+  });
+
+  it('empty record parts say so', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.howWeCountRecordEmpty);
+    expect(section('rubric').textContent).toBe('The rubric' + 'The rubric is not published yet.');
+    expect(section('motions').textContent).toBe(
+      'Motion rules' + "No body's motion rules are published yet.",
+    );
+    expect(section('coverage').textContent).toBe('Coverage by body' + 'No body is loaded yet.');
+    for (const anchor of ['rubric', 'motions', 'coverage']) {
+      expect(section(anchor).querySelector('[role="table"], [role="list"]'), anchor).toBeNull();
+    }
+  });
+
+  it('part states', () => {
+    setViewport(...COMPACT);
+    // The record part on its way: every section keeps its heading, over lines where its tables
+    // will stand; the first section's statements are the catalog's, and stand already.
+    const loading = draw(fixtures.howWeCountRecordPartLoading);
+    expect(drawnSections(loading)).toEqual(
+      METHOD_ANCHORS.map((anchor) => `method.section-${anchor}`),
+    );
+    expect(section('record').textContent).toContain(
+      'Directions are measured against effects the app chose for its 19 issues.',
+    );
+    for (const anchor of ['counting', 'rubric', 'motions', 'coverage']) {
+      expect(section(anchor).querySelector('[aria-busy="true"]'), anchor).not.toBeNull();
+      expect(section(anchor).querySelector('[role="table"]'), anchor).toBeNull();
+    }
+    expect(loading.querySelector('[role="alert"]')).toBeNull();
+
+    // The rubric failed and coverage arrived: one notice under the first heading, with another
+    // try, and coverage drawn.
+    const onRetry = vi.fn<() => void>();
+    const failed = draw(
+      withData(fixtures.howWeCountRecordPartError, {
+        rubric: { status: 'error', code: 'internal', onRetry },
+      }),
+    );
+    const notices = failed.querySelectorAll('[data-testid$="-error"]');
+    expect([...notices].map((notice) => notice.getAttribute('data-testid'))).toEqual([
+      'method.rubric-error',
+    ]);
+    expect(section('record').contains(notices[0] ?? null)).toBe(true);
+    fireEvent.click(screen.getByTestId('method.rubric-retry'));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    for (const anchor of ['counting', 'rubric', 'motions'] as const) {
+      expect(section(anchor).textContent, anchor).toBe(TITLES[anchor]);
+    }
+    expect(within(section('coverage')).getByTestId('method.coverage-0')).toBeTruthy();
+
+    // Coverage failed by itself: its own notice under its heading.
+    const onCoverage = vi.fn<() => void>();
+    draw(
+      withData(fixtures.howWeCountFull, {
+        coverage: { status: 'error', code: 'unavailable', onRetry: onCoverage },
+      }),
+    );
+    expect(within(section('coverage')).getByTestId('method.coverage-error')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('method.coverage-retry'));
+    expect(onCoverage).toHaveBeenCalledTimes(1);
+    expect(section('counting').querySelector('[role="table"]')).not.toBeNull();
+  });
+
+  it('party only in words', () => {
+    for (const [viewport, theme] of [
+      [EXPANDED, 'light'],
+      [COMPACT, 'dark'],
+    ] as const) {
       setViewport(viewport[0], viewport[1]);
-      for (const [name, vm] of Object.entries(FIXTURES)) {
-        const root = draw(vm);
-        for (const node of words(root)) {
-          if (node.style.fontFamily === '') {
-            // A link inside a line takes its line's type.
-            expect(node.closest('[dir="auto"][style*="font-family"]'), name).not.toBeNull();
+      draw(fixtures.howWeCountFull, { theme });
+      const tones = [written(color[theme].text), written(color[theme].textSecondary)];
+      // Every word of the two places that name a party is in a text tone: no party has a color.
+      for (const part of [section('coverage'), screen.getByTestId(`method.topic-${TOPIC}`)]) {
+        for (const node of words(part)) {
+          if (node.style.color === '' || node.closest('[role="button"], [role="link"]') !== null) {
             continue;
           }
-          const style = styleOf(node);
-          expect(allowed, `${name}: ${node.textContent}`).toContain(style);
-          expect(numerals, `${name}: ${node.textContent}`).not.toContain(style);
-          // The strong weight stands on headings, a table's column headings and controls, and on a
-          // phone on the value of a fact in a table's block: never on a sentence of the page.
-          // The tag of a value nobody sent is a label of its own.
-          const strong =
-            style === bodyStrong || /-(?:Bold|ExtraBold)$/u.test(node.style.fontFamily);
-          if (strong && node.textContent !== UNKNOWN) {
-            expect(
-              node.closest(
-                '[role="heading"], [role="columnheader"], [role="button"], [role="link"], a, [role="list"][aria-label]',
-              ),
-              `${name}: ${node.textContent}`,
-            ).not.toBeNull();
-          }
+          expect(tones, `${theme}: ${node.textContent}`).toContain(node.style.color);
         }
-        if (vm.status !== 'ready') {
-          continue;
-        }
-        // No bar, meter, ring, chart or picture: the page is words, tables and rules.
-        expect(root.querySelector('img, [role="meter"], [role="progressbar"]'), name).toBeNull();
-        // The only drawings are the bar's back arrow and the mark of a notice.
-        for (const drawing of root.querySelectorAll<HTMLElement>('svg')) {
-          expect(
-            drawing.closest('a, [role="button"], [role="link"], [role="status"], [role="alert"]'),
-            name,
-          ).not.toBeNull();
-        }
+        expect(part.querySelectorAll('svg, img'), theme).toHaveLength(0);
       }
+      // The four majorities read alike: one type, one tone, one row after another.
+      const names = screen.getAllByTestId(/^method\.asymmetry-0-\d+$/u).map((row) => words(row)[0]);
+      expect(names).toHaveLength(4);
+      expect(new Set(names.map((node) => node?.style.cssText)).size, theme).toBe(1);
+      // And so do the parties a topic's list names.
+      const parties = words(screen.getByTestId(`method.topic-${TOPIC}`)).filter((node) =>
+        /^(?:Democratic|Republican): \d+$/u.test(node.textContent),
+      );
+      expect(parties).toHaveLength(2);
+      expect(new Set(parties.map((node) => node.style.cssText)).size, theme).toBe(1);
     }
+  });
+
+  it('no table of money against votes', () => {
+    setViewport(...EXPANDED);
+    const votes = [
+      'Most Republicans',
+      'Most Democrats',
+      'Majorities of both',
+      'measures counted',
+      'counted votes',
+      'Labels checked',
+      'A yes vote',
+    ];
+    for (const vm of [fixtures.howWeCountFull, fixtures.howWeCountTopicOpen]) {
+      const root = draw(vm);
+      for (const part of drawnSections(root).map((id) => screen.getByTestId(id))) {
+        const id = part.getAttribute('data-testid') ?? '';
+        // A section holds committees or amounts, or it holds votes and their counts: never both.
+        const holdsMoney = /\$\d|Fixture Committee|Fixture Platform/u.test(part.textContent);
+        const holdsVotes = votes.some((each) => part.textContent.includes(each));
+        expect(holdsMoney && holdsVotes, id).toBe(false);
+      }
+      // The section that lists committees draws no table, and the one that counts measures names
+      // no committee.
+      expect(section('topics').querySelector('[role="table"]')).toBeNull();
+      expect(section('coverage').textContent).not.toContain('Fixture Committee');
+    }
+    expect(committeeRows()).toHaveLength(5);
+  });
+
+  it('stale disables the report control', () => {
+    setViewport(...COMPACT);
+    const onClose = vi.fn<() => void>();
+    const onOpen = vi.fn<(target: ReportSheetTarget) => void>();
+    const { basis } = fixtures.howWeCountTopicOpen.data;
+    draw({
+      ...withData(fixtures.howWeCountTopicOpen, {
+        basis: { ...basis, onClose },
+        report: signedIn(onOpen),
+      }),
+      stale: true,
+    });
+    const control = screen.getByTestId('method.basis-sheet-report');
+    expect(control.getAttribute('aria-disabled')).toBe('true');
+    expect(control.textContent).toBe('Needs a connection');
+    fireEvent.click(control);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onOpen).not.toHaveBeenCalled();
   });
 
   it('the money part loads, fails and is switched off by itself', () => {
@@ -661,5 +1241,23 @@ describe('HowWeCountScreenView', () => {
     const visitor = screen.getByTestId('method.screen').textContent;
     expect(document.querySelector('[data-testid^="nudge"]')).toBeNull();
     expect(draw(fixtures.howWeCountMoney).textContent).toBe(visitor);
+
+    // A visitor's report control in the basis sheet is the correction form's link, and following
+    // it opens no sheet and closes none.
+    const onClose = vi.fn<() => void>();
+    const { basis } = fixtures.howWeCountTopicOpen.data;
+    draw(
+      withData(fixtures.howWeCountTopicOpen, {
+        basis: { ...basis, onClose },
+        report: reportFlowStates.reportLoggedOut,
+        publicPage: publicPageVisitor,
+      }),
+    );
+    const form = screen.getByTestId('method.basis-sheet-report');
+    expect(form.getAttribute('role')).toBe('link');
+    expect(form.textContent).toBe(REPORT_FORM);
+    expect(form.getAttribute('href')).toBe(reportFlowStates.reportLoggedOut.supportHref);
+    expect(screen.queryByTestId('record.report-sheet')).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

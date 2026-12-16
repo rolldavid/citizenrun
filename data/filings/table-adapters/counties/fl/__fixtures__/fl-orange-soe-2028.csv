@@ -1,0 +1,12 @@
+Name,Address1,Address2,City,State,Zip,email,phone1,phone2,party,office,status
+Emily Bonilla,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,DEM,Clerk of the Courts,Withdrawn
+Maribel Gomez Cordero,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,DEM,Clerk of the Courts,Redesignated
+Roberta Walton Johnson,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,,,DEM,Clerk of the Courts,Redesignated
+Bill Moore,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,DEM,Sheriff,Filed
+Shuantae Bellamy,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,DEM,Sheriff,Filed
+Gus Martinez,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,County Commissioner District 3,Filed
+Linda Stewart,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,County Commissioner District 3,Filed
+Marthaly Irizarry,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,County Commissioner District 3,Filed
+Randy Ross,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,County Commissioner District 3,Filed
+Stephanie Ziglar,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,County Commissioner District 3,Filed
+Walker J Smith IV,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,County Commissioner District 3,Filed

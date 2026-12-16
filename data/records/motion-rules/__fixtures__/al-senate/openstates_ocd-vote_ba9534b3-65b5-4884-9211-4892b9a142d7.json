@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:37:49.755568+00",
+      "2026-10-30 23:37:49.755594+00",
+      "{}",
+      "ocd-vote/ba9534b3-65b5-4884-9211-4892b9a142d7",
+      "",
+      "Givhan Concur In and Adopt - Adopted Roll Call 913",
+      "{}",
+      "2026-03-17",
+      "pass",
+      "ocd-bill/f3bbf404-3747-497d-8e6e-a28b0bcfa928",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "0",
+      "SB22#upper#913"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2e458ba7-0e60-4ea1-94ab-372b3dcb98e4",
+        "yes",
+        "30",
+        "ocd-vote/ba9534b3-65b5-4884-9211-4892b9a142d7"
+      ],
+      [
+        "d378432c-a03e-4399-b0be-653d34b40a53",
+        "no",
+        "0",
+        "ocd-vote/ba9534b3-65b5-4884-9211-4892b9a142d7"
+      ],
+      [
+        "85fd8f72-f79c-4e8f-8e92-2354bd5e0048",
+        "abstain",
+        "0",
+        "ocd-vote/ba9534b3-65b5-4884-9211-4892b9a142d7"
+      ],
+      [
+        "957d8e8a-a8a9-4955-91f0-a8e5a489124a",
+        "not voting",
+        "5",
+        "ocd-vote/ba9534b3-65b5-4884-9211-4892b9a142d7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-11-03 16:04:22.612369+00",
+      "2026-10-21 22:37:36.493055+00",
+      "{\"AL_BILL_ID\": \"22163547\"}",
+      "ocd-bill/f3bbf404-3747-497d-8e6e-a28b0bcfa928",
+      "SB 22",
+      "Boards and commissions; appointment of members revised",
+      "{bill}",
+      "{Legislature}",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2025-10-31T04:00:00+00:00",
+      "2026-04-02T04:00:00+00:00",
+      "Enacted",
+      "2026-03-17T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fb2bf75c-7935-48e4-a758-7df01380f764",
+        "Introduced",
+        "",
+        "ocd-bill/f3bbf404-3747-497d-8e6e-a28b0bcfa928",
+        "{}",
+        ""
+      ],
+      [
+        "cbb89a8f-77f4-48ed-85d0-5ef93bfa5df8",
+        "Enrolled",
+        "",
+        "ocd-bill/f3bbf404-3747-497d-8e6e-a28b0bcfa928",
+        "{}",
+        ""
+      ],
+      [
+        "28260d72-8026-44e0-b4e5-46e7deaabe8b",
+        "Motion to Adopt - Adopted Roll Call 981",
+        "",
+        "ocd-bill/f3bbf404-3747-497d-8e6e-a28b0bcfa928",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

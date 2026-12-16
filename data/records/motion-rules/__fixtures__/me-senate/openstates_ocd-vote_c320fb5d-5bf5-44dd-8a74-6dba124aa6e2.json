@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-07 05:32:00.002128+00",
+      "2026-10-17 07:28:12.486891+00",
+      "{}",
+      "ocd-vote/c320fb5d-5bf5-44dd-8a74-6dba124aa6e2",
+      "S-RC 891",
+      "ACCEPTANCE OF REPORT",
+      "{passage}",
+      "2026-04-06",
+      "pass",
+      "ocd-bill/5d9f099b-2dcc-43b0-a601-b42f59abb5f1",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280097196&chamber=Senate&serialnumber=891"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "beeebbd0-2f9d-4f7a-a9bd-5ea023623d37",
+        "yes",
+        "20",
+        "ocd-vote/c320fb5d-5bf5-44dd-8a74-6dba124aa6e2"
+      ],
+      [
+        "6ca70974-06ae-408a-8bdb-01f764718fc7",
+        "no",
+        "12",
+        "ocd-vote/c320fb5d-5bf5-44dd-8a74-6dba124aa6e2"
+      ],
+      [
+        "359e06dd-274c-470f-a7e0-42383be2cc02",
+        "other",
+        "3",
+        "ocd-vote/c320fb5d-5bf5-44dd-8a74-6dba124aa6e2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-05 21:52:26.253738+00",
+      "2026-05-09 06:58:21.226491+00",
+      "{\"ld_number\": \"LD 916\"}",
+      "ocd-bill/5d9f099b-2dcc-43b0-a601-b42f59abb5f1",
+      "LD 916",
+      "An Act To Promote Investment In Housing",
+      "{bill}",
+      "{CONSTRUCTION,HOUSING,INVESTMENTS}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-03-05",
+      "2026-04-13",
+      "Signed by Governor",
+      "2026-04-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1cc05474-d56b-4763-94b0-8247d3d6f052",
+        "LD 916 HP 581",
+        "",
+        "ocd-bill/5d9f099b-2dcc-43b0-a601-b42f59abb5f1",
+        "{}",
+        ""
+      ],
+      [
+        "7b48928e-8ae4-4f59-963f-e44ed0adafd6",
+        "Amendment C-A (H-942)",
+        "",
+        "ocd-bill/5d9f099b-2dcc-43b0-a601-b42f59abb5f1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "f58df3de-295b-4877-8b08-eb19446cea1e",
+        "Chapter 682",
+        "",
+        "ocd-bill/5d9f099b-2dcc-43b0-a601-b42f59abb5f1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

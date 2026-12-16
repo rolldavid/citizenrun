@@ -1,0 +1,58 @@
+# Pasco County Supervisor of Elections: candidates for the municipalities of Pasco County in the 4/13/2027 election, as the county's VoterFocus
+# campaign finance site exports them (CSV). Contact columns are listed and never mapped.
+source: fl-pasco-soe-municipal-2027
+state: FL
+jurisdiction_key: 'census:161562'
+url: https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=41
+format: csv
+conditional: false
+header:
+  - Name
+  - Address1
+  - Address2
+  - City
+  - State
+  - Zip
+  - email
+  - phone1
+  - phone2
+  - party
+  - office
+  - status
+columns:
+  name: Name
+  party: party
+  office: office
+  status: status
+name_format: first_last
+status_map:
+  'Prefiled': filed
+  'Filed': filed
+  'Qualified': qualified
+  'Unopposed': qualified
+  'Runoff': advanced
+  'Withdrawn': withdrawn
+  'Redesignated': withdrawn
+  'Did not Qualify': disqualified
+contest_rules:
+  - id: city-council-new-port-richey
+    office_text: '^(?<jurisdiction>new port richey) councilperson$'
+    office_key: city-council
+    jurisdiction: row
+    case: { office_text: 'New Port Richey Councilperson', office_key: city-council }
+  - id: city-council-port-richey
+    office_text: '^(?<jurisdiction>port richey) councilperson$'
+    office_key: city-council
+    jurisdiction: row
+    case: { office_text: 'Port Richey Councilperson', office_key: city-council }
+  - id: city-council-zephyrhills
+    office_text: '^(?<jurisdiction>zephyrhills) councilperson, seat (?<district>\d+)$'
+    office_key: city-council
+    jurisdiction: row
+    case: { office_text: 'Zephyrhills Councilperson, Seat 2', office_key: city-council }
+  - id: mayor-zephyrhills
+    office_text: '^(?<jurisdiction>zephyrhills) mayor$'
+    office_key: mayor
+    jurisdiction: row
+    case: { office_text: 'Zephyrhills Mayor', office_key: mayor }
+election: { from: fixed, date: '2027-04-13', kind: general }

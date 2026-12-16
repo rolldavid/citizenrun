@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-05 10:00:45.097413+00",
+      "2026-11-19 09:48:20.78016+00",
+      "{}",
+      "ocd-vote/08ffbadf-3e68-4f4b-8e64-8791064e0463",
+      "Senate Vote #625 - 2025-2026 Regular Session",
+      "MOTION TO SUSPEND SENATE RULE 7-1-6(b)",
+      "{}",
+      "2026-03-04",
+      "pass",
+      "ocd-bill/3bbc03a0-f0f1-43c9-b67e-1c48070db640",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "SR 624 in 2025_26#2026-03-04#Senate Vote #625 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "cf266f1e-4656-49fc-93f1-4a753f9562d0",
+        "yes",
+        "49",
+        "ocd-vote/08ffbadf-3e68-4f4b-8e64-8791064e0463"
+      ],
+      [
+        "82cdaf84-b43b-4891-b7f5-25b48902e293",
+        "no",
+        "5",
+        "ocd-vote/08ffbadf-3e68-4f4b-8e64-8791064e0463"
+      ],
+      [
+        "e0e955ad-64cf-41e8-a1ed-b9a59047437e",
+        "other",
+        "1",
+        "ocd-vote/08ffbadf-3e68-4f4b-8e64-8791064e0463"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-28 07:44:16.509846+00",
+      "2026-11-19 09:29:21.854013+00",
+      "{\"guid\": 72473}",
+      "ocd-bill/3bbc03a0-f0f1-43c9-b67e-1c48070db640",
+      "SR 624",
+      "Officer Drew Haynes Brown Memorial Intersection; Cobb County; dedicate",
+      "{resolution}",
+      "{\"HIGHWAYS, BRIDGES, AND FERRIES\"}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2026-01-27",
+      "2026-07-01",
+      "Effective Date",
+      "2026-04-02",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 500\", \"effective\": null, \"publication\": \"Acts of Georgia, 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3992539d-2288-4c6d-8e66-9b2365abe7e3",
+        "SR 624/AP*",
+        "",
+        "ocd-bill/3bbc03a0-f0f1-43c9-b67e-1c48070db640",
+        "{\"_version_id\": 59, \"_internal_document_id\": 249068}",
+        ""
+      ],
+      [
+        "9b653fe0-d6d1-459a-b6ef-237adb3a3d87",
+        "LC 39 5132S/hss",
+        "",
+        "ocd-bill/3bbc03a0-f0f1-43c9-b67e-1c48070db640",
+        "{\"_version_id\": 57, \"_internal_document_id\": 248198}",
+        ""
+      ],
+      [
+        "9ba67513-7987-4860-8db0-acd616db79bf",
+        "Adopted Senate",
+        "",
+        "ocd-bill/3bbc03a0-f0f1-43c9-b67e-1c48070db640",
+        "{\"_version_id\": 55, \"_internal_document_id\": 245035}",
+        ""
+      ],
+      [
+        "c08646d5-0bac-4eae-874c-1fbe002fd513",
+        "Committee Sub LC 39 4985S",
+        "",
+        "ocd-bill/3bbc03a0-f0f1-43c9-b67e-1c48070db640",
+        "{\"_version_id\": 54, \"_internal_document_id\": 243961}",
+        ""
+      ],
+      [
+        "9f8f5805-13fc-4fa7-884c-ace500a19151",
+        "Floor Amend 1 AM 39 0506",
+        "",
+        "ocd-bill/3bbc03a0-f0f1-43c9-b67e-1c48070db640",
+        "{\"_version_id\": 52, \"_internal_document_id\": 245025}",
+        ""
+      ],
+      [
+        "84c98635-dbe7-4bee-b70a-dc19988931d5",
+        "As introduced LC 39 4838",
+        "",
+        "ocd-bill/3bbc03a0-f0f1-43c9-b67e-1c48070db640",
+        "{\"_version_id\": 50, \"_internal_document_id\": 240458}",
+        ""
+      ]
+    ]
+  }
+}

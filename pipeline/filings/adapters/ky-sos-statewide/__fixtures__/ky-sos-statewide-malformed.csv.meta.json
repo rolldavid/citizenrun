@@ -1,0 +1,11 @@
+{
+  "url": "https://web.sos.ky.gov/CandidateFilings/Default.aspx",
+  "fetchedAt": "2026-12-09T08:42:08.409Z",
+  "sha256": "c43b35b1b16425db74c033dd053570bd8d87120ba5124769895b5644f0ffc1aa",
+  "contentType": "text/csv",
+  "originalSha256": "a4f325c75d163f7666995d51458ab7a89f0a5d8d3c7333e9751905e21b50e789",
+  "transformations": [
+    "the cut file ky-sos-statewide-2026-12-09.csv, with every transformation its sidecar lists",
+    "header Date filed renamed Filed Date"
+  ]
+}

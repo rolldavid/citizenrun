@@ -1,0 +1,12 @@
+{
+  "url": "https://www.elections.alaska.gov/candidates/?election=26genr",
+  "fetchedAt": "2026-12-15T20:24:27.086Z",
+  "sha256": "c72cdd05075733525d4a150a65dd9fd54c8d392db43263663f538b2e4722b6a2",
+  "contentType": "text/csv",
+  "originalSha256": "c964ca6bbd31f03ac37de244fe69dff5638005333c94c5e988651981e08c00c1",
+  "transformations": [
+    "kept data rows 1, 3, 4, 5, 9, 11, 12, 14, 18, 21, 42, 44, 56, 61, 74, 77, 89, 102, 121, 142 of 198, in file order, under the header",
+    "the body holds no address, phone or email column: the combined body copies only the name cell",
+    "line ends written as LF (the repository stores text with LF)"
+  ]
+}

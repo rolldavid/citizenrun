@@ -1,7 +1,9 @@
-import type { MeetingTime } from '@citizenrun/shared';
+import { BOfficeSchema } from '@citizenrun/shared';
+import type { BOffice, BResult, MeetingTime } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import type { Evidence } from '../lib/confidence.ts';
+import { UnknownFactFieldError } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows, OriginIndex } from './assemble.ts';
@@ -381,6 +383,77 @@ describe('placeholder offices', () => {
   });
 });
 
+describe('body page and contact page facts (revision 21)', () => {
+  // Fixture values only: the host, the page and the link texts are made up.
+  const PAGE = 'https://fixture-county.example.test/board-of-commissioners';
+  const CONTACT = 'https://fixture-county.example.test/board-of-commissioners/contact';
+  const READ_ON = 'https://fixture-county.example.test/government';
+
+  function linkFact(field: 'body_page_url' | 'contact_url', value: string, quote: string): Fact {
+    return {
+      table: 'offices',
+      key: SLUG,
+      field,
+      value,
+      origin: 's09-local',
+      evidence: {
+        kind: 'page',
+        value,
+        source_url: READ_ON,
+        quote,
+        rule_citation: null,
+        checked_at: ago(2),
+      },
+    };
+  }
+
+  /** An office as a stage output parses it: a stage that writes neither link leaves both keys out. */
+  function stageOffice(slug: string): BOffice {
+    const written: Record<string, unknown> = { ...office(slug) };
+    delete written['body_page_url'];
+    delete written['contact_url'];
+    return BOfficeSchema.parse(written);
+  }
+
+  it('a link fact sets the link and its proof on an office whose stage wrote neither link', () => {
+    const owning = stageOffice(SLUG);
+    const other = stageOffice('zz-fixture-county-sheriff');
+    expect(Object.hasOwn(owning, 'body_page_url') || Object.hasOwn(owning, 'contact_url')).toBe(
+      false,
+    );
+    const out = mergeFacts(
+      rowsWith({ offices: [owning, other] }),
+      [
+        linkFact('body_page_url', PAGE, 'Board of Commissioners'),
+        linkFact('contact_url', CONTACT, 'Contact the Board'),
+      ],
+      ORIGINS,
+      NOW,
+    );
+    const [merged, untouched] = out.rows.offices;
+    expect(merged?.body_page_url).toBe(PAGE);
+    expect(merged?.contact_url).toBe(CONTACT);
+    expect(merged?.field_meta['body_page_url']).toEqual({
+      source_url: READ_ON,
+      quote: 'Board of Commissioners',
+      confidence: 'medium',
+      checked_at: ago(2),
+    });
+    expect(merged?.field_meta['contact_url']?.quote).toBe('Contact the Board');
+    expect(BOfficeSchema.safeParse(merged).success).toBe(true);
+    // An office with no link fact is left as its stage wrote it.
+    expect(untouched).toBe(other);
+    expect(out.conflicts).toBe(0);
+  });
+
+  it('a fact naming a column no office has still throws', () => {
+    const unknown: Fact = { ...linkFact('body_page_url', PAGE, 'Board'), field: 'body_page_link' };
+    expect(() =>
+      mergeFacts(rowsWith({ offices: [stageOffice(SLUG)] }), [unknown], ORIGINS, NOW),
+    ).toThrow(UnknownFactFieldError);
+  });
+});
+
 describe('freshness', () => {
   it('a medium value checked 181 days ago becomes low; 180 days stays medium', () => {
     expect(applyFreshness(proof({ checked_at: ago(181) }), NOW).confidence).toBe('low');
@@ -564,5 +637,94 @@ describe('applyPlausibility', () => {
       field_meta: {},
     });
     expect(out.dropped).toEqual({ 'plausibility_dropped:closes_before_election': 1 });
+  });
+});
+
+describe('applyPlausibility: past elections from the results history', () => {
+  const today = '2026-12-14';
+  const house = 'zz-fixture-state-house-district-1';
+  const date = '2018-11-06';
+  const key = `${house}|${date}|general|`;
+  const checkedAt = '2026-12-01T00:00:00.000Z';
+
+  function result(extra: Partial<BResult> = {}): BResult {
+    return {
+      source_key: key,
+      office_key: house,
+      election_key: null,
+      election_date: date,
+      kind: 'general',
+      party: null,
+      turnout_class: 'midterm_general',
+      total_votes: 1000,
+      winner_votes: 600,
+      margin_votes: 200,
+      contested: true,
+      yes_votes: null,
+      no_votes: null,
+      retained: null,
+      candidates: null,
+      certified: true,
+      source_url: FIXTURE_URL,
+      checked_at: checkedAt,
+      ...extra,
+    };
+  }
+
+  it('a 2018 certified general gives an election row that survives the merge', () => {
+    const rows = rowsWith({ offices: [office(house, { term_years: 2 })], results: [result()] });
+    const out = applyPlausibility(rows, new Map(), today);
+    expect(out.rows.elections).toEqual([
+      election(house, date, {
+        field_meta: {
+          election_date: {
+            source_url: FIXTURE_URL,
+            quote: null,
+            confidence: 'low',
+            checked_at: checkedAt,
+          },
+        },
+      }),
+    ]);
+    expect(out.dropped).toEqual({});
+  });
+
+  it('an election row the rows hold already is kept as it is, and survives', () => {
+    const known = election(house, date, { turnout_class: 'presidential_general' });
+    const rows = rowsWith({
+      offices: [office(house)],
+      elections: [known],
+      results: [result()],
+    });
+    const out = applyPlausibility(rows, new Map(), today);
+    expect(out.rows.elections).toEqual([known]);
+  });
+
+  it('an uncertified 2018 date is still dropped', () => {
+    const rows = rowsWith({
+      offices: [office(house)],
+      elections: [election(house, date)],
+      results: [result({ certified: false })],
+    });
+    const out = applyPlausibility(rows, new Map(), today);
+    expect(out.rows.elections).toEqual([]);
+    expect(out.dropped).toEqual({ 'plausibility_dropped:date_in_range': 1 });
+  });
+
+  it('a certified result of an office the bundle lacks gives no election', () => {
+    const rows = rowsWith({ offices: [office('zz-other')], results: [result()] });
+    expect(applyPlausibility(rows, new Map(), today).rows.elections).toEqual([]);
+  });
+
+  it('a past election keeps its tracks only within the 5-year rule', () => {
+    const rows = rowsWith({
+      offices: [office(house)],
+      results: [result()],
+      filing_tracks: [track(key, { closes_on: '2018-06-01' })],
+    });
+    const out = applyPlausibility(rows, new Map(), today);
+    expect(out.rows.elections.map((e) => e.source_key)).toEqual([key]);
+    expect(out.rows.filing_tracks).toEqual([]);
+    expect(out.dropped).toEqual({ 'plausibility_dropped:date_in_range': 1 });
   });
 });

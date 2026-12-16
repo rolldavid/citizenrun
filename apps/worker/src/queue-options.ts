@@ -588,6 +588,91 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 5, // J-replay.log
     },
   },
+  'suggestions.build': {
+    queue: {
+      policy: JOB_POLICIES['suggestions.build'], // J-suggestions.build
+      retryLimit: 2, // D-238
+      retryDelay: 600, // J-suggestions.build
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-suggestions.build
+      expireInSeconds: 7200, // J-suggestions.build
+      heartbeatSeconds: 60, // J-suggestions.build
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-suggestions.build
+      pollingIntervalSeconds: 10, // J-suggestions.build
+    },
+  },
+  'affinity.decay': {
+    queue: {
+      policy: JOB_POLICIES['affinity.decay'], // J-affinity.decay
+      retryLimit: 2, // D-238
+      retryDelay: 600, // J-affinity.decay
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-affinity.decay
+      expireInSeconds: 3600, // J-affinity.decay
+      heartbeatSeconds: 60, // J-affinity.decay
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-affinity.decay
+      pollingIntervalSeconds: 10, // J-affinity.decay
+    },
+  },
+  'ml.export': {
+    queue: {
+      policy: JOB_POLICIES['ml.export'], // J-ml.export
+      retryLimit: 2, // D-238
+      retryDelay: 900, // J-ml.export
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-ml.export
+      expireInSeconds: 10800, // J-ml.export
+      heartbeatSeconds: 60, // J-ml.export
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-ml.export
+      pollingIntervalSeconds: 10, // J-ml.export
+    },
+  },
+  'models.poll': {
+    queue: {
+      policy: JOB_POLICIES['models.poll'], // J-models.poll
+      retryLimit: 2, // D-238
+      retryDelay: 120, // J-models.poll
+      retryBackoff: true, // D-238
+      retryDelayMax: 1800, // J-models.poll
+      expireInSeconds: 900, // J-models.poll
+      heartbeatSeconds: null, // J-models.poll
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-models.poll
+      pollingIntervalSeconds: 10, // J-models.poll
+    },
+  },
+  'partitions.ensure': {
+    queue: {
+      policy: JOB_POLICIES['partitions.ensure'], // J-partitions.ensure
+      retryLimit: 2, // D-238
+      retryDelay: 300, // J-partitions.ensure
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-partitions.ensure
+      expireInSeconds: 300, // J-partitions.ensure
+      heartbeatSeconds: null, // J-partitions.ensure
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-partitions.ensure
+      pollingIntervalSeconds: 10, // J-partitions.ensure
+    },
+  },
   'money.poll': {
     queue: {
       policy: JOB_POLICIES['money.poll'], // J-money.poll

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-19 02:06:37.025331+00",
+      "2023-12-07 08:12:18.469314+00",
+      "{}",
+      "ocd-vote/1e0ee2c3-7472-46a7-973e-a7acda1de193",
+      "",
+      "Indefinitely Postpone",
+      "{passage}",
+      "2023-05-18T11:53:38-04:00",
+      "pass",
+      "ocd-bill/24a79529-2b22-42ad-a058-14f65734926d",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H156"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4acb1723-f442-45ba-8053-6cf794614c07",
+        "yes",
+        "195",
+        "ocd-vote/1e0ee2c3-7472-46a7-973e-a7acda1de193"
+      ],
+      [
+        "0d3214bb-96de-49bf-9e80-5c629ac7beff",
+        "no",
+        "190",
+        "ocd-vote/1e0ee2c3-7472-46a7-973e-a7acda1de193"
+      ],
+      [
+        "7c63ce48-8d9d-48d4-a453-398f3bb17831",
+        "other",
+        "9",
+        "ocd-vote/1e0ee2c3-7472-46a7-973e-a7acda1de193"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-18 02:04:45.711111+00",
+      "2023-11-27 06:04:17.74452+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/24a79529-2b22-42ad-a058-14f65734926d",
+      "SB 272",
+      "establishing a parents' bill of rights in education.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-02-17",
+      "2023-05-18",
+      "Indefinitely Postpone (Rep. Wilhelm): MA RC 195-190 05/18/2023  HJ 14  P. 16",
+      "2023-03-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cd4aed4e-2565-40b1-b93e-dc904f81be2f",
+        "Amendment #2023-1038s",
+        "",
+        "ocd-bill/24a79529-2b22-42ad-a058-14f65734926d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

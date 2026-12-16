@@ -1,0 +1,15 @@
+--
+-- PostgreSQL database dump
+--
+
+SET client_encoding = 'UTF8';
+
+COPY public.opencivicdata_billsource (id, note, url, bill_id) FROM stdin;
+zz-bs-1		https://www.zzleg.example/bills/hb1	ocd-bill/00000000-0000-4000-9000-000000000001
+zz-bs-2		https://www.zzleg.example/bills/hb2	ocd-bill/00000000-0000-4000-9000-000000000002
+zz-bs-3		https://www.zzleg.example/bills/sr3	ocd-bill/00000000-0000-4000-9000-000000000003
+zz-bs-4		https://www.zzleg.example/bills/hb4	ocd-bill/00000000-0000-4000-9000-000000000004
+zz-bs-7		https://www.zzleg.example/bills/hb7	ocd-bill/00000000-0000-4000-9000-000000000007
+zz-bs-8		https://www.zyleg.example/bills/hb1	ocd-bill/00000000-0000-4000-9000-000000000008
+\.
+

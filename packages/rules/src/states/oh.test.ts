@@ -573,6 +573,43 @@ describe('Ohio rules beyond the fixtures', () => {
     ]);
   });
 
+  it('the primary elects the party committees outright', () => {
+    // R.C. 3517.03: members "shall be elected ... by direct vote at the primary held in an
+    // even-numbered year".
+    for (const schedule of [
+      'oh_primary',
+      'oh_committee_presidential',
+      'oh_committee_gubernatorial',
+    ]) {
+      const committee = office({
+        officeTypeId: 'party-precinct-committee',
+        jurisdictionKind: 'party',
+        schedule,
+        trackSet: 'oh_precinct_committee',
+      });
+      const year = schedule === 'oh_committee_gubernatorial' ? 2026 : 2028;
+      const contests = ohRules.contests({ office: committee, year });
+      expect(contests.map((c) => [c.kind, c.party, c.electsOutright])).toEqual([
+        ['primary', 'democratic', true],
+        ['primary', 'republican', true],
+      ]);
+    }
+    // A county officer's party primary only nominates.
+    const auditor = office({
+      officeTypeId: 'county-auditor',
+      jurisdictionKind: 'county',
+      schedule: 'oh_general',
+      trackSet: 'oh_partisan',
+    });
+    expect(
+      ohRules.contests({ office: auditor, year: 2026 }).map((c) => [c.kind, c.electsOutright]),
+    ).toEqual([
+      ['primary', false],
+      ['primary', false],
+      ['general', false],
+    ]);
+  });
+
   it('county pay after 2020 follows R.C. 325.18', () => {
     const pay = (templateKey: string, population: number | null, year: number) =>
       ohRules.countyPay({ office: { ...COMMISSIONER, templateKey, population }, year });

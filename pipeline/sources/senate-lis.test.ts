@@ -6,10 +6,14 @@ import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-f
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import {
+  SENATE_TIE_BREAKER_PATHS,
   SenateParseError,
   fetchSenateRollCall,
+  fetchSenateTieBreaker,
   parseSenateRollCall,
+  parseSenateTieBreaker,
   probeSenate,
+  readSenateTieBreakers,
   senateDate,
   senatePageUrl,
   senateXmlUrl,
@@ -138,5 +142,82 @@ describe('Senate roll calls', () => {
       kind: 'unavailable',
     });
     expect(await fetchSenateRollCall(ctx, 'senate:119:2:281', map)).toEqual({ kind: 'refused' });
+  });
+});
+
+describe('Senate tie-breakers', () => {
+  const TIE_DIR = join(import.meta.dirname, '__fixtures__', 'senate-tie-breaker');
+  const TIE = 'vote_119_1_00372.xml';
+
+  async function tieText(): Promise<string> {
+    const { bytes, meta } = await readSavedSample(join(TIE_DIR, TIE));
+    expect(meta.url).toBe(senateXmlUrl(119, 1, 372));
+    return Buffer.from(bytes).toString('utf8');
+  }
+
+  it('the saved tie-broken roll call gives its tie-breaker', async () => {
+    const xml = await tieText();
+    for (const path of SENATE_TIE_BREAKER_PATHS) {
+      expect(xml).toContain(`<${path.split('/').pop() ?? ''}>`);
+    }
+    expect(parseSenateTieBreaker(xml)).toEqual({
+      congress: 119,
+      session: 1,
+      voteNumber: 372,
+      voteDate: '2025-07-01',
+      question: 'On Passage of the Bill',
+      questionText: 'On Passage of the Bill H.R. 1',
+      byWhom: 'Vice President of the United States',
+      vote: 'Yea',
+    });
+    // The Vice President's vote is not one of the counts or the members: the file still adds up.
+    const roll = parseSenateRollCall(xml, new Map());
+    expect(roll.counts).toEqual({ yeas: 50, nays: 50, present: 0, absent: 0 });
+    expect(roll.lisUnmapped).toBe(100);
+  });
+
+  it('an empty tie-breaker is none; a file without the element fails', async () => {
+    const empty = parseSenateTieBreaker(await text(SAVED));
+    expect([empty.byWhom, empty.vote, empty.voteNumber]).toEqual([null, null, 279]);
+    const xml = await tieText();
+    const without = xml.replace(/<tie_breaker>[\s\S]*?<\/tie_breaker>/, '');
+    expect(without).not.toBe(xml);
+    expect(() => parseSenateTieBreaker(without)).toThrow(SenateParseError);
+    expect(() => parseSenateTieBreaker(xml.slice(0, 3000))).toThrow(SenateParseError);
+  });
+
+  it('reads tie-breakers through the fetcher and stops at a refusal', async () => {
+    const xml = await tieText();
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [senateXmlUrl(119, 1, 372)]: { body: xml, contentType: 'text/xml' },
+      [senateXmlUrl(119, 1, 373)]: { body: xml, contentType: 'text/xml' },
+      [senateXmlUrl(119, 1, 374)]: { kind: 'error', status: 503, reason: 'http_status' },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    const read = await readSenateTieBreakers(ctx, [
+      'senate:119:1:374',
+      'senate:119:1:372',
+      'senate:119:1:373',
+      'senate:119:1:372',
+    ]);
+    expect(read.status).toBe('ok');
+    if (read.status !== 'ok') return;
+    expect(read.tieBreakers.map((tie) => tie.voteNumber)).toEqual([372]);
+    // 373 answered with the file of 372 and 374 did not answer.
+    expect(read.unavailable).toBe(2);
+    expect(fetcher.requests.map((req) => req.class)).toEqual(['adapter', 'adapter', 'adapter']);
+
+    const refused = fakeFetcher(createMemoryBucket(), {
+      [senateXmlUrl(119, 1, 15)]: { kind: 'challenge', status: 403 },
+    });
+    expect(
+      await readSenateTieBreakers(fixtureContext({ bucket, fetcher: refused, now: NOW }), [
+        'senate:119:1:15',
+        'senate:119:1:372',
+      ]),
+    ).toEqual({ status: 'refused' });
+    expect(refused.requests).toHaveLength(1);
+    expect(await fetchSenateTieBreaker(ctx, 'senate:119:1:372')).toMatchObject({ kind: 'ok' });
   });
 });

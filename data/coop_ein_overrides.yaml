@@ -1,133 +1,454 @@
 # Electric co-op to EIN matches that the matching rule misses.
+- eia_utility_number: 192
+  ein: none
+  reason: 'No row of the Alaska IRS EO BMF file (2026-11-10) names Akiachak; a utility of the Akiachak Native Community, not a 501(c)(12) cooperative on the file.'
+- eia_utility_number: 305
+  ein: '380289531'
+  reason: 'IRS EO BMF subsection 12 row ALGER DELTA CO-OP ELECTRIC ASSOCIATION, GLADSTONE MI; EIA writes Alger-delta Coop Electric Assn (hyphen, Co-op as Coop, Association as Assn); the only Alger row of the Michigan file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 562
+  ein: '580140201'
+  reason: 'IRS EO BMF subsection 12 row AMICALOLA ELECTRIC MEMBERSHIP CORP, JASPER GA; EIA abbreviates Membership as Member; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 925
+  ein: '710205220'
+  reason: 'IRS EO BMF subsection 12 row ASHLEY-CHICOT ELECTRIC COOPERATIVE INC, HAMBURG AR; EIA writes Ashley Chicot Elec Coop, Inc (no hyphen, Electric as Elec, Cooperative as Coop); the only Ashley-Chicot row of the Arkansas file.'
+- eia_utility_number: 1149
+  ein: '630014658'
+  reason: 'IRS EO BMF subsection 12 row ELECTRIC MEMBERSHIP CORP BALDWIN COUNTY ELECTRIC MEMBERSHIP CORP, SUMMERDALE AL, the only Alabama subsection 12 row naming Baldwin County Electric Membership Corp; EIA writes Baldwin County El Member Corp; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 1276
+  ein: '920031346'
+  reason: 'IRS EO BMF subsection 12 row BARROW UTILITIES & ELECTRIC COOPERA, BARROW AK; EIA writes Barrow Utils & Elec Coop, Inc (Utilities as Utils, Electric as Elec, the IRS name cut at COOPERA); the only Barrow subsection 12 row of the Alaska file.'
+- eia_utility_number: 1736
+  ein: '930124804'
+  reason: 'IRS EO BMF subsection 12 row BLACHLY-LANE COUNTY COOPERATIVE ELECTRIC ASSOCIATION, EUGENE OR; EIA writes Blachly-Lane County Coop El Assn; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 1763
+  ein: '570124487'
+  reason: 'IRS EO BMF subsection 12 row BLACK RIVER ELECTRIC COOPERATIVE INC, SUMTER SC; EIA abbreviates Cooperative as Coop and adds - (SC); the only Black River row of the South Carolina file; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 1775
   ein: '430184419'
   reason: 'IRS EO BMF subsection 12 row BLACK RIVER ELECTRIC COOPERATIVE, FREDERICKTOWN MO; EIA abbreviates Cooperative as Coop and adds - (mo); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 1780
+  ein: '630023263'
+  reason: 'IRS EO BMF subsection 12 row BLACK WARRIOR ELECTRIC MEMBERSHIP CORPORATION, DEMOPOLIS AL; EIA abbreviates Electric as Elec, Membership as Member and Corporation as Corp; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 1884
   ein: '410155615'
   reason: 'IRS EO BMF subsection 12 row BLUE EARTH NICOLLET FARIBAULT COOPERATIVE ELECTRIC ASSOCIATION, MANKATO MN, whose IRS sort name is BENCO ELECTRIC COOPERATIVE, the EIA name; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 1886
+  ein: '431948188'
+  reason: 'IRS EO BMF subsection 12 row BLUEGRASS ENERGY COOPERATIVE CORP, NICHOLASVILLE KY (Jessamine County, in its territory); EIA writes Blue Grass in two words.'
+- eia_utility_number: 1890
+  ein: '570125510'
+  reason: 'IRS EO BMF subsection 12 row BLUE RIDGE ELECTRIC COOPERATIVE, PICKENS SC; EIA abbreviates Cooperative as Coop and adds Inc - (SC); the only Blue Ridge row of the South Carolina file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 1891
+  ein: '580165073'
+  reason: 'IRS EO BMF subsection 12 row BLUE RIDGE MOUNTAIN ELECTRIC MEMBERSHIP CORP 101-10 IRC, YOUNG HARRIS GA; EIA writes Blue Ridge Mountain Emc - (ga); EIA 2025 gives no city (D-879).'
 - eia_utility_number: 2316
   ein: '410167135'
   reason: 'IRS EO BMF subsection 12 row BROWN COUNTY RURAL ELECTRICAL ASSOCIATION, SLEEPY EYE MN; EIA abbreviates Electrical as Elec; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 2354
+  ein: '480150563'
+  reason: 'IRS EO BMF subsection 12 row BROWN-ATCHISON ELECTRIC COOPERATIVE ASSN INC, HORTON KS; EIA abbreviates Electric Cooperative Association as E C A; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 2394
+  ein: '450217065'
+  reason: 'IRS EO BMF subsection 12 row BURKE DIVIDE ELECTRIC COOPERATIVE INC, COLUMBUS ND; EIA writes Burke-divide Electric Coop Inc (a hyphen where the IRS writes a space); the only Burke Divide subsection 12 row of the North Dakota file.'
+- eia_utility_number: 2641
+  ein: '480157067'
+  reason: 'IRS EO BMF subsection 12 row BUTLER RURAL ELEC COOPERATIVE ASSN INC, EL DORADO KS; EIA writes Butler Rural El Coop Assn, Inc - (ks); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 2903
+  ein: '580182756'
+  reason: 'IRS EO BMF subsection 12 row CANOOCHEE ELECTRIC MEMBERSHIP CORP, REIDSVILLE GA; EIA abbreviates Membership as Member; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 2961
+  ein: '480498898'
+  reason: 'IRS EO BMF subsection 12 row CANEY VALLEY ELECTRIC COOPERATIVE ASSOCIATION INC, CEDAR VALE KS; EIA abbreviates Electric as El and Association as Assn; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 3081
+  ein: '580184715'
+  reason: 'IRS EO BMF subsection 12 row CARROLL ELECTRIC MEMBERSHIP CORP, CARROLLTON GA; EIA abbreviates Membership as Member and adds - (ga); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 3240
+  ein: '930137415'
+  reason: 'IRS EO BMF subsection 12 row CENTRAL ELECTRIC COOPERATIVE INC, REDMOND OR; EIA abbreviates Cooperative as Coop and adds - (OR); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 3248
+  ein: '580187885'
+  reason: 'IRS EO BMF subsection 12 row CENTRAL GEORGIA ELECTRIC MEMBERSHIP CORP, JACKSON GA; EIA abbreviates Electric as El and Membership as Member; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 3268
   ein: '440195703'
   reason: 'IRS EO BMF subsection 12 row CENTRAL MISSOURI ELECTRIC COOPERATIVE INC NORTH HWY 65, SEDALIA MO; EIA abbreviates Electric Cooperative as Elec Coop and the BMF name carries a street; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 3273
   ein: '850092965'
   reason: 'IRS EO BMF subsection 12 row CENTRAL NEW MEXICO ELECTRIC COOPERATIVE INCORPORATED, MOUNTAINAIR NM; EIA abbreviates the name as Central New Mexico El Coop, Inc; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 3426
+  ein: '630040445'
+  reason: 'IRS EO BMF subsection 12 row TENNESSEE VALLEY AUTHORITY CHEROKEE ELECTRIC COOPERATIVE, CENTRE AL, the only Alabama subsection 12 row naming Cherokee Electric Cooperative; EIA writes Cherokee Electric Coop - (al); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 3436
+  ein: '380416525'
+  reason: 'IRS EO BMF subsection 12 row CHERRYLAND ELECTRIC CO OP, GRAWN MI; EIA writes Coop for Co Op and adds Inc; the only Cherryland row of the Michigan file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 3502
+  ein: '590192831'
+  reason: 'IRS EO BMF subsection 12 row CHOCTAWHATCHEE ELECTRIC COOPERATIVE INC, DEFUNIAK SPGS FL; EIA writes Choctawhatche Elec Coop, Inc (one e, Electric as Elec, Cooperative as Coop); EIA 2025 gives no city (D-879).'
 - eia_utility_number: 3503
   ein: '520271943'
   reason: "IRS EO BMF subsection 12 row CHOPTANK ELECTRIC CORP, DENTON MD, the only subsection 12 electric row of the Maryland file with the co-op's name; EIA names it Choptank Electric Cooperative, Inc; EIA 2025 gives no city (D-879)."
 - eia_utility_number: 3600
   ein: '430634203'
   reason: 'IRS EO BMF subsection 12 row CITIZENS ELECTRIC CORPORATION, PERRYVILLE MO; EIA adds - (mo) to the name; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 3687
+  ein: '610158153'
+  reason: 'IRS EO BMF subsection 12 row CLARK ENERGY COOPERATIVE INC, WINCHESTER KY (Clark County, in its territory); EIA adds a state suffix: Clark Energy Coop Inc - (KY).'
+- eia_utility_number: 3701
+  ein: '390212464'
+  reason: 'IRS EO BMF subsection 12 row CLARK ELECTRIC COOPERATIVE, GREENWOOD WI; EIA abbreviates Cooperative as Coop and adds - (wi); the only Clark row of the Wisconsin file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 3757
+  ein: '590196695'
+  reason: 'IRS EO BMF subsection 12 row CLAY ELECTRIC COOPERATIVE INC, KEYSTONE HGTS FL; EIA adds - (fl); the only Clay Electric row of the Florida file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 3843
+  ein: '580197945'
+  reason: 'IRS EO BMF subsection 12 row COASTAL ELECTRIC MEMBERSHIP CORP, MIDWAY GA; EIA abbreviates Membership as Member and adds - (ga); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 3844
+  ein: '570143233'
+  reason: 'IRS EO BMF subsection 12 row COASTAL ELECTRIC COOPERATIVE INC, WALTERBORO SC; EIA abbreviates Cooperative as Coop and adds - (SC); the only Coastal row of the South Carolina file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 4008
+  ein: '930388092'
+  reason: 'IRS EO BMF subsection 12 row COLUMBIA POWER COOPERATIVE ASSOCIATION, MONUMENT OR; EIA writes Columbia Power Coop Assn Inc - (OR); EIA 2025 gives no city (D-879).'
 - eia_utility_number: 4265
   ein: '850094829'
   reason: 'IRS EO BMF subsection 12 row CONTINENTAL DIVIDE ELECTRIC COOPERATIVE INC, GRANTS NM; EIA abbreviates Electric Cooperative as El Coop; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 4346
   ein: '410203975'
   reason: 'IRS EO BMF subsection 12 row COOPERATIVE LIGHT AND POWER ASSOCIATION OF LAKE COUNTY, TWO HARBORS MN; EIA shortens the name to Cooperative Light & Power; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 4432
+  ein: '580516995'
+  reason: 'IRS EO BMF subsection 12 row COWETA FAYETTE ELECTRIC MEMBERSHIP, PALMETTO GA; EIA writes Coweta-fayette El Member Corp; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 4577
   ein: '410208552'
   reason: 'IRS EO BMF subsection 12 row CROW WING COOPERATIVE POWER & LIGHT COMPANY, BRAINERD MN; EIA cuts Company to Comp; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 4622
+  ein: '610169533'
+  reason: 'IRS EO BMF subsection 12 row CUMBERLAND VALLEY ELECTRIC CO-OP CORP, GRAY KY (Knox County, in its territory); EIA writes Cumberland Valley Electric, Inc.'
+- eia_utility_number: 4704
+  ein: '480188605'
+  reason: 'IRS EO BMF subsection 12 row D S & O RURAL ELECTRIC COOPERATIVE ASSOCIATION INC, SOLOMON KS; EIA writes DS&O Electric Cooperative, Inc.; the only DS&O subsection 12 row of the Kansas file; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 5086
   ein: '840185658'
   reason: 'IRS EO BMF subsection 12 row DELTA-MONTROSE ELECTRIC ASSOCIATION, MONTROSE CO; EIA writes Delta Montrose without the hyphen; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 5204
+  ein: '630059155'
+  reason: 'IRS EO BMF subsection 12 row DIXIE ELECTRIC COOPERATIVE, MONTGOMERY AL; EIA writes Dixie Electric Coop - (al); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 5327
+  ein: '930308755'
+  reason: 'IRS EO BMF subsection 12 row DOUGLAS ELECTRIC COOPERATIVE INC, ROSEBURG OR; EIA abbreviates Cooperative as Coop and adds - (OR); EIA 2025 gives no city (D-879).'
 - eia_utility_number: 5584
   ein: '820214141'
   reason: 'IRS EO BMF subsection 12 row EAST END MUTUAL ELECTRIC COMPANY LTD, RUPERT ID; EIA shortens the name to East End Mutual Elec Co Ltd, so Co and Company differ; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 5905
+  ein: '580237855'
+  reason: 'IRS EO BMF subsection 12 row EXCELSIOR ELECTRIC MEMBERSHIP CORPORATION, METTER GA; EIA abbreviates Membership as Member and Corporation as Corp; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 6155
   ein: '820293464'
   reason: 'IRS EO BMF subsection 12 row FARMERS ELECTRIC COMPANY LIMITED, HEYBURN ID; EIA writes Farmers Electric Company, Ltd with a state suffix; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 6181
   ein: '440241597'
   reason: 'IRS EO BMF subsection 12 row FARMERS ELECTRIC COOPERATIVE INC, CHILLICOTHE MO; EIA abbreviates Cooperative as Coop and adds - (mo); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 6194
+  ein: '610189417'
+  reason: 'IRS EO BMF subsection 12 row FARMERS RURAL ELECTRIC COOPERATIVE CORPORATION, GLASGOW KY (Barren County, in its territory); EIA adds a state suffix: Farmers Rural Electric Coop Corp - (KY).'
 - eia_utility_number: 6198
   ein: '850036237'
   reason: 'IRS EO BMF subsection 12 row FARMERS ELECTRIC COOPERATIVE INC OF NEW MEXICO, CLOVIS NM; EIA writes Farmers Electric Coop, Inc - (NM); the only Farmers row of the New Mexico file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 6206
+  ein: '710054405'
+  reason: 'IRS EO BMF subsection 12 row FARMERS ELECTRIC COOPERATIVE CORPORATION, NEWPORT AR; EIA writes Farmers Electric Coop Corp - (AR); two other rows of the same name are in Missouri (CHILLICOTHE) and Texas (GREENVILLE), and this is the only Arkansas one.'
+- eia_utility_number: 6431
+  ein: '480222950'
+  reason: 'IRS EO BMF subsection 12 row FLINT HILLS RURAL ELECTRIC COOPERATIVE ASSOCIATION INC, COUNCIL GROVE KS; EIA abbreviates Electric Cooperative Association as E C A; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 6443
+  ein: '590247095'
+  reason: 'IRS EO BMF subsection 12 row FLORIDA KEYS ELECTRIC COOPERATIVE ASSN INC, TAVERNIER FL; EIA abbreviates Electric as El and Cooperative as Coop; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 6717
+  ein: '630253927'
+  reason: 'IRS EO BMF subsection 12 row FRANKLIN ELECTRIC COOPERATIVE, RUSSELLVILLE AL; EIA writes Franklin Electric Coop - (al); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 7090
+  ein: '580224655'
+  reason: 'IRS EO BMF subsection 12 row GREYSTONE POWER CORPORATION AN ELECTRIC MEMBERSHIP CORPORATION, DOUGLASVILLE GA; EIA writes Greystone Power Corporation; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 7563
   ein: '840215835'
   reason: 'IRS EO BMF subsection 12 row GRAND VALLEY RURAL POWER LINES INC, GRAND JCT CO; EIA shortens the name to Grand Valley Power; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 8192
   ein: '550189745'
   reason: 'IRS EO BMF subsection 12 row HARRISON RURAL ELECTRIFICATION ASSOCIATION INC, CLARKSBURG WV; EIA abbreviates the name as Harrison Rural Elec Assn, Inc, so the normalised names differ; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 8210
+  ein: '580280657'
+  reason: 'IRS EO BMF subsection 12 row HART ELECTRIC MEMBERSHIP CORP, HARTWELL GA; EIA abbreviates Membership as Member; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 8574
+  ein: '390370662'
+  reason: 'IRS EO BMF subsection 12 row JACKSON ELECTRIC COOPERATIVE, BLK RIVER FLS WI; EIA abbreviates Cooperative as Coop and adds Inc - (wi); the only Jackson row of the Wisconsin file; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 8773
   ein: '840229176'
   reason: 'IRS EO BMF subsection 12 row HOLY CROSS ELECTRIC ASSOC INC, GLENWOOD SPGS CO; the BMF abbreviates Association as Assoc; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 8830
+  ein: '930333988'
+  reason: 'IRS EO BMF subsection 12 row HOOD RIVER ELECTRIC & INTERNET COOP, ODELL OR, the co-op under its newer name; EIA writes Hood River Electric Coop; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 9186
   ein: '820129905'
   reason: 'IRS EO BMF subsection 12 row IDAHO COUNTY LIGHT & POWER COOPERATIVE ASSOCIATION INC, GRANGEVILLE ID; EIA abbreviates the name as Idaho County L&p Coop Assn, Inc; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 9188
+  ein: '920082071'
+  reason: 'IRS EO BMF subsection 12 row ILIAMNA NEWHALEN NONDALTON ELECTRIC CO-OP, ANCHORAGE AK; EIA writes I-n-n Electric Coop, Inc, the initials of Iliamna, Newhalen and Nondalton; the only subsection 12 row of the Alaska file naming the three villages.'
+- eia_utility_number: 9292
+  ein: '610235235'
+  reason: 'IRS EO BMF subsection 12 row INTER-COUNTY ENERGY COOPERATIVE CORPORATION, DANVILLE KY (Boyle County, in its territory); EIA adds a state suffix: Inter County Energy Coop Corp - (KY).'
 - eia_utility_number: 9331
   ein: '440296100'
   reason: 'IRS EO BMF subsection 12 row INTERCOUNTY ELECTRIC COOPERATIVE ASSOCIATION, LICKING MO; EIA abbreviates the name as Intercounty Electric Coop Assn - (mo); EIA 2025 gives no city (D-879).'
 - eia_utility_number: 9475
   ein: '410330817'
   reason: 'IRS EO BMF subsection 12 row ITASCA MANTRAP CO-OP ELECTRICAL ASSN, PARK RAPIDS MN; EIA writes Itasca-Mantrap with a hyphen; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 9575
+  ein: '610236351'
+  reason: 'IRS EO BMF subsection 12 row JACKSON ENERGY COOPERATIVE CORPORAT ION INC, MCKEE KY (Jackson County, in its territory); EIA adds a state suffix, and the BMF splits CORPORATION.'
+- eia_utility_number: 9601
+  ein: '580301471'
+  reason: 'IRS EO BMF subsection 12 row JACKSON ELECTRIC MEMBERSHIP CORP, JEFFERSON GA; EIA abbreviates Membership as Member and adds - (ga); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 9739
+  ein: '630224987'
+  reason: 'IRS EO BMF subsection 12 row JOE WHEELER ELECTRIC MEMBERSHIP CORPORATION, TRINITY AL; EIA abbreviates Electric as Elec, Membership as Member and Corporation as Corp; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 10012
+  ein: '730308955'
+  reason: 'IRS EO BMF subsection 12 row KAY ELECTRIC COOPERATIVE INCORPORATE, BLACKWELL OK; EIA writes Kay Electric Coop; the only Kay Electric subsection 12 row of the Oklahoma file.'
+- eia_utility_number: 10599
+  ein: '730579543'
+  reason: 'IRS EO BMF subsection 12 row LAKE REGION ELECTRIC COOPERATIVE INC, HULBERT OK; EIA writes Lake Region Electric Coop, Inc - (ok); the only Lake Region subsection 12 row of the Oklahoma file.'
 - eia_utility_number: 10618
   ein: '410363020'
   reason: 'IRS EO BMF subsection 12 row LAKE REGION ELECTRIC COOPERATIVE, PEL RAPIDS MN; EIA adds the suffix - (MN); EIA 2025 gives no city (D-879).'
 - eia_utility_number: 10817
   ein: '850096243'
   reason: 'IRS EO BMF subsection 12 row LEA COUNTY ELECTRIC COOPERATIVE INC, LOVINGTON NM; EIA abbreviates Cooperative as Coop and adds - (NM); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 10857
+  ein: '590329555'
+  reason: 'IRS EO BMF subsection 12 row LEE COUNTY ELECTRIC COOPERATIVE INC, N FT MYERS FL; EIA abbreviates Cooperative as Coop and adds - (fl); EIA 2025 gives no city (D-879).'
 - eia_utility_number: 10962
   ein: '430377360'
   reason: 'IRS EO BMF subsection 12 row LEWIS COUNTY RURAL ELECTRIC COOPERATIVE ASSOCIATION, LEWISTOWN MO; EIA abbreviates the name as Lewis County Rural E C A; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 11011
+  ein: '610259922'
+  reason: 'IRS EO BMF subsection 12 row LICKING VALLEY RURAL ELECTRIC CO-OP CORPORATION, WEST LIBERTY KY (Morgan County, in its territory); EIA abbreviates the name as Licking Valley Rural E C C, so the normalised names differ.'
 - eia_utility_number: 11272
   ein: '810160950'
   reason: 'IRS EO BMF subsection 12 row LOWER YELLOWSTONE RURAL ELECTRIC ASSOCIATION INC, SIDNEY MT; EIA abbreviates Rural Electric Association as R E A (Lower Yellowstone R E A, Inc).'
+- eia_utility_number: 11714
+  ein: '630132555'
+  reason: 'IRS EO BMF subsection 12 row MARSHALL-DEKALB ELECTRIC COOPERATIVE, BOAZ AL; EIA writes Marshall-de Kalb Electric Coop; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 12243
+  ein: '610277343'
+  reason: 'IRS EO BMF subsection 12 row MEADE COUNTY RURAL ELECTRIC COOPERATIVE CORPORATION, BRANDENBURG KY (Meade County, in its territory); EIA abbreviates the name as Meade County Rural E C C.'
+- eia_utility_number: 12377
+  ein: '383386126'
+  reason: 'IRS EO BMF subsection 12 row MIDWEST ENERGY COOPERATIVE, CASSOPOLIS MI; EIA adds - (mi); the only Midwest row of the Michigan file; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 12463
   ein: '810166465'
   reason: 'IRS EO BMF subsection 12 row MID YELLOWSTONE ELECTRIC CO-OP INC, HYSHAM MT; EIA writes Mid-yellowstone Elec Coop, Inc, with a hyphen and Elec for Electric.'
+- eia_utility_number: 12472
+  ein: '580350804'
+  reason: 'IRS EO BMF subsection 12 row MIDDLE GEORGIA ELECTRIC MEMBERSHIP CORPORATION, VIENNA GA; EIA abbreviates Electric as El, Membership as Member and Corporation as Corp; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 12485
+  ein: none
+  reason: "No subsection 12 row of the Alaska IRS EO BMF file (2026-11-10) names Middle Kuskokwim; the file's Mid-Kuskokwim row is an education association (subsection 5)."
+- eia_utility_number: 12524
+  ein: '480163970'
+  reason: 'IRS EO BMF subsection 12 row MIDWEST ENERGY INC, HAYS KS; EIA adds - (ks); the only Midwest Energy subsection 12 row of the Kansas file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 12681
+  ein: '710122860'
+  reason: 'IRS EO BMF subsection 12 row MISSISSIPPI COUNTY ELECTRIC COOPERATIVE INC, BLYTHEVILLE AR; EIA abbreviates Cooperative as Co; the only Mississippi County electric row of the Arkansas file.'
+- eia_utility_number: 12706
+  ein: '580353974'
+  reason: 'IRS EO BMF subsection 12 row MITCHELL ELECTRIC MEMBERSHIP, CAMILLA GA; EIA writes Mitchell Electric Member Corp; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 13058
   ein: '840275175'
   reason: 'IRS EO BMF subsection 12 row MOUNTAIN VIEW ELECTRIC ASSOC INC, LIMON CO; EIA abbreviates Association as Assn and the BMF as Assoc; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 13205
   ein: '230913675'
   reason: 'IRS EO BMF subsection 12 row NEW ENTERPRISE RURAL ELECTRIC COOPERATIVE INC, NEW ENTRPRISE PA; EIA abbreviates Rural Electric Cooperative as R E C; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 13386
+  ein: '480350145'
+  reason: 'IRS EO BMF subsection 12 row NEMAHA-MARSHALL ELECTRIC COOPERATIVE ASSN INC, AXTELL KS; EIA abbreviates Electric Cooperative Association as E C A; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 13477
+  ein: none
+  reason: 'No row of the Alaska IRS EO BMF file (2026-11-10) names Nelson Lagoon.'
 - eia_utility_number: 13520
   ein: '440371025'
   reason: 'IRS EO BMF subsection 12 row NEW MAC ELECTRIC COOPERATIVE INC, NEOSHO MO; EIA writes New-mac and abbreviates Cooperative as Coop; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 13570
+  ein: '480352913'
+  reason: 'IRS EO BMF subsection 12 row NINNESCAH RURAL ELECTRIC COOPERATIVE ASSOCIATION INC, PRATT KS; EIA abbreviates Electric Cooperative Association as E C A; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 13690
   ein: '440373333'
   reason: 'IRS EO BMF subsection 12 row NORTH CENTRAL MISSOURI ELECTRIC COOPERATIVE INC, MILAN MO; EIA abbreviates the name as North Central Mo Elec Coop Inc; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 13694
+  ein: '450173086'
+  reason: 'IRS EO BMF subsection 12 row NORTH CENTRAL ELECTRIC COOPERATIVE INC, BOTTINEAU ND; EIA writes North Central Elec Coop, Inc - (nd), adding the state; the only North Central subsection 12 row of the North Dakota file.'
+- eia_utility_number: 13716
+  ein: '580370240'
+  reason: 'IRS EO BMF subsection 12 row NORTH GEORGIA ELECTRIC MEMBERSHIP, DALTON GA; EIA writes North Georgia Elec Member Corp; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 13731
   ein: '410449191'
   reason: 'IRS EO BMF subsection 12 row NORTH STAR ELECTRIC COOPERATIVE INCORPORATED, BAUDETTE MN; EIA abbreviates it North Star Electric Coop, Inc; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 13777
   ein: '850098999'
   reason: 'IRS EO BMF subsection 12 row NORTHERN RIO ARRIBA ELECTRIC COOPERATIVE INC, CHAMA NM; EIA abbreviates the name as Northern Rio Arriba E Coop Inc; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 13807
+  ein: '730375825'
+  reason: 'IRS EO BMF subsection 12 row NORTHWESTERN ELECTRIC COOPERATIVE INC, WOODWARD OK; EIA writes Northwestern Electric Coop Inc - (ok); the only Northwestern subsection 12 row of the Oklahoma file.'
+- eia_utility_number: 13870
+  ein: '920177246'
+  reason: 'IRS EO BMF subsection 12 row NUSHAGAK ELECTRIC & TELEPHONE COOPERATIVE INC, DILLINGHAM AK; EIA writes Nushagak Electric Coop, Inc (the IRS name adds & Telephone); the only Nushagak row of the Alaska file.'
+- eia_utility_number: 13934
+  ein: '580372515'
+  reason: 'IRS EO BMF subsection 12 row OCMULGEE ELECTRIC MEMBERSHIP CORP, EASTMAN GA; EIA abbreviates Membership as Member; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 13962
+  ein: '580372535'
+  reason: 'IRS EO BMF subsection 12 row OCONEE ELECTRIC MEMBERSHIP CORP, DUDLEY GA; EIA abbreviates Membership as Member; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 14109
+  ein: '930958642'
+  reason: 'IRS EO BMF subsection 12 row OREGON TRAIL ELECTRIC CONSUMERS COOPERATIVE INC, BAKER CITY OR; EIA writes Oregon Trail El Cons Coop, Inc; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 14156
+  ein: '380895655'
+  reason: 'IRS EO BMF subsection 12 row ONTONAGON COUNTY RURAL ELECTRIFICATION ASSOCIATION, ONTONAGON MI; EIA abbreviates Rural Electrification Association as R E A; the only Ontonagon row of the Michigan file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 14175
+  ein: '570263136'
+  reason: 'IRS EO BMF subsection 12 row TRI-COUNTY ELECTRIC COOPERATIVE INC, ST MATTHEWS SC; EIA abbreviates Cooperative as Coop and adds (SC); the only subsection 12 Tri-County row of the South Carolina file (TRI-COUNTY ELECTRIC TRUST is subsection 03); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 14238
+  ein: '710133895'
+  reason: 'IRS EO BMF subsection 12 row OUACHITA ELECTRIC COOP CORP 474, CAMDEN AR; the IRS name carries the number 474 after the EIA name Ouachita Electric Coop Corp; the only Ouachita electric row of the Arkansas file.'
 - eia_utility_number: 14288
   ein: '440380405'
   reason: 'IRS EO BMF subsection 12 row OZARK ELECTRIC COOPERATIVE, MOUNT VERNON MO; EIA writes Ozark Electric Coop Inc - (mo); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 14649
+  ein: '580388085'
+  reason: 'IRS EO BMF subsection 12 row PLANTERS ELECTRIC MEMBERSHIP CORP, MILLEN GA; EIA abbreviates Membership as Member; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 15073
+  ein: '480493444'
+  reason: 'IRS EO BMF subsection 12 row PIONEER ELECTRIC COOPERATIVE INC, ULYSSES KS; EIA abbreviates Cooperative as Coop and adds - (ks); the only Pioneer Electric subsection 12 row of the Kansas file; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 15257
   ein: '840294734'
   reason: 'IRS EO BMF subsection 12 row POUDRE VALLEY RURAL ELECTRIC ASSOCIATION INC, FORT COLLINS CO; EIA writes Rural Electric Association as Rea; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 15746
+  ein: '730417655'
+  reason: 'IRS EO BMF subsection 12 row RED RIVER VALLEY RURAL ELECTRIC ASSOCIATION, MARIETTA OK; EIA writes Red River Valley Rrl Elec Assn; the only Red River Valley subsection 12 row of the Oklahoma file.'
 - eia_utility_number: 15845
   ein: '410501059'
   reason: 'IRS EO BMF subsection 12 row RENVILLE-SIBLEY COOPERATIVE POWER ASSOCIATION, DANUBE MN; EIA abbreviates it Renville-Sibley Coop Pwr Assn; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 16382
+  ein: '730431276'
+  reason: 'IRS EO BMF subsection 12 row RURAL ELECTRIC CO OP INC, LINDSAY OK; EIA writes Rural Electric Coop, Inc - (ok); the only subsection 12 row of the Oklahoma file named Rural Electric Co-op.'
 - eia_utility_number: 16511
   ein: '440418245'
   reason: 'IRS EO BMF subsection 12 row SAC OSAGE ELECTRIC COOPERATIVE INC, EL DORADO SPG MO; EIA writes Sac-osage and abbreviates Cooperative as Coop; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 16555
+  ein: '930272945'
+  reason: 'IRS EO BMF subsection 12 row SALEM ELECTRIC, SALEM OR; EIA writes Salem Electric - (OR); EIA 2025 gives no city (D-879).'
 - eia_utility_number: 16603
   ein: '840312795'
   reason: 'IRS EO BMF subsection 12 row SAN LUIS VALLEY RURAL ELECTRIC COOPERATIVE INC, MONTE VISTA CO; EIA writes Rural Electric Cooperative as R E C; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 16674
+  ein: '580417350'
+  reason: 'IRS EO BMF subsection 12 row SATILLA RURAL ELECTRIC MEMBERSHIP CORP, ALMA GA; EIA writes Satilla Rural Elec Member Corporation; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 16920
+  ein: '480410158'
+  reason: 'IRS EO BMF subsection 12 row SEDGWICK COUNTY ELECTRIC COOPERATIVE ASSOCIATION INC, CHENEY KS; EIA abbreviates Electric as El and Association as Assn; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 17044
+  ein: '610337665'
+  reason: 'IRS EO BMF subsection 12 row SHELBY ENERGY COOPERATIVE INC, SHELBYVILLE KY (Shelby County, in its territory); EIA adds a state suffix: Shelby Energy Coop, Inc - (KY).'
+- eia_utility_number: 17290
+  ein: '580428892'
+  reason: 'IRS EO BMF subsection 12 row SLASH PINE ELECTRIC MEMBERSHIP CORPORATION, HOMERVILLE GA; EIA abbreviates Electric as Elec, Membership as Member and Corporation as Corp; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 17540
+  ein: '710165740'
+  reason: 'IRS EO BMF subsection 12 row SOUTH CENTRAL ARKANSAS ELECTRIC COOPERATIVE INCORPORATED, ARKADELPHIA AR; EIA writes South Central Ark El Coop, Inc; the only South Central Arkansas electric row of the Arkansas file.'
+- eia_utility_number: 17564
+  ein: '610344362'
+  reason: 'IRS EO BMF subsection 12 row SOUTH KENTUCKY RURAL ELECTRIC COOPERATIVE CORP, SOMERSET KY (Pulaski County, in its territory); EIA abbreviates the name as South Kentucky Rural E C C.'
+- eia_utility_number: 17603
+  ein: '730457520'
+  reason: 'IRS EO BMF subsection 12 row SOUTHEASTERN ELECTRIC COOPERATIVE INC, DURANT OK; EIA writes Southeastern Electric Coop Inc - (ok); the only Southeastern Electric subsection 12 row of the Oklahoma file.'
 - eia_utility_number: 17637
   ein: '520492367'
   reason: 'IRS EO BMF subsection 12 row SOUTHERN MARYLAND ELECTRIC COOPERATIVE INC, HUGHESVILLE MD; EIA abbreviates Electric Cooperative as Elec Coop; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 17715
   ein: '850092760'
   reason: 'IRS EO BMF subsection 12 row SOUTHWESTERN ELECTRIC COOPERATIVE INC, CLAYTON NM; EIA abbreviates Cooperative as Coop and adds - (NM); the only Southwestern row of the New Mexico file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 17832
+  ein: '580433463'
+  reason: 'IRS EO BMF subsection 12 row SNAPPING SHOALS ELECTRIC MEMBERSHIP CORP, COVINGTON GA; EIA abbreviates Electric as El and Membership as Member; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 18047
   ein: '410558515'
   reason: 'IRS EO BMF subsection 12 row STEELE WASECA COOPERATIVE ELECTRIC, OWATONNA MN; EIA writes Steele-Waseca with a hyphen; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 18280
+  ein: '860059728'
+  reason: "IRS EO BMF subsection 12 row SULPHUR SPRINGS VALLEY ELECTRIC COOPERATIVE INC, WILLCOX AZ, the only subsection 12 row of the Arizona file with the co-op's name; EIA abbreviates Electric Cooperative as E C (Sulphur Springs Valley E C Inc)."
+- eia_utility_number: 18305
+  ein: '580452284'
+  reason: 'IRS EO BMF subsection 12 row SUMTER ELECTRIC MEMBERSHIP CORPORATION, AMERICUS GA; EIA abbreviates Membership as Member and Corporation as Corp; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 18316
+  ein: '480441812'
+  reason: 'IRS EO BMF subsection 12 row SUMNER COWLEY ELECTRIC COOP INC, WELLINGTON KS; EIA writes Sumner-Cowley Elec Coop, Inc; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 18383
+  ein: '390651310'
+  reason: 'IRS EO BMF subsection 12 row TAYLOR ELECTRIC COOPERATIVE, MEDFORD WI; EIA abbreviates Cooperative as Coop and adds - (wi); the only Taylor row of the Wisconsin file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 18498
+  ein: '610359668'
+  reason: 'IRS EO BMF subsection 12 row TAYLOR COUNTY RURAL ELECTRIC COOPERATIVE CORPORATION, CAMPBELLSVLLE KY (Taylor County, in its territory); EIA abbreviates the name as Taylor County Rural E C C.'
+- eia_utility_number: 18499
+  ein: '580462070'
+  reason: 'IRS EO BMF subsection 12 row THREE NOTCH ELECTRIC MEMBERSHIP CORP, DONALSONVILLE GA; EIA abbreviates Electric as Elec and Membership as Member; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 18895
+  ein: '381101255'
+  reason: 'IRS EO BMF subsection 12 row THUMB ELECTRIC COOPERATIVE OF MICHIGAN INC, UBLY MI; EIA abbreviates Cooperative as Coop and Michigan as Mich and drops Inc; the only Thumb row of the Michigan file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 18956
+  ein: '580465263'
+  reason: 'IRS EO BMF subsection 12 row TRI-COUNTY ELECTRIC MEMBERSHIP CORP, GRAY GA; EIA abbreviates Electric as Elec and Membership as Member and adds (ga); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 19154
+  ein: '620459672'
+  reason: 'IRS EO BMF subsection 12 row TRI-STATE ELECTRIC MEMBERSHIP CORP, MCCAYSVILLE GA; EIA abbreviates Membership as Member; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 19158
   ein: '430556071'
   reason: 'IRS EO BMF subsection 12 row TRI-COUNTY ELECTRIC COOPERATIVE ASSOCIATION INCORPORATED, LANCASTER MO; EIA abbreviates the name as Tri-county Electric Coop Assn (mo); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 19160
+  ein: '730539914'
+  reason: 'IRS EO BMF subsection 12 row TRI-COUNTY ELECTRIC COOPERATIVE INC, HOOKER OK; EIA writes Tri-county Electric Coop, Inc (ok); the only Tri-County Electric subsection 12 row of the Oklahoma file.'
+- eia_utility_number: 19161
+  ein: '590485704'
+  reason: 'IRS EO BMF subsection 12 row TRI-COUNTY ELECTRIC COOPERATIVE INC, MADISON FL; EIA abbreviates Cooperative as Coop and adds (fl); the only Tri-County row of the Florida file; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 19162
+  ein: '620387653'
+  reason: 'IRS EO BMF subsection 12 row TRI-COUNTY ELECTRIC MEMBERSHIP CORPORATION, LAFAYETTE TN (Macon County TN, beside its Kentucky territory in Allen and Monroe counties); EIA abbreviates the name as Tri-county Elec Member Corp (TN).'
+- eia_utility_number: 19267
+  ein: none
+  reason: 'No row of the Alaska IRS EO BMF file (2026-11-10) names Tuntutuliak.'
+- eia_utility_number: 19396
+  ein: '381109570'
+  reason: 'IRS EO BMF subsection 12 row TRI-COUNTY ELECTRIC COOPERATIVE, PORTLAND MI; EIA abbreviates Cooperative as Coop and adds (mi); the only Tri-County row of the Michigan file; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 19502
   ein: '841424733'
   reason: 'IRS EO BMF subsection 12 row UNITED ELECTRIC CO-OP INC, HEYBURN ID; EIA adds a state suffix to the name; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 19581
+  ein: '580470783'
+  reason: 'IRS EO BMF subsection 12 row UPSON ELECTRIC MEMBERSHIP CORPORATION, THOMASTON GA; EIA abbreviates Electric as Elec, Membership as Member and Corporation as Corp; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 20065
+  ein: '580477163'
+  reason: 'IRS EO BMF subsection 12 row WALTON EMC, MONROE GA; EIA spells out Walton Electric Member Corp; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 20146
+  ein: '580478785'
+  reason: 'IRS EO BMF subsection 12 row WASHINGTON ELECTRIC MEMBERSHIP CORP, SANDERSVILLE GA; EIA abbreviates Electric as Elec and Membership as Member; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 20153
+  ein: '390688605'
+  reason: 'IRS EO BMF subsection 12 row WASHINGTON ISLAND ELECTRIC CO-OP INC, WASHINGTON IS WI; EIA abbreviates Electric as El and writes Coop for Co-op; the only Washington Island row of the Wisconsin file; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 20363
   ein: '440483533'
   reason: 'IRS EO BMF subsection 12 row WEST-CENTRAL ELECTRIC COOPERATIVE INC, HIGGINSVILLE MO; EIA writes West Central without the hyphen, Coop and - (mo); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 20371
+  ein: '590504115'
+  reason: 'IRS EO BMF subsection 12 row WEST FLORIDA ELECTRIC COOPERATIVE ASSO INC, GRACEVILLE FL; EIA writes West Florida El Coop Assn, Inc; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 20377
+  ein: '610378848'
+  reason: "IRS EO BMF subsection 12 row WEST KENTUCKY RURAL ELECTRIC COOPERATIVE CORPORATION, MAYFIELD KY (Graves County, in its territory); EIA abbreviates the name as West Kentucky Rural E C C; the same city's rural telephone cooperative is a different row."
 - eia_utility_number: 20576
   ein: '840372091'
   reason: 'IRS EO BMF subsection 12 row WHITE RIVER ELEC ASSOC INC, MEEKER CO; the BMF abbreviates Electric Association as Elec Assoc; EIA 2025 gives no city (D-879).'
@@ -140,12 +461,24 @@
 - eia_utility_number: 22814
   ein: '820157233'
   reason: 'IRS EO BMF subsection 12 row RAFT RIVER RURAL ELECTRIC COOPERATIVE INC, MALTA ID; EIA shortens the name to Raft Rural Elec Coop Inc; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 26218
+  ein: '580328075'
+  reason: 'IRS EO BMF subsection 12 row LITTLE OCMULGEE ELECTRIC MEMBERSHIP CORPORATION, ALAMO GA; EIA abbreviates Electric as El, Membership as Member and Corporation as Corp; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 26939
   ein: '410497361'
   reason: 'IRS EO BMF subsection 12 row RED RIVER VALLEY COOPERATIVE POWER ASSN, HALSTAD MN; EIA abbreviates Cooperative Power as Coop Pwr; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 27422
   ein: '410579258'
   reason: 'IRS EO BMF subsection 12 row TODD WADENA ELECTRIC CO-OPERATIVE, WADENA MN; EIA writes Todd-Wadena Electric Coop; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 30517
+  ein: '630033945'
+  reason: 'IRS EO BMF subsection 12 row PIONEER ELECTRIC COOPERATIVE INC, GREENVILLE AL; EIA writes Pioneer Electric Coop, Inc - (al); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 31833
+  ein: '580373327'
+  reason: 'IRS EO BMF subsection 12 row OKEFENOKE RURAL ELECTRIC MEMBERSHIP CORPORATION, NAHUNTA GA; EIA abbreviates Electric as El, Membership as Member and Corporation as Corp; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 40127
+  ein: '630043915'
+  reason: 'IRS EO BMF subsection 12 row CLARKE-WASHINGTON ELECTRIC MEMBERSHIP CORPORATION, JACKSON AL; EIA writes Clarke-washington E M C; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 40165
   ein: '870339348'
   reason: 'IRS EO BMF (edition 2026-11-10) lists DIXIE ESCALANTE RURAL, 71 E HIGHWAY 56, BERYL, UT, subsection 12 (a 501(c)(12) cooperative): the truncated name of the Dixie Escalante Rural Electric Association (EIA name Dixie Escalante R E A, Inc), whose office is in Beryl.'
@@ -167,6 +500,12 @@
 - eia_utility_number: 40304
   ein: '410419129'
   reason: 'IRS EO BMF subsection 12 row MINNESOTA VALLEY COOPERATIVE LIGHT AND POWER ASSOCIATION, MONTEVIDEO MN; EIA abbreviates it Minnesota Valley Coop L&P Assn; the other near row, MINNESOTA VALLEY ELECTRIC COOPERATIVE (JORDAN), is another co-op; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 40548
+  ein: none
+  reason: 'No subsection 12 row of the Alaska IRS EO BMF file (2026-11-10) names Unalakleet; the only Unalakleet row is a church (subsection 3).'
+- eia_utility_number: 55959
+  ein: '262059712'
+  reason: 'IRS EO BMF subsection 12 row ROUGHRIDER ELECTRIC COOPERATIVE INC, HAZEN ND; EIA cuts the name to Roughrider Electric Cooperativ; the only Roughrider subsection 12 row of the North Dakota file.'
 - eia_utility_number: 56536
   ein: '820159335'
   reason: 'IRS EO BMF subsection 12 row RIVERSIDE ELECTRIC COMPANY LTD, RUPERT ID, the only Riverside electric row in Idaho, in Minidoka County where EIA places the territory; EIA names it Riverside Electric Cooperative; EIA 2025 gives no city (D-879).'

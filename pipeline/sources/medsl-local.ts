@@ -1,7 +1,8 @@
 // MEDSL's `LOCAL` rows (D-942 O-B; PIPE-contest-inventory inputs): the same state-year files
 // loadMedslYear opens, read with the place columns a local contest needs. In a year whose files
-// write no LOCAL dataverse, a blank dataverse is read as LOCAL, its non-contest lines left out
-// (D-982). Rows of every other dataverse are skipped silently; nothing here downloads a file.
+// write no LOCAL dataverse, a blank dataverse is read as LOCAL (D-982). Lines that count ballots or
+// voters are never read, whatever their dataverse. Rows of every other dataverse are skipped
+// silently; nothing here downloads a file.
 import { Readable } from 'node:stream';
 import { parse } from 'csv-parse';
 import type { CsvError } from 'csv-parse';
@@ -10,6 +11,8 @@ import {
   MEDSL_PARTY_DETAILED,
   MedslFormatError,
   MedslHeaderError,
+  medslDate,
+  medslStage,
   missingMedslColumns,
 } from './medsl.ts';
 import type { MedslRow, MedslSkip } from './medsl.ts';
@@ -31,26 +34,34 @@ export const MEDSL_LOCAL_DATAVERSE = 'LOCAL';
 /**
  * The years whose files write no LOCAL dataverse at all: there a row with a blank dataverse is read
  * as LOCAL (D-982). The blank value also holds statewide, judicial and prosecutor contests; the
- * inventory's rules decide those, so they are not dropped here.
+ * inventory's rules decide those, so they are not dropped here. 2022's codebook gives the
+ * dataverse values PRESIDENT, SENATE, HOUSE and STATE and leaves every other race blank, and every
+ * 2022 state file read writes those values only. A year joins this set only from its files read.
  */
 export const MEDSL_BLANK_LOCAL_YEARS: ReadonlySet<number> = new Set([2022]);
 
 /**
- * A line of the blank dataverse that counts ballots or voters rather than a contest's votes: ballots
- * cast, registered voters, turnout, straight-party and over- and under-vote summary lines.
+ * A line that counts ballots or voters rather than a contest's votes: ballots cast or counted, cards
+ * cast, registered voters, turnout, straight-party and over- and under-vote summary lines. 2022
+ * writes them with a blank dataverse (Utah's `CARDS CAST`, Ohio's `BALLOTS COUNTED`) and 2024 some
+ * with LOCAL (Alabama's `REGISTERED VOTERS - TOTAL`, South Carolina's `STRAIGHT PARTY 1`).
  */
 export const MEDSL_NON_CONTEST_OFFICE =
-  /\b(?:BALLOTS CAST|REGISTERED VOTERS|VOTERS REGISTERED|TURNOUT)\b|^(?:TOTAL )?(?:STRAIGHT[- ]?(?:PARTY|TICKET)|(?:OVER|UNDER)[- ]?VOTES?)\b/;
+  /\b(?:BALLOTS CAST|BALLOTS COUNTED|CARDS CAST|REGISTERED VOTERS|VOTERS REGISTERED|TURNOUT)\b|^(?:TOTAL )?(?:STRAIGHT[- ]?(?:PARTY|TICKET)|(?:OVER|UNDER)[- ]?VOTES?)\b/;
 
 /**
- * Whether a row of a MEDSL file is read as LOCAL: its dataverse is LOCAL, or it is blank in a year
- * of MEDSL_BLANK_LOCAL_YEARS and the office is a contest. Values as the file writes them.
+ * Whether a row of a MEDSL file is read as LOCAL: its office is a contest, and its dataverse is
+ * LOCAL, or blank in a year of MEDSL_BLANK_LOCAL_YEARS. Values as the file writes them.
  */
 export function readsAsLocal(row: {
   readonly dataverse: string;
   readonly year: string | number;
   readonly office: string;
 }): boolean {
+  const office = collapse(row.office).toUpperCase();
+  if (office === '' || MEDSL_NON_CONTEST_OFFICE.test(office)) {
+    return false;
+  }
   const dataverse = collapse(row.dataverse).toUpperCase();
   if (dataverse === MEDSL_LOCAL_DATAVERSE) {
     return true;
@@ -59,11 +70,7 @@ export function readsAsLocal(row: {
     return false;
   }
   const year = typeof row.year === 'number' ? row.year : Number(row.year.trim());
-  if (!MEDSL_BLANK_LOCAL_YEARS.has(year)) {
-    return false;
-  }
-  const office = collapse(row.office).toUpperCase();
-  return office !== '' && !MEDSL_NON_CONTEST_OFFICE.test(office);
+  return MEDSL_BLANK_LOCAL_YEARS.has(year);
 }
 
 export type MedslLocalRow = MedslRow & {
@@ -154,15 +161,15 @@ function toLocalRow(
   if (votes === null) {
     return { skip: 'bad_votes' };
   }
-  const date = field('date').trim();
   const yearText = field('year').trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{4}$/.test(yearText)) {
+  const date = medslDate(field('date'), yearText);
+  if (date === null) {
     return { skip: 'bad_date' };
   }
   const seats = wholeNumber(field('magnitude'));
   return {
     year: Number(yearText),
-    stage: collapse(field('stage')).toUpperCase(),
+    stage: medslStage(field('stage')),
     special,
     statePo,
     office: collapse(field('office')).toUpperCase(),

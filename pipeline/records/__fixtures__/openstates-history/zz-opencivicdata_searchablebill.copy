@@ -1,0 +1,6 @@
+--
+-- Fixture: synthetic rows in the restored-table form. Not real data.
+--
+
+COPY public.opencivicdata_searchablebill (id, bill_id, raw_text, is_error) FROM stdin;
+\.

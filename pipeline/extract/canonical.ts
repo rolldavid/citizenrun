@@ -12,6 +12,7 @@ export type FieldFormat =
   | 'benefits'
   | 'full_time'
   | 'meeting_times'
+  | 'term_end'
   | 'text';
 
 export const FIELD_FORMAT: Readonly<Record<ExtractionField, FieldFormat>> = Object.freeze({
@@ -35,13 +36,18 @@ export const FIELD_FORMAT: Readonly<Record<ExtractionField, FieldFormat>> = Obje
   pay_change_note: 'text',
   holder_name: 'text',
   vacant_seats: 'integer',
+  holder_seat: 'text',
+  holder_term_end: 'term_end',
+  candidate_name: 'text',
 });
 
 export type CanonicalValue = string | number | boolean | readonly string[];
 
 /**
- * The office column a field becomes; the date fields go to notices and `holder_name` to holders.
- * `vacant_seats` reaches its column only for a single-seat office (`keptFindings`).
+ * The office column a field becomes; the date fields go to notices, `holder_name` with the
+ * holder's `holder_seat` and `holder_term_end` to holders, and `candidate_name` to the candidates
+ * file. `vacant_seats` reaches its column only from two passes and only where 7.2's vacancy rule
+ * places it (`s06-extract`).
  */
 export const OFFICE_COLUMN: Readonly<Partial<Record<ExtractionField, string>>> = Object.freeze({
   pay_amount: 'pay_amount_cents',
@@ -71,11 +77,14 @@ const TEXT_MAX: Readonly<Partial<Record<ExtractionField, number>>> = {
   where_to_file: 300,
   pay_change_note: 300,
   holder_name: 200,
+  holder_seat: 60,
+  candidate_name: 200,
 };
 
 const DOLLARS = /^(\d{1,9})(?:\.(\d{1,2}))?$/;
 const DOLLAR_NOISE = /[$, ]/g;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const INTEGER = /^\d{1,7}$/;
 const NUMBER = /^\d{1,4}(\.\d{1,2})?$/;
@@ -189,6 +198,9 @@ export function canonicalValue(field: ExtractionField, raw: string): Result {
       const lower = value.toLowerCase();
       return lower === 'yes' ? ok(true) : lower === 'no' ? ok(false) : FAIL;
     }
+    case 'term_end':
+      // As written: a whole date, or a year and month when the page gives no day.
+      return YEAR_MONTH.test(value) ? ok(value) : isoDate(value);
     case 'text':
       return canonicalText(value, TEXT_MAX[field] ?? 300);
   }

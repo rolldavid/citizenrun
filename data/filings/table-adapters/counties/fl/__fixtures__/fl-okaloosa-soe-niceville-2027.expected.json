@@ -1,0 +1,66 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-okaloosa-soe-niceville-2027|2027-03-09|niceville city council, group 5|Cathy Alley",
+      "election_kind": "general",
+      "row": {
+        "name": "Cathy Alley",
+        "first_name": "Cathy",
+        "middle_name": null,
+        "last_name": "Alley",
+        "suffix": null,
+        "office_text": "Niceville City Council, Group 5",
+        "district_text": "5",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-09",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=okaloosa&election=224"
+      }
+    },
+    {
+      "filing_key": "FL|fl-okaloosa-soe-niceville-2027|2027-03-09|niceville city council, group 3|Douglas Stauffer",
+      "election_kind": "general",
+      "row": {
+        "name": "Douglas Stauffer",
+        "first_name": "Douglas",
+        "middle_name": null,
+        "last_name": "Stauffer",
+        "suffix": null,
+        "office_text": "Niceville City Council, Group 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-09",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=okaloosa&election=224"
+      }
+    },
+    {
+      "filing_key": "FL|fl-okaloosa-soe-niceville-2027|2027-03-09|niceville city council, group 1|Jared Bradley",
+      "election_kind": "general",
+      "row": {
+        "name": "Jared Bradley",
+        "first_name": "Jared",
+        "middle_name": null,
+        "last_name": "Bradley",
+        "suffix": null,
+        "office_text": "Niceville City Council, Group 1",
+        "district_text": "1",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-09",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=okaloosa&election=224"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [],
+  "statusLabels": [
+    "Prefiled"
+  ]
+}

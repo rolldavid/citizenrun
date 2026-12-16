@@ -152,8 +152,11 @@ function dollarsInQuote(cents: number, quote: string): boolean {
   return new RegExp(String.raw`(?<![\d,.])${whole}${tail}`, 'u').test(quote);
 }
 
-/** Some date mention in the quote with the value's month and day and either its year or no year. */
-function dateInQuote(iso: string, quote: string): boolean {
+/**
+ * Some date mention in the quote with the value's month and day and either its year or no year;
+ * with `yearRequired`, only a mention with its year.
+ */
+function dateInQuote(iso: string, quote: string, yearRequired = false): boolean {
   const [y = '', mm = '', dd = ''] = iso.split('-');
   const names = MONTHS[Number(mm) - 1];
   if (names === undefined) {
@@ -167,7 +170,7 @@ function dateInQuote(iso: string, quote: string): boolean {
   // <Month> <d>, <yyyy> and <Month> <d>: a year written after the day must be the value's.
   const monthDay = new RegExp(String.raw`${monthName}\s+${d}(?!\d)(?:,?\s+(\d{4})(?!\d))?`, 'giu');
   for (const match of quote.matchAll(monthDay)) {
-    if (match[1] === undefined || match[1] === y) {
+    if (match[1] === y || (match[1] === undefined && !yearRequired)) {
       return true;
     }
   }
@@ -183,6 +186,33 @@ function dateInQuote(iso: string, quote: string): boolean {
   return forms.some((form) => new RegExp(form, 'iu').test(quote));
 }
 
+/**
+ * A month mention with the value's year: `December 2027`, `Dec. 2027`, `December, 2027`,
+ * `12/2027` or `2027-12`.
+ */
+function monthInQuote(yearMonth: string, quote: string): boolean {
+  const [y = '', mm = ''] = yearMonth.split('-');
+  const names = MONTHS[Number(mm) - 1];
+  if (names === undefined) {
+    return false;
+  }
+  const m = String(Number(mm));
+  const forms = [
+    String.raw`(?<![a-z])(?:${names[0]}|${names[1]})\.?,?\s+${y}(?!\d)`,
+    String.raw`(?<![\d/])0?${m}/${y}(?![\d/])`,
+    String.raw`(?<![\d-])${y}-${mm}(?![\d-])`,
+  ];
+  return forms.some((form) => new RegExp(form, 'iu').test(quote));
+}
+
+/**
+ * A term end as the quote writes it, its year always stated (it anchors the seat's cycle): a whole
+ * date as a date mention with its year, a year and month as a month mention with its year.
+ */
+function termEndInQuote(value: string, quote: string): boolean {
+  return value.length === 7 ? monthInQuote(value, quote) : dateInQuote(value, quote, true);
+}
+
 /** The digits as a whole token, or for 1 to 20 the English word as a whole word. */
 function countInQuote(value: number, quote: string): boolean {
   const digits = escapeRegExp(String(value));
@@ -192,6 +222,9 @@ function countInQuote(value: number, quote: string): boolean {
   const word = Number.isInteger(value) ? NUMBER_WORDS[value - 1] : undefined;
   return word !== undefined && new RegExp(String.raw`\b${word}\b`, 'iu').test(quote);
 }
+
+/** A word that states a vacancy (PIPE-grounding step 3, `vacant_seats`). */
+const VACANCY_WORD = /vacan|unfilled|open seat/u;
 
 /** A word (a pattern) starting at a word boundary, case-insensitive. */
 function hasWord(quote: string, pattern: string): boolean {
@@ -255,11 +288,17 @@ export function valueInQuote(
       return typeof value === 'number' && dollarsInQuote(value, quote);
     case 'date':
       return typeof value === 'string' && dateInQuote(value, quote);
+    case 'term_end':
+      return typeof value === 'string' && termEndInQuote(value, quote);
     case 'time':
       return typeof value === 'string' && timeMentions(quote).has(value);
     case 'integer':
     case 'number':
-      return typeof value === 'number' && countInQuote(value, quote);
+      if (typeof value !== 'number' || !countInQuote(value, quote)) {
+        return false;
+      }
+      // A vacancy count also needs a word that states the vacancy.
+      return field !== 'vacant_seats' || VACANCY_WORD.test(tightKey(quote));
     case 'pay_period': {
       const words = typeof value === 'string' ? PAY_PERIOD_WORDS[value] : undefined;
       return words !== undefined && hasAnyWord(quote, words);

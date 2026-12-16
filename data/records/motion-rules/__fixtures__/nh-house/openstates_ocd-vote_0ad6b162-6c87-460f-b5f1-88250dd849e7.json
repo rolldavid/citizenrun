@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-09 02:09:07.491941+00",
+      "2023-12-07 08:11:40.686155+00",
+      "{}",
+      "ocd-vote/0ad6b162-6c87-460f-b5f1-88250dd849e7",
+      "",
+      "Remove From Tabe",
+      "{passage}",
+      "2023-06-08T11:32:14-04:00",
+      "pass",
+      "ocd-bill/9684fa2c-a31b-4388-9d4d-8e87843d8784",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H188"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "931bc4f5-f407-4254-b3e3-88ebff7a6afb",
+        "yes",
+        "190",
+        "ocd-vote/0ad6b162-6c87-460f-b5f1-88250dd849e7"
+      ],
+      [
+        "e5e7d8ba-aabe-48a6-9e8f-cb679b6e9547",
+        "no",
+        "188",
+        "ocd-vote/0ad6b162-6c87-460f-b5f1-88250dd849e7"
+      ],
+      [
+        "ccbf9d1c-5c6b-49da-b464-83d103bb0461",
+        "other",
+        "18",
+        "ocd-vote/0ad6b162-6c87-460f-b5f1-88250dd849e7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-20 09:02:44.581654+00",
+      "2023-11-27 06:06:09.383944+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/9684fa2c-a31b-4388-9d4d-8e87843d8784",
+      "SB 149",
+      "relative to nurse agencies.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-19",
+      "2023-08-10",
+      "Signed by the Governor on 08/08/2023; Chapter 0242; Effective 10/07/2023",
+      "2023-06-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "db4d8ccc-ac1b-40b1-a0f3-28c09c926fb9",
+        "Amendment #2023-2248e",
+        "",
+        "ocd-bill/9684fa2c-a31b-4388-9d4d-8e87843d8784",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

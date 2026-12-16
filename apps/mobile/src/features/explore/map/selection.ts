@@ -1,16 +1,14 @@
 // MAP-selection: what a press selects, the ring of neighbouring places, and the selection that opens
 // the map on an office's district. Pure: hits and features in, plain values out.
-import { countKey, lngLatToMercator, mercatorBoundsToLngLat } from '@citizenrun/shared';
-import type { OfficeSummary } from '@citizenrun/shared';
+import { countKey, lngLatToMercator } from '@citizenrun/shared';
 
 import type { LngLat, MapFeature, MapHit } from '@/platform/map';
 
 import { boundsCentre, unionBounds } from './camera';
 import { pinSizeFor } from './expressions';
-import { MAP_LEVELS } from './layers';
 import type { MapColorMode, MapLevel } from './layers';
-import { NEIGHBOR_LIMIT, SELECT_MAX_ZOOM } from './map-constants';
-import type { MapCameraRequest, MapSelection } from './office-map.types';
+import { NEIGHBOR_LIMIT } from './map-constants';
+import type { MapSelection } from './office-map.types';
 
 export type PressState = {
   level: MapLevel;
@@ -47,10 +45,6 @@ function stringAt(properties: Properties, key: string): string | null {
 
 function isCluster(feature: MapFeature): boolean {
   return feature.properties.cluster === true;
-}
-
-function isMapLevel(level: string): level is MapLevel {
-  return (MAP_LEVELS as readonly string[]).includes(level);
 }
 
 /** Squared distance in Web Mercator metres, which is proportional to distance on screen. */
@@ -191,34 +185,4 @@ export function stepRing(
   return { ring: { ...ring, index }, feature };
 }
 
-/** The selection, camera request and level that open the map on an office's district (MAP-mini-map). */
-export function selectionForOffice(
-  office: OfficeSummary,
-  seq: number,
-): { selection: MapSelection; cameraRequest: MapCameraRequest | null; level: MapLevel | null } {
-  const { district, outline } = office;
-  const drawnByTiles = district.geometryQuality === 'exact' && district.level !== 'special';
-  const selection: MapSelection = {
-    kind: 'district',
-    districtId: district.id,
-    tileId: district.tileId,
-    level: district.level,
-    name: district.name,
-    officeCount: null,
-    outline: drawnByTiles ? null : outline,
-  };
-  const cameraRequest: MapCameraRequest | null =
-    outline === null
-      ? null
-      : {
-          seq,
-          kind: 'bounds',
-          bounds: mercatorBoundsToLngLat(outline.bbox),
-          maxZoom: SELECT_MAX_ZOOM,
-        };
-  return {
-    selection,
-    cameraRequest,
-    level: isMapLevel(district.level) ? district.level : null,
-  };
-}
+export { selectionForOffice } from './office-selection';

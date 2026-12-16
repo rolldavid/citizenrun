@@ -1,0 +1,11 @@
+{
+  "url": "https://electionstats.sos.nm.gov/search",
+  "fetchedAt": "2026-12-14T15:04:00.000Z",
+  "sha256": "603810daf285feff8d6bb0288bc7b77b6fbdce61fc2eaec9ffdb785ffb74cd04",
+  "contentType": "text/html",
+  "originalSha256": "4947effeda8e09d00b5ee842192f3ddc8ac6c033ada03365323b477d6047f6d5",
+  "transformations": [
+    "kept the title and the script element __NEXT_DATA__ only, in a bare document",
+    "kept of that script's JSON only props.pageProps.suggestions.events, its first 16 entries unchanged and in order, written without spaces"
+  ]
+}

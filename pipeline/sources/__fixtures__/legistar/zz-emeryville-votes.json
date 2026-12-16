@@ -1,0 +1,67 @@
+[
+  {
+    "VoteId": 660001,
+    "VoteGuid": "00000000-0000-4000-8000-000000660001",
+    "VoteLastModifiedUtc": "2025-12-03T17:41:09.12",
+    "VoteRowVersion": "AAAAAAFAAAA=",
+    "VotePersonId": 931,
+    "VotePersonName": "Fixture Member 31",
+    "VoteValueId": 1,
+    "VoteValueName": "Ayes",
+    "VoteSort": 1,
+    "VoteResult": 1,
+    "VoteEventItemId": 61001
+  },
+  {
+    "VoteId": 660002,
+    "VoteGuid": "00000000-0000-4000-8000-000000660002",
+    "VoteLastModifiedUtc": "2025-12-03T17:41:09.12",
+    "VoteRowVersion": "AAAAAAFAAAA=",
+    "VotePersonId": 932,
+    "VotePersonName": "Fixture Member 32",
+    "VoteValueId": 1,
+    "VoteValueName": "Ayes",
+    "VoteSort": 2,
+    "VoteResult": 1,
+    "VoteEventItemId": 61001
+  },
+  {
+    "VoteId": 660003,
+    "VoteGuid": "00000000-0000-4000-8000-000000660003",
+    "VoteLastModifiedUtc": "2025-12-03T17:41:09.12",
+    "VoteRowVersion": "AAAAAAFAAAA=",
+    "VotePersonId": 933,
+    "VotePersonName": "Fixture Member 33",
+    "VoteValueId": 2,
+    "VoteValueName": "Noes",
+    "VoteSort": 3,
+    "VoteResult": 2,
+    "VoteEventItemId": 61001
+  },
+  {
+    "VoteId": 660004,
+    "VoteGuid": "00000000-0000-4000-8000-000000660004",
+    "VoteLastModifiedUtc": "2025-12-03T17:41:09.12",
+    "VoteRowVersion": "AAAAAAFAAAA=",
+    "VotePersonId": 934,
+    "VotePersonName": "Fixture Member 34",
+    "VoteValueId": 2,
+    "VoteValueName": "Abstain",
+    "VoteSort": 4,
+    "VoteResult": null,
+    "VoteEventItemId": 61001
+  },
+  {
+    "VoteId": 660005,
+    "VoteGuid": "00000000-0000-4000-8000-000000660005",
+    "VoteLastModifiedUtc": "2025-12-03T17:41:09.12",
+    "VoteRowVersion": "AAAAAAFAAAA=",
+    "VotePersonId": 935,
+    "VotePersonName": "Fixture Member 35",
+    "VoteValueId": 2,
+    "VoteValueName": "Recused",
+    "VoteSort": 5,
+    "VoteResult": null,
+    "VoteEventItemId": 61001
+  }
+]

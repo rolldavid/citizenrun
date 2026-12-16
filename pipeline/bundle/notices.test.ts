@@ -353,6 +353,8 @@ describe('settleDeadlineNotices', () => {
         // An April date in a year that is not a presidential year (D-329).
         turnout_class: 'spring_local',
         deadline_conflict: null,
+        // A notice gives no rules value (D-1016 A3).
+        elects_outright: null,
         field_meta: {
           election_date: {
             source_url: CLERK_URL,

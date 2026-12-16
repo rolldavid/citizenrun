@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-31 00:33:31.824286+00",
+      "2024-10-03 05:39:15.120175+00",
+      "{}",
+      "ocd-vote/6c06a5f2-98e3-4c71-94f8-69c69f1c4ec7",
+      "",
+      "ACC MAJ OTP AS AMENDED REP",
+      "{passage}",
+      "2023-03-30",
+      "pass",
+      "ocd-bill/9ae34ced-b675-4054-9fad-46dbcb392b34",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280085295&chamber=House&serialnumber=13"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f50e282f-c148-43bd-b05b-dee7de2352fe",
+        "yes",
+        "80",
+        "ocd-vote/6c06a5f2-98e3-4c71-94f8-69c69f1c4ec7"
+      ],
+      [
+        "73184fe1-95ba-4f42-b0b7-6dbba31774bf",
+        "no",
+        "63",
+        "ocd-vote/6c06a5f2-98e3-4c71-94f8-69c69f1c4ec7"
+      ],
+      [
+        "f9b56508-124b-414a-bac9-750bbce632b8",
+        "other",
+        "7",
+        "ocd-vote/6c06a5f2-98e3-4c71-94f8-69c69f1c4ec7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-07 00:28:56.955628+00",
+      "2023-09-07 20:39:17.675527+00",
+      "{\"ld_number\": \"LD 133\"}",
+      "ocd-bill/9ae34ced-b675-4054-9fad-46dbcb392b34",
+      "LD 133",
+      "An Act To Include A Representative Of Newspaper And Other Press Interests On The Archives Advisory Board",
+      "{bill}",
+      "{ARCHIVES,BOARD,\"STATE AGENCIES\"}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-01-10",
+      "2023-04-10",
+      "Signed by Governor",
+      "2023-04-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1354a77b-c092-4c2a-8cd8-82423e1ecfd0",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/9ae34ced-b675-4054-9fad-46dbcb392b34",
+        "{}",
+        ""
+      ],
+      [
+        "50601ff6-4740-4e9c-8a91-278699a95ee5",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/9ae34ced-b675-4054-9fad-46dbcb392b34",
+        "{}",
+        ""
+      ],
+      [
+        "9d27e1a7-2dfb-4049-ba8d-364393f201be",
+        "Final Disposition",
+        "",
+        "ocd-bill/9ae34ced-b675-4054-9fad-46dbcb392b34",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

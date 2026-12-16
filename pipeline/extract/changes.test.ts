@@ -1,0 +1,222 @@
+import { EXTRACTION_FIELDS, PROMPT_VERSIONS } from '@citizenrun/ai';
+import { describe, expect, it } from 'vitest';
+import { COMMISSION, SHERIFF } from '../__fixtures__/s05/zz-elections.ts';
+import { COUNTY_KEY, COUNTY_SITE, zzInputs } from '../__fixtures__/s06/zz-crawl.ts';
+import { writeChangeEvents } from '../crawl/change-events.ts';
+import type { ChangeEvent } from '../crawl/change-events.ts';
+import { readPageIndex, writePageIndex } from '../crawlers/page-index.ts';
+import { contestRefsFor, officeRefsFor, toQueueRefs } from '../crawlers/refs.ts';
+import { storeText } from '../crawlers/text-store.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import {
+  URGENT_PAGE_KINDS,
+  changeEntries,
+  changeEntriesSince,
+  changesSince,
+  latestEvents,
+  stateChangeEntries,
+} from './changes.ts';
+import type { ChangeInputs } from './changes.ts';
+import { writeFindings } from './findings-file.ts';
+import { QueueEntrySchema } from './queue.ts';
+import { fixtureContext, fixtureFindingsFile } from './queue.fixtures.ts';
+import type { PageIndexRow } from './stage6-files.ts';
+
+/** The day the county's independent filing window closes: its urgency is 0. */
+const NOW = new Date('2026-06-30T12:00:00.000Z');
+const NOTICE_URL = `${COUNTY_SITE}elections/notice-of-election`;
+const SITE_URL = `${COUNTY_SITE}commissioners/salary`;
+const OLD_TEXT = 'Notice of election. Fixture text that the crawl read before.';
+const NEW_TEXT =
+  'Notice of election. Candidates for the Fixture County Board of Commissioners file by June 30.';
+const SITE_TEXT = 'Fixture County commissioners are paid $1,000 per meeting.';
+const HEX = (seed: string) => seed.repeat(64).slice(0, 64);
+
+function indexRow(url: string, reason: string, textSha256: string | null): PageIndexRow {
+  return {
+    url,
+    host: 'www.fixturecounty.test',
+    jurisdiction_key: COUNTY_KEY,
+    kind: 'html',
+    status: 200,
+    etag: null,
+    last_modified: null,
+    raw_sha256: HEX('a'),
+    text_sha256: textSha256,
+    fetched_at: '2026-06-23T06:30:00.000Z',
+    checked_at: '2026-06-23T06:30:00.000Z',
+    selected: true,
+    reason,
+  };
+}
+
+function event(url: string, textSha256: string | null, overrides: Partial<ChangeEvent> = {}) {
+  const value: ChangeEvent = {
+    url,
+    host: 'www.fixturecounty.test',
+    state: 'ZZ',
+    site_key: COUNTY_KEY,
+    category: 'unit',
+    page_kind: 'notice',
+    kind: textSha256 === null ? 'gone' : 'changed',
+    previous_change_sha256: HEX('b'),
+    change_sha256: textSha256 === null ? null : HEX('c'),
+    text_sha256: textSha256,
+    observed_at: '2026-06-30T04:40:00.000Z',
+    previous_checked_at: '2026-06-29T04:40:00.000Z',
+    ...overrides,
+  };
+  return value;
+}
+
+function inputsWith(rows: readonly PageIndexRow[]): ChangeInputs {
+  return {
+    crawl: zzInputs({ previousIndex: new Map(rows.map((row) => [row.url, row])) }),
+    bodies: [],
+  };
+}
+
+async function world(bucket: DataBucket) {
+  const oldSha = await storeText(bucket, OLD_TEXT);
+  const newSha = await storeText(bucket, NEW_TEXT);
+  const siteSha = await storeText(bucket, SITE_TEXT);
+  const rows = [indexRow(NOTICE_URL, 'notice:4', oldSha), indexRow(SITE_URL, 'keyword:3', null)];
+  return { oldSha, newSha, siteSha, rows };
+}
+
+describe('change entries', () => {
+  it('a changed unit becomes one entry', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, { now: NOW });
+    const { newSha, rows } = await world(bucket);
+    const inputs = inputsWith(rows);
+    const { entries, counts } = await changeEntries(ctx, [event(NOTICE_URL, newSha)], inputs);
+    expect(entries).toHaveLength(1);
+    const [entry] = entries;
+    expect(QueueEntrySchema.parse(entry)).toEqual(entry);
+    // The crawl's refs of a notice page: the unit's offices, then its contests.
+    const refs = toQueueRefs(
+      officeRefsFor([COUNTY_KEY], inputs.crawl),
+      contestRefsFor({ kind: 'jurisdiction', key: COUNTY_KEY }, inputs.crawl, NOW),
+    );
+    expect(refs.filter((ref) => ref.kind === 'office').map((ref) => ref.key)).toEqual([
+      COMMISSION,
+      SHERIFF,
+    ]);
+    expect(refs.some((ref) => ref.kind === 'contest')).toBe(true);
+    expect(entry).toMatchObject({
+      // One unit: the whole page text is the unit.
+      text_sha256: newSha,
+      pass: 'A',
+      url: NOTICE_URL,
+      state: 'ZZ',
+      jurisdiction_keys: [COUNTY_KEY],
+      refs,
+      fields: [...EXTRACTION_FIELDS],
+      urgency_days: 0,
+      population: 90_000,
+      enqueued_at: NOW.toISOString(),
+      content: 'text',
+      page_kind: 'notice',
+    });
+    expect(counts).toMatchObject({ events: 1, entries: 1, rechecked: 0 });
+  });
+
+  it('an unchanged unit makes no request', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, { now: NOW });
+    const { oldSha, newSha, rows } = await world(bucket);
+    // The new text already has pass A findings under the current prompt version.
+    const done = (await changeEntries(ctx, [event(NOTICE_URL, newSha)], inputsWith(rows)))
+      .entries[0];
+    if (done === undefined) throw new Error('no entry');
+    await writeFindings(bucket, {
+      ...fixtureFindingsFile(done),
+      prompt_version: PROMPT_VERSIONS.A,
+    });
+    const again = await changeEntries(ctx, [event(NOTICE_URL, newSha)], inputsWith(rows));
+    expect(again.entries).toEqual([]);
+    expect(again.counts).toMatchObject({ events: 1, rechecked: 1, entries: 0 });
+    // A page whose event names the text stage 6 already holds is the crawl's own: no entry.
+    const known = await changeEntries(ctx, [event(NOTICE_URL, oldSha)], inputsWith(rows));
+    expect(known.entries).toEqual([]);
+    expect(known.counts).toMatchObject({ known: 1, entries: 0 });
+  });
+
+  it('a gone, unselected or unstored page gives no entry', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, { now: NOW });
+    const { rows } = await world(bucket);
+    const unselected = {
+      ...indexRow(`${COUNTY_SITE}parks`, 'not_selected', null),
+      selected: false,
+    };
+    const { entries, counts } = await changeEntries(
+      ctx,
+      [
+        event(NOTICE_URL, null),
+        event(`${COUNTY_SITE}parks`, HEX('d')),
+        event(`${COUNTY_SITE}unknown`, HEX('d')),
+        event(SITE_URL, HEX('e')),
+      ],
+      inputsWith([...rows, unselected]),
+    );
+    expect(entries).toEqual([]);
+    expect(counts).toMatchObject({ events: 4, gone: 1, not_selected: 2, text_missing: 1 });
+  });
+
+  it('the urgent kinds build notice and calendar pages only', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, { now: NOW });
+    const { newSha, siteSha, rows } = await world(bucket);
+    const events = [event(NOTICE_URL, newSha), event(SITE_URL, siteSha, { page_kind: 'site' })];
+    const all = await changeEntries(ctx, events, inputsWith(rows));
+    expect(all.entries.map((entry) => entry.page_kind)).toEqual(['notice', 'site']);
+    const urgent = await changeEntries(ctx, events, inputsWith(rows), {
+      kinds: URGENT_PAGE_KINDS,
+    });
+    expect(urgent.entries.map((entry) => entry.url)).toEqual([NOTICE_URL]);
+  });
+
+  it('the latest event of a URL wins and the lookback reads yesterday and today', () => {
+    const first = event(NOTICE_URL, HEX('1'));
+    const gone = event(NOTICE_URL, null, { observed_at: '2026-06-30T05:00:00.000Z' });
+    const other = event(SITE_URL, HEX('2'));
+    expect(latestEvents([first, other, gone])).toEqual([other, gone]);
+    expect(changesSince('2026-06-30')).toBe('2026-06-29');
+    expect(changesSince('2026-03-01')).toBe('2026-02-28');
+  });
+
+  it("a state's change files since yesterday give its entries; older days are not read", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, { now: NOW, runId: 'crawl-daily-1' });
+    const { newSha, siteSha, rows } = await world(bucket);
+    await writePageIndex(bucket, 'ZZ', rows);
+    await writeChangeEvents(ctx, 'ZZ', '2026-06-29', 'ZZ-0', [event(NOTICE_URL, newSha)]);
+    await writeChangeEvents(ctx, 'ZZ', '2026-06-27', 'ZZ-0', [
+      event(SITE_URL, siteSha, { page_kind: 'site' }),
+    ]);
+    const reader = async (runCtx: typeof ctx, state: string): Promise<ChangeInputs> => ({
+      crawl: zzInputs({ previousIndex: await readPageIndex(runCtx.bucket, state) }),
+      bodies: [],
+    });
+    const result = await stateChangeEntries(ctx, 'ZZ', {
+      since: changesSince(ctx.today),
+      inputs: reader,
+    });
+    expect(result.entries.map((entry) => entry.url)).toEqual([NOTICE_URL]);
+    const since = await changeEntriesSince(ctx, { urgent: false, states: ['ZZ'], inputs: reader });
+    expect(since.map((entry) => entry.text_sha256)).toEqual([newSha]);
+  });
+
+  it('a state with no change file reads no inputs', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, { now: NOW });
+    const result = await stateChangeEntries(ctx, 'ZZ', {
+      since: changesSince(ctx.today),
+      inputs: () => Promise.reject(new Error('no inputs are read')),
+    });
+    expect(result.entries).toEqual([]);
+  });
+});

@@ -13,7 +13,7 @@ import { mapStyle, radius, space } from '@/ui/tokens';
 export type MapNoticeKind = 'offline' | 'error' | 'zoomIn';
 
 export type MapNoticeProps = {
-  kind: MapNoticeKind;
+  kind: Exclude<MapNoticeKind, 'zoomIn'>;
   /** "Try again", drawn for the error kind only. */
   onRetry: () => void;
 };
@@ -61,8 +61,6 @@ export function MapNotice({ kind, onRetry }: MapNoticeProps): JSX.Element {
         return t('explore:map.offline');
       case 'error':
         return t('common:device.map.loadFailed');
-      case 'zoomIn':
-        return t('explore:map.zoomInNotice');
     }
   };
 

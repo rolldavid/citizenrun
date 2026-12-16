@@ -1,0 +1,816 @@
+schema_version: 1
+state: 'OR'
+special_districts:
+  - key: 'rural-fire-protection-district'
+    enabling_statute:
+      value: 'ORS chapter 478 (rural fire protection districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
+      quote: '(1) A rural fire protection district may be formed in the manner set forth in ORS 478.010 to 478.100.'
+      citation: 'ORS 478.010(1)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
+      quote: '(b) Elected at large by position number by the electors of the district.'
+      citation: 'ORS 478.221(2)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - '^(?!.*\bauthority\b)'
+    offices:
+      - key: 'rural-fire-protection-district-directors'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
+            quote: 'The power and authority given to the district, except as otherwise provided, is vested in and shall be exercised by a board of five directors.'
+            citation: 'ORS 478.210(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
+          quote: 'The power and authority given to the district, except as otherwise provided, is vested in and shall be exercised by a board of five directors.'
+          citation: 'ORS 478.210(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
+          quote: 'Except as provided by subsection (3) of this section, the term of director is four years.'
+          citation: 'ORS 478.210(1)'
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector or an owner within the district'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
+            quote: 'A director of a district shall be an elector or an owner within the district.'
+            citation: 'ORS 478.050'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
+          quote: '(a) The terms of two directors shall expire June 30 next following the first regular district election; and'
+          citation: 'ORS 478.210(3)'
+  - key: 'domestic-water-supply-district'
+    enabling_statute:
+      value: 'ORS chapter 264 (domestic water supply districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(1) A domestic water supply district organized under ORS chapter 264.'
+      citation: 'ORS 255.012(1)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors264.html'
+      quote: 'Except as provided by subsection (2) of this section, each commissioner shall be elected for a term of four years.'
+      citation: 'ORS 264.410(1)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '96 - FIRE PROTECTION AND WATER SUPPLY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '^(?!.*\b(control|improvement|irrigation|peoples?|utilit(y|ies)|sanitary|authority|commission|board|services|ditch|reservoir)\b).*\bwater\b.*\bdistrict\b'
+    offices:
+      - key: 'domestic-water-supply-district-commissioners'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors264.html'
+            quote: '(1) Except as otherwise provided by this chapter, the power and authority given to districts is vested in and shall be exercised by a board of five commissioners, each of whom shall be an elector of the district.'
+            citation: 'ORS 264.410(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors264.html'
+          quote: '(1) Except as otherwise provided by this chapter, the power and authority given to districts is vested in and shall be exercised by a board of five commissioners, each of whom shall be an elector of the district.'
+          citation: 'ORS 264.410(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors264.html'
+          quote: 'Except as provided by subsection (2) of this section, each commissioner shall be elected for a term of four years.'
+          citation: 'ORS 264.410(1)'
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors264.html'
+          quote: 'The terms of two commissioners shall expire June 30 next following the first regular district election and the terms of three commissioners shall expire June 30 next following the second regular district election.'
+          citation: 'ORS 264.410(2)'
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'ORS chapter 545 (irrigation districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors545.html'
+      quote: '(2) “District” means an irrigation district organized or operating under this chapter.'
+      citation: 'ORS 545.002(2)'
+    elected:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors545.html'
+      quote: '(3) “Owner of land” or “elector” includes every person 18 years of age or older, whether a resident of the district or state or not, who is an owner or a vendee under a contract of purchase of land situated within the district and subject to the charges or assessments of the district.'
+      citation: 'ORS 545.002(3)'
+    classifier:
+      function_names:
+        - '64 - IRRIGATION'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '\birrigation district\b'
+    offices: []
+  - key: 'drainage-district'
+    enabling_statute:
+      value: 'ORS chapter 547 (drainage districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors547.html'
+      quote: '(1) Within 30 days after any drainage district has been organized under the provisions of the Drainage District Act, the county clerk of the county in which the petition was filed shall call a meeting of the owners of land situated in the district for the purpose of electing a board of supervisors with three or five supervisors as determined by the owners of land within the district.'
+      citation: 'ORS 547.105(1)'
+    elected:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors547.html'
+      quote: 'Each owner is entitled to one vote in person or by proxy for each acre of land owned by the owner in the district.'
+      citation: 'ORS 547.105(4)(a)'
+    classifier:
+      function_names:
+        - '51 - DRAINAGE'
+        - '63 - FLOOD CONTROL'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bdrainage district\b'
+    offices: []
+  - key: 'sanitary-district'
+    enabling_statute:
+      value: 'ORS 450.005 to 450.245 (sanitary districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(14) A sanitary district organized under ORS 450.005 to 450.245.'
+      citation: 'ORS 255.012(14)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors450.html'
+      quote: '(2) Except as to those members of the board who are elected on formation and those members who are elected at an election when the number of board members is increased to five, the term of office of each elected member shall be four years.'
+      citation: 'ORS 450.055(2)'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '\bsanita(ry|tion) (sewer )?district\b'
+    offices: []
+  - key: 'water-control-district'
+    enabling_statute:
+      value: 'ORS chapter 553 (water control districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(21) A water control district organized under ORS chapter 553.'
+      citation: 'ORS 255.012(21)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors553.html'
+      quote: '(1) The electors of a district shall elect a board of directors whose number shall be fixed at five, seven or nine by the county court during formation proceedings.'
+      citation: 'ORS 553.210(1)'
+    classifier:
+      function_names:
+        - '63 - FLOOD CONTROL'
+        - '64 - IRRIGATION'
+        - '59 - OTHER NATURAL RESOURCES'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '51 - DRAINAGE'
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '\bwater control\b'
+    offices: []
+  - key: 'water-improvement-district'
+    enabling_statute:
+      value: 'ORS chapter 552 (water improvement districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(20) A water improvement district organized under ORS chapter 552.'
+      citation: 'ORS 255.012(20)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors552.html'
+      quote: '(1) Electors of a district shall elect a board of directors whose number shall be fixed at five, seven or nine by the county board at the proceedings on formation.'
+      citation: 'ORS 552.208(1)'
+    classifier:
+      function_names:
+        - '59 - OTHER NATURAL RESOURCES'
+        - '91 - WATER SUPPLY UTILITY'
+        - '64 - IRRIGATION'
+        - '80 - SEWERAGE'
+        - '63 - FLOOD CONTROL'
+        - '51 - DRAINAGE'
+      name_patterns:
+        - '\bwater improvement district\b'
+    offices: []
+  - key: 'joint-water-and-sanitary-authority'
+    enabling_statute:
+      value: 'ORS 450.600 to 450.989 (joint water and sanitary authorities)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors450.html'
+      quote: '(1) A joint water and sanitary authority may be formed as provided in ORS 198.705 to 198.955.'
+      citation: 'ORS 450.600(1)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors450.html'
+      quote: '(2) Five or seven directors of the board of the joint water and sanitary authority shall be elected at the election for formation of the joint water and sanitary authority, according to the number set forth in the petition for formation.'
+      citation: 'ORS 450.600(2)'
+    classifier:
+      function_names:
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '80 - SEWERAGE'
+      name_patterns:
+        - '\bwater(-| and )sanitary authority\b'
+    offices: []
+  - key: 'sanitary-authority'
+    enabling_statute:
+      value: 'ORS 450.600 to 450.989 (sanitary authorities)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(15) A sanitary authority, water authority or joint water and sanitary authority organized under ORS 450.600 to 450.989.'
+      citation: 'ORS 255.012(15)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors450.html'
+      quote: '(1) The officers of the authority shall be a board of five members elected as provided in ORS 450.793 and 450.795, a chairperson of the board appointed under ORS 450.806 and a manager appointed by the board under ORS 450.806.'
+      citation: 'ORS 450.790(1)'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+      name_patterns:
+        - '^(?!.*\bwater(-| and )sanitary\b).*\bsanitary authority\b'
+    offices:
+      - key: 'sanitary-authority-board'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors450.html'
+            quote: '(1) The officers of the authority shall be a board of five members elected as provided in ORS 450.793 and 450.795, a chairperson of the board appointed under ORS 450.806 and a manager appointed by the board under ORS 450.806.'
+            citation: 'ORS 450.790(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors450.html'
+          quote: '(1) The officers of the authority shall be a board of five members elected as provided in ORS 450.793 and 450.795, a chairperson of the board appointed under ORS 450.806 and a manager appointed by the board under ORS 450.806.'
+          citation: 'ORS 450.790(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors450.html'
+          quote: '(2) Except as provided in ORS 450.795, the term of a board member is four years.'
+          citation: 'ORS 450.800(2)'
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector residing within the authority'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors450.html'
+            quote: '(2) Any elector residing within the proposed authority is qualified to be a member of the board of the authority.'
+            citation: 'ORS 450.790(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors450.html'
+          quote: 'The terms of two of the members shall expire June 30 next following the date of the first regular election in the authority. The terms of three of the members shall expire June 30 next following the date of the second regular election in the authority.'
+          citation: 'ORS 450.795(2)'
+  - key: 'water-authority'
+    enabling_statute:
+      value: 'ORS 450.600 to 450.989 (water authorities)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(15) A sanitary authority, water authority or joint water and sanitary authority organized under ORS 450.600 to 450.989.'
+      citation: 'ORS 255.012(15)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors450.html'
+      quote: '(b) Elected at large by position number by the electors of the district.'
+      citation: 'ORS 450.655(1)(b)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '^(?!.*\bsanitary\b).*\bwater authority\b'
+    offices: []
+  - key: 'health-district'
+    enabling_statute:
+      value: 'ORS 440.305 to 440.410 (health districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(13) A health district organized under ORS 440.305 to 440.410.'
+      citation: 'ORS 255.012(13)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors440.html'
+      quote: '(1) At the election for the first board of directors, five directors shall be elected.'
+      citation: 'ORS 440.327(1)'
+    classifier:
+      function_names:
+        - '40 - HOSPITALS'
+        - '32 - HEALTH'
+        - '77 - PUBLIC WELFARE INSTITUTIONS'
+      name_patterns:
+        - '^(?!.*\bpublic health\b).*\b(health|hospital|health care) district\b'
+    offices:
+      - key: 'health-district-directors'
+        office_type: 'hospital-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors440.html'
+            quote: '(1) At the election for the first board of directors, five directors shall be elected.'
+            citation: 'ORS 440.327(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors440.html'
+          quote: '(3) Except as provided in subsection (1) of this section, the term of a director is four years.'
+          citation: 'ORS 440.327(3)'
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors440.html'
+          quote: 'The terms of the candidates for the first board of directors who receive the first and second highest number of votes expire June 30 next following the second regular district election. The terms of the candidates who receive the third, fourth and fifth highest votes expire June 30 next following the first regular district election.'
+          citation: 'ORS 440.327(1)'
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'ORS 568.210 to 568.808 and 568.900 to 568.933 (soil and water conservation districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(28) A soil and water conservation district organized under ORS 568.210 to 568.808 and 568.900 to 568.933.'
+      citation: 'ORS 255.012(28)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors568.html'
+      quote: '(1) A regular election shall be held in each soil and water conservation district on the first Tuesday following the first Monday of November in each even-numbered year for the purpose of electing directors to succeed the directors whose terms expire the following January.'
+      citation: 'ORS 568.520(1)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns: []
+    offices: []
+  - key: 'special-road-district'
+    enabling_statute:
+      value: 'ORS 371.305 to 371.360 (special road districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(10) A special road district organized under ORS 371.305 to 371.360.'
+      citation: 'ORS 255.012(10)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors371.html'
+      quote: 'whether the commissioners of the district shall be appointed by the county court or elected by the electors of the district.'
+      citation: 'ORS 371.318(1)'
+    classifier:
+      function_names:
+        - '44 - HIGHWAYS'
+      name_patterns:
+        - '^(?!.*\bassessment\b).*\broad district\b'
+    offices: []
+  - key: 'cemetery-maintenance-district'
+    enabling_statute:
+      value: 'ORS chapter 265 (cemetery maintenance districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(2) A cemetery maintenance district organized under ORS chapter 265.'
+      citation: 'ORS 255.012(2)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors265.html'
+      quote: '(2) The electors of a district may elect a board of three directors or five directors.'
+      citation: 'ORS 265.050(2)'
+    classifier:
+      function_names:
+        - '02 - CEMETERIES'
+      name_patterns:
+        - '\bcemetery\b'
+    offices: []
+  - key: 'park-and-recreation-district'
+    enabling_statute:
+      value: 'ORS chapter 266 (park and recreation districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(3) A park and recreation district organized under ORS chapter 266.'
+      citation: 'ORS 255.012(3)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors266.html'
+      quote: '(1) The officers of the district shall be a board of three or five members, to be elected by the electors of the district, and a secretary, to be appointed by the board.'
+      citation: 'ORS 266.310(1)'
+    classifier:
+      function_names:
+        - '61 - PARKS AND RECREATION'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\b(parks?|recreation|aquatic|pool)\b.*\bdistrict\b'
+    offices: []
+  - key: 'library-district'
+    enabling_statute:
+      value: 'ORS 357.216 to 357.286 (library districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(8) A library district organized under ORS 357.216 to 357.286.'
+      citation: 'ORS 255.012(8)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors357.html'
+      quote: '(1) The officers of the district shall be a board of five members, to be elected by the electors of the district.'
+      citation: 'ORS 357.226(1)'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns:
+        - '^(?!.*\bservice district\b).*\blibrary district\b'
+    offices:
+      - key: 'library-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors357.html'
+            quote: '(1) The officers of the district shall be a board of five members, to be elected by the electors of the district.'
+            citation: 'ORS 357.226(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors357.html'
+          quote: '(1) The officers of the district shall be a board of five members, to be elected by the electors of the district.'
+          citation: 'ORS 357.226(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors357.html'
+          quote: '(4) The term of a district board member is four years.'
+          citation: 'ORS 357.236(4)'
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector residing within the district'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors357.html'
+            quote: '(2) Any elector residing within the district shall be qualified to serve as a district board member.'
+            citation: 'ORS 357.226(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors357.html'
+          quote: '(1) If two or three board members are to be elected at a regular district election at large, the candidates receiving the highest number of votes shall be elected.'
+          citation: 'ORS 357.236(1)'
+  - key: 'port'
+    enabling_statute:
+      value: 'ORS 777.005 to 777.725 and 777.915 to 777.953 (ports)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(24) A port organized under ORS 777.005 to 777.725 and 777.915 to 777.953.'
+      citation: 'ORS 255.012(24)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors777.html'
+      quote: '(a) The nomination and election of district commissioners.'
+      citation: 'ORS 777.080(1)(a)'
+    classifier:
+      function_names:
+        - '87 - SEA AND INLAND PORT FACILITIES'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '41 - INDUSTRIAL DEVELOPMENT'
+        - '45 - TOLL HIGHWAYS'
+      name_patterns:
+        - '^(?!.*\bportland\b).*\bport of\b'
+    offices:
+      - key: 'port-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors777.html'
+            quote: '(1) The power and authority given a port is vested in and shall be exercised by a board of five commissioners, each of whom shall be an elector registered in the port.'
+            citation: 'ORS 777.135(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors777.html'
+          quote: '(1) The power and authority given a port is vested in and shall be exercised by a board of five commissioners, each of whom shall be an elector registered in the port.'
+          citation: 'ORS 777.135(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors777.html'
+          quote: '(5) Except as provided in subsection (3) of this section, the term of commissioner is four years.'
+          citation: 'ORS 777.135(5)'
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'an elector registered in the port'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors777.html'
+            quote: '(1) The power and authority given a port is vested in and shall be exercised by a board of five commissioners, each of whom shall be an elector registered in the port.'
+            citation: 'ORS 777.135(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors777.html'
+          quote: '(4) At the first regular district election following the appointment of the first board, two commissioners shall be elected. At the second regular district election following the appointment of the first board, three commissioners shall be elected.'
+          citation: 'ORS 777.135(4)'
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'ORS 456.055 to 456.235 (housing authorities)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors456.html'
+      quote: '(1) When the governing body of a city or county adopts a resolution pursuant to ORS 456.085, the governing body may then elect to have the powers of a housing authority under ORS 456.055 to 456.235 exercised in any of the following ways:'
+      citation: 'ORS 456.095(1)'
+    elected:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors456.html'
+      quote: '(a) Appointing by resolution, a commission composed of five, seven or nine persons.'
+      citation: 'ORS 456.095(1)(a)'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns: []
+    offices: []
+  - key: 'peoples-utility-district'
+    enabling_statute:
+      value: 'ORS chapter 261 (people’s utility districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors261.html'
+      quote: '(1) The management of a people’s utility district shall be vested in a board of five directors.'
+      citation: 'ORS 261.405(1)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors261.html'
+      quote: '(1) Except as otherwise provided in this chapter, directors shall be nominated and elected by the electors of the subdivision such director represents at time of holding the next general election.'
+      citation: 'ORS 261.410(1)'
+    classifier:
+      function_names:
+        - '92 - ELECTRIC POWER UTILITY'
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '\bpeople''?s''? utilit(y|ies) district\b'
+    offices:
+      - key: 'peoples-utility-district-directors'
+        office_type: 'public-power-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors261.html'
+            quote: '(1) The management of a people’s utility district shall be vested in a board of five directors.'
+            citation: 'ORS 261.405(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors261.html'
+          quote: '(1) The management of a people’s utility district shall be vested in a board of five directors.'
+          citation: 'ORS 261.405(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors261.html'
+          quote: 'Thereafter, at each general election, a number of directors corresponding to the number whose terms of office expire shall be elected for the term of four years.'
+          citation: 'ORS 261.420'
+        term_limit_terms: null
+        schedule: 'or_district_general_even'
+        track_set: 'or_district_pud'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector residing in the subdivision the director represents, and in the district for the two years before the election'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors261.html'
+            quote: '(3) Directors shall be electors, shall reside in the subdivision from which they are respectively nominated and elected and shall have resided in the district continuously for two years immediately preceding the date of their election as directors.'
+            citation: 'ORS 261.405(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors261.html'
+          quote: 'Of the board of directors elected at the next general election following creation of the district, three shall hold office for four years, and two shall hold office for two years, and until their successors are elected and qualified, the length of the respective terms to be determined by lot.'
+          citation: 'ORS 261.420'
+  - key: 'transportation-district'
+    enabling_statute:
+      value: 'ORS 267.510 to 267.650 (transportation districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(5) A transportation district organized under ORS 267.510 to 267.650.'
+      citation: 'ORS 255.012(5)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors267.html'
+      quote: '(1) The governing body of a district shall consist of seven members elected from the district at large for four-year terms.'
+      citation: 'ORS 267.540(1)'
+    classifier:
+      function_names:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns:
+        - '^(?!.*\bmetropolitan\b).*\btransportation district\b'
+    offices:
+      - key: 'transportation-district-board'
+        office_type: 'transit-board'
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors267.html'
+            quote: '(1) The governing body of a district shall consist of seven members elected from the district at large for four-year terms.'
+            citation: 'ORS 267.540(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors267.html'
+          quote: '(1) The governing body of a district shall consist of seven members elected from the district at large for four-year terms.'
+          citation: 'ORS 267.540(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors267.html'
+          quote: '(1) The governing body of a district shall consist of seven members elected from the district at large for four-year terms.'
+          citation: 'ORS 267.540(1)'
+        term_limit_terms: null
+        schedule: 'or_district_may_odd'
+        track_set: 'or_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+          quote: 'The regular district election shall be held by each district for the purpose of electing members of the district board to succeed a member whose term expires the following June 30 and to elect members to fill any vacancy which then may exist.'
+          citation: 'ORS 255.335(1)'
+  - key: 'road-assessment-district'
+    enabling_statute:
+      value: 'ORS 371.405 to 371.535 (road assessment districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(11) A road assessment district organized under ORS 371.405 to 371.535.'
+      citation: 'ORS 255.012(11)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors371.html'
+      quote: '(a) The nomination and election of directors, except as provided in ORS 371.455.'
+      citation: 'ORS 371.416(1)(a)'
+    classifier:
+      function_names:
+        - '44 - HIGHWAYS'
+      name_patterns:
+        - '\broad assessment district\b'
+    offices: []
+  - key: 'county-service-district'
+    enabling_statute:
+      value: 'ORS chapter 451 (county service districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(16) A county service district organized under ORS chapter 451.'
+      citation: 'ORS 255.012(16)'
+    elected:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors451.html'
+      quote: 'The county court shall be the governing body of a county service district established under ORS 451.410 to 451.610.'
+      citation: 'ORS 451.485'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '80 - SEWERAGE'
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '\bservice district\b'
+    offices: []
+  - key: 'mass-transit-district'
+    enabling_statute:
+      value: 'ORS 267.010 to 267.394 (mass transit districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(4) A mass transit district organized under ORS 267.010 to 267.394.'
+      citation: 'ORS 255.012(4)'
+    elected:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors267.html'
+      quote: 'Before the expiration of the term of a director, the director’s successor shall be appointed.'
+      citation: 'ORS 267.090(3)'
+    classifier:
+      function_names:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns:
+        - '\b(mass transit|transit|metropolitan transportation) district\b'
+    offices: []
+  - key: '9-1-1-communications-district'
+    enabling_statute:
+      value: 'ORS 403.300 to 403.380 (9-1-1 communications districts)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(33) A 9-1-1 communications district organized under ORS 403.300 to 403.380.'
+      citation: 'ORS 255.012(33)'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors403.html'
+      quote: '(1) The officers of the district shall be a board of five or seven members elected by the electors of the district.'
+      citation: 'ORS 403.310(1)'
+    classifier:
+      function_names:
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+      name_patterns:
+        - '\b(9-?1-?1|emergency communications|communications) district\b'
+    offices: []
+  - key: 'port-of-portland'
+    enabling_statute:
+      value: 'ORS chapter 778 (the Port of Portland)'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+      quote: '(25) The Port of Portland established by ORS 778.010.'
+      citation: 'ORS 255.012(25)'
+    elected:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors778.html'
+      quote: '(1) Upon the expiration of the term of a commissioner, a successor shall be appointed by the Governor, subject to confirmation as provided by ORS 171.562 and 171.565.'
+      citation: 'ORS 778.215(1)'
+    classifier:
+      function_names:
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bport of portland\b'
+    offices: []

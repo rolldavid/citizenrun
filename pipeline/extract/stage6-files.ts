@@ -67,15 +67,44 @@ export const HolderRowSchema = z.strictObject({
   quote: text(2000),
   evidence_kind: z.enum(['page', 'scanned']),
   checked_at: IsoInstantSchema,
+  // The holder's seat and term end where the same page states them (`holder_seat`,
+  // `holder_term_end`), each with the quote that names the holder; absent when not stated. The
+  // term end is as written: `YYYY-MM-DD`, or `YYYY-MM` when the page gives no day.
+  seat_label: text(60).optional(),
+  seat_quote: text(2000).optional(),
+  term_end: z
+    .string()
+    .regex(/^\d{4}-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?$/)
+    .optional(),
+  term_end_quote: text(2000).optional(),
+});
+
+/**
+ * stage-out/s06-extract/<ST>/candidates.ndjson.gz: one row per two-pass `candidate_name` value of a
+ * current unit (7.2; read by the `<st>-notices` filing adapters). `page_title` is null: the page
+ * index records no title. The quote is the grounded quote, or the name alone when the quote looks
+ * personal (D-084).
+ */
+export const CandidateFindingRowSchema = z.strictObject({
+  office_slug: SlugSchema,
+  name: text(120),
+  page_url: SafeUrlSchema,
+  page_kind: UnitRowSchema.shape.page_kind,
+  page_title: text(300).nullable(),
+  quote: text(2000),
+  evidence: z.literal('page_two_pass'),
+  checked_at: IsoInstantSchema,
 });
 
 export const S06_EXTRACT_FILES = {
   facts: 'facts',
   notices: 'notices',
   holders: 'holders',
+  candidates: 'candidates',
 } as const;
 
 export type PageIndexRow = z.infer<typeof PageIndexRowSchema>;
 export type UnitRow = z.infer<typeof UnitRowSchema>;
 export type NoticeRow = z.infer<typeof NoticeRowSchema>;
 export type HolderRow = z.infer<typeof HolderRowSchema>;
+export type CandidateFindingRow = z.infer<typeof CandidateFindingRowSchema>;

@@ -1,5 +1,5 @@
-// The House Clerk's yearly financial disclosure index (D-942 O-M): `<YYYY>FD.zip` for the current
-// year and the five before it, each downloaded through the fetcher into
+// The House Clerk's yearly financial disclosure index (D-942 O-M): `<YYYY>FD.zip` for every year
+// from HOUSE_FD_FIRST_YEAR to the current one, each downloaded through the fetcher into
 // `datasets/house-fd/<edition>/` with a conditional request on the newest stored copy, and its XML
 // index read into typed facts with the link to the filed document. The filed PDFs are linked, never
 // fetched, and nothing of a filing's contents is read. The filer's name parts are kept in memory for
@@ -22,8 +22,8 @@ export const HOUSE_FD_DATASET = 'house-fd';
 
 export const HOUSE_FD_HOST = 'disclosures-clerk.house.gov';
 
-/** The index is read for the current year and this many years before it. */
-export const HOUSE_FD_YEARS_BACK = 5;
+/** The first year of the index read; every year from it to the current one is read (D-1016). */
+export const HOUSE_FD_FIRST_YEAR = 2018;
 
 /** The largest yearly zip the download accepts. */
 export const HOUSE_FD_MAX_BYTES = 50_000_000;
@@ -98,14 +98,14 @@ export function houseFdZipUrl(year: number): string {
   return `${ORIGIN}/public_disc/financial-pdfs/${houseFdZipFile(year)}`;
 }
 
-/** The current year of `today` (YYYY-MM-DD) and the five before it, oldest first. */
+/** Every year from HOUSE_FD_FIRST_YEAR to the current year of `today` (YYYY-MM-DD), oldest first. */
 export function houseFdYears(today: string): number[] {
   const current = Number(today.slice(0, 4));
   if (!Number.isInteger(current) || current < 2000) {
     throw new RangeError('houseFdYears needs a YYYY-MM-DD date');
   }
   const years: number[] = [];
-  for (let year = current - HOUSE_FD_YEARS_BACK; year <= current; year += 1) {
+  for (let year = HOUSE_FD_FIRST_YEAR; year <= current; year += 1) {
     years.push(year);
   }
   return years;

@@ -1,0 +1,8 @@
+--
+-- Fixture: synthetic rows in the restored-table form. Not real data.
+--
+
+COPY public.opencivicdata_jurisdiction (id, classification) FROM stdin;
+ocd-jurisdiction/country:us/state:zz/government	government
+ocd-jurisdiction/country:us/state:yy/government	government
+\.

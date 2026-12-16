@@ -11,7 +11,7 @@ import {
   indivSource,
   newIndivState,
 } from './indiv-stream.ts';
-import type { IndivStreamResult, PlatformStreamOptions } from './indiv-stream.ts';
+import type { IndivLine, IndivStreamResult, PlatformStreamOptions } from './indiv-stream.ts';
 import type { ConduitEarmarkIndex } from '../../money/platforms.ts';
 
 const FIXTURES = join(repoRoot(), 'pipeline', 'money', '__fixtures__', 'conduits');
@@ -301,5 +301,81 @@ describe('the indiv stream fold', () => {
     expect(state.contributors.size).toBe(0);
     expect(state.recipients.size).toBe(0);
     expect(state.pairs15e.size + state.pairs24.size + state.orgPairs.size).toBe(0);
+  });
+});
+
+describe('the contributor classifier hook (PIPE-money-categories)', () => {
+  // Synthetic rows in the 21 fields of the fec-indiv entry (12b section 9).
+  const row = (n: number, opts: { entity?: string; memo?: boolean; amount?: string } = {}) =>
+    [
+      SUPER_PAC,
+      'A',
+      'Q3',
+      'P',
+      '202610159999999999',
+      '10',
+      opts.entity ?? 'IND',
+      `Fixture Person ${String(n)}`,
+      'TESTVILLE',
+      'ZZ',
+      '00000',
+      `FIXTURE EMPLOYER ${String(n)}`,
+      `FIXTURE OCCUPATION ${String(n)}`,
+      '09152026',
+      opts.amount ?? '250',
+      '',
+      `FIXTURE-${String(n)}`,
+      '1900001',
+      opts.memo === true ? 'X' : '',
+      '',
+      String(4_000_000_000 + n),
+    ].join('|');
+
+  it('the hook sees the texts and the kept rows do not', async () => {
+    const { index } = await indivSource();
+    const seen: IndivLine[] = [];
+    const state = newIndivState({
+      superPacIds: new Set([SUPER_PAC]),
+      listedOrRuleMIds: new Set(),
+      onIndividual: (line) => seen.push(line),
+    });
+    const text = [
+      row(1),
+      row(2, { memo: true }),
+      row(3, { entity: 'ORG' }),
+      row(4, { memo: true, amount: 'n/a' }),
+    ].join('\n');
+    await foldIndivLines(state, Readable.from([Buffer.from(text, 'utf8')]), index);
+    expect(seen).toEqual([
+      {
+        cmteId: SUPER_PAC,
+        fileNum: 1_900_001,
+        amendment: 'A',
+        transactionType: '10',
+        memo: false,
+        amountCents: 25_000,
+        date: '2026-09-15',
+        employer: 'FIXTURE EMPLOYER 1',
+        occupation: 'FIXTURE OCCUPATION 1',
+        name: 'Fixture Person 1',
+        zip: '00000',
+      },
+      expect.objectContaining({ name: 'Fixture Person 2', memo: true }),
+    ]);
+    const result = JSON.stringify(finishIndivState(state));
+    for (const marker of ['Fixture Person 1', 'FIXTURE EMPLOYER', 'FIXTURE OCCUPATION', '00000']) {
+      expect(result).not.toContain(marker);
+    }
+  });
+
+  it('without the hook the fold is unchanged', async () => {
+    const withHook = newIndivState({
+      superPacIds: new Set([SUPER_PAC]),
+      listedOrRuleMIds: new Set(),
+      onIndividual: () => undefined,
+    });
+    const { index } = await indivSource();
+    await foldIndivLines(withHook, Readable.from([Buffer.from(SYNTHETIC, 'utf8')]), index);
+    expect(finishIndivState(withHook)).toEqual(await fold(SYNTHETIC));
   });
 });

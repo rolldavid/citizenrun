@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-21 07:35:24.811257+00",
+      "2026-11-19 09:50:30.012296+00",
+      "{}",
+      "ocd-vote/5d4133b7-96b8-4bd6-9802-7a38480903e7",
+      "House Vote #291 - 2025-2026 Regular Session",
+      "Immediately Transmit",
+      "{}",
+      "2025-03-20",
+      "pass",
+      "ocd-bill/9e9e2c11-759b-4455-baec-1096d128096a",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "SB 68 in 2025_26#2025-03-20#House Vote #291 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f5c51ac9-d500-4e56-a35e-67a4b666de44",
+        "yes",
+        "94",
+        "ocd-vote/5d4133b7-96b8-4bd6-9802-7a38480903e7"
+      ],
+      [
+        "d5a4b3cc-1c3f-420d-a1e1-1ccf2c5d8442",
+        "no",
+        "77",
+        "ocd-vote/5d4133b7-96b8-4bd6-9802-7a38480903e7"
+      ],
+      [
+        "da9ca647-7dcb-43f5-9936-1bddcf0868d5",
+        "other",
+        "9",
+        "ocd-vote/5d4133b7-96b8-4bd6-9802-7a38480903e7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-31 06:20:36.46342+00",
+      "2026-11-19 09:06:37.485437+00",
+      "{\"guid\": 69756}",
+      "ocd-bill/9e9e2c11-759b-4455-baec-1096d128096a",
+      "SB 68",
+      "Civil Practice; substantive and comprehensive revision of provisions regarding civil practice, evidentiary matters, damages, and liability in tort actions; provide",
+      "{bill}",
+      "{\"CIVIL PRACTICE\",CONTRACTS,\"MOTOR VEHICLES AND TRAFFIC\",TORTS}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-01-30",
+      "2025-04-21",
+      "Effective Date",
+      "2025-03-20",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 9\", \"effective\": null, \"publication\": \"Acts of Georgia, 2025\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "42ce5027-9a8b-4cd5-b8fc-5a8afe2bb311",
+        "SB 68/AP*",
+        "",
+        "ocd-bill/9e9e2c11-759b-4455-baec-1096d128096a",
+        "{\"_version_id\": 15, \"_internal_document_id\": 236944}",
+        ""
+      ],
+      [
+        "69abf983-d552-4cf6-84c0-54374b1a874b",
+        "LC 49 2362S/hss",
+        "",
+        "ocd-bill/9e9e2c11-759b-4455-baec-1096d128096a",
+        "{\"_version_id\": 13, \"_internal_document_id\": 236457}",
+        ""
+      ],
+      [
+        "6a299f9c-f856-47e2-8437-4b9fd6c79031",
+        "Sen Floor Amend 1 AM 49 0256",
+        "",
+        "ocd-bill/9e9e2c11-759b-4455-baec-1096d128096a",
+        "{\"_version_id\": 11, \"_internal_document_id\": 236865}",
+        ""
+      ],
+      [
+        "e6d4f1c9-72d4-4251-9091-5117371136fe",
+        "As Passed Senate",
+        "",
+        "ocd-bill/9e9e2c11-759b-4455-baec-1096d128096a",
+        "{\"_version_id\": 9, \"_internal_document_id\": 233525}",
+        ""
+      ],
+      [
+        "3c638bef-a177-474f-b3a3-7a7b4e09606e",
+        "Committee Sub LC 49 2233-ECS",
+        "",
+        "ocd-bill/9e9e2c11-759b-4455-baec-1096d128096a",
+        "{\"_version_id\": 8, \"_internal_document_id\": 231978}",
+        ""
+      ],
+      [
+        "0580745f-f895-4a87-9da7-330f068c9da2",
+        "Floor Amend 2",
+        "",
+        "ocd-bill/9e9e2c11-759b-4455-baec-1096d128096a",
+        "{\"_version_id\": 7, \"_internal_document_id\": 233428}",
+        ""
+      ],
+      [
+        "43842e48-5105-457d-9293-ef39970cfdc6",
+        "Floor Amend 2A",
+        "",
+        "ocd-bill/9e9e2c11-759b-4455-baec-1096d128096a",
+        "{\"_version_id\": 6, \"_internal_document_id\": 233430}",
+        ""
+      ],
+      [
+        "c9badd86-381b-4d4e-8799-b741182fa5a4",
+        "Floor Amend 1 AM 49 0227",
+        "",
+        "ocd-bill/9e9e2c11-759b-4455-baec-1096d128096a",
+        "{\"_version_id\": 5, \"_internal_document_id\": 233398}",
+        ""
+      ],
+      [
+        "c3abfaa2-ee05-431c-aa6d-52e4c0abd2fa",
+        "As Introduced LC 62 0074-EC",
+        "",
+        "ocd-bill/9e9e2c11-759b-4455-baec-1096d128096a",
+        "{\"_version_id\": 2, \"_internal_document_id\": 230894}",
+        ""
+      ]
+    ]
+  }
+}

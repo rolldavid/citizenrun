@@ -1,0 +1,12 @@
+{
+  "url": "https://clerk.house.gov/xml/lists/MemberData.xml",
+  "fetchedAt": "2026-12-14T04:25:28.000Z",
+  "sha256": "fbd141ea70c7b01d6afe1a070bacfbbcd863a5fb2aaae0dcfed54f0395faf496",
+  "contentType": "text/xml",
+  "originalSha256": "9e86e5b543004ad7653c67c684f47ac4cdac1e9095f9534a61e375824f839152",
+  "transformations": [
+    "kept the header and 13 member elements whole, in file order: 12 members and the first vacant seat",
+    "dropped the other member elements and the committees element",
+    "added a newline after the closing tag"
+  ]
+}

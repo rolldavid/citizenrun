@@ -1,0 +1,7 @@
+ScheduleAId,ReportId,CommitteeContactId,FirstName,MiddleName,LastOrCompanyName,Prefix,Suffix,AddressLine1,AddressLine2,City,StateCode,ZipCode,IsIndividual,TransactionDate,Amount,TotalToDate,NameOfEmployer,OccupationOrTypeOfBusiness,PrimaryCityAndStateOfEmploymentOrBusiness,ReportUID
+FIXTURE-15,1010,,,,Fixture Realtors PAC,,,123 Fixture St,,Testville,ZZ,00000,False,2025-05-05 00:00:00,2000.00,2000.00,,,,FIXTURE-U10
+FIXTURE-16,1010,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,True,2025-05-06 00:00:00,300.00,300.00,Fixture,Fixture,Fixture,FIXTURE-U10
+FIXTURE-17,1011,,,,Fixture Energy PAC,,,123 Fixture St,,Testville,ZZ,00000,False,2025-08-01 00:00:00,500.00,1250.00,,,,FIXTURE-U11
+FIXTURE-18,1011,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,True,2025-08-15 00:00:00,75.00,75.00,Fixture,Fixture,Fixture,FIXTURE-U11
+FIXTURE-19,1012,,,,Fixture Trial Lawyers Association,,,123 Fixture St,,Testville,ZZ,00000,False,2025-08-20 00:00:00,500.00,2000.00,,,,FIXTURE-U12
+FIXTURE-20,1013,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,True,09/01/2025,20.00,70.00,Fixture,Fixture,Fixture,FIXTURE-U13

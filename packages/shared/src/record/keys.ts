@@ -1,10 +1,15 @@
-// L-record-keys: the body, measure, measure-version, roll-call and family keys, the keys built
-// from them and the measure slug. Keys are compared byte for byte; a parser returns null for
+// L-record-keys: the body, measure, measure-version, roll-call, family and committee keys, the
+// keys built from them and the measure slug. Keys are compared byte for byte; a parser returns null for
 // anything that is not exactly the form, and a builder throws RangeError on an invalid part or a
 // key longer than SourceKeySchema allows. A person key may hold `|`, so a key that holds one is
 // parsed from its fixed parts.
 import { sha256Hex } from '../bundle/sha256.ts';
 import { kebab } from '../bundle/slug.ts';
+import {
+  EXECUTIVE_ACTION_KEY_MAX,
+  EXECUTIVE_ACTION_KINDS,
+} from '../bundle/records-executive-schemas.ts';
+import type { ExecutiveActionKind } from '../bundle/records-executive-schemas.ts';
 import { STATE_CODES } from '../constants/geo.ts';
 import { ISSUE_IDS } from '../design/issues.ts';
 import { CLAIM_KINDS } from './vocab.ts';
@@ -563,6 +568,274 @@ export function parseSplitClaimsTargetKey(key: string): { personKey: string } | 
   }
   const personKey = key.slice(0, -2);
   return isPersonKey(personKey) ? { personKey } : null;
+}
+
+// Committees and attendance ------------------------------------------------------------------
+
+const THOMAS_ID = /^[A-Z]{4}([0-9]{2})?$/; // record_committees_source_key_check
+const OCD_ORGANIZATION = new RegExp(`^ocd-organization/${UUID}$`);
+const CONGRESS_PERIOD = /^c[1-9][0-9]{0,2}$/; // member_attendance_key_check
+const SESSION_PERIOD = /^s[A-Za-z0-9._-]{1,60}$/; // member_attendance_key_check
+const SESSION_PERIOD_MAX = 60; // member_attendance_key_check
+
+export type ParsedCommitteeKey =
+  | { source: 'congress'; thomasId: string; parentThomasId: string | null }
+  | { source: 'openstates'; organizationId: string };
+
+/**
+ * `congress-committee:<thomas id>` (a subcommittee's id is its parent's four letters and two
+ * digits) or `openstates:<organization id>` with the Open States id as given
+ * (`ocd-organization/<uuid>`).
+ */
+export function committeeKey(
+  input: { congressThomasId: string } | { openstatesOrgId: string },
+): string {
+  if ('congressThomasId' in input) {
+    if (!THOMAS_ID.test(input.congressThomasId)) {
+      fail('not a thomas id');
+    }
+    return `congress-committee:${input.congressThomasId}`;
+  }
+  if (!OCD_ORGANIZATION.test(input.openstatesOrgId)) {
+    fail('not an Open States organization id');
+  }
+  return `openstates:${input.openstatesOrgId}`;
+}
+
+export function parseCommitteeKey(key: string): ParsedCommitteeKey | null {
+  if (key.startsWith('congress-committee:')) {
+    const thomasId = key.slice('congress-committee:'.length);
+    return THOMAS_ID.test(thomasId)
+      ? {
+          source: 'congress',
+          thomasId,
+          parentThomasId: thomasId.length === 6 ? thomasId.slice(0, 4) : null,
+        }
+      : null;
+  }
+  if (key.startsWith('openstates:')) {
+    const organizationId = key.slice('openstates:'.length);
+    return OCD_ORGANIZATION.test(organizationId) ? { source: 'openstates', organizationId } : null;
+  }
+  return null;
+}
+
+/** `<committee key>|<person key>`, the key of a committee seat. */
+export function committeeSeatKey(committee: string, personKey: string): string {
+  if (parseCommitteeKey(committee) === null) {
+    fail('not a committee key');
+  }
+  if (!isPersonKey(personKey)) {
+    fail('not a person key');
+  }
+  return done(`${committee}|${personKey}`);
+}
+
+export function parseCommitteeSeatKey(
+  key: string,
+): { committeeKey: string; personKey: string } | null {
+  const split = key.length <= KEY_MAX ? splitFirst(key) : null;
+  if (split === null) {
+    return null;
+  }
+  const [committee, personKey] = split;
+  return parseCommitteeKey(committee) !== null && isPersonKey(personKey)
+    ? { committeeKey: committee, personKey }
+    : null;
+}
+
+/**
+ * `s` and the Open States session identifier with every run of characters outside
+ * `A-Za-z0-9._-` replaced by `-`, cut to 60 characters after the `s`.
+ */
+export function sessionPeriodKey(identifier: string): string {
+  const body = identifier.replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, SESSION_PERIOD_MAX);
+  if (body === '') {
+    fail('a session identifier is not empty');
+  }
+  return `s${body}`;
+}
+
+export type AttendancePeriodKind = 'congress' | 'session' | 'term';
+
+/** The kind of a period key (`c<congress>`, `s<session>` or `term`), or null for anything else. */
+function periodKindOf(periodKey: string): AttendancePeriodKind | null {
+  if (periodKey === 'term') {
+    return 'term';
+  }
+  if (CONGRESS_PERIOD.test(periodKey)) {
+    return 'congress';
+  }
+  return SESSION_PERIOD.test(periodKey) ? 'session' : null;
+}
+
+/** `<body key>|<person key>|<period key>`, the key of a member's attendance in one period. */
+export function attendanceKey(body: string, personKey: string, periodKey: string): string {
+  if (parseBodyKey(body) === null) {
+    fail('not a body key');
+  }
+  if (!isPersonKey(personKey)) {
+    fail('not a person key');
+  }
+  if (periodKindOf(periodKey) === null) {
+    fail('not a period key');
+  }
+  return done(`${body}|${personKey}|${periodKey}`);
+}
+
+export function parseAttendanceKey(key: string): {
+  bodyKey: string;
+  personKey: string;
+  periodKey: string;
+  periodKind: AttendancePeriodKind;
+} | null {
+  const head = key.length <= KEY_MAX ? splitFirst(key) : null;
+  if (head === null) {
+    return null;
+  }
+  const [body, rest] = head;
+  const bar = rest.lastIndexOf('|');
+  if (bar < 0) {
+    return null;
+  }
+  const personKey = rest.slice(0, bar);
+  const periodKey = rest.slice(bar + 1);
+  const periodKind = periodKindOf(periodKey);
+  return parseBodyKey(body) !== null && isPersonKey(personKey) && periodKind !== null
+    ? { bodyKey: body, personKey, periodKey, periodKind }
+    : null;
+}
+
+// Executive action ---------------------------------------------------------------------------
+
+const EXECUTIVE_SCOPE = /^(US|[A-Z]{2})$/;
+const EXECUTIVE_KEY = /^exec:(US|[A-Z]{2}):([a-z_0-9]+):(.+)$/;
+/** A measure key of any source (measures_source_key_check), local matters included. */
+const ANY_MEASURE_KEY =
+  /^(congress:[0-9]{1,3}:[a-z]+:[0-9]+|openstates:ocd-bill\/[0-9a-f-]{36}|legistar:[a-z0-9]+(-[a-z0-9]+)*:[0-9]+)$/;
+const OFFICE_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/; // offices_slug_check
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function isExecutiveKind(value: string): value is ExecutiveActionKind {
+  return (EXECUTIVE_ACTION_KINDS as readonly string[]).includes(value);
+}
+/** A calendar date written YYYY-MM-DD that exists. */
+function isIsoDate(text: string): boolean {
+  const match = ISO_DATE.exec(text);
+  if (match === null) {
+    return false;
+  }
+  const date = new Date(`${text}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text;
+}
+/** `<head>@<YYYY-MM-DD>` whose head passes `head`. */
+function isDated(ref: string, head: (text: string) => boolean): boolean {
+  const at = ref.lastIndexOf('@');
+  return at > 0 && head(ref.slice(0, at)) && isIsoDate(ref.slice(at + 1));
+}
+/** True when `ref` has the form L-record-keys gives the reference of `kind`. */
+function isExecutiveRef(kind: ExecutiveActionKind, ref: string): boolean {
+  if (ref.length === 0 || hasControl(ref)) {
+    return false;
+  }
+  switch (kind) {
+    case 'bill_signed':
+    case 'bill_vetoed':
+    case 'bill_line_item_veto':
+    case 'bill_pocket_veto':
+    case 'bill_became_law_unsigned':
+      return ANY_MEASURE_KEY.test(ref);
+    case 'veto_overridden':
+    case 'matter_vetoed':
+      return isDated(ref, (head) => ANY_MEASURE_KEY.test(head));
+    case 'agreement_287g':
+      return isDated(ref, (head) => head.length <= 120 && OFFICE_SLUG.test(head));
+    case 'tie_breaking_vote':
+      return parseRollCallKey(ref) !== null;
+    case 'executive_order':
+      // The order number as the source writes it.
+      return !/\s/.test(ref);
+  }
+}
+
+/**
+ * `exec:<scope>:<kind>:<ref>`: `<ref>` is the measure key for a bill action, `<measure key>@<date>`
+ * for `veto_overridden` and `matter_vetoed`, the order number for `executive_order`,
+ * `<office key>@<signed date>` for `agreement_287g` and the roll-call key for `tie_breaking_vote`.
+ * At most 300 characters (executive_actions_source_key_check).
+ */
+export function executiveActionKey(p: {
+  scope: string;
+  kind: ExecutiveActionKind;
+  ref: string;
+}): string {
+  if (!EXECUTIVE_SCOPE.test(p.scope)) {
+    fail('a scope is US or a state code');
+  }
+  if (!isExecutiveKind(p.kind)) {
+    fail('unknown executive action kind');
+  }
+  if (!isExecutiveRef(p.kind, p.ref)) {
+    fail('not a reference of this executive action kind');
+  }
+  const key = `exec:${p.scope}:${p.kind}:${p.ref}`;
+  if (key.length > EXECUTIVE_ACTION_KEY_MAX) {
+    fail('an executive action key is at most 300 characters');
+  }
+  return key;
+}
+
+export function parseExecutiveActionKey(
+  key: string,
+): { scope: string; kind: ExecutiveActionKind; ref: string } | null {
+  if (key.length > EXECUTIVE_ACTION_KEY_MAX) {
+    return null;
+  }
+  const match = EXECUTIVE_KEY.exec(key);
+  if (match === null) {
+    return null;
+  }
+  const [, scope = '', kind = '', ref = ''] = match;
+  return isExecutiveKind(kind) && isExecutiveRef(kind, ref) ? { scope, kind, ref } : null;
+}
+
+/**
+ * `<executive action key>|<issue id>|<family id, or empty>`, the key of an executive action label.
+ * The action key may hold `|` (an order number as written), so the parser reads the last two parts.
+ */
+export function executiveActionLabelKey(
+  actionKey: string,
+  issueId: string,
+  familyId: string | null,
+): string {
+  if (parseExecutiveActionKey(actionKey) === null) {
+    fail('not an executive action key');
+  }
+  if (!isIssueId(issueId)) {
+    fail('unknown issue id');
+  }
+  if (familyId !== null && !familyOfIssue(familyId, issueId)) {
+    fail('not a family of the issue');
+  }
+  return done(`${actionKey}|${issueId}|${familyId ?? ''}`);
+}
+
+export function parseExecutiveActionLabelKey(
+  key: string,
+): { actionKey: string; issueId: string; familyId: string | null } | null {
+  const split = key.length <= KEY_MAX ? splitRight(key, 2) : null;
+  if (split === null) {
+    return null;
+  }
+  const [issueId = '', family = ''] = split.tail;
+  const actionKey = split.head;
+  const familyId = family === '' ? null : family;
+  if (parseExecutiveActionKey(actionKey) === null || !isIssueId(issueId)) {
+    return null;
+  }
+  return familyId === null || familyOfIssue(familyId, issueId)
+    ? { actionKey, issueId, familyId }
+    : null;
 }
 
 // Measure slug -------------------------------------------------------------------------------

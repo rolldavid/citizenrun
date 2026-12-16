@@ -1,3 +1,4 @@
+import { View } from 'react-native';
 import type { ColorToken } from '@/ui/tokens';
 
 import type { MiniMapStillProps } from './mini-map-still';
@@ -18,7 +19,33 @@ const EXACT = {
   onPress: null,
 } as const;
 
+const PREVIEW_MAP = <View style={{ flex: 1 }} />;
 export const STATES = {
+  mapReady: {
+    ...EXACT,
+    map: PREVIEW_MAP,
+    mapReady: true,
+    testID: 'gallery.mini-map-still-map-ready',
+  },
+  mapLoading: {
+    ...EXACT,
+    map: PREVIEW_MAP,
+    mapReady: false,
+    testID: 'gallery.mini-map-still-map-loading',
+  },
+  stillOnly: { ...EXACT, map: null, testID: 'gallery.mini-map-still-still-only' },
+  notPressable: { ...EXACT, testID: 'gallery.mini-map-still-not-pressable' },
+  special: {
+    ...EXACT,
+    placeName: 'Fixture Creek Water District',
+    levelLabel: 'Special district',
+    testID: 'gallery.mini-map-still-special',
+  },
+  textScale: {
+    ...EXACT,
+    placeName: 'Fixture County and Lakeview Regional School District Number 12',
+    testID: 'gallery.mini-map-still-text-scale',
+  },
   exact: { ...EXACT, testID: 'gallery.mini-map-still-exact' },
   // A shape that is not the district's own says so under the level.
   approximate: {

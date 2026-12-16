@@ -15,6 +15,11 @@ export type StateStatisticsRow = {
   readonly registered: number;
   /** The file's active count, or null when it has none. */
   readonly active: number | null;
+  /**
+   * The registrations of each party the level's `party_columns` name, by party key, where the
+   * file gives a count; absent when the level names no party columns.
+   */
+  readonly parties?: Readonly<Record<string, number>>;
   /** The date the count is for, `YYYY-MM-DD`, by the entry's `as_of` rule. */
   readonly asOf: string;
   /** The https URL of the file the count was read from. */

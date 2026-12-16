@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 00:13:43.915592+00",
+      "2026-10-27 00:13:43.91561+00",
+      "{}",
+      "ocd-vote/a081a17d-1268-4358-956d-0b2e5b2467cb",
+      "183",
+      "Whether the ruling of the chair would stand",
+      "{}",
+      "2026-05-19",
+      "pass",
+      "ocd-bill/727cae9a-0296-4b01-9af3-083a0a4aa5f4",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "81f9a160-416a-4735-a0d7-e5904968c1f9",
+        "yes",
+        "34",
+        "ocd-vote/a081a17d-1268-4358-956d-0b2e5b2467cb"
+      ],
+      [
+        "348f5ca8-fe2b-4981-8b3b-85c81a2bd78e",
+        "no",
+        "5",
+        "ocd-vote/a081a17d-1268-4358-956d-0b2e5b2467cb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-03 11:40:02.188314+00",
+      "2026-07-09 10:40:23.418007+00",
+      "{}",
+      "ocd-bill/727cae9a-0296-4b01-9af3-083a0a4aa5f4",
+      "H 5054",
+      "An Act relative to the maintenance of pre-employment physical examination records for public safety personnel in the city of Peabody",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2026-02-02",
+      "2026-06-18",
+      "Read second and ordered to a third reading",
+      "2026-05-20",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "864e753e-0a7a-4f33-b242-414893e71b1b",
+        "Bill Text",
+        "",
+        "ocd-bill/727cae9a-0296-4b01-9af3-083a0a4aa5f4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

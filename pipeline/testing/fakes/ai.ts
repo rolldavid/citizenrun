@@ -7,6 +7,7 @@ import {
   AI_MODEL,
   ProviderError,
   ownWordsCustomId,
+  tagOnlyCustomId,
   toMessageParams,
   UsageLimitError,
   type AiBatchInfo,
@@ -42,6 +43,11 @@ export type FakeScript =
       readonly quotes: readonly { readonly issue: string; readonly quote: string }[];
       readonly usage?: Partial<AiUsage>;
     }
+  | {
+      readonly kind: 'tags';
+      readonly tags: readonly { readonly issue: string; readonly quote: string }[];
+      readonly usage?: Partial<AiUsage>;
+    }
   | { readonly kind: 'refusal'; readonly usage?: Partial<AiUsage> }
   | { readonly kind: 'max_tokens'; readonly usage?: Partial<AiUsage> }
   | { readonly kind: 'schema_error'; readonly usage?: Partial<AiUsage> }
@@ -54,13 +60,15 @@ export type FakeCreateFailure =
   'workspace_limit' | 'organization_limit' | 'tier_limit' | 'server_error' | 'timeout';
 
 /** The call kind a key names: the label kinds by their custom_id prefix (PC12B-53), else a page. */
-export type FakeRequestKind = 'label_a' | 'label_b' | 'issue_screen' | 'own_words' | 'page';
+export type FakeRequestKind =
+  'label_a' | 'label_b' | 'issue_screen' | 'own_words' | 'tag_only' | 'page';
 
 export function requestKindOf(key: string): FakeRequestKind {
   if (/^L[0-9a-f]{40}A$/.test(key)) return 'label_a';
   if (/^L[0-9a-f]{40}B$/.test(key)) return 'label_b';
   if (/^S[0-9a-f]{40}$/.test(key)) return 'issue_screen';
   if (/^W[0-9a-f]{40}$/.test(key)) return 'own_words';
+  if (/^T[0-9a-f]{40}$/.test(key)) return 'tag_only';
   return 'page';
 }
 
@@ -141,6 +149,12 @@ function outcomeOf(script: FakeScript, request: AiRequest): AiOutcome | null {
         blocks: [{ text: JSON.stringify({ quotes: script.quotes }), citedTexts: [] }],
         usage: usageFor(request, script.usage),
       };
+    case 'tags':
+      return {
+        kind: 'end_turn',
+        blocks: [{ text: JSON.stringify({ tags: script.tags }), citedTexts: [] }],
+        usage: usageFor(request, script.usage),
+      };
     case 'refusal':
       return { kind: 'refusal', usage: usageFor(request, script.usage) };
     case 'max_tokens':
@@ -184,6 +198,11 @@ export class FakeAi implements AiClient {
   /** Scripts the own-words answer for the page text with this SHA-256 (its `W` custom_id). */
   scriptOwnWords(textSha256: string, outcome: FakeScript): void {
     this.script(ownWordsCustomId(textSha256), outcome);
+  }
+
+  /** Scripts the tag answer for the tag document with this SHA-256 (its `T` custom_id). */
+  scriptTagOnly(textSha256: string, outcome: FakeScript): void {
+    this.script(tagOnlyCustomId(textSha256), outcome);
   }
 
   /** Scripts the answer of a countTokens call with this key; an unscripted count answers the estimate. */

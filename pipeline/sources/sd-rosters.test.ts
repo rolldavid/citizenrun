@@ -1,0 +1,736 @@
+import { Readable } from 'node:stream';
+import { describe, expect, it } from 'vitest';
+import {
+  COLORADO_COUNTY_COUNT,
+  SPDPID_PARTY_COLUMNS,
+  SdHeaderError,
+  SdHolderRowSchema,
+  districtNameKey,
+  dolaDistricts,
+  holderName,
+  linkSdHolders,
+  readDolaCounties,
+  readDolaGovernments,
+  readDolaOfficials,
+  readSpdpidBoard,
+  readSpdpidCounties,
+  readSpdpidReports,
+  sdHolderProof,
+  sdSiteCandidates,
+  siteUrl,
+  spdpidRoster,
+  termDate,
+  texasCountyGeoid,
+} from './sd-rosters.ts';
+import type { SdDistrict, SdHolderRow, SdOffice, SdUnit } from './sd-rosters.ts';
+
+// Every name, district, site and contact value below is a made-up fixture.
+const body = (lines: readonly string[]) => Readable.from([Buffer.from(`${lines.join('\n')}\n`)]);
+
+const FIXTURE_EMAIL = 'fixture.director@example.org';
+const FIXTURE_PHONE = '512-555-0142';
+const FIXTURE_STREET = '100 Fixture Lane';
+const PERSONAL = [FIXTURE_EMAIL, FIXTURE_PHONE, FIXTURE_STREET, '555-0142', 'example.org'];
+
+function expectNoPersonalData(value: unknown): void {
+  const json = JSON.stringify(value);
+  for (const piece of PERSONAL) {
+    expect(json).not.toContain(piece);
+  }
+}
+
+const ENTITY_HEADER =
+  'id,spd_publ_id,spd_ent_rpt_id,ent_dis_nm,rpt_yr,tp_id,city_nm,cnty_cd,wbst_url_tx,ostd_bond_cd,ent_ty_tx,etry_ts,ent_sta_cd';
+const ENTITY = [
+  ENTITY_HEADER,
+  '1,900001,"R-2024","Fixture County MUD No. 7","2024",1,"FIXTURE CITY",127,"www.fixture-mud7.org","N","Municipal Utility District","2024-02-01 10:00:00","ACTIVE"',
+  '2,900001,"R-2025","Fixture County MUD No. 7","2025",1,"FIXTURE CITY",127,"www.fixture-mud7.org","N","Municipal Utility District","2025-02-01 10:00:00","ACTIVE"',
+  '3,900002,"R-B-2025","Fixture Hospital District","2025",2,"FIXTURE TOWN",1,"","N","Hospital District","2025-03-01 09:00:00","ACTIVE"',
+  '4,900003,"R-C-2025","Fixture Closed District","2025",3,"FIXTURE TOWN",1,"www.fixture-closed.org","N","Water District","2025-03-01 09:00:00","INACTIVE"',
+];
+const COUNTY = [
+  'id,spd_publ_id,spd_ent_rpt_id,ent_dis_nm,rpt_yr,cnty_ty_cd,cnty_cd',
+  '1,900001,"R-2025","Fixture County MUD No. 7","2025","Primary",127',
+  '2,900001,"R-2025","Fixture County MUD No. 7","2025","Secondry",104',
+  '3,900002,"R-B-2025","Fixture Hospital District","2025","Primary",1',
+];
+const PARTY_HEADER =
+  'id,spd_publ_id,spd_ent_rpt_id,ent_dis_nm,rpt_yr,rp_ty_cd,rp_cmpy_nm,rp_frst_nm,rp_mid_nm,rp_lst_nm,rp_titl_tx,email_ad_tx,wbst_url_tx,ph_nr,ph_extn_nr,cnty_cd,ad_ty_cd,ad_str_or_pob_tx,ad_addl_line_tx,city_nm,st_cd,ad_zp,ad_plus_4_zp';
+const party = (
+  id: number,
+  publ: string,
+  report: string,
+  district: string,
+  year: string,
+  type: string,
+  first: string,
+  middle: string,
+  last: string,
+  title: string,
+): string =>
+  `${String(id)},${publ},"${report}","${district}","${year}","${type}","","${first}","${middle}","${last}","${title}","${FIXTURE_EMAIL}","","${FIXTURE_PHONE}","",0,"EntMail","${FIXTURE_STREET}","","FIXTURE CITY","TX","78700",""`;
+const PARTY = [
+  PARTY_HEADER,
+  party(
+    1,
+    '900001',
+    'R-2024',
+    'Fixture County MUD No. 7',
+    '2024',
+    'BrdMem',
+    'Old',
+    '',
+    'Director',
+    'President',
+  ),
+  party(
+    2,
+    '900001',
+    'R-2025',
+    'Fixture County MUD No. 7',
+    '2025',
+    'BrdMem',
+    'Avery',
+    'Q',
+    'Fixture',
+    'President',
+  ),
+  party(
+    3,
+    '900001',
+    'R-2025',
+    'Fixture County MUD No. 7',
+    '2025',
+    'BrdMem',
+    'Dr. Blake',
+    '',
+    'Sample Jr.',
+    'Mr.',
+  ),
+  party(
+    4,
+    '900001',
+    'R-2025',
+    'Fixture County MUD No. 7',
+    '2025',
+    'BrdMem',
+    'Avery',
+    'Q',
+    'Fixture',
+    'Secretary',
+  ),
+  party(
+    5,
+    '900001',
+    'R-2025',
+    'Fixture County MUD No. 7',
+    '2025',
+    'BrdMem',
+    'Vacant',
+    '',
+    '',
+    'Director',
+  ),
+  party(
+    6,
+    '900001',
+    'R-2025',
+    'Fixture County MUD No. 7',
+    '2025',
+    'BrdMem',
+    'Seat',
+    '',
+    '4',
+    'Director',
+  ),
+  party(
+    7,
+    '900001',
+    'R-2025',
+    'Fixture County MUD No. 7',
+    '2025',
+    'Contact',
+    'Casey',
+    '',
+    'Manager',
+    'General Manager',
+  ),
+  party(
+    8,
+    '900001',
+    'R-2025',
+    'Fixture County MUD No. 7',
+    '2025',
+    'TaxAsses',
+    'Drew',
+    '',
+    'Assessor',
+    '',
+  ),
+  party(
+    9,
+    '900001',
+    'R-2025',
+    'Fixture County MUD No. 7',
+    '2025',
+    'BrdMem',
+    'Emery',
+    '',
+    'Example',
+    `call ${FIXTURE_PHONE}`,
+  ),
+  party(
+    10,
+    '900002',
+    'R-B-2024',
+    'Fixture Hospital District',
+    '2024',
+    'BrdMem',
+    'Finley',
+    '',
+    'Placeholder',
+    'Board Member',
+  ),
+];
+
+async function texasRoster() {
+  return spdpidRoster({
+    reports: await readSpdpidReports(body(ENTITY)),
+    counties: await readSpdpidCounties(body(COUNTY)),
+    board: await readSpdpidBoard(body(PARTY)),
+    readOn: '2026-12-14',
+  });
+}
+
+describe('district names', () => {
+  it('folds abbreviations, numbers and No. so the roster and listing spellings meet', () => {
+    const key = 'fixture county municipal utility district 7';
+    expect(districtNameKey('Fixture County MUD No. 7')).toBe(key);
+    expect(districtNameKey('FIXTURE COUNTY MUNICIPAL UTILITY DISTRICT NO. 007')).toBe(key);
+    expect(districtNameKey('Fixture Co. M.U.D. #7')).not.toBe(key);
+    expect(districtNameKey('Fixture Co MUD #7')).toBe(key);
+    expect(districtNameKey('Fixture WCID 2')).toBe(
+      'fixture water control and improvement district 2',
+    );
+  });
+
+  it('turns a Comptroller county code into the county GEOID (FIPS 2n − 1)', () => {
+    expect(texasCountyGeoid(1)).toBe('48001');
+    expect(texasCountyGeoid(127)).toBe('48253');
+    expect(texasCountyGeoid(254)).toBe('48507');
+    expect(texasCountyGeoid(0)).toBeNull();
+    expect(texasCountyGeoid(255)).toBeNull();
+    expect(texasCountyGeoid(null)).toBeNull();
+  });
+});
+
+describe('district sites', () => {
+  it('gives an https site for a listed address and nothing for an unusable one', () => {
+    expect(siteUrl('www.fixture-mud7.org')).toBe('https://www.fixture-mud7.org/');
+    expect(siteUrl('http://fixture-mud7.org/board')).toBe('https://fixture-mud7.org/board');
+    expect(siteUrl('NA')).toBeNull();
+    expect(siteUrl('')).toBeNull();
+    expect(siteUrl(FIXTURE_EMAIL)).toBeNull();
+    expect(siteUrl('mailto:board@fixture-mud7.org')).toBeNull();
+    expect(siteUrl('not a site')).toBeNull();
+  });
+});
+
+describe('names', () => {
+  it('keeps the source parts, drops an honorific and moves a suffix', () => {
+    expect(holderName({ first: 'Dr. Blake', middle: '', last: 'Sample Jr.', full: '' })).toEqual({
+      full_name: 'Blake Sample Jr.',
+      first_name: 'Blake',
+      middle_name: null,
+      last_name: 'Sample',
+      suffix: 'jr',
+    });
+  });
+
+  it('splits a full name with the shared parser', () => {
+    expect(holderName({ first: '', middle: '', last: '', full: 'Avery Q. Fixture' })).toMatchObject(
+      {
+        first_name: 'Avery',
+        last_name: 'Fixture',
+      },
+    );
+  });
+
+  it('refuses vacant seats, digits and contact data', () => {
+    expect(holderName({ first: 'Vacant', middle: '', last: '', full: '' })).toBeNull();
+    expect(holderName({ first: 'Seat', middle: '', last: '4', full: '' })).toBeNull();
+    expect(holderName({ first: '', middle: '', last: '', full: FIXTURE_EMAIL })).toBeNull();
+    expect(holderName({ first: '', middle: '', last: '', full: '' })).toBeNull();
+  });
+});
+
+describe('the Comptroller files', () => {
+  it('fails on a header without a column the reader needs', async () => {
+    await expect(
+      readSpdpidReports(body(['spd_publ_id,ent_dis_nm', '900001,"Fixture District"'])),
+    ).rejects.toBeInstanceOf(SdHeaderError);
+  });
+
+  it('reads board members only, and never a contact column', async () => {
+    expect(SPDPID_PARTY_COLUMNS).not.toContain('email_ad_tx');
+    expect(SPDPID_PARTY_COLUMNS).not.toContain('ph_nr');
+    expect(SPDPID_PARTY_COLUMNS).not.toContain('ad_str_or_pob_tx');
+    const lines = await readSpdpidBoard(body(PARTY));
+    expect(lines.map((line) => line.last)).not.toContain('Manager');
+    expect(lines.map((line) => line.last)).not.toContain('Assessor');
+    expect(lines).toHaveLength(8);
+    expect(JSON.stringify(lines)).not.toContain(FIXTURE_EMAIL);
+    expect(JSON.stringify(lines)).not.toContain(FIXTURE_STREET);
+  });
+
+  it('reads each district from its latest report, with counties and site', async () => {
+    const roster = await texasRoster();
+    expect(roster.districts).toEqual([
+      {
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: '900001',
+        name: 'Fixture County MUD No. 7',
+        kind: 'Municipal Utility District',
+        county_geoids: ['48253', '48207'],
+        website: 'https://www.fixture-mud7.org/',
+        website_quote: 'Fixture County MUD No. 7, 2025: wbst_url_tx www.fixture-mud7.org',
+        report_year: 2025,
+        source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+      },
+      {
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: '900002',
+        name: 'Fixture Hospital District',
+        kind: 'Hospital District',
+        county_geoids: ['48001'],
+        website: null,
+        website_quote: null,
+        report_year: 2025,
+        source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+      },
+    ]);
+    expect(roster.counts['districts_inactive']).toBe(1);
+  });
+
+  it('leaves out a district row the schema refuses, with its board, and keeps the others', async () => {
+    // A made-up district whose report lists 61 counties, more than a district row holds.
+    const wide = Array.from(
+      { length: 61 },
+      (_, i) =>
+        `${String(10 + i)},900009,"R-W-2025","Fixture Wide Authority","2025","Secondry",${String(i + 1)}`,
+    );
+    const roster = spdpidRoster({
+      reports: await readSpdpidReports(
+        body([
+          ...ENTITY,
+          '9,900009,"R-W-2025","Fixture Wide Authority","2025",4,"FIXTURE CITY",1,"","N","River Authority","2025-03-01 09:00:00","ACTIVE"',
+        ]),
+      ),
+      counties: await readSpdpidCounties(body([...COUNTY, ...wide])),
+      board: await readSpdpidBoard(
+        body([
+          ...PARTY,
+          party(
+            20,
+            '900009',
+            'R-W-2025',
+            'Fixture Wide Authority',
+            '2025',
+            'BrdMem',
+            'Rowan',
+            '',
+            'Sample',
+            'Director',
+          ),
+        ]),
+      ),
+      readOn: '2026-12-14',
+    });
+    expect(roster.districts.map((d) => d.district_id)).toEqual(['900001', '900002']);
+    expect(roster.holders.some((h) => h.district_id === '900009')).toBe(false);
+    expect(roster.counts['districts_invalid']).toBe(1);
+    expect(roster.holders).toEqual((await texasRoster()).holders);
+  });
+
+  it('takes the board of the latest report, once per person, without honorific titles', async () => {
+    const roster = await texasRoster();
+    const mud = roster.holders.filter((h) => h.district_id === '900001');
+    expect(mud.map((h) => [h.full_name, h.title, h.report_year])).toEqual([
+      ['Avery Q Fixture', 'President', 2025],
+      ['Blake Sample Jr.', null, 2025],
+      ['Emery Example', null, 2025],
+    ]);
+    const [first] = mud;
+    expect(first).toMatchObject({
+      first_name: 'Avery',
+      middle_name: 'Q',
+      last_name: 'Fixture',
+      seat: null,
+      term_start: null,
+      term_end: null,
+      selection: null,
+      source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-related-party.csv',
+      quote: 'Fixture County MUD No. 7, 2025, BrdMem, Avery Q Fixture, President',
+      read_on: '2026-12-14',
+    });
+    expect(roster.counts['duplicate_holder']).toBe(1);
+    expect(roster.counts['honorific_title']).toBe(1);
+    expect(roster.counts['title_dropped']).toBe(1);
+    expect(roster.counts['not_a_name']).toBe(2);
+    expect(mud.map((h) => h.full_name)).not.toContain('Old Director');
+  });
+
+  it('falls back to the latest report that names a board', async () => {
+    const roster = await texasRoster();
+    const hospital = roster.holders.filter((h) => h.district_id === '900002');
+    expect(hospital.map((h) => [h.full_name, h.report_year])).toEqual([
+      ['Finley Placeholder', 2024],
+    ]);
+    expect(roster.counts['board_from_earlier_report']).toBe(1);
+  });
+
+  it('lets no phone, email or address reach a district or holder row', async () => {
+    const roster = await texasRoster();
+    expectNoPersonalData(roster);
+    for (const holder of roster.holders) {
+      expect(() => SdHolderRowSchema.parse(holder)).not.toThrow();
+    }
+  });
+});
+
+const LGINFO = [
+  '"LG_ID","DLGNAME","ABBREV_NAME","LGTYPE_ID","TYPENAME","TYPE_CATEGORY","STATUTE","LGSTATUS_ID","DESCRIPTION","URL","PREV_NAME"',
+  '"64001","Fixture Mesa Fire Protection District","Fixture Mesa F.P.D.",8,"Fire Protection Districts","Independent Local District","32-1-103",1,"Active","www.fixture-mesa-fire.org",NA',
+  '"64002","Fixture Town, Town of","Town of Fixture",5,"Statutory Towns","Municipality","31-1-203",1,"Active","www.fixture-town.org",NA',
+  '"64003","Fixture Gulch Metropolitan District","Fixture Gulch M.D.",11,"Metropolitan Districts","Independent Local District","32-1-103",1,"Dissolved",NA,NA',
+  '"64004","Fixture Basin Water Conservancy District","Fixture Basin W.C.D.",20,"Water Conservancy Districts","Natural Resources","37-45-101",1,"Active",NA,NA',
+];
+const LG2CNTY = [
+  '"LG_ID","COUNTY","BEGIN_DATE","END_DATE"',
+  '"64001","005",1962-01-01,1995-11-28',
+  '"64001","059",1995-11-29,NA',
+  '"64004","059",1970-01-01,NA',
+  '"64004","001",1970-01-01,NA',
+];
+
+async function coloradoDistricts(): Promise<readonly SdDistrict[]> {
+  return dolaDistricts({
+    governments: await readDolaGovernments(body(LGINFO)),
+    counties: await readDolaCounties(body(LG2CNTY)),
+  }).districts;
+}
+
+describe("the Department of Local Affairs' list", () => {
+  it('keeps active special districts with their current counties and sites', async () => {
+    const districts = await coloradoDistricts();
+    expect(districts.map((d) => [d.district_id, d.kind, d.county_geoids, d.website])).toEqual([
+      ['64001', 'Fire Protection Districts', ['08059'], 'https://www.fixture-mesa-fire.org/'],
+      ['64004', 'Water Conservancy Districts', ['08001', '08059'], null],
+    ]);
+    expect(districts[0]?.website_quote).toBe('LG_ID 64001: URL www.fixture-mesa-fire.org');
+  });
+
+  it("writes a district in all of Colorado's counties as statewide, and leaves out a row the schema refuses", async () => {
+    // Colorado's county codes: the odd numbers 001 to 125, and 014.
+    const codes = [
+      ...Array.from({ length: 63 }, (_, i) => String(2 * i + 1).padStart(3, '0')),
+      '014',
+    ];
+    expect(new Set(codes).size).toBe(COLORADO_COUNTY_COUNT);
+    const rows = (lgId: string, list: readonly string[]) =>
+      list.map((code) => `"${lgId}","${code}",2001-01-01,NA`);
+    const result = dolaDistricts({
+      governments: await readDolaGovernments(
+        body([
+          ...LGINFO,
+          '"64005","Fixture Statewide Risk Pool","Fixture Pool",70,"Intergovernmental Authorities (separate legal entity)","I G A Authority","29-1-203",1,"Active",NA,NA',
+          '"64006","Fixture Wide Authority","Fixture Wide",70,"Intergovernmental Authorities (separate legal entity)","I G A Authority","29-1-203",1,"Active",NA,NA',
+        ]),
+      ),
+      counties: await readDolaCounties(
+        body([...LG2CNTY, ...rows('64005', codes), ...rows('64006', codes.slice(0, 61))]),
+      ),
+    });
+    expect(result.districts.map((d) => [d.district_id, d.county_geoids])).toEqual([
+      ['64001', ['08059']],
+      ['64004', ['08001', '08059']],
+      ['64005', null],
+    ]);
+    expect(result.counts['districts_statewide']).toBe(1);
+    expect(result.counts['districts_invalid']).toBe(1);
+  });
+});
+
+describe('term dates', () => {
+  it('reads the written forms and leaves others unread', () => {
+    expect(termDate('2027-05-04')).toBe('2027-05-04');
+    expect(termDate('5/4/2027')).toBe('2027-05-04');
+    expect(termDate('May 4, 2027')).toBe('2027-05-04');
+    expect(termDate('Sept. 30, 2026')).toBe('2026-09-30');
+    expect(termDate('May 2027')).toBe('2027-05');
+    expect(termDate('05/2027')).toBe('2027-05');
+    expect(termDate('2/30/2027')).toBeNull();
+    expect(termDate('5/4/27')).toBeNull();
+    expect(termDate('2027')).toBeNull();
+    expect(termDate('Mayor 2027')).toBeNull();
+  });
+});
+
+const OFFICIALS = [
+  'LG ID,Local Government,First Name,Last Name,Title,Term Expires,Elected/Appointed,Phone,Email,Mailing Address',
+  `64001,Fixture Mesa Fire Protection District,Harper,Fixture,President,May 2027,Elected,${FIXTURE_PHONE},${FIXTURE_EMAIL},${FIXTURE_STREET}`,
+  `64001,Fixture Mesa Fire Protection District,Indigo,Sample,Director,5/2/2023,Appointed,${FIXTURE_PHONE},${FIXTURE_EMAIL},${FIXTURE_STREET}`,
+  `64001,Fixture Mesa Fire Protection District,Jordan,Example,District Manager,,,${FIXTURE_PHONE},${FIXTURE_EMAIL},${FIXTURE_STREET}`,
+  `,Fixture Basin Water Conservancy District,Kai,Placeholder,Director,someday,,${FIXTURE_PHONE},${FIXTURE_EMAIL},${FIXTURE_STREET}`,
+  `69999,Fixture Unlisted District,Lane,Fixture,Director,,,${FIXTURE_PHONE},${FIXTURE_EMAIL},${FIXTURE_STREET}`,
+];
+
+describe('the owner-saved officials table', () => {
+  it('reads board members with their terms, places them by LG ID or name, and reads no contact column', async () => {
+    const districts = await coloradoDistricts();
+    const result = await readDolaOfficials(body(OFFICIALS), {
+      districts,
+      sourceUrl: 'https://dola.colorado.gov/dlg_lgis_ui_pu/',
+      readOn: '2026-12-14',
+    });
+    if (result.format !== 'ok') throw new Error('expected a readable table');
+    expect(
+      result.holders.map((h) => [h.district_id, h.full_name, h.title, h.term_end, h.selection]),
+    ).toEqual([
+      ['64001', 'Harper Fixture', 'President', '2027-05', 'elected'],
+      ['64001', 'Indigo Sample', 'Director', '2023-05-02', 'appointed'],
+      ['64004', 'Kai Placeholder', 'Director', null, null],
+    ]);
+    expect(result.holders[0]?.quote).toBe(
+      'Fixture Mesa Fire Protection District, Harper Fixture, President, May 2027, Elected',
+    );
+    expect(result.unplaced).toEqual(['Fixture Unlisted District']);
+    expect(result.counts['non_member']).toBe(1);
+    expect(result.counts['date_unread']).toBe(1);
+    expectNoPersonalData(result);
+  });
+
+  it('gives nothing for a table whose header it cannot read', async () => {
+    const result = await readDolaOfficials(
+      body(['Board,Phone', `Fixture Board,${FIXTURE_PHONE}`]),
+      {
+        districts: [],
+        sourceUrl: 'https://dola.colorado.gov/dlg_lgis_ui_pu/',
+        readOn: '2026-12-14',
+      },
+    );
+    expect(result.format).toBe('unknown_header');
+    expectNoPersonalData(result);
+  });
+});
+
+function holder(over: Partial<SdHolderRow>): SdHolderRow {
+  return SdHolderRowSchema.parse({
+    source: 'tx-spdpid',
+    state: 'TX',
+    district_id: '900001',
+    district_name: 'Fixture County MUD No. 7',
+    full_name: 'Avery Fixture',
+    first_name: 'Avery',
+    middle_name: null,
+    last_name: 'Fixture',
+    suffix: null,
+    title: null,
+    seat: null,
+    term_start: null,
+    term_end: null,
+    selection: null,
+    report_year: 2026,
+    source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-related-party.csv',
+    quote: 'Fixture County MUD No. 7, 2026, BrdMem, Avery Fixture, ',
+    read_on: '2026-12-14',
+    ...over,
+  });
+}
+
+function district(id: string, name: string, counties: readonly string[]): SdDistrict {
+  return {
+    source: 'tx-spdpid',
+    state: 'TX',
+    district_id: id,
+    name,
+    kind: null,
+    county_geoids: [...counties],
+    website: `https://fixture-${id}.org/`,
+    website_quote: `${name}, 2026: wbst_url_tx fixture-${id}.org`,
+    report_year: 2026,
+    source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+  };
+}
+
+describe('linking directors to expanded offices', () => {
+  const units: readonly SdUnit[] = [
+    {
+      key: 'census:000001',
+      name: 'FIXTURE COUNTY MUNICIPAL UTILITY DISTRICT 7',
+      countyGeoid: '48253',
+    },
+    { key: 'census:000002', name: 'FIXTURE RIVER AUTHORITY', countyGeoid: '48001' },
+    { key: 'census:000003', name: 'FIXTURE RIVER AUTHORITY', countyGeoid: '48003' },
+    { key: 'census:000004', name: 'FIXTURE SPLIT DISTRICT', countyGeoid: '48005' },
+    { key: 'census:000005', name: 'FIXTURE TWIN DISTRICT', countyGeoid: '48007' },
+    { key: 'census:000006', name: 'FIXTURE EMPTY DISTRICT', countyGeoid: '48009' },
+    {
+      key: 'census:000007',
+      name: 'FIXTURE COUNTY MUNICIPAL UTILITY DISTRICT 7',
+      countyGeoid: '48001',
+    },
+  ];
+  const offices: readonly SdOffice[] = [
+    {
+      slug: 'tx-fixture-mud-7-board',
+      jurisdictionKey: 'census:000001',
+      officeTypeId: 'water-district-board',
+      label: null,
+    },
+    {
+      slug: 'tx-fixture-river-board',
+      jurisdictionKey: 'census:000002',
+      officeTypeId: 'special-district-other',
+      label: null,
+    },
+    {
+      slug: 'tx-fixture-split-a',
+      jurisdictionKey: 'census:000004',
+      officeTypeId: 'special-district-other',
+      label: 'Position 1',
+    },
+    {
+      slug: 'tx-fixture-split-b',
+      jurisdictionKey: 'census:000004',
+      officeTypeId: 'special-district-other',
+      label: 'Position 2',
+    },
+    {
+      slug: 'tx-fixture-twin',
+      jurisdictionKey: 'census:000005',
+      officeTypeId: 'special-district-other',
+      label: null,
+    },
+  ];
+  const districts = [
+    district('900001', 'Fixture County MUD No. 7', ['48253']),
+    district('900002', 'Fixture River Authority', ['48001', '48003']),
+    district('900003', 'Fixture Split District', ['48005']),
+    district('900004', 'Fixture Twin District', ['48007']),
+    district('900005', 'Fixture Twin District', []),
+    district('900006', 'Fixture Empty District', ['48009']),
+    district('900007', 'Fixture Missing District', ['48011']),
+  ];
+  const run = (holders: readonly SdHolderRow[]) =>
+    linkSdHolders({ districts, holders, units, offices, today: '2026-12-14' });
+
+  it('places a statewide district by its name alone', () => {
+    const statewide: SdDistrict = {
+      ...district('900008', 'Fixture Split District', []),
+      county_geoids: null,
+    };
+    const result = linkSdHolders({
+      districts: [statewide],
+      holders: [],
+      units,
+      offices,
+      today: '2026-12-14',
+    });
+    expect([...result.districtUnits]).toEqual([['tx-spdpid:900008', 'census:000004']]);
+    expect(result.unmatched).toEqual([]);
+  });
+
+  it('places districts by name and county, never by guess', () => {
+    const result = run([]);
+    expect([...result.districtUnits]).toEqual([
+      ['tx-spdpid:900001', 'census:000001'],
+      ['tx-spdpid:900003', 'census:000004'],
+      ['tx-spdpid:900006', 'census:000006'],
+    ]);
+    expect(result.unmatched.map((u) => [u.districtId, u.reason])).toEqual([
+      ['900002', 'ambiguous_unit'],
+      ['900004', 'ambiguous_unit'],
+      ['900005', 'ambiguous_unit'],
+      ['900007', 'no_unit'],
+    ]);
+  });
+
+  it("links a director to the unit's only office, or to the office of its stated seat", () => {
+    const result = run([
+      holder({}),
+      holder({
+        district_id: '900003',
+        district_name: 'Fixture Split District',
+        seat: 'Position 2',
+      }),
+      holder({
+        district_id: '900003',
+        district_name: 'Fixture Split District',
+        full_name: 'Blake Sample',
+      }),
+      holder({ district_id: '900006', district_name: 'Fixture Empty District' }),
+      holder({ district_id: '900002', district_name: 'Fixture River Authority' }),
+    ]);
+    expect(result.links.map((l) => [l.holder.district_id, l.officeSlug, l.seatLabel])).toEqual([
+      ['900001', 'tx-fixture-mud-7-board', null],
+      ['900003', 'tx-fixture-split-b', 'Position 2'],
+    ]);
+    expect(
+      result.unmatched.filter((u) => u.holderName !== null).map((u) => [u.districtId, u.reason]),
+    ).toEqual([
+      ['900003', 'seat_unknown'],
+      ['900006', 'no_office'],
+    ]);
+    expect(result.counts['holder_no_unit']).toBe(1);
+  });
+
+  it('does not link a director whose report is old or whose term has ended', () => {
+    const result = run([
+      holder({ report_year: 2024 }),
+      holder({ report_year: 2025, full_name: 'Casey Current' }),
+      holder({ report_year: null, term_end: '2026-11', full_name: 'Drew Ended' }),
+      holder({ report_year: null, term_end: '2026-12', full_name: 'Emery Ending' }),
+      holder({ report_year: null, term_start: '2027-01-05', full_name: 'Finley Future' }),
+    ]);
+    expect(result.links.map((l) => l.holder.full_name)).toEqual(['Casey Current', 'Emery Ending']);
+    expect(
+      result.unmatched.filter((u) => u.holderName !== null).map((u) => [u.holderName, u.reason]),
+    ).toEqual([
+      ['Avery Fixture', 'stale_report'],
+      ['Drew Ended', 'term_ended'],
+      ['Finley Future', 'not_started'],
+    ]);
+  });
+
+  it('passes every listed site on, with the unit when the district was placed', () => {
+    const result = run([]);
+    const sites = sdSiteCandidates(districts, result.districtUnits);
+    expect(sites.map((s) => [s.name, s.unitKey, s.site, s.foundVia])).toContainEqual([
+      'Fixture County MUD No. 7',
+      'census:000001',
+      'https://fixture-900001.org/',
+      'tx-spdpid',
+    ]);
+    expect(sites.find((s) => s.name === 'Fixture Missing District')?.unitKey).toBeNull();
+  });
+
+  it('gives a linked holder medium confidence with its roster line', () => {
+    expect(sdHolderProof(holder({}), '2026-12-14T00:00:00.000Z')).toEqual({
+      source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-related-party.csv',
+      quote: 'Fixture County MUD No. 7, 2026, BrdMem, Avery Fixture, ',
+      confidence: 'medium',
+      checked_at: '2026-12-14T00:00:00.000Z',
+    });
+  });
+});
+
+describe('the row schema', () => {
+  it('refuses contact data in a name, title or quote', () => {
+    expect(() => holder({ title: FIXTURE_EMAIL })).toThrow();
+    expect(() => holder({ full_name: `Avery ${FIXTURE_PHONE}` })).toThrow();
+    expect(() => holder({ quote: `Avery Fixture, ${FIXTURE_STREET}` })).toThrow();
+  });
+});

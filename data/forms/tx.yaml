@@ -137,3 +137,65 @@
   ballot_line: null
   source_url: https://www.ethics.texas.gov/wp-content/uploads/2025/07/cta.pdf
   field_map: null
+# The Secretary of State's judicial candidate forms, for the court offices added with Texas's full
+# template (district and statutory county courts, the Supreme Court, the Court of Criminal Appeals and
+# the courts of appeals), and the special election application for city, school and other political
+# subdivision offices.
+- id: tx-judicial-application-primary
+  kind: declaration
+  title: Judicial Candidate Application for a Place on Primary Ballots (2-6)
+  office_types: &judicial
+    - trial-judge
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-6f.pdf
+  field_map: data/forms/tx/tx-judicial-application-primary.fieldmap.yaml
+- id: tx-petition-judicial-supreme-cca-primary
+  kind: petition
+  title: Petition for a Judicial Office with the Texas Supreme Court or Texas Court of Criminal Appeals in a Primary Election (2-8)
+  office_types:
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-8f.pdf
+  field_map: data/forms/tx/tx-petition-judicial-supreme-cca-primary.fieldmap.yaml
+- id: tx-judicial-application-convention
+  kind: declaration
+  title: Judicial Candidate Application for Nomination by Convention (2-15)
+  office_types: *judicial
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-15f.pdf
+  field_map: data/forms/tx/tx-judicial-application-convention.fieldmap.yaml
+- id: tx-judicial-write-in-general
+  kind: declaration
+  title: Declaration of Judicial Write-In Candidacy for General Election For State and County Officers (2-24)
+  office_types: *judicial
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-24f.pdf
+  field_map: data/forms/tx/tx-judicial-write-in-general.fieldmap.yaml
+- id: tx-application-independent-judicial
+  kind: declaration
+  title: Application for Place on General Election Ballot for Independent Judicial Candidate (2-34)
+  office_types: *judicial
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-34f.pdf
+  field_map: data/forms/tx/tx-application-independent-judicial.fieldmap.yaml
+- id: tx-application-cso-special
+  kind: declaration
+  title: Application for a Place on the Special Election Ballot for CSOs (2-50)
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+    - school-board
+    - community-college-board
+    - water-district-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-50f.pdf
+  field_map: data/forms/tx/tx-application-cso-special.fieldmap.yaml

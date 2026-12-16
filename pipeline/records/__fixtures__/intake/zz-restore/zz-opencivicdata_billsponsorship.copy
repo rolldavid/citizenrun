@@ -1,0 +1,13 @@
+--
+-- PostgreSQL database dump
+--
+
+SET client_encoding = 'UTF8';
+
+COPY public.opencivicdata_billsponsorship (id, name, entity_type, "primary", classification, bill_id, organization_id, person_id) FROM stdin;
+zz-sp-1	Fixture Member Nine	person	t	primary	ocd-bill/00000000-0000-4000-9000-000000000001	\N	ocd-person/00000000-0000-4000-a000-000000000009
+zz-sp-2	Fixture Member One	person	f	cosponsor	ocd-bill/00000000-0000-4000-9000-000000000001	\N	ocd-person/00000000-0000-4000-a000-000000000001
+zz-sp-3	Fixture Committee on Rules	organization	t	primary	ocd-bill/00000000-0000-4000-9000-000000000002	ocd-organization/00000000-0000-4000-b000-000000000003	
+zz-sp-4	Fixture Member Eight	person	t	primary	ocd-bill/00000000-0000-4000-9000-000000000008	\N	ocd-person/00000000-0000-4000-a000-000000000008
+\.
+

@@ -519,7 +519,17 @@ government_types:
           source_url: 'https://www.azleg.gov/const/6/38.htm'
           quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
           citation: 'Ariz. Const. art. VI, sec. 38(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -592,7 +602,17 @@ government_types:
           source_url: 'https://www.azleg.gov/const/6/38.htm'
           quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
           citation: 'Ariz. Const. art. VI, sec. 38(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -665,7 +685,17 @@ government_types:
           source_url: 'https://www.azleg.gov/const/6/38.htm'
           quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
           citation: 'Ariz. Const. art. VI, sec. 38(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -738,7 +768,17 @@ government_types:
           source_url: 'https://www.azleg.gov/const/6/38.htm'
           quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
           citation: 'Ariz. Const. art. VI, sec. 38(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -815,7 +855,17 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -892,7 +942,17 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -969,7 +1029,17 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -1046,7 +1116,17 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -1123,7 +1203,17 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -1200,7 +1290,17 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -1277,7 +1377,17 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -1354,7 +1464,17 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -1431,7 +1551,17 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -1508,7 +1638,17 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -1585,7 +1725,17 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.'
+            citation: 'Ariz. Const. art. VI, sec. 14(4)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/const/6/14.htm'
+            quote: '5. Actions of forcible entry and detainer.'
+            citation: 'Ariz. Const. art. VI, sec. 14(5)'
         pay: null
         pay_range: null
         benefits: null
@@ -1630,9 +1780,21 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
         retention: null
         schedule: 'az_court_justice'
         track_set: 'az_court_partisan'

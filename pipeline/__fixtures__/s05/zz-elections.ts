@@ -40,6 +40,7 @@ function election(
     party,
     turnout_class: turnout,
     deadline_conflict: null,
+    elects_outright: null,
     field_meta: {
       election_date: {
         source_url: CODE_URL,

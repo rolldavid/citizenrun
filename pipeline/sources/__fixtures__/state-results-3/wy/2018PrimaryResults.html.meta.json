@@ -1,0 +1,11 @@
+{
+  "url": "https://sos.wyo.gov/Elections/Docs/2018/2018PrimaryResults.aspx",
+  "fetchedAt": "2026-12-14T16:56:00.000Z",
+  "sha256": "443d12a50148fe91ce14332f88afae3d0145be6dee925d975cc34da7535b00a9",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "27fb92cff047b7e371df2727e45396ef098865b87abe7353baca72cd0eff121f",
+  "transformations": [
+    "kept the title and, unchanged and in page order, the first of each of the page's 4 distinct links to the results zip, the statewide candidates summary and the Niobrara County files;",
+    "every other element of the page was dropped; line endings written as LF"
+  ]
+}

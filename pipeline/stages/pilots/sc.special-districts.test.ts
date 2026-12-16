@@ -10,9 +10,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { scRules } from '@citizenrun/rules/states/sc';
 import { scSpecialDistrictsPart } from '@citizenrun/rules/states/sc/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -255,6 +257,132 @@ describe('South Carolina special districts', () => {
     expect(rows).toEqual([
       [['2026-11-03', 'nonpartisan', '2026-07-15']],
       [['2028-11-07', 'nonpartisan', '2028-07-15']],
+    ]);
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/sc), expanded with the
+// registered South Carolina module over this family's saved units. Every expected value is written
+// by hand from the fragment's cited sections of Title 48, Chapter 9.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'sc');
+const TITLE_48_CHAPTER_9 = 'https://www.scstatehouse.gov/code/t48c009.php';
+
+// An office's power rows, compared sorted by power id.
+type PowerRow = [string, number, string | null, string | null];
+
+const COMMISSIONER_POWERS: readonly PowerRow[] = [
+  [
+    'public-employee-bargaining',
+    3,
+    'The commissioners may employ such additional employees and agents, permanent and temporary, as they may require and shall determine their qualifications, duties and compensation.',
+    TITLE_48_CHAPTER_9,
+  ],
+  [
+    'soil-water-conservation',
+    3,
+    'A soil and water conservation district organized under the provisions of this chapter and the commissioners thereof shall have the following powers, in addition to others granted in other sections of this chapter: (1) To conduct surveys, investigations and research relating to the character of soil erosion and floodwater and sediment damages, and to the conservation, development, utilization, and disposal of water, and the preventive and control measures and works of improvement needed, to publish the results of such surveys, investigations or research and to disseminate information concerning such preventive and control measures and works of improvement;',
+    TITLE_48_CHAPTER_9,
+  ],
+];
+
+describe('South Carolina statute pass, special-district', () => {
+  const merged: { readonly run: PilotRun; readonly keys: ReadonlySet<string> }[] = [];
+
+  beforeAll(async () => {
+    for (const folder of FOLDERS) {
+      const units = await loadPilotUnits(join(FIXTURES, folder));
+      merged.push({
+        run: await runPilotExpansion({
+          templatePath: TEMPLATE,
+          rules: scRules,
+          units,
+          today: TODAY,
+          now: NOW,
+        }),
+        keys: new Set(units.jurisdictions.map((j) => j.source_key)),
+      });
+    }
+  }, 120_000);
+
+  function mergedRunOf(jurisdictionKey: string): PilotRun {
+    const found = merged.find((m) => m.keys.has(jurisdictionKey));
+    if (found === undefined) {
+      throw new Error(`no saved unit ${jurisdictionKey}`);
+    }
+    return found.run;
+  }
+
+  function powersOf(jurisdictionKey: string): PowerRow[][] {
+    const run = mergedRunOf(jurisdictionKey);
+    return officesOf(run, jurisdictionKey).map((office) =>
+      run.expand.officePowers
+        .filter((p) => p.office_key === office.slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+        .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)),
+    );
+  }
+
+  function commissionersEntry() {
+    const block = mergedRunOf(GREENVILLE_SWCD).template.template.special_districts.find(
+      (b) => b.key === 'soil-and-water-conservation-district',
+    );
+    return block?.offices.find((o) => o.key === 'soil-water-conservation-district-commissioners');
+  }
+
+  it('statute powers carry their quotes', () => {
+    // 48-9-1270 and 48-9-1250: the commissioners' statute list replaces the type's default, which
+    // it carries (soil-water-conservation, 3) now with its quote. Chapter 9 lets no district levy a
+    // tax (its property is tax free, 48-9-1290), so property-tax-levy is not given.
+    for (const key of [GREENVILLE_SWCD, DARLINGTON_SWCD, SPARTANBURG_SWCD]) {
+      expect(powersOf(key), key).toEqual([COMMISSIONER_POWERS]);
+    }
+    // A placeholder of special-district-other, a type with no default, gets no power row.
+    for (const key of [IRMO_FIRE, SPARTANBURG_REGIONAL_HEALTH, GREENVILLE_ARENA]) {
+      expect(powersOf(key), key).toEqual([[]]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 48-9-1220: the elected commissioners "shall assume office the following February first".
+    const entry = commissionersEntry();
+    expect(entry?.term_start).toEqual({
+      value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 },
+      source_url: TITLE_48_CHAPTER_9,
+      quote:
+        'The three candidates who receive the largest number of votes cast in the election are elected and shall assume office the following February first.',
+      citation: 'S.C. Code § 48-9-1220',
+    });
+    if (entry?.term_start) {
+      expect(termStartDate(entry.term_start.value, 2026)).toBe('2027-02-01');
+      expect(termStartDate(entry.term_start.value, 2028)).toBe('2029-02-01');
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 48-9-1240: "A commissioner shall receive no compensation for his services"; no section sets a
+    // maximum, so the office is unpaid and has no ceiling.
+    for (const key of [GREENVILLE_SWCD, DARLINGTON_SWCD, SPARTANBURG_SWCD]) {
+      const offices = officesOf(mergedRunOf(key), key);
+      expect(offices, key).toHaveLength(1);
+      for (const office of offices) {
+        expect(
+          [
+            office.pay_kind,
+            office.pay_amount_cents,
+            office.pay_period,
+            office.pay_max_cents,
+            office.pay_max_period,
+          ],
+          key,
+        ).toEqual(['none', 0, 'year', null, null]);
+      }
+    }
+    // A placeholder's pay is not known yet.
+    const [fire] = officesOf(mergedRunOf(IRMO_FIRE), IRMO_FIRE);
+    expect([fire?.pay_kind, fire?.pay_amount_cents, fire?.pay_max_cents]).toEqual([
+      null,
+      null,
+      null,
     ]);
   });
 });

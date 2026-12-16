@@ -1,0 +1,11 @@
+{
+  "url": "https://www.elections.virginia.gov/media/boardpapers/calendar/TC26_31_November.pdf",
+  "fetchedAt": "2026-12-14T15:18:10.000Z",
+  "sha256": "a6d03d95fb9fdeb060afea02ee4ef815e75e14b60faae8f2508faabfb855e95e",
+  "contentType": "application/json",
+  "originalSha256": "eb97a569edd6c2cc80061c92c5d16c147646992b55633e5d5444e42b8aa5ef4a",
+  "transformations": [
+    "the text pieces of pages 1, 2, 3, 10 of 10, as the reader takes them from the PDF",
+    "the document itself and its metadata are not kept"
+  ]
+}

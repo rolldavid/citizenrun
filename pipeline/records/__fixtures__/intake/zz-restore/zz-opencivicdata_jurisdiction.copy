@@ -1,0 +1,11 @@
+--
+-- PostgreSQL database dump
+--
+
+SET client_encoding = 'UTF8';
+
+COPY public.opencivicdata_jurisdiction (id, name, url, classification, division_id) FROM stdin;
+ocd-jurisdiction/country:us/state:zz/government	Fixture State	https://www.zzleg.example	government	ocd-division/country:us/state:zz
+ocd-jurisdiction/country:us/state:zy/government	Fixture State Two	https://www.zyleg.example	government	ocd-division/country:us/state:zy
+\.
+

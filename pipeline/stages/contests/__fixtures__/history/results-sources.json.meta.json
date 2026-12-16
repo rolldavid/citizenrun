@@ -1,0 +1,36 @@
+{
+  "kind": "derived",
+  "sha256": "4d33f87d170889da116ea1463617b486c8b885772f297f41d787d01c80035d06",
+  "contentType": "application/json",
+  "description": "Local contests the results sources' committed fixtures name (Enhanced Voting exports, the county results table adapter and Colorado's statewide Clarity export), with the stage 1 units data/local-contests.yaml places them on",
+  "inputs": [
+    {
+      "fixture": "pipeline/sources/__fixtures__/enhanced-voting/sacramento-county-ca-2022-General-data-cut.json",
+      "sha256": "9075d89f435bca6c09259bb83a47b148ce082db9e89b72eeea0906556e24265c"
+    },
+    {
+      "fixture": "pipeline/sources/__fixtures__/enhanced-voting/shoshone-county-id-nov2026-data-cut.json",
+      "sha256": "800e000ba267fee7b760756c8474b78d49baf0cd87a1f25b1f1436ca11dd6a29"
+    },
+    {
+      "fixture": "pipeline/sources/__fixtures__/results-table-adapter/alameda-2022-11-08-cut.html",
+      "sha256": "4a3c35ccd8c41b0199a9a16589ec0f2b8e505231eea5c121a65d6e3ea901fa6b"
+    },
+    {
+      "fixture": "pipeline/__fixtures__/state-results/co/detailxml-2024-11-05-cut.zip",
+      "sha256": "2f5a61e6c30b658554ae0ddbe4e4588708c2398229626985f25017b9d75d1226"
+    }
+  ],
+  "tool": {
+    "commit": "f9c28b6e15b64ca30cd050cdc7f27330d88990c6",
+    "paths": [
+      "pipeline/sources/enhanced-voting.ts",
+      "pipeline/sources/state-results/table-adapter.ts",
+      "pipeline/sources/state-results/clarity.ts",
+      "pipeline/sources/state-results/co.ts",
+      "pipeline/stages/contests/resolve.ts",
+      "pipeline/stages/contests/rules.ts",
+      "data/local-contests.yaml"
+    ]
+  }
+}

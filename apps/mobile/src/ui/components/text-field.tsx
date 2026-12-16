@@ -188,6 +188,9 @@ function Input({
       {...named}
       {...describedByProps(describedBy)}
       aria-disabled={disabled ? true : undefined}
+      // While its leading icon waits for an answer the field is busy; it still takes what is
+      // typed (D-971).
+      aria-busy={leadingIconBusy === true ? true : undefined}
       style={[text, multiline ? { maxHeight: LINES.most * line } : ONE_LINE]}
       value={value}
       onChangeText={onChangeText}

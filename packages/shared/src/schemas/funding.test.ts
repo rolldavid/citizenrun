@@ -4,17 +4,21 @@ import { FORBIDDEN_RECORD_KEYS } from '../record/forbidden-keys.ts';
 import * as funding from './funding.ts';
 import {
   CommitteeDetailSchema,
+  CommitteeStateLobbyingSchema,
   PersonMoneyQuerySchema,
   PersonMoneyRowsQuerySchema,
   PersonMoneySchema,
+  StateLobbyingLineSchema,
   TopicMoneyListQuerySchema,
   TopicMoneyListSchema,
 } from './funding.ts';
 import type {
   CommitteeDetail,
+  CommitteeStateLobbying,
   MoneyGroup,
   MoneyRow,
   PersonMoney,
+  StateLobbyingLine,
   TopicMoneyList,
 } from './funding.ts';
 
@@ -131,6 +135,7 @@ const PERSON_MONEY: PersonMoney = {
       typeBreakdownRows: [],
       registrantTotal: null,
       individualsTotal: null,
+      sources: null,
       groups: [
         group('campaign', [row('campaign', 'direct', 'campaign')]),
         group('earmarked', [row('earmarked', 'earmarked_through', 'campaign')]),
@@ -150,6 +155,7 @@ const PERSON_MONEY: PersonMoney = {
   stateSummary: null,
   asFiled: false,
   stateSiteUrl: null,
+  lobbying: [],
   footer: { template: 'money.limits', values: {} },
   itemUrl: '/c/fixture-person/funding',
 };
@@ -198,6 +204,8 @@ const COMMITTEE: CommitteeDetail = {
     },
   ],
   registrant: null,
+  sources: [],
+  stateLobbying: [],
   links: [],
   changes: [],
   itemUrl: '/committees/C00000002',
@@ -324,8 +332,45 @@ describe('funding shapes', () => {
       notShown: [notShown],
       topics: null,
       loaded: null,
+      donorCategories: null,
     };
     expect(funding.MoneyMethodSchema.parse(method)).toEqual(method);
+    const withScheme = {
+      ...method,
+      donorCategories: {
+        schemeVersion: 'fixture-1',
+        categories: [
+          {
+            code: 'naics-11',
+            kind: 'industry',
+            name: 'Fixture category 1',
+            basisCode: '11',
+            basisUrl: 'https://www.census.gov/naics/',
+          },
+        ],
+        split: [
+          {
+            scope: 'federal',
+            cycle: 2026,
+            givers: 'individuals',
+            ruleBp: 6000,
+            modelBp: 1000,
+            reviewBp: 0,
+            filedCodeBp: 0,
+            notClassifiedBp: 3000,
+          },
+        ],
+      },
+    };
+    expect(funding.MoneyMethodSchema.parse(withScheme)).toEqual(withScheme);
+    const badKind = {
+      ...withScheme,
+      donorCategories: {
+        ...withScheme.donorCategories,
+        categories: [{ ...withScheme.donorCategories.categories[0], kind: 'sector' }],
+      },
+    };
+    expect(funding.MoneyMethodSchema.safeParse(badKind).success).toBe(false);
   });
 });
 
@@ -376,5 +421,74 @@ describe('topic lists', () => {
     );
     expect(names.has('reportTarget')).toBe(true);
     expect([...names].filter((key) => forbidden.includes(key))).toEqual([]);
+  });
+});
+
+const LOBBYING_LINE: StateLobbyingLine = {
+  key: 'lobby:ZZ:zz-fixture:1',
+  kind: 'official_employment',
+  year: 2025,
+  employerName: 'Fixture Employer 1',
+  roleText: 'Legislator',
+  benefitKind: 'employment',
+  amountCents: 500000,
+  amountText: '$5,000',
+  sourceUrl: 'https://data.example.test/resource/zz-fixture.json',
+  checkedAt: '2026-11-30T12:00:00.000Z',
+};
+
+const EMPLOYER_YEAR: CommitteeStateLobbying = {
+  scope: 'ZZ',
+  year: 2025,
+  employerName: 'Fixture Employer 2',
+  compensationCents: 1200000,
+  expensesCents: 30000,
+  crossCheck: 'conflict',
+  crossCheckCents: 1250000,
+  sourceUrl: 'https://data.example.test/resource/zz-fixture.json',
+  checkedAt: '2026-11-30T12:00:00.000Z',
+};
+
+describe('state lobbying shapes', () => {
+  it("an official's lobbying line parses and refuses an unknown key", () => {
+    expect(StateLobbyingLineSchema.parse(LOBBYING_LINE)).toEqual(LOBBYING_LINE);
+    const withSpellings = { ...LOBBYING_LINE, employerNamesAsFiled: ['FIXTURE EMPLOYER 1'] };
+    expect(StateLobbyingLineSchema.safeParse(withSpellings).success).toBe(false);
+    expect(
+      StateLobbyingLineSchema.safeParse({ ...LOBBYING_LINE, kind: 'employer_year' }).success,
+    ).toBe(false);
+    expect(StateLobbyingLineSchema.safeParse({ ...LOBBYING_LINE, benefitKind: null }).success).toBe(
+      false,
+    );
+  });
+
+  it("a committee's employer year parses and refuses an unknown key", () => {
+    expect(CommitteeStateLobbyingSchema.parse(EMPLOYER_YEAR)).toEqual(EMPLOYER_YEAR);
+    expect(
+      CommitteeStateLobbyingSchema.safeParse({ ...EMPLOYER_YEAR, lobbyist: 'x' }).success,
+    ).toBe(false);
+    expect(
+      CommitteeStateLobbyingSchema.safeParse({ ...EMPLOYER_YEAR, scope: 'federal' }).success,
+    ).toBe(false);
+  });
+
+  it('the person and committee shapes carry them', () => {
+    const money = { ...PERSON_MONEY, lobbying: [LOBBYING_LINE] };
+    expect(PersonMoneySchema.parse(money)).toEqual(money);
+    const committee = { ...COMMITTEE, stateLobbying: [EMPLOYER_YEAR] };
+    expect(CommitteeDetailSchema.parse(committee)).toEqual(committee);
+    const withoutLobbying = Object.fromEntries(
+      Object.entries(PERSON_MONEY).filter(([key]) => key !== 'lobbying'),
+    );
+    expect(PersonMoneySchema.safeParse(withoutLobbying).success).toBe(false);
+    const extra = { ...PERSON_MONEY, lobbying: [{ ...LOBBYING_LINE, vote: 'yes' }] };
+    expect(PersonMoneySchema.safeParse(extra).success).toBe(false);
+  });
+
+  it('the line is a named component and the committee item is not', () => {
+    const json = JSON.stringify(z.toJSONSchema(PersonMoneySchema));
+    expect(StateLobbyingLineSchema.meta()?.id).toBe('StateLobbyingLine');
+    expect(CommitteeStateLobbyingSchema.meta()?.id).toBeUndefined();
+    expect(json).toContain('employerName');
   });
 });

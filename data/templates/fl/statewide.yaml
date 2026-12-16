@@ -1,0 +1,518 @@
+schema_version: 1
+state: 'FL'
+calendar_pages:
+  - url: 'https://dos.fl.gov/elections/for-voters/election-dates/'
+    scope: 'state'
+    notes: "The Division of Elections' election dates page, which links the Election Dates and Activities Calendar."
+  - url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+    scope: 'state'
+    notes: "The Division of Elections' qualifying page: the cycle's qualifying periods, fees and petition deadlines."
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Florida'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
+        citation: 'Art. IV, s. 5(a), Fla. Const.'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
+      citation: 'Art. IV, s. 5(a), Fla. Const.'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
+      citation: 'Art. IV, s. 5(a), Fla. Const.'
+    term_limit_terms: null
+    term_start: null
+    schedule: 'fl_cabinet'
+    track_set: 'fl_state'
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
+      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
+      citation: 's. 101.151(3)(a), F.S.'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an elector'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+      - kind: 'residency'
+        value: 'resided in Florida for the seven years before the election'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(3), F.S.'
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(4), F.S.'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Florida'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
+        citation: 'Art. IV, s. 5(a), Fla. Const.'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
+      citation: 'Art. IV, s. 5(a), Fla. Const.'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
+      citation: 'Art. IV, s. 5(a), Fla. Const.'
+    term_limit_terms: null
+    term_start: null
+    schedule: 'fl_cabinet'
+    track_set: 'fl_state'
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
+      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
+      citation: 's. 101.151(3)(a), F.S.'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an elector'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+      - kind: 'residency'
+        value: 'resided in Florida for the seven years before the election'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(3), F.S.'
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(4), F.S.'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Florida'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: '(a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.'
+        citation: 'Art. IV, s. 4(a), Fla. Const.'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: '(a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.'
+      citation: 'Art. IV, s. 4(a), Fla. Const.'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
+      citation: 'Art. IV, s. 5(a), Fla. Const.'
+    term_limit_terms: null
+    term_start: null
+    schedule: 'fl_cabinet'
+    track_set: 'fl_state'
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
+      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
+      citation: 's. 101.151(3)(a), F.S.'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an elector'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+      - kind: 'residency'
+        value: 'resided in Florida for the seven years before the election'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+      - kind: 'other'
+        value: 'a member of The Florida Bar for the five years before the election'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'The attorney general must have been a member of the bar of Florida for the preceding five years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(3), F.S.'
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(4), F.S.'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'chief-financial-officer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Chief Financial Officer of Florida'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: '(a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.'
+        citation: 'Art. IV, s. 4(a), Fla. Const.'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: '(a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.'
+      citation: 'Art. IV, s. 4(a), Fla. Const.'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
+      citation: 'Art. IV, s. 5(a), Fla. Const.'
+    term_limit_terms: null
+    term_start: null
+    schedule: 'fl_cabinet'
+    track_set: 'fl_state'
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
+      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
+      citation: 's. 101.151(3)(a), F.S.'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an elector'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+      - kind: 'residency'
+        value: 'resided in Florida for the seven years before the election'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(3), F.S.'
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(4), F.S.'
+    district: null
+    wikidata_position: 'Q5096742'
+    roster_url: 'https://www.myfloridacfo.com/about/meet-the-cfo'
+  - key: 'commissioner-of-agriculture'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Commissioner of Agriculture of Florida'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: '(a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.'
+        citation: 'Art. IV, s. 4(a), Fla. Const.'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: '(a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.'
+      citation: 'Art. IV, s. 4(a), Fla. Const.'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
+      citation: 'Art. IV, s. 5(a), Fla. Const.'
+    term_limit_terms: null
+    term_start: null
+    schedule: 'fl_cabinet'
+    track_set: 'fl_state'
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
+      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
+      citation: 's. 101.151(3)(a), F.S.'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an elector'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+      - kind: 'residency'
+        value: 'resided in Florida for the seven years before the election'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
+        citation: 'Art. IV, s. 5(b), Fla. Const.'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(3), F.S.'
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(4), F.S.'
+    district: null
+    wikidata_position: 'Q5461290'
+    roster_url: 'https://www.fdacs.gov/About-Us/Meet-Commissioner-Simpson'
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'odd'
+        every: 4
+        first: 2024
+      - group: 'B'
+        districts: 'even'
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: '(a) SENATORS. Senators shall be elected for terms of four years, those from odd-numbered districts in the years the numbers of which are multiples of four and those from even-numbered districts in even-numbered years the numbers of which are not multiples of four; except, at the election next following a reapportionment, some senators shall be elected for terms of two years when necessary to maintain staggered terms.'
+      citation: 'Art. III, s. 15(a), Fla. Const.'
+    term_limit_terms: null
+    term_start: null
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
+      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
+      citation: 's. 101.151(3)(a), F.S.'
+    pay: null
+    schedule: 'fl_senate'
+    track_set: 'fl_state'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
+        citation: 'Art. III, s. 15(c), Fla. Const.'
+      - kind: 'residency'
+        value: 'an elector and resident of the district'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
+        citation: 'Art. III, s. 15(c), Fla. Const.'
+      - kind: 'residency'
+        value: 'resided in Florida for the two years before the election'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
+        citation: 'Art. III, s. 15(c), Fla. Const.'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(3), F.S.'
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(4), F.S.'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: '(b) REPRESENTATIVES. Members of the house of representatives shall be elected for terms of two years in each even-numbered year.'
+      citation: 'Art. III, s. 15(b), Fla. Const.'
+    term_limit_terms: null
+    term_start: null
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
+      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
+      citation: 's. 101.151(3)(a), F.S.'
+    pay: null
+    schedule: 'fl_house'
+    track_set: 'fl_state'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
+        citation: 'Art. III, s. 15(c), Fla. Const.'
+      - kind: 'residency'
+        value: 'an elector and resident of the district'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
+        citation: 'Art. III, s. 15(c), Fla. Const.'
+      - kind: 'residency'
+        value: 'resided in Florida for the two years before the election'
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
+        citation: 'Art. III, s. 15(c), Fla. Const.'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(3), F.S.'
+      - kind: 'resign_to_run'
+        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
+        citation: 's. 99.012(4), F.S.'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
+      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
+      citation: 's. 101.151(3)(a), F.S.'
+    schedule: 'fl_biennial'
+    track_set: 'fl_federal'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
+      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
+      citation: 's. 101.151(3)(a), F.S.'
+    schedule: 'fl_biennial'
+    track_set: 'fl_federal'
+eligibility_common:
+  - kind: 'other'
+    value: 'not convicted of a felony or adjudicated mentally incompetent, unless civil rights are restored or the disability removed'
+    source_url: 'https://www.flsenate.gov/Laws/Constitution'
+    quote: '(a) No person convicted of a felony, or adjudicated in this or any other state to be mentally incompetent, shall be qualified to vote or hold office until restoration of civil rights or removal of disability.'
+    citation: 'Art. VI, s. 4(a), Fla. Const.'
+  - kind: 'other'
+    value: 'a qualified elector of a Florida county, qualified under the constitution and laws of Florida to hold the office'
+    source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html'
+    quote: 'that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected;'
+    citation: 's. 99.021(1)(a)1., F.S.'
+  - kind: 'party_member'
+    value: "for a party's nomination, a registered member of that party for the 365 consecutive days before qualifying begins"
+    source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html'
+    quote: '2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
+    citation: 's. 99.021(1)(b)2., F.S.'
+  - kind: 'other'
+    value: 'with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins'
+    source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html'
+    quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
+    citation: 's. 99.021(1)(c), F.S.'

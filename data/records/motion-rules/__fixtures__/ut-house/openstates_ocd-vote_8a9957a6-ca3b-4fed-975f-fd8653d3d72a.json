@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-18 08:08:49.395107+00",
+      "2023-01-19 12:10:26.011674+00",
+      "{}",
+      "ocd-vote/8a9957a6-ca3b-4fed-975f-fd8653d3d72a",
+      "11",
+      "failed",
+      "{passage}",
+      "2023-01-17",
+      "fail",
+      "ocd-bill/432183f7-773f-425c-80d2-94fbbf1f13c4",
+      null,
+      "ac859f40-840f-4d9e-a27e-56b652fa14c0",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0507b33d-91e3-435d-9dae-a75d4013a187",
+        "yes",
+        "30",
+        "ocd-vote/8a9957a6-ca3b-4fed-975f-fd8653d3d72a"
+      ],
+      [
+        "f0b84016-2baf-4b60-88d7-ccc2f8338afb",
+        "no",
+        "42",
+        "ocd-vote/8a9957a6-ca3b-4fed-975f-fd8653d3d72a"
+      ],
+      [
+        "834dd486-6f1c-4a10-a8f7-3f5225a1b379",
+        "other",
+        "2",
+        "ocd-vote/8a9957a6-ca3b-4fed-975f-fd8653d3d72a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-21 08:04:16.57297+00",
+      "2023-03-04 20:43:11.320223+00",
+      "{}",
+      "ocd-bill/432183f7-773f-425c-80d2-94fbbf1f13c4",
+      "HB 52",
+      "Highway Special Designation Process Amendments",
+      "{bill}",
+      "{\"Political Subdivisions (Local Issues)\",Roads/Highways,Transportation}",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "ac859f40-840f-4d9e-a27e-56b652fa14c0",
+      "2022-12-20",
+      "2023-03-03",
+      "filed",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6c4c0fc1-7da8-4714-9e22-538e51a5463b",
+        "Introduced",
+        "",
+        "ocd-bill/432183f7-773f-425c-80d2-94fbbf1f13c4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

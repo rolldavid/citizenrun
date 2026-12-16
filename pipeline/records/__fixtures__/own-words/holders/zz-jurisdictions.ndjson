@@ -1,0 +1,5 @@
+{"source_key": "nation:US", "kind": "nation", "name": "Fixture Nation", "state": "US"}
+{"source_key": "state:NC", "kind": "state", "name": "Fixture State", "state": "NC"}
+{"source_key": "census:990001", "kind": "county", "name": "Fixture County", "state": "NC"}
+{"source_key": "census:990002", "kind": "county", "name": "Second Fixture County", "state": "VA"}
+{"source_key": "census:990003", "kind": "school_district", "name": "Fixture School District", "state": "NC"}

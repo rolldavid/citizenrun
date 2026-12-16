@@ -1,0 +1,25 @@
+{
+  "state": "FL",
+  "counties": [
+    "12009",
+    "12011",
+    "12071"
+  ],
+  "captured_at": "2026-12-15T03:57:15.397Z",
+  "stage1_finished_at": "2026-12-14T05:00:10.620Z",
+  "stage2_finished_at": "2026-12-04T11:38:00.085Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 14,
+    "districts": 17,
+    "district_fallbacks": 13,
+    "geometry": 17,
+    "listing": 13,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 13 special districts of Brevard, Broward and Lee (one per block, one excluded, one CDD, two unclassified) and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

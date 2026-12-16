@@ -10,6 +10,7 @@ import type { NavItem, RootViewModel } from '@/features/system/view-models/root.
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Screen } from '@/ui/components/screen';
+import { Text } from '@/ui/components/text';
 
 import { SuspendedBanner } from '../components/suspended-banner';
 
@@ -417,6 +418,160 @@ describe('RootLayoutScreenView', () => {
     expect(stackBox(stack).getAttribute('aria-hidden')).not.toBe('true');
     expect(window.getComputedStyle(stackBox(stack)).pointerEvents).not.toBe('none');
     expect(screen.queryByTestId('probe.system')).toBeNull();
+  });
+
+  it('the keyboard stays out of a covered stack, and reaches it again once the cover leaves', () => {
+    sized(EXPANDED);
+    const bare: RootViewModel = {
+      ...fixtures.rootSignedOut,
+      shell: { ...fixtures.rootSignedOut.shell, mode: 'bare', active: null },
+    };
+    cleanup();
+    const view = renderWithProviders(probed(bare));
+    const stack = screen.getByTestId('probe.stack');
+    expect(stackBox(stack).hasAttribute('inert')).toBe(false);
+
+    view.rerender(probed({ ...bare, system: 'update' }));
+    expect(stackBox(stack).hasAttribute('inert')).toBe(true);
+    // The system screen itself is never inert: it is where the keyboard goes.
+    expect(screen.getByTestId('probe.system').closest('[inert]')).toBeNull();
+
+    view.rerender(probed(bare));
+    expect(stackBox(stack).hasAttribute('inert')).toBe(false);
+  });
+
+  it('when a system screen leaves, the focus goes to the heading of the screen under it', () => {
+    sized(EXPANDED);
+    /** A screen with a title under a system screen that holds one control, while there is one. */
+    function titled(vm: RootViewModel, covered: boolean): JSX.Element {
+      return (
+        <RootLayoutScreenView
+          vm={vm}
+          systemScreen={covered ? <View testID="probe.continue" tabIndex={0} /> : null}
+          overlay={null}
+        >
+          <Screen
+            testID="probe.screen"
+            appBar={{ variant: 'screen', title: HOME_REASON, onBack: null }}
+          >
+            <View testID="probe.held" />
+          </Screen>
+        </RootLayoutScreenView>
+      );
+    }
+    const bare: RootViewModel = {
+      ...fixtures.rootSignedIn,
+      shell: { ...fixtures.rootSignedIn.shell, mode: 'bare', active: null },
+    };
+    cleanup();
+    const view = renderWithProviders(titled(bare, true));
+    const pressed = screen.getByTestId('probe.continue');
+    pressed.focus();
+    expect(document.activeElement).toBe(pressed);
+    // The control that was pressed leaves with its screen: the heading under it takes the focus.
+    view.rerender(titled(fixtures.rootSignedIn, false));
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.closest('[inert]')).toBeNull();
+    expect(document.activeElement).toBe(heading);
+
+    // A cover that comes back and leaves while another control has the focus moves nothing.
+    view.rerender(titled(bare, true));
+    view.rerender(titled(fixtures.rootSignedIn, false));
+    expect(document.activeElement).toBe(heading);
+    const home = screen.getByTestId('shell.rail-home');
+    home.focus();
+    view.rerender(titled(fixtures.rootSignedIn, false));
+    expect(document.activeElement).toBe(home);
+  });
+
+  it('Continue on the suspended screen leaves the focus at the start of what it uncovers', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      sized(viewport);
+      cleanup();
+      const view = renderWithProviders(fixtureElement('rootSuspended'));
+      const pressed = screen.getByTestId('system.suspended-continue');
+      pressed.focus();
+      expect(document.activeElement).toBe(pressed);
+      view.rerender(fixtureElement('rootSuspendedBanner'));
+      expect(screen.queryByTestId('system.suspended-continue')).toBeNull();
+      // Home draws no level 1 heading while it lists its offices: the page's main content takes
+      // the focus, so the next Tab goes into Home and not back to the top of the page.
+      const active = document.activeElement;
+      expect(active).not.toBe(document.body);
+      expect(active?.getAttribute('role')).toBe('main');
+      expect(active?.contains(screen.getByTestId('feed.home'))).toBe(true);
+    }
+  });
+
+  it('the suspended screen keeps the keyboard on its own buttons', () => {
+    sized(COMPACT);
+    draw('rootSuspended');
+    expect(screen.getByTestId('feed.home').closest('[inert]')).not.toBeNull();
+    expect(screen.getByTestId('system.suspended-continue').closest('[inert]')).toBeNull();
+  });
+
+  it('after Continue on the suspended screen the focus is at the start of the screen under it', () => {
+    for (const at of [COMPACT, EXPANDED]) {
+      sized(at);
+      cleanup();
+      const view = renderWithProviders(fixtureElement('rootSuspended'));
+      const cont = screen.getByTestId('system.suspended-continue');
+      cont.focus();
+      expect(document.activeElement, String(at[0])).toBe(cont);
+      // Continue: the system screen leaves, the stack it covered is shown under the banner.
+      view.rerender(fixtureElement('rootSuspendedBanner'));
+      expect(screen.queryByTestId('system.suspended-continue'), String(at[0])).toBeNull();
+      const home = screen.getByTestId('feed.home');
+      // Home's bar holds no heading: the focus is on the box of the stack that shows it, not on
+      // nothing, and the next Tab reaches Home's first control.
+      const focused = document.activeElement;
+      expect(focused, String(at[0])).not.toBe(document.body);
+      expect(focused instanceof HTMLElement && focused.contains(home), String(at[0])).toBe(true);
+      expect(focused?.getAttribute('tabindex'), String(at[0])).toBe('-1');
+      expect(focused?.closest('[inert]') ?? null, String(at[0])).toBeNull();
+    }
+  });
+
+  it('when a system screen leaves, the focus goes to the level 1 heading of the screen under it', () => {
+    sized(EXPANDED);
+    const bare: RootViewModel = {
+      ...fixtures.rootSignedOut,
+      shell: { ...fixtures.rootSignedOut.shell, mode: 'bare', active: null },
+    };
+    const titled = (vm: RootViewModel): JSX.Element => (
+      <RootLayoutScreenView vm={vm} systemScreen={systemProbe(vm)} overlay={null}>
+        <View testID="probe.stack">
+          {/* A screen under the stack's top, hidden as the navigator hides it. */}
+          <View style={{ display: 'none' }}>
+            <Text role="title" heading={1} testID="probe.hidden-heading">
+              Hidden
+            </Text>
+          </View>
+          <Text role="title" heading={1} testID="probe.heading">
+            Shown
+          </Text>
+        </View>
+      </RootLayoutScreenView>
+    );
+    cleanup();
+    const view = renderWithProviders(titled({ ...bare, system: 'update' }));
+    view.rerender(titled(bare));
+    expect(document.activeElement).toBe(screen.getByTestId('probe.heading'));
+  });
+
+  it('a stack that was never covered keeps the focus where it is', () => {
+    sized(EXPANDED);
+    cleanup();
+    const view = renderWithProviders(fixtureElement('rootSignedIn'));
+    const before = document.activeElement;
+    view.rerender(fixtureElement('rootSignedIn'));
+    expect(document.activeElement).toBe(before);
+  });
+
+  it('a sheet over a visible stack leaves the stack to the keyboard', () => {
+    sized(COMPACT);
+    draw('rootAgreements');
+    expect(document.querySelector('[inert]')).toBeNull();
   });
 
   it('an app route under a system screen loses its chrome and gets it back', () => {

@@ -16,6 +16,7 @@ import {
   BJurisdictionSchema,
   BLegislativeCommitteeSchema,
   BOfficeholderSchema,
+  BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BPartySchema,
@@ -55,6 +56,7 @@ const STAGING_ORDER = [
   'campaign_links', // D-945: after people, whose keys its subject_key names
   'legislative_committees',
   'committee_memberships', // after legislative_committees and people
+  'office_pay_years', // D-1024: after offices, whose ids it names
 ] as const satisfies readonly BundleFileName[];
 
 /** The revision whose files the loader stages: forms one revision before the writer may emit them (the writer's rule binds the writer only). */
@@ -90,6 +92,7 @@ export const ROW_SCHEMAS: { readonly [F in FullFile | 'zip_centroids' | 'geometr
   campaign_links: BCampaignLinkSchema,
   legislative_committees: BLegislativeCommitteeSchema,
   committee_memberships: BCommitteeMembershipSchema,
+  office_pay_years: BOfficePayYearSchema,
   zip_centroids: BZipCentroidSchema,
   geometry: BGeometrySchema,
 };
@@ -118,6 +121,7 @@ export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: Civic
   campaign_links: 'campaign_links',
   legislative_committees: 'legislative_committees',
   committee_memberships: null,
+  office_pay_years: null, // keyed by office, year and period
   zip_centroids: null,
 };
 
