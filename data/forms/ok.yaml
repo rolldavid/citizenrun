@@ -17,6 +17,38 @@
   ballot_line: null
   source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-us-senator-us-rep-filing-packet.pdf
   field_map: null
+# Lieutenant Governor and State Auditor share one office type but require different
+# declarations. Keep the shared type out of both packets until they can be distinguished.
+- id: ok-governor-state-officers-packet
+  kind: declaration
+  title: 2026 Governor, Lieutenant Governor, Attorney General, State Treasurer and Superintendent of Public Instruction Candidate Filing Packet
+  office_types:
+    - governor
+    - attorney-general
+    - state-treasurer
+    - state-education-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-governor-state-officers-filing-packet.pdf
+  field_map: null
+- id: ok-insurance-commissioner-packet
+  kind: declaration
+  title: 2026 Insurance Commissioner Candidate Filing Packet
+  office_types:
+    - insurance-commissioner
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-insurance-commissioner-filing-packet.pdf
+  field_map: null
+- id: ok-corporation-commissioner-packet
+  kind: declaration
+  title: 2026 Corporation Commissioner Candidate Filing Packet
+  office_types:
+    - utility-commission
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-corporation-commissioner-filing-packet.pdf
+  field_map: null
 - id: ok-labor-commissioner-packet
   kind: declaration
   title: 2026 Labor Commissioner Candidate Filing Packet

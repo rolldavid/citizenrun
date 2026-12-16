@@ -304,6 +304,33 @@ describe('forms seed with an archive capture', () => {
   });
 });
 
+describe('Oklahoma statewide declarations', () => {
+  it('assigns the archived packets only to the offices each covers', async () => {
+    const { entries } = await loadFormsLibrary('OK');
+    const packets = entries.filter((entry) => entry.kind === 'declaration');
+    const packetsFor = (type: string) =>
+      packets
+        .filter((entry) => entryRows('OK', entry).some((row) => row.officeTypeId === type))
+        .map((entry) => new URL(entry.source_url).pathname.split('/').at(-1));
+    for (const type of [
+      'governor',
+      'attorney-general',
+      'state-treasurer',
+      'state-education-board',
+    ]) {
+      expect(packetsFor(type)).toEqual(['2026-governor-state-officers-filing-packet.pdf']);
+    }
+    expect(packetsFor('insurance-commissioner')).toEqual([
+      '2026-insurance-commissioner-filing-packet.pdf',
+    ]);
+    expect(packetsFor('utility-commission')).toEqual([
+      '2026-corporation-commissioner-filing-packet.pdf',
+    ]);
+    expect(packetsFor('labor-commissioner')).toEqual(['2026-labor-commissioner-filing-packet.pdf']);
+    expect(packetsFor('statewide-executive-other')).toEqual([]);
+  });
+});
+
 describe('a refused host', () => {
   const FORM_URL = 'https://elections.fixture.example/forms/notice.pdf';
   const NOW = '2026-12-06T20:00:00.000Z';
