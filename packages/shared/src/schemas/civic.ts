@@ -18,9 +18,9 @@ import {
   pageSchema,
   sourcedSchema,
 } from './common.ts';
-import { MoneyCoverageSchema } from './funding.ts';
+import { MoneyCoverageSchema } from './money-coverage.ts';
 import { PersonRecordCoverageSchema } from './record-coverage.ts';
-import { MemberVoteOptionSchema, RenderedLineSchema } from './record.ts';
+import { MemberVoteOptionSchema, RenderedLineSchema } from './record-line.ts';
 import { UserSummarySchema } from './users.ts';
 
 // The civic shapes. Response schemas send every key, with null for a value not known and [] for a list
