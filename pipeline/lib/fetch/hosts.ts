@@ -44,6 +44,8 @@ export const RECORD_HOST_CLASSES: Readonly<Record<string, FetchClass>> = {
   'penderconc.api.civicclerk.com': 'api',
   'datahub.austintexas.gov': 'api',
   'www.dallasopendata.com': 'api',
+  // The Socrata catalog search that finds council-vote sets beyond Austin and Dallas (12b 1.8).
+  'api.us.socrata.com': 'api',
   // State campaign finance files. data.wa.gov, prd.tecprd.ethicsefile.com and the host its zip
   // redirects to are left out: filing adapters read them with the adapter class.
   'apps.elections.virginia.gov': 'dataset',
@@ -193,10 +195,45 @@ export function isSharedStorageHost(host: string): boolean {
   return SHARED_STORAGE_HOSTS.some((pattern) => pattern.test(lower));
 }
 
-/** A forbidden source's host, a subdomain of one, or a never-fetched host. */
+/**
+ * A meeting platform whose terms or robots refuse collection (12b 1.8): every host under `domain`
+ * is refused before any request, whatever the register says, except the hosts under an `except`
+ * domain. `sourceId` is its `forbidden: true` entry of data/sources.yaml.
+ */
+export type ForbiddenPlatform = {
+  readonly sourceId: string;
+  readonly domain: string;
+  readonly except: readonly string[];
+};
+
+/**
+ * BoardDocs, CivicWeb and CivicClerk's portal pages. The CivicClerk API tenants
+ * (`<tenant>.api.civicclerk.com`) are not portal pages: the two the local vote readers use keep
+ * their own entry (`civicclerk-votes`), and the others fall under the register's rules.
+ */
+export const FORBIDDEN_PLATFORMS: readonly ForbiddenPlatform[] = [
+  { sourceId: 'boarddocs', domain: 'boarddocs.com', except: [] },
+  { sourceId: 'civicweb', domain: 'civicweb.net', except: [] },
+  { sourceId: 'civicclerk-portal', domain: 'civicclerk.com', except: ['api.civicclerk.com'] },
+];
+
+/** The register id of the forbidden platform `host` belongs to, or null. */
+export function forbiddenPlatformOfHost(host: string): string | null {
+  const lower = host.toLowerCase().replace(/\.$/, '');
+  const platform = FORBIDDEN_PLATFORMS.find(
+    (candidate) =>
+      hostIsOrUnder(lower, candidate.domain) &&
+      !candidate.except.some((excepted) => hostIsOrUnder(lower, excepted)),
+  );
+  return platform?.sourceId ?? null;
+}
+
+/** A forbidden source's host, a subdomain of one, a never-fetched host or a forbidden platform's. */
 export function isForbiddenHost(host: string, rules: SourceHostRules): boolean {
-  return [...rules.forbiddenHosts, ...NEVER_FETCHED_HOSTS].some((listed) =>
-    hostIsOrUnder(host, listed),
+  return (
+    [...rules.forbiddenHosts, ...NEVER_FETCHED_HOSTS].some((listed) =>
+      hostIsOrUnder(host, listed),
+    ) || forbiddenPlatformOfHost(host) !== null
   );
 }
 

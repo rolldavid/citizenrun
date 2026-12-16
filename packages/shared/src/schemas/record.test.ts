@@ -4,6 +4,7 @@ import { limitLine } from '../funding/limit.ts';
 import type { LimitLine } from '../funding/limit.ts';
 import { medianLine } from '../funding/median.ts';
 import type { MedianLine } from '../funding/median.ts';
+import { ROLL_CALL_READ_FROM } from '../bundle/records-schemas.ts';
 import { FORBIDDEN_RECORD_KEYS } from '../record/forbidden-keys.ts';
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
@@ -468,6 +469,8 @@ const VOTE_ROW: RecordVoteRow = {
       host: 'fixture.example.test',
     },
   ],
+  readFrom: 'structured',
+  sourceQuote: null,
   itemUrl: '/c/fixture-person/record/rent-housing#house:200:1:5',
 };
 
@@ -555,6 +558,48 @@ describe('the record read shapes', () => {
         ],
       }).success,
     ).toBe(false);
+  });
+
+  it('a vote row says where its roll call was read from', () => {
+    expect(RecordVoteRowSchema.shape.readFrom.options).toEqual(ROLL_CALL_READ_FROM);
+    const minutes = {
+      ...VOTE_ROW,
+      readFrom: 'minutes',
+      sourceQuote: 'Ayes: Fixture Member 1, Fixture Member 2. Nays: Fixture Member 3.',
+    };
+    expect(RecordVoteRowSchema.parse(minutes)).toEqual(minutes);
+    expect(RecordVoteRowSchema.safeParse({ ...VOTE_ROW, readFrom: 'agenda' }).success).toBe(false);
+    for (const key of ['readFrom', 'sourceQuote']) {
+      const without = Object.fromEntries(Object.entries(VOTE_ROW).filter(([k]) => k !== key));
+      expect(RecordVoteRowSchema.safeParse(without).success, key).toBe(false);
+    }
+  });
+
+  it("a measure's roll calls carry where they were read from", () => {
+    const rollCall: MeasureDetail['rollCalls'][number] = {
+      key: 'house:200:1:5',
+      date: '2026-03-04',
+      motion: 'On passage',
+      kind: 'passage',
+      plainWords: null,
+      contest: 'contested',
+      tallies: { yes: 3, no: 1, present: null, notVoting: null },
+      partyTallies: null,
+      result: 'Passed',
+      versionCode: null,
+      counted: null,
+      notCountedReason: null,
+      textChanged: false,
+      links: [],
+      readFrom: 'minutes',
+      sourceQuote: 'Ayes: Fixture Member 1, Fixture Member 2. Nays: Fixture Member 3.',
+    };
+    const schema = MeasureDetailSchema.shape.rollCalls.element;
+    expect(schema.parse(rollCall)).toEqual(rollCall);
+    expect(schema.safeParse({ ...rollCall, readFrom: null }).success).toBe(false);
+    const withoutQuote: Record<string, unknown> = { ...rollCall };
+    delete withoutQuote.sourceQuote;
+    expect(schema.safeParse(withoutQuote).success).toBe(false);
   });
 
   it("a held measure's label with null quote parses", () => {

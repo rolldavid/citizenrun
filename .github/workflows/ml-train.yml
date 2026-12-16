@@ -1,0 +1,115 @@
+name: ml-train
+on:
+  workflow_dispatch:
+    inputs:
+      source: { type: choice, options: [seed, bucket], required: true, default: seed }
+      environment: # used by source: bucket only
+        type: choice
+        options: [staging, production]
+        required: true
+        default: staging
+permissions:
+  contents: read
+concurrency:
+  group: ml-train
+  cancel-in-progress: false
+jobs:
+  train-seed:
+    if: github.event_name == 'workflow_dispatch' && inputs.source == 'seed'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    services: # the CI service containers, unchanged (D-253)
+      postgres:
+        image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
+        env: { POSTGRES_DB: citizenrun, POSTGRES_USER: citizenrun, POSTGRES_PASSWORD: citizenrun }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U citizenrun -d citizenrun" --health-interval 10s
+          --health-timeout 5s --health-retries 10 --shm-size 512m
+      seaweedfs:
+        image: chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
+        command: server -dir=/data -ip.bind=0.0.0.0 -s3 -s3.port=8333 -volume.max=0 -master.volumeSizeLimitMB=128
+        env: { AWS_ACCESS_KEY_ID: osdev, AWS_SECRET_ACCESS_KEY: osdev-secret-key }
+        ports: ['8333:8333']
+    env: # the local object store's public settings; the bucket is the one scripts/e2e-stack.ts creates
+      DATA_BUCKET: e2e-data
+      DATA_ENDPOINT: http://localhost:8333
+      DATA_REGION: us-east-1
+      DATA_ACCESS_KEY_ID: osdev
+      DATA_SECRET_ACCESS_KEY: osdev-secret-key
+      S3_FORCE_PATH_STYLE: 'true'
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm build:web && pnpm build:api && pnpm build:worker
+      - name: Start the end-to-end stack (migrates and seeds citizenrun_e2e)
+        run: |
+          nohup pnpm exec tsx scripts/e2e-stack.ts > "$RUNNER_TEMP/stack.log" 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://localhost:8080/readyz; then exit 0; fi
+            sleep 5
+          done
+          echo "The end-to-end stack did not become ready"
+          exit 1
+      - name: Synthetic feed events, then one J-ml.export
+        run: pnpm exec tsx scripts/ml-proof-events.ts --export
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with: { version: '0.13.8' }
+      - run: uv sync --locked
+        working-directory: ml
+      - name: Version
+        working-directory: ml
+        run: echo "ML_VERSION=$(date -u +%Y%m%d)-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - name: Fetch the export
+        working-directory: ml
+        run: uv run --locked python -m citizenrun_ml.fetch --out out/export 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train feed_engage
+        working-directory: ml
+        run: uv run --locked python -m citizenrun_ml.train_feed --model feed_engage --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train feed_deep
+        working-directory: ml
+        run: uv run --locked python -m citizenrun_ml.train_feed --model feed_deep --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train feed_hide
+        working-directory: ml
+        run: uv run --locked python -m citizenrun_ml.train_feed --model feed_hide --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Upload
+        working-directory: ml
+        run: uv run --locked python -m citizenrun_ml.upload --models out/models --log "$RUNNER_TEMP/train.log" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Register the models on the job's stack (ML-proof-run)
+        run: pnpm exec tsx scripts/ml-proof-events.ts --register
+      - name: Refuse logs that contain training rows
+        if: always()
+        run: '! grep -qF ''group'' "$RUNNER_TEMP/train.log"'
+  train-bucket:
+    if: (github.event_name == 'schedule' && vars.RAILWAY_PRODUCTION_READY == 'true') || (github.event_name == 'workflow_dispatch' && inputs.source == 'bucket')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: ${{ github.event_name == 'schedule' && 'production' || inputs.environment }}
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+    defaults: { run: { shell: bash, working-directory: ml } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with: { version: '0.13.8' }
+      - run: uv sync --locked
+      - name: Version
+        run: echo "ML_VERSION=$(date -u +%Y%m%d)-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - name: Fetch the export
+        run: uv run --locked python -m citizenrun_ml.fetch --out out/export 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train feed_engage
+        run: uv run --locked python -m citizenrun_ml.train_feed --model feed_engage --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train feed_deep
+        run: uv run --locked python -m citizenrun_ml.train_feed --model feed_deep --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train feed_hide
+        run: uv run --locked python -m citizenrun_ml.train_feed --model feed_hide --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Upload
+        run: uv run --locked python -m citizenrun_ml.upload --models out/models --log "$RUNNER_TEMP/train.log" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Refuse logs that contain training rows
+        if: always()
+        run: '! grep -qF ''group'' "$RUNNER_TEMP/train.log"'

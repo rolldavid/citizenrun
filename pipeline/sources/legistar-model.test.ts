@@ -55,6 +55,15 @@ describe('the local vote values', () => {
     expect(digitsId('socrata', '251120_RG_044')).toBe(digitsId('socrata', '251120_RG_044'));
   });
 
+  it('a minutes item id derives under its own source, the same on every run', () => {
+    const raw = `${'a'.repeat(64)}:3`;
+    const id = digitsId('minutes', raw);
+    expect(id).toMatch(/^[0-9]{1,15}$/);
+    expect(digitsId('minutes', raw)).toBe(id);
+    expect(digitsId('socrata', raw)).not.toBe(id);
+    expect(digitsId('minutes', `${'a'.repeat(64)}:4`)).not.toBe(id);
+  });
+
   it('local items and vote rows carry no contact field', () => {
     type Keys = keyof LocalItem | keyof LocalVoteRow;
     expectTypeOf<Extract<Keys, `${string}${'mail' | 'hone' | 'ddress'}${string}`>>().toBeNever();

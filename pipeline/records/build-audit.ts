@@ -29,6 +29,7 @@ import { dataDir, repoRoot } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { DataFileError, parseYamlWith } from '../lib/yaml.ts';
 import { checkAuditFile, computeRunResult } from './audit-check.ts';
+import { runMinutesAuditCheck, runMinutesDraw } from './audit-minutes.ts';
 import {
   drawGolive,
   drawGoliveContinuation,
@@ -71,8 +72,10 @@ import { appendAll } from '../lib/arrays.ts';
 
 export type AuditCommand = {
   body: string | null;
-  draw: 'golive' | 'monthly' | 'recall' | 'fairness' | null;
+  draw: 'golive' | 'monthly' | 'recall' | 'fairness' | 'minutes' | null;
   check: boolean;
+  /** `--state <ST>` of the minutes draw and its check (D-942 O-Q); absent or null otherwise. */
+  state?: string | null;
 };
 
 /** The repository files `records-audit` reads; a test passes its own. */
@@ -96,7 +99,7 @@ export type RecordsAuditOptions = {
 };
 
 export const RECORDS_AUDIT_USAGE =
-  'records-audit (--body <key> --draw golive|recall | --draw monthly [--body <key>] | --draw fairness | --body <key> --check)';
+  'records-audit (--body <key> --draw golive|recall | --draw monthly [--body <key>] | --draw fairness | --body <key> --check | --draw minutes --state <ST> | --state <ST> --check)';
 
 const SECOND_SHEET = 'labels-2.csv';
 const RUN_FILE = 'run.json';
@@ -125,15 +128,23 @@ export async function loadRecordsAuditInputs(): Promise<RecordsAuditInputs> {
   };
 }
 
-/** The command's problem, or null when the flags make one of the five forms. */
+/** The command's problem, or null when the flags make one of the seven forms. */
 export function auditCommandProblem(cmd: AuditCommand): string | null {
+  const state = cmd.state ?? null;
+  const stateForm =
+    state !== null &&
+    /^[A-Z]{2}$/.test(state) &&
+    cmd.body === null &&
+    ((cmd.check && cmd.draw === null) || (!cmd.check && cmd.draw === 'minutes'));
   const ok =
-    (cmd.check && cmd.body !== null && cmd.draw === null) ||
-    (!cmd.check &&
-      ((cmd.draw === 'golive' && cmd.body !== null) ||
-        (cmd.draw === 'recall' && cmd.body !== null) ||
-        cmd.draw === 'monthly' ||
-        (cmd.draw === 'fairness' && cmd.body === null)));
+    stateForm ||
+    (state === null &&
+      ((cmd.check && cmd.body !== null && cmd.draw === null) ||
+        (!cmd.check &&
+          ((cmd.draw === 'golive' && cmd.body !== null) ||
+            (cmd.draw === 'recall' && cmd.body !== null) ||
+            cmd.draw === 'monthly' ||
+            (cmd.draw === 'fairness' && cmd.body === null)))));
   return ok ? null : `usage: pnpm run pipeline ${RECORDS_AUDIT_USAGE}`;
 }
 
@@ -710,6 +721,13 @@ export async function runRecordsAudit(
     printError(problem);
     return 2;
   }
+  const state = cmd.state ?? null;
+  if (state !== null) {
+    // The minutes draw reads the state's minutes output; its check, the repository only.
+    return cmd.check
+      ? runMinutesAuditCheck(state, opts.inputs?.dataDir ?? dataDir(), ctx.today, print, printError)
+      : runMinutesDraw(ctx, state, print);
+  }
   const inputs = opts.inputs ?? (await loadRecordsAuditInputs());
   if (cmd.check && cmd.body !== null) {
     return runAuditCheck(cmd.body, inputs.dataDir, print, printError);
@@ -736,6 +754,7 @@ export async function runRecordsAudit(
       return drawMonthlyRun(r, entry);
     case 'fairness':
       return drawFairnessRun(r);
+    case 'minutes':
     case null:
       return 2;
   }

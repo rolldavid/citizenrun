@@ -26,6 +26,14 @@ import {
   runRecordsLocal,
 } from './local.ts';
 import { LEGISTAR_CLIENTS_STATE_KEY, readClientsState } from './local-state.ts';
+import { writeParsedListing } from '../sources/census-gus.ts';
+import { backfillOwed, fixtureTowns } from './__fixtures__/local-daily/zz-daily-discovery.ts';
+import {
+  DISCOVERY_PROGRESS_KEY,
+  MonthlyProbesSchema,
+  MonthlyProgressSchema,
+  discoveryProbesKey,
+} from './local-discover.ts';
 
 const CITY = 'legistar:fixture-city';
 const CASE_MS = 120_000;
@@ -205,6 +213,53 @@ describe('s13-records-local in the test store', () => {
         [person(1), person(2), person(3), person(6)].sort(),
       );
       expect(out?.personMatches.map((row) => row.source_name)).not.toContain('Fixture Member 1');
+    },
+    CASE_MS,
+  );
+
+  it(
+    'the daily run continues the month in the store, then backfills, and writes the client state last',
+    async () => {
+      const { files } = stageRoot();
+      const seed = stageHarness(store, () => undefined);
+      await writeParsedListing(seed.ctx, fixtureTowns(5));
+      await seedClients(seed.ctx, { 'fixture-city': backfillOwed('2025-11-08') });
+      const city = fromReplies(fixtureCityReplies());
+      const notClient = {
+        body: JSON.stringify({ Message: 'LegistarConnectionString setting is not set up' }),
+        contentType: 'application/json; charset=utf-8',
+        status: 500,
+      };
+      const { bucket, writes } = recording(store);
+      const h = stageHarness(bucket, (url) =>
+        url.pathname.startsWith('/v1/fixture-city/') ? city(url) : notClient,
+      );
+      const result = await runRecordsLocal(h.ctx, {
+        states: ['ZZ'],
+        files: files(),
+        withDiscovery: true,
+        requestBudget: 20,
+        discoveryBudget: 6,
+      });
+      expect(result.checks).toEqual([{ name: 'local_output:ZZ', passed: true, detail: 'done' }]);
+      const paths = h.fetcher.requests.map((r) => new URL(r.req.url).pathname);
+      expect(paths).toHaveLength(20);
+      // The head pass (5), six probes, then the backfill with the rest.
+      expect(paths.slice(5, 11).every((path) => !path.startsWith('/v1/fixture-city/'))).toBe(true);
+      expect(paths.slice(11).every((path) => path === '/v1/fixture-city/Events')).toBe(true);
+      const progress = await store.getJson(DISCOVERY_PROGRESS_KEY, MonthlyProgressSchema);
+      expect(progress).toMatchObject({ month: '2025-12', next: 6, done: false });
+      const probes = await store.getJson(discoveryProbesKey('2025-12'), MonthlyProbesSchema);
+      expect(probes?.answers.not_client).toBe(6);
+      // The month's progress is saved before the output; the client state is written last.
+      const meta = writes.indexOf(bucketKeys.stageMeta(LOCAL_STAGE, 'ZZ'));
+      expect(writes.lastIndexOf(DISCOVERY_PROGRESS_KEY)).toBeLessThan(meta);
+      expect(writes.indexOf(LEGISTAR_CLIENTS_STATE_KEY)).toBe(writes.length - 1);
+      expect((await readClientsState(h.ctx)).clients['fixture-city']).toMatchObject({
+        processed_on: '2025-12-20',
+        backfill_done: false,
+        head_modified_after: '2025-12-10T10:00:00.500Z',
+      });
     },
     CASE_MS,
   );

@@ -38,6 +38,7 @@ type OpsAlertName =
   | 'bundleHeld'
   | 'bundleBlocked'
   | 'filingsWithdrawalGate'
+  | 'modelRejected'
   | 'pushCredentials'
   | 'costProjection'
   | 'legalHoldExpiring'
@@ -137,6 +138,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.filingsWithdrawalGate.subject', options),
         body: t('notifications:opsAlert.filingsWithdrawalGate.body', options),
+      };
+    case 'model_rejected':
+      return {
+        subject: t('notifications:opsAlert.modelRejected.subject', options),
+        body: t('notifications:opsAlert.modelRejected.body', options),
       };
     case 'push_credentials':
       return {

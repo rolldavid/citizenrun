@@ -120,6 +120,7 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
     case 's13-records-congress':
     case 's13-records-openstates':
     case 's13-records-local':
+    case 's13-records-minutes':
     case 's13-records':
     case 's13-own-words':
     case 's13-records-documents':

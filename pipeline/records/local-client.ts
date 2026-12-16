@@ -1,5 +1,5 @@
 // Fetching one local client (PIPE-records-legistar steps 2 and 5): its main body, a head pass over
-// the last six weeks, a newest-first backfill a month at a time back to the body's window, and
+// the events changed since its head mark (over the last six weeks while it has none), a newest-first backfill a month at a time back to the body's window, and
 // the selected matters' texts, each through the source's reader and inside one request budget per
 // host. Every local body's window starts on 2018-01-01 unless its body or client names another day
 // (D-1024 ruling 1). The snapshot is what the source published, kept whole between runs, so a recovered client
@@ -197,6 +197,7 @@ function emptyState(): ClientState {
     backfill_before: null,
     backfill_done: false,
     head_marks: [],
+    head_modified_after: null,
   };
 }
 
@@ -377,6 +378,19 @@ function replaceEvent(
   };
 }
 
+// --- the main body ---
+
+/**
+ * The name of a client's main body (DATA-records-legistar-clients): `MAIN_BODY_PATTERN`'s council,
+ * commission, board or legislature, and from D-945 a school, transit, utility, water, hospital,
+ * port or fire district's governing board: a board of education, a school board, a board of
+ * directors or a board of trustees.
+ */
+export const LOCAL_MAIN_BODY_PATTERN = new RegExp(
+  `${MAIN_BODY_PATTERN.source}|\\b(board of (education|directors|trustees)|school board)\\b`,
+  MAIN_BODY_PATTERN.flags,
+);
+
 // --- the readers ---
 
 /** One meeting of the main body; `read` is null when the meeting has nothing to read yet. */
@@ -400,6 +414,13 @@ type Reader = {
     from: string,
     before: string | null,
   ): Promise<EventRef[]>;
+  /**
+   * The main body's meetings dated on or after `from` whose last change is at or after `since`;
+   * null for a source whose meetings carry no last change (its head pass reads the window).
+   */
+  readonly changedEvents:
+    | ((ctx: RunContext, main: string | null, from: string, since: string) => Promise<EventRef[]>)
+    | null;
   /** The main body's office records; [] for a source that has none. */
   officeRecords(ctx: RunContext, main: string | null): Promise<OfficeRecord[]>;
   /** A matter's text at `version`, read from the source; null for a source whose texts come with its items. */
@@ -409,7 +430,7 @@ type Reader = {
 };
 
 /**
- * Among the active bodies whose name matches `MAIN_BODY_PATTERN`, the one with the most of
+ * Among the active bodies whose name matches `LOCAL_MAIN_BODY_PATTERN`, the one with the most of
  * `events`, ties to the lowest id; null when no body matches.
  */
 export function chooseMainBody(
@@ -422,7 +443,7 @@ export function chooseMainBody(
   }
   let best: { id: string; count: number } | null = null;
   for (const body of bodies) {
-    if (!body.active || !MAIN_BODY_PATTERN.test(body.name)) continue;
+    if (!body.active || !LOCAL_MAIN_BODY_PATTERN.test(body.name)) continue;
     const count = counts.get(body.id) ?? 0;
     if (
       best === null ||
@@ -435,15 +456,33 @@ export function chooseMainBody(
   return best?.id ?? null;
 }
 
-/** The CivicClerk body name matching `MAIN_BODY_PATTERN` with the most events, ties to the first by name. */
+/** The CivicClerk body name matching `LOCAL_MAIN_BODY_PATTERN` with the most events, ties to the first by name. */
 function chooseCivicclerkBody(events: readonly CivicclerkEvent[]): string | null {
   const counts = new Map<string, number>();
   for (const event of events) {
-    if (event.bodyName === null || !MAIN_BODY_PATTERN.test(event.bodyName)) continue;
+    if (event.bodyName === null || !LOCAL_MAIN_BODY_PATTERN.test(event.bodyName)) continue;
     counts.set(event.bodyName, (counts.get(event.bodyName) ?? 0) + 1);
   }
   const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1] || byteOrder(a[0], b[0]));
   return ranked[0]?.[0] ?? null;
+}
+
+/** One Legistar meeting: reading it reads its items and every acted item's votes. */
+function legistarEventRef(ctx: RunContext, client: string, event: LegistarEvent): EventRef {
+  return {
+    id: event.id,
+    date: event.date,
+    lastModified: event.lastModified,
+    read: async () => {
+      const items = await legistarEventItems(ctx, client, event);
+      const votes: LocalVoteRow[] = [];
+      for (const item of items) {
+        if (item.actionName === null) continue;
+        appendAll(votes, await legistarItemVotes(ctx, client, item.itemId));
+      }
+      return { items, votes, texts: [] };
+    },
+  };
 }
 
 function legistarReader(client: string): Reader {
@@ -463,20 +502,17 @@ function legistarReader(client: string): Reader {
     async events(ctx, main, from, before) {
       if (main === null) return [];
       const events = await legistarEvents(ctx, client, { bodyId: main, from, before });
-      return events.map((event) => ({
-        id: event.id,
-        date: event.date,
-        lastModified: event.lastModified,
-        read: async () => {
-          const items = await legistarEventItems(ctx, client, event);
-          const votes: LocalVoteRow[] = [];
-          for (const item of items) {
-            if (item.actionName === null) continue;
-            appendAll(votes, await legistarItemVotes(ctx, client, item.itemId));
-          }
-          return { items, votes, texts: [] };
-        },
-      }));
+      return events.map((event) => legistarEventRef(ctx, client, event));
+    },
+    async changedEvents(ctx, main, from, since) {
+      if (main === null) return [];
+      const events = await legistarEvents(ctx, client, {
+        bodyId: main,
+        from,
+        before: null,
+        modifiedSince: since,
+      });
+      return events.map((event) => legistarEventRef(ctx, client, event));
     },
     async officeRecords(ctx, main) {
       if (main === null) return [];
@@ -522,6 +558,7 @@ function civicclerkReader(tenant: string): Reader {
         };
       });
     },
+    changedEvents: null,
     officeRecords: () => Promise.resolve([]),
     matterText: null,
   };
@@ -556,6 +593,7 @@ function socrataReader(set: SocrataVoteSet): Reader {
         };
       });
     },
+    changedEvents: null,
     officeRecords: () => Promise.resolve([]),
     matterText: null,
   };
@@ -665,14 +703,49 @@ function stopped(
   };
 }
 
+/** The later of two normalised instants (null when both are). */
+function laterInstant(a: string | null, b: string | null): string | null {
+  if (a === null) return b;
+  if (b === null) return a;
+  return a > b ? a : b;
+}
+
 /**
- * The head pass (12b steps 2 and 6): the main body's meetings from the head window's first day;
- * with none, those of the last 60 days, and with still none for a body that had them, the client
- * fails `no_recent_events` (PC12B-52). Each meeting of the window that is new or whose last
- * change differs from its mark is read again (its items, and every acted item's votes); one with
- * an equal last change is not. A Legistar pass that completes also reads the main body's office
- * records once. A reader's error fails the client with its reason and keeps the snapshot as it
- * was; the budget or a refusal stops the pass with nothing changed (`headCompleted` false).
+ * The head marks after a pass by change: the previous marks with each changed meeting's last change
+ * written over its own, the newest `HEAD_MARKS_MAX` kept (by last change, then id).
+ */
+function mergedMarks(
+  previous: ClientState['head_marks'],
+  changed: readonly EventRef[],
+): ClientState['head_marks'] {
+  const marks = new Map(previous.map((mark) => [mark.event_id, mark.last_modified]));
+  for (const event of changed) {
+    if (event.read === null || !DigitsSchema.safeParse(event.id).success) continue;
+    marks.set(event.id, normalInstant(event.lastModified));
+  }
+  return [...marks.entries()]
+    .map(([event_id, last_modified]) => ({ event_id, last_modified }))
+    .sort(
+      (a, b) =>
+        byteOrder(a.last_modified ?? '', b.last_modified ?? '') ||
+        Number(a.event_id) - Number(b.event_id),
+    )
+    .slice(-HEAD_MARKS_MAX);
+}
+
+/**
+ * The head pass (12b steps 2 and 6). A client with a head mark (`head_modified_after`) and a last
+ * meeting on record, read through a source whose meetings carry their last change, reads only the
+ * main body's meetings of its window changed since that mark (D-945: Legistar's
+ * `EventLastModifiedUtc` filter), and fails `no_recent_events` when it had meetings and its last
+ * one is more than 60 days old (PC12B-52). Any other client reads the main body's meetings from the
+ * head window's first day; with none, those of the last 60 days, and with still none for a body
+ * that had them, the client fails `no_recent_events`. Either way each meeting that is new or whose
+ * last change differs from its mark is read again (its items, and every acted item's votes); one
+ * with an equal last change is not. A completed pass moves the head mark to the greatest last change
+ * it saw and, for Legistar, reads the main body's office records once. A reader's error fails the
+ * client with its reason and keeps the snapshot as it was; the budget or a refusal stops the pass
+ * with nothing changed, its mark included (`headCompleted` false).
  */
 export async function runClientHead(ctx: RunContext, c: ClientInput): Promise<ClientRun> {
   const counts: Record<string, number> = {};
@@ -691,27 +764,52 @@ export async function runClientHead(ctx: RunContext, c: ClientInput): Promise<Cl
       return stopped(c, previousState, counts, 'main_body_unknown');
     }
     main = chosen;
-    const from = headFrom(c, ctx.today);
-    const events = await reader.events(ctx, main, from, null);
-    let seen = events.map((event) => event.date);
-    if (events.length === 0) {
-      const wider = await reader.events(ctx, main, addDays(ctx.today, -LOCAL_NO_EVENTS_DAYS), null);
-      if (wider.length === 0 && previousState.had_events) {
+    const mark = previousState.head_modified_after ?? null;
+    const byChange =
+      mark !== null && previousState.last_event_on !== null && reader.changedEvents !== null;
+    let events: EventRef[];
+    let seen: string[];
+    if (byChange) {
+      events = await reader.changedEvents(ctx, main, localWindowFrom(c.body, c.client), mark);
+      seen = events.map((event) => event.date);
+      bump(counts, 'head_by_change');
+      const last = seen.reduce<string | null>(laterDate, previousState.last_event_on);
+      if (
+        previousState.had_events &&
+        last !== null &&
+        last < addDays(ctx.today, -LOCAL_NO_EVENTS_DAYS)
+      ) {
         return stopped(c, { ...previousState, main_body_id: main }, counts, 'no_recent_events');
       }
-      seen = wider.map((event) => event.date);
+    } else {
+      events = await reader.events(ctx, main, headFrom(c, ctx.today), null);
+      seen = events.map((event) => event.date);
+      if (events.length === 0) {
+        const wider = await reader.events(
+          ctx,
+          main,
+          addDays(ctx.today, -LOCAL_NO_EVENTS_DAYS),
+          null,
+        );
+        if (wider.length === 0 && previousState.had_events) {
+          return stopped(c, { ...previousState, main_body_id: main }, counts, 'no_recent_events');
+        }
+        seen = wider.map((event) => event.date);
+      }
     }
     const marks = new Map(
-      previousState.head_marks.map((mark) => [mark.event_id, mark.last_modified]),
+      previousState.head_marks.map((entry) => [entry.event_id, entry.last_modified]),
     );
     let snapshot = c.previous;
     const itemTexts: LocalMatterText[] = [];
     const ordered = [...events].sort(
       (a, b) => byteOrder(a.date, b.date) || Number(a.id) - Number(b.id),
     );
+    let headMark = mark;
     for (const event of ordered) {
       if (event.read === null) continue;
       const lastModified = normalInstant(event.lastModified);
+      headMark = laterInstant(headMark, lastModified);
       if (lastModified !== null && marks.has(event.id) && marks.get(event.id) === lastModified) {
         bump(counts, 'events_unchanged');
         continue;
@@ -724,12 +822,17 @@ export async function runClientHead(ctx: RunContext, c: ClientInput): Promise<Cl
       bump(counts, 'votes_read', content.votes.length);
     }
     const officeRecords = await reader.officeRecords(ctx, main);
-    const headMarks = ordered
-      .filter((event) => event.read !== null && DigitsSchema.safeParse(event.id).success)
-      .map((event) => ({ event_id: event.id, last_modified: normalInstant(event.lastModified) }))
-      .reverse()
-      .slice(0, HEAD_MARKS_MAX)
-      .reverse();
+    const headMarks = byChange
+      ? mergedMarks(previousState.head_marks, ordered)
+      : ordered
+          .filter((event) => event.read !== null && DigitsSchema.safeParse(event.id).success)
+          .map((event) => ({
+            event_id: event.id,
+            last_modified: normalInstant(event.lastModified),
+          }))
+          .reverse()
+          .slice(0, HEAD_MARKS_MAX)
+          .reverse();
     const state: ClientState = {
       ...previousState,
       main_body_id: main,
@@ -737,6 +840,7 @@ export async function runClientHead(ctx: RunContext, c: ClientInput): Promise<Cl
       last_event_on: seen.reduce<string | null>(laterDate, previousState.last_event_on),
       processed_on: ctx.today,
       head_marks: headMarks,
+      head_modified_after: headMark,
     };
     return {
       snapshot,

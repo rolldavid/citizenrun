@@ -44,7 +44,13 @@ import {
 } from './executive-labels.ts';
 import type { ExecutiveText, ExecutiveTextCounts } from './executive-labels.ts';
 import { writeRecordsState } from './io.ts';
-import { TIER_RANK, labelMaxTokens, labelQueueBodies, readLabelQueue } from './label-queue.ts';
+import {
+  TIER_RANK,
+  isMinutesKind,
+  labelMaxTokens,
+  labelQueueBodies,
+  readLabelQueue,
+} from './label-queue.ts';
 import type { LabelKind, LabelQueueEntry, TierRank } from './label-queue.ts';
 import { loadOwnWordsOfficeLevels } from './own-words.ts';
 import type { PeopleFacts } from './own-words-people.ts';
@@ -480,6 +486,10 @@ function maxTokensOf(entry: LabelQueueEntry): number {
       return EXTRACTION_MAX_TOKENS;
     case 'tag_only':
       return TAG_ONLY_MAX_TOKENS;
+    case 'minutes_a':
+    case 'minutes_b':
+      // Never planned here: the minutes passes are on the `minutes` line (D-942 O-Q).
+      return 0;
   }
 }
 
@@ -520,6 +530,8 @@ export function planLabels(
   const groups = new Map<string, { kind: LabelKind; tier: string; n: number; micro: number }>();
   let micro = 0;
   for (const entry of entries) {
+    // The minutes passes reserve on the `minutes` line, not on `labels` (D-942 O-Q).
+    if (isMinutesKind(entry.kind)) continue;
     const tier = tierOf(entry, inputs.bodyTiers);
     const fixed = Math.min(inputs.fixedTokens[entry.kind], entry.est_input_tokens);
     const reserved = labelReservationMicroUsd({

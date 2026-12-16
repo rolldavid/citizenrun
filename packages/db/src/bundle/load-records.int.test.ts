@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { civicId, newId } from '@citizenrun/shared';
 import type { CivicTable } from '@citizenrun/shared';
-import { KindBundleStatsSchema } from '@citizenrun/shared/kinds';
+import { KindBundleStatsSchema, ROLL_CALL_SOURCE_REVISION } from '@citizenrun/shared/kinds';
 import { memberVoteKey } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -980,5 +980,122 @@ describe('loadRecordsBundle', () => {
       );
       expect(hold.status).toBe('active');
     });
+  });
+});
+
+// D-942 O-Q: a roll call read from a body's published minutes carries its vote sentence.
+describe('roll calls read from minutes', () => {
+  const QUOTE =
+    'On the motion to adopt the fixture ordinance, Fixture Member 1 and Fixture Member 2 voted aye.';
+
+  type Source = { source_key: string; read_from: string; source_quote: string | null };
+  const sourcesOf = async (): Promise<Source[]> =>
+    db.execute<Source>(
+      sql`select source_key, read_from, source_quote from roll_calls order by source_key`,
+      'objects',
+    );
+  const withMinutesRow = (fields: Record<string, unknown>): RecordsFixtureRows =>
+    withRecordsChange(world, (rows) => {
+      replaceRecordsRow(rows, 'roll_calls', rollCallKeyOf(1), (row) => ({ ...row, ...fields }));
+    });
+
+  it('a minutes roll call loads with its quote', async () => {
+    const first = await loaded(withMinutesRow({ read_from: 'minutes', source_quote: QUOTE }));
+    expect(first.stats.counts.roll_calls?.inserted).toBe(5);
+    const sources = await sourcesOf();
+    expect(sources).toHaveLength(5);
+    for (const row of sources) {
+      expect(row).toEqual(
+        row.source_key === rollCallKeyOf(1)
+          ? { source_key: rollCallKeyOf(1), read_from: 'minutes', source_quote: QUOTE }
+          : { source_key: row.source_key, read_from: 'structured', source_quote: null },
+      );
+    }
+    // The same content again writes nothing; a changed quote is an update of that one row.
+    const again = await loaded(withMinutesRow({ read_from: 'minutes', source_quote: QUOTE }));
+    expect(again.stats.counts.roll_calls?.updated ?? 0).toBe(0);
+    const changed = `${QUOTE} The motion carried.`;
+    const third = await loaded(withMinutesRow({ read_from: 'minutes', source_quote: changed }));
+    expect(third.stats.counts.roll_calls?.updated).toBe(1);
+    const row = await one<{ source_quote: string }>(
+      sql`select source_quote from roll_calls where source_key = ${rollCallKeyOf(1)}`,
+    );
+    expect(row.source_quote).toBe(changed);
+  });
+
+  it('a bundle of the previous revision loads with read_from structured', async () => {
+    const rows = baseRecordsRows(world);
+    for (const entry of rows.roll_calls) {
+      expect('read_from' in entry.row || 'source_quote' in entry.row).toBe(false);
+    }
+    await loaded(rows, { fixture: { schemaRevision: ROLL_CALL_SOURCE_REVISION - 1 } });
+    const sources = await sourcesOf();
+    expect(sources).toHaveLength(5);
+    for (const row of sources) {
+      expect(row).toMatchObject({ read_from: 'structured', source_quote: null });
+    }
+  });
+
+  it('the gate refuses a minutes row with no quote', async () => {
+    const refused: [string, Record<string, unknown>][] = [
+      ['a minutes row with no quote', { read_from: 'minutes', source_quote: null }],
+      ['a minutes row without the field', { read_from: 'minutes' }],
+      ['a minutes row of 19 characters', { read_from: 'minutes', source_quote: 'x'.repeat(19) }],
+      [
+        'a minutes row of 1,201 characters',
+        { read_from: 'minutes', source_quote: 'x'.repeat(1201) },
+      ],
+      ['a structured row with a quote', { read_from: 'structured', source_quote: QUOTE }],
+      ['a quote with no read_from', { source_quote: QUOTE }],
+      ['another source', { read_from: 'agenda', source_quote: QUOTE }],
+    ];
+    for (const [name, fields] of refused) {
+      const { bundleId, result } = await load(withMinutesRow(fields));
+      expect(result.status, name).toBe('rejected');
+      expect(firstFailedGate(result), name).toBe('schema_valid');
+      expect(await stagedCount(db, bundleId), name).toBe(0);
+    }
+    expect(await countRows('roll_calls')).toBe(0);
+  });
+
+  it('the database refuses a minutes roll call with no quote', async () => {
+    await loaded(baseRecordsRows(world));
+    const key = rollCallKeyOf(1);
+    const refusedBy = async (statement: ReturnType<typeof sql>): Promise<unknown> => {
+      try {
+        await db.execute(statement);
+      } catch (caught: unknown) {
+        let current: unknown = caught;
+        while (typeof current === 'object' && current !== null && !('constraint' in current)) {
+          current = 'cause' in current ? current.cause : null;
+        }
+        return typeof current === 'object' && current !== null && 'constraint' in current
+          ? current.constraint
+          : null;
+      }
+      return 'accepted';
+    };
+    expect(
+      await refusedBy(sql`update roll_calls set read_from = 'minutes' where source_key = ${key}`),
+    ).toBe('roll_calls_source_quote_check');
+    expect(
+      await refusedBy(sql`update roll_calls set source_quote = ${QUOTE} where source_key = ${key}`),
+    ).toBe('roll_calls_source_quote_check');
+    expect(
+      await refusedBy(sql`update roll_calls set read_from = 'agenda' where source_key = ${key}`),
+    ).toBe('roll_calls_read_from_check');
+    expect(
+      await refusedBy(
+        sql`update roll_calls set read_from = 'minutes', source_quote = ${'x'.repeat(19)}
+            where source_key = ${key}`,
+      ),
+    ).toBe('roll_calls_source_quote_check');
+    await db.execute(
+      sql`update roll_calls set read_from = 'minutes', source_quote = ${QUOTE} where source_key = ${key}`,
+    );
+    const row = await one<{ read_from: string }>(
+      sql`select read_from from roll_calls where source_key = ${key}`,
+    );
+    expect(row.read_from).toBe('minutes');
   });
 });

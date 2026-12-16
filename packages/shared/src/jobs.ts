@@ -47,6 +47,8 @@ export const JOB_NAMES = [
   // m6
   'suggestions.build',
   'affinity.decay',
+  'ml.export',
+  'models.poll',
   'partitions.ensure',
   // m8
   'filings.poll',
@@ -115,6 +117,8 @@ export const JOB_POLICIES = {
   'replay.log': 'standard',
   'suggestions.build': 'stately',
   'affinity.decay': 'stately',
+  'ml.export': 'stately',
+  'models.poll': 'stately',
   'partitions.ensure': 'stately',
   'filings.poll': 'singleton',
   'filings.match': 'singleton',
@@ -144,6 +148,7 @@ export const OpsAlertKindSchema = z.enum([
   'bundle_held',
   'bundle_blocked',
   'filings_withdrawal_gate',
+  'model_rejected',
   'push_credentials',
   'cost_projection',
   'legal_hold_expiring',
@@ -469,6 +474,8 @@ export const JOB_PAYLOADS = {
   'replay.log': ReplayLogPayloadSchema,
   'suggestions.build': Empty,
   'affinity.decay': Empty,
+  'ml.export': Empty,
+  'models.poll': Empty,
   'partitions.ensure': Empty,
   'filings.poll': Empty,
   // approved: the bundle's load was approved by an admin, so the new-candidacy hold is skipped.

@@ -105,6 +105,30 @@ const RECORD_ADMIN_CODE_STATUSES: Record<string, number> = {
   use_report_decision: 409,
 };
 
+// The model admin codes with their developer messages and English, written out by hand (L-error-registry).
+const MODEL_ADMIN_CODES = {
+  already_active: {
+    status: 409,
+    message: 'The version is already active.',
+    text: 'This version is already active.',
+  },
+  model_missing: {
+    status: 422,
+    message: 'The version has no model.',
+    text: "This version's model file was cleared, so it can't be activated.",
+  },
+  no_active_version: {
+    status: 409,
+    message: 'No version of this model is active.',
+    text: 'No version of this model is active.',
+  },
+  no_previous_version: {
+    status: 409,
+    message: 'No earlier version with a model exists.',
+    text: "There's no earlier version with a model to roll back to.",
+  },
+} as const;
+
 // The kill-switch, account and social codes and their statuses, written out by hand (L-error-registry).
 const SOCIAL_CODE_STATUSES: Record<string, number> = {
   signups_closed: 403,
@@ -320,7 +344,7 @@ describe('error registry', () => {
     expect(ERROR_CODES.user_deleting.status).toBe(409);
     expect(ERROR_CODES.account_deleting.status).toBe(403);
     // The later admin codes are not registered yet.
-    for (const code of ['model_missing', 'no_active_version', 'person_unavailable']) {
+    for (const code of ['person_unavailable']) {
       expect(Object.hasOwn(ERROR_CODES, code), code).toBe(false);
     }
   });
@@ -414,6 +438,7 @@ describe('error registry', () => {
           ...Object.keys(RUN_CODE_STATUSES),
           ...Object.keys(RECORD_CODE_STATUSES),
           ...Object.keys(RECORD_ADMIN_CODE_STATUSES),
+          ...Object.keys(MODEL_ADMIN_CODES),
           ...Object.keys(SOCIAL_CODE_STATUSES),
           ...Object.keys(FEED_CODE_STATUSES),
           ...Object.keys(ADMIN_MODERATION_CODES),
@@ -485,6 +510,19 @@ describe('error registry', () => {
     );
     expect(errors.action_not_allowed).toBe('That decision does not fit this row.');
     expect(errors.use_report_decision).toBe('Decide this item from its report or removal request.');
+  });
+
+  it('the model admin codes have their statuses, messages and catalog text', () => {
+    const catalog: Record<string, string> = errors;
+    for (const [code, { status, message, text }] of Object.entries(MODEL_ADMIN_CODES)) {
+      expect(
+        Object.hasOwn(ERROR_CODES, code)
+          ? ERROR_CODES[code as ErrorCode] // narrowed by the hasOwn check above
+          : null,
+        code,
+      ).toEqual({ status, message });
+      expect(catalog[code], code).toBe(text);
+    }
   });
 
   it('the civic codes have their statuses', () => {

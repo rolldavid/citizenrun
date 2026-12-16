@@ -206,6 +206,13 @@ import { discoverLine, runLocalDiscoverWithResult } from './records/local-discov
 import type { LocalDiscoverOptions, LocalDiscoverResult } from './records/local-discover.ts';
 import { intakeLines, runLocalIntakeWithResult } from './records/local-intake.ts';
 import type { LocalIntakeOptions, LocalIntakeResult } from './records/local-intake.ts';
+import { runMinutesDiscovery, runRecordsMinutes } from './records/minutes.ts';
+import type { MinutesDiscoveryOptions, MinutesRunOptions } from './records/minutes.ts';
+import type { DiscoveryResult as MinutesDiscoveryResult } from './records/minutes-index.ts';
+import { MINUTES_DISCOVERY_MAX_UNITS } from './records/minutes-policy.ts';
+import { minutesResolver } from './records/minutes-queue.ts';
+import { searchVoteSets } from './sources/socrata-catalog.ts';
+import type { VoteSetCandidate } from './sources/socrata-catalog.ts';
 import { ClientSlugSchema } from './records/rows.ts';
 import { runOpenstatesDaily } from './records/openstates.ts';
 import {
@@ -238,6 +245,7 @@ import {
   runRecordsAudit,
 } from './records/build-audit.ts';
 import type { AuditCommand } from './records/build-audit.ts';
+import { runMinutesAuditCheck } from './records/audit-minutes.ts';
 import { dumpCheckLines, runDumpCheck } from './records/build-dump-check.ts';
 import { recordsBundleExitCode, runRecordsBundle } from './records/bundle.ts';
 import type { RecordsBundleOptions, RecordsBundleOutcome } from './records/bundle.ts';
@@ -252,7 +260,16 @@ import type { OpenstatesStageOptions } from './records/openstates.ts';
 import { s07Money } from './stages/s07-money.ts';
 import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
 import { makeS07Results, runResults, s07Results } from './stages/s07-results.ts';
-import { discoverWards, wardCandidates, wardUnits } from './stages/base/ward-discover.ts';
+import {
+  discoverWards,
+  nextWardJournal,
+  readWardJournal,
+  readWardReport,
+  wardCandidates,
+  wardJournalKey,
+  wardUnits,
+  WardJournalSchema,
+} from './stages/base/ward-discover.ts';
 import type { DiscoverKind } from './stages/base/ward-discover.ts';
 import { LISTING_DATASET, LISTING_EDITION, readParsedListing } from './sources/census-gus.ts';
 import type { ParsedListingRow } from './sources/census-gus.ts';
@@ -437,6 +454,15 @@ export type CliDeps = {
   ) => Promise<LocalIntakeResult>;
   /** `records-committees`: the committees stage with the real readers unless a test gives another. */
   readonly recordsCommittees?: () => StageModule;
+  /** `records-minutes --state`: runRecordsMinutes unless a test gives another. */
+  readonly runRecordsMinutes?: (ctx: RunContext, opts: MinutesRunOptions) => Promise<StageResult>;
+  /** `records-minutes --discover`: runMinutesDiscovery unless a test gives another. */
+  readonly runMinutesDiscovery?: (
+    ctx: RunContext,
+    opts: MinutesDiscoveryOptions,
+  ) => Promise<readonly MinutesDiscoveryResult[]>;
+  /** `records-local --socrata-catalog`: the catalog search unless a test gives another. */
+  readonly searchVoteSets?: (ctx: RunContext) => Promise<readonly VoteSetCandidate[]>;
   /** `money-lobbying`: the registered adapters, reviewed tables and people unless a test gives others. */
   readonly stateLobbying?: () => StateLobbyingDeps;
   /** `money-lobbying --draft`: the draft's inputs unless a test gives others. */
@@ -585,8 +611,16 @@ function historyStage(module: StageModule, fromYear: number | null): StageModule
   if (fromYear === null) return module;
   return hasHistoryMode(module) ? module.withFrom(fromYear) : null;
 }
-/** The commands that take `--part`: `results` (its parts), `spike-labels` and `spike-donors` (their own). */
-const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels', 'spike-donors']);
+/**
+ * The commands that take `--part`: `base` (`websites`), `results` (its parts), `spike-labels` and
+ * `spike-donors` (their own).
+ */
+const PART_COMMANDS: ReadonlySet<string> = new Set([
+  'base',
+  'results',
+  'spike-labels',
+  'spike-donors',
+]);
 const HISTORY_DATE = 'date';
 
 /** `--date`: a calendar date `YYYY-MM-DD`, or null. */
@@ -671,8 +705,11 @@ function resultsCommand(
 /** The unit kinds `wards discover` searches, in this order: municipalities first. */
 const WARD_KINDS: readonly DiscoverKind[] = ['city', 'county', 'school_district'];
 const WARDS_DISCOVER_USAGE =
-  'wards discover --state <ST,ST|all> [--kinds city,county,school_district] [--dry-run]';
+  'wards discover --state <ST,ST|all> [--kinds city,county,school_district] [--budget-minutes <1-360>] [--dry-run]';
 const WARD_KINDS_FLAG = 'kinds';
+/** `--budget-minutes`: no candidate is searched once the run has spent this many minutes. */
+const WARD_BUDGET_FLAG = 'budget-minutes';
+const WARD_BUDGET_MAX = 360;
 /** How long a run waits for another run's write of data/boundary_sources.yaml. */
 const REGISTER_LOCK_WAIT_MS = 60_000;
 const BOUNDARY_SOURCES_HEADER =
@@ -683,6 +720,10 @@ export type WardsDiscoverOptions = {
   readonly dryRun: boolean;
   /** The unit kinds searched, in this order; all three by default. */
   readonly kinds?: readonly DiscoverKind[];
+  /** The minutes the run may search for, over all its states; absent for no limit. */
+  readonly budgetMinutes?: number;
+  /** The time now in milliseconds; Date.now unless a test gives another. */
+  readonly clock?: () => number;
 };
 
 export type WardsDiscoverLine =
@@ -691,6 +732,8 @@ export type WardsDiscoverLine =
       readonly candidates: number;
       readonly accepted: number;
       readonly rejected: number;
+      /** Candidates the pass has still to search: the next run goes on with them. */
+      readonly remaining?: number;
     }
   | { readonly state: string; readonly skipped: 'no_base' | 'no_template' };
 
@@ -716,6 +759,14 @@ export function renderBoundarySources(entries: readonly BoundarySource[]): strin
     }
   }
   return `${BOUNDARY_SOURCES_HEADER}${stringifyYaml(rows, { lineWidth: 0, singleQuote: true })}`;
+}
+
+/** `--budget-minutes`: undefined when absent, null when it is not a whole number from 1 to 360. */
+function wardBudget(value: string | undefined): number | null | undefined {
+  if (value === undefined) return undefined;
+  if (!/^\d{1,3}$/.test(value)) return null;
+  const minutes = Number(value);
+  return minutes >= 1 && minutes <= WARD_BUDGET_MAX ? minutes : null;
 }
 
 /** `--kinds`: a comma list of the unit kinds, each once, or null. */
@@ -766,12 +817,19 @@ async function addBoundarySources(path: string, entries: readonly BoundarySource
  * template), searched in both catalogs (discoverWards); each state's accepted layers are written
  * to data/boundary_sources.yaml before the next state is searched, except in a dry run. A state
  * with no stage 1 or stage 3 output is skipped.
+ * Each state's journal (reports/wards/<ST>.journal.json) carries a pass over its candidates across
+ * runs: the layers it kept are registered first, so `base` draws them even when this run searches
+ * nothing, and the candidates the pass has searched are not searched again until it is complete.
+ * With `budgetMinutes`, no candidate is started once the run has spent them; the journal keeps
+ * where it stopped and the next run goes on from there.
  */
 export async function runWardsDiscover(
   ctx: RunContext,
   opts: WardsDiscoverOptions,
 ): Promise<WardsDiscoverResult> {
   const path = join(dataDir(), 'boundary_sources.yaml');
+  const clock = opts.clock ?? Date.now;
+  const deadline = opts.budgetMinutes === undefined ? null : clock() + opts.budgetMinutes * 60_000;
   let registered: BoundarySource[] = [...(await loadBoundarySources())];
   const listings = new Map<string, Map<string, ParsedListingRow>>();
   const lines: WardsDiscoverLine[] = [];
@@ -805,13 +863,43 @@ export async function runWardsDiscover(
     const candidates = (opts.kinds ?? WARD_KINDS).flatMap((kind) =>
       wardCandidates(state, template.template, units, [kind]),
     );
-    if (!opts.dryRun) registered = [...(await loadBoundarySources())];
-    const found = await discoverWards(ctx, { state, candidates, registered });
+    const journal = await readWardJournal(ctx, state);
+    const kept = journal?.accepted ?? [];
+    if (!opts.dryRun) {
+      if (kept.length > 0) await addBoundarySources(path, kept);
+      registered = [...(await loadBoundarySources())];
+    } else {
+      const places = new Set(registered.map((entry) => entry.place_geoid));
+      registered = [...registered, ...kept.filter((entry) => !places.has(entry.place_geoid))];
+    }
+    const resumed = journal !== null && !journal.complete;
+    const found = await discoverWards(ctx, {
+      state,
+      candidates,
+      registered,
+      skip: new Set(resumed ? journal.searched : []),
+      previousReport: resumed ? await readWardReport(ctx, state) : [],
+      deadline,
+      clock,
+    });
+    const next = nextWardJournal(journal, {
+      state,
+      today: ctx.today,
+      candidates,
+      searched: found.searched,
+      accepted: found.accepted,
+    });
+    await ctx.bucket.putJson(wardJournalKey(state), next, WardJournalSchema);
+    const done = new Set(next.searched);
+    const remaining = next.complete
+      ? 0
+      : candidates.filter((city) => !done.has(city.unitKey)).length;
     lines.push({
       state,
       candidates: candidates.length,
       accepted: found.accepted.length,
       rejected: found.report.length,
+      ...(remaining > 0 ? { remaining } : {}),
     });
     if (found.accepted.length > 0) {
       registered = [...registered, ...found.accepted];
@@ -834,8 +922,11 @@ function wardsDiscoverCommand(deps: CliDeps): Command {
       const states = args.states;
       if (
         states === null ||
-        [...args.flags.keys()].some((flag) => flag !== WARD_KINDS_FLAG) ||
+        [...args.flags.keys()].some(
+          (flag) => flag !== WARD_KINDS_FLAG && flag !== WARD_BUDGET_FLAG,
+        ) ||
         wardKinds(args.flags.get(WARD_KINDS_FLAG)) === null ||
+        wardBudget(args.flags.get(WARD_BUDGET_FLAG)) === null ||
         (states !== 'all' && states.includes('US'))
       ) {
         console.error(`usage: pnpm run pipeline ${WARDS_DISCOVER_USAGE}`);
@@ -850,16 +941,18 @@ function wardsDiscoverCommand(deps: CliDeps): Command {
           ? PIPELINE_STATES.map((row) => row.code).filter((code) => code !== 'US')
           : [...wanted]
       ).sort();
+      const budgetMinutes = wardBudget(args.flags.get(WARD_BUDGET_FLAG)) ?? undefined;
       const result = await (deps.wardsDiscover ?? runWardsDiscover)(ctx, {
         states,
         dryRun: args.dryRun,
         kinds: wardKinds(args.flags.get(WARD_KINDS_FLAG)) ?? WARD_KINDS,
+        ...(budgetMinutes === undefined ? {} : { budgetMinutes }),
       });
       for (const line of result.lines) {
         console.log(
           'skipped' in line
             ? `wards discover ${line.state}: skipped ${line.skipped}`
-            : `wards discover ${line.state}: candidates=${String(line.candidates)} accepted=${String(line.accepted)} rejected=${String(line.rejected)}`,
+            : `wards discover ${line.state}: candidates=${String(line.candidates)} accepted=${String(line.accepted)} rejected=${String(line.rejected)}${line.remaining === undefined ? '' : ` remaining=${String(line.remaining)}`}`,
         );
       }
       console.log(`wards discover: ${String(result.added)} entries added`);
@@ -876,10 +969,14 @@ const SEED_USAGE = `usage: pnpm run pipeline ${SEED_LINE}`;
 const SEED_FLAGS: ReadonlySet<string> = new Set(['dataset', 'edition', 'file', 'source-url']);
 const PLAN_OUT = 'plan-out';
 
+/** `base --part websites`: step 10 alone on the state's newest stage 1 output (D-320, PIPE-base-load). */
+const BASE_PARTS: readonly NonNullable<StageOptions['part']>[] = ['websites'];
+
 /**
  * A stage command: the module over `--state`, or with `--plan-out` only the states it would run.
- * With `refresh`, it also takes `--refresh <part>` (`base --refresh budgets`, PIPE-budgets); any
- * other value is a usage error.
+ * With `refresh`, it also takes `--refresh <part>` (`base --refresh budgets`, PIPE-budgets); with
+ * `parts`, `--part <part>` (`base --part websites`). Any other value, or both flags at once, is a
+ * usage error.
  */
 function stageCommand(opts: {
   name: StageCommandName;
@@ -887,10 +984,13 @@ function stageCommand(opts: {
   needsFetcher: boolean;
   module: StageModule;
   refresh?: readonly NonNullable<StageOptions['refresh']>[];
+  parts?: readonly NonNullable<StageOptions['part']>[];
 }): Command {
   const refreshParts = opts.refresh ?? [];
+  const stageParts = opts.parts ?? [];
   const refreshUsage = refreshParts.length === 0 ? '' : ` [--refresh ${refreshParts.join('|')}]`;
-  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}`;
+  const partUsage = stageParts.length === 0 ? '' : ` [--part ${stageParts.join('|')}]`;
+  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}${partUsage}`;
   return {
     name: opts.name,
     usage,
@@ -899,11 +999,19 @@ function stageCommand(opts: {
       const refreshValue = args.flags.get(REFRESH);
       const refresh =
         refreshValue === undefined ? undefined : refreshParts.find((part) => part === refreshValue);
+      const partValue = args.flags.get(PART);
+      const part =
+        partValue === undefined ? undefined : stageParts.find((value) => value === partValue);
       if (
         [...args.flags.keys()].some(
-          (flag) => flag !== PLAN_OUT && !(flag === REFRESH && refreshParts.length > 0),
+          (flag) =>
+            flag !== PLAN_OUT &&
+            !(flag === REFRESH && refreshParts.length > 0) &&
+            !(flag === PART && stageParts.length > 0),
         ) ||
-        (refreshValue !== undefined && refresh === undefined)
+        (refreshValue !== undefined && refresh === undefined) ||
+        (partValue !== undefined && part === undefined) ||
+        (refresh !== undefined && part !== undefined)
       ) {
         console.error(`usage: pnpm run pipeline ${usage}`);
         return 2;
@@ -920,6 +1028,7 @@ function stageCommand(opts: {
       const { exitCode, summaries } = await runStage(opts.module, ctx, args.states ?? 'all', {
         dryRun: args.dryRun,
         ...(refresh === undefined ? {} : { refresh }),
+        ...(part === undefined ? {} : { part }),
       });
       if (args.dryRun) {
         for (const summary of summaries) {
@@ -3109,16 +3218,21 @@ const aiForecastCommand: Command = {
 const RECORDS_CONGRESS_USAGE = 'records-congress [--today] [--dry-run]';
 const RECORDS_DAILY_PLAN_USAGE = 'records-daily-plan';
 const RECORDS_LOCAL_USAGE =
-  'records-local --state <ST,ST|all> [--dry-run], records-local --plan, records-local --daily [--dry-run], records-local --discover --out <dir> [--names-file <path>], or records-local --intake --client <slug> --out <dir> [--save-fixtures]';
+  'records-local --state <ST,ST|all> [--with-discovery] [--dry-run], records-local --plan, records-local --daily [--dry-run], records-local --socrata-catalog [--dry-run], records-local --discover --out <dir> [--names-file <path>], or records-local --intake --client <slug> --out <dir> [--save-fixtures]';
 const RECORDS_LOCAL = 'records-local';
 /** `records-local --discover`, `--intake` and `--save-fixtures`, renamed before parseArgs. */
 const LOCAL_DISCOVER = 'local-discover';
 const LOCAL_INTAKE = 'local-intake';
 const LOCAL_SAVE_FIXTURES = 'local-save-fixtures';
+/** `records-local --with-discovery` and `--socrata-catalog`, renamed before parseArgs (D-945). */
+const LOCAL_WITH_DISCOVERY = 'local-with-discovery';
+const LOCAL_SOCRATA_CATALOG = 'local-socrata-catalog';
 const LOCAL_TOOL_SWITCHES: ReadonlyMap<string, string> = new Map([
   ['--discover', LOCAL_DISCOVER],
   ['--intake', LOCAL_INTAKE],
   ['--save-fixtures', LOCAL_SAVE_FIXTURES],
+  ['--with-discovery', LOCAL_WITH_DISCOVERY],
+  ['--socrata-catalog', LOCAL_SOCRATA_CATALOG],
 ]);
 const NAMES_FILE = 'names-file';
 const CLIENT = 'client';
@@ -3727,15 +3841,25 @@ function recordsLocalCommand(deps: CliDeps): Command {
     name: RECORDS_LOCAL,
     usage: RECORDS_LOCAL_USAGE,
     description:
-      "read every local body of the states asked into the local stage output (--state), print the states with local bodies (--plan), read the day's changed Legistar events and minutes (--daily), probe for Legistar clients into a folder (--discover), or report one client's actions and save its fixtures (--intake)",
+      "read every local body of the states asked into the local stage output (--state, continuing the month's Legistar discovery with --with-discovery), print the states with local bodies (--plan), read the day's changed Legistar events and minutes (--daily), list the Socrata catalog's council vote sets (--socrata-catalog), probe for Legistar clients into a folder (--discover), or report one client's actions and save its fixtures (--intake)",
     needsFetcher: (args) => !args.flags.has(LOCAL_PLAN),
     beforeEnv(args) {
       if (args.flags.has(LOCAL_DISCOVER) || args.flags.has(LOCAL_INTAKE)) {
+        if (args.flags.has(LOCAL_WITH_DISCOVERY) || args.flags.has(LOCAL_SOCRATA_CATALOG)) {
+          return usageExit(RECORDS_LOCAL_USAGE);
+        }
         return Promise.resolve(localToolBeforeEnv(args));
       }
       const usageCode = () => usageExit(RECORDS_LOCAL_USAGE);
-      if (args.states !== null || args.flags.size !== 1) {
+      const withDiscovery = args.flags.has(LOCAL_WITH_DISCOVERY);
+      if (args.states !== null || args.flags.size !== (withDiscovery ? 2 : 1)) {
         return usageCode();
+      }
+      if (withDiscovery && !args.flags.has(LOCAL_STATES)) {
+        return usageCode();
+      }
+      if (args.flags.has(LOCAL_SOCRATA_CATALOG)) {
+        return Promise.resolve(null);
       }
       if (args.flags.has(LOCAL_PLAN)) {
         if (args.dryRun) return usageCode();
@@ -3763,6 +3887,7 @@ function recordsLocalCommand(deps: CliDeps): Command {
           const result = await (deps.runRecordsLocal ?? runRecordsLocal)(ctx, {
             states: statesOf(args),
             files,
+            ...(args.flags.has(LOCAL_WITH_DISCOVERY) ? { withDiscovery: true } : {}),
           });
           if (args.dryRun) {
             console.log(
@@ -3777,6 +3902,9 @@ function recordsLocalCommand(deps: CliDeps): Command {
           }
           return fullBundleMissing(ctx, error);
         }
+      }
+      if (args.flags.has(LOCAL_SOCRATA_CATALOG)) {
+        return runSocrataCatalog(deps, ctx);
       }
       const result = await localDaily(ctx, ctx.now);
       if (result.skipped !== null) {
@@ -3821,6 +3949,7 @@ const AUDIT_DRAWS: readonly NonNullable<AuditCommand['draw']>[] = [
   'monthly',
   'recall',
   'fairness',
+  'minutes',
 ];
 
 /** The usage line on standard error and exit 2. */
@@ -3917,10 +4046,17 @@ function auditCommandOf(args: ParsedArgs): AuditCommand | null {
   ) {
     return null;
   }
+  // `--state <ST>`: the minutes draw and its check take one state code (D-942 O-Q).
+  let state: string | null = null;
+  if (args.states !== null) {
+    if (args.states === 'all' || args.states.length !== 1) return null;
+    state = args.states[0] ?? null;
+  }
   return {
     body,
     draw: draw === undefined ? null : (draw as AuditCommand['draw']),
     check: check !== undefined,
+    ...(state === null ? {} : { state }),
   };
 }
 
@@ -3929,6 +4065,231 @@ function fullBundleMissing(ctx: RunContext, error: unknown): number {
   if (!(error instanceof FullBundleMissingError)) throw error;
   ctx.log.error('full_bundle_missing', {});
   return 1;
+}
+
+// --- the Socrata catalog check of records-local (DATA-records-socrata-vote-sets) ---
+
+const SocrataCatalogReportSchema = z.strictObject({
+  month: z.string().regex(/^\d{4}-\d{2}$/),
+  searched_at: z.string(),
+  candidates: z
+    .array(
+      z.strictObject({
+        domain: z.string(),
+        dataset_id: z.string(),
+        name: z.string(),
+        attribution: z.string().nullable(),
+        licence: z.string().nullable(),
+        updated_at: z.string().nullable(),
+        resource_url: z.string(),
+        fields: z.array(z.string()),
+        roles: z.strictObject({
+          member: z.array(z.string()),
+          vote: z.array(z.string()),
+          date: z.array(z.string()),
+        }),
+        government: z.enum(['gov', 'us', 'census_website']),
+        queries: z.array(z.string()),
+        listed: z.boolean(),
+      }),
+    )
+    .max(10_000),
+});
+
+/** `reports/records/discovery/<YYYY-MM>/socrata.json`: the month's catalog candidates. */
+export function socrataCatalogReportKey(month: string): string {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new RangeError('not a month');
+  return `reports/records/discovery/${month}/socrata.json`;
+}
+
+/**
+ * `records-local --socrata-catalog` (DATA-records-socrata-vote-sets): the catalog's searches only,
+ * written as the month's candidates; no data request is made to any set. A refused or failed
+ * search exits 1.
+ */
+async function runSocrataCatalog(deps: CliDeps, ctx: RunContext): Promise<number> {
+  let candidates: readonly VoteSetCandidate[];
+  try {
+    candidates = await (deps.searchVoteSets ?? ((c: RunContext) => searchVoteSets(c)))(ctx);
+  } catch (error) {
+    ctx.log.error('socrata_catalog.failed', {
+      error: error instanceof Error ? error.name : 'unknown',
+    });
+    return 1;
+  }
+  const month = ctx.today.slice(0, 7);
+  const report = SocrataCatalogReportSchema.parse({
+    month,
+    searched_at: ctx.now.toISOString(),
+    candidates: candidates.map((candidate) => ({
+      domain: candidate.domain,
+      dataset_id: candidate.datasetId,
+      name: candidate.name,
+      attribution: candidate.attribution,
+      licence: candidate.licence,
+      updated_at: candidate.updatedAt,
+      resource_url: candidate.resourceUrl,
+      fields: [...candidate.fields],
+      roles: {
+        member: [...candidate.roles.member],
+        vote: [...candidate.roles.vote],
+        date: [...candidate.roles.date],
+      },
+      government: candidate.government,
+      queries: [...candidate.queries],
+      listed: candidate.listed,
+    })),
+  });
+  await ctx.bucket.putJson(socrataCatalogReportKey(month), report, SocrataCatalogReportSchema);
+  console.log(
+    `${ctx.bucket.dryRun ? 'dry run ' : ''}socrata catalog ${month}: ${String(report.candidates.length)} candidates`,
+  );
+  return 0;
+}
+
+// --- records-minutes (PIPE-records-minutes, D-942 O-Q) ---
+
+const RECORDS_MINUTES = 'records-minutes';
+const RECORDS_MINUTES_USAGE =
+  'records-minutes --state <ST,ST|all> [--dry-run], or records-minutes --discover --state <ST,ST|all> [--max-units <n>] [--dry-run]';
+/** `records-minutes --state <v>` and `--discover`, renamed before parseArgs (any two-letter code passes). */
+const MINUTES_STATES = 'minutes-states';
+const MINUTES_DISCOVER = 'minutes-discover';
+const MAX_UNITS = 'max-units';
+
+/**
+ * Before `parseArgs`: `records-minutes --state <v>` (or `--state=<v>`) is checked against
+ * `^(all|[A-Z]{2}(,[A-Z]{2})*)$` and handed on as the flag `minutes-states`; `--discover` becomes
+ * the flag `minutes-discover`. A missing or malformed value, or a word naming an inner flag,
+ * prints the usage and returns 2. Any other command's words are unchanged.
+ */
+function recordsMinutesBeforeParse(argv: readonly string[]): readonly string[] | 2 {
+  if (argv[0] !== RECORDS_MINUTES) {
+    return argv;
+  }
+  const usageCode = (): 2 => {
+    console.error(`usage: pnpm run pipeline ${RECORDS_MINUTES_USAGE}`);
+    return 2;
+  };
+  const out: string[] = [];
+  for (let at = 0; at < argv.length; at += 1) {
+    const word = argv[at] ?? '';
+    if (word === '--discover') {
+      out.push(`--${MINUTES_DISCOVER}=on`);
+      continue;
+    }
+    if (word.startsWith(`--${MINUTES_STATES}`) || word.startsWith(`--${MINUTES_DISCOVER}`)) {
+      return usageCode();
+    }
+    const named = /^--states?(=|$)/.exec(word);
+    if (named === null) {
+      out.push(word);
+      continue;
+    }
+    const inline = named[1] === '=';
+    const value = inline ? word.slice(word.indexOf('=') + 1) : argv[at + 1];
+    if (value === undefined || !LOCAL_STATE_VALUE.test(value)) {
+      return usageCode();
+    }
+    out.push(`--${MINUTES_STATES}=${value}`);
+    if (!inline) at += 1;
+  }
+  return out;
+}
+
+/** The `--max-units` of `records-minutes --discover`: 1 to 100,000; undefined when not valid. */
+function maxUnitsOf(args: ParsedArgs): number | undefined {
+  const value = args.flags.get(MAX_UNITS);
+  if (value === undefined) return MINUTES_DISCOVERY_MAX_UNITS;
+  if (!/^[1-9]\d{0,5}$/.test(value)) return undefined;
+  const n = Number(value);
+  return n <= 100_000 ? n : undefined;
+}
+
+/**
+ * `records-minutes --state <ST,ST|all>` (PIPE-records-minutes steps 3 to 8): stage
+ * `s13-records-minutes` for those states; a state with no minutes bodies file has nothing to do.
+ * Exit 1 with no published full bundle when a text is to be linked (`full_bundle_missing`) or when
+ * a state's output failed to write. `records-minutes --discover --state <...> [--max-units <n>]`
+ * (step 2): the states whose discovery is older than 30 days first, at most `--max-units` units
+ * (400 when absent) in the run; prints one line per state.
+ */
+function recordsMinutesCommand(deps: CliDeps): Command {
+  const filesOf = (): LoadedRecordsFiles | null => {
+    if (deps.recordsLocalFiles !== undefined) return deps.recordsLocalFiles();
+    try {
+      return loadRecordsFiles(repoRoot());
+    } catch (error) {
+      if (error instanceof DataFileError) {
+        for (const problem of error.problems) console.error(problem);
+        return null;
+      }
+      throw error;
+    }
+  };
+  const statesOf = (args: ParsedArgs): readonly string[] | 'all' => {
+    const value = args.flags.get(MINUTES_STATES) ?? '';
+    return value === 'all' ? 'all' : value.split(',');
+  };
+  return {
+    name: RECORDS_MINUTES,
+    usage: RECORDS_MINUTES_USAGE,
+    description:
+      "check each minutes body's index page and read its new minutes into the minutes stage output (--state), or find the minutes bodies of the states' governments on their own sites (--discover)",
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      const discover = args.flags.has(MINUTES_DISCOVER);
+      const allowed = discover ? [MINUTES_STATES, MINUTES_DISCOVER, MAX_UNITS] : [MINUTES_STATES];
+      if (
+        args.states !== null ||
+        !args.flags.has(MINUTES_STATES) ||
+        [...args.flags.keys()].some((flag) => !allowed.includes(flag)) ||
+        (discover && maxUnitsOf(args) === undefined)
+      ) {
+        return usageExit(RECORDS_MINUTES_USAGE);
+      }
+      return Promise.resolve(filesOf() === null ? 1 : null);
+    },
+    async run(ctx, args) {
+      const files = filesOf();
+      if (files === null) return 1;
+      try {
+        if (args.flags.has(MINUTES_DISCOVER)) {
+          const results = await (deps.runMinutesDiscovery ?? runMinutesDiscovery)(ctx, {
+            states: statesOf(args),
+            maxUnits: maxUnitsOf(args) ?? MINUTES_DISCOVERY_MAX_UNITS,
+            files,
+          });
+          for (const result of results) {
+            console.log(
+              `${ctx.bucket.dryRun ? 'dry run ' : ''}state=${result.state} crawled=${String(result.crawled)} found=${String(result.found)} bodies=${String(result.file.bodies.length)} completed=${String(result.completed)}`,
+            );
+          }
+          return 0;
+        }
+        const result = await (deps.runRecordsMinutes ?? runRecordsMinutes)(ctx, {
+          states: statesOf(args),
+          files,
+        });
+        if (args.dryRun) {
+          console.log(
+            `dry run ${RECORDS_MINUTES}: ${result.files.length.toString()} files; ${result.checks.map((check) => `${check.name}=${check.detail}`).join(' ')}`,
+          );
+        }
+        // The states whose output was written and that records-build knows (a scope of
+        // bodies.yaml), for the daily job's builds (12b 8.3).
+        const scopes = new Set((files.bodies ?? []).map((body) => body.scope));
+        const written = result.checks
+          .filter((check) => check.passed && check.name.startsWith('minutes_output:'))
+          .map((check) => check.name.slice('minutes_output:'.length))
+          .filter((state) => scopes.has(state));
+        console.log(`states=${JSON.stringify(written)}`);
+        return result.checks.some((check) => !check.passed) ? 1 : 0;
+      } catch (error) {
+        return fullBundleMissing(ctx, error);
+      }
+    },
+  };
 }
 
 /**
@@ -4010,9 +4371,25 @@ function recordsCommands(deps: CliDeps): Command[] {
       description: "draw an audit worksheet, or check a body's committed audits file",
       needsFetcher: () => false,
       beforeEnv(args) {
-        const cmd = onlyFlags(args, ['body', 'draw', CHECK]) ? auditCommandOf(args) : null;
+        const cmd = onlyFlags(args, ['body', 'draw', CHECK], true) ? auditCommandOf(args) : null;
         if (cmd === null || auditCommandProblem(cmd) !== null) {
           return usageExit(RECORDS_AUDIT_USAGE);
+        }
+        if (cmd.check && cmd.state !== undefined && cmd.state !== null) {
+          // The minutes check reads the repository only, as the body check does.
+          return Promise.resolve(
+            runMinutesAuditCheck(
+              cmd.state,
+              dataDir(),
+              new Date().toISOString().slice(0, 10),
+              (line) => {
+                console.log(line);
+              },
+              (line) => {
+                console.error(line);
+              },
+            ),
+          );
         }
         if (cmd.check && cmd.body !== null) {
           // The check reads the repository only: no environment and no bucket.
@@ -5184,6 +5561,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.base,
       refresh: REFRESH_PARTS,
+      parts: BASE_PARTS,
     }),
     stageCommand({ name: 'known', states: 'ST,ST|all', needsFetcher: true, module: stages.known }),
     stageCommand({ name: 'coops', states: 'ST,ST|all', needsFetcher: true, module: stages.coops }),
@@ -5255,12 +5633,15 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     recordsIntakeCommand(),
     recordsDailyPlanCommand(deps),
     recordsLocalCommand(deps),
+    recordsMinutesCommand(deps),
     ...recordsCommands(deps),
     ...aiCommands({
       aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY),
       // The spike's open runs hold their own entries (PIPE-spike-labels); the records label
       // source resolves every other entry.
       labels: recordsAndSpikeLabelSource,
+      // The minutes passes read the minutes bodies files and the text cache (D-942 O-Q).
+      minutes: minutesResolver,
     }),
     spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     spikeDonorsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
@@ -6322,7 +6703,11 @@ export async function main(
   if (localTools === 2) {
     return localTools;
   }
-  const expanded = recordsStatesBeforeParse(localTools, deps.makeLogger('info'));
+  const minutesWords = recordsMinutesBeforeParse(localTools);
+  if (minutesWords === 2) {
+    return minutesWords;
+  }
+  const expanded = recordsStatesBeforeParse(minutesWords, deps.makeLogger('info'));
   if (expanded === 1 || expanded === 2) {
     return expanded;
   }
@@ -6480,7 +6865,7 @@ export async function main(
     return 2;
   }
   if (args.flags.has(PART) && !PART_COMMANDS.has(name)) {
-    console.error(`--part is an option of results, spike-labels and spike-donors only`);
+    console.error(`--part is an option of base, results, spike-labels and spike-donors only`);
     console.error(`usage: pnpm run pipeline ${command.usage}`);
     return 2;
   }
