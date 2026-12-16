@@ -1,0 +1,19 @@
+{
+  "kind": "derived",
+  "sha256": "cb7980c77cf9eb1e756903aa1ce742d0a3c52444d335bd0faa721387d2b4ff69",
+  "contentType": "application/json",
+  "description": "Wyoming's city and school_district units of stage 1 (stage-out/s01-base/WY/jurisdictions, finished 2026-12-14T05:07:12.184Z) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME, POPULATION and (school districts) SCHOOL_LEVEL_DESCRIPTION of the listing row of the same PID6, in key order",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "be55433fd28a8885b0e1f20775585cc81c18f06c",
+    "paths": [
+      "pipeline/stages/s01-base.ts",
+      "pipeline/stages/pilots/harness.ts"
+    ]
+  }
+}

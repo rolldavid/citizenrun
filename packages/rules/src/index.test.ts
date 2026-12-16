@@ -275,6 +275,13 @@ import { wvPartyPart } from './states/wv/party.ts';
 import { wvSchoolsPart } from './states/wv/schools.ts';
 import { wvSpecialDistrictsPart } from './states/wv/special-districts.ts';
 import { wvStatewidePart } from './states/wv/statewide.ts';
+import { wyCountiesPart } from './states/wy/counties.ts';
+import { wyCourtsPart } from './states/wy/courts.ts';
+import { wyMunicipalPart } from './states/wy/municipal.ts';
+import { wyPartyPart } from './states/wy/party.ts';
+import { wySchoolsPart } from './states/wy/schools.ts';
+import { wySpecialDistrictsPart } from './states/wy/special-districts.ts';
+import { wyStatewidePart } from './states/wy/statewide.ts';
 
 describe('@citizenrun/rules', () => {
   it('the five pilot states have modules', async () => {
@@ -286,7 +293,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(46);
+      expect(STATE_MODULES.size).toBe(47);
     });
   });
 
@@ -347,6 +354,7 @@ describe('@citizenrun/rules', () => {
         'WA',
         'WI',
         'WV',
+        'WY',
       ]);
     });
   });
@@ -1528,6 +1536,37 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('vt_primary_general');
       expect(rules?.trackSets).toContain('vt_muni_australian');
+      expect(entry.rulesFor('PR')).toBeNull();
+    });
+  });
+
+  it('rulesFor returns WY', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('WY');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('WY');
+      expect(STATE_MODULES.get('WY')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...wyStatewidePart.schedules,
+        ...wyCountiesPart.schedules,
+        ...wyMunicipalPart.schedules,
+        ...wySchoolsPart.schedules,
+        ...wySpecialDistrictsPart.schedules,
+        ...wyCourtsPart.schedules,
+        ...wyPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...wyStatewidePart.trackSets,
+        ...wyCountiesPart.trackSets,
+        ...wyMunicipalPart.trackSets,
+        ...wySchoolsPart.trackSets,
+        ...wySpecialDistrictsPart.trackSets,
+        ...wyCourtsPart.trackSets,
+        ...wyPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('wy_primary_general');
+      expect(rules?.trackSets).toContain('wy_partisan');
       expect(entry.rulesFor('PR')).toBeNull();
     });
   });
