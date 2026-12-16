@@ -145,14 +145,18 @@ describe('patchFeedItem', () => {
 
     const atZero = postItem(
       3,
-      fixtureFeedPost(72, { counts: { likes: 0, comments: 0, reposts: 0 } }),
+      fixtureFeedPost(72, {
+        viewer: { ...post.viewer, liked: true },
+        counts: { likes: 0, comments: 0, reposts: 0 },
+      }),
     );
     const unliked = patchFeedItem(atZero, {
       entity: 'post',
-      id: fixtureFeedPost(72).id,
+      id: atZero.post.id,
       liked: false,
       likesDelta: -1,
     });
+    expect(unliked.type === 'post' && unliked.post.viewer.liked).toBe(false);
     expect(unliked.type === 'post' && unliked.post.counts.likes).toBe(0);
   });
 

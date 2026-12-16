@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { replaceEqualDeep, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Query, QueryClient, QueryFilters } from '@tanstack/react-query';
 
 import { reportOptimisticFailure } from '@/lib/optimistic-failures';
@@ -9,7 +9,9 @@ export type CachePlace = {
   filters: QueryFilters;
   patch: (data: unknown) => unknown;
   field?: string;
-  confirm?: (data: unknown, response: unknown) => unknown;
+  // Paginated places reapply pending changes as each read lands, including the initial read.
+  replayOnRead?: boolean;
+  confirm?: (query: Query, data: unknown, response: unknown) => unknown;
 };
 export type OptimisticToggleOptions<V> = {
   mutationFn: (vars: V) => Promise<unknown>;
@@ -29,6 +31,33 @@ type Change = {
 // even when a repeated press made no visible change.
 const pending = new WeakMap<Query, Map<string, Change[]>>();
 type Snapshot = { query: Query; field: string; change: Change }[];
+
+/** A local edit is not a successful fetch. Keep the error, cursor and timestamps intact. */
+export function writeCachePatch(query: Query, value: unknown): void {
+  const { data, dataUpdateCount } = query.state;
+  const next = replaceEqualDeep(data, value);
+  if (next !== data && next !== undefined) {
+    query.setState({ data: next, dataUpdateCount: dataUpdateCount + 1 });
+  }
+}
+
+/** Rebase each rollback on the incoming data, in press order within each field. */
+export function replayOptimisticChanges(
+  query: Query,
+  incoming: unknown,
+  merge: (previous: unknown, received: unknown) => unknown,
+): unknown {
+  let data = incoming;
+  for (const changes of pending.get(query)?.values() ?? []) {
+    for (const change of changes) {
+      if (!change.place.replayOnRead) continue;
+      change.before = merge(change.before, data);
+      if (change.outcome?.ok !== false) data = change.place.patch(data);
+      change.after = merge(change.after, data);
+    }
+  }
+  return data;
+}
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -75,7 +104,7 @@ function settle(
       const last = changes.at(-1);
       if (!last?.outcome) break;
       if (last.outcome.ok) {
-        data = last.place.confirm?.(data, last.outcome.response) ?? data;
+        data = last.place.confirm?.(query, data, last.outcome.response) ?? data;
         changes.length = 0;
       } else {
         data = undo(last.before, last.after, data);
@@ -85,7 +114,7 @@ function settle(
     if (!changes.length) fields?.delete(field);
     if (data !== current) {
       void query.cancel({ revert: true });
-      client.setQueryData(query.queryKey, data);
+      writeCachePatch(query, data);
     }
   }
 }
@@ -111,9 +140,10 @@ export function useOptimisticToggle<V>(options: OptimisticToggleOptions<V>): {
           const change: Change = { before: undefined, after: undefined, place };
           const apply = () => {
             change.before = query.state.data;
-            change.after = client.setQueryData(query.queryKey, place.patch);
+            writeCachePatch(query, place.patch(change.before));
+            change.after = query.state.data;
           };
-          if (query.state.data === undefined) {
+          if (query.state.data === undefined && !place.replayOnRead) {
             // The first read may already contain the entity selected in the aside.
             // Apply in press order when it arrives, unless the write already failed.
             const read = query.promise;
@@ -129,13 +159,13 @@ export function useOptimisticToggle<V>(options: OptimisticToggleOptions<V>): {
                 }
                 apply();
                 if (change.outcome?.ok && place.confirm) {
-                  const confirmed = place.confirm(change.after, change.outcome.response);
-                  if (confirmed !== change.after) client.setQueryData(query.queryKey, confirmed);
+                  const confirmed = place.confirm(query, change.after, change.outcome.response);
+                  writeCachePatch(query, confirmed);
                 }
               },
               () => undefined,
             );
-          } else {
+          } else if (query.state.data !== undefined) {
             // Cancellation reverts synchronously. Patch before a cancelled cursor resumes.
             void query.cancel({ revert: true });
             apply();

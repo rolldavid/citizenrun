@@ -1,8 +1,9 @@
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { it, expect, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { pressOrder } from '@/ui/components/__fixtures__/following-link';
 import { homeFeed, homeNoLocation } from '../view-models/home.fixtures';
 import { FeedItemView, useFeedCanvases } from './feed-items';
 import type { Row } from './feed-items';
@@ -10,10 +11,11 @@ import { menuFor } from './home-overlays';
 import { presentReasonLabel } from './present-home';
 vi.mock('expo-router', async () => {
   const { routerModule } = await import('@/test/router-mock');
-  const { TestLink, useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  const { useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  const { FollowingLink } = await import('@/ui/components/__fixtures__/following-link');
   return {
     ...routerModule,
-    Link: TestLink,
+    Link: FollowingLink,
     useRouter: () => ({ push: () => undefined }),
     useIsFocused: useTestIsFocused,
     useNavigation: useTestNavigation,
@@ -33,13 +35,19 @@ const i18n = createI18n();
 const t = i18n.t.bind(i18n) as unknown as TFunction;
 const ctx = { locale: 'en', now: new Date('2026-10-02T00:00:00Z') };
 const data = homeFeed.data;
-function Item({ row }: { row: Row }) {
+function Item({
+  row,
+  onOpenItem = data.onOpenItem,
+}: {
+  row: Row;
+  onOpenItem?: typeof data.onOpenItem;
+}) {
   const canvases = useFeedCanvases(data.items, t, ctx);
   return (
     <FeedItemView
       offline={false}
       row={row}
-      data={data}
+      data={{ ...data, onOpenItem }}
       t={t}
       ctx={ctx}
       canPlay={false}
@@ -48,6 +56,37 @@ function Item({ row }: { row: Row }) {
     />
   );
 }
+it('opens comments once with the feed item before following the post link', () => {
+  const row = data.items.find((item) => item.kind === 'post');
+  if (!row) throw new Error('missing post');
+  pressOrder.length = 0;
+  const open = vi.fn(() => pressOrder.push('open'));
+  renderWithProviders(<Item row={row} onOpenItem={open} />);
+  const comments = screen.getByTestId('feed.item-comments');
+  expect(comments.getAttribute('href')).toBe(row.post.href);
+  fireEvent.click(comments);
+  expect(open).toHaveBeenCalledExactlyOnceWith(row.item.id, null);
+  expect(pressOrder).toEqual(['open', `follow ${row.post.href}`]);
+});
+
+it('uses the office destination for the filing header and the candidate for the box', () => {
+  const row = data.items.find((item) => item.item.type === 'new_filing');
+  if (row?.kind !== 'office') throw new Error('missing filing');
+  const open = vi.fn();
+  renderWithProviders(<Item row={row} onOpenItem={open} />);
+  const header = screen.getByTestId('feed.item-header');
+  const box = screen.getByTestId('feed.item-box');
+  expect(header.getAttribute('href')).toBe(row.office.href);
+  expect(box.getAttribute('href')).toBe(row.boxHref);
+  expect(row.boxHref).not.toBe(row.office.href);
+  fireEvent.click(header);
+  fireEvent.click(box);
+  expect(open.mock.calls).toEqual([
+    [row.item.id, null, row.office.href],
+    [row.item.id, null],
+  ]);
+});
+
 it('draws each populated feed row and device prompt without leaking interpolation markers', () => {
   setViewport(360, 740);
   for (const row of [...data.items, ...homeNoLocation.data.items.slice(0, 1)]) {

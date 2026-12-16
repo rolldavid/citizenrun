@@ -15,6 +15,7 @@ import { feedQueryKey } from '@/lib/optimistic-feed';
 import type { FeedInfiniteData } from '@/lib/optimistic-feed';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
+import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 
 import { useFeed } from './use-feed';
@@ -73,6 +74,43 @@ function holdRequests(): () => void {
 }
 
 describe('useHideFeedItem', () => {
+  it('rejects an offline hide immediately and leaves nothing to send on reconnect', async () => {
+    const { hook, feed } = mount();
+    queryClientFake.setOnline(false);
+    await act(async () => {
+      await expect(hook.result.current.hide(TARGET)).resolves.toMatchObject({ ok: false });
+    });
+    expect(hook.result.current.pendingKeys.size).toBe(0);
+    expect(hook.client.getMutationCache().getAll()).toHaveLength(0);
+    await act(async () => {
+      queryClientFake.setOnline(true);
+      await hook.client.resumePausedMutations();
+    });
+    expect(stub.requests).toHaveLength(0);
+    expect(hook.client.getQueryData(feedQueryKey())).toBe(feed);
+  });
+
+  it('does not hide a matching key in a replacement session', async () => {
+    stub.use([{ method: 'POST', path: HIDE_PATH, reply: NO_CONTENT }]);
+    const { hook } = mount();
+    const release = holdRequests();
+    let result: Promise<HideResult> | undefined;
+    act(() => {
+      result = hook.result.current.hide(TARGET);
+    });
+    await waitFor(() => {
+      expect(stub.requests).toHaveLength(1);
+    });
+    hook.client.clear();
+    const replacement = cachedFeed();
+    hook.client.setQueryData(feedQueryKey(), replacement);
+    await act(async () => {
+      release();
+      await result;
+    });
+    expect(hook.client.getQueryData(feedQueryKey())).toBe(replacement);
+  });
+
   it('removes the key from every page after the server answers', async () => {
     stub.use([{ method: 'POST', path: HIDE_PATH, reply: NO_CONTENT }]);
     const { hook } = mount();
@@ -99,7 +137,12 @@ describe('useHideFeedItem', () => {
         method: 'GET',
         path: '/v1/feed',
         reply: (_, index) =>
-          json(200, index ? fixtureFeedPage([]) : fixtureFeedPage([postItem(0, POST)], 'next')),
+          json(
+            200,
+            index
+              ? fixtureFeedPage([postItem(1, POST)])
+              : fixtureFeedPage([postItem(0, POST)], 'next'),
+          ),
       },
       { method: 'POST', path: HIDE_PATH, reply: NO_CONTENT },
     ]);

@@ -23,7 +23,7 @@ import type { ApiStub } from '@/test/api-stub';
 import { locationFake } from '@/test/platform/location';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
-import { resetRouterMock } from '@/test/router-mock';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import type { HomeViewModel } from './home.types';
 import { useHomeViewModel } from './use-home-view-model';
@@ -74,6 +74,39 @@ function mount(initial: FeedPage = page) {
   return { ...hook, data: () => ready(hook.result.current) };
 }
 const reads = () => stub.requests.filter((r) => r.path === '/v1/feed');
+
+it('ignores a successful run from a previous session', async () => {
+  const hook = mount();
+  const row = hook.data().items.find((item) => item.kind === 'office');
+  if (!row) throw new Error('missing office');
+  const path = `/v1/offices/${row.office.office.id}/run`;
+  stub.use([{ method: 'POST', path, reply: json(200, {}) }]);
+  const send = globalThis.fetch;
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  vi.stubGlobal('fetch', async (...args: Parameters<typeof fetch>) => {
+    const response = await send(...args);
+    await gate;
+    return response;
+  });
+  act(row.office.actions.onRun);
+  await waitFor(() => {
+    expect(stub.requests.some((request) => request.path === path)).toBe(true);
+  });
+  const mutation = hook.client.getMutationCache().getAll().at(-1);
+  hook.unmount();
+  hook.client.clear();
+  const replacement = fixtureFeedData([page]);
+  hook.client.setQueryData(feedQueryKey(), replacement);
+  release();
+  await waitFor(() => {
+    expect(mutation?.state.status).toBe('success');
+  });
+  expect(hook.client.getQueryData(feedQueryKey())).toBe(replacement);
+  expect(routerCalls).toEqual([]);
+});
 
 it('keeps an empty snapshot identity and requests an ordinary first page on reload', async () => {
   const empty = fixtureFeedPage([]);

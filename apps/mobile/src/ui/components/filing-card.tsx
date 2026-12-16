@@ -11,6 +11,7 @@ import { Text } from './text';
 export type FilingCardProps = OfficeCardProps & {
   /** The office's page: where the header goes. `href` is the candidate's page. */
   officeHref: string;
+  onOpenOffice?: () => void;
 };
 
 /** Between the position and the match on a header's second line. */
@@ -37,6 +38,7 @@ export function FilingCard({
   altText,
   href,
   officeHref,
+  onOpenOffice,
   onOpen,
   actions,
   ease,
@@ -59,6 +61,7 @@ export function FilingCard({
         leading: <OfficeTile illustration={header.illustration} size="md" />,
         title: header.reason,
         titleHref: officeHref,
+        ...(onOpenOffice === undefined ? {} : { onOpenTitle: onOpenOffice }),
         subtitle:
           secondLine === null ? null : (
             <Text role="caption" tone="secondary" numberOfLines={1}>

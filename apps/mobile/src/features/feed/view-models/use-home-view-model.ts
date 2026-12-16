@@ -1,6 +1,6 @@
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode, FeedItem, OfficeSummary } from '@citizenrun/shared';
-import { onlineManager } from '@tanstack/react-query';
+import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -11,6 +11,7 @@ import { useMe } from '@/features/system';
 import { getI18n } from '@/lib/i18n';
 import { navigateTo, publicPageUrl, rememberFeedOrigin } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
+import { feedQueryKey } from '@/lib/optimistic-feed';
 import { useShareMenu } from '@/lib/share-menu';
 import type { OfficeActions } from '@/lib/view-models/common.types';
 import { useIsOnline } from '@/lib/view-models/query';
@@ -261,6 +262,7 @@ export function useHomeViewModel(): HomeViewModel {
   // 21. Run: E-RUN-01, then the feed reads Running and the plan opens.
   const { run: sendRun } = feedRun;
   const { markRunning } = toggles;
+  const cache = useQueryClient().getQueryCache();
   const runOffice = useCallback(
     (office: OfficeSummary, runState: OfficeActions['runState']) => {
       if (runState === 'running') {
@@ -269,8 +271,10 @@ export function useHomeViewModel(): HomeViewModel {
       }
       if (runState !== 'idle' || !pending.start(office.id)) return;
 
+      const original = cache.find({ queryKey: feedQueryKey() });
       void sendRun(office).then((result) => {
         pending.finish(office.id);
+        if (!original || cache.get(original.queryHash) !== original) return;
         if (!result.ok) {
           showToast(toastForError(result.code));
           return;
@@ -279,7 +283,7 @@ export function useHomeViewModel(): HomeViewModel {
         navigateTo(runPlanPath(office));
       });
     },
-    [sendRun, markRunning, showToast, pending],
+    [sendRun, markRunning, showToast, pending, cache],
   );
 
   // 20. The prompt cards' device location; its success asks for a new snapshot (D-616).

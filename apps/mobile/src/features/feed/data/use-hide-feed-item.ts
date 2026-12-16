@@ -5,8 +5,7 @@ import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 
 import type { FeedOrigin } from '@/lib/navigation';
-import { feedQueryKey } from '@/lib/optimistic-feed';
-import type { FeedInfiniteData } from '@/lib/optimistic-feed';
+import { commitFeedEdit, feedQueryKey } from '@/lib/optimistic-feed';
 
 import { removeFeedItemsByKey } from './feed-pages';
 
@@ -42,11 +41,7 @@ export function useHideFeedItem(): {
         try {
           await mutateAsync({ data: { snapshotId, position, itemKey } });
           if (!query || cache.get(query.queryHash) !== query) return { ok: true };
-          void query.cancel({ revert: true });
-          client.setQueryData<FeedInfiniteData>(
-            feedQueryKey(),
-            (data) => data && removeFeedItemsByKey(data, itemKey),
-          );
+          commitFeedEdit(query, `hide:${itemKey}`, (data) => removeFeedItemsByKey(data, itemKey));
           return { ok: true };
         } catch (caught) {
           return { ok: false, code: caught instanceof ApiError ? caught.code : 'internal' };
