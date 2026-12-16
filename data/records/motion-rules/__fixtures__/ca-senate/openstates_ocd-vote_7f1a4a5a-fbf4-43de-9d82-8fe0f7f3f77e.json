@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-28 12:06:42.700012+00",
+      "2024-10-16 00:38:50.069706+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/7f1a4a5a-fbf4-43de-9d82-8fe0f7f3f77e",
+      "",
+      "3rd Reading SB100 B. & F.R. (Skinner) Motions",
+      "{passage}",
+      "2023-03-27T07:00:00+00:00",
+      "pass",
+      "ocd-bill/95fcb55c-6782-4eb6-b615-3a8ce0e27a09",
+      null,
+      "4afff259-c0ff-42d7-b4b6-e9254e23bd5b",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202320240SB100#0"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8ce48701-02d4-4c01-af84-5dcb304cd991",
+        "yes",
+        "29",
+        "ocd-vote/7f1a4a5a-fbf4-43de-9d82-8fe0f7f3f77e"
+      ],
+      [
+        "f20e6fde-27b5-4e6b-9803-bdc32f853f7a",
+        "no",
+        "8",
+        "ocd-vote/7f1a4a5a-fbf4-43de-9d82-8fe0f7f3f77e"
+      ],
+      [
+        "ac981484-e7c3-4520-a79a-792a18102297",
+        "other",
+        "3",
+        "ocd-vote/7f1a4a5a-fbf4-43de-9d82-8fe0f7f3f77e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 12:02:18.111152+00",
+      "2023-05-31 06:09:06.833777+00",
+      "{\"tags\": [\"fiscal committee\", \"urgency\"], \"impact_clause\": \"An act to amend the Budget Act of 2021 (Chapters 21, 69, and 240 of the Statutes of 2021) by amending Sections 19.56 and 39.10 of that act, and to amend the Budget Act of 2022 (Chapters 43, 45, and 249 of the Statutes of 2022) by amending Items 3125-101-0001, 3835-101-0001, 3970-001-0001, 4260-101-0001, 5225-001-0917, 6100-194-0001, 6100-196-0001, 8570-101-0001, and 8570-102-0001 of Section 2.00 of, adding Item 0511-011-0001 to Section 2.00 of, and amending Sections 19.56, 39.00, and 39.10 of, that act, relating to the state budget, and making an appropriation therefor, to take effect immediately, budget bill.\"}",
+      "ocd-bill/95fcb55c-6782-4eb6-b615-3a8ce0e27a09",
+      "SB 100",
+      "Budget Acts of 2021 and 2022.",
+      "{bill,appropriation}",
+      "{\"Budget Acts of 2021 and 2022\"}",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "4afff259-c0ff-42d7-b4b6-e9254e23bd5b",
+      "2023-01-18",
+      "2023-05-08",
+      "Re-referred to Com. on BUDGET pursuant to Assembly Rule 97.",
+      "2023-03-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7757a899-d03b-4420-b480-1d0eeb7debf3",
+        "SB100",
+        "",
+        "ocd-bill/95fcb55c-6782-4eb6-b615-3a8ce0e27a09",
+        "{}",
+        ""
+      ],
+      [
+        "8f620869-2a97-4022-90c1-bd00846e147f",
+        "01/18/23 - Introduced",
+        "2023-01-18",
+        "ocd-bill/95fcb55c-6782-4eb6-b615-3a8ce0e27a09",
+        "{}",
+        ""
+      ],
+      [
+        "e19ec423-d2a3-4e7a-a08c-e68454da0404",
+        "05/01/23 - Amended Assembly",
+        "2023-05-01",
+        "ocd-bill/95fcb55c-6782-4eb6-b615-3a8ce0e27a09",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

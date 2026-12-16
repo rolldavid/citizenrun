@@ -48,9 +48,12 @@ export const explore = {
   },
   sort: {
     opportunity: 'Opportunity',
-    impact: 'Impact',
-    ease: 'Ease',
-    pay: 'Pay',
+    overall: 'Best overall',
+    impact: 'Biggest impact on my issues',
+    ease: 'Easiest',
+    pay: 'Most pay',
+    payTerm: 'Most pay over the term',
+    payHourly: 'Most pay per hour',
     deadline: 'Filing deadline',
   },
   filters: {

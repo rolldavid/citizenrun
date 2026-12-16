@@ -1,0 +1,148 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-15 21:32:24.840573+00",
+      "2026-10-27 02:19:16.302062+00",
+      "{}",
+      "ocd-vote/775cd9a9-333a-4d0f-84ee-bee3c3721905",
+      "",
+      "do pass",
+      "{passage}",
+      "2026-01-15",
+      "pass",
+      "ocd-bill/4eaf8f52-f58e-49ed-8acd-cab6b4e9e4ff",
+      null,
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "ocd-organization/c3d4c85b-888e-4188-b903-a251b957c162",
+      "0",
+      "https://apps.azleg.gov/api/BillStatusFloorAction?billStatusId=83812&billStatusActionId=237331&includeVotes=true1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7ed90ff6-aaa1-4bfd-bd72-3ecc4084f8e8",
+        "yes",
+        "0",
+        "ocd-vote/775cd9a9-333a-4d0f-84ee-bee3c3721905"
+      ],
+      [
+        "2f0bc643-2d11-4bb5-9871-3bbefebe21d1",
+        "no",
+        "0",
+        "ocd-vote/775cd9a9-333a-4d0f-84ee-bee3c3721905"
+      ],
+      [
+        "4c6c0164-2783-482d-9957-5e450f164dbd",
+        "other",
+        "0",
+        "ocd-vote/775cd9a9-333a-4d0f-84ee-bee3c3721905"
+      ],
+      [
+        "377737e9-b94d-4cba-b02d-c3354e6d0de3",
+        "absent",
+        "0",
+        "ocd-vote/775cd9a9-333a-4d0f-84ee-bee3c3721905"
+      ],
+      [
+        "a314e781-66bd-48fb-aa08-07b25f09686f",
+        "excused",
+        "0",
+        "ocd-vote/775cd9a9-333a-4d0f-84ee-bee3c3721905"
+      ],
+      [
+        "c2aeb685-6c7e-4f6a-8b33-bf71abf1a096",
+        "not voting",
+        "0",
+        "ocd-vote/775cd9a9-333a-4d0f-84ee-bee3c3721905"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-08 20:44:46.742312+00",
+      "2026-06-24 22:16:24.132604+00",
+      "{}",
+      "ocd-bill/4eaf8f52-f58e-49ed-8acd-cab6b4e9e4ff",
+      "SB 1106",
+      "internal revenue code; conformity; deductions",
+      "{bill}",
+      "{}",
+      "ocd-organization/c3d4c85b-888e-4188-b903-a251b957c162",
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "2026-01-08",
+      "2026-01-16",
+      "Vetoed by Governor",
+      "2026-01-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "73e4f9a3-3c8c-4489-96f4-ea04a37b34d3",
+        "Introduced Version",
+        "",
+        "ocd-bill/4eaf8f52-f58e-49ed-8acd-cab6b4e9e4ff",
+        "{}",
+        ""
+      ],
+      [
+        "87410218-680f-419d-80ad-5ad52b4ff741",
+        "Senate Engrossed Version (01/15/2026)",
+        "",
+        "ocd-bill/4eaf8f52-f58e-49ed-8acd-cab6b4e9e4ff",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

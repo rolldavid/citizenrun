@@ -83,8 +83,18 @@ const COLUMN: ViewStyle = {
   width: '100%',
   maxWidth: size.officeContent,
 };
-const HEADER: ViewStyle = {
+// A vote's receipt row reaches a step past the column at each side, and a list clips at its own
+// edge. So the list stands that step wider than the column, and each of its parts keeps the
+// column's edge with the same step inside.
+const REACH = space.x2;
+const LIST_REACH: ViewStyle = { flex: 1, marginHorizontal: -REACH };
+const IN_LIST: ViewStyle = {
   ...COLUMN,
+  maxWidth: size.officeContent + 2 * REACH,
+  paddingHorizontal: REACH,
+};
+const HEADER: ViewStyle = {
+  ...IN_LIST,
   paddingTop: space.x4,
   paddingBottom: space.x3,
 };
@@ -100,7 +110,7 @@ const CONTROL_ROW: ViewStyle = { alignItems: 'flex-start', marginTop: space.x4 }
 const TABS_ROW: ViewStyle = { marginTop: space.x4 };
 const EMPTY_GROUP: ViewStyle = { marginTop: space.x4 };
 const FOOTERS: ViewStyle = {
-  ...COLUMN,
+  ...IN_LIST,
   paddingTop: space.x6,
   paddingBottom: space.x12,
 };
@@ -583,36 +593,38 @@ function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
             }
       }
     >
-      <List
-        items={votes.items}
-        renderItem={(_row, index) => {
-          const props = presentedRows[index];
-          return props === undefined ? (
-            <View />
-          ) : (
-            <View style={COLUMN}>
-              {index === 0 ? null : (
-                <View style={ROW_RULE}>
-                  <Rule variant="soft" />
-                </View>
-              )}
-              <VoteRow {...props} />
-            </View>
-          );
-        }}
-        keyOf={(row) => row.rollCallKey}
-        typeOf={(row) => row.group}
-        header={header}
-        separator="soft"
-        status={votes.status}
-        loadingShape="row"
-        end={end}
-        onEndReached={votes.onEndReached}
-        onRetryMore={votes.onRetryMore}
-        onRefresh={onRefresh}
-        refreshing={refreshing}
-        testID={ISSUE_TEST_IDS.list}
-      />
+      <View style={LIST_REACH}>
+        <List
+          items={votes.items}
+          renderItem={(_row, index) => {
+            const props = presentedRows[index];
+            return props === undefined ? (
+              <View />
+            ) : (
+              <View style={IN_LIST}>
+                {index === 0 ? null : (
+                  <View style={ROW_RULE}>
+                    <Rule variant="soft" />
+                  </View>
+                )}
+                <VoteRow {...props} />
+              </View>
+            );
+          }}
+          keyOf={(row) => row.rollCallKey}
+          typeOf={(row) => row.group}
+          header={header}
+          separator="soft"
+          status={votes.status}
+          loadingShape="row"
+          end={end}
+          onEndReached={votes.onEndReached}
+          onRetryMore={votes.onRetryMore}
+          onRefresh={onRefresh}
+          refreshing={refreshing}
+          testID={ISSUE_TEST_IDS.list}
+        />
+      </View>
       {detailProps === null ? null : <VoteRowDetail {...detailProps} />}
       <QuoteHistorySheet
         history={section.quoteHistory}

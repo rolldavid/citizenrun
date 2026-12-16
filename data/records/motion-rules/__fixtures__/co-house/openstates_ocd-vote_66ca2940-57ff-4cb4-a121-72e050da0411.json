@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-10 00:57:13.660339+00",
+      "2026-10-21 10:04:26.120738+00",
+      "{}",
+      "ocd-vote/66ca2940-57ff-4cb4-a121-72e050da0411",
+      "",
+      "Postpone House Bill 26-1062 indefinitely using a reversal of the previous roll call. There was no objection to the use of the reverse roll call, therefore, the bill was postponed indefinitely.",
+      "{passage}",
+      "2026-02-09",
+      "pass",
+      "ocd-bill/643dee38-c52e-43af-b9db-c9d96180c07d",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e623d362-7db1-4fcb-9e30-71bb54d8ef69",
+        "yes",
+        "7",
+        "ocd-vote/66ca2940-57ff-4cb4-a121-72e050da0411"
+      ],
+      [
+        "0db9a2f8-ded3-49b3-9284-48218124f0e0",
+        "no",
+        "4",
+        "ocd-vote/66ca2940-57ff-4cb4-a121-72e050da0411"
+      ],
+      [
+        "308b34c7-e2dd-4994-9d39-d503702e8b6c",
+        "other",
+        "0",
+        "ocd-vote/66ca2940-57ff-4cb4-a121-72e050da0411"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 00:49:20.987087+00",
+      "2026-08-20 01:38:51.539792+00",
+      "{}",
+      "ocd-bill/643dee38-c52e-43af-b9db-c9d96180c07d",
+      "HB 1062",
+      "Expand Deduction for Retirement Benefits",
+      "{bill}",
+      "{\"Fiscal Policy & Taxes\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-14",
+      "2026-02-09",
+      "House Committee on Finance Postpone Indefinitely",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1dfbd15d-9456-4ecf-bdc2-1e54507baa4c",
+        "Introduced",
+        "2026-01-14",
+        "ocd-bill/643dee38-c52e-43af-b9db-c9d96180c07d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

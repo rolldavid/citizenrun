@@ -1,4 +1,4 @@
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { isIssueId } from '@citizenrun/shared';
 import type { IssueId } from '@citizenrun/shared';
 import { Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
@@ -15,27 +15,35 @@ import {
   THUMB_LINE_PADDING,
   thumbAboutPrefix,
 } from '../model/thumbnail.ts';
-import type { ThumbModel } from '../model/thumbnail.ts';
+import type { OfficeThumbModel, ThumbModel } from '../model/thumbnail.ts';
 import { useCanvasId } from '../primitives/gradients.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
 import { IssueTile } from '../regions/kicker.tsx';
 
-// CARD-thumbnail: an office in a grid cell, on the same 4:5 box as its card with nothing smaller
-// than a cell can show. Top to bottom: the lead issue's tile, the title beside the whole drawing,
-// the one figure with its caption, and a pill holding the day count with its date, or the place.
-// No sticker, no source line, no flag and no ruled line.
+// CARD-thumbnail: a card in a grid cell, on the same 4:5 box as the card with nothing smaller than
+// a cell can show, keeping its card's one heavy element and its drawing whole. This file holds the
+// office kind, the one the app draws: the lead issue's tile, the title beside the drawing, the one
+// figure with its caption, and a pill holding the day count with its date, or the place. The other
+// kinds are in thumbnail-kinds.tsx, which only the server reaches (D-1052). No sticker, no source
+// line, no flag and no ruled line.
 
-export type ThumbnailCanvasProps = { model: ThumbModel; colors: CanvasColors; width: number };
+export type ThumbnailCanvasProps = { model: OfficeThumbModel; colors: CanvasColors; width: number };
 
 const VIEW_BOX = `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`;
 
 /** The top of the tile and of the drawing. */
-const TOP = 66;
+export const TOP = 66;
 /** The drawing: whole, square, against the right margin. */
-const ART_SIZE = 340;
-const ART_X = CANVAS.width - CANVAS.margin - ART_SIZE;
+export const ART_SIZE = 340;
+export const ART_X = CANVAS.width - CANVAS.margin - ART_SIZE;
 /** The title's column, which stops short of the drawing, and its cap top under a tile and without one. */
-const TITLE = { width: 560, capTopTiled: 226, capTopAlone: 80, lineGap: 6, maxLines: 4 } as const;
+export const TITLE = {
+  width: 560,
+  capTopTiled: 226,
+  capTopAlone: 80,
+  lineGap: 6,
+  maxLines: 4,
+} as const;
 const FIGURE_BASELINE = 1000;
 const CAPTION_BASELINE = 1098;
 /** The share of its size a figure moves left, so its left side bearing meets the margin. */
@@ -44,9 +52,24 @@ const BEARING = 0.02;
 const PILL = { y: 1160, height: 124, baseline: 1247 } as const;
 
 /** The issue whose tile a thumbnail carries: one this build knows and the colors hold; else null. */
-function tileIssue(model: ThumbModel, colors: CanvasColors): IssueId | null {
-  const id = model.issueId;
-  return id !== null && isIssueId(id) && Object.hasOwn(colors.issue, id) ? id : null;
+export function tileIssue(issueId: string | null, colors: CanvasColors): IssueId | null {
+  return issueId !== null && isIssueId(issueId) && Object.hasOwn(colors.issue, issueId)
+    ? issueId
+    : null;
+}
+
+/** The root of a thumbnail: a 4:5 canvas `width` wide. */
+export function Frame(props: { width: number; children: ReactNode }): JSX.Element {
+  return (
+    <Svg
+      width={props.width}
+      height={round1((props.width * CANVAS.height) / CANVAS.width)}
+      viewBox={VIEW_BOX}
+      {...svgRootProps()}
+    >
+      {props.children}
+    </Svg>
+  );
 }
 
 /** Keep a seat identifier visible by continuing below the drawing when the column runs out. */
@@ -197,18 +220,21 @@ function LastLine(props: { line: string; colors: CanvasColors }): JSX.Element | 
   );
 }
 
-function OfficeThumb(props: ThumbnailCanvasProps & { gradientId: string }): JSX.Element {
-  const { model, colors, width, gradientId } = props;
-  const issueId = tileIssue(model, colors);
+export type KindProps<K extends ThumbModel['kind']> = {
+  model: Extract<ThumbModel, { kind: K }>;
+  colors: CanvasColors;
+  width: number;
+  /** A name no other canvas on the page has; each gradient of the thumbnail derives its id from it. */
+  id: string;
+};
+
+export function OfficeThumb(props: KindProps<'office'>): JSX.Element {
+  const { model, colors, width, id } = props;
+  const issueId = tileIssue(model.issueId, colors);
   const issue = issueId === null ? undefined : colors.issue[issueId];
   const tiled = issueId !== null && issue !== undefined;
   return (
-    <Svg
-      width={width}
-      height={round1((width * CANVAS.height) / CANVAS.width)}
-      viewBox={VIEW_BOX}
-      {...svgRootProps()}
-    >
+    <Frame width={width}>
       <Rect x={0} y={0} width={CANVAS.width} height={CANVAS.height} fill={colors.surface} />
       <OfficeArt
         id={model.illustrationId}
@@ -216,7 +242,7 @@ function OfficeThumb(props: ThumbnailCanvasProps & { gradientId: string }): JSX.
         y={TOP}
         size={ART_SIZE}
         roles={artRoles(colors)}
-        gradientId={gradientId}
+        gradientId={`${id}a`}
       />
       {tiled ? (
         <IssueTile
@@ -235,25 +261,15 @@ function OfficeThumb(props: ThumbnailCanvasProps & { gradientId: string }): JSX.
       />
       <Big big={model.big} fill={colors.text} />
       <LastLine line={model.lastLine} colors={colors} />
-    </Svg>
+    </Frame>
   );
 }
 
 /**
- * One drawing per kind. The type has a row for every kind a model can be, so a new one does not
- * compile without its canvas.
- */
-const KINDS: Readonly<
-  Record<ThumbModel['kind'], (props: ThumbnailCanvasProps & { gradientId: string }) => JSX.Element>
-> = {
-  office: OfficeThumb,
-};
-
-/**
- * One thumbnail as a 4:5 canvas `width` wide. It is hidden from screen readers: the cell around it
- * carries the alt text of the card it stands for.
+ * An office's thumbnail as a 4:5 canvas `width` wide. It is hidden from screen readers: the cell
+ * around it carries the alt text of the card it stands for.
  */
 export function ThumbnailCanvas(props: ThumbnailCanvasProps): JSX.Element {
-  const gradientId = `${useCanvasId()}a`;
-  return KINDS[props.model.kind]({ ...props, gradientId });
+  const { model, colors, width } = props;
+  return OfficeThumb({ model, colors, width, id: useCanvasId() });
 }

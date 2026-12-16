@@ -8,6 +8,7 @@ import {
   roundHalfAwayFromZero,
 } from '@citizenrun/shared';
 import type { OfficeDetail, UserIssue } from '@citizenrun/shared';
+import type { ImpactBlock } from './office-detail.ts';
 
 // L-impact-office: the office page's Impact block, the headline issue with its own weight and the
 // inputs of the "why" panel. The numbers are the shared scoring functions; nothing here computes a sort
@@ -108,11 +109,9 @@ function sortOf(issueSort: ReadonlyMap<string, number>, issueId: string): number
 }
 
 /** The office page's headlineIssue and impactInputs (L-impact-office rules 1 to 5). */
-export function buildImpactBlock(
-  input: ImpactBlockInput,
-): Pick<OfficeDetail, 'headlineIssue' | 'impactInputs'> {
+export function buildImpactBlock(input: ImpactBlockInput): ImpactBlock {
   const relevance = new Map(input.officeIssues.map((row) => [row.issueId, row.relevance]));
-  let issues: OfficeDetail['impactInputs']['issues'];
+  let issues: ImpactBlock['impactInputs']['issues'];
   if (input.mode === 'personal') {
     issues = [...input.viewerIssues]
       .sort((x, y) => sortOf(input.issueSort, x.issueId) - sortOf(input.issueSort, y.issueId))

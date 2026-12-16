@@ -3,7 +3,8 @@
 // put failed items back in the queue, queue pass B, rebuild the touched states' `s06-extract`
 // output, and write the ledger with the month total last. Label batches settle on the `labels`
 // line and minutes batches on the `minutes` line (D-942 O-Q). Donor category batches (D-946) go to
-// PIPE-money-categories' collect and settle on the `donors` line.
+// PIPE-money-categories' collect and settle on the `donors` line. Position summary batches
+// (PIPE-ai-summary) go to the summary collect and settle on the `summaries` line.
 import { gunzipSync } from 'node:zlib';
 import {
   AI_MODEL,
@@ -31,9 +32,20 @@ import type {
   ReserveEntry,
 } from '@citizenrun/ai';
 import { newId } from '@citizenrun/shared';
+import { z } from 'zod';
 import type { Logger } from '@citizenrun/shared';
 import { storeText } from '../crawlers/text-store.ts';
 import { DonorCollector } from '../money/categories/collect.ts';
+import { loadParties } from '../lib/data-files.ts';
+import {
+  collectSummaryItem,
+  rawBatchResults,
+  summaryResultLines,
+  writeSummaryResults,
+} from '../records/summary-collect.ts';
+import { SummaryManifestSchema, SummaryOpenMarkerSchema } from '../records/summary-queue.ts';
+import type { SummaryManifest } from '../records/summary-queue.ts';
+import { summaryBannedTerms } from '../records/summary-verify.ts';
 import { collectLabelItem } from '../records/label-collect.ts';
 import { enqueueLabels } from '../records/label-queue.ts';
 import type { LabelQueueEntry } from '../records/label-queue.ts';
@@ -66,6 +78,7 @@ import {
   ledgerMonth,
   minutesCapOf,
   readLedgerObjects,
+  summariesCapOf,
   writeLedgerObject,
   writeMonthTotal,
 } from './ledger.ts';
@@ -80,6 +93,8 @@ export type CollectDeps = {
   readonly rebuildStates: (ctx: RunContext, states: readonly string[]) => Promise<void>;
   /** The donor category files a donor batch is grounded under; the data folder's when absent. */
   readonly categoryFiles?: () => Promise<CategoryFiles>;
+  /** SUMMARY_BANNED_TERMS for a position summary batch; built from data/parties.yaml when absent. */
+  readonly summaryBannedTerms?: () => Promise<readonly string[]>;
 };
 
 export type CollectReport = {
@@ -207,24 +222,27 @@ function storedResultLine(
   return kept ? replacement : null;
 }
 
-async function batchResultsOf(
-  ai: AiClient,
+/** The stored lines of a page, label, minutes or donor batch's results, in the order received. */
+function batchResultLines(
   log: Logger,
   batchId: string,
-): Promise<BatchResultLine[]> {
+  results: readonly AiBatchResult[],
+): BatchResultLine[] {
   const lines: BatchResultLine[] = [];
-  let index = 0;
-  for await (const result of ai.batchResults(batchId)) {
+  for (const [index, result] of results.entries()) {
     const line = storedResultLine(log, batchId, index, result);
     if (line !== null) lines.push(line);
-    index += 1;
   }
   return lines;
 }
 
-/** A page, label, minutes or donor category manifest; null when absent. */
-async function readAnyManifest(bucket: DataBucket, key: string): Promise<AnyManifest | null> {
-  return bucket.getJson(key, AnyManifestSchema);
+/** Every manifest collect reads: AnyManifestSchema's and the position summary manifest. */
+const CollectManifestSchema = z.union([AnyManifestSchema, SummaryManifestSchema]);
+type CollectManifest = AnyManifest | SummaryManifest;
+
+/** A page, label, minutes, donor category or position summary manifest; null when absent. */
+async function readAnyManifest(bucket: DataBucket, key: string): Promise<CollectManifest | null> {
+  return bucket.getJson(key, CollectManifestSchema);
 }
 
 /** The stored text a request sent, exactly as stored; null when it is not in the bucket. */
@@ -447,7 +465,7 @@ class CollectLedger {
    * settle goes to the reservation's line; a missing reservation is recorded on `line`.
    */
   async settle(
-    manifest: Pick<AnyManifest, 'created_at'>,
+    manifest: Pick<CollectManifest, 'created_at'>,
     batchId: string,
     item: { readonly custom_id: string; readonly reserved_micro_usd: number },
     usage: AiUsage,
@@ -528,9 +546,9 @@ async function officeRefsOf(
 async function adoptOrphans(
   ctx: RunContext,
   ai: AiClient,
-): Promise<{ readonly adopted: number; readonly results: Map<string, BatchResultLine[]> }> {
+): Promise<{ readonly adopted: number; readonly results: Map<string, AiBatchResult[]> }> {
   const { bucket, log } = ctx;
-  const results = new Map<string, BatchResultLine[]>();
+  const results = new Map<string, AiBatchResult[]>();
   const pendingKeys: string[] = [];
   for await (const info of bucket.list(bucketKeys.aiBatchPendingPrefix())) {
     if (info.key.endsWith(MANIFEST_SUFFIX)) {
@@ -541,7 +559,7 @@ async function adoptOrphans(
     return { adopted: 0, results };
   }
   pendingKeys.sort(byString);
-  const pending = new Map<string, AnyManifest>();
+  const pending = new Map<string, CollectManifest>();
   for (const key of pendingKeys) {
     const manifest = await readAnyManifest(bucket, key);
     if (manifest !== null) {
@@ -555,8 +573,8 @@ async function adoptOrphans(
     const age = now - Date.parse(batch.createdAt);
     if (batch.status !== 'ended' || !(age <= ORPHAN_BATCH_MAX_DAYS * MS_PER_DAY)) continue;
     if ((await bucket.head(bucketKeys.aiBatchManifest(batch.batchId))) !== null) continue;
-    const lines = await batchResultsOf(ai, log, batch.batchId);
-    const ids = new Set(lines.map((line) => line.customId));
+    const raw = await rawBatchResults(ai, batch.batchId);
+    const ids = new Set(raw.map((result) => result.customId));
     const match = [...pending].find(
       ([, manifest]) =>
         manifest.items.length === ids.size &&
@@ -564,20 +582,39 @@ async function adoptOrphans(
     );
     if (match === undefined) continue;
     const [key, manifest] = match;
-    await bucket.putJson(
-      bucketKeys.aiBatchManifest(batch.batchId),
-      { ...manifest, batch_id: batch.batchId },
-      AnyManifestSchema,
-    );
-    await writeOpenMarker(bucket, {
-      batch_id: batch.batchId,
-      created_at: manifest.created_at,
-      purpose: manifest.purpose,
-      items: manifest.items.length,
-    });
+    if (manifest.purpose === 'summaries') {
+      // PIPE-ai-summary: the summary manifest and marker keep their own schemas.
+      await bucket.putJson(
+        bucketKeys.aiBatchManifest(batch.batchId),
+        { ...manifest, batch_id: batch.batchId },
+        SummaryManifestSchema,
+      );
+      await bucket.putJson(
+        bucketKeys.aiBatchOpen(batch.batchId),
+        {
+          batch_id: batch.batchId,
+          created_at: manifest.created_at,
+          purpose: manifest.purpose,
+          items: manifest.items.length,
+        },
+        SummaryOpenMarkerSchema,
+      );
+    } else {
+      await bucket.putJson(
+        bucketKeys.aiBatchManifest(batch.batchId),
+        { ...manifest, batch_id: batch.batchId },
+        AnyManifestSchema,
+      );
+      await writeOpenMarker(bucket, {
+        batch_id: batch.batchId,
+        created_at: manifest.created_at,
+        purpose: manifest.purpose,
+        items: manifest.items.length,
+      });
+    }
     await bucket.delete([key]);
     pending.delete(key);
-    results.set(batch.batchId, lines);
+    results.set(batch.batchId, raw);
     adopted += 1;
     log.info('ai_collect.orphan_adopted', { batchId: batch.batchId });
   }
@@ -638,6 +675,9 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   let labelItems = 0;
   let minutesItems = 0;
   let donorItems = 0;
+  let summaryItems = 0;
+  let summariesWritten = 0;
+  let bannedTerms: readonly string[] | null = null;
   let donors: DonorCollector | null = null;
   const processed: string[] = [];
   const touched = new Set<string>();
@@ -663,9 +703,39 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
       exitCode = 1;
       continue;
     }
+    const raw = orphans.results.get(batchId) ?? (await rawBatchResults(ai, batchId));
+    if (manifest.purpose === 'summaries') {
+      // PIPE-ai-summary: the results stored as received, then each answer verified into its
+      // findings file and settled on the `summaries` line.
+      const summaryLines = summaryResultLines(log, raw);
+      await writeSummaryResults(bucket, batchId, summaryLines);
+      ended += 1;
+      bannedTerms ??= await (
+        deps.summaryBannedTerms ?? (async () => summaryBannedTerms(await loadParties()))
+      )();
+      const byId = new Map(summaryLines.map((line) => [line.customId, line]));
+      for (const item of manifest.items) {
+        items += 1;
+        summaryItems += 1;
+        const result = byId.get(item.custom_id);
+        if (result === undefined) missingResults += 1;
+        const collected = await collectSummaryItem(ctx, manifest, item, result, bannedTerms);
+        if (collected.findings !== null) summariesWritten += 1;
+        await ledger.settle(
+          manifest,
+          batchId,
+          item,
+          collected.settle.usage,
+          collected.settle.microUsd,
+          'summaries',
+        );
+      }
+      processed.push(batchId);
+      continue;
+    }
     // Collect step 2: the results are stored as received before any findings file is written. A
     // donor batch's answers quote private texts (12b invariant 6), so they are not stored.
-    const lines = orphans.results.get(batchId) ?? (await batchResultsOf(ai, log, batchId));
+    const lines = batchResultLines(log, batchId, raw);
     if (manifest.purpose !== 'donors') await writeBatchResults(bucket, batchId, lines);
     const byCustomId = new Map(lines.map((line) => [line.customId, line]));
     ended += 1;
@@ -914,6 +984,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
       log,
       donorsCapOf(ctx.env),
       minutesCapOf(ctx.env),
+      summariesCapOf(ctx.env),
     );
   }
 
@@ -942,6 +1013,8 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     labelItems,
     minutesItems,
     donorItems,
+    summaryItems,
+    summariesWritten,
     labelsQueued: labelQueued.added,
     exitCode,
   });

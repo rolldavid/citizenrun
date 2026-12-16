@@ -6,6 +6,7 @@ import { createRouter } from '../router.ts';
 import type { ApiEnv, RouteContext } from '../router.ts';
 import { shellHandler, webOnly } from '../web/catch-all.ts';
 import { registerDocumentRoutes } from '../web/documents/routes.ts';
+import { ogRoutes } from '../web/og.ts';
 import { robotsHandler } from '../web/robots.ts';
 import { staticFiles } from '../web/static.ts';
 import { registerUnsubscribeRoutes } from '../web/unsubscribe.ts';
@@ -80,6 +81,9 @@ export function registerRoutes(
     registerDevRoutes(v1, deps, ctx);
   }
   app.route('/v1', v1);
+
+  // D-163 row 2: the share images, outside /v1 so no session is read.
+  app.route('/og', ogRoutes(deps));
 
   // D-163 row 4: the tile routes, the map file routes, then the /tiles and /map fallback, last in the row.
   registerTileRoutes(app, deps);

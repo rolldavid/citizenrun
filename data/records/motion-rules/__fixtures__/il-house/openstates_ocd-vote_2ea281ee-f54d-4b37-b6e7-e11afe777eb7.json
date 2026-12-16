@@ -1,0 +1,172 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-07-26 09:12:45.935278+00",
+      "2026-11-22 07:37:59.397079+00",
+      "{}",
+      "ocd-vote/2ea281ee-f54d-4b37-b6e7-e11afe777eb7",
+      "",
+      "Motion, Amendment 2",
+      "{}",
+      "2025-04-11",
+      "pass",
+      "ocd-bill/7422d562-8d0d-44bf-a143-d03342f5e8d7",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/house/10400HB1763ham002_04112025_034000M.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8287730b-22ac-4f42-ae24-b751b97db9c1",
+        "yes",
+        "111",
+        "ocd-vote/2ea281ee-f54d-4b37-b6e7-e11afe777eb7"
+      ],
+      [
+        "84e88ec4-ec7c-4851-90f8-76815a061ed2",
+        "no",
+        "0",
+        "ocd-vote/2ea281ee-f54d-4b37-b6e7-e11afe777eb7"
+      ],
+      [
+        "28e32c6b-015a-4c4b-8702-11635383d562",
+        "other",
+        "0",
+        "ocd-vote/2ea281ee-f54d-4b37-b6e7-e11afe777eb7"
+      ],
+      [
+        "18881a2e-8b95-4d8c-9e3f-6ccc87c006c6",
+        "excused",
+        "3",
+        "ocd-vote/2ea281ee-f54d-4b37-b6e7-e11afe777eb7"
+      ],
+      [
+        "63159af9-7e19-43aa-b5cb-d2c1b19ece43",
+        "absent",
+        "0",
+        "ocd-vote/2ea281ee-f54d-4b37-b6e7-e11afe777eb7"
+      ],
+      [
+        "222edea1-a090-4c63-9dde-a28559f820e8",
+        "not voting",
+        "4",
+        "ocd-vote/2ea281ee-f54d-4b37-b6e7-e11afe777eb7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-27 20:15:08.937087+00",
+      "2026-10-28 07:44:49.9197+00",
+      "{}",
+      "ocd-bill/7422d562-8d0d-44bf-a143-d03342f5e8d7",
+      "HB 1763",
+      "CONSUMER FRAUD-SOCIAL CLUBS",
+      "{bill}",
+      "{}",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2025-01-27",
+      "2025-06-02",
+      "Senate Committee Amendment No. 1 Rule 3-9(a) / Re-referred to Assignments",
+      "2025-04-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7aa6de15-86af-4c57-ace2-45361fa15c1d",
+        "Introduced",
+        "",
+        "ocd-bill/7422d562-8d0d-44bf-a143-d03342f5e8d7",
+        "{}",
+        ""
+      ],
+      [
+        "e248569b-b028-4fbc-a5d5-ff1c07e4b300",
+        "Engrossed",
+        "",
+        "ocd-bill/7422d562-8d0d-44bf-a143-d03342f5e8d7",
+        "{}",
+        ""
+      ],
+      [
+        "31e5ce70-9e30-4111-9e44-79f21727dcea",
+        "House Amendment 001",
+        "",
+        "ocd-bill/7422d562-8d0d-44bf-a143-d03342f5e8d7",
+        "{}",
+        ""
+      ],
+      [
+        "df60d0f8-c5d8-43b8-8029-3d3cd46d4a4b",
+        "House Amendment 002",
+        "",
+        "ocd-bill/7422d562-8d0d-44bf-a143-d03342f5e8d7",
+        "{}",
+        ""
+      ],
+      [
+        "11cccb72-6bb3-4214-b69a-72ed7e1b720d",
+        "Senate Amendment 001",
+        "",
+        "ocd-bill/7422d562-8d0d-44bf-a143-d03342f5e8d7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

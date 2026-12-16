@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-01-27 21:14:04.281285+00",
+      "2025-11-18 06:44:34.495685+00",
+      "{}",
+      "ocd-vote/8a3a09e3-37ab-4eeb-801a-533b58b799ea",
+      "",
+      "HCR 3 - Soliday",
+      "{passage}",
+      "2025-01-27T14:30:10-05:00",
+      "pass",
+      "ocd-bill/1268a981-2e24-4ce2-8d44-e00773205dd3",
+      null,
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a1b9f102-a99c-4248-87e2-1ca59fe5533c",
+        "yes",
+        "71",
+        "ocd-vote/8a3a09e3-37ab-4eeb-801a-533b58b799ea"
+      ],
+      [
+        "763525ca-ee06-4dc9-ad51-a92b9f8cbf14",
+        "no",
+        "23",
+        "ocd-vote/8a3a09e3-37ab-4eeb-801a-533b58b799ea"
+      ],
+      [
+        "5139b278-d059-4fd8-9a8d-68fbfa73bf2b",
+        "excused",
+        "4",
+        "ocd-vote/8a3a09e3-37ab-4eeb-801a-533b58b799ea"
+      ],
+      [
+        "b14a9321-cff1-4e6d-af95-beb7018204d0",
+        "not voting",
+        "2",
+        "ocd-vote/8a3a09e3-37ab-4eeb-801a-533b58b799ea"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-07 16:31:23.847912+00",
+      "2025-10-11 06:34:49.375996+00",
+      "{}",
+      "ocd-bill/1268a981-2e24-4ce2-8d44-e00773205dd3",
+      "HCR 3",
+      "Urging regional transmission organizations, the FERC, the U.S. Department of Energy, the NERC, and the U.S. Congress to take such actions as necessary to enact reform processes to expedite the approval of electric transmission and generation projects.",
+      "{\"concurrent resolution\"}",
+      "{\"RESOLUTIONS; United States Government\"}",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "2025-01-08",
+      "2025-02-18",
+      "Returned to the House",
+      "2025-02-17",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3a83f93f-b886-4f19-ae7f-a99778875138",
+        "House Resolution (H)",
+        "",
+        "ocd-bill/1268a981-2e24-4ce2-8d44-e00773205dd3",
+        "{}",
+        ""
+      ],
+      [
+        "a331e11f-b21e-4204-850d-e56adcc974c6",
+        "House Resolution (S)",
+        "",
+        "ocd-bill/1268a981-2e24-4ce2-8d44-e00773205dd3",
+        "{}",
+        ""
+      ],
+      [
+        "beb46ea8-e52c-42fe-8c71-975056e2fab6",
+        "Introduced House Resolution (H)",
+        "",
+        "ocd-bill/1268a981-2e24-4ce2-8d44-e00773205dd3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

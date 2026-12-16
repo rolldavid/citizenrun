@@ -14,6 +14,11 @@ import {
   executiveActionKey,
   executiveActionLabelKey,
   familyKey,
+  isLocalBodyKey,
+  isLocalItemKey,
+  isLocalVersionCode,
+  isLocalVersionKey,
+  localMemberVoteKey,
   measureLabelKey,
   measureSlug,
   measureSponsorKey,
@@ -30,6 +35,7 @@ import {
   parseExecutiveActionKey,
   parseExecutiveActionLabelKey,
   parseFamilyKey,
+  parseLocalMemberVoteKey,
   parseMeasureKey,
   parseMeasureLabelKey,
   parseMeasureSponsorKey,
@@ -742,5 +748,82 @@ describe('executive action label keys', () => {
     expect(parseExecutiveActionLabelKey(`congress:119:hr:1|schools|`)).toBeNull();
     expect(parseExecutiveActionLabelKey(ORDER)).toBeNull();
     expect(parseExecutiveActionLabelKey(`${ORDER}|schools`)).toBeNull();
+  });
+});
+
+describe('local keys', () => {
+  const CITY = 'legistar:fixture-city';
+  const ITEM = `${CITY}:91001`;
+
+  it('reads a local body, matter or event item and version, and nothing else', () => {
+    for (const key of [
+      CITY,
+      'legistar:socrata-austin',
+      'legistar:minutes-fixture-city-zz-council',
+    ]) {
+      expect(isLocalBodyKey(key), key).toBe(true);
+    }
+    for (const key of [
+      'legistar:',
+      'legistar:Fixture-City',
+      'legistar:fixture--city',
+      ITEM,
+      'us-house',
+      'zz-house',
+    ]) {
+      expect(isLocalBodyKey(key), key).toBe(false);
+    }
+    expect(isLocalItemKey(ITEM)).toBe(true);
+    expect(isLocalItemKey(`${CITY}:${'9'.repeat(15)}`)).toBe(true);
+    for (const key of [
+      CITY,
+      `${CITY}:`,
+      `${CITY}:9x`,
+      `${CITY}:${'9'.repeat(16)}`,
+      `openstates:${VOTE}`,
+      'house:119:2:323',
+    ]) {
+      expect(isLocalItemKey(key), key).toBe(false);
+    }
+    expect(isLocalVersionCode('t0123456789ab')).toBe(true);
+    expect(isLocalVersionCode('title')).toBe(true);
+    for (const code of ['eh', 't0123456789a', 't0123456789AB', '']) {
+      expect(isLocalVersionCode(code), code).toBe(false);
+    }
+    expect(isLocalVersionKey(`${CITY}:81001@t0123456789ab`)).toBe(true);
+    expect(isLocalVersionKey(`${CITY}:81001@title`)).toBe(true);
+    expect(isLocalVersionKey(`${CITY}:81001@eh`)).toBe(false);
+    expect(isLocalVersionKey(`congress:119:hr:2102@t0123456789ab`)).toBe(false);
+  });
+
+  it('the parsers of the Congress and state forms still refuse every local key', () => {
+    expect(parseBodyKey(CITY)).toBeNull();
+    expect(parseMeasureKey(`${CITY}:81001`)).toBeNull();
+    expect(parseRollCallKey(ITEM)).toBeNull();
+    expect(parseMemberVoteKey(`${ITEM}|bioguide:A000370`)).toBeNull();
+  });
+
+  it('builds and parses a local member vote key, a person key with a pipe included', () => {
+    for (const personKey of ['bioguide:A000370', 'filing:ZZ|fixture|2026-11-03|office|Name']) {
+      const key = localMemberVoteKey({ rollCallKey: ITEM, personKey });
+      expect(key).toBe(`${ITEM}|${personKey}`);
+      expect(parseLocalMemberVoteKey(key)).toEqual({ rollCallKey: ITEM, personKey });
+    }
+    expect(() => localMemberVoteKey({ rollCallKey: CITY, personKey: 'bioguide:A000370' })).toThrow(
+      RangeError,
+    );
+    expect(() => localMemberVoteKey({ rollCallKey: ITEM, personKey: '' })).toThrow(RangeError);
+    expect(() => localMemberVoteKey({ rollCallKey: ITEM, personKey: 'x'.repeat(600) })).toThrow(
+      RangeError,
+    );
+    for (const key of [
+      ITEM,
+      `${ITEM}|`,
+      `${CITY}|bioguide:A000370`,
+      `house:119:2:323|bioguide:A000370`,
+      `${ITEM}|a\u0001b`,
+    ]) {
+      expect(parseLocalMemberVoteKey(key), key).toBeNull();
+    }
   });
 });

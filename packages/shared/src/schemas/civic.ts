@@ -18,7 +18,9 @@ import {
   pageSchema,
   sourcedSchema,
 } from './common.ts';
+import { MoneyCoverageSchema } from './money-coverage.ts';
 import { PersonRecordCoverageSchema } from './record-coverage.ts';
+import { MemberVoteOptionSchema, RenderedLineSchema } from './record-line.ts';
 import { UserSummarySchema } from './users.ts';
 
 // The civic shapes. Response schemas send every key, with null for a value not known and [] for a list
@@ -179,12 +181,29 @@ export const FilingStatusSchema = z
 
 export type FilingStatus = z.infer<typeof FilingStatusSchema>;
 
-/** The sorts of the office list (L-office-list step 5). */
+/**
+ * The sorts of the office list (L-office-list step 5). `ease` is "Easiest", `impact` "Biggest
+ * impact on my issues" and `pay` "Most pay" (D-943 item 4); `overall` is the combined rank
+ * (L-overall); `pay_term` and `pay_hourly` are pay over the term and per hour.
+ */
 export const OfficeSortSchema = z
-  .enum(['opportunity', 'impact', 'ease', 'pay', 'deadline'])
+  .enum(['opportunity', 'overall', 'impact', 'ease', 'pay', 'pay_term', 'pay_hourly', 'deadline'])
   .meta({ id: 'OfficeSort' });
 
 export type OfficeSort = z.infer<typeof OfficeSortSchema>;
+
+/** How well an office's issue relevance is supported (L-relevance-confidence). */
+export const RelevanceBasisSchema = z
+  .enum(['quoted', 'record_activity', 'default'])
+  .meta({ id: 'RelevanceBasis' });
+
+/** The pay a sort and the combined rank use (L-pay-rank): annual pay, else the statutory yearly maximum, marked `up_to`. */
+export const PaySortSchema = z
+  .object({
+    cents: z.number().int().nullable(),
+    basis: z.enum(['annual', 'up_to']).nullable(),
+  })
+  .meta({ id: 'PaySort' });
 
 // ---------------------------------------------------------------------------------------------------
 // Small parts
@@ -359,10 +378,105 @@ const RecordPointerSchema = z
   })
   .nullable();
 
+/**
+ * A model-written summary of a person's record on one issue (D-943, D-948): every sentence cites
+ * the record items it rests on, each with its item link and label (the item's identifier, or the
+ * quote's source domain), and the own-words items a sentence quotes travel verbatim with their page.
+ */
+export const PositionSummarySchema = z
+  .object({
+    sentences: z.array(
+      z.object({
+        text: z.string(),
+        cites: z.array(z.object({ itemUrl: z.string(), label: z.string() })),
+      }),
+    ),
+    tier: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+    /** The provider tier, never a model version. */
+    modelTier: z.literal('haiku'),
+    generatedAt: InstantSchema,
+    quotes: z.array(z.object({ quote: z.string(), sourceUrl: z.string() })),
+  })
+  .meta({ id: 'PositionSummary' });
+
+export type PositionSummary = z.infer<typeof PositionSummarySchema>;
+
+/** D-949: the issues of a holder's or a candidate's row on an office page (as WIN_RECORD_TOPICS). */
+export const PERSON_POSITIONS_ROW_MAX = 3;
+/** D-949: the issues of a logged-out person page. */
+export const PERSON_POSITIONS_PUBLIC_MAX = 5;
+
+/**
+ * A person's position on one issue (D-949 item 4): the verified model summary where one is
+ * servable (`method: 'model'`), else the facts the client renders L-win-path's record sentences from
+ * (`method: 'template'`). `facts` and `basis` are always sent; nothing in an entry names a party, a
+ * tally or a money value.
+ */
+export const PersonPositionSchema = z
+  .object({
+    issueId: z.string(),
+    /** The issue's neutral topic name (12c L-25). */
+    topicName: z.string(),
+    method: z.enum(['model', 'template']),
+    /** Set only for `model`: the stored summary under the same check as the win path's. */
+    summary: PositionSummarySchema.nullable(),
+    facts: z.object({
+      /** RecordTopic.listedCount for the person and issue. */
+      listedCount: z.number().int().min(0),
+      /** The newest unheld vote or sponsored measure. */
+      latest: z
+        .object({
+          kind: z.enum(['vote', 'sponsored']),
+          identifier: z.string(),
+          title: z.string(),
+          option: MemberVoteOptionSchema.nullable(),
+          date: IsoDateSchema,
+          itemUrl: z.string(),
+        })
+        .nullable(),
+      /** The current own words, when own words show for the person. */
+      ownWords: z
+        .object({
+          quote: z.string(),
+          sourceUrl: z.string(),
+          sourceDomain: z.string(),
+          pageDate: IsoDateSchema,
+        })
+        .nullable(),
+    }),
+    /** The shown items of the issue by kind; `statements` counts own words. */
+    basis: z.object({
+      votes: z.number().int().min(0),
+      bills: z.number().int().min(0),
+      statements: z.number().int().min(0),
+    }),
+    /** '/c/<slug>/record/<issueId>'. */
+    recordHref: z.string(),
+  })
+  .superRefine((position, ctx) => {
+    if ((position.method === 'model') !== (position.summary !== null)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['summary'],
+        message: 'A model entry carries its summary and a template entry none.',
+      });
+    }
+  })
+  .meta({ id: 'PersonPosition' });
+
+export type PersonPosition = z.infer<typeof PersonPositionSchema>;
+
+/**
+ * A listed person's positions on the viewer's issues: null when the person's Record section would
+ * not show; [] when it shows and no chosen issue has a shown item (D-949 item 4).
+ */
+const PersonPositionsSchema = z.array(PersonPositionSchema).nullable();
+
 /** A candidacy as an office page lists it: with the two pointers of every listed person (PC12C-13). */
 export const OfficeCandidateViewSchema = CandidacyViewSchema.extend({
   recordPointer: RecordPointerSchema,
   fundingPointer: FundingPointerSchema,
+  positions: PersonPositionsSchema,
 }).meta({ id: 'OfficeCandidateView' });
 
 export type OfficeCandidateView = z.infer<typeof OfficeCandidateViewSchema>;
@@ -453,6 +567,117 @@ export const ElectoralSummarySchema = z
 
 export type ElectoralSummary = z.infer<typeof ElectoralSummarySchema>;
 
+// ---------------------------------------------------------------------------------------------------
+// What it takes to win (D-943)
+
+/** The FEC's candidate search: where a federal office's money is checked when nothing is known. */
+export const FEC_CANDIDATES_URL = 'https://www.fec.gov/data/candidates/'; // D-943
+/** The most of the viewer's issues the record part carries. */
+export const WIN_RECORD_TOPICS = 3; // D-943
+/** The newest record rows of one topic the record part carries. */
+export const WIN_RECORD_LATEST = 3; // D-943
+/** The most holders up next the money part carries. */
+export const WIN_MONEY_HOLDERS = 3; // D-943
+/** The most industries and interest groups the money part lists. */
+export const WIN_MONEY_INDUSTRIES = 3; // D-943
+
+/** not_shown: withheld by a switch (D-577) or a hold; the client draws nothing for it (D-943). */
+export const WinPartStatusSchema = z
+  .enum(['known', 'not_known', 'not_shown'])
+  .meta({ id: 'WinPartStatus' });
+
+export type WinPartStatus = z.infer<typeof WinPartStatusSchema>;
+
+/** Where a value of the win path was read, and when (the as-of instant). */
+// Its own key schemas, so the coverage catalog never takes WinProof for the base of another
+// component that shares the `nullableText` instance.
+export const WinProofSchema = z
+  .object({ sourceUrl: z.string().nullable(), checkedAt: InstantSchema.nullable() })
+  .meta({ id: 'WinProof' });
+
+export type WinProof = z.infer<typeof WinProofSchema>;
+
+const WinTurnoutBaseSchema = z.enum(['registered', 'adults']);
+const WinLargestKindSchema = z.enum(['small_donors', 'individuals', 'committees', 'party', 'own']);
+
+/**
+ * The one line "What it takes to win" of a card, row, Explore item, in-app search result or share
+ * image (D-943, L-office-summary step 8c). `money` and `record` are null when not known, switched off
+ * or held (D-948); `notKnown` names the parts null because nothing is known, in this order.
+ */
+export const OfficeWinLineSchema = z
+  .object({
+    result: z
+      .union([
+        z.object({
+          kind: z.literal('unopposed'),
+          year: z.number().int(),
+          certified: z.boolean(),
+        }),
+        z.object({
+          kind: z.literal('margin'),
+          year: z.number().int(),
+          marginVotes: z.number().int(),
+          marginPoints: z.number().nullable(),
+          seats: z.number().int(),
+          certified: z.boolean(),
+        }),
+        z.object({
+          /** The stored outcome under the state's threshold; `retention` when none is stated (D-1049). */
+          kind: z.enum(['retained', 'not_retained', 'retention']),
+          year: z.number().int(),
+          yesPoints: z.number(),
+          certified: z.boolean(),
+        }),
+      ])
+      .nullable(),
+    turnout: z.object({ rateBp: z.number().int(), baseKind: WinTurnoutBaseSchema }).nullable(),
+    votes: z.object({ votesToWin: z.number().int(), estimated: z.boolean() }).nullable(),
+    ballot: z
+      .object({
+        deadline: LocalDeadlineSchema.nullable(),
+        feeCents: nullableInt,
+        signatures: nullableInt,
+      })
+      .nullable(),
+    money: z
+      .object({
+        personId: z.uuid(),
+        name: z.string(),
+        cycle: z.number().int(),
+        totalReceiptsCents: z.number().int(),
+        /** The largest inside kind; outside spending is never a kind here. */
+        largestKind: WinLargestKindSchema.nullable(),
+        /** The office group's median (sample of at least five), else null. */
+        benchmarkCents: nullableInt,
+        proof: WinProofSchema,
+      })
+      .nullable(),
+    record: z
+      .object({
+        personId: z.uuid(),
+        name: z.string(),
+        issueId: z.string(),
+        topicName: z.string(),
+        listedCount: z.number().int().min(0),
+        latest: z
+          .object({
+            kind: z.enum(['vote', 'sponsored']),
+            identifier: z.string(),
+            option: MemberVoteOptionSchema.nullable(),
+            date: IsoDateSchema,
+            itemUrl: z.string(),
+          })
+          .nullable(),
+        proof: WinProofSchema,
+      })
+      .nullable(),
+    notKnown: z.array(z.enum(['result', 'votes', 'ballot', 'money', 'record'])),
+  })
+  .meta({ id: 'OfficeWinLine' });
+
+export type OfficeWinLine = z.infer<typeof OfficeWinLineSchema>;
+
 /** Card-level office data with the viewer's flags (L-office-summary). */
 export const OfficeSummarySchema = z
   .object({
@@ -486,6 +711,8 @@ export const OfficeSummarySchema = z
     payMaxPeriod: PayMaxPeriodSchema.nullable(),
     /** offices.pay_max_annual_cents: the statute's yearly cap, or the monthly maximum times 12. */
     payMaxAnnualCents: nullableInt,
+    /** offices.pay_sort_cents and pay_sort_basis: what the pay sorts and the combined rank read (L-pay-rank). */
+    paySort: PaySortSchema,
     hoursPerWeek: z.number().nullable(),
     fitsDayJob: FitsDayJobSchema.nullable(),
     fullTime: z.boolean().nullable(),
@@ -498,6 +725,8 @@ export const OfficeSummarySchema = z
     impactMode: z.enum(['personal', 'single_issue']),
     impactIssueId: nullableText,
     opportunity: nullableInt,
+    /** The combined rank (L-overall): Opportunity × pay factor × confidence factor, rounded; null when Opportunity is null. */
+    overall: nullableInt,
     votesToWin: nullableInt,
     votesLow: nullableInt,
     votesHigh: nullableInt,
@@ -524,6 +753,8 @@ export const OfficeSummarySchema = z
     lastResult: OfficeLastResultSchema.nullable(),
     /** Non-null only for us-president and us-vice-president. */
     electoral: ElectoralSummarySchema.nullable(),
+    /** The one-line "What it takes to win" (L-office-summary step 8c, D-943). */
+    winLine: OfficeWinLineSchema,
     fieldMeta: z.object({
       payAnnualCents: FieldMetaSchema.optional(),
       payAmountCents: FieldMetaSchema.optional(),
@@ -709,6 +940,263 @@ export const ElectorContestViewSchema = z
 
 export type ElectorContestView = z.infer<typeof ElectorContestViewSchema>;
 
+/** The last result part of the win path: the newest general, or the newest retention result when it is newer. */
+export const WinResultPartSchema = z
+  .object({
+    /** known when general or retention is not null. */
+    status: WinPartStatusSchema,
+    /** = OfficeSummary.lastResult. */
+    general: OfficeLastResultSchema.nullable(),
+    /** The newest retention result when newer than general; yesPoints = 100 x yes / (yes + no) to one decimal (L-rounding). */
+    retention: z
+      .object({
+        resultId: z.uuid(),
+        electionDate: IsoDateSchema,
+        yesVotes: z.number().int(),
+        noVotes: z.number().int(),
+        yesPoints: z.number(),
+        certified: z.boolean(),
+        /** results.retained, the outcome under the state's cited threshold; null when not stated (D-1049). */
+        retained: z.boolean().nullable(),
+        proof: WinProofSchema,
+      })
+      .nullable(),
+    /** The shown result's total votes over the registered count, else the district's adults; rateBp = 10000 x ballots / base (L-rounding). */
+    turnout: z
+      .object({
+        ballots: z.number().int(),
+        base: z.number().int(),
+        baseKind: WinTurnoutBaseSchema,
+        rateBp: z.number().int(),
+        baseProof: WinProofSchema,
+      })
+      .nullable(),
+    /** A second source disagrees on the newest general (D-944); false when no marker exists. */
+    conflict: z.boolean(),
+    /** not_known: the jurisdiction's website; null when none. */
+    checkUrl: nullableText,
+  })
+  .meta({ id: 'WinResultPart' });
+
+export type WinResultPart = z.infer<typeof WinResultPartSchema>;
+
+/** Votes to win next time and Ease, as stored. */
+export const WinVotesPartSchema = z
+  .object({
+    /** known when votesToWin is not null. */
+    status: WinPartStatusSchema,
+    votesToWin: nullableInt,
+    votesLow: nullableInt,
+    votesHigh: nullableInt,
+    estimated: z.boolean().nullable(),
+    /** = OfficeDetail.votesBasis. */
+    basis: z.enum(['results', 'estimate']).nullable(),
+    ease: nullableInt,
+    easeConfidence: ConfidenceSchema.nullable(),
+    decidedIn: z.enum(['primary', 'general']).nullable(),
+    /** = OfficeSummary.openSeat. */
+    openSeat: z.enum(['vacant', 'term_limited', 'not_running']).nullable(),
+    electionDate: nullableDate,
+    electionKind: ElectionKindComponent.nullable(),
+    /** The ease_inputs row votes_to_win's source and as-of. */
+    proof: WinProofSchema,
+    checkUrl: nullableText,
+  })
+  .meta({ id: 'WinVotesPart' });
+
+export type WinVotesPart = z.infer<typeof WinVotesPartSchema>;
+
+/** A holder's money by kind; every channel stands on its own and is never added to another (L-29). */
+export const WinMoneyKindsSchema = z
+  .object({
+    totalReceiptsCents: nullableInt,
+    smallDonorsCents: nullableInt,
+    itemisedIndividualsCents: nullableInt,
+    committees: z.array(z.object({ fecKind: z.string(), cents: z.number().int() })),
+    partyCents: nullableInt,
+    candidateContributionsCents: nullableInt,
+    candidateLoansCents: nullableInt,
+    outside: z.array(
+      z.object({
+        channel: z.enum(['ie_support', 'ie_oppose', 'comm_cost_support', 'comm_cost_oppose', 'ec']),
+        cents: z.number().int(),
+      }),
+    ),
+    /** Industries and interest groups for the person and period (D-946); null when none are known. */
+    industries: z
+      .object({
+        top: z.array(
+          z.object({
+            code: z.string(),
+            kind: z.enum(['industry', 'interest_group']),
+            shareBp: z.number().int(),
+          }),
+        ),
+        classifiedShareBp: z.number().int(),
+        proof: WinProofSchema,
+      })
+      .nullable(),
+  })
+  .meta({ id: 'WinMoneyKinds' });
+
+export type WinMoneyKinds = z.infer<typeof WinMoneyKindsSchema>;
+
+/** One holder up next's money for the default period (L-money-window). */
+export const WinMoneyHolderSchema = z
+  .object({
+    personId: z.uuid(),
+    name: z.string(),
+    /** 'federal' or a state code. */
+    scope: z.string(),
+    cycle: z.number().int(),
+    through: nullableDate,
+    coverage: MoneyCoverageSchema,
+    /** null when coverage is not covered. */
+    kinds: WinMoneyKindsSchema.nullable(),
+    cashOnHandCents: nullableInt,
+    cashAsOf: nullableDate,
+    /** '/c/<slug>/funding'. */
+    fundingHref: z.string(),
+    proof: WinProofSchema,
+  })
+  .meta({ id: 'WinMoneyHolder' });
+
+export type WinMoneyHolder = z.infer<typeof WinMoneyHolderSchema>;
+
+/** What winners of the office usually raise: a fact about many campaigns, never a rank. */
+export const WinBenchmarkSchema = z
+  .object({
+    /** null when the sample is under five. */
+    medianReceiptsCents: nullableInt,
+    sample: z.number().int().min(0),
+    /** The cycles read, newest first. */
+    cycles: z.array(z.number().int()),
+    groupLevel: z.enum(['state', 'national']),
+    checkedAt: InstantSchema,
+  })
+  .meta({ id: 'WinBenchmark' });
+
+export type WinBenchmark = z.infer<typeof WinBenchmarkSchema>;
+
+/** The money part: the holders up next and the office's win benchmark. */
+export const WinMoneyPartSchema = z
+  .object({
+    /** not_shown while funding does not show for the office's scope; known when a holder has kinds. */
+    status: WinPartStatusSchema,
+    holders: z.array(WinMoneyHolderSchema),
+    benchmark: WinBenchmarkSchema.nullable(),
+    checkUrl: nullableText,
+  })
+  .meta({ id: 'WinMoneyPart' });
+
+export type WinMoneyPart = z.infer<typeof WinMoneyPartSchema>;
+
+/** The holder's record on one of the viewer's issues. */
+export const WinRecordTopicSchema = z
+  .object({
+    issueId: z.string(),
+    topicName: z.string(),
+    stage: z.enum(['listed', 'directed']),
+    /** directed only; [] on a listed body. */
+    counts: z.array(z.object({ familyId: z.string(), lines: z.array(RenderedLineSchema) })),
+    latest: z.array(
+      z.object({
+        kind: z.enum(['vote', 'sponsored', 'executive', 'local_vote']),
+        date: IsoDateSchema,
+        identifier: z.string(),
+        title: z.string(),
+        option: MemberVoteOptionSchema.nullable(),
+        links: z.array(z.object({ kind: z.string(), url: z.string(), host: z.string() })),
+        itemUrl: z.string(),
+      }),
+    ),
+    listedCount: z.number().int().min(0),
+    ownWords: z
+      .object({
+        quote: z.string(),
+        sourceUrl: z.string(),
+        sourceDomain: z.string(),
+        pageDate: IsoDateSchema,
+      })
+      .nullable(),
+    /** '/c/<slug>/record/<issueId>'. */
+    votesHref: z.string(),
+    /** null: no stored summary, its inputs changed, or a cited item is not shown; the client shows L-win-path's record sentences. */
+    positionSummary: PositionSummarySchema.nullable(),
+  })
+  .meta({ id: 'WinRecordTopic' });
+
+export type WinRecordTopic = z.infer<typeof WinRecordTopicSchema>;
+
+/** The record part: the featured or first holder up next on the viewer's issues. */
+export const WinRecordPartSchema = z
+  .object({
+    /** not_shown while the person's Record section would not show; known when a topic is listed. */
+    status: WinPartStatusSchema,
+    personId: z.uuid().nullable(),
+    name: nullableText,
+    topics: z.array(WinRecordTopicSchema),
+    /** '/c/<slug>/record'. */
+    recordHref: nullableText,
+    checkUrl: nullableText,
+  })
+  .meta({ id: 'WinRecordPart' });
+
+export type WinRecordPart = z.infer<typeof WinRecordPartSchema>;
+
+/** Getting on the ballot, and running and supporting (D-945). */
+export const WinBallotPartSchema = z
+  .object({
+    /** known when nextElection is not null and any of deadline, fee, signatures is known. */
+    status: WinPartStatusSchema,
+    electionDate: nullableDate,
+    electionKind: ElectionKindComponent.nullable(),
+    deadline: LocalDeadlineSchema.nullable(),
+    filingStatus: FilingStatusSchema,
+    /** The headline track's (L-office-summary step 6). */
+    feeCents: nullableInt,
+    signatures: nullableInt,
+    whereToFile: nullableText,
+    /** The election's deadline_conflict is not null. */
+    conflict: z.boolean(),
+    /** The headline track's proof. */
+    proof: WinProofSchema,
+    /** '/office/<slug>/run' when the office's state and type have a run plan. */
+    runPlanHref: nullableText,
+    /** The obligations after filing, in due order; [] when none is known. */
+    obligations: z.array(
+      z.object({ kind: z.string(), dueOn: nullableDate, proof: WinProofSchema }),
+    ),
+    /** Each filed candidate with at least one https campaign link, in E-OFF-02's order; at most 20. */
+    support: z.array(
+      z.object({
+        personId: z.uuid(),
+        name: z.string(),
+        campaignUrl: nullableText,
+        donateUrl: nullableText,
+        volunteerUrl: nullableText,
+        proof: WinProofSchema,
+      }),
+    ),
+    checkUrl: nullableText,
+  })
+  .meta({ id: 'WinBallotPart' });
+
+export type WinBallotPart = z.infer<typeof WinBallotPartSchema>;
+
+/** "What it takes to win" (D-943): five parts, each with its status, values and proof. */
+export const WinPathSchema = z
+  .object({
+    result: WinResultPartSchema,
+    votes: WinVotesPartSchema,
+    money: WinMoneyPartSchema,
+    record: WinRecordPartSchema,
+    ballot: WinBallotPartSchema,
+  })
+  .meta({ id: 'WinPath' });
+
+export type WinPath = z.infer<typeof WinPathSchema>;
+
 /** The office page: every summary key and the page's own. */
 export const OfficeDetailSchema = OfficeSummarySchema.extend({
   officeTypeName: z.string(),
@@ -770,6 +1258,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
         starred: z.boolean(),
         a: z.number(),
         relevance: z.literal([0, 1, 2, 3]),
+        /** L-relevance-confidence over the office's powers of this issue. */
+        relevanceBasis: RelevanceBasisSchema,
       }),
     ),
     scale: z.number().nullable(),
@@ -788,9 +1278,11 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
           'open_seat',
           'margin_pct',
           'incumbent_cash',
+          'cash_advantage',
           'ballot_cost',
           'deadline_pressure',
           'lean',
+          'turnout',
         ]),
         value: z.number().nullable(),
         known: z.boolean(),
@@ -801,6 +1293,21 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       }),
     )
     .nullable(),
+  /** What the combined rank reads beside Opportunity (L-overall), and the turnout votes to win used; stored by J-score.offices, null before it runs. */
+  rankInputs: z.object({
+    payFactor: z.number().nullable(),
+    paySort: PaySortSchema,
+    relevanceBasis: RelevanceBasisSchema.nullable(),
+    confidenceFactor: z.number().nullable(),
+    turnout: z
+      .object({
+        rateBp: z.number().int(),
+        baseKind: z.enum(['registered', 'adults']),
+        measured: z.boolean(),
+      })
+      .nullable(),
+    retentionOnly: z.boolean().nullable(),
+  }),
   entrenched: z.boolean().nullable(),
   decidedIn: z.enum(['primary', 'general']).nullable(),
   lean: z.object({
@@ -843,6 +1350,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       cashSourceUrl: nullableText,
       recordPointer: RecordPointerSchema,
       fundingPointer: FundingPointerSchema,
+      positions: PersonPositionsSchema,
     }),
   ),
   boardControl: z
@@ -862,6 +1370,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   declaredRunnersCount: z.number().int().min(0),
   /** The campaign-finance reports due from today for the office's level, type and upcoming elections; at most 12. */
   financeReports: z.array(FinanceReportViewSchema),
+  /** "What it takes to win" (D-943), built by buildWinPath. */
+  winPath: WinPathSchema,
   changedAt: InstantSchema,
   fieldMeta: z.object({
     payAnnualCents: FieldMetaSchema.optional(),
@@ -1193,6 +1703,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
     .nullable(),
   /** The person's Funding: the default period when it is covered; null while Funding does not show. */
   funding: FundingPointerSchema,
+  /** The person's positions on the viewer's issues ("On your issues"); null while the Record section does not show. */
+  positions: PersonPositionsSchema,
   // The owner's UserSummary arrives with claims; until then no profile is claimed in a response.
   claimedBy: z.null(),
   followerCount: z.number().int().min(0),

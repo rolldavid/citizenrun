@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-02 07:26:26.343468+00",
+      "2026-11-30 07:11:45.598828+00",
+      "{}",
+      "ocd-vote/d86729d1-f967-45fa-912c-4c4423b29464",
+      "",
+      "Report Adopted; Passed Third Reading, as amended (SD 2).",
+      "{passage}",
+      "2026-03-05",
+      "pass",
+      "ocd-bill/e1fff8dd-7a83-4d06-90bb-00f877c21577",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "0",
+      "32#SB2152#2026-03-05#Report Adopted; Passed Third Reading, as amended (SD 2).  Ayes, 23; Aye(s) with reservations: none.  Noes, 1 (Senator(s) Awa).  Excused, 1 (Senator(s) Ihara).  Transmitted to House."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fcc7b4ca-4a31-47f4-a748-b7aae5842537",
+        "yes",
+        "23",
+        "ocd-vote/d86729d1-f967-45fa-912c-4c4423b29464"
+      ],
+      [
+        "c6f12932-7521-4fde-bf8b-b2983071997f",
+        "no",
+        "1",
+        "ocd-vote/d86729d1-f967-45fa-912c-4c4423b29464"
+      ],
+      [
+        "566f5e58-d072-42d7-aed7-9827d20b9d55",
+        "not voting",
+        "1",
+        "ocd-vote/d86729d1-f967-45fa-912c-4c4423b29464"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-21 08:58:48.611944+00",
+      "2026-11-26 06:35:23.073803+00",
+      "{\"current_referral\": \"JHA, FIN\"}",
+      "ocd-bill/e1fff8dd-7a83-4d06-90bb-00f877c21577",
+      "SB 2152",
+      "PROPOSING AN AMENDMENT TO ARTICLE VI, SECTION 3, OF THE HAWAII STATE CONSTITUTION TO INCREASE THE MANDATORY RETIREMENT AGE FOR STATE JUSTICES AND JUDGES.",
+      "{bill}",
+      "{\"Constitutional Amendment\",Judges,\"Mandatory Retirement Age (ConAm)\"}",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-14",
+      "2026-05-01",
+      "Conference committee meeting to reconvene on 05-01-26 5:40 PM; Conference Room 325.",
+      "2026-04-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "31280984-3e2f-4eb2-84a5-1a4792012939",
+        "SB2152_HD1",
+        "",
+        "ocd-bill/e1fff8dd-7a83-4d06-90bb-00f877c21577",
+        "{}",
+        ""
+      ],
+      [
+        "9e4cedf7-aad7-4a17-914f-bbb2c8514478",
+        "SB2152_SD2",
+        "",
+        "ocd-bill/e1fff8dd-7a83-4d06-90bb-00f877c21577",
+        "{}",
+        ""
+      ],
+      [
+        "e3ec7baf-6523-4256-a051-b96b90986329",
+        "SB2152_SD1",
+        "",
+        "ocd-bill/e1fff8dd-7a83-4d06-90bb-00f877c21577",
+        "{}",
+        ""
+      ],
+      [
+        "7920f800-1316-49bf-b6d9-20626f4890e7",
+        "SB2152",
+        "",
+        "ocd-bill/e1fff8dd-7a83-4d06-90bb-00f877c21577",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

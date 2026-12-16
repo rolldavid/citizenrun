@@ -12,6 +12,7 @@ import {
   labelChangeLine,
   parseClaimKey,
   parseFamilyKey,
+  parseLocalMemberVoteKey,
   parseMemberVoteKey,
   parsePersonQuoteKey,
   parseTopicLineKey,
@@ -295,6 +296,11 @@ function safeItemUrl(target: Parameters<typeof itemUrl>[0]): string | null {
   }
 }
 
+/** A member vote key's parts, a local body's vote included (L-record-keys); null for anything else. */
+function memberVoteParts(key: string): { rollCallKey: string; personKey: string } | null {
+  return parseMemberVoteKey(key) ?? parseLocalMemberVoteKey(key);
+}
+
 function utcDate(at: Date): string {
   return at.toISOString().slice(0, 10);
 }
@@ -306,7 +312,7 @@ function recordIssueOf(
 ): string | null {
   switch (row.targetType) {
     case 'member_vote': {
-      const parts = parseMemberVoteKey(row.targetKey);
+      const parts = memberVoteParts(row.targetKey);
       return parts === null ? null : (voteIssues.get(parts.rollCallKey) ?? null);
     }
     case 'claim': {
@@ -397,7 +403,7 @@ export async function correctionItems(
       if (row.personId !== null) {
         recordPersonIds.add(row.personId);
       }
-      const vote = targetType === 'member_vote' ? parseMemberVoteKey(row.targetKey) : null;
+      const vote = targetType === 'member_vote' ? memberVoteParts(row.targetKey) : null;
       if (vote !== null) {
         voteRollCallKeys.add(vote.rollCallKey);
       }

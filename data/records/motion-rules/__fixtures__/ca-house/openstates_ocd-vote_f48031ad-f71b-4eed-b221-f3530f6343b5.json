@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-01 12:33:43.425318+00",
+      "2024-10-09 00:51:12.644961+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/f48031ad-f71b-4eed-b221-f3530f6343b5",
+      "",
+      "AB 1465 Wicks Concurrence in Senate Amendments Motion to Suspend the Rules By AGUIAR-CURRY",
+      "{}",
+      "2024-09-01T06:26:54+00:00",
+      "pass",
+      "ocd-bill/d2b19b22-4570-4341-87e2-adb99c86d5fb",
+      null,
+      "4afff259-c0ff-42d7-b4b6-e9254e23bd5b",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202320240AB1465#7"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7ecf096a-2a79-497a-8196-456c4f1bdf53",
+        "yes",
+        "51",
+        "ocd-vote/f48031ad-f71b-4eed-b221-f3530f6343b5"
+      ],
+      [
+        "7c990c38-b493-4e9d-951d-a942513517b2",
+        "no",
+        "17",
+        "ocd-vote/f48031ad-f71b-4eed-b221-f3530f6343b5"
+      ],
+      [
+        "f2e88b46-a1fe-4d25-978a-46ba9000f90a",
+        "other",
+        "11",
+        "ocd-vote/f48031ad-f71b-4eed-b221-f3530f6343b5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-18 12:04:58.455414+00",
+      "2024-09-24 12:27:59.378141+00",
+      "{\"tags\": [\"fiscal committee\"], \"impact_clause\": \"An act to amend Section 42403 of, and to add Section 42402.6 to, the Health and Safety Code, relating to air pollution.\"}",
+      "ocd-bill/d2b19b22-4570-4341-87e2-adb99c86d5fb",
+      "AB 1465",
+      "Nonvehicular air pollution: civil penalties.",
+      "{bill}",
+      "{\"Nonvehicular air pollution\",\"civil penalties\"}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "4afff259-c0ff-42d7-b4b6-e9254e23bd5b",
+      "2023-02-17",
+      "2024-09-20",
+      "Chaptered by Secretary of State - Chapter 300, Statutes of 2024.",
+      "2024-08-31",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "90fa5e72-c441-4485-94f3-0d7208bf601d",
+        "AB1465",
+        "",
+        "ocd-bill/d2b19b22-4570-4341-87e2-adb99c86d5fb",
+        "{}",
+        ""
+      ],
+      [
+        "517f417a-be42-42bc-b751-6ffda5245435",
+        "02/17/23 - Introduced",
+        "2023-02-17",
+        "ocd-bill/d2b19b22-4570-4341-87e2-adb99c86d5fb",
+        "{}",
+        ""
+      ],
+      [
+        "a3223907-9e3d-4530-9f9f-58e5e931bd27",
+        "03/16/23 - Amended Assembly",
+        "2023-03-16",
+        "ocd-bill/d2b19b22-4570-4341-87e2-adb99c86d5fb",
+        "{}",
+        ""
+      ],
+      [
+        "3b8332d6-3ef6-4280-a449-6125d82fddf3",
+        "06/21/23 - Amended Senate",
+        "2023-06-21",
+        "ocd-bill/d2b19b22-4570-4341-87e2-adb99c86d5fb",
+        "{}",
+        ""
+      ],
+      [
+        "e8f7a2b0-d873-4332-83ed-552e1df23988",
+        "07/13/23 - Amended Senate",
+        "2023-07-13",
+        "ocd-bill/d2b19b22-4570-4341-87e2-adb99c86d5fb",
+        "{}",
+        ""
+      ],
+      [
+        "9037848d-6f8e-40ca-a02f-2c4c87d629c3",
+        "08/23/24 - Amended Senate",
+        "2024-08-23",
+        "ocd-bill/d2b19b22-4570-4341-87e2-adb99c86d5fb",
+        "{}",
+        ""
+      ],
+      [
+        "f23c52dd-972f-45ec-b271-43d59daa82f7",
+        "09/05/24 - Enrolled",
+        "2024-09-05",
+        "ocd-bill/d2b19b22-4570-4341-87e2-adb99c86d5fb",
+        "{}",
+        ""
+      ],
+      [
+        "8efc04ea-88f1-4598-9947-eaec37d64a66",
+        "09/20/24 - Chaptered",
+        "2024-09-20",
+        "ocd-bill/d2b19b22-4570-4341-87e2-adb99c86d5fb",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

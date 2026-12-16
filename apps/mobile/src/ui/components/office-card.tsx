@@ -11,18 +11,30 @@ import { DeadlineLine } from './deadline-line';
 import { Meter } from './meter';
 import type { MeterProps } from './meter';
 import { OfficeTile } from './office-tile';
+import { NOTE_LINES, PostCaption } from './post-card';
+import type { RepostHeaderProps } from './repost-header';
 import { SourceLink } from './source-link';
 import type { SourceLinkProps } from './source-link';
 import { Text } from './text';
 
 export type OfficeCardProps = {
-  /** The office type's illustration id, the reason the card is shown, and the issue match under it. */
-  header: { illustration: string | null; reason: string; match: string | null };
+  /**
+   * The office type's illustration id, the reason the card is shown, and the issue match under it.
+   * `position` ("2 of 6") starts the second line of a page of a set, before the match.
+   */
+  header: {
+    illustration: string | null;
+    reason: string;
+    match: string | null;
+    position?: string | null;
+  };
   /** The office's canvas, built by the caller. */
   canvas: ReactElement;
   altText: string;
   /** The office page. */
   href: string;
+  /** Called when the box is activated, before the office page is opened. */
+  onOpen?: () => void;
   actions: Extract<ActionRowProps, { kind: 'office' }>;
   ease: Omit<MeterProps, 'form' | 'testID'> | null;
   impact: Omit<MeterProps, 'form' | 'testID'> | null;
@@ -33,6 +45,10 @@ export type OfficeCardProps = {
   /** Null when neither the fee nor the cost is known and nothing can be said. */
   costLine: string | null;
   source: Omit<SourceLinkProps, 'testID'>;
+  /** The line over a shared office, above the header. */
+  repost?: RepostHeaderProps | null;
+  /** A single sharer's note, drawn as the first meta row in the form of a post's caption. */
+  note?: { handle: string; text: string } | null;
   onOpenMenu: (() => void) | null;
   itemKey: string;
   testID: string;
@@ -58,17 +74,94 @@ function metersOf(
   return null;
 }
 
+/** Between the position and the match on a header's second line. */
+const DOT = ' · ';
+
+/** The second line of the header: the position, then the match; null when the card has neither. */
+function secondLineOf(header: OfficeCardProps['header']): string | null {
+  const position = header.position ?? null;
+  if (position === null) {
+    return header.match;
+  }
+  return header.match === null ? position : position + DOT + header.match;
+}
+
+export type OfficeMetaProps = Pick<
+  OfficeCardProps,
+  'ease' | 'impact' | 'closingLine' | 'costLine' | 'source' | 'itemKey' | 'testID'
+> & {
+  /** How the last general election went, in words; left out, or null, draws no row. */
+  resultLine?: string | null;
+};
+
+/**
+ * The meta rows of an office, wherever a card shows one: the two meters side by side, the closing
+ * line, the last result where one is known, the cost line and the source row, which is always
+ * there. For the cards alone: it is not in `@/ui`.
+ */
+export function OfficeMeta({
+  ease,
+  impact,
+  closingLine,
+  resultLine = null,
+  costLine,
+  source,
+  itemKey,
+  testID,
+}: OfficeMetaProps): JSX.Element {
+  const meters = metersOf(ease, impact);
+  return (
+    <>
+      {meters === null ? null : (
+        <View style={METERS}>
+          <View style={METER}>
+            <Meter
+              {...meters.ease}
+              form="feed"
+              itemKey={meters.ease.itemKey ?? `${itemKey}-ease`}
+              testID={`${testID}-ease`}
+            />
+          </View>
+          <View style={METER}>
+            <Meter
+              {...meters.impact}
+              form="feed"
+              itemKey={meters.impact.itemKey ?? `${itemKey}-impact`}
+              testID={`${testID}-impact`}
+            />
+          </View>
+        </View>
+      )}
+      <DeadlineLine variant="card" text={closingLine} testID={`${testID}-closing`} />
+      {resultLine === null ? null : (
+        // A fact line in the cost line's role: no tag, no color of its own.
+        <Text role="caption" testID={`${testID}-result`}>
+          {resultLine}
+        </Text>
+      )}
+      {costLine === null ? null : (
+        <Text role="caption" testID={`${testID}-cost`}>
+          {costLine}
+        </Text>
+      )}
+      <SourceLink {...source} testID={`${testID}-source`} />
+    </>
+  );
+}
+
 /**
  * C-OfficeCard: an office in the feed, in a sheet or under a share. One C-CardShell with the
- * office's canvas, the office action row and the meta rows: the two meters, the closing line, the
- * last result where one is known, the cost line and the source row, which is always there. The
- * header says why the office is shown and never names it: the canvas does.
+ * office's canvas, the office action row and the office's meta rows. The header says why the office
+ * is shown and never names it: the canvas does, whether it is the office's own card or a poster. A
+ * shared office has its one line above the header, and a single sharer's note is the first meta
+ * row, drawn as a post's caption is: three lines, then the word that draws the rest.
  */
 export function OfficeCard({
   header,
   canvas,
   altText,
   href,
+  onOpen,
   actions,
   ease,
   impact,
@@ -76,62 +169,52 @@ export function OfficeCard({
   resultLine,
   costLine,
   source,
+  repost,
+  note,
   onOpenMenu,
   itemKey,
   testID,
 }: OfficeCardProps): JSX.Element {
-  const meters = metersOf(ease, impact);
+  const secondLine = secondLineOf(header);
   return (
     <CardShell
+      {...(repost === undefined ? {} : { repost })}
       header={{
         leading: <OfficeTile illustration={header.illustration} size="md" />,
         title: header.reason,
         subtitle:
-          header.match === null ? null : (
+          secondLine === null ? null : (
             <Text role="caption" tone="secondary" numberOfLines={1}>
-              {header.match}
+              {secondLine}
             </Text>
           ),
         onOpenMenu,
       }}
       box={{ kind: 'canvas', canvas, altText }}
       href={href}
+      {...(onOpen === undefined ? {} : { onOpen })}
       actions={<ActionRow {...actions} />}
       meta={
         <>
-          {meters === null ? null : (
-            <View style={METERS}>
-              <View style={METER}>
-                <Meter
-                  {...meters.ease}
-                  form="feed"
-                  itemKey={meters.ease.itemKey ?? `${itemKey}-ease`}
-                  testID={`${testID}-ease`}
-                />
-              </View>
-              <View style={METER}>
-                <Meter
-                  {...meters.impact}
-                  form="feed"
-                  itemKey={meters.impact.itemKey ?? `${itemKey}-impact`}
-                  testID={`${testID}-impact`}
-                />
-              </View>
-            </View>
+          {note === undefined || note === null ? null : (
+            <PostCaption
+              handle={note.handle}
+              text={note.text}
+              lines={NOTE_LINES}
+              resetKey={itemKey}
+              testID={`${testID}-note`}
+            />
           )}
-          <DeadlineLine variant="card" text={closingLine} testID={`${testID}-closing`} />
-          {resultLine === null ? null : (
-            // A fact line in the cost line's role: no tag, no color of its own.
-            <Text role="caption" testID={`${testID}-result`}>
-              {resultLine}
-            </Text>
-          )}
-          {costLine === null ? null : (
-            <Text role="caption" testID={`${testID}-cost`}>
-              {costLine}
-            </Text>
-          )}
-          <SourceLink {...source} testID={`${testID}-source`} />
+          <OfficeMeta
+            ease={ease}
+            impact={impact}
+            closingLine={closingLine}
+            resultLine={resultLine}
+            costLine={costLine}
+            source={source}
+            itemKey={itemKey}
+            testID={testID}
+          />
         </>
       }
       testID={testID}

@@ -13,5 +13,5 @@ export type MoneyMethodNotShownItem = {
   committee: MoneyMethodNotShownItemCommittee;
   /** @nullable */
   differenceBp: number | null;
-  line: RenderedLine | null;
+  line: RenderedLine;
 };

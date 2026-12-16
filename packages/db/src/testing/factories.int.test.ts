@@ -8,12 +8,13 @@ import {
 } from '@citizenrun/shared';
 import { incomingUploadKey } from '@citizenrun/shared/storage';
 import { marker } from '@citizenrun/shared/testing';
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { lookupDistrictsAtPoint } from '../sql/point-lookup.ts';
 import {
   candidacyFilings,
   comments,
+  people,
   posts,
   pushTokens,
   sessions,
@@ -103,6 +104,14 @@ import {
   insertSuppression,
   makePost,
   FIXTURE_BLURHASH,
+  insertClaim,
+  insertHelpOffer,
+  insertPersonMerge,
+  insertSurveyCount,
+  makeClaim,
+  makeHelpOffer,
+  makePersonMerge,
+  makeSurveyCount,
 } from './index.ts';
 import { uuidFloorAt } from './ids.ts';
 import { nextSequence } from './sequence.ts';
@@ -1323,5 +1332,98 @@ describe('the social and moderation factories', () => {
     const firstRun = await body();
     await resetDb();
     expect(await body()).toEqual(firstRun);
+  });
+});
+
+describe('the candidate factories', () => {
+  async function candidateRowCount(): Promise<number> {
+    const [counted] = await getTestDb().execute<{ n: number }>(
+      sql`select ((select count(*) from claims) + (select count(*) from help_offers)
+                + (select count(*) from person_merges) + (select count(*) from survey_counts)
+                + (select count(*) from users) + (select count(*) from people))::int as n`,
+      'objects',
+    );
+    return counted?.n ?? -1;
+  }
+
+  it('insertClaim writes a complete pending claim with its user and person', async () => {
+    const db = getTestDb();
+    const claim = await insertClaim(db, {}, { now: NOW });
+    expect(claim).toMatchObject({
+      website: 'https://campaign.example.test',
+      code: 'FIXT-2345',
+      status: 'pending',
+      decidedBy: null,
+      decidedAt: null,
+    });
+    expect(claim.evidence).toBe(`Fixture evidence ${marker()}`);
+    expect(claim.senderEmail).toBe(`press.${marker()}@campaign.example.test`);
+    const [user] = await db.select({ id: users.id }).from(users).where(eq(users.id, claim.userId));
+    expect(user?.id).toBe(claim.userId);
+    const [person] = await db
+      .select({ id: people.id })
+      .from(people)
+      .where(eq(people.id, claim.personId));
+    expect(person?.id).toBe(claim.personId);
+  });
+
+  it('a claim created at a given time takes an id of that time', async () => {
+    const createdAt = new Date('2026-06-01T08:09:10.123Z');
+    const claim = await insertClaim(getTestDb(), { createdAt }, { now: NOW });
+    expect(Number.parseInt(claim.id.replaceAll('-', '').slice(0, 12), 16)).toBe(
+      createdAt.getTime(),
+    );
+    expect(claim.createdAt.getTime()).toBe(createdAt.getTime());
+  });
+
+  it('insertHelpOffer writes a standing offer between two distinct users', async () => {
+    const offer = await insertHelpOffer(getTestDb(), {}, { now: NOW });
+    expect(offer.userId).not.toBe(offer.candidateUserId);
+    expect([offer.withdrawnAt, offer.notifiedAt]).toEqual([null, null]);
+    const found = await getTestDb()
+      .select({ id: users.id })
+      .from(users)
+      .where(inArray(users.id, [offer.userId, offer.candidateUserId]));
+    expect(found).toHaveLength(2);
+  });
+
+  it('insertPersonMerge writes a merge of two distinct people with nothing moved', async () => {
+    const merge = await insertPersonMerge(getTestDb());
+    expect(merge.kind).toBe('merge');
+    expect(merge.fromPersonId).not.toBe(merge.toPersonId);
+    expect(merge.adminId).toBeNull();
+    expect(merge.moved).toEqual({
+      candidacy_ids: [],
+      officeholder_ids: [],
+      aliases: [],
+      follower_ids: [],
+      tag_post_ids: [],
+      claim_id: null,
+    });
+    const found = await getTestDb()
+      .select({ id: people.id })
+      .from(people)
+      .where(inArray(people.id, [merge.fromPersonId, merge.toPersonId]));
+    expect(found).toHaveLength(2);
+  });
+
+  it("insertSurveyCount writes one yes in the month of the context's time", async () => {
+    const count = await insertSurveyCount(getTestDb(), {}, { now: NOW });
+    expect(count).toMatchObject({
+      month: '2026-06-01',
+      question: 'filed_using_app',
+      answer: 'yes',
+      n: 1,
+    });
+    expect(makeSurveyCount({}, { now: new Date('2026-12-31T23:59:59.000Z') }).month).toBe(
+      '2026-12-01',
+    );
+  });
+
+  it('each make writes nothing', async () => {
+    const made = [makeClaim(), makeHelpOffer(), makePersonMerge(), makeSurveyCount()];
+    expect(made).toHaveLength(4);
+    expect(made[0]).toMatchObject({ status: 'pending', code: 'FIXT-2345' });
+    expect(await candidateRowCount()).toBe(0);
   });
 });

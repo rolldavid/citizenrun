@@ -78,6 +78,7 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      per_precinct: true
       placeholder: true
     # The members of the party's State committee elected in the county (Election Code §§ 801(a), 904).
     - key: 'state-committee-member'

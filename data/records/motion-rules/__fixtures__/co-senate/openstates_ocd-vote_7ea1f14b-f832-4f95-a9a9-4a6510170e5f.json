@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 10:05:19.432682+00",
+      "2026-10-21 09:57:23.625968+00",
+      "{}",
+      "ocd-vote/7ea1f14b-f832-4f95-a9a9-4a6510170e5f",
+      "",
+      "BILL",
+      "{passage}",
+      "2026-02-10",
+      "pass",
+      "ocd-bill/6761e901-4df0-4071-92fd-e7475557772a",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6efd933c-699f-4cf0-93a5-d897fe3e1694",
+        "yes",
+        "31",
+        "ocd-vote/7ea1f14b-f832-4f95-a9a9-4a6510170e5f"
+      ],
+      [
+        "c6c191ec-dd85-446e-ad76-5fac061a311b",
+        "no",
+        "1",
+        "ocd-vote/7ea1f14b-f832-4f95-a9a9-4a6510170e5f"
+      ],
+      [
+        "bab082f4-061e-4915-a62a-574da5a81060",
+        "other",
+        "3",
+        "ocd-vote/7ea1f14b-f832-4f95-a9a9-4a6510170e5f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 00:49:20.342501+00",
+      "2026-07-27 22:14:03.650784+00",
+      "{}",
+      "ocd-bill/6761e901-4df0-4071-92fd-e7475557772a",
+      "SB 12",
+      "Compensable Losses for Tribal Members",
+      "{bill}",
+      "{\"Courts & Judicial\"}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-14",
+      "2026-05-29",
+      "Governor Signed",
+      "2026-05-21",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/SB26-012/211/download\", \"expires\": null, \"citation\": \"Chapter: 211 Compensable Losses for Tribal Members\", \"effective\": \"2026-08-12\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b7a68c72-953e-4037-879c-07e0253d28e8",
+        "Signed Act",
+        "2026-06-01",
+        "ocd-bill/6761e901-4df0-4071-92fd-e7475557772a",
+        "{}",
+        ""
+      ],
+      [
+        "6acf992a-0c19-461e-ad66-5c96dd07e3ed",
+        "Final Act",
+        "2026-05-20",
+        "ocd-bill/6761e901-4df0-4071-92fd-e7475557772a",
+        "{}",
+        ""
+      ],
+      [
+        "dd8400df-581c-48c4-9554-288e3615bf37",
+        "Rerevised",
+        "2026-05-04",
+        "ocd-bill/6761e901-4df0-4071-92fd-e7475557772a",
+        "{}",
+        ""
+      ],
+      [
+        "660392b4-d24d-4d02-ac24-efea35d50031",
+        "Revised",
+        "2026-04-30",
+        "ocd-bill/6761e901-4df0-4071-92fd-e7475557772a",
+        "{}",
+        ""
+      ],
+      [
+        "18336c27-b679-4123-9770-6f79446a1088",
+        "Reengrossed",
+        "2026-02-10",
+        "ocd-bill/6761e901-4df0-4071-92fd-e7475557772a",
+        "{}",
+        ""
+      ],
+      [
+        "f9c66a55-45ea-465c-8397-6e0f728ccdb2",
+        "Engrossed",
+        "2026-02-09",
+        "ocd-bill/6761e901-4df0-4071-92fd-e7475557772a",
+        "{}",
+        ""
+      ],
+      [
+        "153a18f6-1103-4e28-b6cd-e9fe393ed423",
+        "Introduced",
+        "2026-01-14",
+        "ocd-bill/6761e901-4df0-4071-92fd-e7475557772a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

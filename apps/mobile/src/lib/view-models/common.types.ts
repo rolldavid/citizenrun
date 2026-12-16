@@ -93,7 +93,7 @@ export type BlockFlow = {
 };
 
 /** An item of the share menu's own list, in the menu's order (PM-share). */
-export type ShareMenuItemId = 'shareLink' | 'copyLink';
+export type ShareMenuItemId = 'shareImage' | 'shareLink' | 'copyLink' | 'downloadImage';
 /** The share menu, as useShareMenu() of @/lib/share-menu.ts answers it (PM-share). */
 export type ShareMenuViewModel = {
   open: boolean;

@@ -46,7 +46,7 @@ import { rulesFor as registeredRules } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
-import { loadSources } from '../lib/data-files.ts';
+import { loadPrecinctRollout, loadSources } from '../lib/data-files.ts';
 import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
 import { readPublished, writePublished } from '../filings/state-files.ts';
 import type { PublishedFile } from '../filings/state-files.ts';
@@ -85,6 +85,7 @@ import {
   integrityCheck,
   manifestCheck,
   personalDataCheck,
+  precinctRampCheck,
   updateSlugRegistries,
 } from './checks.ts';
 import type { CheckResult, ManifestCheck } from './checks.ts';
@@ -99,9 +100,11 @@ import type { BundleInputs } from './inputs.ts';
 import {
   applyDeadlineNotices,
   applyPlausibility,
+  applyPrecinctRamp,
   deriveFitsDayJob,
   freshenRows,
   mergeFacts,
+  previousPrecincts,
 } from './merge.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
 
@@ -581,7 +584,19 @@ export async function runBundle(
 
   // 4. Assembly, deadline notices, facts (stage 6's among them), freshness, "keeps a day job?"
   // and plausibility, per state.
-  const assembled = assemble(inputs);
+  // The precinct ramp first (PIPE-precincts): each state's precinct or county form of its seats.
+  const ramped = applyPrecinctRamp(
+    assemble(inputs),
+    (await loadPrecinctRollout()).map((row) => row.state),
+    await previousPrecincts(ctx),
+  );
+  const assembled = ramped.assembled;
+  const rampCheck = precinctRampCheck(ramped.ramp);
+  ctx.log.info('bundle.precinct_ramp', {
+    check: rampCheck.name,
+    detail: rampCheck.detail,
+    admitted: [...ramped.ramp.admitted],
+  });
   // From revision 11 a full bundle carries the registered voters; below it they are left out.
   const withRegistrations =
     opts.kind === 'full' && FILE_FIRST_REVISION.district_registrations <= deps.writerRevision;
@@ -683,6 +698,7 @@ export async function runBundle(
   const stepFailed = [...failed, ...stepChecks.filter((c) => !c.passed).map((c) => c.name)];
   if (stepFailed.length > 0) return stop('checks_failed', stepFailed, stepChecks);
   checks.push(...stepChecks.map(manifestCheck));
+  checks.push(rampCheck);
   if (fullFiles.includes('results')) {
     checks.push(resultsWithoutOfficeCheck(withoutOffice));
   }

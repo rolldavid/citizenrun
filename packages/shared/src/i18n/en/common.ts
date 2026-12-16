@@ -187,8 +187,10 @@ export const common = {
     },
     share: {
       share: 'Share',
+      shareImage: 'Share image',
       shareLink: 'Share link',
       copyLink: 'Copy link',
+      downloadImage: 'Download image',
       copied: 'Link copied',
       failed: "Couldn't share. Try another way.",
     },
@@ -436,7 +438,15 @@ export const common = {
       signatures_other: 'signatures',
     },
     calendar: { day: '{{day}} {{weekday}}, {{event}}' },
-    carousel: { previous: 'Previous', next: 'Next' },
+    ledger: {
+      row_one: '{{office}}, {{line}}. {{count}} day left to file.',
+      row_other: '{{office}}, {{line}}. {{count}} days left to file.',
+    },
+    carousel: {
+      previous: 'Previous',
+      next: 'Next',
+      position: 'Page {{current}} of {{total}}',
+    },
     media: {
       counter: '{{current}} / {{total}}',
       photoOf: 'Photo {{current}} of {{total}}',

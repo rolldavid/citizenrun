@@ -7,7 +7,19 @@ import {
   makeOffice,
   setUserIssues,
 } from '@citizenrun/db/testing';
-import { pivot, rankBase, scale, termFactor } from '@citizenrun/shared';
+import {
+  CONFIDENCE_FACTOR,
+  effectiveHourlyCents,
+  overallBase,
+  payFactor,
+  paySort,
+  pivot,
+  rankBase,
+  scale,
+  termFactor,
+  termPayCents,
+} from '@citizenrun/shared';
+import type { RelevanceBasis } from '@citizenrun/shared';
 import { seededRandom } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -15,10 +27,15 @@ import type { SQL } from 'drizzle-orm';
 // The ranked fixture of the bound scan's tests: the three fixture states of the office list's
 // tests, 120 offices each with scores drawn as J-score.offices would store them, ties in rank_base
 // included; in each state a placeholder and a retired office with the highest rank_base; ten
-// unscored offices; and a viewer with three issues, one starred. Imported by tests only.
+// unscored offices; and a viewer with three issues, one starred. Every office also has pay (paid,
+// unpaid, an "up to" maximum only, or not known) and a relevance basis, with the rank columns
+// J-score.offices stores from them (L-pay-rank, L-relevance-confidence, L-overall), drawn from a
+// second seed so the scores above are unchanged. Imported by tests only.
 
 export const RANKED_STATES = ['ZX', 'ZY', 'ZZ'] as const;
 export const RANKED_SEED = 20270102;
+/** The seed of the pay and relevance basis draws. */
+const RANK_SEED = 20261216;
 const PER_STATE = 120;
 const POPULATIONS = [null, 500, 1000, 25000, 100000, 10000000] as const;
 const PIVOT_ROWS = [
@@ -32,6 +49,12 @@ const TERMS = [null, 2, 4, 6] as const;
 // Multiples of ten, so equal rank_base values are common.
 const EASES = [10, 20, 30, 40, 50, 60, 70, 80, 90] as const;
 const FITS = ['yes', 'likely', 'no', null] as const;
+// Annual pay in cents, ties included: unpaid, small stipends, salaries, above the reference.
+const PAYS = [60_000, 720_000, 1_395_100, 5_294_100, 5_294_100, 17_400_000, 25_000_000] as const;
+const PAY_KINDS = ['salary', 'none', 'up_to', 'unknown', 'per_meeting'] as const;
+const PAY_TERMS = [null, 2, 4] as const;
+const PAY_HOURS = [null, 10, 20, 40] as const;
+const BASES: readonly RelevanceBasis[] = ['quoted', 'record_activity', 'default'];
 
 type Rng = () => number;
 
@@ -55,7 +78,83 @@ export type RankedFixtureOffice = {
   relevance: ReadonlyMap<string, 1 | 2 | 3>;
   /** A placeholder or a retired office: never in a ranked list. */
   hidden: boolean;
+  /** offices.pay_annual_cents: what minPay reads; never an "up to" figure. */
+  payAnnualCents: number | null;
+  /** The stored rank columns (L-pay-rank, L-pay-derived, L-relevance-confidence, L-overall). */
+  paySortCents: number | null;
+  paySortBasis: 'annual' | 'up_to' | null;
+  termPayCents: number | null;
+  effectiveHourlyCents: number | null;
+  payFactor: number;
+  relevanceBasis: RelevanceBasis;
+  confidenceFactor: number;
+  overallBase: number | null;
 };
+
+type PayDraw = {
+  payKind: string | null;
+  payAnnualCents: number | null;
+  payMaxAnnualCents: number | null;
+  termYears: number | null;
+  hoursPerWeek: number | null;
+};
+
+/** One office's pay as the pipeline stores it: a salary, unpaid, only a statutory maximum, not known, or per meeting (never annualised, R-021). */
+function drawPay(rng: Rng, top: boolean): PayDraw {
+  const termYears = pick(rng, PAY_TERMS);
+  const hoursPerWeek = pick(rng, PAY_HOURS);
+  if (top) {
+    return {
+      payKind: 'salary',
+      payAnnualCents: 25_000_000,
+      payMaxAnnualCents: null,
+      termYears: 4,
+      hoursPerWeek: 40,
+    };
+  }
+  switch (pick(rng, PAY_KINDS)) {
+    case 'salary':
+      return {
+        payKind: 'salary',
+        payAnnualCents: pick(rng, PAYS),
+        payMaxAnnualCents: null,
+        termYears,
+        hoursPerWeek,
+      };
+    case 'none':
+      return {
+        payKind: 'none',
+        payAnnualCents: 0,
+        payMaxAnnualCents: null,
+        termYears,
+        hoursPerWeek,
+      };
+    case 'up_to':
+      return {
+        payKind: null,
+        payAnnualCents: null,
+        payMaxAnnualCents: pick(rng, PAYS),
+        termYears,
+        hoursPerWeek,
+      };
+    case 'per_meeting':
+      return {
+        payKind: 'per_meeting',
+        payAnnualCents: null,
+        payMaxAnnualCents: null,
+        termYears,
+        hoursPerWeek,
+      };
+    case 'unknown':
+      return {
+        payKind: null,
+        payAnnualCents: null,
+        payMaxAnnualCents: null,
+        termYears,
+        hoursPerWeek,
+      };
+  }
+}
 
 export type RankedFixture = {
   viewer: UserRow;
@@ -84,6 +183,7 @@ export async function insertRankedFixture(db: Db): Promise<RankedFixture> {
     'objects',
   );
   const rng = seededRandom(RANKED_SEED);
+  const rankRng = seededRandom(RANK_SEED);
   const viewerIssues = [
     { issueId: issueIds[0] ?? '', starred: true },
     { issueId: issueIds[3] ?? '', starred: false },
@@ -137,6 +237,15 @@ export async function insertRankedFixture(db: Db): Promise<RankedFixture> {
         n += 1;
       }
       const base = rankBase(s, p, t, ease);
+      // The rank columns J-score.offices stores for every office, placeholders included.
+      const pay = drawPay(rankRng, hidden);
+      const sorted = paySort(pay.payAnnualCents, pay.payKind, pay.payMaxAnnualCents);
+      const factor = payFactor(sorted);
+      const basis: RelevanceBasis = hidden ? 'quoted' : pick(rankRng, BASES);
+      const confidence = CONFIDENCE_FACTOR[basis];
+      const termPay = termPayCents(pay.payAnnualCents, pay.termYears);
+      const hourly = effectiveHourlyCents(pay.payAnnualCents, pay.hoursPerWeek);
+      const overall = overallBase(base, factor, confidence);
       const row = makeOffice({
         ...place,
         officeTypeId: type.id,
@@ -146,6 +255,19 @@ export async function insertRankedFixture(db: Db): Promise<RankedFixture> {
         ease: numeric(ease),
         rankBase: numeric(base),
         fitsDayJob: pick(rng, FITS),
+        payKind: pay.payKind,
+        payAnnualCents: pay.payAnnualCents,
+        payMaxAnnualCents: pay.payMaxAnnualCents,
+        hoursPerWeek: pay.hoursPerWeek === null ? null : String(pay.hoursPerWeek),
+        termYears: pay.termYears === null ? null : String(pay.termYears),
+        paySortCents: sorted.cents,
+        paySortBasis: sorted.basis,
+        termPayCents: termPay,
+        effectiveHourlyCents: hourly,
+        payFactor: String(factor),
+        relevanceBasis: basis,
+        confidenceFactor: String(confidence),
+        overallBase: numeric(overall),
         placeholder: i === PER_STATE,
         retiredAt: i === PER_STATE + 1 ? new Date('2027-01-01T00:00:00.000Z') : null,
       });
@@ -161,6 +283,15 @@ export async function insertRankedFixture(db: Db): Promise<RankedFixture> {
         rankBase: base,
         relevance,
         hidden,
+        payAnnualCents: pay.payAnnualCents,
+        paySortCents: sorted.cents,
+        paySortBasis: sorted.basis,
+        termPayCents: termPay,
+        effectiveHourlyCents: hourly,
+        payFactor: factor,
+        relevanceBasis: basis,
+        confidenceFactor: confidence,
+        overallBase: overall,
       });
     }
   }
@@ -184,19 +315,26 @@ export type BruteFilters = Pick<
 
 /**
  * The brute-force reference: every non-retired, non-placeholder office of `states`, scored with
- * L-impact-sql and filtered in one statement, in the order of L-office-list step 5.
+ * L-impact-sql (and, for `overall`, times both stored factors, L-overall) and filtered in one
+ * statement, in the order of L-office-list step 5.
  */
 export async function bruteForceOrder(
   db: Db,
   input: {
-    sort: 'opportunity' | 'impact';
+    sort: 'opportunity' | 'overall' | 'impact';
     viewerId: string;
     states: readonly string[];
     filters?: Partial<BruteFilters>;
   },
 ): Promise<{ id: string; key: number | null }[]> {
   const impact = personalImpactSql(input.viewerId, 'o');
-  const key = input.sort === 'opportunity' ? opportunitySql(impact, 'o') : impact;
+  const opportunity = opportunitySql(impact, 'o');
+  const key =
+    input.sort === 'impact'
+      ? impact
+      : input.sort === 'opportunity'
+        ? opportunity
+        : sql`(${opportunity}) * o.pay_factor * o.confidence_factor`;
   const filters = input.filters ?? {};
   const where: SQL[] = [
     sql`o.retired_at is null`,

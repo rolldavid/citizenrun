@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-08-31 14:22:29.53101+00",
+      "2026-08-31 14:22:29.531035+00",
+      "{\"threshold\": \"2/3\"}",
+      "ocd-vote/5fc82586-b51b-42c8-a381-23649777fe6c",
+      "",
+      "SCR 180 Valladares Consent Calendar Second Day",
+      "{}",
+      "2026-08-31T04:58:36+00:00",
+      "pass",
+      "ocd-bill/c09fafac-c403-4c8c-926a-f873c0667033",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260SCR180#3"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bd72c756-85d7-4a11-a789-6dada9dbe084",
+        "yes",
+        "75",
+        "ocd-vote/5fc82586-b51b-42c8-a381-23649777fe6c"
+      ],
+      [
+        "1fe8a8f4-6e3a-45c0-b513-9bebcf59bfeb",
+        "no",
+        "0",
+        "ocd-vote/5fc82586-b51b-42c8-a381-23649777fe6c"
+      ],
+      [
+        "b475d337-48b4-4947-9ac2-b1042f33656f",
+        "other",
+        "4",
+        "ocd-vote/5fc82586-b51b-42c8-a381-23649777fe6c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-05-21 08:46:50.740821+00",
+      "2026-10-27 21:08:37.684636+00",
+      "{\"tags\": [], \"impact_clause\": null}",
+      "ocd-bill/c09fafac-c403-4c8c-926a-f873c0667033",
+      "SCR 180",
+      "Hydrogen: decarbonization tool.",
+      "{\"concurrent resolution\"}",
+      "{Hydrogen,decarbonizationtool}",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2026-05-20",
+      "2026-09-03",
+      "Chaptered by Secretary of State. Res. Chapter 220, Statutes of 2026.",
+      "2026-08-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "168f8727-37e9-40d1-837b-73594a259ff5",
+        "SCR180",
+        "",
+        "ocd-bill/c09fafac-c403-4c8c-926a-f873c0667033",
+        "{}",
+        ""
+      ],
+      [
+        "ffc60cca-93bb-4be6-91cf-791697468fe4",
+        "05/20/26 - Introduced",
+        "2026-05-20",
+        "ocd-bill/c09fafac-c403-4c8c-926a-f873c0667033",
+        "{}",
+        ""
+      ],
+      [
+        "a851dd52-b9a1-4ae8-b979-e30b5e964ba4",
+        "08/31/26 - Enrolled",
+        "2026-08-31",
+        "ocd-bill/c09fafac-c403-4c8c-926a-f873c0667033",
+        "{}",
+        ""
+      ],
+      [
+        "4f09a0b2-d047-4703-8069-baf36a9cf63e",
+        "09/03/26 - Chaptered",
+        "2026-09-03",
+        "ocd-bill/c09fafac-c403-4c8c-926a-f873c0667033",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

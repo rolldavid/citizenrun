@@ -33,21 +33,33 @@ vi.mock('react-native', async (importOriginal) => {
   };
 });
 
+// What happened to a pressed link, in order: a case's own notes, and each address the router followed.
+const followed = vi.hoisted(() => {
+  const state: { order: string[] } = { order: [] };
+  return state;
+});
+
 // The router's link hands `href`, the link role, `target` and `rel` to its one child as plain
-// props, and the web's press target reads the last two only from its own anchor prop. This stand-in
-// does what the router does, so the cases below see the anchor a browser would get.
+// props, and the web's press target reads the last two only from its own anchor prop. It also hands
+// the child a press handler of its own, which runs after the child's and follows the address. This
+// stand-in does what the router does, so the cases below see the anchor a browser would get and the
+// order a press runs in.
 vi.mock('expo-router', () => ({
   Link: (props: {
     href: string;
     target?: string;
     rel?: string;
-    children: ReactElement;
+    children: ReactElement<{ onPress?: (event: unknown) => void }>;
   }): ReactElement =>
     cloneElement(props.children, {
       href: props.href,
       role: 'link',
       target: props.target,
       rel: props.rel,
+      onPress: (event: unknown) => {
+        props.children.props.onPress?.(event);
+        followed.order.push(`follow ${props.href}`);
+      },
     } as Record<string, unknown>), // the child's props are not known to the stand-in
 }));
 
@@ -180,6 +192,7 @@ function movePointer(element: HTMLElement, type: 'pointerenter' | 'pointerleave'
 
 afterEach(() => {
   vi.useRealTimers();
+  followed.order = [];
 });
 
 describe('Pressable', () => {
@@ -772,6 +785,63 @@ describe('Pressable', () => {
       element.blur();
     });
     expect(seen.at(-1)).toEqual({ hovered: false, focused: false });
+  });
+
+  it('calls onPress then follows href', () => {
+    const address = '/office/fixture-office';
+    const link = draw({
+      role: 'link',
+      href: address,
+      onPress: () => {
+        followed.order.push('onPress');
+      },
+    });
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe(address);
+    // The page loads nothing: the router keeps the browser from following the anchor itself.
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+    });
+    // The control's own handler first, then the address, exactly once each.
+    fireEvent.click(link);
+    expect(followed.order).toEqual(['onPress', `follow ${address}`]);
+    // The handler never keeps the link from being followed, and a haptic changes nothing of it.
+    followed.order = [];
+    const felt = draw({
+      role: 'link',
+      href: address,
+      haptic: 'light',
+      onPress: () => {
+        followed.order.push('onPress');
+      },
+    });
+    felt.addEventListener('click', (event) => {
+      event.preventDefault();
+    });
+    fireEvent.click(felt);
+    expect(followed.order).toEqual(['onPress', `follow ${address}`]);
+    // A link with an address and no handler is followed as before.
+    followed.order = [];
+    const plain = draw({ role: 'link', href: address });
+    plain.addEventListener('click', (event) => {
+      event.preventDefault();
+    });
+    fireEvent.click(plain);
+    expect(followed.order).toEqual([`follow ${address}`]);
+    // A link that waits, and a disabled one, run neither.
+    followed.order = [];
+    for (const off of [{ state: { busy: true } }, { disabled: true }]) {
+      const still = draw({
+        role: 'link',
+        href: address,
+        onPress: () => {
+          followed.order.push('onPress');
+        },
+        ...off,
+      });
+      fireEvent.click(still);
+    }
+    expect(followed.order).toEqual([]);
   });
 
   it('an in-app address renders an anchor in the same tab', () => {

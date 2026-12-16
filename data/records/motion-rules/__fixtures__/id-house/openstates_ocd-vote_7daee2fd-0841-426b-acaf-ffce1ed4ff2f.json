@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-16 04:27:14.881242+00",
+      "2023-03-16 04:27:14.881257+00",
+      "{}",
+      "ocd-vote/7daee2fd-0841-426b-acaf-ffce1ed4ff2f",
+      "",
+      "Rules Suspended: Ayes 70 Nays 0 Abs/Excd 0, read in full as required –",
+      "{passage}",
+      "2023-03-15",
+      "fail",
+      "ocd-bill/042d4118-393a-49ce-a64c-e807bf3a88d2",
+      null,
+      "6eaad726-3942-45f6-863b-f2bb057fe184",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "499e56f0-9b6a-4c40-aba5-c7c4eb678d07",
+        "yes",
+        "31",
+        "ocd-vote/7daee2fd-0841-426b-acaf-ffce1ed4ff2f"
+      ],
+      [
+        "a6509054-0c3a-44ef-a31a-d87446ccf248",
+        "no",
+        "38",
+        "ocd-vote/7daee2fd-0841-426b-acaf-ffce1ed4ff2f"
+      ],
+      [
+        "674b6101-b8af-4d67-b553-86e03e45d238",
+        "absent",
+        "1",
+        "ocd-vote/7daee2fd-0841-426b-acaf-ffce1ed4ff2f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-07 02:19:59.094389+00",
+      "2023-05-09 20:28:48.176898+00",
+      "{}",
+      "ocd-bill/042d4118-393a-49ce-a64c-e807bf3a88d2",
+      "S 1046",
+      "ALCOHOLIC BEVERAGES – Amends existing law to revise a provision regarding issuance of a liquor license to a golf course.",
+      "{bill}",
+      "{\"LICENSES AND PERMITS\",LIQUOR}",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "6eaad726-3942-45f6-863b-f2bb057fe184",
+      "2023-02-06",
+      "2023-03-22",
+      "Signed by Governor on 03/21/23    Session Law Chapter 100    Effective: 07/01/2023",
+      "2023-03-17",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 100\", \"effective\": \"2023-07-01\", \"publication\": \"Idaho Session Laws 2023\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "83b1f6f4-7b94-42c4-a4ed-74cebb62a990",
+        "Bill Text",
+        "",
+        "ocd-bill/042d4118-393a-49ce-a64c-e807bf3a88d2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

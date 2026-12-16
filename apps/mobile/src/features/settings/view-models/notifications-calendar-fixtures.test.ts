@@ -108,7 +108,7 @@ describe('the notification and calendar settings fixtures', () => {
       errorCode: null,
       accountHref: '/settings/account',
     });
-    expect(dataOf(notificationsFixtures.notificationsDefault).settings.items).toHaveLength(16);
+    expect(dataOf(notificationsFixtures.notificationsDefault).settings.items).toHaveLength(19);
     expect(dataOf(notificationsFixtures.notificationsPushOff).push).toEqual({
       supported: true,
       permission: 'denied',

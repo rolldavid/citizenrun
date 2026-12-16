@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-06 08:14:13.815583+00",
+      "2024-01-10 09:01:43.638418+00",
+      "{}",
+      "ocd-vote/711d16f7-6954-4d17-afe2-19785c159cf0",
+      "",
+      "Conference Committee Report was adopted;",
+      "{passage}",
+      "2023-04-05",
+      "pass",
+      "ocd-bill/a1b06a98-3456-4cab-b76d-d811e18692c0",
+      null,
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "http://www.kslegislature.org/li/b2023_24/measures/vote_view/je_20230405145550_646665/"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "45614478-e6ed-4fae-a837-603b259703a6",
+        "yes",
+        "28",
+        "ocd-vote/711d16f7-6954-4d17-afe2-19785c159cf0"
+      ],
+      [
+        "0a190702-aac6-4f95-8038-dc8a3175bac8",
+        "no",
+        "12",
+        "ocd-vote/711d16f7-6954-4d17-afe2-19785c159cf0"
+      ],
+      [
+        "ead778d6-20de-4b50-add5-99ec7c760657",
+        "abstain",
+        "0",
+        "ocd-vote/711d16f7-6954-4d17-afe2-19785c159cf0"
+      ],
+      [
+        "c8a10d01-f12c-4cc8-bdf7-71095c4fd43c",
+        "absent",
+        "0",
+        "ocd-vote/711d16f7-6954-4d17-afe2-19785c159cf0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 01:11:43.39509+00",
+      "2024-09-05 09:24:03.819528+00",
+      "{\"status\": \"enacted\", \"date_effective\": \"2023-07-01\"}",
+      "ocd-bill/a1b06a98-3456-4cab-b76d-d811e18692c0",
+      "HB 2020",
+      "Providing that the employment status of a driver of a motor carrier does not change as a result of the inclusion of safety improvements on a vehicle and establishing conditions for when a driver is an independent contractor for a transportation network company.",
+      "{bill}",
+      "{}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "2023-01-11",
+      "2023-04-24",
+      "Approved by Governor on Tuesday, April 18, 2023",
+      "2023-04-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3c0a3e79-ffc5-466b-b54b-bbf18ca1a8f7",
+        "As introduced",
+        "",
+        "ocd-bill/a1b06a98-3456-4cab-b76d-d811e18692c0",
+        "{}",
+        ""
+      ],
+      [
+        "4bb76b4e-5d13-4c3f-b7d4-122de110cb3f",
+        "As Amended by Senate Committee",
+        "",
+        "ocd-bill/a1b06a98-3456-4cab-b76d-d811e18692c0",
+        "{}",
+        ""
+      ],
+      [
+        "f96cc53a-0bea-4993-aba6-7b7cf24ba1fd",
+        "Enrolled - Law effective July 1, 2023",
+        "",
+        "ocd-bill/a1b06a98-3456-4cab-b76d-d811e18692c0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

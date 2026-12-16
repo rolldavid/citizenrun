@@ -16,13 +16,17 @@ import {
 } from '../schema/civic.ts';
 import { districtRegistrations, districts, jurisdictions } from '../schema/geo.ts';
 import {
+  candidacies,
+  candidacyFilings,
   committeeMemberships,
   givenNameAliases,
   legislativeCommittees,
   officeholders,
   people,
   personAliases,
+  unmatchedFilings,
 } from '../schema/people.ts';
+import { declarations } from '../schema/social.ts';
 import { powers } from '../schema/reference.ts';
 import { KEY_COLUMNS, LOADER_COLUMNS, RETIRING_TABLES, columnType } from './columns.ts';
 import type { LoaderTable } from './columns.ts';
@@ -49,6 +53,10 @@ const TABLES: { readonly [T in LoaderTable]: Table } = {
   campaign_links: campaignLinks,
   legislative_committees: legislativeCommittees,
   committee_memberships: committeeMemberships,
+  candidacies,
+  candidacy_filings: candidacyFilings,
+  unmatched_filings: unmatchedFilings,
+  declarations,
 };
 
 function columnNames(table: Table): string[] {
@@ -89,9 +97,49 @@ const NEVER_RECORDED = [
   'votes_estimated',
   'effort',
   'rank_base',
+  'pay_sort_cents',
+  'pay_sort_basis',
+  'term_pay_cents',
+  'effective_hourly_cents',
+  'pay_factor',
+  'relevance_basis',
+  'confidence_factor',
+  'overall_base',
+  'retention_only',
 ];
 
 describe('the loader columns', () => {
+  it('records the filing match writes with their keys', () => {
+    expect(KEY_COLUMNS.candidacies).toEqual(['id']);
+    expect(KEY_COLUMNS.candidacy_filings).toEqual(['filing_key']);
+    expect(KEY_COLUMNS.unmatched_filings).toEqual(['id']);
+    expect(KEY_COLUMNS.declarations).toEqual(['id']);
+    expect(columnType('candidacy_filings', 'filing_key')).toBe('text');
+    const names = (table: LoaderTable): string[] =>
+      LOADER_COLUMNS[table].map((column) => column.name);
+    expect(names('candidacies')).toEqual(['status', 'status_history']);
+    expect(names('candidacy_filings')).toEqual(['status', 'source_url', 'last_seen_at', 'gone_at']);
+    expect(names('declarations')).toEqual(['ended_at']);
+    expect(names('unmatched_filings')).toEqual([
+      'filing_key',
+      'kind',
+      'source',
+      'state',
+      'raw',
+      'reason',
+      'suggested',
+    ]);
+    for (const table of ['candidacies', 'candidacy_filings', 'unmatched_filings'] as const) {
+      expect(RETIRING_TABLES).not.toContain(table);
+    }
+    // A user id, a score or an admin's decision is never recorded.
+    for (const name of ['user_id', 'match_confidence', 'decided_by', 'features', 'overrides']) {
+      for (const table of ['candidacies', 'unmatched_filings', 'declarations'] as const) {
+        expect(names(table), `${table}.${name}`).not.toContain(name);
+      }
+    }
+  });
+
   it('every recorded column exists', () => {
     for (const [table, drizzleTable] of Object.entries(TABLES) as [LoaderTable, Table][]) {
       const names = columnNames(drizzleTable);
@@ -199,6 +247,12 @@ describe('the loader columns', () => {
     expect(columnType('offices', 'pay_max_cents')).toBe('bigint');
     expect(columnType('offices', 'pay_max_period')).toBe('text');
     expect(columnType('offices', 'pay_max_annual_cents')).toBe('bigint');
+  });
+
+  it('records the body-level record count of an office as an integer', () => {
+    const office = LOADER_COLUMNS.offices.map((column) => [column.name, column.type]);
+    expect(office).toContainEqual(['record_activity', 'int']);
+    expect(columnType('offices', 'record_activity')).toBe('int');
   });
 
   it("records the government's full-time equivalent employment beside the budget", () => {

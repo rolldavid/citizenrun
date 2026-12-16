@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:41:41.823393+00",
+      "2026-11-28 22:41:29.797106+00",
+      "{}",
+      "ocd-vote/6d7f193b-6678-4751-9666-97e122f4a843",
+      "",
+      "Withdraw",
+      "{passage}",
+      "2025-03-27",
+      "fail",
+      "ocd-bill/ff331510-cdda-4c1e-88f8-81de52474396",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year1/senate/legislative_days/day050_20250327/vote_records/vote_290_SB218.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "32c3b6bc-ccbd-4aef-bef7-006b2ee668d5",
+        "yes",
+        "9",
+        "ocd-vote/6d7f193b-6678-4751-9666-97e122f4a843"
+      ],
+      [
+        "9e7bcbd1-64da-45b5-84a6-dddd1fb91896",
+        "no",
+        "30",
+        "ocd-vote/6d7f193b-6678-4751-9666-97e122f4a843"
+      ],
+      [
+        "3ababd11-8b04-4f43-8919-a960c82fc395",
+        "absent",
+        "1",
+        "ocd-vote/6d7f193b-6678-4751-9666-97e122f4a843"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-06 00:48:31.509817+00",
+      "2026-11-17 05:51:01.179582+00",
+      "{}",
+      "ocd-bill/ff331510-cdda-4c1e-88f8-81de52474396",
+      "SB 218",
+      "Increasing the Kansas minimum wage of employees.",
+      "{bill}",
+      "{\"Labor and Employment\"}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2025-02-05",
+      "2026-04-10",
+      "Died in Committee",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "378f365d-213c-4ac2-be6c-ca4e386c642b",
+        "As Introduced",
+        "",
+        "ocd-bill/ff331510-cdda-4c1e-88f8-81de52474396",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

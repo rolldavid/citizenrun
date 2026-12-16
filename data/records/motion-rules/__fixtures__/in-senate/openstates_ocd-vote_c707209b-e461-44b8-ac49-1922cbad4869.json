@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-03 20:42:58.351435+00",
+      "2023-02-03 20:42:58.351449+00",
+      "{}",
+      "ocd-vote/c707209b-e461-44b8-ac49-1922cbad4869",
+      "",
+      "SB 300 - Rogers - 3rd Reading",
+      "{passage}",
+      "2023-02-02T15:30:32-05:00",
+      "pass",
+      "ocd-bill/8f9771b5-4892-4e6e-887d-14affadc6e04",
+      null,
+      "8121d749-5356-4364-be42-9e9266a7c0c5",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3c3e0003-f979-4bf0-a3f2-6ba7aa136961",
+        "yes",
+        "28",
+        "ocd-vote/c707209b-e461-44b8-ac49-1922cbad4869"
+      ],
+      [
+        "32cde341-62f3-4529-bdb1-fd717b1a000b",
+        "no",
+        "19",
+        "ocd-vote/c707209b-e461-44b8-ac49-1922cbad4869"
+      ],
+      [
+        "3afd7de4-1f3f-4a91-b245-5dcbcdcea6e2",
+        "excused",
+        "2",
+        "ocd-vote/c707209b-e461-44b8-ac49-1922cbad4869"
+      ],
+      [
+        "390df8ba-5729-4695-ae1c-9a7b14f39125",
+        "not voting",
+        "1",
+        "ocd-vote/c707209b-e461-44b8-ac49-1922cbad4869"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 19:58:19.990327+00",
+      "2023-08-01 09:31:22.801209+00",
+      "{}",
+      "ocd-bill/8f9771b5-4892-4e6e-887d-14affadc6e04",
+      "SB 300",
+      "Residential tax increment financing.",
+      "{bill}",
+      "{\"ECONOMIC DEVELOPMENT, Redevelopment and Renovation of Urban Areas\",HOUSING,\"PROPERTY TAXES, Credits and Deductions\",\"SCHOOLS, Funds and Budgets\"}",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "8121d749-5356-4364-be42-9e9266a7c0c5",
+      "2023-01-12",
+      "2023-02-28",
+      "First reading: referred to Committee on Ways and Means",
+      "2023-02-02",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "47f9c9e0-e93e-4920-9393-f43cb121efa0",
+        "Senate Bill (S)",
+        "2023-01-26",
+        "ocd-bill/8f9771b5-4892-4e6e-887d-14affadc6e04",
+        "{}",
+        ""
+      ],
+      [
+        "f9b6b94c-c378-4c38-aac0-3c0a93a5e8e4",
+        "Introduced Senate Bill (S)",
+        "2023-01-12",
+        "ocd-bill/8f9771b5-4892-4e6e-887d-14affadc6e04",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

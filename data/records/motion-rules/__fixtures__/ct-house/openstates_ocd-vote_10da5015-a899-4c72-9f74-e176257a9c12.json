@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-16 02:53:30.987743+00",
+      "2024-10-16 01:04:17.312242+00",
+      "{}",
+      "ocd-vote/10da5015-a899-4c72-9f74-e176257a9c12",
+      "",
+      "House Roll Call Vote",
+      "{passage}",
+      "2024-03-25",
+      "pass",
+      "ocd-bill/dea8c162-4f87-47f8-9d99-d964aa209d77",
+      null,
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "ocd-organization/8e8c6d29-dcc1-4d2f-9ca5-82a4a3d3b962",
+      "0",
+      "https://www.cga.ct.gov/2024/vote/h/pdf/2024HV-00006-R00HR00009-HV.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9d55dc63-5af2-461b-aeb4-97a8818b7095",
+        "yes",
+        "98",
+        "ocd-vote/10da5015-a899-4c72-9f74-e176257a9c12"
+      ],
+      [
+        "60f18844-81af-4395-94e0-a0833b06b7ec",
+        "no",
+        "49",
+        "ocd-vote/10da5015-a899-4c72-9f74-e176257a9c12"
+      ],
+      [
+        "e3d53e0e-e6f2-46e8-ac21-c31b7e22b05d",
+        "absent",
+        "4",
+        "ocd-vote/10da5015-a899-4c72-9f74-e176257a9c12"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-03-07 01:27:11.469578+00",
+      "2024-05-16 21:28:20.194965+00",
+      "{}",
+      "ocd-bill/dea8c162-4f87-47f8-9d99-d964aa209d77",
+      "HR 9",
+      "RESOLUTION PROPOSING APPROVAL OF A MEMORANDUM OF AGREEMENT BETWEEN THE PCA WORKFORCE COUNCIL AND THE NEW ENGLAND HEALTH CARE EMPLOYEES UNION, DISTRICT 1199, SEIU.",
+      "{resolution}",
+      "{\"Collective bargaining\",\"Labor unions - Named\"}",
+      "ocd-organization/8e8c6d29-dcc1-4d2f-9ca5-82a4a3d3b962",
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "2024-03-06",
+      "2024-03-25",
+      "ADOPTED, HOUSE",
+      "2024-03-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "eeec48d2-a4e7-4b45-982e-24d978f35b3b",
+        "File No. 88",
+        "",
+        "ocd-bill/dea8c162-4f87-47f8-9d99-d964aa209d77",
+        "{}",
+        ""
+      ],
+      [
+        "d8f56bd0-123a-4df5-aba7-c30ae0b681bb",
+        "APP House Favorable Resolution",
+        "",
+        "ocd-bill/dea8c162-4f87-47f8-9d99-d964aa209d77",
+        "{}",
+        ""
+      ],
+      [
+        "5e11a8dc-e5bf-4671-85bc-b8e83bc94ce6",
+        "House Resolution",
+        "",
+        "ocd-bill/dea8c162-4f87-47f8-9d99-d964aa209d77",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

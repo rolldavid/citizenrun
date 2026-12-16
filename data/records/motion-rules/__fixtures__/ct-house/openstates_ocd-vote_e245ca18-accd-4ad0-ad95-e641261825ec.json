@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-24 00:41:41.3757+00",
+      "2024-10-16 01:07:30.894328+00",
+      "{}",
+      "ocd-vote/e245ca18-accd-4ad0-ad95-e641261825ec",
+      "",
+      "House Roll Call Vote",
+      "{passage}",
+      "2024-04-23",
+      "pass",
+      "ocd-bill/cca06c52-77ee-4892-a503-f5b79e821255",
+      null,
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "ocd-organization/8e8c6d29-dcc1-4d2f-9ca5-82a4a3d3b962",
+      "0",
+      "https://www.cga.ct.gov/2024/vote/h/pdf/2024HV-00037-R00HB05149-HV.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "51d46387-5d43-469b-b2ff-f7cf488b8c8b",
+        "yes",
+        "144",
+        "ocd-vote/e245ca18-accd-4ad0-ad95-e641261825ec"
+      ],
+      [
+        "af893147-8d9f-41f3-b180-0c98ae2f4812",
+        "no",
+        "3",
+        "ocd-vote/e245ca18-accd-4ad0-ad95-e641261825ec"
+      ],
+      [
+        "c9956e53-7bb9-4ee2-9cf0-157aff6aa323",
+        "absent",
+        "4",
+        "ocd-vote/e245ca18-accd-4ad0-ad95-e641261825ec"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-15 00:33:08.77184+00",
+      "2024-08-07 21:29:26.301077+00",
+      "{}",
+      "ocd-bill/cca06c52-77ee-4892-a503-f5b79e821255",
+      "HB 5149",
+      "AN ACT CONCERNING CAFE AND PACKAGE STORE PERMITTEES.",
+      "{bill}",
+      "{Auctioneers,Auctions,Beer,\"Child care facilities\",\"Consumer Protection Department\",\"Electronic nicotine delivery systems\",Liquor,\"Liquor permits\",\"Liquor sales\",\"Manufacturing establishments\",Marijuana,Ordinances,\"Package stores\",Sales,Smoking,\"Vapor product\",Wine}",
+      "ocd-organization/8e8c6d29-dcc1-4d2f-9ca5-82a4a3d3b962",
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "2024-02-15",
+      "2024-05-30",
+      "SIGNED BY GOVERNOR",
+      "2024-05-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "50dad4be-c303-4bd4-a594-c7ba14677e9b",
+        "Public Act No. 24-85",
+        "",
+        "ocd-bill/cca06c52-77ee-4892-a503-f5b79e821255",
+        "{}",
+        ""
+      ],
+      [
+        "e9f9e04d-34a2-462d-b8f3-e281659793dd",
+        "File No. 76",
+        "",
+        "ocd-bill/cca06c52-77ee-4892-a503-f5b79e821255",
+        "{}",
+        ""
+      ],
+      [
+        "32ddce54-0605-477e-aa1a-88610f07c527",
+        "GL Joint Favorable Substitute",
+        "",
+        "ocd-bill/cca06c52-77ee-4892-a503-f5b79e821255",
+        "{}",
+        ""
+      ],
+      [
+        "ee55a0c0-f6b5-4e6d-ab0b-0f9bc4d826bb",
+        "Raised Bill",
+        "",
+        "ocd-bill/cca06c52-77ee-4892-a503-f5b79e821255",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

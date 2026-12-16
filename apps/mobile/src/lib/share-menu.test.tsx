@@ -1,11 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { resetNavigationState, setFeedEventSink } from '@/lib/navigation';
+import type { FeedOrigin, FeedOriginEvent } from '@/lib/navigation';
+import type { ShareMenuItemId } from '@/lib/view-models/common.types';
 import { share } from '@/platform/share';
-import type { PreparedShare, ShareRequest } from '@/platform/share';
+import type { PreparedShare, ShareOutcome, ShareRequest } from '@/platform/share';
 import { shareFake } from '@/test/platform/share';
 
-import { useShareMenu } from './share-menu';
+import { SHARE_IMAGE_WAIT_MS, useShareMenu } from './share-menu';
 
 const POST_REQUEST: ShareRequest = {
   kind: 'link',
@@ -17,9 +20,23 @@ const USER_REQUEST: ShareRequest = {
   url: 'https://example.test/u/test_bell',
   title: '@test_bell',
 };
+const OFFICE_REQUEST: ShareRequest = {
+  kind: 'office',
+  officeId: '01890000-0000-7000-8000-000000000701',
+  url: 'https://example.test/office/zz-fixture-office',
+  title: 'Fixture office',
+  locale: 'en',
+};
+const ORIGIN: FeedOrigin = {
+  snapshotId: 'fixture-snapshot',
+  position: 3,
+  itemKey: 'office:fixture',
+};
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
+  resetNavigationState();
 });
 
 function mount() {
@@ -36,7 +53,7 @@ async function openMenu(hook: Hook, request: ShareRequest = POST_REQUEST): Promi
   });
 }
 
-async function select(hook: Hook, id: 'shareLink' | 'copyLink'): Promise<void> {
+async function select(hook: Hook, id: ShareMenuItemId): Promise<void> {
   await act(async () => {
     hook.result.current.vm.onSelect(id);
     await Promise.resolve();
@@ -173,23 +190,13 @@ describe('useShareMenu', () => {
     expect(ops()).toEqual([]);
   });
 
-  it('a second open releases the first', async () => {
-    const prepare = vi.spyOn(share, 'prepare');
-    const release = vi.spyOn(share, 'release');
+  it('a second open while the menu is open does nothing', async () => {
     const hook = mount();
-
     await openMenu(hook, POST_REQUEST);
     await openMenu(hook, USER_REQUEST);
 
-    const made = await madeBy(prepare);
-    expect(made).toHaveLength(2);
-    expect(releasedIds(release)).toEqual([made[0]]);
     expect(hook.result.current.vm.open).toBe(true);
-    expect(shareFake.calls).toEqual([
-      { op: 'prepare', kind: 'link', url: POST_REQUEST.url },
-      { op: 'release', kind: 'link', url: POST_REQUEST.url },
-      { op: 'prepare', kind: 'link', url: USER_REQUEST.url },
-    ]);
+    expect(shareFake.calls).toEqual([{ op: 'prepare', kind: 'link', url: POST_REQUEST.url }]);
   });
 
   it('closing before prepare answers releases what it made', async () => {
@@ -217,5 +224,219 @@ describe('useShareMenu', () => {
     hook.unmount();
 
     expect(releasedIds(release)).toEqual(await madeBy(prepare));
+  });
+
+  it('an office share prepares the link and the image', async () => {
+    const hook = mount();
+    await openMenu(hook, OFFICE_REQUEST);
+    expect(shareFake.calls).toEqual([
+      { op: 'prepare', kind: 'link', url: OFFICE_REQUEST.url },
+      { op: 'prepare', kind: 'office', url: OFFICE_REQUEST.url },
+    ]);
+  });
+
+  it('the menu opens with the image items when the image is ready in time', async () => {
+    shareFake.setCapabilities({
+      nativeSheetSupported: true,
+      copySupported: true,
+      downloadSupported: true,
+    });
+    const hook = mount();
+    await openMenu(hook, OFFICE_REQUEST);
+    expect(hook.result.current.vm.open).toBe(true);
+    expect(hook.result.current.vm.items).toEqual([
+      'shareImage',
+      'shareLink',
+      'copyLink',
+      'downloadImage',
+    ]);
+  });
+
+  it('an image that came in time without the file adds no item and is released at close', async () => {
+    shareFake.scriptPrepare('noImage');
+    const hook = mount();
+    await openMenu(hook, OFFICE_REQUEST);
+    expect(hook.result.current.vm.items).toEqual(['shareLink']);
+    act(() => {
+      hook.result.current.vm.onClose();
+    });
+    expect(ops()).toEqual(['prepare', 'prepare', 'release', 'release']);
+  });
+
+  it('the menu opens at 1,000 ms without the image when it is late, and the late image is released', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    shareFake.scriptPrepare('pending');
+    const hook = mount();
+    await openMenu(hook, OFFICE_REQUEST);
+    expect(ops()).toEqual(['prepare', 'prepare']);
+
+    await act(async () => {
+      vi.advanceTimersByTime(SHARE_IMAGE_WAIT_MS - 1);
+      await Promise.resolve();
+    });
+    expect(hook.result.current.vm.open).toBe(false);
+
+    await act(async () => {
+      vi.advanceTimersByTime(1);
+      await Promise.resolve();
+    });
+    expect(hook.result.current.vm.open).toBe(true);
+    expect(hook.result.current.vm.items).toEqual(['shareLink']);
+
+    await act(async () => {
+      shareFake.resolvePending(true);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(shareFake.calls.at(-1)).toEqual({
+      op: 'release',
+      kind: 'office',
+      url: OFFICE_REQUEST.url,
+    });
+    expect(hook.result.current.vm.items).toEqual(['shareLink']);
+
+    // Selecting still works on the link; the late image is never shared.
+    await select(hook, 'shareImage');
+    expect(ops().filter((op) => op === 'shareImage')).toEqual([]);
+    expect(hook.result.current.vm.notice).toEqual({ seq: 1, kind: 'failed' });
+  });
+
+  it('an image ready before the wait ends opens the menu at once', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    shareFake.scriptPrepare('pending');
+    const hook = mount();
+    await openMenu(hook, OFFICE_REQUEST);
+    await act(async () => {
+      vi.advanceTimersByTime(400);
+      shareFake.resolvePending(true);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(hook.result.current.vm.items).toEqual(['shareImage', 'shareLink']);
+    // The wait was cleared: nothing changes when it would have ended.
+    await act(async () => {
+      vi.advanceTimersByTime(SHARE_IMAGE_WAIT_MS);
+      await Promise.resolve();
+    });
+    expect(hook.result.current.vm.items).toEqual(['shareImage', 'shareLink']);
+    expect(ops()).toEqual(['prepare', 'prepare']);
+  });
+
+  it('selecting Share image calls the module before anything is awaited', async () => {
+    const hook = mount();
+    await openMenu(hook, OFFICE_REQUEST);
+    let calledInTheTap = false;
+    act(() => {
+      hook.result.current.vm.onSelect('shareImage');
+      calledInTheTap = shareFake.calls.at(-1)?.op === 'shareImage';
+    });
+    expect(calledInTheTap).toBe(true);
+    expect(shareFake.calls.at(-1)).toEqual({
+      op: 'shareImage',
+      kind: 'office',
+      url: OFFICE_REQUEST.url,
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+  });
+
+  it('download image runs on the prepared image', async () => {
+    shareFake.setCapabilities({
+      nativeSheetSupported: false,
+      copySupported: true,
+      downloadSupported: true,
+    });
+    const hook = mount();
+    await openMenu(hook, OFFICE_REQUEST);
+    expect(hook.result.current.vm.items).toEqual(['copyLink', 'downloadImage']);
+    await select(hook, 'downloadImage');
+    expect(hook.result.current.vm.open).toBe(false);
+    expect(hook.result.current.vm.notice).toBeNull();
+    expect(shareFake.calls).toContainEqual({
+      op: 'downloadImage',
+      kind: 'office',
+      url: OFFICE_REQUEST.url,
+    });
+  });
+
+  it('a share event is reported for shared, copied and downloaded only', async () => {
+    shareFake.setCapabilities({
+      nativeSheetSupported: true,
+      copySupported: true,
+      downloadSupported: true,
+    });
+    const events: [FeedOrigin, FeedOriginEvent][] = [];
+    setFeedEventSink((origin, event) => {
+      events.push([origin, event]);
+    });
+    const cases: [ShareMenuItemId, ShareOutcome, number][] = [
+      ['shareImage', 'shared', 1],
+      ['shareLink', 'shared', 1],
+      ['copyLink', 'copied', 1],
+      ['downloadImage', 'downloaded', 1],
+      ['shareImage', 'cancelled', 0],
+      ['shareLink', 'unsupported', 0],
+      ['downloadImage', 'failed', 0],
+    ];
+    for (const [item, outcome, count] of cases) {
+      events.length = 0;
+      shareFake.scriptOutcome(item, outcome);
+      const hook = mount();
+      await act(async () => {
+        hook.result.current.open(OFFICE_REQUEST, { feedOrigin: ORIGIN });
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      await select(hook, item);
+      expect(events, `${item} ${outcome}`).toEqual(count === 0 ? [] : [[ORIGIN, 'share']]);
+      hook.unmount();
+    }
+
+    // Without an origin nothing is reported.
+    events.length = 0;
+    shareFake.scriptOutcome('shareLink', 'shared');
+    const hook = mount();
+    await openMenu(hook, OFFICE_REQUEST);
+    await select(hook, 'shareLink');
+    expect(events).toEqual([]);
+  });
+
+  it('closing releases both prepared shares', async () => {
+    const prepare = vi.spyOn(share, 'prepare');
+    const release = vi.spyOn(share, 'release');
+    const hook = mount();
+    await openMenu(hook, OFFICE_REQUEST);
+    act(() => {
+      hook.result.current.vm.onClose();
+    });
+    expect(releasedIds(release).sort()).toEqual((await madeBy(prepare)).sort());
+    expect(shareFake.calls.filter((call) => call.op === 'release')).toEqual([
+      { op: 'release', kind: 'link', url: OFFICE_REQUEST.url },
+      { op: 'release', kind: 'office', url: OFFICE_REQUEST.url },
+    ]);
+  });
+
+  it('a second open while one is pending does nothing', async () => {
+    shareFake.scriptPrepare('pending');
+    const hook = mount();
+    await openMenu(hook, OFFICE_REQUEST);
+    await openMenu(hook, POST_REQUEST);
+    expect(ops()).toEqual(['prepare', 'prepare']);
+    expect(hook.result.current.vm.open).toBe(false);
+
+    // Closing while the image is pending releases it when it lands.
+    act(() => {
+      hook.result.current.vm.onClose();
+    });
+    await act(async () => {
+      shareFake.resolvePending(true);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(
+      shareFake.calls.filter((call) => call.op === 'release').map((call) => call.kind),
+    ).toEqual(['link', 'office']);
+    expect(hook.result.current.vm.open).toBe(false);
   });
 });

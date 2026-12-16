@@ -1,0 +1,100 @@
+import type { JSX } from 'react';
+
+import { ActionRow } from './action-row';
+import { CardShell } from './card-shell';
+import { OfficeMeta } from './office-card';
+import type { OfficeCardProps } from './office-card';
+import { OfficeTile } from './office-tile';
+import { NOTE_LINES, PostCaption } from './post-card';
+import { Text } from './text';
+
+export type FilingCardProps = OfficeCardProps & {
+  /** The office's page: where the header goes. `href` is the candidate's page. */
+  officeHref: string;
+};
+
+/** Between the position and the match on a header's second line. */
+const DOT = ' · ';
+
+/** The second line of the header: the position, then the match; null when the card has neither. */
+function secondLineOf(header: FilingCardProps['header']): string | null {
+  const position = header.position ?? null;
+  if (position === null) {
+    return header.match;
+  }
+  return header.match === null ? position : position + DOT + header.match;
+}
+
+/**
+ * C-FilingCard: someone filed for an office. The canvas names the person, the status and the day
+ * of the filing, and the box opens the candidate's page. Everything round the canvas is the
+ * office's: the header, whose tile and two lines are one link to the office's page, the office
+ * action row and the office's meta rows. The card adds no photo and says nothing about the person.
+ */
+export function FilingCard({
+  header,
+  canvas,
+  altText,
+  href,
+  officeHref,
+  onOpen,
+  actions,
+  ease,
+  impact,
+  closingLine,
+  resultLine,
+  costLine,
+  source,
+  repost,
+  note,
+  onOpenMenu,
+  itemKey,
+  testID,
+}: FilingCardProps): JSX.Element {
+  const secondLine = secondLineOf(header);
+  return (
+    <CardShell
+      {...(repost === undefined ? {} : { repost })}
+      header={{
+        leading: <OfficeTile illustration={header.illustration} size="md" />,
+        title: header.reason,
+        titleHref: officeHref,
+        subtitle:
+          secondLine === null ? null : (
+            <Text role="caption" tone="secondary" numberOfLines={1}>
+              {secondLine}
+            </Text>
+          ),
+        onOpenMenu,
+      }}
+      box={{ kind: 'canvas', canvas, altText }}
+      href={href}
+      {...(onOpen === undefined ? {} : { onOpen })}
+      actions={<ActionRow {...actions} />}
+      meta={
+        <>
+          {note === undefined || note === null ? null : (
+            <PostCaption
+              handle={note.handle}
+              text={note.text}
+              lines={NOTE_LINES}
+              resetKey={itemKey}
+              testID={`${testID}-note`}
+            />
+          )}
+          <OfficeMeta
+            ease={ease}
+            impact={impact}
+            closingLine={closingLine}
+            resultLine={resultLine}
+            costLine={costLine}
+            source={source}
+            itemKey={itemKey}
+            testID={testID}
+          />
+        </>
+      }
+      testID={testID}
+    />
+  );
+}

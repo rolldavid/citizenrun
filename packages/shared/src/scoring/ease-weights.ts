@@ -13,6 +13,7 @@ export const EaseWeightsSchema = z
         open_seat: z.number(),
         margin: z.number(),
         incumbent_cash: z.number(),
+        cash_advantage: z.number(),
         ballot_cost: z.number(),
         deadline_pressure: z.number(),
       })
@@ -20,6 +21,7 @@ export const EaseWeightsSchema = z
     votes_neutral_log10: z.number(),
     margin_cap_pct: z.number(),
     cash_log10_cap: z.number(),
+    cash_advantage_cap: z.number(),
     signatures_scale: z.number(),
     fee_dollars_scale: z.number(),
     pressure_high_under_days: z.number(),

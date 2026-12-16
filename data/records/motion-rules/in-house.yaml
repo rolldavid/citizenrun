@@ -1,0 +1,37 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes a floor roll call as the measure, the member
+# who moves it and the reading: "<measure> - <member> - 3rd Reading" is the passage of the measure;
+# "<measure> - <member> - 2nd Reading" is a vote on an amendment moved on second reading, several on
+# one measure in an afternoon. "<measure> - <member>" with no reading named is, after the third
+# reading, the House's final action on the measure (a concurrence in the Senate's amendments, a
+# conference committee report, a vote over the governor's veto); on a concurrent or simple
+# resolution it is the resolution's adoption. A vote on a committee report, a motion to recommit
+# and a bare measure number are other floor motions; a motion to postpone indefinitely ends the bill.
+body: in-house
+version: '2026.1'
+rules:
+  - id: in-house-second-reading-amendment
+    match: { question_pattern: '^(HB|SB|HJR|SJR) [0-9]+ - .+ - 2nd Reading$' }
+    kind: amendment
+  - id: in-house-postpone-indefinitely
+    match: { question_pattern: '^Postpone Indefinitely( - .+)?$' }
+    kind: killing
+  - id: in-house-recommit
+    match: { question_pattern: '^House Rule [0-9]+(\.[0-9]+)? Recommit$' }
+    kind: procedure
+  - id: in-house-committee-report
+    match: { question_pattern: '^Committee( Report)?( - .+)?$' }
+    kind: procedure
+  - id: in-house-measure-number
+    match: { question_pattern: '^((HB|SB) [0-9]+|(House|Senate) Bill [0-9]+)$' }
+    kind: procedure
+  - id: in-house-third-reading
+    match: { question_pattern: '^(HB|SB|HJR|SJR) [0-9]+ - .+ - 3rd Reading$' }
+    kind: passage
+  - id: in-house-resolution-adoption
+    match: { question_pattern: '^(HCR|SCR|HR|SR) [0-9]+ - .+$' }
+    kind: passage
+  - id: in-house-final-action
+    match: { question_pattern: '^(HB|SB|HJR|SJR) [0-9]+ - .+$' }
+    kind: passage
+default: unknown

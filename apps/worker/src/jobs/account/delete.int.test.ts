@@ -123,6 +123,9 @@ const COVERED: readonly string[] = [
   'user_affinities',
   'suggestions',
   'model_versions',
+  // Deleted with the user row by their foreign keys.
+  'claims',
+  'help_offers',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -182,6 +185,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   state_lobbying_rows: 'public civic record; no user column',
   donor_categories: 'public civic record; no user column',
   money_category_breakdowns: 'public civic record; no user column',
+  money_win_benchmarks: 'public civic record; no user column',
   money_person_cycles: 'public civic record; no user column',
   money_comparisons: 'public civic record; no user column',
   label_changes: 'public civic record; no user column',
@@ -203,6 +207,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   person_documents: 'public civic record; no user column',
   executive_actions: 'public civic record; no user column',
   executive_action_labels: 'public civic record; no user column',
+  position_summaries: 'public civic record; no user column',
   entity_topic_links: 'public civic record; no user column',
   issue_money_lists: 'public civic record; no user column',
   app_flags: 'switches with no user data; the admin column is cleared by its foreign key',
@@ -219,6 +224,8 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   media_hash_blocklist: 'hashes of removed images; no user id',
   ai_spend: 'screening spend with no user id',
   banned_identities: 'keyed hashes kept on purpose after a suspended account is deleted',
+  person_merges: 'civic merge history; the admin column is cleared by its foreign key',
+  survey_counts: 'monthly tallies with no user id',
 };
 
 function testKeys(): KeyRing {

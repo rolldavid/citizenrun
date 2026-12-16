@@ -34,12 +34,15 @@ import {
   insertForm,
   insertIssueFamily,
   insertJurisdiction,
+  insertMoneyPersonCycle,
+  insertMoneyWinBenchmark,
   insertNotification,
   insertOffice,
   insertOfficePower,
   insertOfficeScoreSnapshot,
   insertOfficeholder,
   insertPerson,
+  insertPositionSummary,
   insertPushTicket,
   insertPushToken,
   insertRecordBody,
@@ -558,6 +561,10 @@ const EXPECTED_OBJECTS = {
     'user_affinities',
     'suggestions',
     'model_versions',
+    'claims',
+    'help_offers',
+    'person_merges',
+    'survey_counts',
     ...FEATURE_TABLES,
   ],
   indexes: [
@@ -797,6 +804,16 @@ const EXPECTED_OBJECTS = {
     'model_versions_pkey',
     'model_versions_name_version_key',
     'model_versions_one_active',
+    'claims_one_pending',
+    'claims_one_approved_user',
+    'claims_one_approved_person',
+    'claims_queue',
+    'claims_person',
+    'claims_user',
+    'help_offers_candidate',
+    'help_offers_user',
+    'person_merges_from',
+    'person_merges_to',
   ],
   constraints: [
     'client_errors_platform_check',
@@ -973,6 +990,12 @@ const EXPECTED_OBJECTS = {
     'suggestions_target_type_check',
     'suggestions_reason_check',
     'model_versions_status_check',
+    'claims_status_check',
+    'help_offers_not_self_check',
+    'person_merges_kind_check',
+    'person_merges_distinct_check',
+    'survey_counts_question_check',
+    'survey_counts_answer_check',
   ],
   // Primary keys and unique constraints, under PostgreSQL's names.
   keys: [
@@ -1109,6 +1132,10 @@ const EXPECTED_OBJECTS = {
     'suggestions_pkey',
     'model_versions_pkey',
     'model_versions_name_version_key',
+    'claims_pkey',
+    'help_offers_pkey',
+    'person_merges_pkey',
+    'survey_counts_pkey',
   ],
   functions: [
     'os_drop_month_partitions',
@@ -1244,6 +1271,14 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   user_affinities_user_id_fkey: 'c',
   suggestions_user_id_fkey: 'c',
   model_versions_activated_by_fkey: 'n',
+  claims_user_id_fkey: 'c',
+  claims_person_id_fkey: 'a',
+  claims_decided_by_fkey: 'n',
+  help_offers_user_id_fkey: 'c',
+  help_offers_candidate_user_id_fkey: 'c',
+  person_merges_from_person_id_fkey: 'a',
+  person_merges_to_person_id_fkey: 'a',
+  person_merges_admin_id_fkey: 'n',
 };
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -2220,6 +2255,9 @@ describe('the run and notification tables', () => {
       'report_outcome',
       'account_notice',
       'admin_alert',
+      'new_registration',
+      'new_vote',
+      'new_money',
     ];
     for (const type of types) {
       const row = await insertNotification(db, {
@@ -4335,5 +4373,744 @@ describe('the office pay years migration', () => {
     });
     expect(result.status).toBe('rejected');
     expect(await rows(sql`select 1 from office_pay_years`)).toEqual([]);
+  });
+});
+
+describe('the candidate tables', () => {
+  async function failureOf(attempt: Promise<unknown>): Promise<unknown> {
+    return attempt.then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+  }
+
+  async function expectViolation(
+    attempt: Promise<unknown>,
+    code: string,
+    constraint: string,
+  ): Promise<void> {
+    expect(databaseError(await failureOf(attempt))).toMatchObject({ code, constraint });
+  }
+
+  function insertClaimRow(
+    userId: string,
+    personId: string,
+    status = 'pending',
+    id: string = newId(),
+  ): Promise<unknown> {
+    return getTestDb().execute(
+      sql`insert into claims (id, user_id, person_id, website, sender_email, code, status)
+          values (${id}::uuid, ${userId}::uuid, ${personId}::uuid,
+                  'https://campaign.example.test', 'press@campaign.example.test', 'FIXT-2345',
+                  ${status})`,
+    );
+  }
+
+  function insertMerge(
+    fromPersonId: string,
+    toPersonId: string,
+    values: { id?: string; kind?: string; adminId?: string | null } = {},
+  ): Promise<unknown> {
+    return getTestDb().execute(
+      sql`insert into person_merges (id, kind, from_person_id, to_person_id, admin_id)
+          values (${values.id ?? newId()}::uuid, ${values.kind ?? 'merge'}, ${fromPersonId}::uuid,
+                  ${toPersonId}::uuid, ${values.adminId ?? null}::uuid)`,
+    );
+  }
+
+  it('the partial indexes keep their conditions and the merge row defaults its moved list', async () => {
+    const partial = await rows<{ name: string; indexdef: string }>(
+      sql`select indexname as name, indexdef from pg_indexes
+          where schemaname = 'public'
+            and indexname in ('claims_one_pending', 'claims_one_approved_user',
+                              'claims_one_approved_person', 'claims_queue', 'claims_user',
+                              'help_offers_candidate')
+          order by indexname`,
+    );
+    expect(partial.map((index) => [index.name, index.indexdef])).toEqual([
+      [
+        'claims_one_approved_person',
+        "CREATE UNIQUE INDEX claims_one_approved_person ON public.claims USING btree (person_id) WHERE (status = 'approved'::text)",
+      ],
+      [
+        'claims_one_approved_user',
+        "CREATE UNIQUE INDEX claims_one_approved_user ON public.claims USING btree (user_id) WHERE (status = 'approved'::text)",
+      ],
+      [
+        'claims_one_pending',
+        "CREATE UNIQUE INDEX claims_one_pending ON public.claims USING btree (user_id) WHERE (status = 'pending'::text)",
+      ],
+      [
+        'claims_queue',
+        "CREATE INDEX claims_queue ON public.claims USING btree (id) WHERE (status = 'pending'::text)",
+      ],
+      ['claims_user', 'CREATE INDEX claims_user ON public.claims USING btree (user_id, id DESC)'],
+      [
+        'help_offers_candidate',
+        'CREATE INDEX help_offers_candidate ON public.help_offers USING btree (candidate_user_id, created_at DESC)',
+      ],
+    ]);
+    const db = getTestDb();
+    const from = await insertPerson(db);
+    const to = await insertPerson(db);
+    const id = newId();
+    await insertMerge(from.id, to.id, { id });
+    const [merge] = await rows<{ moved: string }>(
+      sql`select moved::text as moved from person_merges where id = ${id}::uuid`,
+    );
+    expect(merge?.moved).toBe('{}');
+  });
+
+  it('claims enforce one pending claim per user', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const first = await insertPerson(db);
+    const second = await insertPerson(db);
+    await insertClaimRow(user.id, first.id);
+    await expectViolation(insertClaimRow(user.id, second.id), '23505', 'claims_one_pending');
+    // A decided claim does not hold the slot.
+    await insertClaimRow(user.id, second.id, 'rejected');
+  });
+
+  it('one approved claim per person', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const first = await insertUser(db);
+    const second = await insertUser(db);
+    await insertClaimRow(first.id, person.id, 'approved');
+    await expectViolation(
+      insertClaimRow(second.id, person.id, 'approved'),
+      '23505',
+      'claims_one_approved_person',
+    );
+    const other = await insertPerson(db);
+    await expectViolation(
+      insertClaimRow(first.id, other.id, 'approved'),
+      '23505',
+      'claims_one_approved_user',
+    );
+  });
+
+  it('claim status is checked', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const person = await insertPerson(db);
+    await expectViolation(
+      insertClaimRow(user.id, person.id, 'unknown'),
+      '23514',
+      'claims_status_check',
+    );
+    await insertClaimRow(user.id, person.id, 'revoked');
+  });
+
+  it('a claim needs its website, sender address and code', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const person = await insertPerson(db);
+    const withoutCode = failureOf(
+      db.execute(
+        sql`insert into claims (id, user_id, person_id, website, sender_email)
+            values (${newId()}::uuid, ${user.id}::uuid, ${person.id}::uuid,
+                    'https://campaign.example.test', 'press@campaign.example.test')`,
+      ),
+    );
+    expect(databaseError(await withoutCode)).toMatchObject({ code: '23502', column: 'code' });
+    const withoutWebsite = failureOf(
+      db.execute(
+        sql`insert into claims (id, user_id, person_id, sender_email, code)
+            values (${newId()}::uuid, ${user.id}::uuid, ${person.id}::uuid,
+                    'press@campaign.example.test', 'FIXT-2345')`,
+      ),
+    );
+    expect(databaseError(await withoutWebsite)).toMatchObject({ code: '23502', column: 'website' });
+    const withoutSender = failureOf(
+      db.execute(
+        sql`insert into claims (id, user_id, person_id, website, code)
+            values (${newId()}::uuid, ${user.id}::uuid, ${person.id}::uuid,
+                    'https://campaign.example.test', 'FIXT-2345')`,
+      ),
+    );
+    expect(databaseError(await withoutSender)).toMatchObject({
+      code: '23502',
+      column: 'sender_email',
+    });
+  });
+
+  it('a help offer to oneself fails', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await expectViolation(
+      db.execute(
+        sql`insert into help_offers (user_id, candidate_user_id)
+            values (${user.id}::uuid, ${user.id}::uuid)`,
+      ),
+      '23514',
+      'help_offers_not_self_check',
+    );
+  });
+
+  it('a merge of a person into itself fails', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    await expectViolation(
+      insertMerge(person.id, person.id),
+      '23514',
+      'person_merges_distinct_check',
+    );
+    const other = await insertPerson(db);
+    await expectViolation(
+      insertMerge(person.id, other.id, { kind: 'rename' }),
+      '23514',
+      'person_merges_kind_check',
+    );
+  });
+
+  it('deleting an admin keeps the merge row', async () => {
+    const db = getTestDb();
+    const admin = await insertUser(db, { role: 'admin' });
+    const from = await insertPerson(db);
+    const to = await insertPerson(db);
+    const id = newId();
+    await insertMerge(from.id, to.id, { id, kind: 'split', adminId: admin.id });
+    await db.execute(sql`delete from users where id = ${admin.id}::uuid`);
+    const merges = await rows<{ admin_id: string | null; kind: string }>(
+      sql`select admin_id::text, kind from person_merges where id = ${id}::uuid`,
+    );
+    expect(merges).toEqual([{ admin_id: null, kind: 'split' }]);
+  });
+
+  it('deleting a user removes their claims and help offers on both sides', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const other = await insertUser(db);
+    const third = await insertUser(db);
+    const admin = await insertUser(db, { role: 'admin' });
+    const person = await insertPerson(db);
+    const decidedClaim = newId();
+    await insertClaimRow(user.id, person.id);
+    await insertClaimRow(other.id, person.id, 'rejected', decidedClaim);
+    await db.execute(
+      sql`update claims set decided_by = ${admin.id}::uuid, decided_at = now()
+          where id = ${decidedClaim}::uuid`,
+    );
+    await db.execute(
+      sql`insert into help_offers (user_id, candidate_user_id)
+          values (${user.id}::uuid, ${other.id}::uuid), (${other.id}::uuid, ${user.id}::uuid),
+                 (${other.id}::uuid, ${third.id}::uuid)`,
+    );
+
+    await db.execute(sql`delete from users where id = ${user.id}::uuid`);
+    await db.execute(sql`delete from users where id = ${admin.id}::uuid`);
+
+    const claimsLeft = await rows<{ user_id: string; decided_by: string | null }>(
+      sql`select user_id::text, decided_by::text from claims`,
+    );
+    expect(claimsLeft).toEqual([{ user_id: other.id, decided_by: null }]);
+    const offersLeft = await rows<{ user_id: string; candidate_user_id: string }>(
+      sql`select user_id::text, candidate_user_id::text from help_offers`,
+    );
+    expect(offersLeft).toEqual([{ user_id: other.id, candidate_user_id: third.id }]);
+  });
+
+  it('survey counts accept only the one question and two answers', async () => {
+    const db = getTestDb();
+    await db.execute(
+      sql`insert into survey_counts (month, question, answer, n)
+          values ('2026-06-01', 'filed_using_app', 'yes', 1), ('2026-06-01', 'filed_using_app', 'no', 1)`,
+    );
+    await expectViolation(
+      db.execute(
+        sql`insert into survey_counts (month, question, answer, n)
+            values ('2026-06-01', 'job_class', 'yes', 1)`,
+      ),
+      '23514',
+      'survey_counts_question_check',
+    );
+    await expectViolation(
+      db.execute(
+        sql`insert into survey_counts (month, question, answer, n)
+            values ('2026-06-01', 'filed_using_app', 'maybe', 1)`,
+      ),
+      '23514',
+      'survey_counts_answer_check',
+    );
+    // The tally statement of T-survey_counts adds to the month's row.
+    await db.execute(
+      sql`insert into survey_counts (month, question, answer, n)
+          values ('2026-06-01', 'filed_using_app', 'yes', 1)
+          on conflict (month, question, answer) do update set n = survey_counts.n + 1`,
+    );
+    const counts = await rows<{ answer: string; n: number }>(
+      sql`select answer, n from survey_counts order by answer`,
+    );
+    expect(counts).toEqual([
+      { answer: 'no', n: 1 },
+      { answer: 'yes', n: 2 },
+    ]);
+  });
+});
+
+describe('the win benchmarks migration', () => {
+  const MIGRATION = '_add_money_win_benchmarks';
+
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('applies on a database at the previous head', { timeout: 60_000 }, async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    const own = join(folder, ours[0] ?? '');
+    const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+    scratchFolders.push(held);
+    cpSync(own, held, { recursive: true });
+    rmSync(own, { recursive: true, force: true });
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const table = `select count(*)::int as n from information_schema.tables
+                     where table_name = 'money_win_benchmarks'`;
+      expect((await client.query<{ n: number }>(table)).rows[0]?.n).toBe(0);
+      cpSync(held, own, { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      expect((await client.query<{ n: number }>(table)).rows[0]?.n).toBe(1);
+      const found = await client.query<{ name: string }>(
+        `select conname as name from pg_constraint
+         where conrelid = 'money_win_benchmarks'::regclass order by conname`,
+      );
+      expect(found.rows.map((row) => row.name)).toEqual(
+        [
+          'money_win_benchmarks_pkey',
+          'money_win_benchmarks_source_key_key',
+          'money_win_benchmarks_group_key',
+          'money_win_benchmarks_scope_check',
+          'money_win_benchmarks_group_check',
+          'money_win_benchmarks_median_check',
+          'money_win_benchmarks_cycles_check',
+          'money_win_benchmarks_office_type_id_fkey',
+        ].sort(),
+      );
+      const columns = await client.query<{ name: string; nullable: string }>(
+        `select column_name as name, is_nullable as nullable from information_schema.columns
+         where table_name = 'money_person_cycles'
+           and column_name in ('candidate_contributions_cents', 'candidate_loans_cents')
+         order by column_name`,
+      );
+      expect(columns.rows).toEqual([
+        { name: 'candidate_contributions_cents', nullable: 'YES' },
+        { name: 'candidate_loans_cents', nullable: 'YES' },
+      ]);
+    } finally {
+      await client.end();
+    }
+  });
+
+  it("the previous code's person cycle insert, which names neither column, stores both as null", async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const id = newId();
+    await db.execute(
+      sql`insert into money_person_cycles (id, source_key, person_id, scope, cycle, role, window_first_cycle,
+                                           linked_committees, candidate_ids, candidate_ids_checked,
+                                           campaign_report_filed, coverage, checked_at)
+          values (${id}::uuid, ${`${person.sourceKey}|federal|2026`}, ${person.id}::uuid, 'federal', 2026,
+                  'officeholder', 2026, '[]'::jsonb, '{}'::text[], false, false, 'no_committee_link', now())`,
+    );
+    expect(
+      await rows<{ c: unknown; l: unknown }>(
+        sql`select candidate_contributions_cents as c, candidate_loans_cents as l
+            from money_person_cycles where id = ${id}::uuid`,
+      ),
+    ).toEqual([{ c: null, l: null }]);
+    expect(await violation(insertMoneyPersonCycle(db, { candidateLoansCents: -1 }))).toEqual({
+      code: '23514',
+      constraint: 'money_person_cycles_own_check',
+    });
+  });
+
+  it('money_win_benchmarks stores a state and a national row, and every check rejects a bad one', async () => {
+    const db = getTestDb();
+    await insertMoneyWinBenchmark(db);
+    await insertMoneyWinBenchmark(db, {
+      state: null,
+      sample: 4,
+      medianReceiptsCents: null,
+      cycles: [2026],
+    });
+    const bad: [Parameters<typeof insertMoneyWinBenchmark>[1], string][] = [
+      [{ state: 'YY', sample: 4 }, 'money_win_benchmarks_median_check'],
+      [{ state: 'YY', medianReceiptsCents: null }, 'money_win_benchmarks_median_check'],
+      [{ state: 'YY', medianReceiptsCents: -1 }, 'money_win_benchmarks_median_check'],
+      [{ state: 'YY', groupLevel: 'national' }, 'money_win_benchmarks_group_check'],
+      [{ state: 'YY', groupLevel: 'county' }, 'money_win_benchmarks_group_check'],
+      [{ state: 'YY', cycles: [] }, 'money_win_benchmarks_cycles_check'],
+      [{ state: 'YY', cycles: [2026, 2024, 2022] }, 'money_win_benchmarks_cycles_check'],
+      [{ state: 'YY', scope: 'zz' }, 'money_win_benchmarks_scope_check'],
+      [
+        { state: 'ZZ', sourceKey: 'federal|us-house|ZZ|2026|again' },
+        'money_win_benchmarks_group_key',
+      ],
+      [
+        { state: 'YY', officeTypeId: 'zz-no-such-type' },
+        'money_win_benchmarks_office_type_id_fkey',
+      ],
+    ];
+    for (const [overrides, constraint] of bad) {
+      const found = (await violation(insertMoneyWinBenchmark(db, overrides))) as {
+        constraint?: unknown;
+      } | null;
+      expect(found?.constraint).toBe(constraint);
+    }
+  });
+});
+
+describe('the position summaries migration', () => {
+  const MIGRATION = '_add_position_summaries';
+
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('applies on a database at the previous head', { timeout: 60_000 }, async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    const own = join(folder, ours[0] ?? '');
+    const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+    scratchFolders.push(held);
+    cpSync(own, held, { recursive: true });
+    rmSync(own, { recursive: true, force: true });
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const table = `select count(*)::int as n from information_schema.tables
+                     where table_name = 'position_summaries'`;
+      expect((await client.query<{ n: number }>(table)).rows[0]?.n).toBe(0);
+      cpSync(held, own, { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      expect((await client.query<{ n: number }>(table)).rows[0]?.n).toBe(1);
+      const found = await client.query<{ name: string; kind: string; rule: string }>(
+        `select conname as name, contype::text as kind, confdeltype::text as rule from pg_constraint
+         where conrelid = 'position_summaries'::regclass order by conname`,
+      );
+      expect(found.rows).toEqual([
+        { name: 'position_summaries_hash_check', kind: 'c', rule: ' ' },
+        { name: 'position_summaries_issue_id_fkey', kind: 'f', rule: 'a' },
+        { name: 'position_summaries_pair_key', kind: 'u', rule: ' ' },
+        { name: 'position_summaries_person_id_fkey', kind: 'f', rule: 'c' },
+        { name: 'position_summaries_pkey', kind: 'p', rule: ' ' },
+        { name: 'position_summaries_sentences_check', kind: 'c', rule: ' ' },
+        { name: 'position_summaries_source_key_key', kind: 'u', rule: ' ' },
+        { name: 'position_summaries_tier_check', kind: 'c', rule: ' ' },
+      ]);
+    } finally {
+      await client.end();
+    }
+  });
+
+  it('position_summaries stores a summary, refuses each bad row and follows its person', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const ref = { id: person.id, sourceKey: person.sourceKey };
+    const stored = await insertPositionSummary(db, { person: ref });
+    expect(stored.tier).toBe(1);
+    const other = await insertPerson(db);
+    const otherRef = { id: other.id, sourceKey: other.sourceKey };
+    const bad: [Parameters<typeof insertPositionSummary>[1], string][] = [
+      [{ person: otherRef, tier: 5 }, 'position_summaries_tier_check'],
+      [{ person: otherRef, tier: 0 }, 'position_summaries_tier_check'],
+      [{ person: otherRef, inputHash: 'A'.repeat(64) }, 'position_summaries_hash_check'],
+      [{ person: otherRef, inputHash: 'a'.repeat(63) }, 'position_summaries_hash_check'],
+      [{ person: otherRef, sentences: [] }, 'position_summaries_sentences_check'],
+      [
+        { person: otherRef, sentences: Array(5).fill({ text: 'Fixture.', cites: ['k'] }) },
+        'position_summaries_sentences_check',
+      ],
+      [{ person: ref, sourceKey: `${person.sourceKey}|again` }, 'position_summaries_pair_key'],
+      [{ person: otherRef, issueId: 'zz-no-such-issue' }, 'position_summaries_issue_id_fkey'],
+    ];
+    for (const [overrides, constraint] of bad) {
+      const found = (await violation(insertPositionSummary(db, overrides))) as {
+        constraint?: unknown;
+      } | null;
+      expect(found?.constraint).toBe(constraint);
+    }
+    await db.execute(sql`delete from people where id = ${person.id}::uuid`);
+    expect(await rows(sql`select 1 from position_summaries where id = ${stored.id}::uuid`)).toEqual(
+      [],
+    );
+  });
+});
+
+describe('the office rank columns migration', () => {
+  const MIGRATION = '_add_office_rank_columns';
+  const COLUMNS = [
+    { name: 'confidence_factor', type: 'numeric', nullable: 'YES' },
+    { name: 'effective_hourly_cents', type: 'bigint', nullable: 'YES' },
+    { name: 'overall_base', type: 'numeric', nullable: 'YES' },
+    { name: 'pay_factor', type: 'numeric', nullable: 'YES' },
+    { name: 'pay_sort_basis', type: 'text', nullable: 'YES' },
+    { name: 'pay_sort_cents', type: 'bigint', nullable: 'YES' },
+    { name: 'record_activity', type: 'integer', nullable: 'YES' },
+    { name: 'relevance_basis', type: 'text', nullable: 'YES' },
+    { name: 'retention_only', type: 'boolean', nullable: 'YES' },
+    { name: 'term_pay_cents', type: 'bigint', nullable: 'YES' },
+  ];
+  const COLUMN_LIST = COLUMNS.map((column) => column.name).join(', ');
+  const INDEXES = [
+    {
+      name: 'offices_state_overall',
+      def: 'CREATE INDEX offices_state_overall ON public.offices USING btree (state, overall_base DESC NULLS LAST, id) WHERE ((retired_at IS NULL) AND (NOT placeholder))',
+    },
+    {
+      name: 'offices_state_pay_hourly',
+      def: 'CREATE INDEX offices_state_pay_hourly ON public.offices USING btree (state, effective_hourly_cents DESC NULLS LAST, id) WHERE (retired_at IS NULL)',
+    },
+    {
+      name: 'offices_state_pay_sort',
+      def: 'CREATE INDEX offices_state_pay_sort ON public.offices USING btree (state, pay_sort_cents DESC NULLS LAST, id) WHERE (retired_at IS NULL)',
+    },
+    {
+      name: 'offices_state_pay_term',
+      def: 'CREATE INDEX offices_state_pay_term ON public.offices USING btree (state, term_pay_cents DESC NULLS LAST, id) WHERE (retired_at IS NULL)',
+    },
+  ];
+  const ALL_NULL = Object.fromEntries(COLUMNS.map((column) => [column.name, null]));
+
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  // The previous code's office insert: it names none of the new columns.
+  const PREVIOUS_INSERT = `insert into offices (id, source_key, slug, jurisdiction_id, district_id,
+                                                office_type_id, state, title, placeholder)
+                           values ($1::uuid, $2, $3, $4::uuid, $5::uuid,
+                                   (select id from office_types order by id limit 1), 'ZZ',
+                                   'Fixture Office', $6)`;
+
+  it(
+    'applies on a database at the previous head with offices in it',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith(MIGRATION));
+      expect(ours).toHaveLength(1);
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      const own = join(folder, ours[0] ?? '');
+      const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+      scratchFolders.push(held);
+      cpSync(own, held, { recursive: true });
+      rmSync(own, { recursive: true, force: true });
+      // The previous head: every migration that sorts before this one.
+      for (const name of names.filter((other) => other > (ours[0] ?? ''))) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      try {
+        const jurisdictionId = newId();
+        const districtId = newId();
+        await client.query(
+          `insert into jurisdictions (id, source_key, kind, name, state)
+         values ($1::uuid, 'fixture:jurisdictions:rank', 'county', 'Fixture County', 'ZZ')`,
+          [jurisdictionId],
+        );
+        await client.query(
+          `insert into districts (id, source_key, jurisdiction_id, name, level, geometry_quality)
+         values ($1::uuid, 'fixture:districts:rank', $2::uuid, 'Fixture District', 'county',
+                 'county_approx')`,
+          [districtId, jurisdictionId],
+        );
+        const before = [newId(), newId()];
+        for (const [index, id] of before.entries()) {
+          await client.query(PREVIOUS_INSERT, [
+            id,
+            `fixture:offices:rank-${String(index)}`,
+            `fixture-office-rank-${String(index)}`,
+            jurisdictionId,
+            districtId,
+            index === 1,
+          ]);
+        }
+        const columns = `select column_name as name, data_type as type, is_nullable as nullable
+                       from information_schema.columns
+                       where table_schema = 'public' and table_name = 'offices'
+                         and column_name = any($1::text[])
+                       order by column_name`;
+        const columnNames = [COLUMNS.map((column) => column.name)];
+        expect((await client.query(columns, columnNames)).rowCount).toBe(0);
+        cpSync(held, own, { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        expect((await client.query(columns, columnNames)).rows).toEqual(COLUMNS);
+        const checks = await client.query<{ name: string; validated: boolean }>(
+          `select conname as name, convalidated as validated from pg_constraint
+         where conrelid = 'public.offices'::regclass
+           and conname in ('offices_pay_sort_basis_check', 'offices_relevance_basis_check')
+         order by conname`,
+        );
+        expect(checks.rows).toEqual([
+          { name: 'offices_pay_sort_basis_check', validated: true },
+          { name: 'offices_relevance_basis_check', validated: true },
+        ]);
+        const indexes = await client.query<{ name: string; def: string }>(
+          `select indexname as name, indexdef as def from pg_indexes
+         where schemaname = 'public' and indexname = any($1::text[]) order by indexname`,
+          [INDEXES.map((index) => index.name)],
+        );
+        expect(indexes.rows).toEqual(INDEXES);
+        // The offices already there gain the columns as null, and the previous code still writes
+        // and reads offices without naming them.
+        const after = newId();
+        await client.query(PREVIOUS_INSERT, [
+          after,
+          'fixture:offices:rank-after',
+          'fixture-office-rank-after',
+          jurisdictionId,
+          districtId,
+          false,
+        ]);
+        const stored = await client.query(
+          `select ${COLUMN_LIST} from offices where id = any($1::uuid[])`,
+          [[...before, after]],
+        );
+        expect(stored.rows).toEqual([ALL_NULL, ALL_NULL, ALL_NULL]);
+        const previousRead = await client.query<{ n: number }>(
+          `select count(*)::int as n from offices
+         where state = 'ZZ' and retired_at is null and rank_base is null and ease is null`,
+        );
+        expect(previousRead.rows[0]?.n).toBe(3);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+
+  it('the factory leaves every new column null and the checks refuse an unknown basis', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    expect(
+      await rows(
+        sql`select confidence_factor, effective_hourly_cents, overall_base, pay_factor,
+                   pay_sort_basis, pay_sort_cents, record_activity, relevance_basis,
+                   retention_only, term_pay_cents
+            from offices where id = ${office.id}::uuid`,
+      ),
+    ).toEqual([ALL_NULL]);
+    const filled = await insertOffice(db, {
+      paySortCents: 5_294_100,
+      paySortBasis: 'up_to',
+      termPayCents: 21_176_400,
+      effectiveHourlyCents: 2_545,
+      payFactor: '0.9455547707284595',
+      relevanceBasis: 'record_activity',
+      confidenceFactor: '0.95',
+      overallBase: '0.2599536904838632',
+      retentionOnly: false,
+      recordActivity: 7,
+    });
+    expect(filled).toMatchObject({
+      paySortCents: 5_294_100,
+      paySortBasis: 'up_to',
+      payFactor: '0.9455547707284595',
+      relevanceBasis: 'record_activity',
+      overallBase: '0.2599536904838632',
+      retentionOnly: false,
+      recordActivity: 7,
+    });
+    for (const basis of ['annual', 'up_to']) {
+      await expect(insertOffice(db, { paySortBasis: basis })).resolves.toMatchObject({
+        paySortBasis: basis,
+      });
+    }
+    for (const basis of ['quoted', 'record_activity', 'default']) {
+      await expect(insertOffice(db, { relevanceBasis: basis })).resolves.toMatchObject({
+        relevanceBasis: basis,
+      });
+    }
+    expect(await violation(insertOffice(db, { paySortBasis: 'per_meeting' }))).toEqual({
+      code: CHECK_VIOLATION,
+      constraint: 'offices_pay_sort_basis_check',
+    });
+    expect(await violation(insertOffice(db, { relevanceBasis: 'guessed' }))).toEqual({
+      code: CHECK_VIOLATION,
+      constraint: 'offices_relevance_basis_check',
+    });
+  });
+
+  it("each new sort's statement reads its index", async () => {
+    const db = getTestDb();
+    const jurisdiction = await insertJurisdiction(db, { state: 'ZZ' });
+    for (const [index, cents] of [5_000_000, 1_800_000, 0].entries()) {
+      await insertOffice(db, {
+        jurisdictionId: jurisdiction.id,
+        paySortCents: cents,
+        paySortBasis: 'annual',
+        termPayCents: cents * 4,
+        effectiveHourlyCents: Math.round(cents / 2080),
+        overallBase: String(0.9 - index * 0.3),
+      });
+    }
+    await insertOffice(db, { jurisdictionId: jurisdiction.id });
+    await insertOffice(db, { jurisdictionId: jurisdiction.id, placeholder: true });
+    const keys: Record<string, SQL> = {
+      offices_state_pay_sort: sql`o.pay_sort_cents`,
+      offices_state_pay_term: sql`o.term_pay_cents`,
+      offices_state_pay_hourly: sql`o.effective_hourly_cents`,
+      offices_state_overall: sql`o.overall_base`,
+    };
+    const plans = await db.transaction(async (tx) => {
+      await tx.execute(sql`set local enable_seqscan = off`);
+      const out = new Map<string, string>();
+      for (const [name, key] of Object.entries(keys)) {
+        const lines = await tx.execute<Record<string, string>>(
+          sql`explain select o.id from offices o
+              where o.state = 'ZZ' and o.retired_at is null and not o.placeholder
+              order by ${key} desc nulls last, o.id
+              limit 21`,
+          'objects',
+        );
+        out.set(name, lines.map((line) => Object.values(line).join(' ')).join('\n'));
+      }
+      return out;
+    });
+    for (const name of Object.keys(keys)) {
+      expect(plans.get(name)).toMatch(new RegExp(`Index (Only )?Scan using ${name} on offices`));
+    }
   });
 });

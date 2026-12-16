@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-18 00:41:46.265507+00",
+      "2026-11-30 12:48:01.546064+00",
+      "{}",
+      "ocd-vote/34338c51-ce87-4509-9c39-0002c3e5afc6",
+      "",
+      "Read third time as amended in the House –",
+      "{passage}",
+      "2026-03-17",
+      "pass",
+      "ocd-bill/35ec2928-e1b2-42a5-9912-4dc3050f5f08",
+      null,
+      "196b2eff-a81c-46b7-bf88-9c257f66634d",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "49d7fbe9-3e8a-4be7-b4e5-68ea3d405806",
+        "yes",
+        "27",
+        "ocd-vote/34338c51-ce87-4509-9c39-0002c3e5afc6"
+      ],
+      [
+        "59b35b5d-c715-4373-8a8c-4c333af00304",
+        "no",
+        "6",
+        "ocd-vote/34338c51-ce87-4509-9c39-0002c3e5afc6"
+      ],
+      [
+        "46a0e65e-3406-43ae-9d9d-809b6a1c795b",
+        "absent",
+        "2",
+        "ocd-vote/34338c51-ce87-4509-9c39-0002c3e5afc6"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-22 18:22:40.092915+00",
+      "2026-10-31 12:42:34.277025+00",
+      "{}",
+      "ocd-bill/35ec2928-e1b2-42a5-9912-4dc3050f5f08",
+      "S 1227",
+      "EDUCATION – Adds to existing law to establish provisions regarding generative artificial intelligence in public education.",
+      "{bill}",
+      "{EDUCATION,\"SCHOOLS AND SCHOOL DISTRICTS\",\"SCIENCE AND TECHNOLOGY\",STUDENTS}",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "196b2eff-a81c-46b7-bf88-9c257f66634d",
+      "2026-01-22",
+      "2026-03-19",
+      "Signed by Governor on 03/19/26    Session Law Chapter 71    Effective: 07/01/2026",
+      "2026-03-18",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 71\", \"effective\": \"2026-07-01\", \"publication\": \"Idaho Session Laws 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "41e75873-efb2-40c4-a351-e809fe72f2d5",
+        "Bill Text",
+        "",
+        "ocd-bill/35ec2928-e1b2-42a5-9912-4dc3050f5f08",
+        "{}",
+        ""
+      ],
+      [
+        "3ec7ac5e-6f13-45bc-a0c2-56fdad32b37c",
+        "Amendment",
+        "",
+        "ocd-bill/35ec2928-e1b2-42a5-9912-4dc3050f5f08",
+        "{}",
+        "amendment"
+      ],
+      [
+        "7da3781a-9c8e-47af-a945-e2eb20302e58",
+        "Engrossment 1",
+        "",
+        "ocd-bill/35ec2928-e1b2-42a5-9912-4dc3050f5f08",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

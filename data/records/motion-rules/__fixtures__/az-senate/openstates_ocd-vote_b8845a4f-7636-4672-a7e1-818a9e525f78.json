@@ -1,0 +1,156 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-29 22:29:56.238841+00",
+      "2026-10-27 02:17:56.854247+00",
+      "{}",
+      "ocd-vote/b8845a4f-7636-4672-a7e1-818a9e525f78",
+      "",
+      "do pass amended",
+      "{passage}",
+      "2026-01-29",
+      "pass",
+      "ocd-bill/e7565cd1-e52f-4dfa-a765-020094c3abe8",
+      null,
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "ocd-organization/c3d4c85b-888e-4188-b903-a251b957c162",
+      "0",
+      "https://apps.azleg.gov/api/BillStatusFloorAction?billStatusId=85190&billStatusActionId=239793&includeVotes=true1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "08c41550-09fe-4f11-a20e-2e27bb765952",
+        "yes",
+        "0",
+        "ocd-vote/b8845a4f-7636-4672-a7e1-818a9e525f78"
+      ],
+      [
+        "377d49f4-d9bf-411a-9cb8-af2d05698eee",
+        "no",
+        "0",
+        "ocd-vote/b8845a4f-7636-4672-a7e1-818a9e525f78"
+      ],
+      [
+        "2137973d-76ae-4350-ac56-31e5c4f9a52d",
+        "other",
+        "0",
+        "ocd-vote/b8845a4f-7636-4672-a7e1-818a9e525f78"
+      ],
+      [
+        "397e4a7f-86ef-41f4-9e37-fe280f60e6cc",
+        "absent",
+        "0",
+        "ocd-vote/b8845a4f-7636-4672-a7e1-818a9e525f78"
+      ],
+      [
+        "9690741b-c5a3-4887-8f55-c8561453ffa1",
+        "excused",
+        "0",
+        "ocd-vote/b8845a4f-7636-4672-a7e1-818a9e525f78"
+      ],
+      [
+        "eaafe04a-3544-4976-9e37-31396a1dc38e",
+        "not voting",
+        "0",
+        "ocd-vote/b8845a4f-7636-4672-a7e1-818a9e525f78"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-29 22:23:00.930591+00",
+      "2026-10-30 22:09:45.428814+00",
+      "{}",
+      "ocd-bill/e7565cd1-e52f-4dfa-a765-020094c3abe8",
+      "SR 1036",
+      "attorney general; public statements; disapproval",
+      "{resolution}",
+      "{}",
+      "ocd-organization/c3d4c85b-888e-4188-b903-a251b957c162",
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "2026-01-29",
+      "2026-01-29",
+      "Transmit to Secretary of State",
+      "2026-01-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "38f75108-7b74-42b7-90f8-e73193aecb15",
+        "Senate Engrossed Version (01/29/2026)",
+        "",
+        "ocd-bill/e7565cd1-e52f-4dfa-a765-020094c3abe8",
+        "{}",
+        ""
+      ],
+      [
+        "8ba57958-4d26-4ca8-b2e6-2bc269373bc3",
+        "Transmitted to Secretary of State",
+        "",
+        "ocd-bill/e7565cd1-e52f-4dfa-a765-020094c3abe8",
+        "{}",
+        ""
+      ],
+      [
+        "30db1d6a-8519-4db0-8897-c837cb058476",
+        "SENATE - Kavanagh flr amend (ref Resolution) adopted",
+        "",
+        "ocd-bill/e7565cd1-e52f-4dfa-a765-020094c3abe8",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

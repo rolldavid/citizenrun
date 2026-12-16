@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import * as locationFixtures from './settings-location.fixtures';
 
-// The onboarding index also exports its screens, which do not load outside a browser environment; this
-// file reads only its two fixture constants.
+// The onboarding fixtures entry also exports its screens' fixtures, which do not load outside a
+// browser environment; this file reads only its two fixture constants.
 vi.mock(
-  '@/features/onboarding',
+  '@/features/onboarding/fixtures',
   () => import('@/features/onboarding/view-models/__fixtures__/location'),
 );
 

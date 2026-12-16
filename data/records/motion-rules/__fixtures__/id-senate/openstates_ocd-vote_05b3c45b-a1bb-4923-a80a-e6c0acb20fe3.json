@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-13 22:29:19.166046+00",
+      "2026-11-30 12:49:52.517362+00",
+      "{}",
+      "ocd-vote/05b3c45b-a1bb-4923-a80a-e6c0acb20fe3",
+      "",
+      "Read third time in full –",
+      "{passage}",
+      "2026-02-13",
+      "pass",
+      "ocd-bill/703163d8-42be-4f27-9221-857617604005",
+      null,
+      "196b2eff-a81c-46b7-bf88-9c257f66634d",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f2e5114e-a6e8-46bf-a468-92cf530c3790",
+        "yes",
+        "30",
+        "ocd-vote/05b3c45b-a1bb-4923-a80a-e6c0acb20fe3"
+      ],
+      [
+        "0729a631-c67f-483d-b108-fab312fbfd5b",
+        "no",
+        "3",
+        "ocd-vote/05b3c45b-a1bb-4923-a80a-e6c0acb20fe3"
+      ],
+      [
+        "8e44cd7e-103e-43aa-85eb-cc6ea0c5fc34",
+        "absent",
+        "2",
+        "ocd-vote/05b3c45b-a1bb-4923-a80a-e6c0acb20fe3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-03 20:24:55.883866+00",
+      "2026-07-11 12:38:55.680423+00",
+      "{}",
+      "ocd-bill/703163d8-42be-4f27-9221-857617604005",
+      "S 1251",
+      "ATTORNEY GENERAL – Amends existing law to revise a provision regarding a duty of the Attorney General.",
+      "{bill}",
+      "{\"ATTORNEY GENERAL\",\"CIVIL ACTIONS\",COURTS,GOVERNMENT}",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "196b2eff-a81c-46b7-bf88-9c257f66634d",
+      "2026-02-03",
+      "2026-03-24",
+      "Signed by Governor on 03/23/26    Session Law Chapter 101    Effective: 07/01/2026",
+      "2026-03-18",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 101\", \"effective\": \"2026-07-01\", \"publication\": \"Idaho Session Laws 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "248240f2-6b74-4b58-b2ee-b4831e5eca5e",
+        "Bill Text",
+        "",
+        "ocd-bill/703163d8-42be-4f27-9221-857617604005",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

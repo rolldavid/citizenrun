@@ -5,7 +5,7 @@ import type { CommitteeDetailFactsItemReportTarget } from './committeeDetailFact
 import type { RenderedLine } from './renderedLine.ts';
 
 export type CommitteeDetailFactsItem = {
-  line: RenderedLine | null;
+  line: RenderedLine;
   reportTarget: CommitteeDetailFactsItemReportTarget;
   /** @nullable */
   itemUrl: string | null;

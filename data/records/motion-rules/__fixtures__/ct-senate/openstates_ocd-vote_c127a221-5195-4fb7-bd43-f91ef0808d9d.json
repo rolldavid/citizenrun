@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-16 02:53:15.133126+00",
+      "2024-04-16 02:53:15.133148+00",
+      "{}",
+      "ocd-vote/c127a221-5195-4fb7-bd43-f91ef0808d9d",
+      "",
+      "Senate Roll Call Vote",
+      "{passage}",
+      "2024-02-14",
+      "pass",
+      "ocd-bill/19572d6c-e41e-4150-8dfa-3f488acaa89b",
+      null,
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "0",
+      "https://www.cga.ct.gov/2024/vote/s/pdf/2024SV-00002-R00HJ00018-SV.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3b4fc0c4-a481-47b7-94ef-904771147fe5",
+        "yes",
+        "28",
+        "ocd-vote/c127a221-5195-4fb7-bd43-f91ef0808d9d"
+      ],
+      [
+        "4edd0b3f-d50c-481d-8aa8-3acc301c5457",
+        "no",
+        "7",
+        "ocd-vote/c127a221-5195-4fb7-bd43-f91ef0808d9d"
+      ],
+      [
+        "6e128f4f-76a7-4a9f-8590-6eabd7988dbe",
+        "absent",
+        "1",
+        "ocd-vote/c127a221-5195-4fb7-bd43-f91ef0808d9d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-14 00:27:28.485961+00",
+      "2024-07-11 21:29:49.140595+00",
+      "{}",
+      "ocd-bill/19572d6c-e41e-4150-8dfa-3f488acaa89b",
+      "HJ 18",
+      "RESOLUTION CONFIRMING THE NOMINATION OF THE HONORABLE EDWARD T. KRUMEICH, II, OF GREENWICH TO BE A STATE REFEREE.",
+      "{\"joint resolution\"}",
+      "{\"Judicial nominations - Individuals - K\"}",
+      "ocd-organization/8e8c6d29-dcc1-4d2f-9ca5-82a4a3d3b962",
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "2024-02-13",
+      "2024-02-14",
+      "IN CONCURRENCE",
+      "2024-02-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c9c68153-781e-41b9-a23d-c532611f8212",
+        "House Joint Nomination",
+        "",
+        "ocd-bill/19572d6c-e41e-4150-8dfa-3f488acaa89b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

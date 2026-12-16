@@ -1,0 +1,192 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 06:42:26.857143+00",
+      "2025-01-14 18:15:48.127218+00",
+      "{}",
+      "ocd-vote/17ad85b8-0b07-46a4-825e-f7feb581442c",
+      "",
+      "Shall the rules be suspended to consider amendment H-1009?",
+      "{passage}",
+      "2023-02-07T05:00:00+00:00",
+      "fail",
+      "ocd-bill/7d00e961-4fbe-4ffb-a572-89124bf2d68c",
+      null,
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "344ae7dc-2ae1-4f5a-9408-a4961147f133",
+        "yes",
+        "36",
+        "ocd-vote/17ad85b8-0b07-46a4-825e-f7feb581442c"
+      ],
+      [
+        "de4b872f-3e1c-4f66-ac10-956a21b5e88c",
+        "no",
+        "63",
+        "ocd-vote/17ad85b8-0b07-46a4-825e-f7feb581442c"
+      ],
+      [
+        "6653d990-e651-40cc-a8b7-ed2d025daf9e",
+        "absent",
+        "1",
+        "ocd-vote/17ad85b8-0b07-46a4-825e-f7feb581442c"
+      ],
+      [
+        "6fb684a3-c455-4dc5-8531-663c398c8fd9",
+        "abstain",
+        "0",
+        "ocd-vote/17ad85b8-0b07-46a4-825e-f7feb581442c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-02 03:09:00.035624+00",
+      "2023-05-25 05:57:06.968872+00",
+      "{}",
+      "ocd-bill/7d00e961-4fbe-4ffb-a572-89124bf2d68c",
+      "SF 192",
+      "A bill for an act relating to school funding by establishing the state percent of growth and the categorical state percent of growth for the budget year beginning July 1, 2023, modifying provisions relating to the property tax replacement payments, making appropriations, and including effective date provisions.",
+      "{bill}",
+      "{appropriations,\"fiscal year\",\"property taxes\",\"school districts\",\"school finance\",schools,\"state aid\"}",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "2023-02-01",
+      "2023-05-24",
+      "Fiscal note.",
+      "2023-02-07",
+      "[{\"url\": \"https://www.legis.iowa.gov/docs/publications/iactc/90.1/CH0002.pdf\", \"expires\": null, \"citation\": \"Chapter 2\", \"effective\": null, \"publication\": \"IA Acts, 2023-2024\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8cd37422-e98e-44a0-bc80-462d834d0313",
+        "Enrolled",
+        "",
+        "ocd-bill/7d00e961-4fbe-4ffb-a572-89124bf2d68c",
+        "{}",
+        ""
+      ],
+      [
+        "45ba55ee-c924-437f-92f6-1100b6ef2d62",
+        "Introduced",
+        "",
+        "ocd-bill/7d00e961-4fbe-4ffb-a572-89124bf2d68c",
+        "{}",
+        ""
+      ],
+      [
+        "e5cef1bd-7271-4895-9a18-24388982b0a6",
+        "Amendment S-3009",
+        "",
+        "ocd-bill/7d00e961-4fbe-4ffb-a572-89124bf2d68c",
+        "{}",
+        ""
+      ],
+      [
+        "b4539f44-01ea-4d6d-8628-bd31e76fc2d6",
+        "Amendment S-3010",
+        "",
+        "ocd-bill/7d00e961-4fbe-4ffb-a572-89124bf2d68c",
+        "{}",
+        ""
+      ],
+      [
+        "01f55dd7-92fa-4a2c-bc6b-c8ed039ea096",
+        "Amendment S-3011",
+        "",
+        "ocd-bill/7d00e961-4fbe-4ffb-a572-89124bf2d68c",
+        "{}",
+        ""
+      ],
+      [
+        "ba191866-8615-4193-a45e-c0afcd6b0cbe",
+        "Amendment S-3012",
+        "",
+        "ocd-bill/7d00e961-4fbe-4ffb-a572-89124bf2d68c",
+        "{}",
+        ""
+      ],
+      [
+        "404249c6-bcdc-4acb-b6b8-2d6a03ba468c",
+        "Amendment H-1008",
+        "",
+        "ocd-bill/7d00e961-4fbe-4ffb-a572-89124bf2d68c",
+        "{}",
+        ""
+      ],
+      [
+        "800c3886-e9b2-4b0a-ad33-552e3a4d023a",
+        "Amendment H-1009",
+        "",
+        "ocd-bill/7d00e961-4fbe-4ffb-a572-89124bf2d68c",
+        "{}",
+        ""
+      ],
+      [
+        "93d1a61a-1249-4cda-a826-bdaf82e1b88d",
+        "Signed Enrolled Bill (PDF)",
+        "",
+        "ocd-bill/7d00e961-4fbe-4ffb-a572-89124bf2d68c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

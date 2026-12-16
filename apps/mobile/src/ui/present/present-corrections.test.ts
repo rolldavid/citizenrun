@@ -80,17 +80,16 @@ describe('presentCorrection', () => {
     expect(Object.keys(correction ?? {})).toEqual(['date', 'subject', 'line']);
   });
 
-  it('the day is worded whichever catalog the caller reads first', () => {
-    // A screen's translate function reads a key with no catalog named in the screen's own catalog,
-    // as the change log's and the committee page's do.
-    const methodFirst = createI18n().getFixedT('en', 'method') as unknown as TFunction;
-    const change = presentCorrection(LABEL_CHANGE, methodFirst, ctx);
+  it('the day is written the same way whichever catalog the translate function starts in', () => {
+    // The method screens' translate function starts in their own catalog, not the common one.
+    const fromMethod = createI18n().getFixedT('en', 'method') as unknown as TFunction;
+    const change = presentCorrection(LABEL_CHANGE, fromMethod, ctx);
     expect(change?.date).toBe('Wednesday, November 18, 2026');
-    expect(change?.line).toContain('Label changed on Wednesday, November 18, 2026');
-    const fundingFirst = createI18n().getFixedT('en', 'funding') as unknown as TFunction;
-    expect(presentCorrection(CORRECTION, fundingFirst, ctx)?.date).toBe(
-      'Tuesday, December 1, 2026',
-    );
+    expect(presentCorrection(CORRECTION, fromMethod, ctx)?.date).toBe('Tuesday, December 1, 2026');
+    const fromFunding = createI18n().getFixedT('en', 'funding') as unknown as TFunction;
+    expect(presentCorrection(CORRECTION, fromFunding, ctx)?.date).toBe('Tuesday, December 1, 2026');
+    // Nothing else of the row changes with it.
+    expect(change).toEqual(presentCorrection(LABEL_CHANGE, t, ctx));
   });
 
   it('an unknown template gives null', () => {

@@ -3,14 +3,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useBlockFlow, useReportFlow, useUnblockUser } from '@/features/safety';
 import { useMe } from '@/features/system';
-import { publicPageUrl } from '@/lib/navigation';
+import { publicPageUrl, useFeedOriginReporter } from '@/lib/navigation';
 import { useShareMenu } from '@/lib/share-menu';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 
 import { useUserFollowToggle } from '../data/user-follow';
 import { useUserPostPages, useUserProfileQuery } from '../data/user-queries';
 
-import { buildUserProfile } from './user-profile.build';
+import { buildUserProfile, userFollowEvent } from './user-profile.build';
 import type { UserProfileViewModel } from './user-profile.types';
 import { useFollowList } from './use-follow-list';
 
@@ -32,6 +32,8 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
   const { toggle } = useUserFollowToggle();
   const shareMenu = useShareMenu();
   const report = useReportFlow();
+  // The feed item this page was opened from, if any: actions on the user report to it.
+  const { report: reportFeed, origin: feedOrigin } = useFeedOriginReporter(`/u/${handle}`);
   const { unblock } = useUnblockUser();
 
   // The last profile read, for the block's answer, which arrives outside a render.
@@ -66,8 +68,11 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
   const openShare = shareMenu.open;
   const shareHandle = shown?.handle ?? handle;
   const share = useCallback(() => {
-    openShare({ kind: 'link', url: publicPageUrl(`/u/${shareHandle}`), title: `@${shareHandle}` });
-  }, [openShare, shareHandle]);
+    openShare(
+      { kind: 'link', url: publicPageUrl(`/u/${shareHandle}`), title: `@${shareHandle}` },
+      { feedOrigin },
+    );
+  }, [feedOrigin, openShare, shareHandle]);
 
   const profileRefetch = profile.refetch;
   const postsRefetch = posts.source.refetch;
@@ -88,7 +93,12 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
       viewerId,
       blockedByViewer,
       handlers: {
-        toggleFollow: toggle,
+        toggleFollow: (user) => {
+          // Reported on the press that follows, with the profile as it is at the press.
+          const event = online ? userFollowEvent(from) : null;
+          if (event !== null) reportFeed(event);
+          toggle(user);
+        },
         onUnblock,
         share,
         shareMenu: shareMenu.vm,

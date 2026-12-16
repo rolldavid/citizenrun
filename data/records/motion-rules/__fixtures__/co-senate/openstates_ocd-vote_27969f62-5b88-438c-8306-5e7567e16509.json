@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 09:57:07.047361+00",
+      "2026-10-21 10:07:19.262742+00",
+      "{}",
+      "ocd-vote/27969f62-5b88-438c-8306-5e7567e16509",
+      "",
+      "ADOPT CCR",
+      "{passage}",
+      "2026-04-24",
+      "pass",
+      "ocd-bill/44c3eefc-c4e0-4451-8fcc-bb319a124544",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2a3cb753-27aa-4d68-97df-f49c201191be",
+        "yes",
+        "33",
+        "ocd-vote/27969f62-5b88-438c-8306-5e7567e16509"
+      ],
+      [
+        "478ffcc5-81bf-416f-8f22-b1164bece626",
+        "no",
+        "0",
+        "ocd-vote/27969f62-5b88-438c-8306-5e7567e16509"
+      ],
+      [
+        "805e0599-6629-414e-b046-f170fe3d1998",
+        "other",
+        "2",
+        "ocd-vote/27969f62-5b88-438c-8306-5e7567e16509"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-04-03 01:29:49.91889+00",
+      "2026-07-17 22:12:53.817935+00",
+      "{}",
+      "ocd-bill/44c3eefc-c4e0-4451-8fcc-bb319a124544",
+      "HB 1399",
+      "Eliminate General Fund Transfer to Multimodal Transportation Fund",
+      "{bill}",
+      "{\"State Government\",\"State Revenue & Budget\",\"Transportation & Motor Vehicles\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-04-02",
+      "2026-06-04",
+      "Governor Signed",
+      "2026-06-03",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/HB26-1399/395/download\", \"expires\": null, \"citation\": \"Chapter: 395 Elim Gen Fund Transfer to Multimodal Transp Fund\", \"effective\": \"2026-06-04\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e5c10b8a-6df7-4d36-9979-d29b9e4a8eea",
+        "Signed Act",
+        "2026-06-18",
+        "ocd-bill/44c3eefc-c4e0-4451-8fcc-bb319a124544",
+        "{}",
+        ""
+      ],
+      [
+        "208fa862-9b29-469d-a4a2-f5a77827bf27",
+        "Final Act",
+        "2026-06-03",
+        "ocd-bill/44c3eefc-c4e0-4451-8fcc-bb319a124544",
+        "{}",
+        ""
+      ],
+      [
+        "9d1c120b-7dac-4120-b014-c871ebd3423f",
+        "Rerevised",
+        "2026-04-16",
+        "ocd-bill/44c3eefc-c4e0-4451-8fcc-bb319a124544",
+        "{}",
+        ""
+      ],
+      [
+        "a29e13b6-b803-45cc-b8b2-b46770af387a",
+        "Revised",
+        "2026-04-15",
+        "ocd-bill/44c3eefc-c4e0-4451-8fcc-bb319a124544",
+        "{}",
+        ""
+      ],
+      [
+        "80c2c343-8035-4888-aa6a-c535d3154fb9",
+        "Reengrossed",
+        "2026-04-11",
+        "ocd-bill/44c3eefc-c4e0-4451-8fcc-bb319a124544",
+        "{}",
+        ""
+      ],
+      [
+        "e0b461a5-cdf9-427d-964a-6db8dad45084",
+        "Engrossed",
+        "2026-04-09",
+        "ocd-bill/44c3eefc-c4e0-4451-8fcc-bb319a124544",
+        "{}",
+        ""
+      ],
+      [
+        "0b564ed9-ae2e-4a24-a84b-e0309f6c383f",
+        "Introduced",
+        "2026-04-02",
+        "ocd-bill/44c3eefc-c4e0-4451-8fcc-bb319a124544",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

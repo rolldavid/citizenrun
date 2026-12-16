@@ -914,6 +914,9 @@ describe('notification settings', () => {
       'new_filing',
       'public_declaration',
       'claim_prompt',
+      'new_registration',
+      'new_vote',
+      'new_money',
       'deadline_reminder',
       'deadline_changed',
       'claim_decision',
@@ -921,6 +924,7 @@ describe('notification settings', () => {
       'account_notice',
       'message',
     ]);
+    expect(SettableNotificationTypeSchema.options).toHaveLength(19);
     expect([...EMAIL_CHANNEL_TYPES]).toEqual([
       'deadline_reminder',
       'deadline_changed',
@@ -941,6 +945,23 @@ describe('notification settings', () => {
         .success,
     ).toBe(false);
     expect(NotificationSettingsSchema.safeParse({ items }).success).toBe(false);
+  });
+
+  it('the record and money types take push only', () => {
+    for (const type of ['new_registration', 'new_vote', 'new_money'] as const) {
+      expect(
+        UpdateNotificationSettingsBodySchema.safeParse({ items: [{ type, push: false }] }).success,
+        type,
+      ).toBe(true);
+      expect(
+        fieldIssues(
+          UpdateNotificationSettingsBodySchema.safeParse({ items: [{ type, email: true }] }),
+        ),
+        type,
+      ).toEqual([{ path: 'items.0.email', code: 'custom', params: { code: 'not_allowed' } }]);
+    }
+    const every = SettableNotificationTypeSchema.options.map((type) => ({ type, push: true }));
+    expect(UpdateNotificationSettingsBodySchema.safeParse({ items: every }).success).toBe(true);
   });
 
   it('settings update', () => {

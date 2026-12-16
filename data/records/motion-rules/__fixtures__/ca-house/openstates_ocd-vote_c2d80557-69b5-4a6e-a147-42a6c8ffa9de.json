@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-04 05:57:17.634184+00",
+      "2025-02-04 05:57:17.634205+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/c2d80557-69b5-4a6e-a147-42a6c8ffa9de",
+      "",
+      "SB 1 Wiener Senate Third Reading By GABRIEL Motion",
+      "{passage}",
+      "2025-02-03T22:39:10+00:00",
+      "pass",
+      "ocd-bill/108fe582-4cb0-4803-9c06-e97cfa45e268",
+      null,
+      "28428205-5b32-4add-a1ae-152ccfe950e9",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520261SB1#3"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7d650158-3cb9-4102-b304-abd3b719caec",
+        "yes",
+        "59",
+        "ocd-vote/c2d80557-69b5-4a6e-a147-42a6c8ffa9de"
+      ],
+      [
+        "2b060359-05dd-4052-b6a9-b922463c4e1b",
+        "no",
+        "3",
+        "ocd-vote/c2d80557-69b5-4a6e-a147-42a6c8ffa9de"
+      ],
+      [
+        "752dc643-5bfc-4f79-9da6-1f082efb5211",
+        "other",
+        "17",
+        "ocd-vote/c2d80557-69b5-4a6e-a147-42a6c8ffa9de"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-12-03 18:39:52.748097+00",
+      "2026-10-27 21:07:18.765474+00",
+      "{\"tags\": [\"fiscal committee\", \"urgency\"], \"impact_clause\": \"An act to amend the Budget Act of 2024 (Chs. 22, 35, and 994, Stats. 2024), by amending Sections 5.25 and 39.10 of that act, relating to the state budget, and making an appropriation therefor, to take effect immediately, budget bill.\"}",
+      "ocd-bill/108fe582-4cb0-4803-9c06-e97cfa45e268",
+      "SB 1",
+      "Budget Act of 2024.",
+      "{bill,appropriation}",
+      "{BudgetActof2024}",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "28428205-5b32-4add-a1ae-152ccfe950e9",
+      "2024-12-02",
+      "2025-02-07",
+      "Chaptered by Secretary of State. Chapter 3, Statutes of 2025.",
+      "2025-02-03",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "272047b3-9ca3-41ef-befd-1a599d150326",
+        "SB1",
+        "",
+        "ocd-bill/108fe582-4cb0-4803-9c06-e97cfa45e268",
+        "{}",
+        ""
+      ],
+      [
+        "ad8e08e4-fc46-41a2-a3a1-b7952196a394",
+        "12/02/24 - Introduced",
+        "2024-12-02",
+        "ocd-bill/108fe582-4cb0-4803-9c06-e97cfa45e268",
+        "{}",
+        ""
+      ],
+      [
+        "3dc99e74-f4f6-425b-9b54-fc77f415eaa2",
+        "01/10/25 - Amended Senate",
+        "2025-01-10",
+        "ocd-bill/108fe582-4cb0-4803-9c06-e97cfa45e268",
+        "{}",
+        ""
+      ],
+      [
+        "3b38e973-da3c-417e-96dc-9ff1121893e6",
+        "02/03/25 - Enrolled",
+        "2025-02-03",
+        "ocd-bill/108fe582-4cb0-4803-9c06-e97cfa45e268",
+        "{}",
+        ""
+      ],
+      [
+        "8b003011-07a9-4f63-a2b5-dac7b60a56ac",
+        "02/07/25 - Chaptered",
+        "2025-02-07",
+        "ocd-bill/108fe582-4cb0-4803-9c06-e97cfa45e268",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

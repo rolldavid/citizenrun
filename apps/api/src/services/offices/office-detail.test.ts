@@ -1,8 +1,22 @@
 import { OfficeDetailSchema, toFieldMeta, fieldFamily } from '@citizenrun/shared';
-import type { OfficeSummary, PartyLabel, PersonSummary } from '@citizenrun/shared';
+import type {
+  CandidacyView,
+  OfficeSummary,
+  PartyLabel,
+  PersonPosition,
+  PersonSummary,
+  WinMoneyPart,
+  WinRecordPart,
+} from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { buildOfficeDetail, officeholderFieldMeta, partyLabelInOffice } from './office-detail.ts';
-import type { OfficeDetailInput, OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
+import type {
+  OfficeDetailInput,
+  OfficeDetailRow,
+  OfficeholderInput,
+  OfficeRankRow,
+} from './office-detail.ts';
+import type { WinPathRow } from './win-path.ts';
 
 // Hand-built fixture rows: ids are fixed fixture uuids, every fact a test does not set is null.
 const OFFICE_ID = '00000000-0000-7000-8000-000000000001';
@@ -111,6 +125,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     payMaxCents: null,
     payMaxPeriod: null,
     payMaxAnnualCents: null,
+    paySort: { cents: null, basis: null },
     hoursPerWeek: null,
     fitsDayJob: null,
     fullTime: null,
@@ -123,6 +138,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     impactMode: 'single_issue',
     impactIssueId: null,
     opportunity: null,
+    overall: null,
     votesToWin: null,
     votesLow: null,
     votesHigh: null,
@@ -139,12 +155,64 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     openSeat: null,
     lastResult: null,
     electoral: null,
+    winLine: {
+      result: null,
+      turnout: null,
+      votes: null,
+      ballot: null,
+      money: null,
+      record: null,
+      notKnown: ['result', 'votes', 'ballot'],
+    },
     fieldMeta: {},
     retiredAt: null,
     viewer: { following: false, bookmarked: false, running: false, declarationId: null },
     ...overrides,
   };
 }
+
+// The summary row's win path columns of an office with no result and no next election, and no
+// stored rank columns.
+const WIN_ROW: WinPathRow & OfficeRankRow = {
+  payFactor: null,
+  confidenceFactor: null,
+  relevanceBasis: null,
+  retentionOnly: null,
+  recordActivity: null,
+  electionCandidates: [],
+  lastResultElectionDate: null,
+  lastResultTurnoutCheckedAt: null,
+  lastResultConflict: false,
+  retentionResultId: null,
+  retentionElectionDate: null,
+  retentionYesVotes: null,
+  retentionNoVotes: null,
+  retentionTotalVotes: null,
+  retentionCertified: null,
+  retentionRetained: null,
+  retentionSourceUrl: null,
+  retentionCheckedAt: null,
+  retentionTurnoutBasis: null,
+  retentionTurnoutDenominator: null,
+  retentionTurnoutSourceUrl: null,
+  retentionTurnoutCheckedAt: null,
+};
+
+const MONEY_NOT_SHOWN: WinMoneyPart = {
+  status: 'not_shown',
+  holders: [],
+  benchmark: null,
+  checkUrl: null,
+};
+
+const RECORD_NOT_SHOWN: WinRecordPart = {
+  status: 'not_shown',
+  personId: null,
+  name: null,
+  topics: [],
+  recordHref: null,
+  checkUrl: null,
+};
 
 function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
   return {
@@ -216,15 +284,36 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),
+    positions: new Map(),
     fundingPointer: null,
     declaredRunners: [],
     declaredRunnersCount: 0,
     financeReports: [],
+    win: { row: WIN_ROW, money: MONEY_NOT_SHOWN, record: RECORD_NOT_SHOWN, today: '2027-02-01' },
     ...overrides,
   };
 }
 
 describe('buildOfficeDetail', () => {
+  it('carries the win path built from its own keys', () => {
+    const detail = buildOfficeDetail(
+      input({
+        summary: summary({ votesToWin: 4523, votesEstimated: false }),
+        row: row({ decidedIn: 'primary' }),
+      }),
+    );
+    expect(OfficeDetailSchema.parse(detail).winPath.votes).toMatchObject({
+      status: 'known',
+      votesToWin: 4523,
+      basis: 'results',
+      decidedIn: 'primary',
+    });
+    expect(detail.winPath.result.status).toBe('not_known');
+    expect(detail.winPath.ballot.status).toBe('not_known');
+    expect(detail.winPath.money).toEqual(MONEY_NOT_SHOWN);
+    expect(detail.winPath.record).toEqual(RECORD_NOT_SHOWN);
+  });
+
   it('the result passes the response schema', () => {
     expect(OfficeDetailSchema.safeParse(buildOfficeDetail(input())).success).toBe(true);
   });
@@ -625,6 +714,7 @@ describe('buildOfficeDetail', () => {
         partyLabel: UNKNOWN_PARTY,
         recordPointer: null,
         fundingPointer: null,
+        positions: null,
       })),
     );
   });
@@ -796,5 +886,248 @@ describe('buildOfficeDetail record pointer', () => {
       { countedVotes: 6, issuesCounted: null },
       null,
     ]);
+  });
+});
+
+/** One filed candidacy of the person for the office. */
+function candidacy(who: PersonSummary): CandidacyView {
+  return {
+    id: `${who.id.slice(0, -1)}9`,
+    person: who,
+    office: {
+      id: OFFICE_ID,
+      slug: 'fixture-office-1',
+      title: 'Fixture Office 1',
+      state: 'ZZ',
+      jurisdictionName: 'Fixture City',
+      retiredAt: null,
+    },
+    electionId: '00000000-0000-7000-8000-000000000016',
+    electionDate: '2027-11-02',
+    electionKind: 'general',
+    electionParty: null,
+    party: null,
+    partyLabel: who.partyLabel,
+    status: 'filed',
+    statusHistory: [],
+    filedOn: '2027-02-01',
+    sourceUrl: 'https://example.test/fixture-filings',
+    campaignLinks: [],
+  };
+}
+
+/** A template entry of the person on one fixture issue. */
+function position(who: PersonSummary, issueId: string): PersonPosition {
+  return {
+    issueId,
+    topicName: 'Fixture topic',
+    method: 'template',
+    summary: null,
+    facts: { listedCount: 0, latest: null, ownWords: null },
+    basis: { votes: 0, bills: 0, statements: 0 },
+    recordHref: `/c/${who.slug}/record/${issueId}`,
+  };
+}
+
+describe('buildOfficeDetail positions', () => {
+  it('every holder and candidate carries positions from one read', () => {
+    const holderPerson = person(DEMOCRATIC);
+    const challenger = { ...person(), id: '00000000-0000-7000-8000-000000000006' };
+    const hidden = { ...person(), id: '00000000-0000-7000-8000-000000000007' };
+    const unread = { ...person(), id: '00000000-0000-7000-8000-000000000008' };
+    const positions = new Map<string, PersonPosition[] | null>([
+      [holderPerson.id, [position(holderPerson, 'rent-housing')]],
+      [challenger.id, []],
+      [hidden.id, null],
+    ]);
+    const detail = buildOfficeDetail(
+      input({
+        officeholders: [holder(holderPerson), holder(hidden)],
+        candidates: [candidacy(challenger), candidacy(unread)],
+        candidatesCount: 2,
+        positions,
+      }),
+    );
+    expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
+    expect(detail.officeholders.map((h) => h.positions)).toEqual([
+      [position(holderPerson, 'rent-housing')],
+      null,
+    ]);
+    // A person the read left out gets null, never an invented entry.
+    expect(detail.candidates.map((c) => c.positions)).toEqual([[], null]);
+  });
+});
+
+describe('buildOfficeDetail rank inputs', () => {
+  const TURNOUT_PROOF = 'https://example.test/fixture-turnout';
+  /** The ten stored rows with the turnout row as given and every other row unknown. */
+  function easeWithTurnout(turnout: Record<string, unknown>): unknown[] {
+    return [
+      'votes_to_win',
+      'uncontested',
+      'open_seat',
+      'margin_pct',
+      'incumbent_cash',
+      'cash_advantage',
+      'ballot_cost',
+      'deadline_pressure',
+      'lean',
+      'turnout',
+    ].map((key) =>
+      key === 'turnout'
+        ? { key, ...turnout }
+        : { key, value: null, known: false, source_url: null, checked_at: null, contribution: 0 },
+    );
+  }
+  const power = (
+    powerId: string,
+    issueIds: string[],
+    quote: string | null,
+    confidence: 'high' | 'medium' | 'low',
+  ): OfficeDetailInput['powers'][number] => ({
+    powerId,
+    name: `Fixture power ${powerId}`,
+    description: 'Fixture description.',
+    relevance: 3,
+    quote,
+    sourceUrl: null,
+    confidence,
+    checkedAt: null,
+    issueIds,
+  });
+  const issue = (issueId: string, relevance: 0 | 1 | 2 | 3) => ({
+    issueId,
+    starred: false,
+    a: 0.7,
+    relevance,
+  });
+
+  it('rankInputs carries the turnout used and the relevance basis', () => {
+    const detail = buildOfficeDetail(
+      input({
+        summary: summary({ paySort: { cents: 240_000, basis: 'up_to' }, overall: 37 }),
+        row: row({
+          easeInputs: easeWithTurnout({
+            value: 1840,
+            known: true,
+            source_url: TURNOUT_PROOF,
+            checked_at: '2027-01-04T00:00:00.000Z',
+            contribution: 0,
+            note: 'turnout_registered',
+          }),
+        }),
+        impact: {
+          ...UNSCORED_IMPACT,
+          impactInputs: {
+            ...UNSCORED_IMPACT.impactInputs,
+            issues: [
+              issue('rent-housing', 3),
+              issue('climate', 2),
+              issue('transit', 1),
+              issue('schools', 0),
+            ],
+          },
+        },
+        powers: [
+          // A grounded statute quote on rent-housing; climate's power has a low-confidence quote.
+          power('zoning', ['rent-housing'], 'Fixture statute quote.', 'high'),
+          power('energy', ['climate'], 'Fixture statute quote.', 'low'),
+          power('roads', ['transit'], null, 'medium'),
+        ],
+        win: {
+          row: {
+            ...WIN_ROW,
+            payFactor: 0.8070641348872903,
+            confidenceFactor: 1,
+            relevanceBasis: 'quoted',
+            retentionOnly: false,
+            recordActivity: 6,
+          },
+          money: MONEY_NOT_SHOWN,
+          record: RECORD_NOT_SHOWN,
+          today: '2027-02-01',
+        },
+      }),
+    );
+    expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
+    expect(detail.overall).toBe(37);
+    expect(detail.rankInputs).toEqual({
+      payFactor: 0.8070641348872903,
+      paySort: { cents: 240_000, basis: 'up_to' },
+      relevanceBasis: 'quoted',
+      confidenceFactor: 1,
+      turnout: { rateBp: 1840, baseKind: 'registered', measured: true },
+      retentionOnly: false,
+    });
+    // Per issue over that issue's powers: the body's record count counts only for an issue it has a power for.
+    expect(detail.impactInputs.issues.map((item) => [item.issueId, item.relevanceBasis])).toEqual([
+      ['rent-housing', 'quoted'],
+      ['climate', 'record_activity'],
+      ['transit', 'record_activity'],
+      ['schools', 'default'],
+    ]);
+  });
+
+  it('the turnout row says whether the rate was measured and on which base', () => {
+    const turnoutOf = (note: string, value: number) =>
+      buildOfficeDetail(
+        input({
+          row: row({
+            easeInputs: easeWithTurnout({
+              value,
+              known: true,
+              source_url: note === 'turnout_table' ? null : TURNOUT_PROOF,
+              checked_at: null,
+              contribution: 0,
+              note,
+            }),
+          }),
+        }),
+      ).rankInputs.turnout;
+    expect(turnoutOf('turnout_adults', 2600)).toEqual({
+      rateBp: 2600,
+      baseKind: 'adults',
+      measured: true,
+    });
+    expect(turnoutOf('turnout_table', 1000)).toEqual({
+      rateBp: 1000,
+      baseKind: 'adults',
+      measured: false,
+    });
+    const unknown = buildOfficeDetail(
+      input({
+        row: row({
+          easeInputs: easeWithTurnout({
+            value: null,
+            known: false,
+            source_url: null,
+            checked_at: null,
+            contribution: 0,
+            note: 'retention_only',
+          }),
+        }),
+        win: {
+          row: { ...WIN_ROW, retentionOnly: true },
+          money: MONEY_NOT_SHOWN,
+          record: RECORD_NOT_SHOWN,
+          today: '2027-02-01',
+        },
+      }),
+    );
+    expect(unknown.rankInputs.turnout).toBeNull();
+    expect(unknown.rankInputs.retentionOnly).toBe(true);
+  });
+
+  it('an office not scored again has null rank inputs, never a guess', () => {
+    const detail = buildOfficeDetail(input());
+    expect(detail.rankInputs).toEqual({
+      payFactor: null,
+      paySort: { cents: null, basis: null },
+      relevanceBasis: null,
+      confidenceFactor: null,
+      turnout: null,
+      retentionOnly: null,
+    });
+    expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
   });
 });

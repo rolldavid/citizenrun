@@ -1,0 +1,180 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-07-26 09:02:58.524269+00",
+      "2026-11-25 10:47:10.171658+00",
+      "{}",
+      "ocd-vote/b5eaed80-f4d0-4d99-a18e-e03e3a74a972",
+      "",
+      "Third Reading",
+      "{}",
+      "2025-04-03",
+      "pass",
+      "ocd-bill/1e5a80d8-80d4-4342-a1d6-53cb1315ecf9",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/senate/10400SB2039_04032025_032000T.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bed1ac74-3115-4f2b-a246-33df01d38714",
+        "yes",
+        "37",
+        "ocd-vote/b5eaed80-f4d0-4d99-a18e-e03e3a74a972"
+      ],
+      [
+        "bc750f2f-0ac7-46c4-aa28-5ddb94f2b29c",
+        "no",
+        "16",
+        "ocd-vote/b5eaed80-f4d0-4d99-a18e-e03e3a74a972"
+      ],
+      [
+        "284ef3f8-9e3b-4f26-9c10-c889231639a2",
+        "other",
+        "0",
+        "ocd-vote/b5eaed80-f4d0-4d99-a18e-e03e3a74a972"
+      ],
+      [
+        "515e07ad-b6de-4b71-b663-ea558d782554",
+        "excused",
+        "0",
+        "ocd-vote/b5eaed80-f4d0-4d99-a18e-e03e3a74a972"
+      ],
+      [
+        "d3051c4f-9e3c-454f-8e27-7f1c7abc49ee",
+        "absent",
+        "0",
+        "ocd-vote/b5eaed80-f4d0-4d99-a18e-e03e3a74a972"
+      ],
+      [
+        "01b05cdf-2305-4818-b146-b06a1940cb05",
+        "not voting",
+        "6",
+        "ocd-vote/b5eaed80-f4d0-4d99-a18e-e03e3a74a972"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-07 04:32:29.843928+00",
+      "2026-10-28 10:39:01.755357+00",
+      "{}",
+      "ocd-bill/1e5a80d8-80d4-4342-a1d6-53cb1315ecf9",
+      "SB 2039",
+      "IBHE-DATA DASHBOARD REPORT",
+      "{bill}",
+      "{}",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2025-02-06",
+      "2025-08-15",
+      "Public Act . . . . . . . . . 104-0405",
+      "2025-05-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f6f0a3c2-0512-4722-8d88-dcb6b02d029c",
+        "Introduced",
+        "",
+        "ocd-bill/1e5a80d8-80d4-4342-a1d6-53cb1315ecf9",
+        "{}",
+        ""
+      ],
+      [
+        "25a90fcb-a435-4654-b414-66871b9082c1",
+        "Engrossed",
+        "",
+        "ocd-bill/1e5a80d8-80d4-4342-a1d6-53cb1315ecf9",
+        "{}",
+        ""
+      ],
+      [
+        "b358fa44-1a18-4488-9344-d833fcbdbf71",
+        "Enrolled",
+        "",
+        "ocd-bill/1e5a80d8-80d4-4342-a1d6-53cb1315ecf9",
+        "{}",
+        ""
+      ],
+      [
+        "bab19074-ef9f-491e-9520-8c728357b36a",
+        "Senate Amendment 001",
+        "",
+        "ocd-bill/1e5a80d8-80d4-4342-a1d6-53cb1315ecf9",
+        "{}",
+        ""
+      ],
+      [
+        "71db3f33-7930-440f-a696-9bde011af717",
+        "House Amendment 001",
+        "",
+        "ocd-bill/1e5a80d8-80d4-4342-a1d6-53cb1315ecf9",
+        "{}",
+        ""
+      ],
+      [
+        "d1e2985a-9788-4685-b80b-8990a3a1f9cd",
+        "House Amendment 002",
+        "",
+        "ocd-bill/1e5a80d8-80d4-4342-a1d6-53cb1315ecf9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,6 +1,23 @@
+import { carouselHeaderLine, officeShareHeaderLine } from '@citizenrun/cards';
+
 import type { ColorToken } from '@/ui/tokens';
 
-import { FIXTURE_ALT_TEXT, FixtureRunAgainstCanvas } from './__fixtures__/fixture-canvas';
+import {
+  FIXTURE_DANA,
+  FIXTURE_LONG_NOTE,
+  FIXTURE_OFFICE_SHARE_POST,
+  FIXTURE_SHARE_NOTE,
+  officeShare,
+  results,
+  sleeperWin,
+} from './__fixtures__/feed-items';
+import {
+  FIXTURE_ALT_TEXT,
+  FixtureCanvas,
+  FixtureRunAgainstCanvas,
+  fixtureAltText,
+  fixtureT,
+} from './__fixtures__/fixture-canvas';
 import { STATES as ACTION_ROW_STATES } from './action-row.fixtures';
 import type { OfficeCardProps } from './office-card';
 import type { InteractionPreviewState } from './pressable';
@@ -33,6 +50,18 @@ const KNOWN = {
   source: { confidence: 'medium', text: 'wrencounty.example. Checked Mon, Nov 9.', onPress: press },
   onOpenMenu: press,
   itemKey: 'fixture-office-1',
+} as const;
+
+/** The share of that office by Dana Okafor: her line above the header, which goes to her page. */
+const SHARED = {
+  ...KNOWN,
+  header: { ...KNOWN.header, reason: 'You follow Dana Okafor' },
+  canvas: <FixtureCanvas item={officeShare} pageIndex={0} />,
+  altText: fixtureAltText(officeShare, 0),
+  repost: {
+    text: officeShareHeaderLine(FIXTURE_OFFICE_SHARE_POST, fixtureT()),
+    href: `/u/${FIXTURE_DANA.handle}`,
+  },
 } as const;
 
 export const STATES = {
@@ -119,6 +148,52 @@ export const STATES = {
     resultLine: 'The closest seat was won by 10.4 points (5,400 votes) in 2024.',
     actions: actions('gallery.office-card-closest-seat-actions'),
     testID: 'gallery.office-card-closest-seat',
+  },
+  // Nobody ran last time: the poster in the box, and the office's own header, row and meta rows.
+  sleeperWin: {
+    ...KNOWN,
+    canvas: <FixtureCanvas item={sleeperWin} pageIndex={0} />,
+    altText: fixtureAltText(sleeperWin, 0),
+    resultLine: 'The winner ran unopposed in 2023.',
+    actions: actions('gallery.office-card-sleeper-win-actions'),
+    testID: 'gallery.office-card-sleeper-win',
+  },
+  // How the last election went: the poster in the box.
+  results: {
+    ...KNOWN,
+    canvas: <FixtureCanvas item={results} pageIndex={0} />,
+    altText: fixtureAltText(results, 0),
+    resultLine: 'Won by 3.2 points (312 votes) in 2026.',
+    actions: actions('gallery.office-card-results-actions'),
+    testID: 'gallery.office-card-results',
+  },
+  // A shared office: the sharer's line above the header and her note as the first meta row.
+  officeShare: {
+    ...SHARED,
+    note: { handle: FIXTURE_DANA.handle, text: FIXTURE_SHARE_NOTE },
+    actions: actions('gallery.office-card-office-share-actions'),
+    testID: 'gallery.office-card-office-share',
+  },
+  officeShareNoNote: {
+    ...SHARED,
+    note: null,
+    actions: actions('gallery.office-card-office-share-no-note-actions'),
+    testID: 'gallery.office-card-office-share-no-note',
+  },
+  // A note of 280 characters: cut at three lines, with the word that draws the rest.
+  officeShareLongNote: {
+    ...SHARED,
+    note: { handle: FIXTURE_DANA.handle, text: FIXTURE_LONG_NOTE },
+    actions: actions('gallery.office-card-office-share-long-note-actions'),
+    testID: 'gallery.office-card-office-share-long-note',
+  },
+  // A page of a set: its position starts the second line, before the match.
+  withPosition: {
+    ...KNOWN,
+    // The second of six pages, as a set's header counts them.
+    header: { ...KNOWN.header, position: carouselHeaderLine(null, null, 2, 6, fixtureT()) },
+    actions: actions('gallery.office-card-with-position-actions'),
+    testID: 'gallery.office-card-with-position',
   },
 } as const satisfies Readonly<Record<string, OfficeCardProps>>;
 

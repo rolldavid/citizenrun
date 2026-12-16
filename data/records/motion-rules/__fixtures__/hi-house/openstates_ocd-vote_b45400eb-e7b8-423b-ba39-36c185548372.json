@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-05 07:23:54.341495+00",
+      "2026-06-05 07:23:54.341526+00",
+      "{}",
+      "ocd-vote/b45400eb-e7b8-423b-ba39-36c185548372",
+      "",
+      "Reconsider: The Conference Committee recommends that the measure be Passed, with Amendments.",
+      "{passage}",
+      "2026-05-01",
+      "pass",
+      "ocd-bill/06efefa7-ef15-4927-9580-a53cc9f2f19b",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "0",
+      "16#HB1707#2026-05-01#The Conference Committee recommends that the measure be Passed, with Amendments. The votes were as follows: 5 Ayes: Representative(s) Chun, Kusch, Keohokapu-Lee Loy, Perruso, Matsumoto; Ayes with reservations: none; 0 Noes: none; and 0 Excused: none."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "18a4c8de-bbe9-4ec8-a4a4-2c8428ce03af",
+        "yes",
+        "5",
+        "ocd-vote/b45400eb-e7b8-423b-ba39-36c185548372"
+      ],
+      [
+        "8dc23ceb-f554-435d-8948-a4e0d3076bd6",
+        "no",
+        "0",
+        "ocd-vote/b45400eb-e7b8-423b-ba39-36c185548372"
+      ],
+      [
+        "34d659b8-c120-45aa-945e-87ab7ec884d7",
+        "not voting",
+        "0",
+        "ocd-vote/b45400eb-e7b8-423b-ba39-36c185548372"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-21 09:02:39.801651+00",
+      "2026-11-26 06:09:27.122438+00",
+      "{\"current_referral\": \"AEN, WAM\"}",
+      "ocd-bill/06efefa7-ef15-4927-9580-a53cc9f2f19b",
+      "HB 1707",
+      "RELATING TO AGRICULTURE.",
+      "{bill}",
+      "{\"Appropriations ($)\",DAB,Position,Reimbursements,\"Shipping Costs\",\"Transportation Costs\"}",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-20",
+      "2026-06-04",
+      "Act 068, 06/03/2026 (Gov. Msg. No. 1168).",
+      "2026-05-06",
+      "[{\"url\": \"https://capitol.hawaii.gov/sessions/session2026/bills/GM1168_.PDF\", \"expires\": null, \"citation\": \"68\", \"effective\": null, \"publication\": \"Hawaii 2026 Acts\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2c24ac88-bea8-4d73-b68e-b51fefc0ead6",
+        "HB1707_CD1",
+        "",
+        "ocd-bill/06efefa7-ef15-4927-9580-a53cc9f2f19b",
+        "{}",
+        ""
+      ],
+      [
+        "8a4db3d5-ca59-4838-b3e1-a0988cb2b45f",
+        "HB1707_SD2",
+        "",
+        "ocd-bill/06efefa7-ef15-4927-9580-a53cc9f2f19b",
+        "{}",
+        ""
+      ],
+      [
+        "8cf5a817-0864-49c7-b982-cf21fb439560",
+        "HB1707_SD1",
+        "",
+        "ocd-bill/06efefa7-ef15-4927-9580-a53cc9f2f19b",
+        "{}",
+        ""
+      ],
+      [
+        "3f2530e6-66a9-4dc9-8a78-2663cac6cbde",
+        "HB1707_HD1",
+        "",
+        "ocd-bill/06efefa7-ef15-4927-9580-a53cc9f2f19b",
+        "{}",
+        ""
+      ],
+      [
+        "9a622cde-273a-4437-a621-e74acb844a18",
+        "HB1707",
+        "",
+        "ocd-bill/06efefa7-ef15-4927-9580-a53cc9f2f19b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

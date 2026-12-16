@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-01 11:32:50.519012+00",
+      "2026-04-01 11:32:50.519033+00",
+      "{}",
+      "ocd-vote/c34e19e9-68e6-4379-a48a-6136d99c849f",
+      "",
+      "The committee on EEP recommend that the measure be PASSED, WITH AMENDMENTS.",
+      "{passage}",
+      "2026-01-29",
+      "pass",
+      "ocd-bill/3a9e4abb-1300-402e-a388-c7e63904a99c",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "0",
+      "18#HB1620#2026-01-29#The committee on EEP recommend that the measure be PASSED, WITH AMENDMENTS. The votes were as follows: 4 Ayes: Representative(s) Lowen, Perruso, Kahaloa, Kusch; Ayes with reservations: none; 1 Noes: Representative(s) Matsumoto; and 2 Excused: Representative(s) Chun, Quinlan."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "88778e87-5aa8-4dcd-8691-f81eb8983adc",
+        "yes",
+        "4",
+        "ocd-vote/c34e19e9-68e6-4379-a48a-6136d99c849f"
+      ],
+      [
+        "808f7e80-d4cd-4ef7-97b9-43c0984c59bf",
+        "no",
+        "1",
+        "ocd-vote/c34e19e9-68e6-4379-a48a-6136d99c849f"
+      ],
+      [
+        "ef28a00c-a042-4f91-adf7-0f3b4bb7aeaa",
+        "not voting",
+        "2",
+        "ocd-vote/c34e19e9-68e6-4379-a48a-6136d99c849f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-21 09:09:00.579007+00",
+      "2026-10-27 07:03:37.273431+00",
+      "{\"current_referral\": \"AEN/EIG, CPN/WAM\"}",
+      "ocd-bill/3a9e4abb-1300-402e-a388-c7e63904a99c",
+      "HB 1620",
+      "RELATING TO ENERGY.",
+      "{bill}",
+      "{\"Electric Vehicle Charging System Subaccount\",\"Hydrogen Fueling System Subaccount\",PUC,\"Public Utilities Commission Special Fund\",Transfer}",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-16",
+      "2026-03-30",
+      "Reported from AEN/EIG (Stand. Com. Rep. No. 3220) with recommendation of passage on Second Reading, as amended (SD 1) and referral to CPN/WAM.",
+      "2026-03-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "57f28757-1a76-4f45-b573-6e9136a9791d",
+        "HB1620_SD1",
+        "",
+        "ocd-bill/3a9e4abb-1300-402e-a388-c7e63904a99c",
+        "{}",
+        ""
+      ],
+      [
+        "c7ffe817-f82b-4ac8-b5b1-25ad86024429",
+        "HB1620_HD1",
+        "",
+        "ocd-bill/3a9e4abb-1300-402e-a388-c7e63904a99c",
+        "{}",
+        ""
+      ],
+      [
+        "ff8342eb-01e4-4620-b752-c0a2e4e0907a",
+        "HB1620_HD2",
+        "",
+        "ocd-bill/3a9e4abb-1300-402e-a388-c7e63904a99c",
+        "{}",
+        ""
+      ],
+      [
+        "a675145d-37ce-4a4b-a411-9b84b0b5b75a",
+        "HB1620",
+        "",
+        "ocd-bill/3a9e4abb-1300-402e-a388-c7e63904a99c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

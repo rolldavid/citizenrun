@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-12 14:10:25.77521+00",
+      "2024-01-10 06:37:44.487656+00",
+      "{}",
+      "ocd-vote/a2fd6a51-7a18-4ec2-a28b-fbe7cf57f2ba",
+      "",
+      "Second Reading",
+      "{passage}",
+      "2023-04-11T04:35:00-04:00",
+      "pass",
+      "ocd-bill/26be4a4f-6446-4262-ac50-629015494f02",
+      null,
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9c0736ae-5cd3-4164-97b3-37ed0710ed01",
+        "yes",
+        "34",
+        "ocd-vote/a2fd6a51-7a18-4ec2-a28b-fbe7cf57f2ba"
+      ],
+      [
+        "e2f0ddd9-9712-4244-b15e-e1f3f418eb04",
+        "no",
+        "5",
+        "ocd-vote/a2fd6a51-7a18-4ec2-a28b-fbe7cf57f2ba"
+      ],
+      [
+        "3100f18b-8337-48bd-ad62-52047074515a",
+        "not voting",
+        "1",
+        "ocd-vote/a2fd6a51-7a18-4ec2-a28b-fbe7cf57f2ba"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-01 22:26:12.508511+00",
+      "2023-09-24 15:44:58.40104+00",
+      "{}",
+      "ocd-bill/26be4a4f-6446-4262-ac50-629015494f02",
+      "SM 1382",
+      "United States Department of Defense",
+      "{memorial}",
+      "{(adopted)}",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "2023-03-01",
+      "2023-06-07",
+      "Signed by Officers and filed with Secretary of State",
+      "2023-05-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ceb376d5-cb7e-42ea-b677-2a6c3c62d9f0",
+        "S 1382 Filed",
+        "",
+        "ocd-bill/26be4a4f-6446-4262-ac50-629015494f02",
+        "{}",
+        ""
+      ],
+      [
+        "0a96139b-0564-4f9b-9089-aa862da7caea",
+        "S 1382 er",
+        "",
+        "ocd-bill/26be4a4f-6446-4262-ac50-629015494f02",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

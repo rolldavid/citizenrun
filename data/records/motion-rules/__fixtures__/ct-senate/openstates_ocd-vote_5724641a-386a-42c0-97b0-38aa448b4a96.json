@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-16 02:53:16.677758+00",
+      "2024-04-16 02:53:16.677782+00",
+      "{}",
+      "ocd-vote/5724641a-386a-42c0-97b0-38aa448b4a96",
+      "",
+      "Senate Roll Call Vote",
+      "{passage}",
+      "2024-04-10",
+      "pass",
+      "ocd-bill/ac7ee379-e68d-40d1-9a4d-737247e04269",
+      null,
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "0",
+      "https://www.cga.ct.gov/2024/vote/s/pdf/2024SV-00062-R00SB00178-SV.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1f9c5c8a-727f-4d06-a94f-ebb106ada5fc",
+        "yes",
+        "34",
+        "ocd-vote/5724641a-386a-42c0-97b0-38aa448b4a96"
+      ],
+      [
+        "a357e7a9-6058-4d5b-8e6a-54ff47ccbce7",
+        "no",
+        "1",
+        "ocd-vote/5724641a-386a-42c0-97b0-38aa448b4a96"
+      ],
+      [
+        "47917590-1810-45f7-a465-355543cb2dd2",
+        "absent",
+        "1",
+        "ocd-vote/5724641a-386a-42c0-97b0-38aa448b4a96"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-21 00:39:49.38396+00",
+      "2024-07-31 17:32:59.065696+00",
+      "{}",
+      "ocd-bill/ac7ee379-e68d-40d1-9a4d-737247e04269",
+      "SB 178",
+      "AN ACT REQUIRING THE EDUCATION AND TRAINING OF BARBERS, HAIRDRESSERS AND COSMETICIANS TO INCLUDE WORKING WITH TEXTURED HAIR.",
+      "{bill}",
+      "{Barbers,\"Hairdressers and cosmeticians\",\"Occupational training\",\"Public Health, Department of\"}",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "2024-02-21",
+      "2024-05-28",
+      "SIGNED BY GOVERNOR",
+      "2024-05-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "dda721d8-88e4-40b0-b205-8b76fb7fddfb",
+        "Public Act No. 24-53",
+        "",
+        "ocd-bill/ac7ee379-e68d-40d1-9a4d-737247e04269",
+        "{}",
+        ""
+      ],
+      [
+        "d4653f6d-c79a-45f5-a6ef-661e70f94fd1",
+        "File No. 10",
+        "",
+        "ocd-bill/ac7ee379-e68d-40d1-9a4d-737247e04269",
+        "{}",
+        ""
+      ],
+      [
+        "9f80b977-8006-40d3-a1bc-68bb049f9978",
+        "PH Joint Favorable",
+        "",
+        "ocd-bill/ac7ee379-e68d-40d1-9a4d-737247e04269",
+        "{}",
+        ""
+      ],
+      [
+        "461ded4d-560f-405f-a11c-f8a553d4ab65",
+        "Raised Bill",
+        "",
+        "ocd-bill/ac7ee379-e68d-40d1-9a4d-737247e04269",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

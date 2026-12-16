@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-01 03:02:43.939324+00",
+      "2025-06-01 03:02:43.939361+00",
+      "{}",
+      "ocd-vote/66892438-e378-40da-8d9e-eb9d3b65df85",
+      "",
+      "House Roll Call Vote",
+      "{passage}",
+      "2025-05-31",
+      "pass",
+      "ocd-bill/22bf1669-2574-4704-a1da-5ab74617baab",
+      null,
+      "5665c392-e584-4583-b3f9-cf7c5ed8c34f",
+      "ocd-organization/8e8c6d29-dcc1-4d2f-9ca5-82a4a3d3b962",
+      "0",
+      "https://www.cga.ct.gov/2025/vote/h/pdf/2025HV-00252-R00HB07160-HV.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0d12b19f-95f9-4eea-99f3-a18faf6fd642",
+        "yes",
+        "140",
+        "ocd-vote/66892438-e378-40da-8d9e-eb9d3b65df85"
+      ],
+      [
+        "28568f3d-d6f0-4f2a-940a-3dd57dbb82a8",
+        "no",
+        "5",
+        "ocd-vote/66892438-e378-40da-8d9e-eb9d3b65df85"
+      ],
+      [
+        "f6d07ca7-321a-40d9-bdad-e27c41327de7",
+        "absent",
+        "6",
+        "ocd-vote/66892438-e378-40da-8d9e-eb9d3b65df85"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-05 02:29:19.028819+00",
+      "2026-02-02 16:26:03.505258+00",
+      "{}",
+      "ocd-bill/22bf1669-2574-4704-a1da-5ab74617baab",
+      "HB 7160",
+      "AN ACT IMPLEMENTING THE RECOMMENDATIONS OF THE DEPARTMENT OF MOTOR VEHICLES AND CONCERNING PENALTIES FOR OPERATING A MOTOR VEHICLE AND VESSEL WHILE UNDER THE INFLUENCE OF INTOXICATING LIQUOR OR ANY DRUG, TECHNICAL CORRECTIONS TO THE MOTOR VEHICLE STATUTES, VIDEO PRESENTATION UPON LICENSE RENEWAL, THE HIGHWAY WORK ZONE AND ROADSIDE VEHICLE SAFETY AWARENESS PROGRAM, YELLOW AND BLUE ENVELOPES, ELECTRIC SCOOTERS, ELECTRIC BICYCLES, MOTOR-DRIVEN CYCLES, INSTALLMENT PAYMENT PLANS, LOW-SPEED VEHICLE DEALERS AND FINES FOR VIOLATIONS OF \"MOVE OVER\" LAW AND AGGRAVATED ENDANGERMENT OF A HIGHWAY WORKER.",
+      "{bill}",
+      "{\"Advisory bodies\",\"Boat registration\",Boats,Bonds,\"Commercial driver's license\",\"Criminal history records\",\"Driver education\",\"Drunken or drugged boating\",Fees,\"Fines (Penalties)\",\"Ignition interlock devices\",Infractions,Licenses,\"Motor Vehicle Department\",\"Motor vehicle certificate of title\",\"Motor vehicle dealers\",\"Motor vehicle fees\",\"Motor vehicle operator license fees\",\"Motor vehicle operator license suspension\",\"Motor vehicle recyclers\",\"Motor vehicle registration\",\"Motor vehicle repairers\",\"Motor vehicle sales\",\"Personal watercraft\",Records,\"Safe boating certificates\",Violations,Wreckers}",
+      "ocd-organization/8e8c6d29-dcc1-4d2f-9ca5-82a4a3d3b962",
+      "5665c392-e584-4583-b3f9-cf7c5ed8c34f",
+      "2025-03-05",
+      "2025-07-01",
+      "SIGNED BY GOVERNOR",
+      "2025-06-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b632229a-0bb2-4d7c-929c-ff614a22c9dc",
+        "Public Act No. 25-159",
+        "",
+        "ocd-bill/22bf1669-2574-4704-a1da-5ab74617baab",
+        "{}",
+        ""
+      ],
+      [
+        "0302de78-a052-4b0c-af03-71b45856ca63",
+        "APP Joint Favorable",
+        "",
+        "ocd-bill/22bf1669-2574-4704-a1da-5ab74617baab",
+        "{}",
+        ""
+      ],
+      [
+        "e3881b19-1442-408c-abea-4bf171182762",
+        "File No. 567",
+        "",
+        "ocd-bill/22bf1669-2574-4704-a1da-5ab74617baab",
+        "{}",
+        ""
+      ],
+      [
+        "d1072626-4795-4ed7-a654-c75444b66789",
+        "TRA Joint Favorable Substitute",
+        "",
+        "ocd-bill/22bf1669-2574-4704-a1da-5ab74617baab",
+        "{}",
+        ""
+      ],
+      [
+        "3fad7553-4696-494e-ba27-3baaa4f92fb0",
+        "Raised Bill",
+        "",
+        "ocd-bill/22bf1669-2574-4704-a1da-5ab74617baab",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

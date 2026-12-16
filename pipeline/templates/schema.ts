@@ -145,6 +145,15 @@ export const OfficeEntrySchema = z.strictObject({
   // yet"); cited to the text that elects it in parts. Only on an at-large entry with no stagger
   // group. Absent: D-923's term check applies.
   elected_in_part: cited(z.literal(true)).optional(),
+  // PIPE-precincts (D-318): the entry's seats are elected precinct by precinct, so in a rollout
+  // state it makes one office per voting district (PIPE-expand step 6). Only on a party
+  // committee's `party-precinct-committee` entry whose unit is `precinct`. `true`: in every party
+  // jurisdiction the entry applies to; `name_pattern`: only in those whose name matches (a
+  // regular expression), the others electing by a larger unit. Absent: the entry is elected by a
+  // larger unit (a county, a ward, a township) and keeps one office per county.
+  per_precinct: z
+    .union([z.literal(true), z.strictObject({ name_pattern: z.string().max(200) })])
+    .optional(),
 });
 
 export const GovernmentTypeSchema = z.strictObject({

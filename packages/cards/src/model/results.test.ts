@@ -1,0 +1,169 @@
+import type { OfficeSummary, ResultView } from '@citizenrun/shared';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { FIXTURE_CTX, FIXTURE_OFFICE } from '../__fixtures__/office.fixtures.ts';
+import { setStrictGlyphs } from '../layout-text.ts';
+import { t } from '../regions/testing/support.ts';
+import type { ResultsData } from './card-data.ts';
+import { altText, altTextSentences, buildResultsModel } from './results.ts';
+
+beforeAll(() => {
+  setStrictGlyphs(true);
+});
+
+const CANDIDATE = { name: 'Fixture Candidate', party: null, votes: 1000, winner: false };
+
+/** The fixture office's November 2026 result: contested, certified, three candidates. */
+const RESULT: ResultView = {
+  id: 'fixture-result-2',
+  electionDate: '2026-11-03',
+  kind: 'general',
+  party: null,
+  turnoutClass: 'midterm_general',
+  totalVotes: 9800,
+  turnoutPct: 41,
+  winnerVotes: 5502,
+  marginVotes: 1204,
+  contested: true,
+  candidates: [
+    { ...CANDIDATE, votes: 5502, winner: true },
+    { ...CANDIDATE, votes: 4298 },
+    CANDIDATE,
+  ],
+  certified: true,
+  sourceUrl: 'https://www.sos.example/results',
+  checkedAt: '2026-11-09T15:00:00Z',
+  retention: null,
+};
+
+function data(result: Partial<ResultView> = {}, office: Partial<OfficeSummary> = {}): ResultsData {
+  return { office: { ...FIXTURE_OFFICE, ...office }, result: { ...RESULT, ...result } };
+}
+
+function model(result: Partial<ResultView> = {}, office: Partial<OfficeSummary> = {}) {
+  return buildResultsModel(data(result, office), t, FIXTURE_CTX);
+}
+
+describe('buildResultsModel', () => {
+  it('a certified result won by a margin', () => {
+    expect(model()).toEqual({
+      kicker: { issueId: 'property-taxes', label: 'Property taxes' },
+      statement: 'Won by 1,204 votes.',
+      second: null,
+      office: 'County Treasurer',
+      placeLine: 'Election Nov 3, 2026',
+      districtName: 'Fixture Wren County',
+      outline: null,
+      illustrationId: 'county-treasurer',
+      facts: [
+        {
+          kind: 'figure',
+          value: '41%',
+          aboutWord: 'about',
+          label: 'Turnout',
+          flag: false,
+          dateLine: null,
+        },
+        {
+          kind: 'figure',
+          value: '3',
+          aboutWord: null,
+          label: 'Candidates',
+          flag: false,
+          dateLine: null,
+        },
+      ],
+      sources: ['Results: sos.example, Nov 9.', 'Certified results.'],
+    });
+  });
+
+  it('the statement per result', () => {
+    expect(model({ contested: false, marginVotes: null }).statement).toBe('Won with no opponent.');
+    expect(model({ marginVotes: 1 }).statement).toBe('Won by 1 vote.');
+    expect(model({ marginVotes: null }).statement).toBe('The results are in.');
+    expect(model({ contested: null, marginVotes: null }).statement).toBe('The results are in.');
+  });
+
+  it('the second sentence only while unofficial', () => {
+    expect(model({ certified: false }).second).toBe('These results are not final yet.');
+    expect(model({ certified: true }).second).toBeNull();
+  });
+
+  it('the kicker without a lead issue', () => {
+    expect(model({}, { headlineIssueId: null, issues: [] }).kicker).toEqual({
+      issueId: null,
+      label: 'Results',
+    });
+  });
+
+  it('turnout with about, and unknown', () => {
+    expect(model({ turnoutPct: null }).facts[0]).toEqual({
+      kind: 'phrase',
+      phrase: 'not known yet',
+      label: 'Turnout',
+      dateLine: null,
+    });
+  });
+
+  it('candidates one, other and unknown', () => {
+    expect(model({ candidates: [CANDIDATE] }).facts[1]).toMatchObject({
+      kind: 'figure',
+      value: '1',
+      label: 'Candidate',
+    });
+    expect(model({ candidates: null }).facts[1]).toEqual({
+      kind: 'phrase',
+      phrase: 'not known yet',
+      label: 'Candidates',
+      dateLine: null,
+    });
+  });
+
+  it('the source lines', () => {
+    expect(model({ sourceUrl: null }).sources).toEqual([
+      'Results checked Nov 9.',
+      'Certified results.',
+    ]);
+    expect(model({ certified: false }).sources).toEqual([
+      'Results: sos.example, Nov 9.',
+      'Unofficial results.',
+    ]);
+    // No date checked: line 1 is left off, and no date is invented.
+    expect(model({ checkedAt: null, certified: false }).sources).toEqual(['Unofficial results.']);
+    // A date checked in another year carries its year.
+    expect(model({ checkedAt: '2025-12-01T00:00:00Z' }).sources[0]).toBe(
+      'Results: sos.example, Dec 1, 2025.',
+    );
+  });
+
+  it('the publisher is shortened so the date is never cut', () => {
+    const [line] = model({
+      sourceUrl: 'https://elections.fixture-county-board-of-canvassers.test/x',
+    }).sources;
+    expect(line).toBe('Results: fixture-county-board-…, Nov 9.');
+    expect(Array.from(line ?? '')).toHaveLength(39);
+  });
+
+  it('the total of votes cast is never printed', () => {
+    expect(JSON.stringify(model())).not.toContain('9,800');
+  });
+});
+
+describe('results alt text', () => {
+  it('every sentence', () => {
+    expect(altTextSentences(data({ certified: false }), t, FIXTURE_CTX)).toEqual([
+      'County Treasurer, Fixture Wren County, ZZ.',
+      'Won by 1,204 votes.',
+      'These results are not final yet.',
+      'About 41 percent turnout.',
+      '3 candidates.',
+    ]);
+    expect(altText(data({ candidates: [CANDIDATE], contested: false }), t, FIXTURE_CTX)).toBe(
+      'County Treasurer, Fixture Wren County, ZZ. Won with no opponent. About 41 percent turnout. ' +
+        '1 candidate.',
+    );
+    expect(altTextSentences(data({ turnoutPct: null, candidates: null }), t, FIXTURE_CTX)).toEqual([
+      'County Treasurer, Fixture Wren County, ZZ.',
+      'Won by 1,204 votes.',
+    ]);
+  });
+});

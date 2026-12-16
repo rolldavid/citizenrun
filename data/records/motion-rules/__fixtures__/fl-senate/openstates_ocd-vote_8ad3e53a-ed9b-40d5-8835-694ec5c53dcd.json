@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-04 05:38:33.109635+00",
+      "2024-01-10 06:31:17.815725+00",
+      "{}",
+      "ocd-vote/8ad3e53a-ed9b-40d5-8835-694ec5c53dcd",
+      "",
+      "CS/CS/SB 170",
+      "{passage}",
+      "2023-05-03T04:39:00-04:00",
+      "pass",
+      "ocd-bill/ee4fe728-4962-4514-a2b3-73b3b9fbd541",
+      null,
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a470fdf8-3b65-4fac-9ca0-165d4fea64e5",
+        "yes",
+        "28",
+        "ocd-vote/8ad3e53a-ed9b-40d5-8835-694ec5c53dcd"
+      ],
+      [
+        "e08e81d8-e3f1-42d9-aa3c-b274b199386f",
+        "no",
+        "12",
+        "ocd-vote/8ad3e53a-ed9b-40d5-8835-694ec5c53dcd"
+      ],
+      [
+        "461367a7-929a-48bb-81d0-80b806a24460",
+        "not voting",
+        "0",
+        "ocd-vote/8ad3e53a-ed9b-40d5-8835-694ec5c53dcd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-24 19:23:03.029422+00",
+      "2023-09-24 15:48:18.91747+00",
+      "{}",
+      "ocd-bill/ee4fe728-4962-4514-a2b3-73b3b9fbd541",
+      "SB 170",
+      "Local Ordinances",
+      "{bill}",
+      "{\"alcoholic beverages and tobacco\",\"civil practice and procedure\",concurrent),\"reclamation, and use\",\"subject index\"}",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "2023-01-24",
+      "2023-07-05",
+      "Chapter No. 2023-309",
+      "2023-05-03",
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2022/57.112\", \"expires\": null, \"citation\": \"57.112\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/125.66\", \"expires\": null, \"citation\": \"125.66\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "78d41d7f-527f-46bb-905b-d47da0a33406",
+        "S 170 Filed",
+        "",
+        "ocd-bill/ee4fe728-4962-4514-a2b3-73b3b9fbd541",
+        "{}",
+        ""
+      ],
+      [
+        "f790b737-7451-4dd6-b4ce-2d005e8eeb7e",
+        "S 170 c1",
+        "",
+        "ocd-bill/ee4fe728-4962-4514-a2b3-73b3b9fbd541",
+        "{}",
+        ""
+      ],
+      [
+        "95d488b8-d9fd-4b71-b894-5de3e542d2fc",
+        "S 170 c2",
+        "",
+        "ocd-bill/ee4fe728-4962-4514-a2b3-73b3b9fbd541",
+        "{}",
+        ""
+      ],
+      [
+        "8ecc5e81-4781-48cd-8bcd-49cca6f11248",
+        "S 170 e1",
+        "",
+        "ocd-bill/ee4fe728-4962-4514-a2b3-73b3b9fbd541",
+        "{}",
+        ""
+      ],
+      [
+        "e8d06b8f-785d-4051-b78b-08d7dd1346d9",
+        "S 170 e2",
+        "",
+        "ocd-bill/ee4fe728-4962-4514-a2b3-73b3b9fbd541",
+        "{}",
+        ""
+      ],
+      [
+        "fd36d5de-4187-4cbf-982e-f4e58d9f44a9",
+        "S 170 er",
+        "",
+        "ocd-bill/ee4fe728-4962-4514-a2b3-73b3b9fbd541",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
