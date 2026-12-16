@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2022-12-06 19:54:12.987456+00",
+      "2022-12-06 19:54:12.987473+00",
+      "{}",
+      "ocd-vote/8f4f7116-cd36-4b0f-bdbd-f0b455a4f390",
+      "",
+      "DEFEATED ROLL CALL # 513 YEAS 15 NAYS 19 EXCUSED 3 NOT VOTING 1",
+      "{passage}",
+      "2022-11-29T05:00:00+00:00",
+      "fail",
+      "ocd-bill/b6e89f35-27b9-4627-b0b9-905d77beb2d1",
+      null,
+      "9ce9cf00-8e12-4607-bc1e-b502dfad4caf",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8975a5e4-e57d-4b26-bf3e-1325c1596dc8",
+        "yes",
+        "15",
+        "ocd-vote/8f4f7116-cd36-4b0f-bdbd-f0b455a4f390"
+      ],
+      [
+        "7dc6c7d9-fff2-4c39-abf1-d1f4e1bba636",
+        "no",
+        "19",
+        "ocd-vote/8f4f7116-cd36-4b0f-bdbd-f0b455a4f390"
+      ],
+      [
+        "85aed56d-9d99-477f-ab3e-cf63c3d651eb",
+        "other",
+        "4",
+        "ocd-vote/8f4f7116-cd36-4b0f-bdbd-f0b455a4f390"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2021-07-16 00:51:13.774386+00",
+      "2022-12-07 19:53:43.845171+00",
+      "{}",
+      "ocd-bill/b6e89f35-27b9-4627-b0b9-905d77beb2d1",
+      "SB 598",
+      "Mental health: code; updates regarding the transition from specialty prepaid inpatient health plans to specialty integration plans; provide for. Amends secs. 100d, 116, 151, 153, 165, 202, 204, 204b, 206, 207, 207a, 208, 209a, 209b, 210, 226, 227, 232, 270, 271, 274, 275, 287, 409, 705, 713, 748, 752, 754, 755 & 972 of 1974 PA 258 (MCL 330.1100d et seq.); adds secs. 760 & 761 & repeals sec. 269 of 1974 PA 258 (MCL 330.1269).  TIE BAR WITH: SB 0597'21",
+      "{bill}",
+      "{\"Health: substance use disorder treatment\",\"Mental health: children\",\"Mental health: code\",\"State agencies (existing): health and human services\"}",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "9ce9cf00-8e12-4607-bc1e-b502dfad4caf",
+      "2021-07-15T04:00:00+00:00",
+      "2022-11-29T05:00:00+00:00",
+      "DEFEATED ROLL CALL # 513 YEAS 15 NAYS 19 EXCUSED 3 NOT VOTING 1",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1759542b-7761-4056-871d-57a2cf7eb32c",
+        "Senate Introduced Bill",
+        "",
+        "ocd-bill/b6e89f35-27b9-4627-b0b9-905d77beb2d1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

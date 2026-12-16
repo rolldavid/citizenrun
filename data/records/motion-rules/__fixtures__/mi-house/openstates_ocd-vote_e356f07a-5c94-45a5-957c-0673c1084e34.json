@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-16 00:22:28.740965+00",
+      "2026-11-30 21:50:13.173912+00",
+      "{}",
+      "ocd-vote/e356f07a-5c94-45a5-957c-0673c1084e34",
+      "",
+      "passed; given immediate effect Roll Call #17 Yeas 106 Nays 1 Excused 0 Not Voting 3",
+      "{passage}",
+      "2025-03-06",
+      "pass",
+      "ocd-bill/5530dbd1-1341-4df1-992b-a00cc6f66167",
+      null,
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6449be4d-8f09-4ddd-97fa-bbd9fb8cce7d",
+        "yes",
+        "106",
+        "ocd-vote/e356f07a-5c94-45a5-957c-0673c1084e34"
+      ],
+      [
+        "34ef1ee4-820d-495a-91a0-16a0a7c23109",
+        "no",
+        "1",
+        "ocd-vote/e356f07a-5c94-45a5-957c-0673c1084e34"
+      ],
+      [
+        "d135ecf3-9bc3-4a66-bdec-5341bcd99a35",
+        "other",
+        "0",
+        "ocd-vote/e356f07a-5c94-45a5-957c-0673c1084e34"
+      ],
+      [
+        "67803cfd-3d28-4210-b7e3-28ec3d89a5a5",
+        "excused",
+        "0",
+        "ocd-vote/e356f07a-5c94-45a5-957c-0673c1084e34"
+      ],
+      [
+        "b3dbea5d-c95e-4e10-8d3a-6f404719e0d9",
+        "not voting",
+        "3",
+        "ocd-vote/e356f07a-5c94-45a5-957c-0673c1084e34"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-28 20:38:46.965067+00",
+      "2026-09-28 07:26:25.769782+00",
+      "{}",
+      "ocd-bill/5530dbd1-1341-4df1-992b-a00cc6f66167",
+      "HB 4032",
+      "Health occupations: physicians; interstate medical licensure compact; remove sunset. Amends sec. 16189 of 1978 PA 368 (MCL 333.16189).",
+      "{bill}",
+      "{\"Health occupations: physicians\",\"State: interstate compacts and agreements\"}",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "2025-01-28",
+      "2025-03-12",
+      "REFERRED TO COMMITTEE ON HEALTH POLICY",
+      "2025-03-06",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"MCL 333.16189\", \"effective\": null, \"publication\": \"Michigan Compiled Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "62ee4e26-09ca-45f3-bf63-32ac4abdf86e",
+        "House Introduced Bill",
+        "",
+        "ocd-bill/5530dbd1-1341-4df1-992b-a00cc6f66167",
+        "{}",
+        ""
+      ],
+      [
+        "30bcc9f7-afed-41bd-a664-9042ca98ff3c",
+        "As Passed by the House",
+        "",
+        "ocd-bill/5530dbd1-1341-4df1-992b-a00cc6f66167",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

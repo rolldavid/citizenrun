@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-07 02:09:24.273063+00",
+      "2025-05-07 02:09:24.273095+00",
+      "{}",
+      "ocd-vote/7c7ff0be-8e8a-4c90-bc07-d234fb909bf6",
+      "",
+      "PASSED ROLL CALL # 423 YEAS 37 NAYS 0 EXCUSED 1 NOT VOTING 0",
+      "{passage}",
+      "2024-12-03",
+      "pass",
+      "ocd-bill/df07a440-f209-4936-be6a-88792a8444a7",
+      null,
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3d2fe7bf-714f-494c-9018-dc5c58276cc6",
+        "yes",
+        "5",
+        "ocd-vote/7c7ff0be-8e8a-4c90-bc07-d234fb909bf6"
+      ],
+      [
+        "dda09eb6-190a-4c3c-ade0-930239a50c49",
+        "no",
+        "1",
+        "ocd-vote/7c7ff0be-8e8a-4c90-bc07-d234fb909bf6"
+      ],
+      [
+        "45009e2c-fa38-4d29-98e8-7e3ced1f1c5a",
+        "other",
+        "0",
+        "ocd-vote/7c7ff0be-8e8a-4c90-bc07-d234fb909bf6"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-04-10 17:37:17.60764+00",
+      "2024-12-18 17:33:18.072161+00",
+      "{}",
+      "ocd-bill/df07a440-f209-4936-be6a-88792a8444a7",
+      "SB 825",
+      "Health: occupations; Michigan essential health provider recruitment strategy; expand to include midwives. Amends secs. 2701, 2705, 2709 & 2723 of 1978 PA 368 (MCL 333.2701 et seq.).",
+      "{bill}",
+      "{\"Health occupations: midwives\",\"Health: occupations\"}",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "2024-04-10",
+      "2024-12-11",
+      "placed on second reading",
+      "2024-12-03",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"MCL 333.2701\", \"effective\": null, \"publication\": \"Michigan Compiled Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "70acb490-4927-4a04-929c-421bf5b4879f",
+        "Senate Introduced Bill",
+        "",
+        "ocd-bill/df07a440-f209-4936-be6a-88792a8444a7",
+        "{}",
+        ""
+      ],
+      [
+        "cd12c171-bace-42bd-bc38-0f54fb243977",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/df07a440-f209-4936-be6a-88792a8444a7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

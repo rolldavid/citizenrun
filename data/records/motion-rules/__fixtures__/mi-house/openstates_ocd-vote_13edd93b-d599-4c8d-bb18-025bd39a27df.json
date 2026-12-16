@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-07 02:16:35.30913+00",
+      "2025-05-07 02:16:35.309179+00",
+      "{}",
+      "ocd-vote/13edd93b-d599-4c8d-bb18-025bd39a27df",
+      "",
+      "passed by 3/4 vote; given immediate effect Roll Call # 341 Yeas 91 Nays 15 Excused 0 Not Voting 4",
+      "{passage}",
+      "2023-10-05",
+      "pass",
+      "ocd-bill/d58e6387-0ffb-4d26-9bab-defaa23544cb",
+      null,
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "aa28de97-185c-4f34-b8df-aebf6e0972bf",
+        "yes",
+        "91",
+        "ocd-vote/13edd93b-d599-4c8d-bb18-025bd39a27df"
+      ],
+      [
+        "088e4682-c810-4d5a-b2d8-8464f08b6182",
+        "no",
+        "15",
+        "ocd-vote/13edd93b-d599-4c8d-bb18-025bd39a27df"
+      ],
+      [
+        "603e8c73-75ba-4988-a94f-94f04556e746",
+        "other",
+        "0",
+        "ocd-vote/13edd93b-d599-4c8d-bb18-025bd39a27df"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-16 00:50:28.678095+00",
+      "2024-04-01 18:28:11.767842+00",
+      "{}",
+      "ocd-bill/d58e6387-0ffb-4d26-9bab-defaa23544cb",
+      "SB 179",
+      "Marihuana: taxation; marihuana tax revenue; allocate to Indian tribes under certain circumstances. Amends sec. 14 of 2018 IL 1 (MCL 333.27964).  TIE BAR WITH: SB 0180'23",
+      "{bill}",
+      "{\"Marihuana: taxation\",\"Tribal law: generally\"}",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "2023-03-15",
+      "2023-10-24",
+      "ASSIGNED PA 0165'23 WITH IMMEDIATE EFFECT",
+      "2023-10-05",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Public Act 165 of 2023\", \"effective\": null, \"publication\": \"Michigan Public Acts\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ccac61d6-6464-4e5a-adbf-115d0f1da8c2",
+        "Senate Introduced Bill",
+        "",
+        "ocd-bill/d58e6387-0ffb-4d26-9bab-defaa23544cb",
+        "{}",
+        ""
+      ],
+      [
+        "0fceebdf-7291-4c82-9680-87aa690e7b43",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/d58e6387-0ffb-4d26-9bab-defaa23544cb",
+        "{}",
+        ""
+      ],
+      [
+        "6033d4ec-2aaa-439a-844b-4fc42abb234d",
+        "As Passed by the House",
+        "",
+        "ocd-bill/d58e6387-0ffb-4d26-9bab-defaa23544cb",
+        "{}",
+        ""
+      ],
+      [
+        "94bbd760-76f7-4e23-b8d6-0d0721a9928a",
+        "Public Act",
+        "",
+        "ocd-bill/d58e6387-0ffb-4d26-9bab-defaa23544cb",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

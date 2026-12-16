@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-10-30 22:52:28.165946+00",
+      "2026-11-30 21:49:04.362512+00",
+      "{}",
+      "ocd-vote/c17ad8c7-ad7b-4066-bc89-77a6ddedc01e",
+      "",
+      "PASSED ROLL CALL # 8 YEAS 32 NAYS 0 EXCUSED 5 NOT VOTING 0",
+      "{passage}",
+      "2025-02-13",
+      "pass",
+      "ocd-bill/f2ca56e4-2ae8-4240-bf7f-e38c42d7eb00",
+      null,
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ecd3afa8-5f49-4ce5-bec0-14ed4e1617bf",
+        "yes",
+        "32",
+        "ocd-vote/c17ad8c7-ad7b-4066-bc89-77a6ddedc01e"
+      ],
+      [
+        "f18a9c2f-a15a-4a55-b13c-6562653714b0",
+        "no",
+        "0",
+        "ocd-vote/c17ad8c7-ad7b-4066-bc89-77a6ddedc01e"
+      ],
+      [
+        "98833b6e-4a0b-4178-b16d-e8b7660e58a7",
+        "other",
+        "5",
+        "ocd-vote/c17ad8c7-ad7b-4066-bc89-77a6ddedc01e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-04 18:39:41.550607+00",
+      "2026-03-18 02:16:59.848643+00",
+      "{}",
+      "ocd-bill/f2ca56e4-2ae8-4240-bf7f-e38c42d7eb00",
+      "SB 60",
+      "Health occupations: physicians; interstate medical licensure compact; remove sunset. Amends sec. 16189 of 1978 PA 368 (MCL 333.16189).",
+      "{bill}",
+      "{\"Health occupations: physicians\",\"State: interstate compacts and agreements\"}",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "2025-02-04",
+      "2025-02-18",
+      "referred to Committee on Health Policy",
+      "2025-02-13",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"MCL 333.16189\", \"effective\": null, \"publication\": \"Michigan Compiled Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "85d1798d-5d53-4e19-8cc2-2037adb6f5d6",
+        "Senate Introduced Bill",
+        "",
+        "ocd-bill/f2ca56e4-2ae8-4240-bf7f-e38c42d7eb00",
+        "{}",
+        ""
+      ],
+      [
+        "0fcab3bf-f681-4adc-a8d9-213aad235aaf",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/f2ca56e4-2ae8-4240-bf7f-e38c42d7eb00",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

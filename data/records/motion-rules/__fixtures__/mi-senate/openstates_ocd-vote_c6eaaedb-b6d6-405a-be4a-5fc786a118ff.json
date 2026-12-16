@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-25 11:23:59.114324+00",
+      "2026-11-30 21:50:14.980274+00",
+      "{}",
+      "ocd-vote/c6eaaedb-b6d6-405a-be4a-5fc786a118ff",
+      "",
+      "ROLL CALL: ROLL CALL # 153 YEAS 36 NAYS 1 EXCUSED 1 NOT VOTING 0",
+      "{passage}",
+      "2026-06-24",
+      "pass",
+      "ocd-bill/0a9f111e-7a2b-49dd-a05e-42475003eadb",
+      null,
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f9cde9f3-0028-4ff4-99e2-03cdd973ea92",
+        "yes",
+        "36",
+        "ocd-vote/c6eaaedb-b6d6-405a-be4a-5fc786a118ff"
+      ],
+      [
+        "e16d1ed9-9751-4bfc-8793-6b631c366e92",
+        "no",
+        "1",
+        "ocd-vote/c6eaaedb-b6d6-405a-be4a-5fc786a118ff"
+      ],
+      [
+        "dfa253e5-6394-460e-8b62-7d83db5900f1",
+        "other",
+        "1",
+        "ocd-vote/c6eaaedb-b6d6-405a-be4a-5fc786a118ff"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-06-25 11:06:58.254503+00",
+      "2026-10-02 12:03:41.382038+00",
+      "{}",
+      "ocd-bill/0a9f111e-7a2b-49dd-a05e-42475003eadb",
+      "SCR 14",
+      "A concurrent resolution to approve an extension of the state of energy emergency declared on April 2, 2026.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "2026-06-24",
+      "2026-07-03",
+      "ROLL CALL: ROLL CALL # 167 YEAS 33 NAYS 1 EXCUSED 4 NOT VOTING 0",
+      "2026-07-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e815cec9-976b-4ef6-b99a-8850688dc89e",
+        "Substitute (H-2)",
+        "",
+        "ocd-bill/0a9f111e-7a2b-49dd-a05e-42475003eadb",
+        "{}",
+        ""
+      ],
+      [
+        "90092ee8-9ff2-4dae-92d1-7aef21861ba6",
+        "Substitute (H-2) - 2",
+        "",
+        "ocd-bill/0a9f111e-7a2b-49dd-a05e-42475003eadb",
+        "{}",
+        ""
+      ],
+      [
+        "ea2caf90-ec6c-4003-b26e-f6cacfecbbda",
+        "Substitute (H-2) - 3",
+        "",
+        "ocd-bill/0a9f111e-7a2b-49dd-a05e-42475003eadb",
+        "{}",
+        ""
+      ],
+      [
+        "65f5988b-d1d1-478e-9c7d-0b697ffab5ae",
+        "Senate Introduced Concurrent Resolution",
+        "",
+        "ocd-bill/0a9f111e-7a2b-49dd-a05e-42475003eadb",
+        "{}",
+        ""
+      ],
+      [
+        "0463a9b3-8d38-443a-8766-9fc4c3cc8b93",
+        "As Adopted by the Senate",
+        "",
+        "ocd-bill/0a9f111e-7a2b-49dd-a05e-42475003eadb",
+        "{}",
+        ""
+      ],
+      [
+        "2d4d89ea-a049-461c-8d09-774e295e45c8",
+        "As Adopted by the House",
+        "",
+        "ocd-bill/0a9f111e-7a2b-49dd-a05e-42475003eadb",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

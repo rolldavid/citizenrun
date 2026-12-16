@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-07 02:11:54.634536+00",
+      "2025-05-07 02:11:54.63458+00",
+      "{}",
+      "ocd-vote/e08c6656-c3be-4d4d-a44c-fd8aa0cc9fa6",
+      "",
+      "PASSED ROLL CALL # 377 YEAS 24 NAYS 14 EXCUSED 0 NOT VOTING 0",
+      "{passage}",
+      "2024-10-16",
+      "fail",
+      "ocd-bill/bf022ca7-002a-463a-974f-fc14d732b3d0",
+      null,
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e34795f7-df23-4ee8-88f1-8b6367f010b1",
+        "yes",
+        "0",
+        "ocd-vote/e08c6656-c3be-4d4d-a44c-fd8aa0cc9fa6"
+      ],
+      [
+        "3dfefbe6-916b-4baf-98d4-cf0a85463130",
+        "no",
+        "0",
+        "ocd-vote/e08c6656-c3be-4d4d-a44c-fd8aa0cc9fa6"
+      ],
+      [
+        "d2d9ef53-84ef-4853-892d-3766ea4fd40b",
+        "other",
+        "0",
+        "ocd-vote/e08c6656-c3be-4d4d-a44c-fd8aa0cc9fa6"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-03-12 19:54:41.777144+00",
+      "2025-05-07 01:56:47.041981+00",
+      "{}",
+      "ocd-bill/bf022ca7-002a-463a-974f-fc14d732b3d0",
+      "HB 5557",
+      "Land use: zoning and growth management; master plans; require to forecast and take into account housing needs. Amends secs. 7, 15 & 33 of 2008 PA 33 (MCL 125.3807 et seq.).",
+      "{bill}",
+      "{\"Economic development: other\",\"Land use: zoning and growth management\",\"Local government: authorities\"}",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "2024-03-12",
+      "2024-11-13",
+      "assigned PA 153'24",
+      "2024-10-16",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Public Act 153 of 2024\", \"effective\": null, \"publication\": \"Michigan Public Acts\", \"citation_type\": \"chapter\"}, {\"url\": null, \"expires\": null, \"citation\": \"MCL 125.3807\", \"effective\": null, \"publication\": \"Michigan Compiled Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "90971843-9f41-4dae-b9e4-21ac78630308",
+        "House Introduced Bill",
+        "",
+        "ocd-bill/bf022ca7-002a-463a-974f-fc14d732b3d0",
+        "{}",
+        ""
+      ],
+      [
+        "58c17873-d859-4af9-9243-236e2508c3c3",
+        "As Passed by the House",
+        "",
+        "ocd-bill/bf022ca7-002a-463a-974f-fc14d732b3d0",
+        "{}",
+        ""
+      ],
+      [
+        "6b21071a-f203-4afe-9d9b-0d11f25f309e",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/bf022ca7-002a-463a-974f-fc14d732b3d0",
+        "{}",
+        ""
+      ],
+      [
+        "c6a1f896-c4fd-42ae-b1a4-5353c5462048",
+        "House Concurred Bill",
+        "",
+        "ocd-bill/bf022ca7-002a-463a-974f-fc14d732b3d0",
+        "{}",
+        ""
+      ],
+      [
+        "40823894-3d55-4d41-a8ee-47fc760d93bd",
+        "Public Act",
+        "",
+        "ocd-bill/bf022ca7-002a-463a-974f-fc14d732b3d0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

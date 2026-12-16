@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-07 02:13:29.582332+00",
+      "2025-05-07 02:13:29.582362+00",
+      "{}",
+      "ocd-vote/6cfa9bd1-0fad-49df-aa2f-14d40588ab89",
+      "",
+      "HOUSE AMENDMENT(S) CONCURRED IN ROLL CALL # 100 YEAS 20 NAYS 16 EXCUSED 2 NOT VOTING 0",
+      "{passage}",
+      "2023-03-21",
+      "pass",
+      "ocd-bill/2ecff15d-24fd-4f9c-a026-7a144e3d8f46",
+      null,
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "005d2706-43f0-4132-a97d-1f6cdac54207",
+        "yes",
+        "20",
+        "ocd-vote/6cfa9bd1-0fad-49df-aa2f-14d40588ab89"
+      ],
+      [
+        "1110a381-6582-408b-9a2b-2d499df27620",
+        "no",
+        "16",
+        "ocd-vote/6cfa9bd1-0fad-49df-aa2f-14d40588ab89"
+      ],
+      [
+        "07e732d9-7ecd-4319-8fa0-f66a87b84db6",
+        "other",
+        "2",
+        "ocd-vote/6cfa9bd1-0fad-49df-aa2f-14d40588ab89"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 18:04:06.1295+00",
+      "2025-05-07 01:50:41.017508+00",
+      "{}",
+      "ocd-bill/2ecff15d-24fd-4f9c-a026-7a144e3d8f46",
+      "SB 34",
+      "Labor: collective bargaining; collective bargaining rights; revise to restore former provisions. Amends secs. 1, 2, 14 & 17 of 1939 PA 176 (MCL 423.1 et seq.).",
+      "{bill}",
+      "{\"Labor: collective bargaining\",\"Labor: fair employment practices\",\"Labor: organizations\"}",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "2023-01-19",
+      "2023-04-11",
+      "ASSIGNED PA 0008'23",
+      "2023-03-21",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Public Act 8 of 2023\", \"effective\": null, \"publication\": \"Michigan Public Acts\", \"citation_type\": \"chapter\"}, {\"url\": null, \"expires\": null, \"citation\": \"MCL 423.1\", \"effective\": null, \"publication\": \"Michigan Compiled Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cecdd0f5-0143-433f-82b1-73ead277dbc5",
+        "Substitute (S-1)",
+        "",
+        "ocd-bill/2ecff15d-24fd-4f9c-a026-7a144e3d8f46",
+        "{}",
+        ""
+      ],
+      [
+        "dcc7dee9-3a71-4b4a-bd3a-250264c439fd",
+        "Substitute (S-1) - 2",
+        "",
+        "ocd-bill/2ecff15d-24fd-4f9c-a026-7a144e3d8f46",
+        "{}",
+        ""
+      ],
+      [
+        "5d0de3e3-df5d-47e5-8e91-0a3e094071cb",
+        "Substitute (S-1) - 3",
+        "",
+        "ocd-bill/2ecff15d-24fd-4f9c-a026-7a144e3d8f46",
+        "{}",
+        ""
+      ],
+      [
+        "a29ad3a8-9f53-4f19-a732-67f30eebb0ea",
+        "Substitute (S-1) - 4",
+        "",
+        "ocd-bill/2ecff15d-24fd-4f9c-a026-7a144e3d8f46",
+        "{}",
+        ""
+      ],
+      [
+        "13801abd-da49-40e1-86ae-4ec893cbf655",
+        "Senate Introduced Bill",
+        "",
+        "ocd-bill/2ecff15d-24fd-4f9c-a026-7a144e3d8f46",
+        "{}",
+        ""
+      ],
+      [
+        "e726471f-b1ae-424d-b942-4b3bdd22cd0f",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/2ecff15d-24fd-4f9c-a026-7a144e3d8f46",
+        "{}",
+        ""
+      ],
+      [
+        "d33a5030-bb23-4877-8908-07201ff0e20a",
+        "As Passed by the House",
+        "",
+        "ocd-bill/2ecff15d-24fd-4f9c-a026-7a144e3d8f46",
+        "{}",
+        ""
+      ],
+      [
+        "c1be3200-0587-4b1e-b52d-4be2942e2d22",
+        "Senate Concurred Bill",
+        "",
+        "ocd-bill/2ecff15d-24fd-4f9c-a026-7a144e3d8f46",
+        "{}",
+        ""
+      ],
+      [
+        "a68b8f7c-200f-4161-9b3e-ace79dbd4e68",
+        "Public Act",
+        "",
+        "ocd-bill/2ecff15d-24fd-4f9c-a026-7a144e3d8f46",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

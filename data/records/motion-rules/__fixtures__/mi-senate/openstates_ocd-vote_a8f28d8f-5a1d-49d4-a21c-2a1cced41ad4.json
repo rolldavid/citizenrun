@@ -1,0 +1,210 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-07 02:10:56.333583+00",
+      "2025-05-07 02:10:56.333609+00",
+      "{}",
+      "ocd-vote/a8f28d8f-5a1d-49d4-a21c-2a1cced41ad4",
+      "",
+      "ROLL CALL: ROLL CALL # 113 YEAS 20 NAYS 18 EXCUSED 0 NOT VOTING 0",
+      "{passage}",
+      "2023-03-23",
+      "pass",
+      "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+      null,
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4e33790a-9bd5-4324-b6c0-200674ab2fcc",
+        "yes",
+        "20",
+        "ocd-vote/a8f28d8f-5a1d-49d4-a21c-2a1cced41ad4"
+      ],
+      [
+        "ffe42972-fc9c-4309-bfc4-0296d22490fd",
+        "no",
+        "18",
+        "ocd-vote/a8f28d8f-5a1d-49d4-a21c-2a1cced41ad4"
+      ],
+      [
+        "b3570457-b3d0-4a21-952d-4beedab5bb35",
+        "other",
+        "0",
+        "ocd-vote/a8f28d8f-5a1d-49d4-a21c-2a1cced41ad4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-16 21:32:56.704313+00",
+      "2025-05-07 01:54:44.14476+00",
+      "{}",
+      "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+      "SB 79",
+      "Crimes: weapons; penalties for storing or leaving a firearm where it may be accessed by a minor; provide for. Amends sec. 15 of 1927 PA 372 (MCL 28.435) & adds sec. 9.",
+      "{bill}",
+      "{\"Crimes: weapons\",\"Weapons: firearms\",\"Weapons: safety and training\"}",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "2023-02-16",
+      "2023-04-19",
+      "ASSIGNED PA 0017'23",
+      "2023-03-22",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Public Act 17 of 2023\", \"effective\": null, \"publication\": \"Michigan Public Acts\", \"citation_type\": \"chapter\"}, {\"url\": null, \"expires\": null, \"citation\": \"MCL 28.435\", \"effective\": null, \"publication\": \"Michigan Compiled Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8b380b27-c132-4fef-a347-bd8271dacec6",
+        "Substitute (S-2)",
+        "",
+        "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+        "{}",
+        ""
+      ],
+      [
+        "49cbd573-3c27-4317-848e-a4a362f890c4",
+        "Substitute (S-2) - 2",
+        "",
+        "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+        "{}",
+        ""
+      ],
+      [
+        "ed9ef77f-bf72-42ad-8882-3807dde65dbf",
+        "Substitute (S-3)",
+        "",
+        "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+        "{}",
+        ""
+      ],
+      [
+        "852e61ec-7afa-41a4-9022-d33979a9ca07",
+        "Substitute (S-3) - 2",
+        "",
+        "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+        "{}",
+        ""
+      ],
+      [
+        "e1d814f3-67bb-4a94-8466-1cfb1857c340",
+        "Substitute (H-1)",
+        "",
+        "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+        "{}",
+        ""
+      ],
+      [
+        "adce7bc4-f468-4ca6-9fc2-8f365582ae72",
+        "Substitute (H-1) - 2",
+        "",
+        "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+        "{}",
+        ""
+      ],
+      [
+        "b01470cb-e3c6-4c5f-9b70-6ced447a0211",
+        "Substitute (H-2)",
+        "",
+        "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+        "{}",
+        ""
+      ],
+      [
+        "596b46bb-b5de-45d5-8073-65f654d0c134",
+        "Senate Introduced Bill",
+        "",
+        "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+        "{}",
+        ""
+      ],
+      [
+        "9756c22d-4bda-4691-9ffb-99514cbe9e79",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+        "{}",
+        ""
+      ],
+      [
+        "95ac23d5-07bf-4643-8b92-f3be740c62a7",
+        "As Passed by the House",
+        "",
+        "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+        "{}",
+        ""
+      ],
+      [
+        "36966e56-5f5f-43a1-91af-811f126ec246",
+        "Senate Concurred Bill",
+        "",
+        "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+        "{}",
+        ""
+      ],
+      [
+        "a5bb402f-1a22-49f1-a289-ce8f63ded7a2",
+        "Public Act",
+        "",
+        "ocd-bill/e79612a1-4f48-4e14-b820-238f70593b43",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

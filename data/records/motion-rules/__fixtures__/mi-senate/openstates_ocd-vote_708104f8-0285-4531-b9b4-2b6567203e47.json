@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-07 02:13:56.736471+00",
+      "2025-05-07 02:13:56.7365+00",
+      "{}",
+      "ocd-vote/708104f8-0285-4531-b9b4-2b6567203e47",
+      "",
+      "PASSED ROLL CALL # 129 YEAS 22 NAYS 14 EXCUSED 2 NOT VOTING 0",
+      "{passage}",
+      "2024-05-09",
+      "pass",
+      "ocd-bill/ded3ba90-73b4-4fd2-a4de-d9c5b8af70a3",
+      null,
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "cf1e118f-9b4c-4ed5-a3da-350068a60cf5",
+        "yes",
+        "22",
+        "ocd-vote/708104f8-0285-4531-b9b4-2b6567203e47"
+      ],
+      [
+        "0e96bd5b-2cb8-4b5b-81e6-85812c1eddb2",
+        "no",
+        "14",
+        "ocd-vote/708104f8-0285-4531-b9b4-2b6567203e47"
+      ],
+      [
+        "5689da85-42c3-44bb-8cc3-6813432e1d93",
+        "other",
+        "2",
+        "ocd-vote/708104f8-0285-4531-b9b4-2b6567203e47"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-03-07 19:42:42.276727+00",
+      "2025-05-07 01:50:51.908388+00",
+      "{}",
+      "ocd-bill/ded3ba90-73b4-4fd2-a4de-d9c5b8af70a3",
+      "SB 761",
+      "Appropriations: transportation department; appropriations for fiscal year 2024-2025; provide for. Creates appropriation act.",
+      "{bill}",
+      "{\"Appropriations: transportation department\"}",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "2024-03-07",
+      "2024-06-06",
+      "Senate conferees named 06/04/2024: Sens. Veronica Klinefelt Sarah Anthony Jon Bumstead",
+      "2024-06-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "bc205a62-1b58-42a7-9243-49786f860e0d",
+        "Senate Introduced Bill",
+        "",
+        "ocd-bill/ded3ba90-73b4-4fd2-a4de-d9c5b8af70a3",
+        "{}",
+        ""
+      ],
+      [
+        "2c3bff44-8bc6-445c-bee2-244bd8a6da79",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/ded3ba90-73b4-4fd2-a4de-d9c5b8af70a3",
+        "{}",
+        ""
+      ],
+      [
+        "a8682afd-eaa6-410e-a9de-86f74d2805c3",
+        "As Passed by the House",
+        "",
+        "ocd-bill/ded3ba90-73b4-4fd2-a4de-d9c5b8af70a3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
