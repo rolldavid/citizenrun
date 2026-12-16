@@ -182,12 +182,10 @@ export async function listOfficeCandidates(
       });
       return [loadedViews, pointers] as const;
     }),
-    // Only a federal office carries a Funding pointer.
-    office.level === 'federal'
-      ? recordCtx.then((context) =>
-          officeFundingPointer(deps.db, context, { id: office.id, level: office.level, today }),
-        )
-      : null,
+    // A federal office's pointer reads the federal scope, any other office's its state's scope.
+    recordCtx.then((context) =>
+      officeFundingPointer(deps.db, context, { id: office.id, level: office.level, today }),
+    ),
   ]);
   const items = page.flatMap((row) => {
     const view = loaded.get(row.id);

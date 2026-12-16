@@ -515,12 +515,10 @@ export async function loadOfficeDetail(
     }),
     countDeclaredRunners(db, { officeId, viewerId, now }),
     loadElectorContests(db, { ids: [officeId], now, ctx }),
-    // Only a federal office carries a Funding pointer.
-    office.level === 'federal'
-      ? recordCtx.then((context) =>
-          officeFundingPointer(db, context, { id: officeId, level: office.level, today }),
-        )
-      : null,
+    // A federal office's pointer reads the federal scope, any other office's its state's scope.
+    recordCtx.then((context) =>
+      officeFundingPointer(db, context, { id: officeId, level: office.level, today }),
+    ),
     loadFinanceReports(db, { ids: [officeId], now, ctx }),
     winParts,
   ]);
