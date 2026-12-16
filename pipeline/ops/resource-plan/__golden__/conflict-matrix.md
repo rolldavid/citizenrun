@@ -17,7 +17,7 @@ Schedule overlaps are counted over the 52 weeks from
 | corpus-law-ledger | budget_ledger | global | the month's Corpus Law call ledger, read then written with no condition | pipeline-crawl.yml#collect<br>pipeline-local.yml#local-bodies |
 | fec-api-key | provider_budget | global | the FEC key's 1,000 requests an hour, paced in each process alone | pipeline-base.yml#finance-links<br>pipeline-base.yml#people<br>pipeline-filings.yml#national<br>pipeline-money.yml#daily<br>pipeline-money.yml#dispatch<br>pipeline-money.yml#weekly<br>pipeline-results.yml#money<br>pipeline-results.yml#spike-fec-selftest |
 | pipeline-crawl-state | state_store | state | a state's crawl pages and body discovery output | pipeline-crawl.yml#bodies<br>pipeline-crawl.yml#crawl |
-| pipeline-results-state | state_store | state | a state's stored results exports, contests and results output | pipeline-ops.yml#results-rekey<br>pipeline-results.yml#history<br>pipeline-results.yml#results |
+| pipeline-results-state | state_store | state | a state's stored results exports, contests and results output | pipeline-ops.yml#results-rekey<br>pipeline-results.yml#browser-exports<br>pipeline-results.yml#history<br>pipeline-results.yml#results |
 | publish-filings | publish_pointer | global | filings' pointer | pipeline-filings.yml#publish |
 | publish-full | publish_pointer | global | the full bundle's pointer | pipeline-bundle.yml#bundle |
 | publish-money | publish_pointer | global | money's pointer | pipeline-money.yml#categories<br>pipeline-money.yml#daily<br>pipeline-money.yml#lobbying<br>pipeline-money.yml#weekly |
@@ -91,8 +91,12 @@ Schedule overlaps are counted over the 52 weeks from
 | pipeline-crawl-state | pipeline-crawl.yml#bodies | pipeline-crawl.yml#crawl | job_group | serialized |  |  |
 | pipeline-crawl-state | pipeline-crawl.yml#crawl | (itself) | job_group | serialized |  |  |
 | pipeline-results-state | pipeline-ops.yml#results-rekey | (itself) | run_group | serialized |  |  |
+| pipeline-results-state | pipeline-ops.yml#results-rekey | pipeline-results.yml#browser-exports | separate_groups | dispatcher |  |  |
 | pipeline-results-state | pipeline-ops.yml#results-rekey | pipeline-results.yml#history | separate_groups | dispatcher |  |  |
 | pipeline-results-state | pipeline-ops.yml#results-rekey | pipeline-results.yml#results | separate_groups | dispatcher |  |  |
+| pipeline-results-state | pipeline-results.yml#browser-exports | (itself) | job_group | serialized |  |  |
+| pipeline-results-state | pipeline-results.yml#browser-exports | pipeline-results.yml#history | job_group | serialized |  |  |
+| pipeline-results-state | pipeline-results.yml#browser-exports | pipeline-results.yml#results | job_group | serialized |  |  |
 | pipeline-results-state | pipeline-results.yml#history | (itself) | job_group | serialized |  |  |
 | pipeline-results-state | pipeline-results.yml#history | pipeline-results.yml#results | job_group | serialized |  |  |
 | pipeline-results-state | pipeline-results.yml#results | (itself) | job_group | serialized |  |  |
