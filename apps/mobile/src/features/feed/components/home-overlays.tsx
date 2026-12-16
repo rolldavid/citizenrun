@@ -89,10 +89,9 @@ export function HomeOverlays({
             <Text role="caption" tone="secondary">
               <Trans
                 t={translate}
-
                 i18nKey="feed:why.personalize"
                 components={{
-                  link: (
+                  privacy: (
                     <Link href={why.personalizeHref} testID="feed.why-personalize">
                       {null}
                     </Link>

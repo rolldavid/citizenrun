@@ -1,12 +1,12 @@
 /// <reference lib="dom" />
-import { parseFeedCursor } from '@citizenrun/shared';
+import { OfficeListPageSchema, parseFeedCursor } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import { z } from 'zod';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders } from './helpers/api.ts';
 import { freezeClock } from './helpers/clock.ts';
-import { nextFeedPage, reasonSentence } from './helpers/feed.ts';
+import { findInSnapshot, nextFeedPage, reasonSentence } from './helpers/feed.ts';
 import { signedInState } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
 
@@ -117,6 +117,18 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
   await expectNoA11yViolations(page);
 
   const office = cards.filter({ has: page.getByTestId(feed.itemRun.id('run')) }).first();
+  // Reload returns to the top. Later cards mount only as the list scrolls.
+  await list.hover();
+  await expect
+    .poll(
+      async () => {
+        if (await office.count()) return true;
+        await page.mouse.wheel(0, 900);
+        return false;
+      },
+      { intervals: [100] },
+    )
+    .toBe(true);
   await office.getByTestId(feed.itemMenu).click();
   const hidden = page.waitForResponse(
     (r) => r.url().endsWith('/v1/feed/hide') && r.request().method() === 'POST',
@@ -126,8 +138,10 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
   expect(response.status()).toBe(204);
   const { itemKey } = z.object({ itemKey: z.string() }).parse(response.request().postDataJSON());
   await expect(page.getByTestId(feed.toast)).toBeVisible();
+  // Each viewport permanently hides a different office, sometimes on a later page.
+  const matchesKey = (item: (typeof after.items)[number]) => item.key === itemKey;
   const remaining = await reload();
-  expect(remaining.items.some((item) => item.key === itemKey)).toBe(false);
+  expect(await findInSnapshot(page, remaining, matchesKey, 3)).toBeNull();
   await expectNoA11yViolations(page);
   const explained = remaining.items.find(
     (item) => !['set_location', 'confirm_districts', 'suggested_follows'].includes(item.type),
@@ -137,6 +151,10 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
   await page.getByTestId(feed.itemWhy).click();
   await expect(page.getByTestId(feed.why)).toContainText(reasonSentence(explained.reason));
   await expectNoA11yViolations(page);
+  await expect(page.getByTestId(feed.why).getByRole('link')).toHaveAttribute(
+    'href',
+    '/settings/privacy',
+  );
   await shot(page, 'feed-why');
   await page.keyboard.press('Escape');
   if (info.project.name.startsWith('desktop')) {
@@ -146,10 +164,19 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
     const people = page.waitForResponse((r) => r.url().includes('/v1/suggestions'));
     await page.reload();
     await expect(page.getByTestId(feed.rightColumn)).toBeVisible();
-    expect((await deadlines).ok()).toBe(true);
+    const answer = await deadlines;
+    expect(answer.ok()).toBe(true);
     expect((await people).ok()).toBe(true);
-    await expect(page.getByTestId(feed.asideDeadlines)).toBeVisible();
     await expect(page.getByTestId(feed.asidePeople)).toBeVisible();
+    // The seeded calendar can have no filings in the next 45 days.
+    const { items } = OfficeListPageSchema.parse(await answer.json());
+    const ledger = page.getByTestId(feed.asideDeadlines);
+    if (items.length === 0) {
+      await expect(ledger).toHaveCount(0);
+    } else {
+      await expect(ledger).toBeVisible();
+      for (const office of items) await expect(ledger).toContainText(office.title);
+    }
     await expectNoA11yViolations(page);
   }
 });

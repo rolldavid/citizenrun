@@ -25,7 +25,7 @@ export const feed = {
   why: {
     title: 'Why you are seeing this',
     personalize:
-      'Your feed uses your issues, your districts and what you do here. <link>Change this</link>',
+      'Your feed uses your issues, your districts and what you do here. <privacy>Change feed settings</privacy>',
     explore: "Something different, so your feed doesn't narrow",
     suggestions: 'People and offices you might follow',
     setLocation: 'Add your location to see your own offices',
