@@ -185,7 +185,7 @@ government_types:
         body_size:
           value: 3
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
-          quote: 'Carroll: District 1, the towns of Albany, Bartlett, Chatham, Conway, Hart''s Location, Jackson, and Sandwich, and the unincorporated place of Hale''s Location; District 2, the towns of Madison, Moultonborough, Ossipee, Tamworth, and Tuftonboro; District 3, the towns of Brookfield, Eaton, Effingham, Freedom, Wakefield, and Wolfeboro.'
+          quote: "Carroll: District 1, the towns of Albany, Bartlett, Chatham, Conway, Hart's Location, Jackson, and Sandwich, and the unincorporated place of Hale's Location; District 2, the towns of Madison, Moultonborough, Ossipee, Tamworth, and Tuftonboro; District 3, the towns of Brookfield, Eaton, Effingham, Freedom, Wakefield, and Wolfeboro."
           citation: 'RSA 662:4, II'
         stagger: []
         term_years: null
@@ -236,7 +236,7 @@ government_types:
         body_size:
           value: 3
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
-          quote: 'Carroll: District 1, the towns of Albany, Bartlett, Chatham, Conway, Hart''s Location, Jackson, and Sandwich, and the unincorporated place of Hale''s Location; District 2, the towns of Madison, Moultonborough, Ossipee, Tamworth, and Tuftonboro; District 3, the towns of Brookfield, Eaton, Effingham, Freedom, Wakefield, and Wolfeboro.'
+          quote: "Carroll: District 1, the towns of Albany, Bartlett, Chatham, Conway, Hart's Location, Jackson, and Sandwich, and the unincorporated place of Hale's Location; District 2, the towns of Madison, Moultonborough, Ossipee, Tamworth, and Tuftonboro; District 3, the towns of Brookfield, Eaton, Effingham, Freedom, Wakefield, and Wolfeboro."
           citation: 'RSA 662:4, II'
         stagger: []
         term_years: null
@@ -287,7 +287,7 @@ government_types:
         body_size:
           value: 3
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
-          quote: 'Carroll: District 1, the towns of Albany, Bartlett, Chatham, Conway, Hart''s Location, Jackson, and Sandwich, and the unincorporated place of Hale''s Location; District 2, the towns of Madison, Moultonborough, Ossipee, Tamworth, and Tuftonboro; District 3, the towns of Brookfield, Eaton, Effingham, Freedom, Wakefield, and Wolfeboro.'
+          quote: "Carroll: District 1, the towns of Albany, Bartlett, Chatham, Conway, Hart's Location, Jackson, and Sandwich, and the unincorporated place of Hale's Location; District 2, the towns of Madison, Moultonborough, Ossipee, Tamworth, and Tuftonboro; District 3, the towns of Brookfield, Eaton, Effingham, Freedom, Wakefield, and Wolfeboro."
           citation: 'RSA 662:4, II'
         stagger: []
         term_years: null
@@ -491,7 +491,7 @@ government_types:
         body_size:
           value: 3
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
-          quote: 'Coos: District 1, the city of Berlin and the town of Milan; District 2, the unincorporated place of Kilkenny and the towns of Dalton, Jefferson, Lancaster, Northumberland, Randolph and Whitefield; District 3, the unincorporated places of Atkinson and Gilmanton Academy Grant, Bean''s Grant, Bean''s Purchase, Cambridge, Chandler''s Purchase, Crawford''s Purchase, Cutt''s Grant, Dix''s Grant, Dixville, Erving''s Location, Green''s Grant, Hadley''s Purchase, Low and Burbank''s Grant, Martin''s Location, Odell, Pinkham''s Grant, Sargent''s Purchase, Second College Grant, Success, and Thompson and Meserve''s Purchase, and the towns of Carroll, Clarksville, Colebrook, Columbia, Dummer, Errol, Gorham, Millsfield, Pittsburg, Shelburne, Stark, Stewartstown, Stratford, and Wentworth''s Location.'
+          quote: "Coos: District 1, the city of Berlin and the town of Milan; District 2, the unincorporated place of Kilkenny and the towns of Dalton, Jefferson, Lancaster, Northumberland, Randolph and Whitefield; District 3, the unincorporated places of Atkinson and Gilmanton Academy Grant, Bean's Grant, Bean's Purchase, Cambridge, Chandler's Purchase, Crawford's Purchase, Cutt's Grant, Dix's Grant, Dixville, Erving's Location, Green's Grant, Hadley's Purchase, Low and Burbank's Grant, Martin's Location, Odell, Pinkham's Grant, Sargent's Purchase, Second College Grant, Success, and Thompson and Meserve's Purchase, and the towns of Carroll, Clarksville, Colebrook, Columbia, Dummer, Errol, Gorham, Millsfield, Pittsburg, Shelburne, Stark, Stewartstown, Stratford, and Wentworth's Location."
           citation: 'RSA 662:4, IV'
         stagger: []
         term_years: null
@@ -542,7 +542,7 @@ government_types:
         body_size:
           value: 3
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
-          quote: 'Coos: District 1, the city of Berlin and the town of Milan; District 2, the unincorporated place of Kilkenny and the towns of Dalton, Jefferson, Lancaster, Northumberland, Randolph and Whitefield; District 3, the unincorporated places of Atkinson and Gilmanton Academy Grant, Bean''s Grant, Bean''s Purchase, Cambridge, Chandler''s Purchase, Crawford''s Purchase, Cutt''s Grant, Dix''s Grant, Dixville, Erving''s Location, Green''s Grant, Hadley''s Purchase, Low and Burbank''s Grant, Martin''s Location, Odell, Pinkham''s Grant, Sargent''s Purchase, Second College Grant, Success, and Thompson and Meserve''s Purchase, and the towns of Carroll, Clarksville, Colebrook, Columbia, Dummer, Errol, Gorham, Millsfield, Pittsburg, Shelburne, Stark, Stewartstown, Stratford, and Wentworth''s Location.'
+          quote: "Coos: District 1, the city of Berlin and the town of Milan; District 2, the unincorporated place of Kilkenny and the towns of Dalton, Jefferson, Lancaster, Northumberland, Randolph and Whitefield; District 3, the unincorporated places of Atkinson and Gilmanton Academy Grant, Bean's Grant, Bean's Purchase, Cambridge, Chandler's Purchase, Crawford's Purchase, Cutt's Grant, Dix's Grant, Dixville, Erving's Location, Green's Grant, Hadley's Purchase, Low and Burbank's Grant, Martin's Location, Odell, Pinkham's Grant, Sargent's Purchase, Second College Grant, Success, and Thompson and Meserve's Purchase, and the towns of Carroll, Clarksville, Colebrook, Columbia, Dummer, Errol, Gorham, Millsfield, Pittsburg, Shelburne, Stark, Stewartstown, Stratford, and Wentworth's Location."
           citation: 'RSA 662:4, IV'
         stagger: []
         term_years: null
@@ -593,7 +593,7 @@ government_types:
         body_size:
           value: 3
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
-          quote: 'Coos: District 1, the city of Berlin and the town of Milan; District 2, the unincorporated place of Kilkenny and the towns of Dalton, Jefferson, Lancaster, Northumberland, Randolph and Whitefield; District 3, the unincorporated places of Atkinson and Gilmanton Academy Grant, Bean''s Grant, Bean''s Purchase, Cambridge, Chandler''s Purchase, Crawford''s Purchase, Cutt''s Grant, Dix''s Grant, Dixville, Erving''s Location, Green''s Grant, Hadley''s Purchase, Low and Burbank''s Grant, Martin''s Location, Odell, Pinkham''s Grant, Sargent''s Purchase, Second College Grant, Success, and Thompson and Meserve''s Purchase, and the towns of Carroll, Clarksville, Colebrook, Columbia, Dummer, Errol, Gorham, Millsfield, Pittsburg, Shelburne, Stark, Stewartstown, Stratford, and Wentworth''s Location.'
+          quote: "Coos: District 1, the city of Berlin and the town of Milan; District 2, the unincorporated place of Kilkenny and the towns of Dalton, Jefferson, Lancaster, Northumberland, Randolph and Whitefield; District 3, the unincorporated places of Atkinson and Gilmanton Academy Grant, Bean's Grant, Bean's Purchase, Cambridge, Chandler's Purchase, Crawford's Purchase, Cutt's Grant, Dix's Grant, Dixville, Erving's Location, Green's Grant, Hadley's Purchase, Low and Burbank's Grant, Martin's Location, Odell, Pinkham's Grant, Sargent's Purchase, Second College Grant, Success, and Thompson and Meserve's Purchase, and the towns of Carroll, Clarksville, Colebrook, Columbia, Dummer, Errol, Gorham, Millsfield, Pittsburg, Shelburne, Stark, Stewartstown, Stratford, and Wentworth's Location."
           citation: 'RSA 662:4, IV'
         stagger: []
         term_years: null
