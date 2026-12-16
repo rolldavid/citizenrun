@@ -1,10 +1,23 @@
 export { boardControl } from './board-control.ts';
 export type { BoardControl } from './board-control.ts';
 export { decidedIn, dominantParty, PRIMARY_DECIDES_MIN_POINTS } from './decided-in.ts';
-export { BALLOT_COST_HALF, ease, EASE_MAX, easeConfidence } from './ease.ts';
-export type { EaseInputs, EaseProofs, EaseResult } from './ease.ts';
+export { BALLOT_COST_HALF, cashAdvantageOf, ease, EASE_MAX, easeConfidence } from './ease.ts';
+export type {
+  BenchmarkRow,
+  CashAdvantage,
+  CashBenchmark,
+  EaseInputs,
+  EaseProofs,
+  EaseResult,
+} from './ease.ts';
 export { EASE_INPUT_KEYS, EaseInputRowSchema, EaseInputsSchema } from './ease-inputs.ts';
-export type { EaseInputKey, EaseInputRow, EaseNote } from './ease-inputs.ts';
+export type {
+  EaseInputKey,
+  EaseInputRow,
+  EaseNote,
+  HolderFactProof,
+  HolderUpNextProofs,
+} from './ease-inputs.ts';
 export { EASE_WEIGHTS, EaseWeightsSchema } from './ease-weights.ts';
 export type { EaseWeights } from './ease-weights.ts';
 export { effort, EffortSchema } from './effort.ts';
@@ -52,7 +65,23 @@ export type { ImpactLevel } from './impact-level.ts';
 export { combineLean } from './lean.ts';
 export type { CountySwing } from './lean.ts';
 export { opportunity, rankBase } from './opportunity.ts';
+export { overall, overallBase } from './overall.ts';
 export { effectiveHourlyCents, termPayCents } from './pay.ts';
+export {
+  PAY_FACTOR_MIN,
+  PAY_FACTOR_UNKNOWN,
+  PAY_REF_DOLLARS,
+  payFactor,
+  paySort,
+} from './pay-rank.ts';
+export type { PaySort } from './pay-rank.ts';
+export {
+  CONFIDENCE_FACTOR,
+  RECORD_ACTIVITY_DAYS,
+  RECORD_ACTIVITY_MIN,
+  relevanceBasis,
+} from './relevance-confidence.ts';
+export type { RelevanceBasis, RelevancePower } from './relevance-confidence.ts';
 export { scoreOffice } from './score-office.ts';
 export type { OfficeScores, OfficeScoringInput } from './score-office.ts';
 export { targetElection } from './target-election.ts';
@@ -67,4 +96,10 @@ export {
 } from './turnout.ts';
 export type { ElectionKind, TurnoutClass } from './turnout-class.ts';
 export { stageResults, votesToWin } from './votes.ts';
-export type { ScoringResult, VotesInput, VotesOutput } from './votes.ts';
+export type {
+  MeasuredTurnout,
+  ScoringResult,
+  VotesInput,
+  VotesOutput,
+  VotesTurnout,
+} from './votes.ts';

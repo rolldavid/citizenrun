@@ -1,10 +1,12 @@
 import type { ScoringHolder } from './holders.ts';
+import type { RelevancePower } from './relevance-confidence.ts';
 import type { OfficeScoringInput } from './score-office.ts';
 import type { ScoringElection } from './target-election.ts';
 import type { TurnoutClass } from './turnout-class.ts';
-import type { ScoringResult } from './votes.ts';
+import type { MeasuredTurnout, ScoringResult } from './votes.ts';
 
-// Fixture offices for the hand-worked Ease rows E1 to E11. Every source URL is on example.test.
+// Fixture offices for the hand-worked Ease rows E1 to E11, the measured-turnout rows V16 to V21, the
+// retention rows 9 and 10 and the combined-rank rows R1 to R8. Every source URL is on example.test.
 
 const CHECKED_AT = '2027-01-04T00:00:00.000Z';
 
@@ -256,3 +258,220 @@ export const fixtureOfficeE11: OfficeScoringInput = {
   vacantSeatsUpNext: 1,
 };
 export const fixtureNowE11 = NOW;
+
+/** A measured turnout of `turnoutClass` from a fixture source. */
+function measured(
+  turnoutClass: TurnoutClass,
+  rateBp: number,
+  baseKind: 'registered' | 'adults',
+): MeasuredTurnout {
+  return {
+    turnoutClass,
+    rateBp,
+    baseKind,
+    electionDate: '2025-04-01',
+    sourceUrl: 'https://example.test/fixture-turnout',
+    checkedAt: CHECKED_AT,
+  };
+}
+
+/** Fixture Office V16 (state ZZ): a measured standalone-local rate over 30,000 registered voters. */
+export const fixtureOfficeV16: OfficeScoringInput = {
+  ...BASE,
+  elections: [electionG('2028-04-04', 'standalone_local', null, null)],
+  registeredVoters: 30_000,
+  measuredTurnout: measured('standalone_local', 1_840, 'registered'),
+};
+
+/** Fixture Office V17 (state ZZ): a registered rate with no registered count falls to the table share. */
+export const fixtureOfficeV17: OfficeScoringInput = {
+  ...BASE,
+  elections: [electionG('2028-04-04', 'standalone_local', null, null)],
+  population18: 40_000,
+  registeredVoters: null,
+  measuredTurnout: measured('standalone_local', 1_840, 'registered'),
+};
+
+/** Fixture Office V18 (state ZZ): a measured odd-year rate over 12,000 adults. */
+export const fixtureOfficeV18: OfficeScoringInput = {
+  ...BASE,
+  elections: [electionG('2029-11-06', 'odd_year_general', null, null)],
+  population18: 12_000,
+  measuredTurnout: measured('odd_year_general', 2_600, 'adults'),
+};
+
+/** Fixture Office V19 (state ZZ): a measured rate of another class is not used. */
+export const fixtureOfficeV19: OfficeScoringInput = {
+  ...BASE,
+  elections: [electionG('2029-11-06', 'odd_year_general', null, null)],
+  population18: 12_000,
+  measuredTurnout: measured('midterm_general', 4_100, 'adults'),
+};
+
+/** Fixture Office V20 (state ZZ): a past result wins over a measured rate. */
+export const fixtureOfficeV20: OfficeScoringInput = {
+  ...BASE,
+  elections: [electionG('2028-11-07', 'presidential_general', null, null)],
+  results: [result('2027-11-02', 'odd_year_general', true, 1_850, null, null)],
+  registeredVoters: 30_000,
+  population18: 40_000,
+  measuredTurnout: measured('presidential_general', 6_100, 'registered'),
+};
+
+/** Fixture Office V21 (state ZZ): registered voters are an official count, whatever the geometry. */
+export const fixtureOfficeV21: OfficeScoringInput = {
+  ...BASE,
+  elections: [electionG('2028-04-04', 'standalone_local', null, null)],
+  geometryQuality: 'county_approx',
+  population18: 40_000,
+  registeredVoters: 8_000,
+  measuredTurnout: measured('standalone_local', 2_000, 'registered'),
+};
+
+/** The instant of every V row: local 2027-11-15 in Chicago. */
+export const fixtureNowV = NOW;
+
+const RETENTION: ScoringElection = {
+  id: 'r1',
+  electionDate: '2026-11-03',
+  kind: 'retention',
+  party: null,
+  filingOpens: null,
+  filingDeadline: null,
+  filingDeadlineTime: null,
+  turnoutClass: 'midterm_general',
+};
+
+/** Fixture Office Retention 9 (state ZZ): a judge whose only coming election is a retention election. */
+export const fixtureOfficeRetention9: OfficeScoringInput = {
+  ...BASE,
+  officeTypeId: 'trial-judge',
+  elections: [RETENTION],
+  population18: 30_000,
+};
+
+/** Fixture Office Retention 10 (state ZZ): a retention election and a later general. */
+export const fixtureOfficeRetention10: OfficeScoringInput = {
+  ...BASE,
+  officeTypeId: 'trial-judge',
+  elections: [
+    RETENTION,
+    {
+      id: 'e13',
+      electionDate: '2028-11-07',
+      kind: 'general',
+      party: null,
+      filingOpens: null,
+      filingDeadline: '2028-08-01',
+      filingDeadlineTime: null,
+      turnoutClass: 'presidential_general',
+    },
+  ],
+  population18: 30_000,
+};
+
+/** Local 2026-06-01 in Chicago, the instant of rows 9 and 10. */
+export const fixtureNowRetention = new Date('2026-06-01T17:00:00.000Z');
+
+const QUOTED_POWER: RelevancePower = {
+  relevance: 3,
+  confidence: 'high',
+  quote: 'Fixture statute quote: the council shall adopt the budget.',
+  issueIds: ['public-money'],
+};
+const MAPPED_POWER: RelevancePower = {
+  relevance: 2,
+  confidence: 'low',
+  quote: null,
+  issueIds: ['public-money'],
+};
+
+/** Fixture Office R1 (state ZZ): E2's race at $174,000 a year with a quoted power. */
+export const fixtureOfficeR1: OfficeScoringInput = {
+  ...fixtureOfficeE2,
+  payAnnualCents: 17_400_000,
+  payKind: 'salary',
+  hoursPerWeek: 40,
+  powers: [QUOTED_POWER],
+  recordActivity: null,
+};
+
+/** Fixture Office R2 (state ZZ): E3's race at $52,941 a year on the default map. */
+export const fixtureOfficeR2: OfficeScoringInput = {
+  ...fixtureOfficeE3,
+  payAnnualCents: 5_294_100,
+  payKind: 'salary',
+  hoursPerWeek: 20,
+  powers: [],
+  recordActivity: null,
+};
+
+/** Fixture Office R3 (state ZZ): E1's race with pay not known, on the default map. */
+export const fixtureOfficeR3: OfficeScoringInput = {
+  ...fixtureOfficeE1,
+  payAnnualCents: null,
+  payKind: null,
+  payMaxAnnualCents: null,
+  powers: [MAPPED_POWER],
+  recordActivity: 4,
+};
+
+/** Fixture Office R4 (state ZZ): E10's race at $13,951 a year with a quoted power. */
+export const fixtureOfficeR4: OfficeScoringInput = {
+  ...fixtureOfficeE10,
+  payAnnualCents: 1_395_100,
+  payKind: 'stipend',
+  powers: [MAPPED_POWER, { ...QUOTED_POWER, confidence: 'medium' }],
+  recordActivity: null,
+};
+
+/** Fixture Office R5 (state ZZ): an unpaid seat with a quoted power, in a race of Ease 50 (votes from a result, five days to file, full ballot cost). */
+export const fixtureOfficeR5: OfficeScoringInput = {
+  ...BASE,
+  elections: [electionG('2028-03-07', 'standalone_local', '2027-11-01', '2027-11-20')],
+  results: [result('2024-03-05', 'standalone_local', null, 1_121, null, null)],
+  signaturesRequired: 1_000,
+  filingFeeCents: 100_000,
+  payAnnualCents: 0,
+  payKind: 'none',
+  powers: [QUOTED_POWER],
+  recordActivity: null,
+};
+
+/** Fixture Office R6 (state ZZ): E6's race at $250,000 a year on the default map. */
+export const fixtureOfficeR6: OfficeScoringInput = {
+  ...fixtureOfficeE6,
+  payAnnualCents: 25_000_000,
+  payKind: 'salary',
+  powers: [],
+  recordActivity: null,
+};
+
+/** Fixture Office R7 (state ZZ): E7's race at $7,200 a year, its body voting on its issues. */
+export const fixtureOfficeR7: OfficeScoringInput = {
+  ...fixtureOfficeE7,
+  payAnnualCents: 720_000,
+  payKind: 'stipend',
+  powers: [MAPPED_POWER],
+  recordActivity: 5,
+};
+
+/** Fixture Office R8 (state ZZ): no election to score, so no Opportunity and no overall. */
+export const fixtureOfficeR8: OfficeScoringInput = {
+  ...BASE,
+  elections: [],
+  payAnnualCents: 5_294_100,
+  payKind: 'salary',
+  powers: [QUOTED_POWER],
+  recordActivity: 12,
+};
+
+/** The instants of rows R1 to R8: those of the Ease rows they build on. */
+export const fixtureNowR1 = fixtureNowE2;
+export const fixtureNowR2 = fixtureNowE3;
+export const fixtureNowR3 = fixtureNowE1;
+export const fixtureNowR4 = fixtureNowE10;
+export const fixtureNowR5 = NOW;
+export const fixtureNowR6 = fixtureNowE6;
+export const fixtureNowR7 = fixtureNowE7;
+export const fixtureNowR8 = NOW;

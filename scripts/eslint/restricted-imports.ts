@@ -106,7 +106,10 @@ const RECORDS_SERVER_FILES = [
   'apps/api/src/services/records/**',
   'apps/api/src/services/funding/**',
   'apps/api/src/services/people/record-keys.ts',
+  // The position summary readers (D-949 item 4).
+  'apps/api/src/services/people/positions.ts',
   'apps/api/src/services/offices/record-pointers.ts',
+  'apps/api/src/services/offices/position-summary.ts',
   'apps/api/src/services/offices/win-path-money.ts',
   'apps/api/src/services/offices/win-path-record.ts',
   'apps/worker/src/jobs/records/**',
@@ -114,6 +117,7 @@ const RECORDS_SERVER_FILES = [
   'packages/db/src/sql/funding.ts',
   'packages/db/src/sql/record-surface.ts',
   'packages/db/src/sql/win-path.ts',
+  'packages/db/src/sql/positions.ts',
   'packages/db/src/records.ts',
   'packages/db/src/schema/money.ts',
   'packages/db/src/schema/disputes.ts',
@@ -129,9 +133,16 @@ const RECORDS_SERVER_FILES = [
 const RECORDS_SEED_STEP = 'packages/db/src/seed/steps/090-money-records.ts';
 const RECORDS_CIVIC_SQL = 'packages/db/src/sql/civic.ts';
 
+/** J-score.offices' one money read and the one score file that reaches it (CTL-109, D-949). */
+const SCORE_MONEY_READERS = [
+  'packages/db/src/sql/score-money.ts',
+  'apps/worker/src/jobs/score/offices-inputs.ts',
+];
+
 /** Who may import the feature's tables and SQL (CTL-109 rule (a)). */
 const RECORDS_DB_IMPORTERS = [
   ...RECORDS_SERVER_FILES,
+  ...SCORE_MONEY_READERS,
   RECORDS_SEED_STEP,
   'apps/worker/src/jobs/account/export.ts',
   'apps/worker/src/jobs/cleanup/retention.ts',
@@ -164,7 +175,7 @@ const RECORDS_SCHEMA_PATH =
   '^\\.{1,2}/(?:.*/)?schema/(?:money|disputes|records|records-executive)(?:\\.ts)?$';
 /** A relative path into the feature's SQL files from outside their folder. */
 const RECORDS_SQL_PATH =
-  '^\\.{1,2}/(?:.*/)?sql/(?:records|funding|record-surface|win-path)(?:\\.ts)?$';
+  '^\\.{1,2}/(?:.*/)?sql/(?:records|funding|record-surface|win-path|positions|score-money)(?:\\.ts)?$';
 
 /** The restricted-import table (D-451, INV-14), one entry per row and per "outside" clause. */
 export const ROWS: readonly RestrictedRow[] = [
@@ -698,7 +709,7 @@ export const ROWS: readonly RestrictedRow[] = [
     ignores: [...RECORDS_DB_IMPORTERS, RECORDS_CIVIC_SQL],
     patterns: [
       {
-        regex: '^\\./(?:records|funding|record-surface|win-path)(?:\\.ts)?$',
+        regex: '^\\./(?:records|funding|record-surface|win-path|positions|score-money)(?:\\.ts)?$',
         message: RECORDS_DB_MESSAGE,
       },
     ],
@@ -711,7 +722,8 @@ export const ROWS: readonly RestrictedRow[] = [
       { regex: mod('@citizenrun/db/records'), message: RECORDS_DB_MESSAGE },
       { regex: RECORDS_SCHEMA_PATH, message: RECORDS_DB_MESSAGE },
       {
-        regex: '^\\.{1,2}/(?:.*/)?(?:sql/)?(?:records|funding|win-path)(?:\\.ts)?$',
+        regex:
+          '^\\.{1,2}/(?:.*/)?(?:sql/)?(?:records|funding|win-path|positions|score-money)(?:\\.ts)?$',
         message: RECORDS_DB_MESSAGE,
       },
     ],

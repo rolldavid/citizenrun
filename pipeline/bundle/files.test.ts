@@ -22,6 +22,7 @@ describe('encodeFile', () => {
 
   it("writes keys in the schema's order and field_meta keys sorted, one line per row ending \\n", () => {
     const row = office('zz-office', {
+      record_activity: null,
       pay_annual_cents: 100,
       where_to_file: 'Fixture Office of Elections',
       field_meta: { where_to_file: proof(), pay_annual_cents: proof({ rule_citation: 'Code 1' }) },
