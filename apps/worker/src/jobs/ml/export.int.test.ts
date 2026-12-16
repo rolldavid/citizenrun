@@ -774,6 +774,19 @@ describe('J-ml.export', () => {
     );
   });
 
+  it('is idempotent', async () => {
+    await seedExportFixture();
+    expect((await runExport()).outcome).toBe('completed');
+    const first = await readExport();
+    expect((await runExport()).outcome).toBe('completed');
+    const second = await readExport();
+
+    expect(second.manifest.export_id).not.toBe(first.manifest.export_id);
+    expect(second.files).toEqual(first.files);
+    const keys = await listTestKeys('data', 'ml/exports/');
+    expect(keys.every((key) => key.startsWith(second.prefix))).toBe(true);
+  });
+
   it('a failed upload leaves the pointer', async () => {
     await seedExportFixture();
     expect((await runExport()).outcome).toBe('completed');
