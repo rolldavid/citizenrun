@@ -1,0 +1,72 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes the Senate's own roll calls with the bill
+# named ("PASS SB 10 W/ scs1", "FINAL PASSAGE OF SB 7 w/ HCS 1", "CONSENT PASSAGE OF HB 4"), and
+# the House's with the short motion its vote record prints ("Pass", "Final Passage", "Adopt");
+# in the 2023 and 2024 sessions it files each roll call under the chamber where the measure began,
+# so both forms appear in each chamber's file. "Adopt" on a bill is the adoption of a floor
+# amendment or committee substitute; on a resolution it is the resolution's adoption. A bill the
+# Senate concurs in, or whose conference report it adopts, is then put upon its final passage; a
+# veto override passes the bill again. The adoption of a motion to table defeats the subject
+# (Senate Rule 11).
+body: ky-senate
+version: '2026.1'
+rules:
+  - id: ky-senate-adopt-amendment-or-substitute
+    match: { question: 'Adopt', measure_types: [bill] }
+    kind: amendment
+  - id: ky-senate-named-floor-amendment
+    match:
+      {
+        question_pattern: '^(Adopt [sh]fa ?[0-9]+ to .+|Roll call for [SH]FA ?[0-9]+ to .+|[SH]FA ?[0-9]+)$',
+      }
+    kind: amendment
+  - id: ky-senate-table
+    match: { question: 'Table' }
+    kind: killing
+  - id: ky-senate-suspend-the-rules
+    match: { question_pattern: '^(Motion to )?Suspend the Rules$' }
+    kind: procedure
+  - id: ky-senate-previous-question
+    match:
+      {
+        question_pattern: '^(Previous Question|Motion to move the previous question on [SH]B ?[0-9]+)$',
+      }
+    kind: procedure
+  - id: ky-senate-limit-debate
+    match: { question: 'Limit Debate' }
+    kind: procedure
+  - id: ky-senate-divide-the-question
+    match: { question_pattern: '^(Divide the [Bb]ill|Motion to [Dd]ivide)$' }
+    kind: procedure
+  - id: ky-senate-ruling-of-the-chair
+    match:
+      {
+        question_pattern: '^(Ruling of the Chair|Challenge the Chair|Appeal the Ruling)( [SH]B ?[0-9]+)?$',
+      }
+    kind: procedure
+  - id: ky-senate-consider-motion
+    match: { question: 'Consider Motion' }
+    kind: procedure
+  - id: ky-senate-veto-override
+    match: { question_pattern: '^(Vetoe? Override|OVERRIDE VETO|Override Veto)( .*)?$' }
+    kind: passage
+  - id: ky-senate-consent
+    match:
+      {
+        question_pattern: '^(FOR CONSENT|CONSENT PASSAGE OF (HB|SB|HJR|SJR|HCR|SCR|HR|SR) ?[0-9]+( .*)?)$',
+      }
+    kind: passage
+  - id: ky-senate-passage-bill-named
+    match:
+      {
+        question_pattern: '^`?((FINAL|Final) )?(PASS|Pass|PASSAGE|Passage|ADOPT|Adopt|ADOPTION|Adoption)( OF)? (HB|SB|HJR|SJR|HCR|SCR|HR|SR) ?[0-9]+(W?[ /].*)?$',
+      }
+    kind: passage
+  - id: ky-senate-pass-or-final-passage
+    match: { question_pattern: '^(Pass|Final Passage)$' }
+    kind: passage
+  - id: ky-senate-adopt-resolution
+    match:
+      { question: 'Adopt', measure_types: [resolution, joint_resolution, concurrent_resolution] }
+    kind: passage
+default: unknown
