@@ -3381,7 +3381,8 @@ describe('the records workflow', () => {
     expect(runChangedStep(['NY'])).toBe('changed=true\n');
     expect(runChangedStep([])).toBe('changed=false\n');
     expect(runChangedStep(null)).toBe('changed=false\n');
-    // The exports and the bundle wait for a mark.
+    // The exports and the bundle wait for a mark; the exports also wait for a reports-pull that
+    // ran, since until production exists no exports artifact is uploaded.
     const gated = "${{ !cancelled() && steps.changed.outputs.changed == 'true' }}";
     const exports = steps.findIndex((step) =>
       JSON.stringify(step['with'] ?? {}).includes('"name":"records-exports"'),
@@ -3389,8 +3390,31 @@ describe('the records workflow', () => {
     const write = steps.findIndex((step) => step.run?.includes('records-bundle') === true);
     expect(exports).toBeGreaterThan(changed);
     expect(write).toBeGreaterThan(exports);
-    expect(steps[exports]?.if).toBe(gated);
+    expect(steps[exports]?.if).toBe(
+      "${{ !cancelled() && steps.changed.outputs.changed == 'true' && needs.reports-pull.result == 'success' }}",
+    );
+    expect(steps[exports]?.['continue-on-error']).toBe(true);
     expect(steps[write]?.if).toBe(gated);
+  });
+
+  it('a dispatch of records-local, records-minutes or records-socrata-catalog runs its one job as its cron does, and the dispatch job leaves it to that job', () => {
+    const owners: Record<string, string> = {
+      'records-local': 'local',
+      'records-minutes': 'minutes',
+      'records-socrata-catalog': 'socrata-catalog',
+    };
+    const chains = ['reports-pull', 'congress', 'states-plan', 'documents-plan', 'committees'];
+    for (const [command, owner] of Object.entries(owners)) {
+      const dispatch = { schedule: '', name: 'workflow_dispatch', command };
+      expect(holds(records.jobs[owner]?.if ?? '', dispatch), command).toBe(true);
+      expect(holds(records.jobs.dispatch?.if ?? '', dispatch), command).toBe(false);
+      for (const id of [...chains, ...Object.values(owners).filter((other) => other !== owner)]) {
+        expect(holds(records.jobs[id]?.if ?? '', dispatch), `${command} ${id}`).toBe(false);
+      }
+      // Another command never starts the job.
+      const other = { schedule: '', name: 'workflow_dispatch', command: 'records-build' };
+      expect(holds(records.jobs[owner]?.if ?? '', other), command).toBe(false);
+    }
   });
 
   it('a dispatch of records-documents runs the documents jobs for its scopes, and the dispatch job leaves it to them', () => {

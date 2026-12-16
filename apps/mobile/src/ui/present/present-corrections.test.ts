@@ -3,6 +3,7 @@ import type { CorrectionItem } from '@citizenrun/shared';
 import { line } from '@citizenrun/shared/record';
 import type { RenderedLine } from '@citizenrun/shared/record';
 import { FakeClock } from '@citizenrun/shared/testing';
+import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
 import { presentCorrection } from './present-corrections';
@@ -77,6 +78,16 @@ describe('presentCorrection', () => {
     );
     // The row holds the day, the subject and the sentence, and nothing else of the item.
     expect(Object.keys(correction ?? {})).toEqual(['date', 'subject', 'line']);
+  });
+
+  it('the day is written the same way whichever catalog the translate function starts in', () => {
+    // The method screens' translate function starts in their own catalog, not the common one.
+    const fromMethod = createI18n().getFixedT('en', 'method') as unknown as TFunction;
+    const change = presentCorrection(LABEL_CHANGE, fromMethod, ctx);
+    expect(change?.date).toBe('Wednesday, November 18, 2026');
+    expect(presentCorrection(CORRECTION, fromMethod, ctx)?.date).toBe('Tuesday, December 1, 2026');
+    // Nothing else of the row changes with it.
+    expect(change).toEqual(presentCorrection(LABEL_CHANGE, t, ctx));
   });
 
   it('an unknown template gives null', () => {

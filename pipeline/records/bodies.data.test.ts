@@ -36,8 +36,8 @@ describe('data/records/bodies.yaml', () => {
       ['va-house', 510],
       ['va-senate', 520],
     ]);
-    // 2 Congress chambers + 34 bicameral states (68) + 2 unicameral (DC, NE) = 72 bodies.
-    expect(entries).toHaveLength(72);
+    // 2 Congress chambers + 49 bicameral states (98) + 2 unicameral (DC, NE) = 102 bodies.
+    expect(entries).toHaveLength(102);
     expect(entries.map((entry) => entry.key)).toContain('ne-legislature');
     expect(entries.map((entry) => entry.key)).toContain('dc-legislature');
     const sorts = entries.map((entry) => entry.sort);
@@ -60,7 +60,7 @@ describe('data/records/bodies.yaml', () => {
     const congress = bodies().filter((entry) => entry.tier === 'congress');
     const states = bodies().filter((entry) => entry.tier === 'state');
     expect(congress.map((entry) => entry.screen)).toEqual([null, null]);
-    expect(states).toHaveLength(70);
+    expect(states).toHaveLength(100);
     const screens = new Set(states.map((entry) => entry.screen));
     expect(screens.size).toBe(1);
     expect(['on', 'off']).toContain([...screens][0]);
@@ -88,28 +88,33 @@ describe('data/records/bodies.yaml', () => {
       '2023-01-03': [
         ...['us-house', 'us-senate', 'mn-house', 'mn-senate', 'ms-house', 'ms-senate'],
         ...['oh-house', 'oh-senate', 'pa-house', 'pa-senate'],
+        ...['ky-house', 'ky-senate', 'nd-house', 'nd-senate', 'ri-house', 'ri-senate'],
+        ...['wi-house', 'wi-senate'],
       ],
       '2023-01-04': [
+        ...['ct-house', 'ct-senate'],
         ...['ca-house', 'ca-senate', 'ma-house', 'ma-senate', 'mo-house', 'mo-senate'],
-        ...['ne-legislature', 'ny-house', 'ny-senate'],
+        ...['ne-legislature', 'ny-house', 'ny-senate', 'vt-house', 'vt-senate'],
       ],
       '2023-01-09': [
         ...['wa-house', 'wa-senate', 'az-house', 'az-senate', 'co-house', 'co-senate'],
         ...['ga-house', 'ga-senate', 'ia-house', 'ia-senate', 'id-house', 'id-senate'],
-        ...['in-house', 'in-senate'],
+        ...['in-house', 'in-senate', 'ks-house', 'ks-senate'],
+        ...['ar-house', 'ar-senate', 'or-house', 'or-senate'],
       ],
       '2023-01-10': [
         ...['tx-house', 'tx-senate', 'nj-house', 'nj-senate', 'sc-house', 'sc-senate'],
-        ...['sd-house', 'sd-senate', 'tn-house', 'tn-senate'],
+        ...['sd-house', 'sd-senate', 'tn-house', 'tn-senate', 'de-house', 'de-senate'],
+        ...['wy-house', 'wy-senate'],
       ],
       '2023-01-11': [
         ...['nc-house', 'nc-senate', 'va-house', 'va-senate', 'il-house', 'il-senate'],
-        ...['md-house', 'md-senate', 'wv-house', 'wv-senate'],
+        ...['md-house', 'md-senate', 'wv-house', 'wv-senate', 'mi-house', 'mi-senate'],
       ],
-      '2023-01-17': ['nm-house', 'nm-senate', 'ut-house', 'ut-senate'],
+      '2023-01-17': ['nm-house', 'nm-senate', 'ut-house', 'ut-senate', 'ak-house', 'ak-senate'],
       '2023-01-18': ['hi-house', 'hi-senate'],
       '2023-01-30': ['la-house', 'la-senate'],
-      '2023-02-06': ['nv-house', 'nv-senate'],
+      '2023-02-06': ['nv-house', 'nv-senate', 'fl-house', 'fl-senate', 'ok-house', 'ok-senate'],
       '2023-03-07': ['al-house', 'al-senate'],
     };
     const before = new Map(
