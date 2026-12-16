@@ -274,6 +274,18 @@ const CASES: Case[] = [
     fails: false,
   },
   {
+    row: 'mobile',
+    file: 'apps/mobile/src/lib/x.ts',
+    code: "import { renderCardPng } from '@citizenrun/cards/server';\nexport { renderCardPng };",
+    fails: true,
+  },
+  {
+    row: 'mobile',
+    file: 'apps/mobile/src/ui/x.tsx',
+    code: "import type { PreviewLink } from '@citizenrun/cards/server';\nexport type L = PreviewLink;",
+    fails: true,
+  },
+  {
     row: 'mobile-node',
     file: 'apps/mobile/src/lib/x.ts',
     code: "import 'node:path';",

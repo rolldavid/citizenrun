@@ -34,15 +34,15 @@ import { buildPaidTitleModel } from './model/paid-offices.ts';
 import { altText as resultsAltText, buildResultsModel } from './model/results.ts';
 import { buildSetLocationModel } from './model/set-location.ts';
 import { buildSleeperModel, altText as sleeperWinAltText } from './model/sleeper-win.ts';
+import { buildOfficeThumb } from './model/thumbnail.ts';
+import type { ThumbModel } from './model/thumbnail.ts';
 import {
   buildDeadlineThumb,
-  buildOfficeThumb,
   buildPosterThumb,
   buildStatementThumb,
   buildStoryThumb,
   buildTitleThumb,
-} from './model/thumbnail.ts';
-import type { ThumbModel } from './model/thumbnail.ts';
+} from './model/thumbnail-kinds.ts';
 import {
   isDeadlineModel,
   isHeadlineModel,
@@ -63,6 +63,7 @@ import { DeadlineCanvas } from './templates/deadline.tsx';
 import { HeadlineCanvas } from './templates/headline.tsx';
 import { PosterCanvas } from './templates/poster.tsx';
 import { ThumbnailCanvas } from './templates/thumbnail.tsx';
+import { KindThumbnailCanvas } from './templates/thumbnail-kinds.tsx';
 
 // CARD-feed-canvases: the pages of every kind of feed item, the spacing of stickers, and the photo
 // the app may draw. No case depends on the photo slot's shipped value.
@@ -687,7 +688,7 @@ describe('sticker rules', () => {
       const model = kindThumb(name);
       canvases.push({
         name: `thumbnail ${name}`,
-        nodes: draw(createElement(ThumbnailCanvas, { model, colors: COLORS, width: 540 })),
+        nodes: draw(createElement(KindThumbnailCanvas, { model, colors: COLORS, width: 540 })),
       });
     }
     for (const [name, fixture] of Object.entries(POSTER_FIXTURES)) {

@@ -352,6 +352,11 @@ export const ROWS: readonly RestrictedRow[] = [
           'The app imports only @citizenrun/shared (without ./storage) and @citizenrun/cards.',
       },
       {
+        regex: mod('@citizenrun/cards/server'),
+        message:
+          'The app never imports @citizenrun/cards/server: it holds what only the server draws (D-1052).',
+      },
+      {
         regex: '^@aws-sdk/',
         message: 'The app never holds storage credentials: no AWS SDK.',
       },

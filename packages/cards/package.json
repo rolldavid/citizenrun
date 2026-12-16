@@ -10,7 +10,7 @@
       "react-native": "./src/primitives/native.ts",
       "default": "./src/primitives/dom.ts"
     },
-    "./server": "./src/server/render-png.ts",
+    "./server": "./src/server/index.ts",
     "./assets/fonts/*": "./assets/fonts/*"
   },
   "scripts": {

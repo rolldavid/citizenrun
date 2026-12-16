@@ -35,17 +35,19 @@ import { buildRunAgainstModel } from './run-against.ts';
 import type { RunAgainstData } from './run-against.ts';
 import { buildSleeperModel } from './sleeper-win.ts';
 import {
-  buildDeadlineThumb,
   buildOfficeThumb,
-  buildPosterThumb,
-  buildStatementThumb,
-  buildStoryThumb,
-  buildTitleThumb,
   THUMB_LINE_STYLE,
   THUMB_LINE_WIDTH,
   thumbFitProblems,
 } from './thumbnail.ts';
 import type { OfficeThumbModel } from './thumbnail.ts';
+import {
+  buildDeadlineThumb,
+  buildPosterThumb,
+  buildStatementThumb,
+  buildStoryThumb,
+  buildTitleThumb,
+} from './thumbnail-kinds.ts';
 
 beforeAll(() => {
   setStrictGlyphs(true);
