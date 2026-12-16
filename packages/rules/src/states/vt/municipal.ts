@@ -324,7 +324,7 @@ export const VT_MUNI_RUN_PLAN_TYPES = [
 const NOTES: Readonly<Partial<Record<RunPlanTemplateStep['id'], Note>>> = {
   check_eligibility: ELIGIBILITY,
   choose_ballot_line: AUSTRALIAN_OPTION,
-  collect_signatures: note(PETITION_SIGNATURES),
+  // The filing track supplies the signature count and citation, including charter exceptions.
   prepare_declaration: CONSENT,
   file_paperwork: note(PETITION_DEADLINE),
   confirm_on_ballot: ELECTED,

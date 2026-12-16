@@ -7,7 +7,7 @@ import {
   EAST_PROVIDENCE_MAYOR,
   MIDDLETOWN_COUNCIL,
   NONPARTISAN_OFFICES,
-  PARTISAN_OFFICES,
+  partisanOffices,
 } from './offices.ts';
 
 const EXPECTED: RulesFixture['contests'][number]['expect'] = [
@@ -34,7 +34,7 @@ export const fixture: RulesFixture = {
     },
   ],
   cases: [
-    ...PARTISAN_OFFICES.map((office) => ({
+    ...partisanOffices(2026).map((office) => ({
       id: `ri-municipal-2026-independent-${office.templateKey}`,
       office,
       contest: { date: '2026-11-03', kind: 'general' as const, party: null },

@@ -3,7 +3,7 @@
 // State's 2024 election calendar guide states them (PIPE-rules-fixtures).
 import type { RulesFixture } from '../../../types.ts';
 import { CALENDAR_2024, DATES_2024, LOCAL_DATES_2024, QUOTE_2024 } from './calendars.ts';
-import { CRANSTON_MAYOR, EAST_GREENWICH_COUNCIL, PARTISAN_OFFICES, partyOf } from './offices.ts';
+import { CRANSTON_MAYOR, EAST_GREENWICH_COUNCIL, partisanOffices, partyOf } from './offices.ts';
 
 const EXPECTED: RulesFixture['contests'][number]['expect'] = [
   { date: '2024-09-10', kind: 'primary', party: 'democratic' },
@@ -30,7 +30,7 @@ export const fixture: RulesFixture = {
       quote: DATES_2024,
     },
   ],
-  cases: PARTISAN_OFFICES.map((office, index) => ({
+  cases: partisanOffices(2024).map((office, index) => ({
     id: `ri-municipal-2024-primary-${office.templateKey}`,
     office,
     contest: { date: '2024-09-10', kind: 'primary' as const, party: partyOf(index) },

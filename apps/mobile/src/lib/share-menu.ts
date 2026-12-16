@@ -1,7 +1,7 @@
 import { assertNever } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { reportFeedOriginEvent } from '@/lib/navigation';
+import { captureFeedReporter } from '@/lib/navigation';
 import type { FeedOrigin } from '@/lib/navigation';
 import type { ShareMenuItemId, ShareMenuViewModel } from '@/lib/view-models/common.types';
 import { share } from '@/platform/share';
@@ -71,7 +71,7 @@ export function useShareMenu(): {
   const phase = useRef<Phase>('closed');
   const link = useRef<PreparedShare | null>(null);
   const image = useRef<PreparedShare | null>(null);
-  const origin = useRef<FeedOrigin | null>(null);
+  const reporter = useRef<ReturnType<typeof captureFeedReporter> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Rises at each opening and closing, so an answer that comes after either is not acted on.
   const opening = useRef(0);
@@ -90,7 +90,7 @@ export function useShareMenu(): {
     const held = [link.current, image.current];
     link.current = null;
     image.current = null;
-    origin.current = null;
+    reporter.current = null;
     for (const each of held) {
       if (each !== null) share.release(each);
     }
@@ -114,7 +114,7 @@ export function useShareMenu(): {
       opening.current += 1;
       const ticket = opening.current;
       phase.current = 'opening';
-      origin.current = options?.feedOrigin ?? null;
+      reporter.current = captureFeedReporter(options?.feedOrigin ?? null);
       const current = (): boolean => opening.current === ticket && mounted.current;
       const show = (madeImage: PreparedShare | null): void => {
         phase.current = 'open';
@@ -160,7 +160,7 @@ export function useShareMenu(): {
         () => {
           if (!current()) return;
           phase.current = 'closed';
-          origin.current = null;
+          reporter.current = null;
           raise('failed');
         },
       );
@@ -173,7 +173,7 @@ export function useShareMenu(): {
       const heldLink = link.current;
       if (phase.current !== 'open' || heldLink === null) return;
       const heldImage = image.current;
-      const feedOrigin = origin.current;
+      const report = reporter.current;
       const ticket = opening.current;
       // Called before any await: the browser accepts the share only within the tap (D-184).
       let call: Promise<ShareOutcome>;
@@ -199,20 +199,22 @@ export function useShareMenu(): {
         switch (outcome) {
           case 'shared':
           case 'downloaded':
-            reportFeedOriginEvent(feedOrigin, 'share');
+            report?.('share');
             if (stillOpen) close();
             return;
           case 'copied':
-            reportFeedOriginEvent(feedOrigin, 'share');
-            if (stillOpen) close();
-            raise('copied');
+            report?.('share');
+            if (stillOpen) {
+              close();
+              raise('copied');
+            }
             return;
           case 'cancelled':
             if (stillOpen) close();
             return;
           case 'unsupported':
           case 'failed':
-            raise('failed');
+            if (stillOpen) raise('failed');
             return;
           default:
             assertNever(outcome);

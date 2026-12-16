@@ -52,10 +52,14 @@ export const fixture: RulesFixture = {
           opensOn: '2022-06-01',
           closesOn: '2022-06-10',
           closesTime: '17:00',
-          petitionDue: '2022-09-07',
+          petitionDue: '2022-08-10',
+          withdrawalDeadline: '2022-09-07',
         },
       ],
-      quote: INDEPENDENT,
+      quote:
+        INDEPENDENT +
+        ' … ' +
+        'August 10 5:00 p.m. Deadline for persons or political organizations to file nomination papers with supervisors of the checklist for certification for placement on the general election ballot.',
     },
   ]),
 };

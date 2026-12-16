@@ -27,7 +27,7 @@ function asCacheFile(file: File): CacheFile {
 
 let counter = 0;
 /** The downloaded image of each prepared office share, by prepared id. */
-const images = new Map<string, CacheFile>();
+const images = new Map<string, { name: string; file: CacheFile }>();
 /** The office downloads still in flight, by prepared id. */
 const inFlight = new Set<string>();
 /** Ids released while their download was in flight: the file goes as soon as it lands. */
@@ -40,13 +40,13 @@ function fileNameOf(request: OfficeRequest): string {
 }
 
 /** Deletes the file unless a newer prepare of the same office now owns it. Never throws. */
-function discard(id: string, name: string, file: CacheFile): void {
+function discard(id: string, name: string, file: CacheFile | null): void {
   if (writers.get(name) !== id) {
     return;
   }
   writers.delete(name);
   try {
-    if (file.exists) {
+    if (file?.exists) {
       file.delete();
     }
   } catch {
@@ -55,7 +55,13 @@ function discard(id: string, name: string, file: CacheFile): void {
 }
 
 async function prepareImage(id: string, request: OfficeRequest): Promise<PreparedShare> {
-  const name = fileNameOf(request);
+  const base = fileNameOf(request);
+  const previous = writers.get(base);
+  // A timed-out download can still write its destination. Give an overlapping
+  // download a private path so neither completion can overwrite the other.
+  const overlap = previous !== undefined && inFlight.has(previous);
+  const name = overlap ? id + '-' + base : base;
+  if (previous !== undefined && !overlap) images.delete(previous);
   writers.set(name, id);
   inFlight.add(id);
   let file: CacheFile | null = null;
@@ -71,9 +77,7 @@ async function prepareImage(id: string, request: OfficeRequest): Promise<Prepare
   } catch {
     inFlight.delete(id);
     released.delete(id);
-    if (file !== null) {
-      discard(id, name, file);
-    }
+    discard(id, name, file);
     return { id, request, hasImage: false };
   }
   inFlight.delete(id);
@@ -81,7 +85,7 @@ async function prepareImage(id: string, request: OfficeRequest): Promise<Prepare
     discard(id, name, file);
     return { id, request, hasImage: false };
   }
-  images.set(id, file);
+  images.set(id, { name, file });
   return { id, request, hasImage: true };
 }
 
@@ -95,7 +99,7 @@ function prepare(request: ShareRequest): Promise<PreparedShare> {
 }
 
 async function shareImage(prepared: PreparedShare): Promise<ShareOutcome> {
-  const file = prepared.hasImage ? images.get(prepared.id) : undefined;
+  const file = prepared.hasImage ? images.get(prepared.id)?.file : undefined;
   if (file === undefined) {
     return 'unsupported';
   }
@@ -127,12 +131,10 @@ async function shareLink(prepared: PreparedShare): Promise<ShareOutcome> {
 }
 
 function release(prepared: PreparedShare): void {
-  const file = images.get(prepared.id);
-  if (file !== undefined) {
+  const image = images.get(prepared.id);
+  if (image !== undefined) {
     images.delete(prepared.id);
-    if (prepared.request.kind === 'office') {
-      discard(prepared.id, fileNameOf(prepared.request), file);
-    }
+    discard(prepared.id, image.name, image.file);
     return;
   }
   if (inFlight.has(prepared.id)) {

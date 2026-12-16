@@ -492,9 +492,13 @@ export function releaseFeedOrigin(origin: FeedOrigin): void {
 
 /** Sets the one sink of feed-origin events; the returned function clears it while it is still this sink. */
 export function setFeedEventSink(sink: FeedEventSink): () => void {
-  feedEventSink = sink;
+  const registration: FeedEventSink = (origin, event) => {
+    sink(origin, event);
+  };
+  feedEventSink = registration;
   return () => {
-    if (feedEventSink === sink) {
+    if (feedEventSink === registration) {
+      pendingOrigin = null;
       feedEventSink = null;
     }
   };
@@ -506,6 +510,14 @@ export function reportFeedOriginEvent(origin: FeedOrigin | null, event: FeedOrig
     return;
   }
   sink(origin, event);
+}
+
+/** A delayed action belongs to the tracker that was active when it began. */
+export function captureFeedReporter(origin: FeedOrigin | null): (event: FeedOriginEvent) => void {
+  const sink = feedEventSink;
+  return (event) => {
+    if (sink === feedEventSink) reportFeedOriginEvent(origin, event);
+  };
 }
 
 /** The origin the page at path claimed when it mounted; held while it stays mounted. */
@@ -525,12 +537,7 @@ export function useFeedOriginReporter(path: string): {
   report: (event: FeedOriginEvent) => void;
 } {
   const origin = useFeedOrigin(path);
-  const report = useCallback(
-    (event: FeedOriginEvent) => {
-      reportFeedOriginEvent(origin, event);
-    },
-    [origin],
-  );
+  const [report] = useState(() => captureFeedReporter(origin));
   return { origin, report };
 }
 

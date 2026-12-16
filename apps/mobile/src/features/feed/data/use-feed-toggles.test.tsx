@@ -8,6 +8,7 @@ import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import {
   deadlineItem,
+  fixtureFeedData,
   fixtureFeedOffice,
   fixtureFeedPage,
   fixtureFeedPost,
@@ -15,6 +16,8 @@ import {
   issueSpotlightItem,
   officeSuggestion,
   postItem,
+  repostItem,
+  userSuggestion,
   runAgainstItem,
 } from '@/lib/optimistic-feed.fixtures';
 import { feedQueryKey } from '@/lib/optimistic-feed';
@@ -23,6 +26,7 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, StubRoute } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
 
+import { useAsideSuggestions } from './use-aside';
 import { useFeed } from './use-feed';
 import { useFeedToggles } from './use-feed-toggles';
 
@@ -68,7 +72,7 @@ const failures: OptimisticFailure[] = [];
 let unsubscribe: () => void = () => undefined;
 
 function serve(routes: readonly StubRoute[]): void {
-  stub.use([{ method: 'GET', path: FEED_PATH, reply: json(200, FEED_PAGE) }, ...routes]);
+  stub.use([...routes, { method: 'GET', path: FEED_PATH, reply: json(200, FEED_PAGE) }]);
 }
 
 beforeEach(() => {
@@ -122,8 +126,8 @@ function feedRequests(): number {
   return stub.requests.filter((request) => request.path === FEED_PATH).length;
 }
 
-/** Holds every answer until the returned function is called; each request is recorded when sent. */
-function holdRequests(): () => void {
+/** Holds matching answers until the returned function is called; each request is recorded when sent. */
+function holdRequests(path?: string): () => void {
   const stubbed = globalThis.fetch;
   let release: () => void = () => undefined;
   const gate = new Promise<void>((resolve) => {
@@ -131,7 +135,8 @@ function holdRequests(): () => void {
   });
   vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
     const response = stubbed(input, init);
-    return gate.then(() => response);
+    const url = input instanceof Request ? input.url : String(input);
+    return path === undefined || url.endsWith(path) ? gate.then(() => response) : response;
   });
   return release;
 }
@@ -165,6 +170,220 @@ describe('useFeedToggles', () => {
     expect(officeViewers(hook, OFFICE.id).map((viewer) => viewer.following)).toEqual([true, true]);
     expect(officeViewers(hook, OTHER.id).map((viewer) => viewer.following)).toEqual([false, false]);
     expect(failures).toEqual([]);
+  });
+
+  it.each([false, true])('does not restore cleared queries (replacement %s)', async (replace) => {
+    serve([{ method: 'POST', path: FOLLOW_PATH, reply: apiError(500, 'internal') }]);
+    const hook = await mount();
+    const release = holdRequests();
+    act(() => {
+      hook.result.current.toggles.toggleOfficeFollow(OFFICE);
+    });
+    await waitFor(() => {
+      expect(stub.requests.at(-1)?.path).toBe(FOLLOW_PATH);
+    });
+    const mutation = hook.client.getMutationCache().getAll()[0];
+    hook.unmount();
+    hook.client.clear();
+    const feed = replace ? fixtureFeedData([fixtureFeedPage([])]) : undefined;
+    const suggestions = replace ? { items: [], nextCursor: null } : undefined;
+    if (replace) {
+      hook.client.setQueryData(feedQueryKey(), feed);
+      hook.client.setQueryData(SUGGESTIONS_KEY, suggestions);
+    }
+    release();
+    await waitFor(() => {
+      expect(mutation?.state.status).toBe('error');
+    });
+    expect(hook.client.getQueryData(feedQueryKey())).toBe(feed);
+    expect(hook.client.getQueryData(SUGGESTIONS_KEY)).toBe(suggestions);
+    expect(failures).toEqual([]);
+  });
+
+  it('rolls back only the failed follow after a bookmark and a new page', async () => {
+    serve([
+      { method: 'POST', path: FOLLOW_PATH, reply: apiError(500, 'internal') },
+      { method: 'POST', path: BOOKMARK_PATH, reply: json(200, { bookmarked: true }) },
+      {
+        method: 'GET',
+        path: FEED_PATH,
+        reply: (_, index) =>
+          json(
+            200,
+            index
+              ? fixtureFeedPage([deadlineItem(4, OTHER)])
+              : { ...FEED_PAGE, nextCursor: 'next' },
+          ),
+      },
+    ]);
+    const hook = await mount();
+    const release = holdRequests(FOLLOW_PATH);
+    act(() => {
+      hook.result.current.toggles.toggleOfficeFollow(OFFICE);
+    });
+    await waitFor(() => {
+      expect(stub.requests.at(-1)?.path).toBe(FOLLOW_PATH);
+    });
+    act(() => {
+      hook.result.current.toggles.toggleOfficeBookmark(OFFICE);
+    });
+    await waitFor(() => {
+      expect(hook.client.isMutating()).toBe(1);
+    });
+    act(() => {
+      hook.result.current.feed.fetchNext();
+    });
+    await waitFor(() => {
+      expect(hook.result.current.feed.pages).toHaveLength(2);
+    });
+    const second = hook.result.current.feed.pages[1];
+    release();
+    await waitFor(() => {
+      expect(failures).toHaveLength(1);
+    });
+    expect(hook.result.current.feed.pages[1]).toBe(second);
+    for (const viewer of officeViewers(hook, OFFICE.id)) {
+      expect(viewer).toMatchObject({ following: false, bookmarked: true });
+    }
+    expect(hook.client.getQueryData(SUGGESTIONS_KEY)).toMatchObject({
+      items: [{ office: { viewer: { following: false, bookmarked: true } } }],
+    });
+  });
+
+  it('allows an initial feed read to finish during an aside follow', async () => {
+    serve([
+      {
+        method: 'GET',
+        path: '/v1/suggestions',
+        reply: json(200, { items: [userSuggestion(AUTHOR)], nextCursor: null }),
+      },
+      { method: 'POST', path: USER_FOLLOW_PATH, reply: json(200, { following: true }) },
+    ]);
+    const release = holdRequests(FEED_PATH);
+    const hook = renderHookWithClient(() => ({
+      feed: useFeed(),
+      toggles: useFeedToggles(),
+      aside: useAsideSuggestions(true),
+    }));
+    await waitFor(() => {
+      expect(hook.result.current.aside.status).toBe('ready');
+    });
+    act(() => {
+      hook.result.current.toggles.toggleUserFollow(AUTHOR);
+    });
+    await waitFor(() => {
+      expect(hook.client.isMutating()).toBe(0);
+    });
+    release();
+    await waitFor(() => {
+      expect(hook.result.current.feed.pages).toHaveLength(1);
+    });
+    expect(feedRequests()).toBe(1);
+    expect(cachedPost(hook)?.author.viewer.following).toBe(true);
+  });
+
+  it.each(['follow', 'running'])(
+    'resumes a cursor interrupted in the same turn by %s',
+    async (action) => {
+      serve([
+        {
+          method: 'GET',
+          path: FEED_PATH,
+          reply: (_, index) =>
+            json(200, index ? fixtureFeedPage([]) : { ...FEED_PAGE, nextCursor: 'next' }),
+        },
+        { method: 'POST', path: FOLLOW_PATH, reply: json(200, { following: true }) },
+      ]);
+      const hook = await mount();
+      const release = holdRequests('?cursor=next');
+      act(() => {
+        hook.result.current.feed.fetchNext();
+        if (action === 'running') hook.result.current.toggles.markRunning(OFFICE.id);
+        else hook.result.current.toggles.toggleOfficeFollow(OFFICE);
+      });
+      await waitFor(() => {
+        expect(feedRequests()).toBe(3);
+      });
+      release();
+      await waitFor(() => {
+        expect(hook.result.current.feed.pages).toHaveLength(2);
+      });
+      const field = action === 'running' ? 'running' : 'following';
+      expect(officeViewers(hook, OFFICE.id).map((viewer) => viewer[field])).toEqual([true, true]);
+      expect(feedRequests()).toBe(3);
+    },
+  );
+
+  it.each([true, false])(
+    'applies a repeated liked=%s once and reconciles the server count',
+    async (liked) => {
+      const post = { ...POST, viewer: { ...POST.viewer, liked: !liked } };
+      serve([
+        {
+          method: 'GET',
+          path: FEED_PATH,
+          reply: json(200, fixtureFeedPage([postItem(0, post), repostItem(1, post, [AUTHOR])])),
+        },
+        {
+          method: liked ? 'POST' : 'DELETE',
+          path: LIKE_PATH,
+          reply: json(200, { liked, likeCount: 19 }),
+        },
+      ]);
+      const hook = await mount();
+      const release = holdRequests();
+      act(() => {
+        hook.result.current.toggles.toggleLike(post);
+        hook.result.current.toggles.toggleLike(post);
+      });
+      await waitFor(() => {
+        expect(stub.requests.filter((r) => r.path === LIKE_PATH)).toHaveLength(2);
+      });
+      const copies = () =>
+        items(hook).map((item) =>
+          item.type === 'post' ? item.post : item.type === 'repost' ? item.original : null,
+        );
+      const expected = post.counts.likes + (liked ? 1 : -1);
+      expect(copies().map((p) => p?.counts.likes)).toEqual([expected, expected]);
+      release();
+      await waitFor(() => {
+        expect(hook.client.isMutating()).toBe(0);
+      });
+      for (const copy of copies())
+        expect(copy).toMatchObject({ viewer: { liked }, counts: { likes: 19 } });
+    },
+  );
+
+  it('keeps the newer like when an older identical request fails', async () => {
+    serve([
+      {
+        method: 'POST',
+        path: LIKE_PATH,
+        reply: (_, index) =>
+          index ? json(200, { liked: true, likeCount: 13 }) : apiError(500, 'internal'),
+      },
+    ]);
+    const hook = await mount();
+    const stubbed = globalThis.fetch;
+    const release = holdRequests();
+    act(() => {
+      hook.result.current.toggles.toggleLike(POST);
+    });
+    await waitFor(() => {
+      expect(stub.requests.at(-1)?.path).toBe(LIKE_PATH);
+    });
+    vi.stubGlobal('fetch', stubbed);
+    act(() => {
+      hook.result.current.toggles.toggleLike(POST);
+    });
+    await waitFor(() => {
+      expect(hook.client.isMutating()).toBe(1);
+    });
+    release();
+    await waitFor(() => {
+      expect(failures).toHaveLength(1);
+    });
+    expect(cachedPost(hook)).toMatchObject({ viewer: { liked: true }, counts: { likes: 13 } });
   });
 
   it('a failed like restores the feed and shows the toast', async () => {

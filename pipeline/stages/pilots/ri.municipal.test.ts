@@ -326,7 +326,7 @@ describe('Rhode Island municipal family', () => {
     const council = officeTitled(PORTSMOUTH, 'Town Council, Portsmouth town');
     expect(council.filing_fee_cents).toBeNull();
     expect(council.signatures_required).toBeNull();
-    expect(dates(council.slug)).toEqual(PARTISAN);
+    expect(dates(council.slug)).toEqual([]);
   });
 
   it('a party primary and an independent candidacy carry the June declaration and the papers', () => {
@@ -391,6 +391,9 @@ describe('Rhode Island municipal family', () => {
       if (applying.length === 0) {
         uncovered.push(unit.key);
       } else if (applying.every((entry) => entry.placeholder === true)) {
+        expect(applying).toMatchObject([
+          { schedule: 'ri_muni_unresolved', track_set: 'ri_muni_unresolved' },
+        ]);
         onPlaceholderOnly.push(unit.name);
       }
     }

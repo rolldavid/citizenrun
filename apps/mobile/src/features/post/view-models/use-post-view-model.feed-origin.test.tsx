@@ -155,6 +155,22 @@ describe('the post page opened from a feed item', () => {
     expect(events).toEqual(['comment']);
   });
 
+  it('does not attribute a delayed comment to a replacement tracker', async () => {
+    const hook = await loaded({
+      fromFeed: true,
+      extra: [{ method: 'POST', path: COMMENTS_PATH, reply: json(201, fixtureComment()) }],
+    });
+    act(() => {
+      dataOf(hook.result.current).composer.onSend('A fixture comment.');
+      unsink();
+      unsink = setFeedEventSink((_, event) => events.push(event));
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).composer.sentCount).toBe(1);
+    });
+    expect(events).toEqual([]);
+  });
+
   it('reports nothing after a refused send', async () => {
     const hook = await loaded({
       fromFeed: true,

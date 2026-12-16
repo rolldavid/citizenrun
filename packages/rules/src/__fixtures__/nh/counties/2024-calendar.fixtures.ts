@@ -7,8 +7,7 @@ import type { RulesFixture } from '../../../types.ts';
 import { CALENDAR_2024, electedYear } from './calendars.ts';
 import { COUNTY_OFFICES, SHERIFF } from './offices.ts';
 
-const DAYS =
-  'STATE PRIMARY ELECTION – September 10, 2024 GENERAL ELECTION – November 5, 2024';
+const DAYS = 'STATE PRIMARY ELECTION – September 10, 2024 GENERAL ELECTION – November 5, 2024';
 const PRIMARY =
   'June 5 - 14 Filing period for all offices for state primary election. RSA 655:14; 652:20 … June 14 5:00 p.m. – Filing a declaration of candidacy or a declaration of intent with the Secretary of State on the last day of the filing period, must be done in person. … Any candidate who wishes to withdraw must do so in writing no later than 5:00 p.m. on the last day of the filing period with the Secretary of State. RSA 655:30';
 const INDEPENDENT =
@@ -52,10 +51,14 @@ export const fixture: RulesFixture = {
           opensOn: '2024-06-05',
           closesOn: '2024-06-14',
           closesTime: '17:00',
-          petitionDue: '2024-09-04',
+          petitionDue: '2024-08-07',
+          withdrawalDeadline: '2024-09-04',
         },
       ],
-      quote: INDEPENDENT,
+      quote:
+        INDEPENDENT +
+        ' … ' +
+        'August 7 5:00 p.m. - Deadline for persons or political organizations to file nomination papers with supervisors of the checklist for certification for placement on the general election ballot.',
     },
   ]),
 };

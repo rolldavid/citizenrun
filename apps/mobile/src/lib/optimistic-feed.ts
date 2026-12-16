@@ -1,5 +1,5 @@
 import { getGetFeedInfiniteQueryKey, getListSuggestionsQueryKey } from '@citizenrun/shared/api';
-import type { InfiniteData, QueryClient, QueryKey } from '@tanstack/react-query';
+import type { InfiniteData, Query, QueryClient, QueryKey } from '@tanstack/react-query';
 import type {
   FeedItem,
   FeedPage,
@@ -20,7 +20,7 @@ export type FeedInfiniteData = InfiniteData<FeedPage, string | undefined>;
 
 export type FeedEntityPatch =
   | { entity: 'office'; id: string; following?: boolean; bookmarked?: boolean; running?: boolean }
-  | { entity: 'post'; id: string; liked?: boolean; likesDelta?: number }
+  | { entity: 'post'; id: string; liked?: boolean; likesDelta?: number; likeCount?: number }
   | { entity: 'user'; id: string; following: boolean }
   | { entity: 'person'; id: string; following: boolean };
 
@@ -102,7 +102,8 @@ function patchPostFields<P extends PostView | RepostOriginal>(post: P, patch: Fe
   let next = post;
   if (patch.entity === 'post' && post.id === patch.id) {
     const liked = patch.liked ?? post.viewer.liked;
-    const likes = Math.max(0, post.counts.likes + (patch.likesDelta ?? 0));
+    const delta = patch.liked === post.viewer.liked ? 0 : (patch.likesDelta ?? 0);
+    const likes = patch.likeCount ?? Math.max(0, post.counts.likes + delta);
     if (liked !== post.viewer.liked || likes !== post.counts.likes) {
       next = {
         ...next,
@@ -234,9 +235,29 @@ export function patchSuggestionsPage(
 
 /** The feed and the suggestions as two cached places of the optimistic helper, each patched with this patch. */
 export function feedCachePlaces(patch: FeedEntityPatch): readonly CachePlace[] {
+  const field = [
+    patch.entity,
+    patch.id,
+    patch.entity === 'office' && patch.bookmarked !== undefined ? 'bookmark' : 'toggle',
+  ].join(':');
   return [
     {
+      field,
       filters: { queryKey: feedQueryKey() },
+      confirm: (data, response) => {
+        if (
+          patch.entity !== 'post' ||
+          !data ||
+          typeof response !== 'object' ||
+          !response ||
+          !('likeCount' in response) ||
+          typeof response.likeCount !== 'number'
+        ) {
+          return data;
+        }
+        const confirmed = { ...patch, likeCount: response.likeCount };
+        return updateFeedItems(data as FeedInfiniteData, (item) => patchFeedItem(item, confirmed));
+      },
       patch: (data) =>
         data === undefined
           ? data
@@ -257,22 +278,34 @@ export function feedCachePlaces(patch: FeedEntityPatch): readonly CachePlace[] {
 /** Patches every cached feed and suggestions query in place; never invalidates. */
 export function applyFeedPatch(client: QueryClient, patch: FeedEntityPatch): void {
   for (const place of feedCachePlaces(patch)) {
+    for (const query of client.getQueryCache().findAll(place.filters)) {
+      if (query.state.data !== undefined) void query.cancel({ revert: true });
+    }
     client.setQueriesData(place.filters, place.patch);
   }
 }
 
 export type FeedCacheSnapshot = readonly (readonly [QueryKey, unknown])[];
+const owners = new WeakMap<FeedCacheSnapshot, Query[]>();
 
 /** The current value of every cached feed and suggestions query, for a rollback. */
 export function snapshotFeedCaches(client: QueryClient): FeedCacheSnapshot {
-  return [
-    ...client.getQueriesData({ queryKey: feedQueryKey() }),
-    ...client.getQueriesData({ queryKey: suggestionsQueryKeyPrefix() }),
+  const cache = client.getQueryCache();
+  const queries = [
+    ...cache.findAll({ queryKey: feedQueryKey() }),
+    ...cache.findAll({ queryKey: suggestionsQueryKeyPrefix() }),
   ];
+  const snapshot: FeedCacheSnapshot = queries.map((query) => [query.queryKey, query.state.data]);
+  owners.set(snapshot, queries);
+  return snapshot;
 }
 
 export function restoreFeedCaches(client: QueryClient, snapshot: FeedCacheSnapshot): void {
-  for (const [key, data] of snapshot) {
-    client.setQueryData(key, data);
+  const queries = owners.get(snapshot);
+  for (const [index, [key, data]] of snapshot.entries()) {
+    const query = queries?.[index];
+    if (query && client.getQueryCache().get(query.queryHash) === query) {
+      client.setQueryData(key, data);
+    }
   }
 }

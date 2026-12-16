@@ -41,6 +41,8 @@ import type {
   TrackOut,
 } from '../../types.ts';
 
+import { nominationDeadlines } from './statewide.ts';
+
 export const NH_COUNTY_BIENNIAL = 'nh_county_biennial';
 export const NH_COUNTY_FOUR_YEAR = 'nh_county_four_year';
 export const NH_COUNTY_COMMISSION = 'nh_county_commission';
@@ -89,9 +91,6 @@ type Regime = {
   readonly opens: (year: number) => IsoDate;
   readonly closes: (year: number) => IsoDate;
   readonly independentWindow: Citation;
-  /** The nomination papers' last day before rolling, or null where the section was not worked. */
-  readonly papersDue: ((primary: IsoDate) => IsoDate) | null;
-  readonly papersCitation: Citation | null;
 };
 
 const SEPTEMBER_REGIME: Regime = {
@@ -120,15 +119,6 @@ const SEPTEMBER_REGIME: Regime = {
     SERVED_FROM,
     SEPTEMBER_PRIMARY_TO,
   ),
-  // The Wednesday one week before the second-Tuesday primary: six days earlier.
-  papersDue: (primary) => addDays(primary, -6),
-  papersCitation: cite(
-    'RSA 655:43, I; RSA 652:18, II',
-    RSA_655,
-    'Nomination papers shall be filed with the secretary of state no later than 5:00 p.m. on the Wednesday one week before the primary.',
-    SERVED_FROM,
-    SEPTEMBER_PRIMARY_TO,
-  ),
 };
 
 const JUNE_REGIME: Regime = {
@@ -153,10 +143,6 @@ const JUNE_REGIME: Regime = {
     'Every candidate for state or federal office who intends to have his name placed on the ballot for the state general election by means other than nomination by party primary shall file a declaration of intent with the secretary of state as provided in RSA 655:17-a or RSA 655:17-b during the same time period in which party candidates file a declaration under RSA 655:14.',
     JUNE_PRIMARY_FROM,
   ),
-  // RSA 655:43, I from 2028 reads "no later than 5:00 p.m. on the Friday one week before the
-  // primary"; no calendar has yet shown which Friday that is, so the day is not computed.
-  papersDue: null,
-  papersCitation: null,
 };
 
 const REGIMES: readonly Versioned<Regime>[] = [
@@ -455,24 +441,38 @@ function partyPrimaryTrack(year: number, holidays: StateHolidays): TrackOut {
 
 function independentTrack(year: number, holidays: StateHolidays): TrackOut {
   const regime = regimeOf(year);
-  const papersDue =
-    regime.papersDue === null || regime.papersCitation === null
-      ? null
-      : computed(lastDay(regime.papersDue(regime.primary(year)), holidays), regime.papersCitation);
+  const { supervisors, secretary } = nominationDeadlines(year, holidays);
   return {
     track: 'independent',
     opensOn: computed(regime.opens(year), regime.independentWindow),
     closesOn: computed(rolledWindowClose(regime, year, holidays), regime.independentWindow),
     closesTime: computed('17:00', CLOSING_HOUR),
     petitionOpens: null,
-    petitionDue: papersDue,
+    petitionDue: supervisors,
     fee: computed({ kind: 'fixed', cents: 1000 }, INDEPENDENT_FEE),
     signatures: computed({ kind: 'fixed', count: 150 }, PAPERS_SIGNATURES),
     alternatives: [],
-    whereToFile: computed('the Secretary of State', WHERE),
-    // No section read fixes the last day a candidate by nomination papers may withdraw apart from
-    // the papers' own deadline, which RSA 655:30 leaves ambiguous for this track.
-    withdrawalDeadline: null,
+    whereToFile: computed(
+      'File the declaration of intent with the Secretary of State. Submit nomination papers to the supervisors of the checklist by 5 p.m. on ' +
+        supervisors.value +
+        '. File the certified papers with the Secretary of State by 5 p.m. on ' +
+        secretary.value +
+        '.',
+      cite(
+        [
+          regime.independentWindow.citation,
+          supervisors.citation.citation,
+          secretary.citation.citation,
+        ].join('; '),
+        RSA_655,
+        [regime.independentWindow.quote, supervisors.citation.quote, secretary.citation.quote].join(
+          ' … ',
+        ),
+        regime.independentWindow.validFrom,
+        regime.independentWindow.validTo,
+      ),
+    ),
+    withdrawalDeadline: computed(secretary.value, WITHDRAWAL),
   };
 }
 

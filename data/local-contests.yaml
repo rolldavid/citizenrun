@@ -581,15 +581,6 @@
   title: 'Sheriff'
 - state: TX
   source: medsl
-  office_pattern: '^(?<unit>.+) COUNTY TAX ASSESSOR-COLLECTOR$'
-  office_type_id: county-treasurer
-  unit_kind: county
-  unit_from: unit
-  strip_words: [county]
-  district_from: none
-  title: 'Tax Assessor-Collector'
-- state: TX
-  source: medsl
   office_pattern: '^(?<unit>.+) COUNTY ATTORNEY$'
   office_type_id: district-attorney
   unit_kind: county

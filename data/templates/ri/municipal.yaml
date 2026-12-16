@@ -873,8 +873,8 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        schedule: ri_muni_partisan
-        track_set: ri_muni_partisan
+        schedule: ri_muni_unresolved
+        track_set: ri_muni_unresolved
         partisan: null
         powers: []
         pay: null
@@ -3797,8 +3797,8 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        schedule: ri_muni_partisan
-        track_set: ri_muni_partisan
+        schedule: ri_muni_unresolved
+        track_set: ri_muni_unresolved
         partisan: null
         powers: []
         pay: null
