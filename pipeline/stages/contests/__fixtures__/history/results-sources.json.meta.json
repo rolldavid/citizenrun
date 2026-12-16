@@ -1,8 +1,8 @@
 {
   "kind": "derived",
-  "sha256": "d6ca446ac826ce22792be65248997a107214d2bcbe5da881442aaa8e838ddd9d",
+  "sha256": "68f01a1913afbba366ee7a0e25ab212c737f116ed5314894da1e76baff60e01c",
   "contentType": "application/json",
-  "description": "Local contests the results sources' committed fixtures and stored exports name (Enhanced Voting, the county results table adapter, Colorado's statewide Clarity export, Oakland County's Clarity site), with the stage 1 units data/local-contests.yaml places them on",
+  "description": "Local contests the results sources' committed fixtures and stored exports name (Enhanced Voting, the county results table adapter, Colorado's statewide Clarity export, the Clarity county sites of MI, TX, IL, NJ and PA), with the stage 1 units data/local-contests.yaml places them on",
   "inputs": [
     {
       "fixture": "pipeline/sources/__fixtures__/enhanced-voting/sacramento-county-ca-2022-General-data-cut.json",
@@ -39,10 +39,54 @@
     {
       "fixture": "pipeline/sources/__fixtures__/enhanced-voting/volusia-county-fl-2026GeneralElection-data-cut.json",
       "sha256": "c53969784ce28563bb86baa1aa4a8ffca3a752a2903cc565f9c09c846116563d"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "tx-20241105/2026-12-07"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "tx-20261103/2026-12-15"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "il-20241105/2026-12-15"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "il-20250401/2026-12-15"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "il-20261103/2026-12-15"
+    },
+    {
+      "dataset": "enhanced-voting",
+      "edition": "il-20261103/2026-12-15"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "nj-20181106/2026-12-15"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "nj-20190604/2026-12-15"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "nj-20201103/2026-12-15"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "nj-20251104/2026-12-15"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "pa-20251104/2026-12-15"
     }
   ],
   "tool": {
-    "commit": "03a6b3415c872d89eea156bab0c8f0456fd00333",
+    "commit": "b4dc576c1f1863fbd93786ca0a1525d55a7b5a28",
     "paths": [
       "pipeline/sources/enhanced-voting.ts",
       "pipeline/sources/state-results/table-adapter.ts",
