@@ -1,0 +1,652 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "db7b22ee-d725-4dc6-82b5-42820ab0bc59",
+  "prevIds": [
+    "38fb2aca-7c47-494d-a699-f5732812b628"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "pay_sort_cents"
+      ],
+      "writes": [
+        "s|col|public.offices.pay_sort_cents",
+        "n|col|public.offices.pay_sort_cents",
+        "e|col|public.offices.pay_sort_cents"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "pay_sort_basis"
+      ],
+      "writes": [
+        "s|col|public.offices.pay_sort_basis",
+        "n|col|public.offices.pay_sort_basis",
+        "e|col|public.offices.pay_sort_basis"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "term_pay_cents"
+      ],
+      "writes": [
+        "s|col|public.offices.term_pay_cents",
+        "n|col|public.offices.term_pay_cents",
+        "e|col|public.offices.term_pay_cents"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "effective_hourly_cents"
+      ],
+      "writes": [
+        "s|col|public.offices.effective_hourly_cents",
+        "n|col|public.offices.effective_hourly_cents",
+        "e|col|public.offices.effective_hourly_cents"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "pay_factor"
+      ],
+      "writes": [
+        "s|col|public.offices.pay_factor",
+        "n|col|public.offices.pay_factor",
+        "e|col|public.offices.pay_factor"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "relevance_basis"
+      ],
+      "writes": [
+        "s|col|public.offices.relevance_basis",
+        "n|col|public.offices.relevance_basis",
+        "e|col|public.offices.relevance_basis"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "confidence_factor"
+      ],
+      "writes": [
+        "s|col|public.offices.confidence_factor",
+        "n|col|public.offices.confidence_factor",
+        "e|col|public.offices.confidence_factor"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "overall_base"
+      ],
+      "writes": [
+        "s|col|public.offices.overall_base",
+        "n|col|public.offices.overall_base",
+        "e|col|public.offices.overall_base"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "retention_only"
+      ],
+      "writes": [
+        "s|col|public.offices.retention_only",
+        "n|col|public.offices.retention_only",
+        "e|col|public.offices.retention_only"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "record_activity"
+      ],
+      "writes": [
+        "s|col|public.offices.record_activity",
+        "n|col|public.offices.record_activity",
+        "e|col|public.offices.record_activity"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "offices",
+        "offices_state_pay_sort"
+      ],
+      "writes": [
+        "s|idx|public.offices_state_pay_sort",
+        "n|idx|public.offices_state_pay_sort",
+        "e|idx|public.offices_state_pay_sort",
+        "n|rel|public.offices_state_pay_sort"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.state",
+        "n|col|public.offices.pay_sort_cents",
+        "n|col|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "offices",
+        "offices_state_pay_term"
+      ],
+      "writes": [
+        "s|idx|public.offices_state_pay_term",
+        "n|idx|public.offices_state_pay_term",
+        "e|idx|public.offices_state_pay_term",
+        "n|rel|public.offices_state_pay_term"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.state",
+        "n|col|public.offices.term_pay_cents",
+        "n|col|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "offices",
+        "offices_state_pay_hourly"
+      ],
+      "writes": [
+        "s|idx|public.offices_state_pay_hourly",
+        "n|idx|public.offices_state_pay_hourly",
+        "e|idx|public.offices_state_pay_hourly",
+        "n|rel|public.offices_state_pay_hourly"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.state",
+        "n|col|public.offices.effective_hourly_cents",
+        "n|col|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "offices",
+        "offices_state_overall"
+      ],
+      "writes": [
+        "s|idx|public.offices_state_overall",
+        "n|idx|public.offices_state_overall",
+        "e|idx|public.offices_state_overall",
+        "n|rel|public.offices_state_overall"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.state",
+        "n|col|public.offices.overall_base",
+        "n|col|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "offices"
+      ],
+      "writes": [
+        "s|ck|public.offices.offices_pay_sort_basis_check",
+        "n|ck|public.offices.offices_pay_sort_basis_check",
+        "e|ck|public.offices.offices_pay_sort_basis_check",
+        "n|con|public.offices.offices_pay_sort_basis_check"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.pay_sort_basis"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "offices"
+      ],
+      "writes": [
+        "s|ck|public.offices.offices_relevance_basis_check",
+        "n|ck|public.offices.offices_relevance_basis_check",
+        "e|ck|public.offices.offices_relevance_basis_check",
+        "n|con|public.offices.offices_relevance_basis_check"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.relevance_basis",
+        "n|col|public.offices.record_activity"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "pay_sort_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "pay_sort_basis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "term_pay_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "effective_hourly_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "pay_factor",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "relevance_basis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "confidence_factor",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "overall_base",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "retention_only",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "record_activity",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_state_pay_sort",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "state",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "pay_sort_cents",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"retired_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_state_pay_term",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "state",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "term_pay_cents",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"retired_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_state_pay_hourly",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "state",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "effective_hourly_cents",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"retired_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_state_overall",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "state",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "overall_base",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"retired_at\" is null and not \"placeholder\"",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_pay_sort_basis_check",
+        "value": "\"pay_sort_basis\" in ('annual', 'up_to')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_relevance_basis_check",
+        "value": "\"relevance_basis\" in ('quoted', 'record_activity', 'default')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
