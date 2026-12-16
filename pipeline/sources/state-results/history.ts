@@ -29,7 +29,8 @@ import type { InventoryResolveContext, ResolvedResultContest } from './contest.t
 import { localDateTime } from './due.ts';
 import type { StateResultsOutcome } from './index.ts';
 import { decodeText, fetchPage, withZip } from './read.ts';
-import { exportsByDate, listStoredExports, readDateTallies } from './store.ts';
+import { canReadStored, fromOwnerSave } from './verified-saves.ts';
+import { exportsByDate, listReadableExports, readDateTallies } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
@@ -303,7 +304,7 @@ function historyRows(input: {
       magnitude,
       electionKey: contest.electionKey,
       turnoutClass,
-      certified: input.certified(contest.electionKey, stored),
+      certified: !fromOwnerSave(stored) && input.certified(contest.electionKey, stored),
       sourceUrl: stored.url,
       checkedAt: input.ctx.now.toISOString(),
     });
@@ -423,8 +424,7 @@ export async function runHistory(
     return outcomeOf({ source, date, status, rows, stored, failures, counts, labelled });
   };
 
-  // No allowed machine-readable path: no request.
-  if (source.status !== 'export') {
+  if (!canReadStored(source)) {
     return done('robots', [], null, 0, false);
   }
   const zone =
@@ -436,13 +436,15 @@ export async function runHistory(
 
   let failures = 0;
   const previous =
-    (await listStoredExports(ctx, source)).find((stored) => stored.date === date) ?? null;
+    (await listReadableExports(ctx, source)).find((stored) => stored.date === date) ?? null;
   let stored = previous;
   // A host the fetcher refuses (a forbidden or link-only host, D-331) is the source's refusal, as
   // on the window path: no failure, and a stored export of the date is still read.
-  let refused = false;
+  let refused = source.status !== 'export';
   try {
-    stored = (await source.fetchDate(ctx, date, previous)) ?? previous;
+    if (!refused && (previous === null || !fromOwnerSave(previous))) {
+      stored = (await source.fetchDate(ctx, date, previous)) ?? previous;
+    }
   } catch (error) {
     if (error instanceof ForbiddenHostError) {
       refused = true;
@@ -469,7 +471,7 @@ export async function runHistory(
 
   // The date's newest export, or, for a source that stores one export per site of a date, the
   // newest download of each of its stored files, as the window path reads them.
-  const list = exportsByDate(await listStoredExports(ctx, source)).get(date) ?? [stored];
+  const list = exportsByDate(await listReadableExports(ctx, source)).get(date) ?? [stored];
   const { read, failed } = await readDateTallies(
     ctx,
     source,
@@ -492,7 +494,8 @@ export async function runHistory(
   const labelledExports = new Set<string>();
   if (pastWindow) {
     for (const item of read) {
-      if (await labelSeen(ctx, source, item.stored)) labelledExports.add(item.stored.objectKey);
+      if (!fromOwnerSave(item.stored) && (await labelSeen(ctx, source, item.stored)))
+        labelledExports.add(item.stored.objectKey);
     }
   }
   const labelled = labelledExports.size > 0;

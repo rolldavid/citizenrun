@@ -78,7 +78,7 @@ import { SOURCE as riBoeResults } from './ri.ts';
 import { scResults } from './sc.ts';
 import {
   exportsByDate,
-  listStoredExports,
+  listReadableExports,
   readDateTallies,
   readListing,
   writeListing,
@@ -94,6 +94,7 @@ import { SOURCE as vtSosResults } from './vt.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
 import { SOURCE as wySosResults } from './wy.ts';
+import { canReadStored, fromOwnerSave } from './verified-saves.ts';
 import { appendAll } from '../../lib/arrays.ts';
 
 export type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
@@ -568,14 +569,16 @@ function rowsOfDate(input: {
       magnitude,
       electionKey: contest.electionKey,
       turnoutClass,
-      certified: certifiedOf({
-        today: ctx.today,
-        contest,
-        date,
-        certifiedStated: item.certifiedStated,
-        certification: input.certification,
-        archivedCertification: input.archivedCertification,
-      }),
+      certified:
+        !fromOwnerSave(item.stored) &&
+        certifiedOf({
+          today: ctx.today,
+          contest,
+          date,
+          certifiedStated: item.certifiedStated,
+          certification: input.certification,
+          archivedCertification: input.archivedCertification,
+        }),
       sourceUrl: item.stored.url,
       checkedAt: ctx.now.toISOString(),
     });
@@ -704,27 +707,27 @@ async function runSource(
     return { source, rows, datasets, failures, status, dates, counts, years };
   };
 
-  // No allowed machine-readable path: no request.
-  if (source.status !== 'export') {
+  // A terms-only reader can use a reviewed manual copy without contacting the host.
+  if (source.status !== 'export' && !canReadStored(source)) {
     return done(source.status, [], 0, 0, {}, 0);
   }
 
   const { zone } = shared;
   const parse = input.parseContext;
   const localToday = localDateTime(ctx.now, zone).date;
-  let stored = newestByDate(await listStoredExports(ctx, source));
+  let stored = newestByDate(await listReadableExports(ctx, source));
   let failures = 0;
   // A host the fetcher refuses (a forbidden or link-only host, D-331) is the source's refusal, as a
   // source that ships as `terms` is: no further request, its stored exports still read, and the
   // state's other sources run on.
-  let refused = false;
+  let refused = source.status !== 'export';
   const logRefusal = (error: ForbiddenHostError): void => {
     ctx.log.warn('results_export.refused', { state, source: source.id, host: error.host });
   };
   // A source that lists its elections (the sites of data/clarity-elections.yaml, an archive's
   // index) adds them to the state's own; North Carolina's listing is read below.
   let ownList: readonly string[] | null = null;
-  if (state !== 'NC') {
+  if (state !== 'NC' && !refused) {
     try {
       ownList = await source.listDates(ctx);
     } catch (error) {
@@ -831,7 +834,8 @@ async function runSource(
       const previous = stored.get(date) ?? null;
       if (
         previous !== null &&
-        (!dueSet.has(date) ||
+        (fromOwnerSave(previous) ||
+          !dueSet.has(date) ||
           !stillUncertified(date, ctx.today, parse, input.certificationByElectionKey))
       ) {
         continue;
@@ -862,7 +866,7 @@ async function runSource(
   // Every stored export to rows, date by date. History mode reads the older ones too: its year
   // bounds what is asked for, never what the output holds, so it adds to the output and never
   // narrows it.
-  const exports = await listStoredExports(ctx, source);
+  const exports = await listReadableExports(ctx, source);
   stored = newestByDate(exports);
   const all: BResult[] = [];
   let read = 0;
@@ -1013,7 +1017,7 @@ export async function runStateResults(
   input: StateInput,
 ): Promise<StateResultsOutcome> {
   const sources = input.sources ?? STATE_RESULTS_SOURCES[state] ?? [];
-  const live = sources.some((source) => source.status === 'export');
+  const live = sources.some(canReadStored);
   const shared = {
     zone: live ? await stateZone(state) : FALLBACK_ZONE,
     facts: live

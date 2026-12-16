@@ -8,6 +8,13 @@ import { Hex64Schema, IsoDateSchema, IsoInstantSchema } from '@citizenrun/shared
 import { z } from 'zod';
 import { BucketKeyError, bucketKeys } from '../../lib/bucket.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import {
+  canReadStored,
+  fromOwnerSave,
+  matchesHash,
+  reviewedFor,
+  withVerifiedSaves,
+} from './verified-saves.ts';
 import { decodeText, withZip } from './read.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
@@ -287,6 +294,15 @@ export async function listStoredExports(
   return stored;
 }
 
+/** Exports the reader can use, including reviewed saves for dates missing from the native store. */
+export async function listReadableExports(
+  ctx: RunContext,
+  source: StateResultsSource,
+): Promise<readonly StoredExport[]> {
+  if (!canReadStored(source)) return [];
+  return withVerifiedSaves(ctx, source, await listStoredExports(ctx, source), EXPORT_MAX_BYTES);
+}
+
 async function readCachedTallies(ctx: RunContext, key: string): Promise<TalliesFile | null> {
   const bytes = await ctx.bucket.getBytes(key);
   if (bytes === null) return null;
@@ -386,6 +402,16 @@ export async function readDateTallies(
   const entries: CachedExport[] = [];
   let parsed = false;
   for (const stored of exports) {
+    if (fromOwnerSave(stored) && !reviewedFor(source, date, stored)) {
+      failed.push({
+        stored,
+        error: new ResultsFormatError(
+          source.id,
+          'the hand save is not reviewed for this election and source',
+        ),
+      });
+      continue;
+    }
     const hit = byObject.get(stored.objectKey);
     if (cacheHit(hit, source, stored)) {
       read.push({ stored, tallies: hit.tallies, certifiedStated: hit.certified_stated });
@@ -397,6 +423,10 @@ export async function readDateTallies(
       const raw = await ctx.bucket.getBytes(stored.objectKey);
       if (raw === null) {
         throw new ResultsFormatError(source.id, 'the stored export is missing');
+      }
+      // A private object may have changed since listing. Never parse different bytes as a reviewed capture.
+      if (fromOwnerSave(stored) && !matchesHash(raw, stored.sha256)) {
+        throw new ResultsFormatError(source.id, 'the reviewed results file has changed');
       }
       const tallies =
         source.parseStored === undefined
@@ -420,10 +450,12 @@ export async function readDateTallies(
     entries.push(entry);
   }
   const kept = new Set(entries.map((entry) => entry.object_key));
-  const stale = complete && [...byObject.keys()].some((objectKey) => !kept.has(objectKey));
+  // A hand save is a fallback, never authority to prune a native cache entry.
+  const replace = complete && !exports.some(fromOwnerSave);
+  const stale = replace && [...byObject.keys()].some((objectKey) => !kept.has(objectKey));
   if (parsed || stale) {
     const others = (cached?.exports ?? []).filter(
-      (entry) => entry.source_id !== source.id || (!complete && !kept.has(entry.object_key)),
+      (entry) => entry.source_id !== source.id || (!replace && !kept.has(entry.object_key)),
     );
     const file = TalliesFileSchema.parse({
       exports: [...others, ...entries].sort(

@@ -80,7 +80,7 @@ import {
   mergeResultRows,
   runStateResults,
 } from '../sources/state-results/index.ts';
-import { listStoredExports, readTallies } from '../sources/state-results/store.ts';
+import { listReadableExports, readTallies } from '../sources/state-results/store.ts';
 import type {
   ArchivedContest,
   InventoryResolveContext,
@@ -208,10 +208,7 @@ export const RESULTS_HISTORY_CHECK = 'results_history';
  */
 async function readNewestExport(ctx: RunContext, state: ResultsState): Promise<void> {
   for (const source of STATE_RESULTS_SOURCES[state] ?? []) {
-    if (source.status !== 'export') {
-      continue;
-    }
-    const newest = [...(await listStoredExports(ctx, source))].sort((a, b) =>
+    const newest = [...(await listReadableExports(ctx, source))].sort((a, b) =>
       byteOrder(b.date, a.date),
     )[0];
     if (newest !== undefined) {
