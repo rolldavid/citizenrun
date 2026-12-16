@@ -3905,30 +3905,41 @@ describe('the governing-body discovery jobs of pipeline-crawl.yml', () => {
   });
 });
 
-/** The container step that gives the CourtListener judges read its `bzip2` (courtlistener.ts). */
+/**
+ * The container step that gives the CourtListener readers their `bzip2`: the judges read of
+ * local-bodies (courtlistener.ts) and the federal judges' disclosures of the US documents
+ * (judicial-disclosures.ts).
+ */
 const BZIP2_INSTALL = 'apt-get update && apt-get install -y --no-install-recommends bzip2';
+/** The calls that can reach a CourtListener bulk file. */
+const BZIP2_READERS = [/pipeline local-bodies --state "\$STATE"/, /\bargs=\(records-documents /];
 
 describe('the jobs that unpack CourtListener bulk files', () => {
-  it('every container job that runs local-bodies installs bzip2 before it', () => {
+  it('every container job that runs local-bodies or records-documents installs bzip2 before it', () => {
     const found: string[] = [];
+    const contained: string[] = [];
     for (const file of readdirSync(join(repoRoot(), '.github', 'workflows'))) {
       if (!/^pipeline-.*\.yml$/.test(file)) continue;
       const flow = ConsumerWorkflowSchema.parse(parse(text(file)));
       for (const [id, entry] of Object.entries(flow.jobs)) {
         const steps = entry.steps ?? [];
         const reads = steps.findIndex((step) =>
-          /pipeline local-bodies --state "\$STATE"/.test(step.run ?? ''),
+          BZIP2_READERS.some((reader) => reader.test(step.run ?? '')),
         );
         if (reads === -1) continue;
         found.push(`${file} ${id}`);
         // On the runner the image has bzip2; the Playwright container does not.
         if (entry.container === undefined) continue;
+        contained.push(`${file} ${id}`);
         const installs = steps.findIndex((step) => step.run === BZIP2_INSTALL);
         expect(installs, `${file} ${id}`).toBeGreaterThan(-1);
         expect(installs, `${file} ${id}`).toBeLessThan(reads);
       }
     }
-    expect(found).toEqual(['pipeline-local.yml local-bodies']);
+    const readers = ['pipeline-local.yml local-bodies', 'pipeline-records.yml documents'];
+    expect(found.sort()).toEqual(readers);
+    // Both run in the container, the documents job for every scope (US among them).
+    expect(contained.sort()).toEqual(readers);
   });
 });
 

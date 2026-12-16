@@ -105,10 +105,15 @@ describe('pipeline-records workflow', () => {
       '41 9 3 * *',
     ]);
     expect(on.push).toBeUndefined();
+    // One run of the group at a time, and a waiting run keeps its place: a newer schedule or
+    // dispatch queues behind it instead of replacing it. The daily records workflow shares the
+    // group and its queue.
     expect(workflow(RECORDS).concurrency).toEqual({
       group: 'pipeline-records',
       'cancel-in-progress': false,
+      queue: 'max',
     });
+    expect(workflow(DAILY).concurrency).toEqual(workflow(RECORDS).concurrency);
     expect(workflow(RECORDS).permissions).toEqual({ contents: 'read' });
   });
 
@@ -613,6 +618,13 @@ describe('pipeline-records workflow', () => {
     const list = steps(documents);
     const check = list.findIndex((step) => step.id === 'documents');
     const changeTest = runOf(list[check] ?? {});
+    // The US scope's federal judges' disclosures unpack CourtListener's bulk files with the system
+    // bzip2, which the container lacks: the job installs it before the read.
+    const bzip2 = list.findIndex(
+      (step) => step.run === 'apt-get update && apt-get install -y --no-install-recommends bzip2',
+    );
+    expect(bzip2).toBeGreaterThan(-1);
+    expect(bzip2).toBeLessThan(check);
     // The schedule's run reads the scope only when it changed; a dispatch reads it in full.
     expect(changeTest.split('\n')[0]).toBe('set -o pipefail');
     expect(changeTest).toContain("scope_pattern='^(US|[A-Z]{2})$'");
