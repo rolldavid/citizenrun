@@ -2061,7 +2061,11 @@ type VoteWorld = {
 async function voteWorld(): Promise<VoteWorld> {
   const db = getTestDb();
   await setFlag('records_on', true);
-  const body = await insertRecordBody(db, { congress: 'us-house', stage: 'listed' });
+  const body = await insertRecordBody(db, {
+    congress: 'us-house',
+    stage: 'listed',
+    listedOn: '2026-01-05',
+  });
   const jurisdiction = await insertJurisdiction(db, {
     name: 'Fixture County',
     state: 'ZZ',

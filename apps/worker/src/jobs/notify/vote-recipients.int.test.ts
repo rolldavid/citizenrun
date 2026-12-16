@@ -31,7 +31,11 @@ const ISSUE_B = 'utility-bills';
 type Ref = { id: string; sourceKey: string };
 
 async function houseBody(stage = 'listed'): Promise<Ref> {
-  const body = await insertRecordBody(getTestDb(), { congress: 'us-house', stage });
+  const body = await insertRecordBody(getTestDb(), {
+    congress: 'us-house',
+    stage,
+    listedOn: '2026-01-05',
+  });
   return { id: body.id, sourceKey: body.sourceKey };
 }
 

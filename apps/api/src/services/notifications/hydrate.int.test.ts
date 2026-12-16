@@ -109,7 +109,11 @@ describe('hydration of registrations, votes and money', () => {
     await setFlag('records_on', true);
     const office = await houseOffice();
     const holder = await insertPerson(db(), { name: 'Fixture Holder' });
-    const body = await insertRecordBody(db(), { congress: 'us-house', stage: 'listed' });
+    const body = await insertRecordBody(db(), {
+      congress: 'us-house',
+      stage: 'listed',
+      listedOn: '2026-01-05',
+    });
     const measure = await insertMeasure(db(), { bodyId: body.id, identifier: 'H.R. 7' });
     const measureRef = { id: measure.id, sourceKey: measure.sourceKey };
     const version = await insertMeasureVersion(db(), { measure: measureRef });
