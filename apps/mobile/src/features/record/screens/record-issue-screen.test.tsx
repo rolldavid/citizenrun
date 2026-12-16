@@ -6,7 +6,7 @@ import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
-import { rule } from '@/ui/tokens';
+import { rule, size, space } from '@/ui/tokens';
 
 import { publicPageVisitor } from '../view-models/public-page-states';
 import * as fixtures from '../view-models/record-issue.fixtures';
@@ -296,6 +296,28 @@ describe('RecordIssueScreenView', () => {
         expect(follows(above, row)).toBe(true);
       }
     });
+  });
+
+  it("the list stands a step wider than the column, so a vote's receipt row is drawn whole", () => {
+    draw(fixtures.recordIssueDirected);
+    const step = `${String(space.x2)}px`;
+    // The receipt row's fill reaches a step past its words at each side.
+    const receipt = screen.getByTestId('record.vote-0-receipt');
+    const fill = receipt.parentElement;
+    expect(fill?.style.marginLeft).toBe(`-${step}`);
+    expect(fill?.style.marginRight).toBe(`-${step}`);
+    // The list, which clips at its own edge, reaches as far past the column.
+    const reach = screen.getByTestId('record.issue-list').parentElement;
+    expect(reach?.style.marginLeft).toBe(`-${step}`);
+    expect(reach?.style.marginRight).toBe(`-${step}`);
+    // Each part of the list keeps the column's edge: the same step inside, and the column's width.
+    const cell = screen.getByTestId('record.vote-0').parentElement;
+    const footers = screen.getByTestId('record.footers').parentElement;
+    for (const part of [cell, footers]) {
+      expect(part?.style.paddingLeft).toBe(step);
+      expect(part?.style.paddingRight).toBe(step);
+      expect(part?.style.maxWidth).toBe(`${String(size.officeContent + 2 * space.x2)}px`);
+    }
   });
 
   it('the detail sheet opens on receipt press and shows links, reports and share', () => {

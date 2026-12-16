@@ -139,7 +139,9 @@ describe('J-bundle.revert', () => {
     const reverted = captureLogs()
       .lines.filter((line) => line.parsed.event === 'bundle.reverted')
       .map((line) => line.parsed);
-    expect(reverted.map((line) => [line.bundleId, line.count])).toEqual([[first, 2]]);
+    expect(reverted.map((line) => [line.bundleId, line.count, line.keptCandidacies])).toEqual([
+      [first, 2, 0],
+    ]);
     expect(captureLogs().lines.some((line) => line.raw.includes(ADMIN_ID))).toBe(false);
   });
 

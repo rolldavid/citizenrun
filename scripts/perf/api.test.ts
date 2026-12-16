@@ -12,6 +12,7 @@ import {
   PERF_EMAIL,
   PERF_SEARCH_QUESTIONS,
   PerfArgsError,
+  RECORDS_CLIENT,
   SPACING_MS,
   TARGET_MS,
   buildRecord,
@@ -23,6 +24,7 @@ import {
   parsePerfApiArgs,
   readPeopleFile,
   recordPathFor,
+  recordsSchedule,
   serverTimingMs,
   writeRecordFile,
 } from './api.ts';
@@ -975,5 +977,205 @@ describe('the funding run (PC12C-39)', () => {
     const bad: PerfDeps = { ...h.deps, readText: () => Promise.resolve('fixture-not-an-id\n') };
     expect(await main(FUNDING_ARGS, bad)).toBe(2);
     expect(h.paths).toEqual([]);
+  });
+});
+
+describe('the records run (PC12C-39, E-REC-01)', () => {
+  const PEOPLE = 'p.txt';
+  const RECORDS_OUT = 'x.json';
+  const RECORDS_ARGS = [
+    '--base-url',
+    BASE,
+    '--records',
+    '--people-file',
+    PEOPLE,
+    '--out',
+    RECORDS_OUT,
+  ];
+  const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+  it('--records needs --people-file and --out', () => {
+    const noPeople = argsError(['--records', '--out', 'x.json']);
+    expect(noPeople.message).toContain('--people-file');
+    expect(noPeople.message).not.toContain('x.json');
+    const noOut = argsError(['--records', '--people-file', 'p.txt']);
+    expect(noOut.message).toContain('--out');
+    expect(noOut.message).not.toContain('p.txt');
+    expect(argsError(['--base-url', BASE, '--records', '--out', 'x.json']).message).toContain(
+      '--people-file',
+    );
+    expect(
+      argsError(['--base-url', BASE, '--records', '--people-file', 'p.txt']).message,
+    ).toContain('--out');
+  });
+
+  it('--records with --address or --funding is refused', () => {
+    for (const extra of ['--address', '--funding']) {
+      const error = argsError([...RECORDS_ARGS, extra]);
+      expect(error).toBeInstanceOf(PerfArgsError);
+      expect(error.message).toContain('--records');
+      expect(error.message).toContain(extra);
+    }
+    expect(argsError([...RECORDS_ARGS, '--budgets', 'PC12C-39']).message).toContain('--budgets');
+    expect(argsError([...RECORDS_ARGS, '--records']).message).toContain('--records');
+  });
+
+  it('--out needs a measuring mode', () => {
+    // A people file without --funding or --records names no measurement.
+    expect(
+      argsError(['--base-url', BASE, '--people-file', PEOPLE, '--out', RECORDS_OUT]).message,
+    ).toContain('--people-file');
+    const args = parsePerfApiArgs(RECORDS_ARGS);
+    expect(args.records).toBe(true);
+    expect(args.funding).toBe(false);
+    expect(args.address).toBe(false);
+    expect(args.peopleFile).toBe(PEOPLE);
+    expect(args.budgets).toEqual(['PC12C-39']);
+    expect(recordPathFor(args, 'PC12C-39')).toBe(RECORDS_OUT);
+    expect(parsePerfApiArgs(['--base-url', BASE, '--out', OUT]).records).toBe(false);
+  });
+
+  it('recordsSchedule requests each id twice, 400 ms apart', () => {
+    const ids = [uuid(3), uuid(1), uuid(2)];
+    const schedule = recordsSchedule(ids);
+    expect(schedule).toHaveLength(6);
+    expect(schedule.map((r) => r.path)).toEqual(
+      [...ids, ...ids].map((id) => `/v1/people/${id}/record`),
+    );
+    schedule.forEach((request, i) => {
+      expect(request.atMs).toBe(i * 400);
+      expect(request.method).toBe('GET');
+      expect(request.headers['X-OS-Client']).toBe('web');
+      expect(Object.keys(request.headers).map((k) => k.toLowerCase())).not.toContain('cookie');
+    });
+    expect(RECORDS_CLIENT).toBe('web');
+  });
+
+  it('recordsSchedule keeps at most 100 ids', () => {
+    const ids = Array.from({ length: 150 }, (_, i) => uuid(i));
+    const schedule = recordsSchedule(ids);
+    expect(schedule).toHaveLength(200);
+    const first = ids.slice(0, 100).map((id) => `/v1/people/${id}/record`);
+    expect(schedule.map((r) => r.path)).toEqual([...first, ...first]);
+    expect(readPeopleFile(ids.join('\n'))).toHaveLength(100);
+  });
+
+  function recordsHarness(status: (i: number) => number = () => 200, dur = 40) {
+    let clock = 0;
+    const starts: number[] = [];
+    const paths: string[] = [];
+    const headersSeen: Headers[] = [];
+    const printed: string[] = [];
+    const written = new Map<string, string>();
+    const deps: PerfDeps = {
+      readText: (path) =>
+        path === PEOPLE
+          ? Promise.resolve([uuid(1), uuid(2), '', uuid(3)].join('\n'))
+          : Promise.reject(new Error('no such file')),
+      fetch: (input: string | URL | Request, init?: RequestInit) => {
+        const url = new URL(
+          typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
+        );
+        starts.push(clock);
+        paths.push(`${init?.method ?? 'GET'} ${url.pathname}`);
+        headersSeen.push(new Headers(init?.headers));
+        clock += 5;
+        const code = status(paths.length - 1);
+        const headers = new Headers({ 'Content-Type': 'application/json' });
+        headers.set('Server-Timing', `app;dur=${String(dur)}`);
+        const body = code === 200 ? { bodies: [] } : { error: { code: 'not_found', message: 'x' } };
+        return Promise.resolve(new Response(JSON.stringify(body), { status: code, headers }));
+      },
+      sleep: (ms) => {
+        clock += ms;
+        return Promise.resolve();
+      },
+      nowMs: () => clock,
+      env: {},
+      writeFile: (path, text) => {
+        written.set(path, text);
+        return Promise.resolve();
+      },
+      print: (line) => {
+        printed.push(line);
+      },
+      gitSha: () => 'a'.repeat(40),
+      device: () => ({ kind: 'host', model: 'Fixture1,1', cpu: 'Fixture CPU', memoryGb: 16 }),
+    };
+    return { deps, starts, paths, headersSeen, printed, written };
+  }
+
+  it('reads each person twice, logged out as the web client, 400 ms apart', async () => {
+    const h = recordsHarness();
+    expect(await main([...RECORDS_ARGS, '--note', 'fixture run'], h.deps)).toBe(0);
+    const people = [uuid(1), uuid(2), uuid(3)];
+    expect(h.paths).toEqual([...people, ...people].map((id) => `GET /v1/people/${id}/record`));
+    for (let i = 1; i < h.starts.length; i += 1) {
+      expect((h.starts[i] ?? 0) - (h.starts[i - 1] ?? 0)).toBeGreaterThanOrEqual(400);
+    }
+    for (const headers of h.headersSeen) {
+      expect(headers.get('X-OS-Client')).toBe('web');
+      expect(headers.get('Authorization')).toBeNull();
+      expect(headers.get('Cookie')).toBeNull();
+    }
+    const record = JSON.parse(h.written.get(RECORDS_OUT) ?? '{}') as Record<string, unknown>;
+    expect(record).toMatchObject({
+      budget: 'PC12C-39',
+      route: 'E-REC-01',
+      environment: 'local',
+      sampleSize: 6,
+      statistic: { kind: 'nearest-rank p95', valueMs: 40 },
+      target: { lt: 250, unit: 'ms' },
+      pass: true,
+      notes: ['fixture run'],
+    });
+    expect(String(record.method)).toContain('/v1/people/:id/record');
+    for (const id of people) {
+      expect(h.printed.join('\n')).not.toContain(id);
+      expect(h.written.get(RECORDS_OUT)).not.toContain(id);
+    }
+  });
+
+  it('a records answer that is not 200 stops the run', async () => {
+    const h = recordsHarness((i) => (i === 2 ? 404 : 200));
+    expect(await main(RECORDS_ARGS, h.deps)).toBe(1);
+    expect(h.paths).toHaveLength(3);
+    expect(h.written.size).toBe(0);
+    const last = h.printed.at(-1) ?? '';
+    expect(last).toContain('404');
+    expect(last).toContain('index 2');
+    for (const id of [uuid(1), uuid(2), uuid(3)]) {
+      expect(h.printed.join('\n')).not.toContain(id);
+    }
+  });
+
+  it('PC12C-39 passes at a p95 of 249 ms and misses at 250 ms', () => {
+    // 200 samples, nearest rank: the 190th smallest decides.
+    const samples = (p95: number) => [
+      ...Array<number>(189).fill(10),
+      p95,
+      ...Array<number>(10).fill(900),
+    ];
+    const meta: RunMeta = { ...META, route: 'E-REC-01' };
+    const pass = buildRecord('PC12C-39', samples(249), meta);
+    expect(pass.pass).toBe(true);
+    expect(pass.statistic).toEqual({ kind: 'nearest-rank p95', valueMs: 249 });
+    expect(pass.budget).toBe('PC12C-39');
+    expect(pass.route).toBe('E-REC-01');
+    expect(pass.method).toContain('E-REC-01');
+    const miss = buildRecord('PC12C-39', samples(250), meta);
+    expect(miss.pass).toBe(false);
+    expect(miss.target).toEqual({ lt: 250, unit: 'ms' });
+    // The funding record keeps its shape: no route key.
+    expect(Object.keys(buildRecord('PC12C-39', samples(249), META))).not.toContain('route');
+  });
+
+  it('a records miss exits 1 and still writes its record', async () => {
+    const h = recordsHarness(() => 200, 260);
+    expect(await main(RECORDS_ARGS, h.deps)).toBe(1);
+    expect(JSON.parse(h.written.get(RECORDS_OUT) ?? '{}')).toMatchObject({
+      pass: false,
+      route: 'E-REC-01',
+    });
   });
 });

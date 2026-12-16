@@ -127,10 +127,10 @@ function runOf(bucket: DataBucket, fetcher: Fetcher) {
 }
 
 /** A made-up detail.xml of a county site, for the cases the saved file does not show. */
-function zzCountyXml(contests: string): Uint8Array {
+function zzCountyXml(contests: string, election = '2024 Primary'): Uint8Array {
   return Buffer.from(
     '<?xml version="1.0"?>\r\n<ElectionResult>\r\n<Timestamp>1/1/2024 1:00:00 PM EST</Timestamp>\r\n' +
-      '<ElectionName>2024 Primary</ElectionName>\r\n<ElectionDate>4/23/2024</ElectionDate>\r\n' +
+      `<ElectionName>${election}</ElectionName>\r\n<ElectionDate>4/23/2024</ElectionDate>\r\n` +
       '<Region>Fixture</Region>\r\n<VoterTurnout totalVoters="10" ballotsCast="5" voterTurnout="50.00"><Precincts /></VoterTurnout>\r\n' +
       contests +
       '</ElectionResult>\r\n',
@@ -245,6 +245,51 @@ describe('the Clarity detail XML', () => {
     );
     expect(only?.partyText).toBe('Democratic Party');
     expect(only?.electionLabel).toBe('2024 Primary');
+  });
+
+  it('a joint primary’s contest naming no party takes the one party its candidates carry', () => {
+    const list = parseClarityDetailXml(
+      zzCountyXml(
+        '<Contest key="1" text="Fixture County Judge" voteFor="1" isQuestion="false">' +
+          '<Choice key="1" text="Fixture Candidate A" party="REP" totalVotes="5" />' +
+          '<Choice key="2" text="Fixture Candidate B" party="REP" totalVotes="4" />' +
+          '<Choice key="3" text="Fixture Candidate C (Write-In)" totalVotes="1" /></Contest>\r\n' +
+          '<Contest key="2" text="Fixture County Judge" voteFor="1" isQuestion="false">' +
+          '<Choice key="4" text="Fixture Candidate D" party="DEM" totalVotes="6" /></Contest>\r\n' +
+          '<Contest key="3" text="Fixture School Director" voteFor="1" isQuestion="false">' +
+          '<Choice key="5" text="Fixture Candidate E" party="DEM" totalVotes="3" />' +
+          '<Choice key="6" text="Fixture Candidate F" party="REP" totalVotes="2" /></Contest>\r\n' +
+          '<Contest key="4" text="Fixture Judge of Election" voteFor="1" isQuestion="false">' +
+          '<Choice key="7" text="Fixture Candidate G" party="NON" totalVotes="2" /></Contest>\r\n',
+      ),
+    );
+    expect(list.map((t) => [t.contestName, t.partyText])).toEqual([
+      ['Fixture County Judge', 'REP'],
+      ['Fixture County Judge', 'DEM'],
+      // Cross-filed candidates of two parties, or a code that is no party: not read.
+      ['Fixture Judge of Election', null],
+      ['Fixture School Director', null],
+    ]);
+  });
+
+  it('a one-party primary’s contest takes the party the election names, and a general’s none', () => {
+    const contest =
+      '<Contest key="1" text="Fixture Sheriff" voteFor="1" isQuestion="false">' +
+      '<Choice key="1" text="Fixture Candidate A" totalVotes="5" /></Contest>\r\n';
+    const [republican] = parseClarityDetailXml(zzCountyXml(contest, '2020 Republican Primary'));
+    expect(republican?.partyText).toBe('REP');
+    const [democratic] = parseClarityDetailXml(zzCountyXml(contest, '2020 DEM Primary Runoff'));
+    expect(democratic?.partyText).toBe('DEM');
+    const [joint] = parseClarityDetailXml(zzCountyXml(contest, '2020 Primary'));
+    expect(joint?.partyText).toBeNull();
+    const [general] = parseClarityDetailXml(
+      zzCountyXml(
+        '<Contest key="1" text="Fixture Sheriff" voteFor="1" isQuestion="false">' +
+          '<Choice key="1" text="Fixture Candidate A" party="REP" totalVotes="5" /></Contest>\r\n',
+        '2024 General Election',
+      ),
+    );
+    expect(general?.partyText).toBeNull();
   });
 
   it('a file that is not a detail XML, or of the other scope, is refused', async () => {

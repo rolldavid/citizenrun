@@ -186,6 +186,8 @@ describe('kindFromLabel', () => {
     expect(kindFromLabel('Runoff')).toBe('general_runoff');
     expect(kindFromLabel('Primary Runoff')).toBe('primary_runoff');
     expect(kindFromLabel('Local Election')).toBe('general');
+    expect(kindFromLabel('2023 Consolidated')).toBe('general');
+    expect(kindFromLabel('Consolidated Election')).toBe('general');
     expect(kindFromLabel('Constitutional Amendment')).toBeNull();
     expect(kindFromLabel(null)).toBeNull();
   });

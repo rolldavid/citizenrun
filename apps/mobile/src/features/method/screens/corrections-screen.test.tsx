@@ -223,6 +223,25 @@ describe('CorrectionsScreenView', () => {
       'November 4, 2026',
       'October 28, 2026',
     ]);
+    // Each row opens with its day in words, ahead of what changed.
+    const days = [
+      'Wednesday, November 18, 2026',
+      'Thursday, November 12, 2026',
+      'Wednesday, November 4, 2026',
+      'Wednesday, October 28, 2026',
+    ];
+    drawn.forEach((row, index) => {
+      const day = days[index] ?? '';
+      const subject = subjects[index];
+      const opening = within(row).getAllByText(day)[0];
+      expect(opening?.textContent, String(index)).toBe(day);
+      expect(
+        opening !== undefined && subject !== undefined
+          ? opening.compareDocumentPosition(subject) & Node.DOCUMENT_POSITION_FOLLOWING
+          : 0,
+        String(index),
+      ).not.toBe(0);
+    });
     // The two kinds read their own sentences.
     expect(drawn[0]?.textContent).toContain('Label changed on');
     expect(drawn[1]?.textContent).toContain(
