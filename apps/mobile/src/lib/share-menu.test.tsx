@@ -402,6 +402,34 @@ describe('useShareMenu', () => {
     expect(events).toEqual([]);
   });
 
+  it('drops a successful share when the tracker stops and restarts', async () => {
+    const sink = vi.fn();
+    const stop = setFeedEventSink(sink);
+    const hook = mount();
+    await act(async () => {
+      hook.result.current.open(POST_REQUEST, { feedOrigin: ORIGIN });
+      await Promise.resolve();
+    });
+    let finish = () => {};
+    vi.spyOn(share, 'shareLink').mockReturnValue(
+      new Promise<ShareOutcome>((resolve) => {
+        finish = () => {
+          resolve('shared');
+        };
+      }),
+    );
+    await select(hook, 'shareLink');
+    hook.unmount();
+    stop();
+    const unregister = setFeedEventSink(sink);
+    await act(async () => {
+      finish();
+      await Promise.resolve();
+    });
+    unregister();
+    expect(sink).not.toHaveBeenCalled();
+  });
+
   it('closing releases both prepared shares', async () => {
     const prepare = vi.spyOn(share, 'prepare');
     const release = vi.spyOn(share, 'release');
