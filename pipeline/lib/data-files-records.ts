@@ -771,7 +771,9 @@ export function auditBodyKeyOfStem(stem: string): string {
 export function loadRecordsAudits(dir: string): ReadonlyMap<string, RecordsAuditsFile> {
   const folder = join(dir, AUDITS_DIR);
   const out = new Map<string, RecordsAuditsFile>();
-  collectProblems(yamlFilesSync(folder), (name) => {
+  // A state's minutes draws (`minutes-<ST>.yaml`, DATA-records-minutes-audits) have their own loader.
+  const bodyFiles = yamlFilesSync(folder).filter((name) => !/^minutes-[A-Z]{2}\.yaml$/.test(name));
+  collectProblems(bodyFiles, (name) => {
     const path = join(folder, name);
     const file = parseDataFile(readFile(path), path, RecordsAuditsFileSchema);
     if (auditBodyKeyOfStem(name.slice(0, -'.yaml'.length)) !== file.body) {

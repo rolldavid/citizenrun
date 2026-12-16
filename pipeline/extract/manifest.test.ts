@@ -3,7 +3,13 @@
 import { describe, expect, it } from 'vitest';
 import { labelEntry } from '../records/label-queue.fixtures.ts';
 import { customIdForLabel } from '../records/label-queue.ts';
-import { LabelManifestSchema, labelItemSubject, labelSubjectOf } from './manifest.ts';
+import {
+  LabelManifestSchema,
+  ManifestSchema,
+  MinutesManifestSchema,
+  labelItemSubject,
+  labelSubjectOf,
+} from './manifest.ts';
 
 const ORDER_KEY = 'exec:US:executive_order:14999';
 const CREATED_AT = '2026-12-01T12:00:00.000Z';
@@ -88,5 +94,61 @@ describe('the label manifest subject', () => {
     );
     expect(labelSubjectOf({ version_key: 'us-house:fixture-version:ih' })).toBe('measure_version');
     expect(labelSubjectOf({ version_key: null })).toBe('measure_version');
+  });
+});
+
+describe('the minutes manifest', () => {
+  const SHA = 'a'.repeat(64);
+
+  function minutesManifest(itemFields: Readonly<Record<string, unknown>> = {}) {
+    const entry = labelEntry('minutes_b', SHA);
+    return {
+      run_id: 'run-1-minutes',
+      created_at: CREATED_AT,
+      purpose: 'minutes',
+      model: 'claude-haiku-5-5',
+      prompt_versions: { A: 'minutes-a-v1', B: 'minutes-b-v1' },
+      batch_id: null,
+      items: [
+        {
+          custom_id: customIdForLabel(entry),
+          kind: 'minutes_b',
+          text_sha256: SHA,
+          body: entry.body,
+          attempt: 1,
+          entry,
+          reserved_micro_usd: 800,
+          ...itemFields,
+        },
+      ],
+    };
+  }
+
+  it('a minutes pass is an item of a minutes manifest, never of a label manifest', () => {
+    expect(MinutesManifestSchema.safeParse(minutesManifest()).success).toBe(true);
+    expect(ManifestSchema.parse(minutesManifest()).purpose).toBe('minutes');
+    // The label manifest's items take the label kinds only.
+    const entry = labelEntry('minutes_a', SHA);
+    expect(
+      manifestWith({ kind: 'minutes_a', custom_id: customIdForLabel(entry), entry }).success,
+    ).toBe(false);
+  });
+
+  it('the custom id, the kind and the queue entry agree', () => {
+    expect(
+      MinutesManifestSchema.safeParse(minutesManifest({ custom_id: `M${'a'.repeat(40)}A` }))
+        .success,
+    ).toBe(false);
+    expect(
+      MinutesManifestSchema.safeParse(minutesManifest({ entry: labelEntry('minutes_a', SHA) }))
+        .success,
+    ).toBe(false);
+    expect(MinutesManifestSchema.safeParse(minutesManifest({ attempt: 2 })).success).toBe(false);
+    expect(
+      MinutesManifestSchema.safeParse({
+        ...minutesManifest(),
+        prompt_versions: { A: 'minutes-a-v1', B: 'minutes-a-v1' },
+      }).success,
+    ).toBe(false);
   });
 });

@@ -1,7 +1,9 @@
 // The local stage's client state, `pipeline-state/records/legistar-clients.json`
 // (PIPE-records-legistar; OPS-data-bucket-layout): per client slug, its main body, whether it ever
 // had events, its last event, the last run whose head pass completed, how far its backfill has
-// come and the head window's events with their last change. It holds no name and no vote value.
+// come, the head window's events with their last change and the head mark (the greatest event
+// change it has read, from which the daily head pass asks only for changed events). It holds no
+// name and no vote value.
 // The stage writes it only after every state's `_meta.json` of the run.
 import { IsoDateSchema, IsoInstantSchema, text } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -25,6 +27,11 @@ export const LegistarClientStateSchema = z.strictObject({
   head_marks: z
     .array(z.strictObject({ event_id: DigitsSchema, last_modified: IsoInstantSchema.nullable() }))
     .max(HEAD_MARKS_MAX),
+  /**
+   * The head mark (D-945): the greatest `EventLastModifiedUtc` the client's completed head passes
+   * have read. Absent or null: the next head pass reads the 42-day window.
+   */
+  head_modified_after: IsoInstantSchema.nullable().optional(),
 });
 
 export const LegistarClientsStateSchema = z.strictObject({

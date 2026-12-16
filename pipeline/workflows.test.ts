@@ -963,8 +963,15 @@ const AI_ENV = {
   AI_BUDGET_USD: '${{ vars.AI_BUDGET_USD }}',
   AI_LABELS_BUDGET_USD: '${{ vars.AI_LABELS_BUDGET_USD }}',
 };
-/** The daily submit job's env: the AI env and the `donors` sub-cap its donor step reads (D-946). */
-const SUBMIT_ENV = { ...AI_ENV, AI_DONORS_BUDGET_USD: '${{ vars.AI_DONORS_BUDGET_USD }}' };
+/**
+ * The daily submit job's env: the AI env, the `minutes` sub-cap its minutes step reads (D-942 O-Q)
+ * and the `donors` sub-cap its donor step reads (D-946).
+ */
+const SUBMIT_ENV = {
+  ...AI_ENV,
+  AI_MINUTES_BUDGET_USD: '${{ vars.AI_MINUTES_BUDGET_USD }}',
+  AI_DONORS_BUDGET_USD: '${{ vars.AI_DONORS_BUDGET_USD }}',
+};
 const ONE_WRITER = { group: 'pipeline-ai', 'cancel-in-progress': false };
 /** The label stage6Jobs gives the phrases-draft job. */
 const PHRASES_JOB = 'pipeline-ai-submit.yml phrases-draft';
@@ -1132,6 +1139,7 @@ describe('the stage 6 workflows', () => {
     expect(runs(submit, 'ai-submit')).toEqual([
       'pnpm run pipeline ai-submit',
       'pnpm run pipeline ai-submit --kind label',
+      'pnpm run pipeline ai-submit --kind minutes',
       'pnpm run pipeline ai-submit --kind donor',
     ]);
     expect(runs(submit, 'ai-submit-urgent')).toEqual(['pnpm run pipeline ai-submit --urgent']);
@@ -1170,10 +1178,10 @@ describe('the stage 6 workflows', () => {
       expect(entry.steps[0]?.uses, label).toBe(CHECKOUT);
       expect(entry.steps[1]?.uses, label).toBe('./.github/actions/setup');
       // The phrases-draft job also uploads its draft after the command; the daily submit job
-      // submits the labels queue and then the donor queue after the pages; the crawl job runs
-      // the forms change guard.
+      // submits the labels queue, then the minutes passes and the donor queue after the pages; the
+      // crawl job runs the forms change guard.
       expect(entry.steps.length, label).toBe(
-        label === SUBMIT_JOB ? 5 : label === PHRASES_JOB || label === CRAWL_JOB ? 4 : 3,
+        label === SUBMIT_JOB ? 6 : label === PHRASES_JOB || label === CRAWL_JOB ? 4 : 3,
       );
       expect(entry.steps[2]?.uses, label).toBeUndefined();
       expect(entry.steps[2]?.run, label).toMatch(/^(if .*; then )?pnpm run pipeline /);
@@ -1339,7 +1347,7 @@ describe('the stage 6 workflows', () => {
     for (const flow of [submit, collect]) {
       expect(flow.env, flow.name).toBeUndefined();
       for (const [id, entry] of Object.entries(flow.jobs)) {
-        // Only the daily submit runs the donor step, so only it receives the donors sub-cap.
+        // Only the daily submit runs the minutes and donor steps, so only it gets their sub-caps.
         const expected = flow === submit && id === 'ai-submit' ? SUBMIT_ENV : AI_ENV;
         expect(entry.env, `${flow.name} ${id}`).toEqual(expected);
       }
@@ -1422,22 +1430,26 @@ describe('the stage 6 workflows', () => {
     }
   });
 
-  it('the daily ai-submit job runs ai-submit --kind label after the page submit', () => {
+  it('the daily ai-submit job runs ai-submit --kind label after the page submit, then --kind minutes', () => {
     const steps = job(submit, 'ai-submit').steps;
     expect(steps[2]?.run?.trim()).toBe('pnpm run pipeline ai-submit');
     expect(steps[3]?.run?.trim()).toBe('pnpm run pipeline ai-submit --kind label');
     expect(steps[3]?.uses).toBeUndefined();
+    expect(steps[4]?.run?.trim()).toBe('pnpm run pipeline ai-submit --kind minutes');
+    expect(steps[4]?.uses).toBeUndefined();
   });
 
   it('ai-submit --kind donor runs after the label step in the pipeline-ai group', () => {
     const entry = job(submit, 'ai-submit');
     const commands = entry.steps.map((step) => step.run?.trim() ?? '');
     const label = commands.indexOf('pnpm run pipeline ai-submit --kind label');
+    const minutes = commands.indexOf('pnpm run pipeline ai-submit --kind minutes');
     const donor = commands.indexOf('pnpm run pipeline ai-submit --kind donor');
     expect(label).toBeGreaterThan(-1);
-    // Right after the labels, as the last step, with no condition: without the key or with the
-    // model switched off the command itself skips and the job passes.
-    expect(donor).toBe(label + 1);
+    // After the labels and the minutes passes, as the last step, with no condition: without the
+    // key or with the model switched off the command itself skips and the job passes.
+    expect(minutes).toBe(label + 1);
+    expect(donor).toBe(minutes + 1);
     expect(donor).toBe(entry.steps.length - 1);
     expect(entry.steps[donor]?.if).toBeUndefined();
     expect(entry.concurrency).toEqual(ONE_WRITER);
@@ -3530,7 +3542,15 @@ describe('the records workflow', () => {
       const other = { schedule: '', name: 'workflow_dispatch', command };
       expect(holds(condition('committees'), other), command).toBe(false);
     }
-    for (const cron of ['11 7 * * *', '19 8 * * 3', DOCUMENTS_DAILY, '17 6 * * *', '29 9 * * 6']) {
+    for (const cron of [
+      '11 7 * * *',
+      '19 8 * * 3',
+      DOCUMENTS_DAILY,
+      '17 6 * * *',
+      '29 9 * * *',
+      '17 16 * * *',
+      '41 9 3 * *',
+    ]) {
       expect(holds(condition('committees'), { ...daily, schedule: cron }), cron).toBe(false);
     }
     // The dispatch job's script refuses the command if it were ever reached.

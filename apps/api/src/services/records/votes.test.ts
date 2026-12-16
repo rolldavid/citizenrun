@@ -27,6 +27,8 @@ function labelled(overrides: Partial<LabelledVoteRow> = {}): LabelledVoteRow {
     passed: true,
     notCountedReason: null,
     rollCallUrl: 'https://clerk.house.gov/votes/1',
+    readFrom: 'structured',
+    sourceQuote: null,
     votedVersionId: 'v-voted',
     measureId: 'm-1',
     measureKey: 'congress:200:hr:1',
