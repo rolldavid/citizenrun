@@ -221,6 +221,10 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] Bundle {{version}} waits for approval',
       body: 'Bundle {{version}} crossed a hold threshold. Approve or reject it in the Bundles screen.',
     },
+    modelRejected: {
+      subject: '[{{appName}} {{env}}] Model {{name}} {{version}} rejected',
+      body: 'The model failed registration: {{reason}}.',
+    },
     costProjection: {
       subject: '[{{appName}} {{env}}] Cost projection over threshold: {{line}}',
       body: '{{line}} is at {{value}} and projected at {{projected}}, over its threshold of {{threshold}}.',
