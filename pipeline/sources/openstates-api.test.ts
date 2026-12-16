@@ -1,18 +1,27 @@
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Logger } from '@citizenrun/shared';
 import { afterEach, describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import type { PipelineEnv } from '../env.ts';
 import { makeFetcher, removeStateDirs, robotsAnswer } from '../lib/fetch/test-fakes.ts';
 import type { Handler } from '../lib/fetch/test-fakes.ts';
+import { repoRoot } from '../lib/paths.ts';
 import { createRunContext } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { FIXTURE_ENV, quietLog } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import {
+  OPENSTATES_ACCOUNT_DAILY_LIMIT,
+  OPENSTATES_ACCOUNT_MINUTE_LIMIT,
   OPENSTATES_API_HOST,
   OPENSTATES_DAILY_BUDGET,
+  OPENSTATES_DAILY_STATES_MAX,
+  OPENSTATES_PARALLEL_STATES,
+  OPENSTATES_RESERVED_REQUESTS,
   billsUrl,
+  dailyStateBudget,
   openstatesApiKey,
   readUpdatedBills,
   updatedSinceParam,
@@ -194,10 +203,12 @@ describe('readUpdatedBills', () => {
   it('pages until the last page', async () => {
     const { fetcher, transport, bucket } = await makeFetcher({ handler: pagesHandler(3) });
     const ctx = context(fetcher, bucket);
+    // A budget above the three pages, so the last page ends the read and not the budget.
     const read = await readUpdatedBills(ctx, {
       jurisdiction: JURISDICTION,
       session: '2026',
       since: SINCE,
+      budget: 10,
     });
     if (read.skipped !== null) throw new Error('read skipped');
     expect(read.complete).toBe(true);
@@ -315,5 +326,82 @@ describe('readUpdatedBills', () => {
     if (read.skipped !== null) throw new Error('read skipped');
     expect(read.stop).toBe('failed');
     expect(read.status).toBe(400);
+  });
+});
+
+describe('the daily budget', () => {
+  const DEFAULT_TIER = { daily: 250, minute: 10, reserved: 50, states: 51, parallel: 5 };
+
+  it("is calibrated to the account's limits, on the default tier until another is recorded", () => {
+    expect(OPENSTATES_ACCOUNT_DAILY_LIMIT).toBe(250);
+    expect(OPENSTATES_ACCOUNT_MINUTE_LIMIT).toBe(10);
+    expect(OPENSTATES_DAILY_BUDGET).toBe(
+      dailyStateBudget({
+        daily: OPENSTATES_ACCOUNT_DAILY_LIMIT,
+        minute: OPENSTATES_ACCOUNT_MINUTE_LIMIT,
+        reserved: OPENSTATES_RESERVED_REQUESTS,
+        states: OPENSTATES_DAILY_STATES_MAX,
+        parallel: OPENSTATES_PARALLEL_STATES,
+      }),
+    );
+    expect(dailyStateBudget(DEFAULT_TIER)).toBe(2);
+    expect(OPENSTATES_DAILY_BUDGET).toBeGreaterThan(0);
+  });
+
+  it('every state spending its whole budget stays under the day, less the reserve', () => {
+    expect(
+      OPENSTATES_DAILY_STATES_MAX * OPENSTATES_DAILY_BUDGET + OPENSTATES_RESERVED_REQUESTS,
+    ).toBeLessThanOrEqual(OPENSTATES_ACCOUNT_DAILY_LIMIT);
+    expect(OPENSTATES_RESERVED_REQUESTS).toBeGreaterThan(0);
+  });
+
+  it('the state jobs running at once, each spending its whole budget, stay under the minute', () => {
+    expect(OPENSTATES_PARALLEL_STATES * OPENSTATES_DAILY_BUDGET).toBeLessThanOrEqual(
+      OPENSTATES_ACCOUNT_MINUTE_LIMIT,
+    );
+  });
+
+  it('takes the tighter of the two limits', () => {
+    // The day binds: (1000 - 50) / 51 = 18, the minute 400 / 5 = 80.
+    expect(dailyStateBudget({ ...DEFAULT_TIER, daily: 1000, minute: 400 })).toBe(18);
+    // The minute binds: 40 / 5 = 8 against the day's 18.
+    expect(dailyStateBudget({ ...DEFAULT_TIER, daily: 1000, minute: 40 })).toBe(8);
+    // Fewer states share the day: (250 - 50) / 10 = 20, the minute still 2.
+    expect(dailyStateBudget({ ...DEFAULT_TIER, states: 10 })).toBe(2);
+    expect(dailyStateBudget({ ...DEFAULT_TIER, states: 10, minute: 1000 })).toBe(20);
+  });
+
+  it('never goes below zero, and nothing to share among sends nothing', () => {
+    expect(dailyStateBudget({ ...DEFAULT_TIER, reserved: 300 })).toBe(0);
+    expect(dailyStateBudget({ ...DEFAULT_TIER, daily: 40 })).toBe(0);
+    expect(dailyStateBudget({ ...DEFAULT_TIER, minute: 4 })).toBe(0);
+    expect(dailyStateBudget({ ...DEFAULT_TIER, states: 0 })).toBe(0);
+    expect(dailyStateBudget({ ...DEFAULT_TIER, parallel: 0 })).toBe(0);
+    expect(dailyStateBudget({ ...DEFAULT_TIER, daily: Number.NaN })).toBe(0);
+    expect(dailyStateBudget({ ...DEFAULT_TIER, states: Number.POSITIVE_INFINITY })).toBe(0);
+    // A negative reserve keeps nothing back and never adds to the day: 250 / 51 = 4.
+    expect(dailyStateBudget({ ...DEFAULT_TIER, reserved: -500, minute: 1000 })).toBe(4);
+  });
+
+  it("assumes as many state jobs at once as the daily states matrix's max-parallel", () => {
+    const flow = parse(
+      readFileSync(join(repoRoot(), '.github', 'workflows', 'pipeline-records-daily.yml'), 'utf8'),
+    ) as { jobs: Record<string, { strategy?: { 'max-parallel'?: unknown } }> }; // the workflow file's jobs map
+    expect(flow.jobs['states']?.strategy?.['max-parallel']).toBe(OPENSTATES_PARALLEL_STATES);
+  });
+
+  it('a state read with no budget given sends no more than the calibrated budget', async () => {
+    const { fetcher, transport, bucket } = await makeFetcher({ handler: pagesHandler(10) });
+    const ctx = context(fetcher, bucket);
+    const read = await readUpdatedBills(ctx, {
+      jurisdiction: JURISDICTION,
+      session: '2026',
+      since: SINCE,
+    });
+    if (read.skipped !== null) throw new Error('read skipped');
+    expect(read.stop).toBe('budget');
+    expect(read.requests).toBe(OPENSTATES_DAILY_BUDGET);
+    expect(read.bills).toHaveLength(OPENSTATES_DAILY_BUDGET);
+    expect(transport.pages(OPENSTATES_API_HOST)).toHaveLength(OPENSTATES_DAILY_BUDGET);
   });
 });
