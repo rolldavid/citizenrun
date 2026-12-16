@@ -968,13 +968,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.house.mi.gov/ContactUs/ClerksOffice
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-11
   minutes_url: null
-  official_hosts: [legislature.mi.gov, senate.michigan.gov]
+  official_hosts: [legislature.mi.gov, www.legislature.mi.gov, senate.michigan.gov]
   sort: 1830
 - key: mi-senate
   name: Michigan Senate
@@ -986,13 +986,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://senate.michigan.gov/information/general-information/
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-11
   minutes_url: null
-  official_hosts: [legislature.mi.gov, senate.michigan.gov]
+  official_hosts: [legislature.mi.gov, www.legislature.mi.gov, senate.michigan.gov]
   sort: 1840
 - key: mn-house
   name: Minnesota House of Representatives
