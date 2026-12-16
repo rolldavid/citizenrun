@@ -2,7 +2,7 @@ import type { Db, FlagReader, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 
 // The recipients of a `new_candidacy` event (J-notify.event steps 1 and 2: the
-// `new_filing` and `claim_prompt` rows; R-070, R-002, D-356). There is no actor, so no block test applies.
+// `new_filing` and `claim_prompt` rows; D-356). There is no actor, so no block test applies.
 
 export type NewCandidacyFanout = {
   officeId: string;
@@ -15,14 +15,14 @@ export type NewCandidacyFanout = {
 /** Why a new candidacy notifies nobody now. */
 export type NewCandidacyDrop = 'gone' | 'not_notifiable' | 'reported' | 'bundle_not_loaded';
 
-/** The candidacy statuses that notify nobody: a committee is not a candidacy yet (R-002). */
+/** The candidacy statuses that notify nobody: a committee is not a candidacy yet. */
 const SILENT_STATUSES: ReadonlySet<string> = new Set([
   'committee_registered',
   'withdrawn',
   'disqualified',
 ]);
 
-/** The claim statuses after which a declarer is not asked "Is this you?" again (R-070). */
+/** The claim statuses after which a declarer is not asked "Is this you?" again. */
 const ASKED_CLAIM_STATUSES = ['pending', 'approved', 'rejected'] as const;
 
 type Subject = {
@@ -62,7 +62,7 @@ async function subjectOf(
   if (subject.reported) {
     return { dropped: 'reported' };
   }
-  // A reverted bundle cancels its notices (R-058).
+  // A reverted bundle cancels its notices.
   if (input.bundleId !== null && subject.bundle_status !== 'loaded') {
     return { dropped: 'bundle_not_loaded' };
   }

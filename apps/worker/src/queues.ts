@@ -244,8 +244,8 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: '',
     missed: 'skip',
   },
-  // The 24-hour report clock and the removal requests' 48-hour and business-day clocks (T:963,
-  // D-353). The key is also the singleton key, so a queued hourly run never refuses the digest.
+  // The 24-hour report clock and the removal requests' 48-hour and business-day clocks
+  // (D-353). The key is also the singleton key, so a queued hourly run never refuses the digest.
   {
     id: 'S-reports.sla.hourly',
     queue: 'reports.sla',
@@ -299,7 +299,7 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: '',
     missed: 'once',
   },
-  // Every 5 minutes: a filings-only bundle is read within minutes of its publication (R-001, D-083).
+  // Every 5 minutes: a filings-only bundle is read within minutes of its publication (D-083).
   {
     id: 'S-filings.poll',
     queue: 'filings.poll',

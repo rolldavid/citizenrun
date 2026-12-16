@@ -848,7 +848,7 @@ async function recipientsOf(
 }
 
 // A new candidacy: `claim_prompt` to the declarers the prompt is for, `new_filing` to the office's
-// followers and the other declarers (R-070). No actor, no email; pushes per the
+// followers and the other declarers. No actor, no email; pushes per the
 // recipient's settings, `new_filing` debounced 60 seconds per user (PC04-27).
 async function newCandidacy(payload: NewCandidacyEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;

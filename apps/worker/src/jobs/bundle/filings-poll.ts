@@ -7,7 +7,7 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
 import { isMissingObject } from './io.ts';
 
-// J-filings.poll (D-083, R-001): starts the load of a newer filings-only bundle the filings pointer
+// J-filings.poll (D-083): starts the load of a newer filings-only bundle the filings pointer
 // names, so hourly lists are read within minutes of their publication.
 
 export const FILINGS_POINTER_KEY = 'bundles/index/filings.json';

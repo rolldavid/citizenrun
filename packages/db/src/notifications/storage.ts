@@ -342,7 +342,7 @@ export function newFilingRow(input: {
   };
 }
 
-/** The pinned "Is this you?" row a new candidacy gives a declarer (R-070); no actor. Throws on a bad id. */
+/** The pinned "Is this you?" row a new candidacy gives a declarer; no actor. Throws on a bad id. */
 export function claimPromptRow(input: {
   candidacyId: string;
   officeId: string;

@@ -506,7 +506,7 @@ export async function sqlGates(
   kind: 'full' | 'filings' = 'full',
 ): Promise<GateResult[]> {
   if (kind === 'filings') {
-    // A filings bundle runs no shrink gate (R-001) and has no reference ids or tracks; its rows'
+    // A filings bundle runs no shrink gate and has no reference ids or tracks; its rows'
     // only key-like field, office_hint, may name an unknown office (PIPE-loader-gates).
     return [await referencesGate(db, bundleId, files, report)];
   }

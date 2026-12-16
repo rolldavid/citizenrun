@@ -238,7 +238,7 @@ function deadlineChangedText(row: DeadlineChangedRow, t: NotificationsT): PushTe
 }
 
 // A push group of new filings is the rows of one office (PC04-53); `count` is the rows. Any row
-// about a private declaration's office keeps the push generic and the link on the profile (R-113).
+// about a private declaration's office keeps the push generic and the link on the profile.
 function newFilingText(rows: readonly NewFilingRow[], t: NotificationsT): PushText {
   const newest = rows[0];
   if (newest === undefined) {
