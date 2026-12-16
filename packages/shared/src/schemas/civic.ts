@@ -181,12 +181,29 @@ export const FilingStatusSchema = z
 
 export type FilingStatus = z.infer<typeof FilingStatusSchema>;
 
-/** The sorts of the office list (L-office-list step 5). */
+/**
+ * The sorts of the office list (L-office-list step 5). `ease` is "Easiest", `impact` "Biggest
+ * impact on my issues" and `pay` "Most pay" (D-943 item 4); `overall` is the combined rank
+ * (L-overall); `pay_term` and `pay_hourly` are pay over the term and per hour.
+ */
 export const OfficeSortSchema = z
-  .enum(['opportunity', 'impact', 'ease', 'pay', 'deadline'])
+  .enum(['opportunity', 'overall', 'impact', 'ease', 'pay', 'pay_term', 'pay_hourly', 'deadline'])
   .meta({ id: 'OfficeSort' });
 
 export type OfficeSort = z.infer<typeof OfficeSortSchema>;
+
+/** How well an office's issue relevance is supported (L-relevance-confidence). */
+export const RelevanceBasisSchema = z
+  .enum(['quoted', 'record_activity', 'default'])
+  .meta({ id: 'RelevanceBasis' });
+
+/** The pay a sort and the combined rank use (L-pay-rank): annual pay, else the statutory yearly maximum, marked `up_to`. */
+export const PaySortSchema = z
+  .object({
+    cents: z.number().int().nullable(),
+    basis: z.enum(['annual', 'up_to']).nullable(),
+  })
+  .meta({ id: 'PaySort' });
 
 // ---------------------------------------------------------------------------------------------------
 // Small parts
@@ -694,6 +711,8 @@ export const OfficeSummarySchema = z
     payMaxPeriod: PayMaxPeriodSchema.nullable(),
     /** offices.pay_max_annual_cents: the statute's yearly cap, or the monthly maximum times 12. */
     payMaxAnnualCents: nullableInt,
+    /** offices.pay_sort_cents and pay_sort_basis: what the pay sorts and the combined rank read (L-pay-rank). */
+    paySort: PaySortSchema,
     hoursPerWeek: z.number().nullable(),
     fitsDayJob: FitsDayJobSchema.nullable(),
     fullTime: z.boolean().nullable(),
@@ -706,6 +725,8 @@ export const OfficeSummarySchema = z
     impactMode: z.enum(['personal', 'single_issue']),
     impactIssueId: nullableText,
     opportunity: nullableInt,
+    /** The combined rank (L-overall): Opportunity × pay factor × confidence factor, rounded; null when Opportunity is null. */
+    overall: nullableInt,
     votesToWin: nullableInt,
     votesLow: nullableInt,
     votesHigh: nullableInt,
@@ -1237,6 +1258,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
         starred: z.boolean(),
         a: z.number(),
         relevance: z.literal([0, 1, 2, 3]),
+        /** L-relevance-confidence over the office's powers of this issue. */
+        relevanceBasis: RelevanceBasisSchema,
       }),
     ),
     scale: z.number().nullable(),
@@ -1255,9 +1278,11 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
           'open_seat',
           'margin_pct',
           'incumbent_cash',
+          'cash_advantage',
           'ballot_cost',
           'deadline_pressure',
           'lean',
+          'turnout',
         ]),
         value: z.number().nullable(),
         known: z.boolean(),
@@ -1268,6 +1293,21 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       }),
     )
     .nullable(),
+  /** What the combined rank reads beside Opportunity (L-overall), and the turnout votes to win used; stored by J-score.offices, null before it runs. */
+  rankInputs: z.object({
+    payFactor: z.number().nullable(),
+    paySort: PaySortSchema,
+    relevanceBasis: RelevanceBasisSchema.nullable(),
+    confidenceFactor: z.number().nullable(),
+    turnout: z
+      .object({
+        rateBp: z.number().int(),
+        baseKind: z.enum(['registered', 'adults']),
+        measured: z.boolean(),
+      })
+      .nullable(),
+    retentionOnly: z.boolean().nullable(),
+  }),
   entrenched: z.boolean().nullable(),
   decidedIn: z.enum(['primary', 'general']).nullable(),
   lean: z.object({

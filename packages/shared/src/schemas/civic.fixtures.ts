@@ -473,6 +473,7 @@ export const officeSummaryFixture: OfficeSummary = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  paySort: { cents: null, basis: null },
   hoursPerWeek: null,
   fitsDayJob: null,
   fullTime: null,
@@ -485,6 +486,7 @@ export const officeSummaryFixture: OfficeSummary = {
   impactMode: 'single_issue',
   impactIssueId: null,
   opportunity: null,
+  overall: null,
   votesToWin: null,
   votesLow: null,
   votesHigh: null,
@@ -557,6 +559,8 @@ export const officeSummaryUpTo: OfficeSummary = {
   payMaxCents: 10000,
   payMaxPeriod: 'meeting',
   payMaxAnnualCents: 240000,
+  // L-pay-rank: no pay is known, so the pay sorts read the yearly maximum, marked.
+  paySort: { cents: 240000, basis: 'up_to' },
   fieldMeta: { payMaxCents: PAY_MAX_PROOF },
 };
 
@@ -1004,6 +1008,14 @@ export const officeDetailWithTermEnd: OfficeDetail = {
     label: null,
   },
   easeInputs: null,
+  rankInputs: {
+    payFactor: null,
+    paySort: { cents: null, basis: null },
+    relevanceBasis: null,
+    confidenceFactor: null,
+    turnout: null,
+    retentionOnly: null,
+  },
   entrenched: null,
   decidedIn: null,
   lean: { points: null, basis: null, approximate: false },

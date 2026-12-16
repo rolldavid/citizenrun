@@ -10,7 +10,12 @@ import type {
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { buildOfficeDetail, officeholderFieldMeta, partyLabelInOffice } from './office-detail.ts';
-import type { OfficeDetailInput, OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
+import type {
+  OfficeDetailInput,
+  OfficeDetailRow,
+  OfficeholderInput,
+  OfficeRankRow,
+} from './office-detail.ts';
 import type { WinPathRow } from './win-path.ts';
 
 // Hand-built fixture rows: ids are fixed fixture uuids, every fact a test does not set is null.
@@ -120,6 +125,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     payMaxCents: null,
     payMaxPeriod: null,
     payMaxAnnualCents: null,
+    paySort: { cents: null, basis: null },
     hoursPerWeek: null,
     fitsDayJob: null,
     fullTime: null,
@@ -132,6 +138,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     impactMode: 'single_issue',
     impactIssueId: null,
     opportunity: null,
+    overall: null,
     votesToWin: null,
     votesLow: null,
     votesHigh: null,
@@ -164,8 +171,14 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
   };
 }
 
-// The summary row's win path columns of an office with no result and no next election.
-const WIN_ROW: WinPathRow = {
+// The summary row's win path columns of an office with no result and no next election, and no
+// stored rank columns.
+const WIN_ROW: WinPathRow & OfficeRankRow = {
+  payFactor: null,
+  confidenceFactor: null,
+  relevanceBasis: null,
+  retentionOnly: null,
+  recordActivity: null,
   electionCandidates: [],
   lastResultElectionDate: null,
   lastResultTurnoutCheckedAt: null,
@@ -942,5 +955,179 @@ describe('buildOfficeDetail positions', () => {
     ]);
     // A person the read left out gets null, never an invented entry.
     expect(detail.candidates.map((c) => c.positions)).toEqual([[], null]);
+  });
+});
+
+describe('buildOfficeDetail rank inputs', () => {
+  const TURNOUT_PROOF = 'https://example.test/fixture-turnout';
+  /** The ten stored rows with the turnout row as given and every other row unknown. */
+  function easeWithTurnout(turnout: Record<string, unknown>): unknown[] {
+    return [
+      'votes_to_win',
+      'uncontested',
+      'open_seat',
+      'margin_pct',
+      'incumbent_cash',
+      'cash_advantage',
+      'ballot_cost',
+      'deadline_pressure',
+      'lean',
+      'turnout',
+    ].map((key) =>
+      key === 'turnout'
+        ? { key, ...turnout }
+        : { key, value: null, known: false, source_url: null, checked_at: null, contribution: 0 },
+    );
+  }
+  const power = (
+    powerId: string,
+    issueIds: string[],
+    quote: string | null,
+    confidence: 'high' | 'medium' | 'low',
+  ): OfficeDetailInput['powers'][number] => ({
+    powerId,
+    name: `Fixture power ${powerId}`,
+    description: 'Fixture description.',
+    relevance: 3,
+    quote,
+    sourceUrl: null,
+    confidence,
+    checkedAt: null,
+    issueIds,
+  });
+  const issue = (issueId: string, relevance: 0 | 1 | 2 | 3) => ({
+    issueId,
+    starred: false,
+    a: 0.7,
+    relevance,
+  });
+
+  it('rankInputs carries the turnout used and the relevance basis', () => {
+    const detail = buildOfficeDetail(
+      input({
+        summary: summary({ paySort: { cents: 240_000, basis: 'up_to' }, overall: 37 }),
+        row: row({
+          easeInputs: easeWithTurnout({
+            value: 1840,
+            known: true,
+            source_url: TURNOUT_PROOF,
+            checked_at: '2027-01-04T00:00:00.000Z',
+            contribution: 0,
+            note: 'turnout_registered',
+          }),
+        }),
+        impact: {
+          ...UNSCORED_IMPACT,
+          impactInputs: {
+            ...UNSCORED_IMPACT.impactInputs,
+            issues: [
+              issue('rent-housing', 3),
+              issue('climate', 2),
+              issue('transit', 1),
+              issue('schools', 0),
+            ],
+          },
+        },
+        powers: [
+          // A grounded statute quote on rent-housing; climate's power has a low-confidence quote.
+          power('zoning', ['rent-housing'], 'Fixture statute quote.', 'high'),
+          power('energy', ['climate'], 'Fixture statute quote.', 'low'),
+          power('roads', ['transit'], null, 'medium'),
+        ],
+        win: {
+          row: {
+            ...WIN_ROW,
+            payFactor: 0.8070641348872903,
+            confidenceFactor: 1,
+            relevanceBasis: 'quoted',
+            retentionOnly: false,
+            recordActivity: 6,
+          },
+          money: MONEY_NOT_SHOWN,
+          record: RECORD_NOT_SHOWN,
+          today: '2027-02-01',
+        },
+      }),
+    );
+    expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
+    expect(detail.overall).toBe(37);
+    expect(detail.rankInputs).toEqual({
+      payFactor: 0.8070641348872903,
+      paySort: { cents: 240_000, basis: 'up_to' },
+      relevanceBasis: 'quoted',
+      confidenceFactor: 1,
+      turnout: { rateBp: 1840, baseKind: 'registered', measured: true },
+      retentionOnly: false,
+    });
+    // Per issue over that issue's powers: the body's record count counts only for an issue it has a power for.
+    expect(detail.impactInputs.issues.map((item) => [item.issueId, item.relevanceBasis])).toEqual([
+      ['rent-housing', 'quoted'],
+      ['climate', 'record_activity'],
+      ['transit', 'record_activity'],
+      ['schools', 'default'],
+    ]);
+  });
+
+  it('the turnout row says whether the rate was measured and on which base', () => {
+    const turnoutOf = (note: string, value: number) =>
+      buildOfficeDetail(
+        input({
+          row: row({
+            easeInputs: easeWithTurnout({
+              value,
+              known: true,
+              source_url: note === 'turnout_table' ? null : TURNOUT_PROOF,
+              checked_at: null,
+              contribution: 0,
+              note,
+            }),
+          }),
+        }),
+      ).rankInputs.turnout;
+    expect(turnoutOf('turnout_adults', 2600)).toEqual({
+      rateBp: 2600,
+      baseKind: 'adults',
+      measured: true,
+    });
+    expect(turnoutOf('turnout_table', 1000)).toEqual({
+      rateBp: 1000,
+      baseKind: 'adults',
+      measured: false,
+    });
+    const unknown = buildOfficeDetail(
+      input({
+        row: row({
+          easeInputs: easeWithTurnout({
+            value: null,
+            known: false,
+            source_url: null,
+            checked_at: null,
+            contribution: 0,
+            note: 'retention_only',
+          }),
+        }),
+        win: {
+          row: { ...WIN_ROW, retentionOnly: true },
+          money: MONEY_NOT_SHOWN,
+          record: RECORD_NOT_SHOWN,
+          today: '2027-02-01',
+        },
+      }),
+    );
+    expect(unknown.rankInputs.turnout).toBeNull();
+    expect(unknown.rankInputs.retentionOnly).toBe(true);
+  });
+
+  it('an office not scored again has null rank inputs, never a guess', () => {
+    const detail = buildOfficeDetail(input());
+    expect(detail.rankInputs).toEqual({
+      payFactor: null,
+      paySort: { cents: null, basis: null },
+      relevanceBasis: null,
+      confidenceFactor: null,
+      turnout: null,
+      retentionOnly: null,
+    });
+    expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
   });
 });

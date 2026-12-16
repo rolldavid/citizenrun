@@ -29,8 +29,10 @@ const NO_FILTERS: OfficeListFilters = {
 const CASES = [
   ['opportunity', 'state'],
   ['impact', 'state'],
+  ['overall', 'state'],
   ['opportunity', 'nation'],
   ['impact', 'nation'],
+  ['overall', 'nation'],
 ] as const;
 
 const logs = captureLogs();
@@ -163,6 +165,7 @@ describe(`boundScanPage (seed ${String(RANKED_SEED)})`, () => {
       for (const [sort, scope] of [
         ['opportunity', 'state'],
         ['impact', 'nation'],
+        ['overall', 'state'],
       ] as const) {
         const states = await statesOf(scope);
         const full = { ...NO_FILTERS, ...filters };
@@ -179,6 +182,34 @@ describe(`boundScanPage (seed ${String(RANKED_SEED)})`, () => {
         ).toEqual(expected.map((row) => row.id));
       }
     }
+  });
+
+  it('the overall fixture holds paid, unpaid, up-to, unknown and quoted offices', () => {
+    const shown = fixture.offices.filter((office) => !office.hidden);
+    expect(shown.some((o) => o.paySortBasis === 'annual' && (o.paySortCents ?? 0) > 0)).toBe(true);
+    expect(shown.some((o) => o.paySortBasis === 'annual' && o.paySortCents === 0)).toBe(true);
+    expect(shown.some((o) => o.paySortBasis === 'up_to')).toBe(true);
+    expect(shown.some((o) => o.paySortCents === null)).toBe(true);
+    for (const basis of ['quoted', 'record_activity', 'default'] as const) {
+      expect(shown.some((o) => o.relevanceBasis === basis)).toBe(true);
+    }
+  });
+
+  it('overall never passes 100 times its stored bound', async () => {
+    const states = await statesOf('nation');
+    const byId = new Map(fixture.offices.map((office) => [office.id, office]));
+    const rows = await brute('overall', states);
+    let scored = 0;
+    for (const row of rows) {
+      const bound = byId.get(row.id)?.overallBase ?? null;
+      if (row.key === null) {
+        continue;
+      }
+      expect(bound).not.toBeNull();
+      expect(row.key).toBeLessThanOrEqual(100 * (bound ?? 0));
+      scored += 1;
+    }
+    expect(scored).toBeGreaterThan(100);
   });
 
   it('a cap ends the scan with a warning', async () => {
