@@ -5,6 +5,7 @@ import { arRules } from './ar.ts';
 import { azRules } from './az.ts';
 import { caRules } from './ca.ts';
 import { coRules } from './co.ts';
+import { ctRules } from './ct.ts';
 import { dcRules } from './dc.ts';
 import { flRules } from './fl.ts';
 import { gaRules } from './ga.ts';
@@ -55,6 +56,7 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['AZ', azRules],
   ['CA', caRules],
   ['CO', coRules],
+  ['CT', ctRules],
   ['DC', dcRules],
   ['FL', flRules],
   ['GA', gaRules],

@@ -164,6 +164,7 @@ describe('the register files', () => {
       'AZ',
       'CA',
       'CO',
+      'CT',
       'DC',
       'FL',
       'GA',
