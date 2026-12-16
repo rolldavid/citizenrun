@@ -1,4 +1,10 @@
-import { assertNever, daysUntil, notificationDeepLink } from '@citizenrun/shared';
+import {
+  assertNever,
+  daysUntil,
+  formatDate,
+  formatMoney,
+  notificationDeepLink,
+} from '@citizenrun/shared';
 import type { SuspendedReason } from '@citizenrun/shared';
 import type { NotificationsT } from '../email/render.ts';
 import type { PushMessage } from '../push.ts';
@@ -13,6 +19,12 @@ export type PushOfficeFacts = { id: string; slug: string; title: string; timezon
 /** The account notices pushed so far; the two links notices are not pushed yet. */
 export type PushedNotice =
   'export_ready' | 'suspended' | 'restored' | 'content_removed' | 'post_failed' | 'profile_reset';
+
+/**
+ * The headline vote of a `new_vote` push, read when sending: the holder's recorded option as stored
+ * (`member_votes.option`), and the measure's official number and title.
+ */
+export type PushVote = { option: string; measureIdentifier: string; measureTitle: string };
 
 /** The subject an account notice names (03c section 4.4). */
 export type NoticeSubjectType = 'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person';
@@ -70,6 +82,39 @@ export type PushRow =
       generic: boolean;
     }
   | {
+      type: 'new_registration';
+      id: string;
+      office: PushOfficeFacts;
+      /** The registered person's current slug and name. */
+      personSlug: string;
+      personName: string;
+      generic: boolean;
+    }
+  | {
+      type: 'new_vote';
+      id: string;
+      office: PushOfficeFacts;
+      personId: string;
+      personSlug: string;
+      personName: string;
+      voteDate: string;
+      rollCallCount: number;
+      /** The names of the follower's matching issues, in `issues.sort` order. */
+      issueNames: readonly string[];
+      vote: PushVote;
+    }
+  | {
+      type: 'new_money';
+      id: string;
+      office: PushOfficeFacts;
+      personId: string;
+      personSlug: string;
+      personName: string;
+      totalReceiptsCents: number;
+      /** The calendar date the total is as of. */
+      asOf: string;
+    }
+  | {
       type: 'account_notice';
       id: string;
       notice: PushedNotice;
@@ -85,7 +130,13 @@ export type RenderedPush = Omit<PushMessage, 'to'>;
  * What rendering reads besides the rows: the text, the clock and the brand's support address,
  * which a suspension's sentence names (null while it is not known; such a row is never rendered).
  */
-type RenderContext = { t: NotificationsT; now: Date; supportEmail?: string | null };
+type RenderContext = {
+  t: NotificationsT;
+  now: Date;
+  supportEmail?: string | null;
+  /** The recipient's locale, for dates, amounts and lists; English when absent. */
+  locale?: string;
+};
 
 type SocialRow = Extract<PushRow, { type: 'like' | 'comment' | 'reply' | 'tag' | 'follow' }>;
 type ReportOutcomeRow = Extract<PushRow, { type: 'report_outcome' }>;
@@ -96,6 +147,9 @@ type DeadlineChangedRow = Extract<PushRow, { type: 'deadline_changed' }>;
 type AccountNoticeRow = Extract<PushRow, { type: 'account_notice' }>;
 type NewFilingRow = Extract<PushRow, { type: 'new_filing' }>;
 type ClaimPromptRow = Extract<PushRow, { type: 'claim_prompt' }>;
+type NewRegistrationRow = Extract<PushRow, { type: 'new_registration' }>;
+type NewVoteRow = Extract<PushRow, { type: 'new_vote' }>;
+type NewMoneyRow = Extract<PushRow, { type: 'new_money' }>;
 
 // Push text is plain text: i18next escapes nothing. Spread into each call's options, so the
 // catalog check reads only the interpolated values.
@@ -280,6 +334,147 @@ function claimPromptText(row: ClaimPromptRow, t: NotificationsT): PushText {
       personSlug: row.personSlug,
       generic: row.generic,
     }),
+  };
+}
+
+// The locale of a push's dates, amounts and lists when the recipient's is not given.
+const DEFAULT_LOCALE = 'en';
+// The issues a vote push names at most (D-943 item 2).
+const ISSUES_NAMED = 3;
+// The code points of a measure's title a push carries at most; a longer title is cut.
+const MEASURE_TITLE_MAX = 120;
+const ELLIPSIS = '…';
+
+function localeOf(ctx: RenderContext): string {
+  return ctx.locale ?? DEFAULT_LOCALE;
+}
+
+// The recorded option as the source prints it (D-948): the stored option with its first letter
+// capitalised and underscores as spaces, so `not_voting` reads "Not voting".
+function optionText(option: string): string {
+  const words = option.replaceAll('_', ' ');
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+}
+
+// The measure's official number and title, as the Record section writes them.
+function measureText(vote: PushVote, t: NotificationsT): string {
+  const points = Array.from(vote.measureTitle);
+  const title =
+    points.length > MEASURE_TITLE_MAX
+      ? `${points.slice(0, MEASURE_TITLE_MAX - 1).join('')}${ELLIPSIS}`
+      : vote.measureTitle;
+  return t('record:ui.vote.measure', { identifier: vote.measureIdentifier, title, ...PLAIN_TEXT });
+}
+
+// The first issues named, joined as the locale joins a list.
+function issuesText(names: readonly string[], locale: string): string {
+  return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(
+    names.slice(0, ISSUES_NAMED),
+  );
+}
+
+// A push group of registrations: the rows of the newest row's office are counted; any row about a
+// private declaration's office keeps the push generic and the link on the profile.
+function newRegistrationText(rows: readonly NewRegistrationRow[], t: NotificationsT): PushText {
+  const newest = rows[0];
+  if (newest === undefined) {
+    throw new RangeError('A push needs at least one row.');
+  }
+  const generic = rows.some((row) => row.generic);
+  const url = notificationDeepLink({
+    type: 'new_registration',
+    personSlug: newest.personSlug,
+    generic,
+  });
+  if (generic) {
+    return { title: null, body: t('notifications:newRegistration.generic', PLAIN_TEXT), url };
+  }
+  const count = rows.filter((row) => row.office.id === newest.office.id).length;
+  const office = newest.office.title;
+  const body =
+    count === 1
+      ? t('notifications:newRegistration.single', {
+          person: newest.personName,
+          office,
+          ...PLAIN_TEXT,
+        })
+      : t('notifications:newRegistration.grouped', { office, count, ...PLAIN_TEXT });
+  return { title: null, body, url };
+}
+
+// One row's sentence: the one vote, or the count with the headline vote, naming the follower's
+// matching issues when there are any. No stance and no advice: the option as recorded.
+function newVoteBody(row: NewVoteRow, ctx: RenderContext): string {
+  const locale = localeOf(ctx);
+  const values = {
+    person: row.personName,
+    office: row.office.title,
+    option: optionText(row.vote.option),
+    measure: measureText(row.vote, ctx.t),
+    date: formatDate(row.voteDate, locale, 'medium'),
+    ...PLAIN_TEXT,
+  };
+  if (row.rollCallCount === 1) {
+    return ctx.t('notifications:newVote.single', values);
+  }
+  if (row.issueNames.length > 0) {
+    return ctx.t('notifications:newVote.manyIssues', {
+      ...values,
+      count: row.rollCallCount,
+      issues: issuesText(row.issueNames, locale),
+    });
+  }
+  return ctx.t('notifications:newVote.many', { ...values, count: row.rollCallCount });
+}
+
+// Rows of one office read as the newest row; rows of several offices as the count of officials.
+function newVoteText(rows: readonly NewVoteRow[], ctx: RenderContext): PushText {
+  const newest = rows[0];
+  if (newest === undefined) {
+    throw new RangeError('A push needs at least one row.');
+  }
+  if (new Set(rows.map((row) => row.office.id)).size > 1) {
+    const count = new Set(rows.map((row) => row.personId)).size;
+    return {
+      title: null,
+      body: ctx.t('notifications:newVote.grouped', { count, ...PLAIN_TEXT }),
+      url: MANY_OFFICES_PATH,
+    };
+  }
+  return {
+    title: null,
+    body: newVoteBody(newest, ctx),
+    url: notificationDeepLink({ type: 'new_vote', personSlug: newest.personSlug }),
+  };
+}
+
+// Rows of one person read as the newest row, with the total in whole dollars; rows of several
+// people as their count.
+function newMoneyText(rows: readonly NewMoneyRow[], ctx: RenderContext): PushText {
+  const newest = rows[0];
+  if (newest === undefined) {
+    throw new RangeError('A push needs at least one row.');
+  }
+  const people = new Set(rows.map((row) => row.personId)).size;
+  if (people > 1) {
+    return {
+      title: null,
+      body: ctx.t('notifications:newMoney.grouped', { count: people, ...PLAIN_TEXT }),
+      url: MANY_OFFICES_PATH,
+    };
+  }
+  const locale = localeOf(ctx);
+  const dollars = Math.round(newest.totalReceiptsCents / 100) * 100;
+  return {
+    title: null,
+    body: ctx.t('notifications:newMoney.single', {
+      person: newest.personName,
+      office: newest.office.title,
+      amount: formatMoney(dollars, locale),
+      date: formatDate(newest.asOf, locale, 'medium'),
+      ...PLAIN_TEXT,
+    }),
+    url: notificationDeepLink({ type: 'new_money', personSlug: newest.personSlug }),
   };
 }
 
@@ -524,6 +719,27 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
         newest.type,
         newest.id,
         'n:new_filing',
+      );
+    case 'new_registration':
+      return finish(
+        newRegistrationText(sameType(rows, 'new_registration'), ctx.t),
+        newest.type,
+        newest.id,
+        'n:new_registration',
+      );
+    case 'new_vote':
+      return finish(
+        newVoteText(sameType(rows, 'new_vote'), ctx),
+        newest.type,
+        newest.id,
+        `n:new_vote:${newest.office.id}`,
+      );
+    case 'new_money':
+      return finish(
+        newMoneyText(sameType(rows, 'new_money'), ctx),
+        newest.type,
+        newest.id,
+        `n:new_money:${newest.office.id}`,
       );
     case 'claim_prompt': {
       const row = onlyRow(sameType(rows, 'claim_prompt'));

@@ -1,10 +1,12 @@
 import { gunzipSync } from 'node:zlib';
 import {
+  FEATURE_TABLES,
   captureStatements,
   clearMoneyTables,
   clearRecordTables,
   getTestDb,
   getTestObject,
+  insertDataBundle,
   insertDeclaration,
   insertFollow,
   insertMoneySurfaceFixture,
@@ -28,8 +30,9 @@ import type { JobDefinition } from '../jobs/types.ts';
 import { runJob } from '../testing/job.ts';
 
 // TEST-money-no-ranking and TEST-records-no-ranking, the worker paths (CTL-109, INV-73, INV-85, as
-// D-948 reads them), which the API may not import. No job here reads a money or record table yet:
-// each reads no table of the feature and writes the same with those tables emptied. A change that
+// D-948 reads them), which the API may not import. Only J-notify.event's two alert branches read a
+// money or record table, through their marked readers (the last block); every other path here
+// reads no table of the feature and writes the same with those tables emptied. A change that
 // adds a reader to one of them replaces its case with one proving the reader applies the switch,
 // the scope rules, the holds and the race rule. J-sitemap.build, J-suggestions.build and
 // J-ml.export are built later, and J-notify.event's `new_candidacy` event with them; their cases
@@ -293,5 +296,103 @@ describe('the worker paths read no record', () => {
       await runCaptured(notifyEvent, payload);
       expect(await notificationRows()).toEqual(filled);
     });
+  });
+});
+
+// The alert branches of J-notify.event (INV-85 as D-948 reads it): `new_votes` reads the
+// record tables only through the vote alert's marked statements and no money table; `new_money`
+// reads the money tables only through the money alert's marked statements and no record table.
+// Their rows are the one difference D-948 allows: with the feature's tables emptied, none is written.
+
+const VOTE_MARKER = '/* alert-new-vote */';
+const MONEY_MARKER = '/* alert-new-money */';
+// The tables each branch may read: the vote, its measure and label, the body's stage and its
+// scope's lists (the Record section's visibility), and the holds; the cycle totals, the scope's
+// loaded cycles and the holds.
+const VOTE_TABLES = [
+  'roll_calls',
+  'member_votes',
+  'measures',
+  'measure_labels',
+  'record_bodies',
+  'record_scope_rules',
+  'record_holds',
+  'record_overrides',
+];
+const MONEY_TABLES = ['money_person_cycles', 'money_scopes', 'record_holds'];
+
+/** The feature tables a statement names, as the capture matches them. */
+function featureTablesOf(statement: string): string[] {
+  return FEATURE_TABLES.filter((table) =>
+    new RegExp(`(?<![A-Za-z0-9_])${table}(?![A-Za-z0-9_])`, 'i').test(statement),
+  );
+}
+
+/** Every statement naming a feature table opens with the marker and names only `allowed`. */
+function expectOnlyMarkedReads(
+  statements: readonly string[],
+  marker: string,
+  allowed: readonly string[],
+): void {
+  const reads = statementsNamingFeatureTables(statements);
+  expect(reads.length).toBeGreaterThan(0);
+  for (const statement of reads) {
+    expect(statement.trimStart().startsWith(marker), statement).toBe(true);
+    expect(
+      featureTablesOf(statement).filter((table) => !allowed.includes(table)),
+      statement,
+    ).toEqual([]);
+  }
+}
+
+describe('J-notify.event alert branches', () => {
+  it('new_votes reads the record tables only through its marked reader, and no money table', async () => {
+    const db = getTestDb();
+    const record = await insertRecordSurfaceFixture(db);
+    const [rollCall] = await db.execute<{ id: string }>(sql`select id from roll_calls`, 'objects');
+    const follower = await insertUser(db);
+    await insertFollow(db, {
+      followerId: follower.id,
+      targetType: 'office',
+      targetId: record.officeId,
+    });
+    const bundle = await insertDataBundle(db, {
+      kind: 'records',
+      stats: { new_roll_calls: { 'us-house': [rollCall?.id] } },
+    });
+    const payload = { event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' } as const;
+    expectOnlyMarkedReads(await runCaptured(notifyEvent, payload), VOTE_MARKER, VOTE_TABLES);
+    const filled = await notificationRows();
+    expect(filled).toHaveLength(1);
+    expect(filled[0]).toContain('"new_vote"');
+    // Emptied, with the switch back off: the alert is the only difference, and it is gone.
+    await db.execute(sql`delete from notifications`);
+    await clearRecordTables(db);
+    await runCaptured(notifyEvent, payload);
+    expect(await notificationRows()).toEqual([]);
+  });
+
+  it('new_money reads the money tables only through its marked reader, and no record table', async () => {
+    const db = getTestDb();
+    const [holder] = fixture.personIds;
+    const follower = await insertUser(db);
+    await insertFollow(db, {
+      followerId: follower.id,
+      targetType: 'office',
+      targetId: fixture.officeId,
+    });
+    const bundle = await insertDataBundle(db, {
+      kind: 'money',
+      stats: { new_money_people: { federal: [holder] } },
+    });
+    const payload = { event: 'new_money', bundleId: bundle.id, scope: 'federal' } as const;
+    expectOnlyMarkedReads(await runCaptured(notifyEvent, payload), MONEY_MARKER, MONEY_TABLES);
+    const filled = await notificationRows();
+    expect(filled).toHaveLength(1);
+    expect(filled[0]).toContain('"new_money"');
+    await db.execute(sql`delete from notifications`);
+    await emptyFeature();
+    await runCaptured(notifyEvent, payload);
+    expect(await notificationRows()).toEqual([]);
   });
 });

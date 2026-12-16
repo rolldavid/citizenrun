@@ -660,3 +660,229 @@ describe('renderPush, filings', () => {
     expect(() => renderPush([prompt(), prompt()], ctx)).toThrow(RangeError);
   });
 });
+
+describe('renderPush, registrations, votes and money', () => {
+  const PERSON_A = '0190a000-0000-7000-8000-0000000000d1';
+  const PERSON_B = '0190a000-0000-7000-8000-0000000000d2';
+  // The words no alert may carry (D-356, D-948): a party, a stance or a direction, advice.
+  // The catalog's neutral uses of "for": to run for an office, reports for a count of people.
+  const FORBIDDEN =
+    /\b(democrat\w*|republican\w*|party|parties|(?<!\b(run|running) )for(?! \d)|against|support\w*|oppos\w*|should|elect|defeat|endorse\w*)\b/i;
+
+  function registration(
+    overrides: Partial<Extract<PushRow, { type: 'new_registration' }>> = {},
+  ): Extract<PushRow, { type: 'new_registration' }> {
+    return {
+      type: 'new_registration',
+      id: rowId(),
+      office: TREASURER,
+      personSlug: 'fixture-registrant-0a1b2c3d',
+      personName: 'Fixture Registrant',
+      generic: false,
+      ...overrides,
+    };
+  }
+
+  function voteRow(
+    overrides: Partial<Extract<PushRow, { type: 'new_vote' }>> = {},
+  ): Extract<PushRow, { type: 'new_vote' }> {
+    return {
+      type: 'new_vote',
+      id: rowId(),
+      office: TREASURER,
+      personId: PERSON_A,
+      personSlug: 'fixture-holder-0a1b2c3d',
+      personName: 'Fixture Holder',
+      voteDate: '2027-02-26',
+      rollCallCount: 1,
+      issueNames: [],
+      vote: { option: 'yes', measureIdentifier: 'H.R. 12', measureTitle: 'Fixture Measure Act' },
+      ...overrides,
+    };
+  }
+
+  function moneyRow(
+    overrides: Partial<Extract<PushRow, { type: 'new_money' }>> = {},
+  ): Extract<PushRow, { type: 'new_money' }> {
+    return {
+      type: 'new_money',
+      id: rowId(),
+      office: TREASURER,
+      personId: PERSON_A,
+      personSlug: 'fixture-holder-0a1b2c3d',
+      personName: 'Fixture Holder',
+      totalReceiptsCents: 123_456_789,
+      asOf: '2027-01-31',
+      ...overrides,
+    };
+  }
+
+  /** The sentence with the values a row brings removed, so only the catalog's words are tested. */
+  function catalogWords(body: string, values: readonly string[]): string {
+    return values.reduce((text, value) => text.split(value).join(' '), body);
+  }
+
+  it('one registration names the person and the office and opens the person page', () => {
+    const row = registration();
+    const push = renderPush([row], ctx);
+    expect(push.body).toBe('Fixture Registrant registered to run for Fixture County Treasurer.');
+    expect(push.data).toEqual({
+      url: '/c/fixture-registrant-0a1b2c3d',
+      nid: row.id,
+      t: 'new_registration',
+    });
+    expect(push).toMatchObject({
+      ttl: 86_400,
+      priority: 'normal',
+      channelId: 'civic',
+      collapseId: 'n:new_registration',
+    });
+  });
+
+  it('registrations of one office are counted; the plural forms read from the catalog', () => {
+    expect(renderPush([registration(), registration()], ctx).body).toBe(
+      '2 candidates registered to run for Fixture County Treasurer.',
+    );
+    // Rows of another office are not counted with the newest row's office.
+    expect(renderPush([registration(), registration({ office: CLERK })], ctx).body).toBe(
+      'Fixture Registrant registered to run for Fixture County Treasurer.',
+    );
+  });
+
+  it('a registration about a private declaration is generic and opens the profile', () => {
+    const push = renderPush([registration(), registration({ generic: true })], ctx);
+    expect(push.body).toBe("Someone registered to run for an office you're running for.");
+    expect(push.data.url).toBe('/profile');
+    expect(strings(push)).not.toContain('Fixture County Treasurer');
+    expect(strings(push)).not.toContain('Fixture Registrant');
+  });
+
+  it('one vote carries the recorded option, the measure and the date', () => {
+    const row = voteRow();
+    const push = renderPush([row], ctx);
+    expect(push.body).toBe(
+      'Fixture Holder (Fixture County Treasurer) voted Yes on H.R. 12 "Fixture Measure Act" on Feb 26, 2027.',
+    );
+    expect(push.data).toEqual({
+      url: '/c/fixture-holder-0a1b2c3d/record',
+      nid: row.id,
+      t: 'new_vote',
+    });
+    expect(push).toMatchObject({
+      ttl: 86_400,
+      priority: 'normal',
+      channelId: 'civic',
+      collapseId: `n:new_vote:${TREASURER.id}`,
+    });
+  });
+
+  it('the option reads as the source prints it', () => {
+    const body = (option: string): string =>
+      renderPush([voteRow({ vote: { ...voteRow().vote, option } })], ctx).body;
+    expect(body('no')).toContain('voted No on');
+    expect(body('present')).toContain('voted Present on');
+    expect(body('not_voting')).toContain('voted Not voting on');
+  });
+
+  it('several votes carry the count and the headline vote, with the issues when chosen', () => {
+    expect(renderPush([voteRow({ rollCallCount: 4 })], ctx).body).toBe(
+      'Fixture Holder (Fixture County Treasurer) cast 4 recorded votes on Feb 26, 2027, including Yes on H.R. 12 "Fixture Measure Act".',
+    );
+    expect(
+      renderPush(
+        [
+          voteRow({
+            rollCallCount: 3,
+            issueNames: ['Rent and housing', 'Utility bills', 'Climate', 'Wages'],
+          }),
+        ],
+        ctx,
+      ).body,
+    ).toBe(
+      'Fixture Holder (Fixture County Treasurer) cast 3 recorded votes on Feb 26, 2027 on Rent and housing, Utility bills, and Climate, including Yes on H.R. 12 "Fixture Measure Act".',
+    );
+  });
+
+  it('votes of several officials are summed up and open Activity', () => {
+    const one = renderPush([voteRow(), voteRow({ office: CLERK, personId: PERSON_B })], ctx);
+    expect(one.body).toBe('New recorded votes by 2 officials you follow.');
+    expect(one.data.url).toBe('/activity');
+    // Two rows of one office read as the newest.
+    expect(renderPush([voteRow({ rollCallCount: 2 }), voteRow()], ctx).body).toContain(
+      'cast 2 recorded votes',
+    );
+  });
+
+  it('a long measure title is cut to keep the push small', () => {
+    const push = renderPush(
+      [voteRow({ vote: { ...voteRow().vote, measureTitle: 'T'.repeat(500) } })],
+      ctx,
+    );
+    expect(push.body).toContain(`"${'T'.repeat(119)}…"`);
+    const to = `ExponentPushToken[${'x'.repeat(181)}]`;
+    expect(Buffer.byteLength(JSON.stringify({ to, ...push }), 'utf8')).toBeLessThan(4_096);
+  });
+
+  it('the money push carries the total in whole dollars and its date', () => {
+    const row = moneyRow();
+    const push = renderPush([row], ctx);
+    expect(push.body).toBe(
+      'Fixture Holder (Fixture County Treasurer) has raised $1,234,568 this cycle, as of Jan 31, 2027.',
+    );
+    expect(push.data).toEqual({
+      url: '/c/fixture-holder-0a1b2c3d/funding',
+      nid: row.id,
+      t: 'new_money',
+    });
+    expect(push).toMatchObject({ channelId: 'civic', collapseId: `n:new_money:${TREASURER.id}` });
+  });
+
+  it('money for several people is summed up; the plural forms read from the catalog', () => {
+    expect(renderPush([moneyRow(), moneyRow({ personId: PERSON_B })], ctx).body).toBe(
+      'New campaign money reports for 2 people in races you follow.',
+    );
+    expect(renderPush([moneyRow(), moneyRow({ office: CLERK })], ctx).body).toContain('has raised');
+  });
+
+  it('no text names a party, a stance or advice; "for" or "against" only as recorded', () => {
+    const recipient = { ballotLine: 'party:fixturepartyx' };
+    const vote = voteRow({ rollCallCount: 3, issueNames: ['Climate'] });
+    const cases: Array<{ rows: PushRow[]; values: string[] }> = [
+      { rows: [registration()], values: ['Fixture Registrant', TREASURER.title] },
+      { rows: [registration(), registration()], values: [TREASURER.title] },
+      { rows: [registration({ generic: true })], values: [] },
+      {
+        rows: [voteRow()],
+        values: ['Fixture Holder', TREASURER.title, 'Yes', 'H.R. 12', 'Fixture Measure Act'],
+      },
+      {
+        rows: [vote],
+        values: [
+          'Fixture Holder',
+          TREASURER.title,
+          'Yes',
+          'H.R. 12',
+          'Fixture Measure Act',
+          'Climate',
+        ],
+      },
+      { rows: [voteRow(), voteRow({ office: CLERK, personId: PERSON_B })], values: [] },
+      { rows: [moneyRow()], values: ['Fixture Holder', TREASURER.title] },
+      { rows: [moneyRow(), moneyRow({ personId: PERSON_B })], values: [] },
+    ];
+    for (const { rows, values } of cases) {
+      const push = renderPush(
+        rows.map((row) => ({ ...row, ...recipient })),
+        ctx,
+      );
+      expect(strings(push)).not.toContain('fixturepartyx');
+      expect(catalogWords(push.body, values), push.body).not.toMatch(FORBIDDEN);
+    }
+    // A measure titled with "for" keeps its own words: the title is the record's, not the catalog's.
+    const titled = renderPush(
+      [voteRow({ vote: { ...voteRow().vote, measureTitle: 'An Act for Fixture Bridges' } })],
+      ctx,
+    );
+    expect(titled.body).toContain('"An Act for Fixture Bridges"');
+  });
+});
