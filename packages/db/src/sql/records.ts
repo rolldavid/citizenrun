@@ -378,7 +378,11 @@ export async function bodyMembers(
           and body_id = any(${sql.param([...bodyIds])}::uuid[])`,
     'objects',
   );
-  return rows.map((row) => ({
+  return rows.map(memberRowOf);
+}
+
+function memberRowOf(row: BodyMemberDbRow): BodyMemberRow {
+  return {
     bodyId: row.body_id,
     personId: row.person_id,
     firstDay: dateText(row.first_day) ?? '',
@@ -388,6 +392,121 @@ export async function bodyMembers(
     rollCallsLinked: row.roll_calls_linked,
     complete: row.complete,
     votesCast: row.votes_cast,
+  };
+}
+
+/** A current seat or the newest candidacy's office, of a type no body covers. */
+export type FixedOfficeRow = {
+  personId: string;
+  officeId: string;
+  officeTypeId: string;
+  state: string;
+};
+
+type FixedOfficeDbRow = {
+  person_id: string;
+  office_id: string;
+  office_type_id: string;
+  state: string;
+};
+
+function fixedOfficeRows(rows: readonly FixedOfficeDbRow[]): FixedOfficeRow[] {
+  return rows.map((row) => ({
+    personId: row.person_id,
+    officeId: row.office_id,
+    officeTypeId: row.office_type_id,
+    state: row.state,
+  }));
+}
+
+/**
+ * Current seats in offices of the given types that no body covers, by person, then office type id,
+ * then office id; no statement when either list is empty.
+ */
+export async function fixedSeatOfficesOf(
+  db: Db | Tx,
+  personIds: readonly string[],
+  officeTypeIds: readonly string[],
+): Promise<FixedOfficeRow[]> {
+  if (personIds.length === 0 || officeTypeIds.length === 0) {
+    return [];
+  }
+  // index: officeholders_person
+  const rows = await db.execute<FixedOfficeDbRow>(
+    sql`select oh.person_id, o.id as office_id, o.office_type_id, o.state::text as state
+        from officeholders oh
+        join offices o on o.id = oh.office_id and o.retired_at is null
+        where oh.person_id = any(${sql.param([...personIds])}::uuid[]) and oh.until is null
+          and o.office_type_id = any(${sql.param([...officeTypeIds])}::text[])
+          and not exists (select 1 from record_bodies b where ${bodyOfficesSql('o', 'b')})
+        order by oh.person_id, o.office_type_id, o.id`,
+    'objects',
+  );
+  return fixedOfficeRows(rows);
+}
+
+/**
+ * The office of each person's newest non-withdrawn candidacy, when it is of the given types and no
+ * body covers it; no statement when either list is empty.
+ */
+export async function fixedCandidacyOfficesOf(
+  db: Db | Tx,
+  personIds: readonly string[],
+  officeTypeIds: readonly string[],
+): Promise<FixedOfficeRow[]> {
+  if (personIds.length === 0 || officeTypeIds.length === 0) {
+    return [];
+  }
+  // index: candidacies_person_election_key (person prefix), elections and offices primary keys
+  const rows = await db.execute<FixedOfficeDbRow>(
+    sql`select nc.person_id, o.id as office_id, o.office_type_id, o.state::text as state
+        from (select distinct on (c.person_id) c.person_id, e.office_id
+              from candidacies c join elections e on e.id = c.election_id
+              where c.person_id = any(${sql.param([...personIds])}::uuid[]) and c.status <> 'withdrawn'
+              order by c.person_id, e.election_date desc, c.id desc) nc
+        join offices o on o.id = nc.office_id and o.retired_at is null
+        where o.office_type_id = any(${sql.param([...officeTypeIds])}::text[])
+          and not exists (select 1 from record_bodies b where ${bodyOfficesSql('o', 'b')})
+        order by nc.person_id`,
+    'objects',
+  );
+  return fixedOfficeRows(rows);
+}
+
+/** An ended membership, with the display name of its office's type. */
+export type PriorMembershipRow = BodyMemberRow & { officeTypeName: string };
+
+type PriorMembershipDbRow = BodyMemberDbRow & { office_type_name: string };
+
+/**
+ * Each person's memberships that have ended (`is_current` false) in bodies that are not retired,
+ * by person, newest last day first, then the body's sort and key. `officeTypeName` is the stored
+ * name of the membership's office's type, else of the body's first office type.
+ */
+export async function priorMembershipsOf(
+  db: Db | Tx,
+  personIds: readonly string[],
+): Promise<PriorMembershipRow[]> {
+  if (personIds.length === 0) {
+    return [];
+  }
+  // index: record_body_members_person
+  const rows = await db.execute<PriorMembershipDbRow>(
+    sql`select m.body_id, m.person_id, m.first_day, m.last_day, m.is_current,
+               m.roll_calls_in_service, m.roll_calls_linked, m.complete, m.votes_cast,
+               coalesce(ot.name, bt.name) as office_type_name
+        from record_body_members m
+        join record_bodies b on b.id = m.body_id and b.retired_at is null
+        left join offices o on o.id = m.office_id
+        left join office_types ot on ot.id = o.office_type_id
+        left join office_types bt on bt.id = b.office_type_ids[1]
+        where m.person_id = any(${sql.param([...personIds])}::uuid[]) and m.is_current = false
+        order by m.person_id, m.last_day desc, b.sort, b.source_key`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    ...memberRowOf(row),
+    officeTypeName: row.office_type_name,
   }));
 }
 

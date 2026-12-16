@@ -23,10 +23,14 @@ import {
 } from '../../services/funding/testing/routes.ts';
 import { resetRecordContextCache, resolveRecordContext } from '../../services/records/context.ts';
 import {
+  insertM16RecordFixture,
   insertRecordFixture,
   turnRecordSwitches,
 } from '../../services/records/testing/record-fixture.ts';
-import type { RecordFixture } from '../../services/records/testing/record-fixture.ts';
+import type {
+  M16RecordFixture,
+  RecordFixture,
+} from '../../services/records/testing/record-fixture.ts';
 import { buildVoteRowsPage } from '../../services/records/votes.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -49,10 +53,11 @@ beforeEach(async () => {
   testApp = await createTestApp();
   earlyInMinute(testApp);
   db = testApp.deps.db;
-  f = await insertRecordFixture(db);
 });
 
-async function on(s: { directions?: readonly string[] } = {}): Promise<void> {
+async function on(
+  s: { directions?: readonly string[]; lists?: Record<string, 'on' | 'off'> } = {},
+): Promise<void> {
   await turnRecordSwitches(db, testApp.deps.clock, { records: true, ...s });
   resetRecordContextCache();
 }
@@ -152,6 +157,10 @@ async function holdMeasure(index: number): Promise<void> {
 }
 
 describe('GET /v1/people/:id/record/:issueId/votes', () => {
+  beforeEach(async () => {
+    f = await insertRecordFixture(db);
+  });
+
   it('ok', async () => {
     await on({ directions: ['US'] });
     const body = await page(f.member.id);
@@ -501,5 +510,151 @@ describe('GET /v1/people/:id/record/:issueId/votes', () => {
     expect(row.option).toBe('present');
     expect(row.counted).toBe(false);
     expect(row.label).not.toBeNull();
+  });
+});
+
+describe('GET /v1/people/:id/record/:issueId/votes: local lists and earlier offices', () => {
+  let m: M16RecordFixture;
+
+  beforeEach(async () => {
+    m = await insertM16RecordFixture(db);
+    f = m;
+  });
+
+  async function zzOn(): Promise<void> {
+    await on({ directions: ['US', 'ZZ'], lists: { US: 'on', ZZ: 'on' } });
+  }
+
+  function localMeasure(index: number) {
+    const found = m.localMeasures[index];
+    if (found === undefined) {
+      throw new Error('no such local measure');
+    }
+    return found;
+  }
+
+  it('a local unanimous item reads approved', async () => {
+    await zzOn();
+    const row = rowOf((await page(m.councilMember.id)).items, m.localUnanimousRollCallKey);
+    expect(row.contest).toBe('unanimous');
+    expect(row.localLine).toEqual({
+      template: 'record.approved_unanimous',
+      values: { yes: 9, no: 0 },
+    });
+  });
+
+  it('a local split item has no local line', async () => {
+    await zzOn();
+    const row = rowOf((await page(m.councilMember.id)).items, m.localSplitRollCallKey);
+    expect(row.contest).toBe('contested');
+    expect(row.localLine).toBeNull();
+  });
+
+  it('a local unanimous item that failed has none', async () => {
+    const measure = localMeasure(1);
+    const rollCall = await insertRollCall(db, {
+      body: { id: m.localBodyId, sourceKey: m.localBodyKey },
+      measure: { id: measure.id, sourceKey: measure.key },
+      version: { id: measure.versionId, sourceKey: measure.versionKey },
+      sourceKey: 'legistar:fixture-city:1003',
+      voteDate: '2025-06-16',
+      contest: 'unanimous',
+      yesCount: 0,
+      noCount: 9,
+      result: 'Failed',
+      passed: false,
+      notCountedReason: 'not_contested',
+    });
+    await insertMemberVote(db, {
+      rollCall: { id: rollCall.id, measureVersionId: null },
+      person: { id: m.councilMember.id, sourceKey: m.councilMember.key },
+      option: 'no',
+    });
+    await zzOn();
+    const row = rowOf((await page(m.councilMember.id)).items, rollCall.sourceKey);
+    expect(row.contest).toBe('unanimous');
+    expect(row.localLine).toBeNull();
+  });
+
+  it('a state unanimous item has none', async () => {
+    const earlier = m.earlierMeasures[0];
+    if (earlier === undefined) {
+      throw new Error('no earlier measure');
+    }
+    const rollCall = await insertRollCall(db, {
+      body: { id: m.earlierBodyId, sourceKey: m.earlierBodyKey },
+      measure: { id: earlier.id, sourceKey: earlier.key },
+      measureVersionId: null,
+      voteDate: '2021-04-01',
+      contest: 'unanimous',
+      yesCount: 30,
+      noCount: 0,
+      notCountedReason: 'not_contested',
+    });
+    await insertMemberVote(db, {
+      rollCall: { id: rollCall.id, measureVersionId: null },
+      person: { id: m.member.id, sourceKey: m.member.key },
+      option: 'yes',
+    });
+    await zzOn();
+    const rows = (await page(m.member.id, `?bodyKey=${m.earlierBodyKey}&limit=50`)).items;
+    const row = rowOf(rows, rollCall.sourceKey);
+    expect(row.contest).toBe('unanimous');
+    expect(row.localLine).toBeNull();
+  });
+
+  it('a local row carries its tag with no family, effect or count', async () => {
+    await zzOn();
+    const rows = (await page(m.councilMember.id)).items;
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row.bodyKey).toBe(m.localBodyKey);
+      expect(row.label).toMatchObject({
+        method: 'tag_only',
+        familyId: null,
+        effect: null,
+      });
+      expect(row.counted).toBeNull();
+      expect(row.notCountedReason).toBeNull();
+    }
+  });
+
+  it("an earlier body's rows are listed under its name and filtered by its key", async () => {
+    await zzOn();
+    const rows = (await page(m.member.id, `?bodyKey=${m.earlierBodyKey}`)).items;
+    expect(rows.map((row) => row.rollCallKey).sort()).toEqual(
+      m.earlierMeasures.map((measure) => measure.rollCallKey).sort(),
+    );
+    for (const row of rows) {
+      expect(row.bodyKey).toBe('zz-senate');
+      expect(row.bodyName).toBe('Fixture State Senate');
+      // The senate is shown directed: every row the earlier family counts is counted.
+      expect(row.counted).toBe(true);
+    }
+    // Without a key the House's rows and the senate's come together, newest first.
+    const all = (await page(m.member.id, '?limit=50')).items;
+    expect(new Set(all.map((row) => row.bodyKey))).toEqual(new Set(['us-house', 'zz-senate']));
+    expect(all[0]?.bodyKey).toBe('us-house');
+  });
+
+  it('a body key the person never sat in is 404', async () => {
+    await zzOn();
+    for (const bodyKey of ['legistar:fixture-city', 'zz-house', 'no-such-body']) {
+      await expectEnvelope(
+        await get(m.member.id, `?bodyKey=${encodeURIComponent(bodyKey)}`),
+        'not_found',
+      );
+    }
+    await expectEnvelope(
+      await get(m.councilMember.id, `?bodyKey=${m.earlierBodyKey}`),
+      'not_found',
+    );
+  });
+
+  it('switch off is 404, no-store and no forbidden key for the new rows', async () => {
+    await expectEnvelope(await get(m.councilMember.id), 'not_found');
+    await zzOn();
+    await page(m.councilMember.id);
+    await page(m.member.id, `?bodyKey=${m.earlierBodyKey}`);
   });
 });
