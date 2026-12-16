@@ -222,7 +222,7 @@ function keptRows(
   });
 }
 
-/** Holds and overrides as milestone 15 reads them, then one line per issue (INV-78). */
+/** The holds and overrides in force on the lines' targets, then one line per issue (INV-78). */
 async function linesByIssue(
   tx: Db | Tx,
   ctx: TopicLineContext,
@@ -327,7 +327,7 @@ async function linesByIssue(
   return lines;
 }
 
-/** The federal lines (milestone 15), unchanged. */
+/** The federal scope's lines. */
 async function federalLines(
   tx: Db | Tx,
   ctx: TopicLineContext,

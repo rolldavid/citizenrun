@@ -590,7 +590,7 @@ type Kept = {
   soFarCycle: number | null;
 };
 
-/** The federal periods (milestone 14), with Form 3L rows and the platform totals. */
+/** The federal periods, with Form 3L rows and the platform totals. */
 async function federalPeriods(
   tx: Db | Tx,
   ctx: FundingReadContext,
