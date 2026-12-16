@@ -1,0 +1,31 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. A committee's vote reads "The committee on <codes> recommend that
+# the measure be ...", the conference committee's or the conference managers' recommendation, or
+# "The votes in <codes> were as follows: ...". Floor roll calls: "Passed Second Reading ..." and
+# "Report adopted; referred to the committee(s) on ..." adopt a standing committee report and send
+# the measure on (not final action); "Passed Third Reading" and "Passed Final Reading" (after
+# conference or on the other chamber's amendments) pass the bill; "Adopted." adopts a resolution.
+# The source puts "Reconsider: " before some texts that the Legislature's own status line writes
+# without it; such a text keeps the kind of the text that follows.
+body: hi-house
+version: '2026.1'
+rules:
+  - id: hi-house-committee-recommendation
+    match: { question_pattern: '^(Reconsider: )?The (committee|Conference Committee|House Conference Managers)\b.*\brecommends?\b.*$' }
+    kind: committee
+  - id: hi-house-committee-vote-list
+    match: { question_pattern: '^The votes in .+ were as follows: .*$' }
+    kind: committee
+  - id: hi-house-report-adopted-referred
+    match: { question_pattern: '^(Reconsider: )?Report adopted; referred to the committee\(s\) on .+$' }
+    kind: procedure
+  - id: hi-house-second-reading
+    match: { question_pattern: '^(Reconsider: )?Passed Second Reading\b.*$' }
+    kind: procedure
+  - id: hi-house-third-or-final-reading
+    match: { question_pattern: '^(Reconsider: )?(Passed|Failed to pass) (Third|Final) Reading\b.*$' }
+    kind: passage
+  - id: hi-house-resolution-adopted
+    match: { question_pattern: '^(Reconsider: )?Adopted( as amended in [HS]D [0-9]+)?\.$', measure_types: [resolution, concurrent_resolution] }
+    kind: passage
+default: unknown

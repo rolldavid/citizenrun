@@ -537,7 +537,7 @@
   stage_target: listed
   window_from: 2017-01-18
   minutes_url: null
-  official_hosts: [www.capitol.hawaii.gov, capitol.hawaii.gov]
+  official_hosts: [www.capitol.hawaii.gov, capitol.hawaii.gov, data.capitol.hawaii.gov]
   sort: 1110
 - key: hi-senate
   name: Hawaii Senate
@@ -555,7 +555,7 @@
   stage_target: listed
   window_from: 2017-01-18
   minutes_url: null
-  official_hosts: [www.capitol.hawaii.gov, capitol.hawaii.gov]
+  official_hosts: [www.capitol.hawaii.gov, capitol.hawaii.gov, data.capitol.hawaii.gov]
   sort: 1120
 - key: ia-house
   name: Iowa House of Representatives
