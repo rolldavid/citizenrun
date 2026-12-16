@@ -269,6 +269,12 @@ describe('Vermont municipal family', () => {
     });
     // 150 voters, within chapter 55's limits: the sixth Monday before 2 March 2027 is 25 January.
     expect(mayor?.signatures?.value).toEqual({ kind: 'fixed', count: 150 });
+    expect(mayor?.signatures?.citation.citation).toContain('§ 3(a)');
+    expect(
+      rules
+        .runPlan('mayor', 'nonpartisan', '2027-01-05')
+        ?.steps.find((s) => s.id === 'collect_signatures'),
+    ).toMatchObject({ when: 'signatures', anchor: 'petition_due', note: null });
     expect(mayor?.closesOn.value).toBe('2027-01-25');
   });
 
@@ -289,6 +295,12 @@ describe('Vermont municipal family', () => {
     });
     // Charter § 2.10: 35 voters by 5:00 p.m. on the sixth Monday before, 27 January 2025.
     expect(papers?.signatures?.value).toEqual({ kind: 'fixed', count: 35 });
+    expect(papers?.signatures?.citation.citation).toContain('§ 2.10');
+    expect(
+      rules
+        .runPlan('mayor', 'nonpartisan', '2025-01-05')
+        ?.steps.find((s) => s.id === 'collect_signatures'),
+    ).toMatchObject({ when: 'signatures', anchor: 'petition_due', note: null });
     expect(papers?.closesOn.value).toBe('2025-01-27');
     expect(papers?.whereToFile?.value).toBe('the City Clerk');
     expect(papers?.withdrawalDeadline).toBeNull();
@@ -393,7 +405,7 @@ describe('Vermont municipal family', () => {
     expect(notes).toEqual({
       check_eligibility: '17 V.S.A. § 2646',
       choose_ballot_line: '17 V.S.A. § 2680(a)',
-      collect_signatures: '17 V.S.A. § 2681(b)',
+      collect_signatures: null,
       prepare_declaration: '17 V.S.A. § 2681(a)(2)',
       pay_filing_fee: null,
       file_paperwork: '17 V.S.A. § 2681(a)(1)(A)',

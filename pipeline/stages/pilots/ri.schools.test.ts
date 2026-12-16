@@ -215,6 +215,11 @@ describe('RI school and education boards', () => {
       ['school-board', 'Newport School Committee', 7, false, 'tiger:unsd:4400720'],
     ]);
     expect(keysOf(NEWPORT)).toEqual(['newport-school-committee']);
+    for (const e of electionsOf(run, onlyOffice(NEWPORT).slug)) {
+      expect(tracksOf(run, e.source_key)).toMatchObject([
+        { track: 'nonpartisan', signatures: 100, petition_due: expect.any(String) },
+      ]);
+    }
     const office = onlyOffice(NEWPORT);
     expect([office.body_size, office.term_years, office.partisan]).toEqual([7, 2, false]);
     // Every even year in the window (2025-11-11 to 2029-12-15): 3 November 2026, 7 November 2028.

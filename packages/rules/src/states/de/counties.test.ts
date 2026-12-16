@@ -231,8 +231,11 @@ describe('Delaware counties family rules', () => {
     expect(notice.closesOn.citation.citation).toBe('15 Del. C. § 3101(1)');
     expect(notice.fee).toBeNull();
     expect(notice.signatures).toBeNull();
+    expect(notice.whereToFile?.citation.citation).toContain('3106(a)(2)a. and b.');
+    expect(notice.whereToFile?.citation.quote).toContain('county chair');
+    expect(notice.whereToFile?.citation.quote).toContain('giving a check');
     expect(notice.whereToFile?.value).toBe(
-      'the Department of Elections office for the county in which the candidate resides',
+      'Notify the county party chair or designee in writing. Deliver any filing fee by check to the Department of Elections office in your county of residence, payable to your party’s county committee.',
     );
     // The unaffiliated candidate's declaration and petitions of the same cycle: September 1.
     const unaffiliated = trackOf(NCC_SHERIFF, GENERAL_2026, 'independent');

@@ -5,7 +5,7 @@
 // deadline counted from the Tuesday.
 import type { RulesFixture } from '../../../types.ts';
 import { CALENDAR_2026, DATES_2026, LOCAL_DATES_2026, QUOTE_2026 } from './calendars.ts';
-import { EAST_GREENWICH_COUNCIL, PARTISAN_OFFICES, PROVIDENCE_MAYOR, partyOf } from './offices.ts';
+import { EAST_GREENWICH_COUNCIL, partisanOffices, PROVIDENCE_MAYOR, partyOf } from './offices.ts';
 
 const EXPECTED: RulesFixture['contests'][number]['expect'] = [
   { date: '2026-09-09', kind: 'primary', party: 'democratic' },
@@ -32,7 +32,7 @@ export const fixture: RulesFixture = {
       quote: DATES_2026,
     },
   ],
-  cases: PARTISAN_OFFICES.map((office, index) => ({
+  cases: partisanOffices(2026).map((office, index) => ({
     id: `ri-municipal-2026-primary-${office.templateKey}`,
     office,
     contest: { date: '2026-09-09', kind: 'primary' as const, party: partyOf(index) },

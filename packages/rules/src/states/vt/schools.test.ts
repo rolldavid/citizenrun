@@ -171,6 +171,12 @@ describe('VT school and education rules', () => {
       ['nonpartisan', '2027-01-25', '17:00'],
     ]);
     expect(out[0]?.signatures?.value).toEqual({ kind: 'fixed', count: 35 });
+    expect(out[0]?.signatures?.citation.citation).toContain('§ 2.10');
+    expect(
+      rules
+        .runPlan('school-board', 'nonpartisan', '2027-01-05')
+        ?.steps.find((s) => s.id === 'collect_signatures')?.note,
+    ).toBeNull();
     expect(out[0]?.whereToFile?.value).toBe('the City Clerk');
     expect(out[0]?.closesOn.citation.citation).toBe('24 App. V.S.A. ch. 9, § 2.10');
   });
@@ -202,9 +208,11 @@ describe('VT school and education rules', () => {
         'file_paperwork',
         'confirm_on_ballot',
       ]);
-      expect(
-        template.steps.find((step) => step.id === 'collect_signatures')?.note?.ruleCitation,
-      ).toBe('17 V.S.A. § 2681(b)');
+      expect(template.steps.find((step) => step.id === 'collect_signatures')).toMatchObject({
+        when: 'signatures',
+        anchor: 'petition_due',
+        note: null,
+      });
     }
     for (const track of [...TRACKS.filter((t) => t !== 'nonpartisan'), null]) {
       expect(rules.runPlan('school-board', track, '2026-01-05')).toBeNull();

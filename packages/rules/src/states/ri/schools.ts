@@ -24,6 +24,7 @@ import type {
   ContestOut,
   ContestRef,
   IsoDate,
+  OfficeRef,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -48,6 +49,7 @@ const STATUTES = 'https://webserver.rilegislature.gov/Statutes';
 const SECTION_16_2_5 = `${STATUTES}/TITLE16/16-2/16-2-5.htm`;
 const SECTION_17_14_1 = `${STATUTES}/TITLE17/17-14/17-14-1.htm`;
 const SECTION_17_14_4 = `${STATUTES}/TITLE17/17-14/17-14-4.htm`;
+const SECTION_17_14_7 = 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-14/17-14-7.htm';
 const SECTION_17_14_11 = `${STATUTES}/TITLE17/17-14/17-14-11.htm`;
 const SECTION_17_14_13 = `${STATUTES}/TITLE17/17-14/17-14-13.htm`;
 const SECTION_17_15_1 = `${STATUTES}/TITLE17/17-15/17-15-1.htm`;
@@ -309,8 +311,7 @@ function declarationTrack(kind: TrackKind, contest: ContestRef, holidays: StateH
     petitionDue: papersDue,
     // No section of chapter 17-14 read charges a filing fee.
     fee: null,
-    // § 17-14-7 sets the count by the city or town and the seat (200 at large in a city, 100 in
-    // Newport, 500 in Providence, 50 for other offices), which the office ref does not carry.
+    // Generic district entries do not establish a city or a seat-specific count.
     signatures: null,
     alternatives: [],
     whereToFile: computed(LOCAL_BOARD, LOCAL_BOARD_PLACE),
@@ -328,8 +329,24 @@ function partisanTracks(contest: ContestRef, holidays: StateHolidays): readonly 
   return [];
 }
 
-function nonpartisanTracks(contest: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
-  return contest.kind === 'general' ? [declarationTrack('nonpartisan', contest, holidays)] : [];
+const NEWPORT_SIGNERS = gl(
+  SECTION_17_14_7,
+  '17-14-7(f)',
+  'in the city of Newport, for at-large candidates or candidates for school committee, at least one hundred (100) signatures shall be required',
+  IN_FORCE_BY,
+);
+
+function nonpartisanTracks(
+  office: OfficeRef,
+  contest: ContestRef,
+  holidays: StateHolidays,
+): readonly TrackOut[] {
+  if (contest.kind !== 'general') return [];
+  const track = declarationTrack('nonpartisan', contest, holidays);
+  if (office.templateKey !== 'newport-school-committee') return [track];
+  return [
+    { ...track, signatures: computed({ kind: 'fixed' as const, count: 100 }, NEWPORT_SIGNERS) },
+  ];
 }
 
 // --- run plans (PIPE-runplan-format, D-479) ---
@@ -417,7 +434,7 @@ export const riSchoolsPart: StateRulesPart = {
       return partisanTracks(contest, holidays);
     }
     if (office.trackSet === RI_SCHOOL_NONPARTISAN_TRACKS) {
-      return nonpartisanTracks(contest, holidays);
+      return nonpartisanTracks(office, contest, holidays);
     }
     return [];
   },

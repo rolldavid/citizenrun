@@ -99,6 +99,7 @@ function rulesByYear(
   office: OfficeRef,
   firstYear: number,
   lastYear: number,
+  primaryParty?: string,
 ): YearContests {
   const byYear = new Map<number, readonly ContestOut[]>();
   return (year) => {
@@ -106,6 +107,11 @@ function rulesByYear(
     if (contests === undefined) {
       try {
         contests = rules.contests({ office, year });
+        if (primaryParty !== undefined) {
+          contests = contests.filter(
+            (contest) => contest.kind !== 'primary' || contest.party === primaryParty,
+          );
+        }
       } catch (error) {
         if ((year >= firstYear && year <= lastYear) || !(error instanceof RangeError)) {
           throw error;
@@ -242,7 +248,13 @@ export function officeContests(
   const firstYear = window.years[0] ?? yearOf(window.from);
   const lastYear = window.years[window.years.length - 1] ?? yearOf(window.to);
   const term = ref.term_years;
-  const contestsOf = rulesByYear(rules, office, firstYear, lastYear);
+  // Wyoming enumerates eligible parties by primary year. Filter before probing cycles
+  // or replacing the contest party, so a new major party cannot inherit earlier primaries.
+  const primaryParty =
+    state === 'WY' && isPartyOffice && ref.schedule === 'wy_party_primary'
+      ? (ref.party ?? undefined)
+      : undefined;
+  const contestsOf = rulesByYear(rules, office, firstYear, lastYear, primaryParty);
 
   const groups = staggerGroupsOf(ref);
   if (ref.stagger.length > 0 && groups.length === 0) {
@@ -265,6 +277,7 @@ export function officeContests(
       { ...office, templateKey: NO_TEMPLATE_KEY },
       firstYear,
       lastYear,
+      primaryParty,
     );
     if (
       electedMoreOftenThanTerm(

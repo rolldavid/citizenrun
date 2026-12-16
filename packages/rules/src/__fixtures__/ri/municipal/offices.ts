@@ -122,15 +122,18 @@ export const WOONSOCKET_MAYOR = office(
   'ri_muni_woonsocket_nonpartisan',
 );
 
-/** One office of each partisan track set (and of each partisan office type). */
-export const PARTISAN_OFFICES: readonly FixtureOffice[] = [
+/** Biennial offices and the Providence mayor in the charter election years only. */
+const BIENNIAL_PARTISAN: readonly FixtureOffice[] = [
   EAST_GREENWICH_COUNCIL,
   GLOCESTER_CLERK,
   CRANSTON_WARD,
   CRANSTON_AT_LARGE,
   WARWICK_MAYOR,
-  PROVIDENCE_MAYOR,
 ];
+
+export function partisanOffices(year: number): readonly FixtureOffice[] {
+  return (year - 1982) % 4 === 0 ? [...BIENNIAL_PARTISAN, PROVIDENCE_MAYOR] : BIENNIAL_PARTISAN;
+}
 
 /** One office of each nonpartisan track set. */
 export const NONPARTISAN_OFFICES: readonly FixtureOffice[] = [
