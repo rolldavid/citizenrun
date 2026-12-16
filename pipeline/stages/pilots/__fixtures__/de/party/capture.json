@@ -1,0 +1,26 @@
+{
+  "state": "DE",
+  "counties": [
+    "10001",
+    "10003",
+    "10005"
+  ],
+  "captured_at": "2026-12-16T06:16:23.048Z",
+  "stage1_finished_at": "2026-12-14T04:59:52.791Z",
+  "stage2_finished_at": "2026-12-04T11:37:57.835Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 4,
+    "district_fallbacks": 0,
+    "geometry": 4,
+    "listing": 3,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 10001, 10003, 10005 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to the state and the 3 county units with their tiger:county districts: the party family makes one party jurisdiction per tiger:county district and party.",
+    "Cut for the party family: no stage 2 office ref, which no party office uses."
+  ]
+}
