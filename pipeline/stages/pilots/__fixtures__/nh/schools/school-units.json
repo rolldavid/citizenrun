@@ -1,0 +1,1595 @@
+[
+ {
+  "key": "census:108943",
+  "kind": "school_district",
+  "name": "Berlin School District",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:108945",
+  "kind": "school_district",
+  "name": "Portsmouth School District",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:108996",
+  "kind": "school_district",
+  "name": "Barnstead School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:108997",
+  "kind": "school_district",
+  "name": "Gilmanton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109000",
+  "kind": "school_district",
+  "name": "Albany School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:109001",
+  "kind": "school_district",
+  "name": "Eaton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:109002",
+  "kind": "school_district",
+  "name": "Freedom School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109003",
+  "kind": "school_district",
+  "name": "Madison School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109004",
+  "kind": "school_district",
+  "name": "Marlborough School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109005",
+  "kind": "school_district",
+  "name": "Stoddard School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109006",
+  "kind": "school_district",
+  "name": "Errol School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109007",
+  "kind": "school_district",
+  "name": "Pittsburg School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:109008",
+  "kind": "school_district",
+  "name": "Ellsworth School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:109009",
+  "kind": "school_district",
+  "name": "Campton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109010",
+  "kind": "school_district",
+  "name": "Lisbon Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:109011",
+  "kind": "school_district",
+  "name": "Warren School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109015",
+  "kind": "school_district",
+  "name": "Lincoln-Woodstock Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:109016",
+  "kind": "school_district",
+  "name": "Newfound Area School Dist",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:109017",
+  "kind": "school_district",
+  "name": "Amherst School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109018",
+  "kind": "school_district",
+  "name": "Goffstown School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:109019",
+  "kind": "school_district",
+  "name": "Hollis School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109020",
+  "kind": "school_district",
+  "name": "Litchfield School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:109021",
+  "kind": "school_district",
+  "name": "Pelham School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:109023",
+  "kind": "school_district",
+  "name": "Allenstown School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109024",
+  "kind": "school_district",
+  "name": "Epsom School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109027",
+  "kind": "school_district",
+  "name": "Hampstead School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109030",
+  "kind": "school_district",
+  "name": "Barrington School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:109032",
+  "kind": "school_district",
+  "name": "Unity School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117569",
+  "kind": "school_district",
+  "name": "Nashua School District",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117570",
+  "kind": "school_district",
+  "name": "Franklin School District",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117571",
+  "kind": "school_district",
+  "name": "Dover School District",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117572",
+  "kind": "school_district",
+  "name": "Rochester School District",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117573",
+  "kind": "school_district",
+  "name": "Moultonborough School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117574",
+  "kind": "school_district",
+  "name": "Chesterfield School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117575",
+  "kind": "school_district",
+  "name": "Jaffrey-Rindge Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117576",
+  "kind": "school_district",
+  "name": "Marlow School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117577",
+  "kind": "school_district",
+  "name": "Westmoreland School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117579",
+  "kind": "school_district",
+  "name": "Dummer School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:117580",
+  "kind": "school_district",
+  "name": "Gorham Randolph Shelburne Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117584",
+  "kind": "school_district",
+  "name": "Bethlehem School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117585",
+  "kind": "school_district",
+  "name": "Haverhill Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117586",
+  "kind": "school_district",
+  "name": "Lyme School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117588",
+  "kind": "school_district",
+  "name": "Wentworth School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117595",
+  "kind": "school_district",
+  "name": "Dunbarton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117596",
+  "kind": "school_district",
+  "name": "Hill School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117597",
+  "kind": "school_district",
+  "name": "Hopkinton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117600",
+  "kind": "school_district",
+  "name": "Auburn School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117601",
+  "kind": "school_district",
+  "name": "Chester School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117602",
+  "kind": "school_district",
+  "name": "East Kingston School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117603",
+  "kind": "school_district",
+  "name": "Fremont School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117604",
+  "kind": "school_district",
+  "name": "Hampton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117605",
+  "kind": "school_district",
+  "name": "Londonderry School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117606",
+  "kind": "school_district",
+  "name": "Northwood School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117607",
+  "kind": "school_district",
+  "name": "Rye School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117608",
+  "kind": "school_district",
+  "name": "Salem School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117609",
+  "kind": "school_district",
+  "name": "Stratham School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117612",
+  "kind": "school_district",
+  "name": "Sanborn Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117613",
+  "kind": "school_district",
+  "name": "Farmington School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:117615",
+  "kind": "school_district",
+  "name": "Lempster School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:117616",
+  "kind": "school_district",
+  "name": "Washington School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:121335",
+  "kind": "school_district",
+  "name": "Coos County School District",
+  "UNIT_TYPE": "1 - COUNTY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:121340",
+  "kind": "school_district",
+  "name": "Somersworth School District",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:130800",
+  "kind": "school_district",
+  "name": "Shaker Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:130802",
+  "kind": "school_district",
+  "name": "Plymouth School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:139278",
+  "kind": "school_district",
+  "name": "Exeter Region Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:160409",
+  "kind": "school_district",
+  "name": "Manchester School District",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181136",
+  "kind": "school_district",
+  "name": "Alton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181137",
+  "kind": "school_district",
+  "name": "Inter-Lakes Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181139",
+  "kind": "school_district",
+  "name": "Bartlett School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181140",
+  "kind": "school_district",
+  "name": "Chatham School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:181141",
+  "kind": "school_district",
+  "name": "Conway School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181142",
+  "kind": "school_district",
+  "name": "Jackson School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181143",
+  "kind": "school_district",
+  "name": "Governor Wentworth Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181144",
+  "kind": "school_district",
+  "name": "Harrisville School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181145",
+  "kind": "school_district",
+  "name": "Hinsdale School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181146",
+  "kind": "school_district",
+  "name": "Keene School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181147",
+  "kind": "school_district",
+  "name": "Nelson School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181148",
+  "kind": "school_district",
+  "name": "Winchester School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181150",
+  "kind": "school_district",
+  "name": "Fall Mountain Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181151",
+  "kind": "school_district",
+  "name": "Monadnock Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181152",
+  "kind": "school_district",
+  "name": "Colebrook School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181153",
+  "kind": "school_district",
+  "name": "Columbia School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:181154",
+  "kind": "school_district",
+  "name": "Northumberland School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181156",
+  "kind": "school_district",
+  "name": "Stark School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181157",
+  "kind": "school_district",
+  "name": "Stratford School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181158",
+  "kind": "school_district",
+  "name": "White Mountains Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181159",
+  "kind": "school_district",
+  "name": "Milan School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181160",
+  "kind": "school_district",
+  "name": "Bath School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181161",
+  "kind": "school_district",
+  "name": "Benton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:181162",
+  "kind": "school_district",
+  "name": "Hanover School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181163",
+  "kind": "school_district",
+  "name": "Holderness School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181164",
+  "kind": "school_district",
+  "name": "Landaff School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181165",
+  "kind": "school_district",
+  "name": "Littleton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181166",
+  "kind": "school_district",
+  "name": "Monroe School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181167",
+  "kind": "school_district",
+  "name": "Piermont School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181168",
+  "kind": "school_district",
+  "name": "Thornton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181169",
+  "kind": "school_district",
+  "name": "Pemi-Baker Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "02 - SECONDARY ONLY"
+ },
+ {
+  "key": "census:181170",
+  "kind": "school_district",
+  "name": "Souhegan Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "02 - SECONDARY ONLY"
+ },
+ {
+  "key": "census:181172",
+  "kind": "school_district",
+  "name": "Dresden School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181173",
+  "kind": "school_district",
+  "name": "Lafayette Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181174",
+  "kind": "school_district",
+  "name": "Waterville Valley School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181175",
+  "kind": "school_district",
+  "name": "Merrimack School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181176",
+  "kind": "school_district",
+  "name": "Hudson School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181178",
+  "kind": "school_district",
+  "name": "Mont Vernon School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181179",
+  "kind": "school_district",
+  "name": "Weare School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181180",
+  "kind": "school_district",
+  "name": "Windsor School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:181181",
+  "kind": "school_district",
+  "name": "Hollis-Brookline Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "02 - SECONDARY ONLY"
+ },
+ {
+  "key": "census:181184",
+  "kind": "school_district",
+  "name": "Contoocook Valley School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181185",
+  "kind": "school_district",
+  "name": "Mascenic Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181186",
+  "kind": "school_district",
+  "name": "Andover School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181187",
+  "kind": "school_district",
+  "name": "Chichester School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181188",
+  "kind": "school_district",
+  "name": "Concord School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181189",
+  "kind": "school_district",
+  "name": "Henniker School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181190",
+  "kind": "school_district",
+  "name": "Hooksett School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181191",
+  "kind": "school_district",
+  "name": "Pembroke School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181193",
+  "kind": "school_district",
+  "name": "John Stark Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "02 - SECONDARY ONLY"
+ },
+ {
+  "key": "census:181194",
+  "kind": "school_district",
+  "name": "Kearsarge Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181195",
+  "kind": "school_district",
+  "name": "Brentwood School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181196",
+  "kind": "school_district",
+  "name": "Deerfield School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181197",
+  "kind": "school_district",
+  "name": "Derry Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181198",
+  "kind": "school_district",
+  "name": "Epping School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181199",
+  "kind": "school_district",
+  "name": "Exeter School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181200",
+  "kind": "school_district",
+  "name": "Greenland School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181201",
+  "kind": "school_district",
+  "name": "Hampton Falls School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181202",
+  "kind": "school_district",
+  "name": "Kensington School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181203",
+  "kind": "school_district",
+  "name": "New Castle School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181204",
+  "kind": "school_district",
+  "name": "North Hampton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181205",
+  "kind": "school_district",
+  "name": "South Hampton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181208",
+  "kind": "school_district",
+  "name": "Winnacunnet Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "02 - SECONDARY ONLY"
+ },
+ {
+  "key": "census:181209",
+  "kind": "school_district",
+  "name": "Timberlane Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181210",
+  "kind": "school_district",
+  "name": "Middleton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:181211",
+  "kind": "school_district",
+  "name": "Rollinsford School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181212",
+  "kind": "school_district",
+  "name": "Strafford School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181213",
+  "kind": "school_district",
+  "name": "Cornish School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181214",
+  "kind": "school_district",
+  "name": "Croydon School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181215",
+  "kind": "school_district",
+  "name": "Grantham School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:181216",
+  "kind": "school_district",
+  "name": "Newport School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:181217",
+  "kind": "school_district",
+  "name": "Sunapee School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:186515",
+  "kind": "school_district",
+  "name": "Laconia School District",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:186528",
+  "kind": "school_district",
+  "name": "Profile School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "02 - SECONDARY ONLY"
+ },
+ {
+  "key": "census:188403",
+  "kind": "school_district",
+  "name": "Wakefield School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:188404",
+  "kind": "school_district",
+  "name": "Clarksville School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:188405",
+  "kind": "school_district",
+  "name": "Ashland School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:188406",
+  "kind": "school_district",
+  "name": "Bedford School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:188407",
+  "kind": "school_district",
+  "name": "Wilton-Lyndeborough Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:188408",
+  "kind": "school_district",
+  "name": "Merrimack Valley School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:188409",
+  "kind": "school_district",
+  "name": "Oyster River Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:190891",
+  "kind": "school_district",
+  "name": "Pittsfield School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:194361",
+  "kind": "school_district",
+  "name": "Hart's Location School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:202159",
+  "kind": "school_district",
+  "name": "Newfields School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:203421",
+  "kind": "school_district",
+  "name": "Stewartstown School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:203422",
+  "kind": "school_district",
+  "name": "Lebanon School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:203423",
+  "kind": "school_district",
+  "name": "Rumney School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:203424",
+  "kind": "school_district",
+  "name": "New Boston School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:203425",
+  "kind": "school_district",
+  "name": "Claremont School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:203426",
+  "kind": "school_district",
+  "name": "Plainfield School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:210586",
+  "kind": "school_district",
+  "name": "Gilford School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:210587",
+  "kind": "school_district",
+  "name": "Tamworth School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:210588",
+  "kind": "school_district",
+  "name": "Mascoma Valley Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:210589",
+  "kind": "school_district",
+  "name": "Brookline School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:210590",
+  "kind": "school_district",
+  "name": "Milford School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:210591",
+  "kind": "school_district",
+  "name": "Newmarket School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:210592",
+  "kind": "school_district",
+  "name": "Raymond School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:210593",
+  "kind": "school_district",
+  "name": "Windham School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:210594",
+  "kind": "school_district",
+  "name": "Milton School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:211387",
+  "kind": "school_district",
+  "name": "Candia School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:212758",
+  "kind": "school_district",
+  "name": "Seabrook School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:212824",
+  "kind": "school_district",
+  "name": "Bow School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:213041",
+  "kind": "school_district",
+  "name": "Hillsboro-Deering Cooperative School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:213126",
+  "kind": "school_district",
+  "name": "Newington School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:213191",
+  "kind": "school_district",
+  "name": "Winnisquam Regional School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:213192",
+  "kind": "school_district",
+  "name": "Nottingham School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:224600",
+  "kind": "school_district",
+  "name": "Surry School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:224776",
+  "kind": "school_district",
+  "name": "Mason School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:245144",
+  "kind": "school_district",
+  "name": "Goshen School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:245742",
+  "kind": "school_district",
+  "name": "Sullivan School District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "06 - NON-OPERATING"
+ },
+ {
+  "key": "census:253002",
+  "kind": "school_district",
+  "name": "Pasquaney School District (sau 108)",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ }
+]
