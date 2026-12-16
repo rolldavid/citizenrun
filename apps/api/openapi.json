@@ -9163,6 +9163,9 @@
               "null"
             ]
           },
+          "paySort": {
+            "$ref": "#/components/schemas/PaySort"
+          },
           "hoursPerWeek": {
             "type": [
               "number",
@@ -9234,6 +9237,12 @@
             ]
           },
           "opportunity": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "overall": {
             "type": [
               "integer",
               "null"
@@ -9791,13 +9800,17 @@
                       "enum": [
                         0
                       ]
+                    },
+                    "relevanceBasis": {
+                      "$ref": "#/components/schemas/RelevanceBasis"
                     }
                   },
                   "required": [
                     "issueId",
                     "starred",
                     "a",
-                    "relevance"
+                    "relevance",
+                    "relevanceBasis"
                   ]
                 }
               },
@@ -9871,9 +9884,11 @@
                     "open_seat",
                     "margin_pct",
                     "incumbent_cash",
+                    "cash_advantage",
                     "ballot_cost",
                     "deadline_pressure",
-                    "lean"
+                    "lean",
+                    "turnout"
                   ]
                 },
                 "value": {
@@ -9918,6 +9933,79 @@
                 "note"
               ]
             }
+          },
+          "rankInputs": {
+            "type": "object",
+            "properties": {
+              "payFactor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "paySort": {
+                "$ref": "#/components/schemas/PaySort"
+              },
+              "relevanceBasis": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RelevanceBasis"
+                  },
+                  {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                ]
+              },
+              "confidenceFactor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "turnout": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "rateBp": {
+                    "type": "integer"
+                  },
+                  "baseKind": {
+                    "type": "string",
+                    "enum": [
+                      "registered",
+                      "adults"
+                    ]
+                  },
+                  "measured": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "rateBp",
+                  "baseKind",
+                  "measured"
+                ]
+              },
+              "retentionOnly": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "payFactor",
+              "paySort",
+              "relevanceBasis",
+              "confidenceFactor",
+              "turnout",
+              "retentionOnly"
+            ]
           },
           "entrenched": {
             "type": [
@@ -10301,6 +10389,7 @@
           "payMaxCents",
           "payMaxPeriod",
           "payMaxAnnualCents",
+          "paySort",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -10313,6 +10402,7 @@
           "impactMode",
           "impactIssueId",
           "opportunity",
+          "overall",
           "votesToWin",
           "votesLow",
           "votesHigh",
@@ -10351,6 +10441,7 @@
           "headlineIssue",
           "impactInputs",
           "easeInputs",
+          "rankInputs",
           "entrenched",
           "decidedIn",
           "lean",
@@ -10656,9 +10747,12 @@
         "type": "string",
         "enum": [
           "opportunity",
+          "overall",
           "impact",
           "ease",
           "pay",
+          "pay_term",
+          "pay_hourly",
           "deadline"
         ],
         "default": "opportunity"
@@ -10795,6 +10889,9 @@
               "null"
             ]
           },
+          "paySort": {
+            "$ref": "#/components/schemas/PaySort"
+          },
           "hoursPerWeek": {
             "type": [
               "number",
@@ -10866,6 +10963,12 @@
             ]
           },
           "opportunity": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "overall": {
             "type": [
               "integer",
               "null"
@@ -11098,6 +11201,7 @@
           "payMaxCents",
           "payMaxPeriod",
           "payMaxAnnualCents",
+          "paySort",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -11110,6 +11214,7 @@
           "impactMode",
           "impactIssueId",
           "opportunity",
+          "overall",
           "votesToWin",
           "votesLow",
           "votesHigh",
@@ -11664,6 +11769,32 @@
           "month",
           "meeting",
           null
+        ]
+      },
+      "PaySort": {
+        "type": "object",
+        "properties": {
+          "cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "annual",
+              "up_to",
+              null
+            ]
+          }
+        },
+        "required": [
+          "cents",
+          "basis"
         ]
       },
       "PersonDetail": {
@@ -14418,6 +14549,14 @@
         "required": [
           "token",
           "timezone"
+        ]
+      },
+      "RelevanceBasis": {
+        "type": "string",
+        "enum": [
+          "quoted",
+          "record_activity",
+          "default"
         ]
       },
       "RenderedLine": {

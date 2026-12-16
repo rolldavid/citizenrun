@@ -11,7 +11,9 @@ export const OfficeDetailEaseInputsItemKey = {
   open_seat: 'open_seat',
   margin_pct: 'margin_pct',
   incumbent_cash: 'incumbent_cash',
+  cash_advantage: 'cash_advantage',
   ballot_cost: 'ballot_cost',
   deadline_pressure: 'deadline_pressure',
   lean: 'lean',
+  turnout: 'turnout',
 } as const;

@@ -25,9 +25,11 @@ import {
   OfficeDetailSchema,
   OfficeLastResultSchema,
   OfficeListPageSchema,
+  OfficeSortSchema,
   OfficeSummaryPageSchema,
   OfficeSummarySchema,
   PayMaxPeriodSchema,
+  PaySortSchema,
   PERSON_POSITIONS_PUBLIC_MAX,
   PERSON_POSITIONS_ROW_MAX,
   PERSON_USER_CONTENT_KEYS,
@@ -37,6 +39,7 @@ import {
   PositionSummarySchema,
   PublicDeclarationViewPageSchema,
   PublicDeclarationViewSchema,
+  RelevanceBasisSchema,
   ResultViewSchema,
   RunPlanSchema,
   RunPlanStepSchema,
@@ -264,6 +267,9 @@ describe('civic shapes', () => {
       PublicDeclarationViewPage: PublicDeclarationViewPageSchema,
       OfficeSummaryPage: OfficeSummaryPageSchema,
       PayMaxPeriod: PayMaxPeriodSchema,
+      OfficeSort: OfficeSortSchema,
+      RelevanceBasis: RelevanceBasisSchema,
+      PaySort: PaySortSchema,
     };
     for (const [id, schema] of Object.entries(ids)) {
       expect(z.globalRegistry.get(schema)?.id).toBe(id);
@@ -1082,5 +1088,86 @@ describe('PersonPosition', () => {
 
   it('the position limits are the contract values', () => {
     expect([PERSON_POSITIONS_ROW_MAX, PERSON_POSITIONS_PUBLIC_MAX]).toEqual([3, 5]);
+  });
+});
+
+describe('the sorts and the combined rank (D-943 item 4)', () => {
+  it('the office list sorts are the eight of L-office-list', () => {
+    expect(OfficeSortSchema.options).toEqual([
+      'opportunity',
+      'overall',
+      'impact',
+      'ease',
+      'pay',
+      'pay_term',
+      'pay_hourly',
+      'deadline',
+    ]);
+  });
+
+  it('a summary carries overall and the pay the sorts read, an up-to figure marked', () => {
+    expect(OfficeSummarySchema.parse(officeSummaryFixture)).toMatchObject({
+      overall: null,
+      paySort: { cents: null, basis: null },
+    });
+    expect(OfficeSummarySchema.parse(officeSummaryUpTo).paySort).toEqual({
+      cents: 240000,
+      basis: 'up_to',
+    });
+    expect(OfficeSummarySchema.safeParse(without(officeSummaryFixture, 'overall')).success).toBe(
+      false,
+    );
+    expect(OfficeSummarySchema.safeParse({ ...officeSummaryFixture, overall: 12.5 }).success).toBe(
+      false,
+    );
+    expect(PaySortSchema.safeParse({ cents: 100, basis: 'monthly' }).success).toBe(false);
+  });
+
+  it('the detail carries the rank inputs and each issue its relevance basis', () => {
+    const rankInputs = {
+      payFactor: 0.9455547707284595,
+      paySort: { cents: 5294100, basis: 'annual' },
+      relevanceBasis: 'quoted',
+      confidenceFactor: 1,
+      turnout: { rateBp: 1840, baseKind: 'registered', measured: true },
+      retentionOnly: false,
+    } as const;
+    const detail = {
+      ...officeDetailWithTermEnd,
+      impactInputs: {
+        ...officeDetailWithTermEnd.impactInputs,
+        issues: [
+          { issueId: 'climate', starred: true, a: 0.9, relevance: 3, relevanceBasis: 'quoted' },
+        ],
+      },
+      rankInputs,
+    };
+    expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
+    expect(OfficeDetailSchema.safeParse(without(detail, 'rankInputs')).success).toBe(false);
+    const noBasis = {
+      ...detail,
+      impactInputs: {
+        ...detail.impactInputs,
+        issues: [{ issueId: 'climate', starred: true, a: 0.9, relevance: 3 }],
+      },
+    };
+    expect(OfficeDetailSchema.safeParse(noBasis).success).toBe(false);
+    expect(RelevanceBasisSchema.options).toEqual(['quoted', 'record_activity', 'default']);
+  });
+
+  it('the Ease inputs take the turnout and cash advantage rows', () => {
+    const keys = OfficeDetailSchema.shape.easeInputs.unwrap().element.shape.key.options;
+    expect(keys).toEqual([
+      'votes_to_win',
+      'uncontested',
+      'open_seat',
+      'margin_pct',
+      'incumbent_cash',
+      'cash_advantage',
+      'ballot_cost',
+      'deadline_pressure',
+      'lean',
+      'turnout',
+    ]);
   });
 });

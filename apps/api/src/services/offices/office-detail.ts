@@ -1,9 +1,11 @@
+import type { OfficeSummaryRow } from '@citizenrun/db';
 import {
   EaseInputsSchema,
   effectiveHourlyCents,
   EffortSchema,
   fieldFamily,
   fieldMetaEntries,
+  relevanceBasis,
   termPayCents,
   toFieldMeta,
   toPartyLabel,
@@ -22,7 +24,7 @@ import type {
   ResultView,
 } from '@citizenrun/shared';
 import { buildWinPath } from './win-path.ts';
-import type { WinPathInput } from './win-path.ts';
+import type { WinPathInput, WinPathRow } from './win-path.ts';
 
 // The pure half of E-OFF-01: the page's own keys from the rows its reads returned. Every stored
 // snake_case shape becomes camelCase here; a value not known stays null.
@@ -100,6 +102,20 @@ export function partyLabelInOffice(
   });
 }
 
+/** L-impact-office's block as buildImpactBlock builds it, before each issue's relevance basis is added here. */
+export type ImpactBlock = {
+  headlineIssue: OfficeDetail['headlineIssue'];
+  impactInputs: Omit<OfficeDetail['impactInputs'], 'issues'> & {
+    issues: Array<Omit<OfficeDetail['impactInputs']['issues'][number], 'relevanceBasis'>>;
+  };
+};
+
+/** The stored rank columns of the office's summary row (L-office-summary), which J-score.offices writes (L-overall). */
+export type OfficeRankRow = Pick<
+  OfficeSummaryRow,
+  'payFactor' | 'confidenceFactor' | 'relevanceBasis' | 'retentionOnly' | 'recordActivity'
+>;
+
 /** Everything buildOfficeDetail reads. */
 export type OfficeDetailInput = {
   /** The read's instant: each proof's `stale` is computed against it (D-945). */
@@ -107,7 +123,7 @@ export type OfficeDetailInput = {
   summary: OfficeSummary;
   row: OfficeDetailRow;
   /** L-impact-office's block (buildImpactBlock). */
-  impact: Pick<OfficeDetail, 'headlineIssue' | 'impactInputs'>;
+  impact: ImpactBlock;
   powers: OfficeDetail['powers'];
   issueRelevance: OfficeDetail['issueRelevance'];
   nextElectionDetail: ElectionView | null;
@@ -131,8 +147,11 @@ export type OfficeDetailInput = {
   declaredRunnersCount: number;
   /** loadFinanceReports' list of the office. */
   financeReports: FinanceReportView[];
-  /** What the win path reads beside the summary and the detail (D-943): the row, parts (c) and (d), and today. */
-  win: Omit<WinPathInput, 'summary' | 'detail'>;
+  /**
+   * What the win path reads beside the summary and the detail (D-943): the row, parts (c) and (d),
+   * and today. The row is the office's summary row, whose stored rank columns rankInputs reads.
+   */
+  win: Omit<WinPathInput, 'summary' | 'detail' | 'row'> & { row: WinPathRow & OfficeRankRow };
 };
 
 // Code-unit order, so the split never depends on the runtime's locale.
@@ -209,6 +228,64 @@ function easeInputsOf(stored: unknown): OfficeDetail['easeInputs'] {
     contribution: item.contribution,
     note: item.note ?? null,
   }));
+}
+
+/** The turnout votes to win used, from the stored `turnout` row of ease_inputs (L-ease-inputs); null when unknown or not stored. */
+function turnoutOf(easeInputs: OfficeDetail['easeInputs']): OfficeDetail['rankInputs']['turnout'] {
+  const stored = easeInputs?.find((item) => item.key === 'turnout');
+  if (stored === undefined || !stored.known || stored.value === null) {
+    return null;
+  }
+  switch (stored.note) {
+    case 'turnout_registered':
+      return { rateBp: stored.value, baseKind: 'registered', measured: true };
+    case 'turnout_adults':
+      return { rateBp: stored.value, baseKind: 'adults', measured: true };
+    // The national share of the adult population (L-votes-to-win rule 6).
+    case 'turnout_table':
+      return { rateBp: stored.value, baseKind: 'adults', measured: false };
+    case null:
+    default:
+      throw new Error('A stored turnout row has no turnout note.');
+  }
+}
+
+/**
+ * Each issue of the "why" panel with its relevance basis (L-relevance-confidence) over the office's
+ * powers of that issue. The body-level record count is over the issues the office has a power
+ * for, so an issue with no power of the office reads it as not known.
+ */
+function withRelevanceBasis(
+  impact: ImpactBlock,
+  powers: OfficeDetail['powers'],
+  recordActivity: number | null,
+): OfficeDetail['impactInputs'] {
+  return {
+    ...impact.impactInputs,
+    issues: impact.impactInputs.issues.map((issue) => {
+      const own = powers.filter((power) => power.issueIds.includes(issue.issueId));
+      return {
+        ...issue,
+        relevanceBasis: relevanceBasis(own, own.length === 0 ? null : recordActivity),
+      };
+    }),
+  };
+}
+
+/** What the combined rank reads beside Opportunity, as J-score.offices stored it (L-overall). */
+function rankInputsOf(
+  summary: OfficeSummary,
+  rank: OfficeRankRow,
+  easeInputs: OfficeDetail['easeInputs'],
+): OfficeDetail['rankInputs'] {
+  return {
+    payFactor: rank.payFactor,
+    paySort: summary.paySort,
+    relevanceBasis: rank.relevanceBasis,
+    confidenceFactor: rank.confidenceFactor,
+    turnout: turnoutOf(easeInputs),
+    retentionOnly: rank.retentionOnly,
+  };
 }
 
 /** `offices.effort` with `costCents` the stored `dollars` unchanged, which holds integer cents (PB-05). */
@@ -305,6 +382,7 @@ export function buildOfficeDetail(
     }
   }
 
+  const easeInputs = easeInputsOf(row.easeInputs);
   const detail: Omit<OfficeDetail, 'winPath'> = {
     ...summary,
     officeTypeName: row.officeTypeName,
@@ -332,8 +410,9 @@ export function buildOfficeDetail(
     powers: input.powers,
     issueRelevance: input.issueRelevance,
     headlineIssue: input.impact.headlineIssue,
-    impactInputs: input.impact.impactInputs,
-    easeInputs: easeInputsOf(row.easeInputs),
+    impactInputs: withRelevanceBasis(input.impact, input.powers, input.win.row.recordActivity),
+    easeInputs,
+    rankInputs: rankInputsOf(summary, input.win.row, easeInputs),
     entrenched: row.entrenched,
     decidedIn: row.decidedIn,
     // With no basis there is no lean to qualify (D-323).

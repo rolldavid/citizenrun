@@ -49,3 +49,12 @@ export function opportunitySql(impact: SQL, o: string): SQL {
   // L-impact-sql: the weights, the relevance scale and the cap are L-scoring-constants' values; TEST-impact-sql keeps them equal
   return sql`(${impact}) * ${office}.ease / 100`;
 }
+
+/**
+ * L-overall in SQL (02 section 5.3): Opportunity × o.pay_factor × o.confidence_factor, unrounded;
+ * null when Opportunity or a stored factor is null. Never above 100 × o.overall_base.
+ */
+export function overallSql(opportunity: SQL, o: string): SQL {
+  const office = sql.identifier(o);
+  return sql`(${opportunity}) * ${office}.pay_factor * ${office}.confidence_factor`;
+}

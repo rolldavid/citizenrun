@@ -36,6 +36,7 @@ import type { OfficeDetailOfficeholdersItem } from './officeDetailOfficeholdersI
 import type { OfficeDetailOpenSeat } from './officeDetailOpenSeat.ts';
 import type { OfficeDetailOutline } from './officeDetailOutline.ts';
 import type { OfficeDetailPowersItem } from './officeDetailPowersItem.ts';
+import type { OfficeDetailRankInputs } from './officeDetailRankInputs.ts';
 import type { OfficeDetailViewer } from './officeDetailViewer.ts';
 import type { OfficeDetailVotesBasis } from './officeDetailVotesBasis.ts';
 import type { OfficeLastResult } from './officeLastResult.ts';
@@ -44,6 +45,7 @@ import type { PartySelection } from './partySelection.ts';
 import type { PayKind } from './payKind.ts';
 import type { PayMaxPeriod } from './payMaxPeriod.ts';
 import type { PayPeriod } from './payPeriod.ts';
+import type { PaySort } from './paySort.ts';
 import type { PersonSummary } from './personSummary.ts';
 import type { PublicDeclarationView } from './publicDeclarationView.ts';
 import type { ResultView } from './resultView.ts';
@@ -82,6 +84,7 @@ export interface OfficeDetail {
   payMaxPeriod: PayMaxPeriod | null;
   /** @nullable */
   payMaxAnnualCents: number | null;
+  paySort: PaySort;
   /** @nullable */
   hoursPerWeek: number | null;
   fitsDayJob: FitsDayJob | null;
@@ -104,6 +107,8 @@ export interface OfficeDetail {
   impactIssueId: string | null;
   /** @nullable */
   opportunity: number | null;
+  /** @nullable */
+  overall: number | null;
   /** @nullable */
   votesToWin: number | null;
   /** @nullable */
@@ -170,6 +175,7 @@ export interface OfficeDetail {
   impactInputs: OfficeDetailImpactInputs;
   /** @nullable */
   easeInputs: OfficeDetailEaseInputsItem[] | null;
+  rankInputs: OfficeDetailRankInputs;
   /** @nullable */
   entrenched: boolean | null;
   /** @nullable */

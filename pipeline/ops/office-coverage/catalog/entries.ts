@@ -564,12 +564,45 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     freshness: 'reference',
   }),
   entry(
+    'office.pay-rank',
+    'derived',
+    ['PaySort#cents', 'PaySort#basis', 'OfficeDetail#rankInputs.payFactor'],
+    {
+      ...SCORE,
+      upstream: [
+        'offices.pay_annual_cents',
+        'offices.pay_kind',
+        'offices.pay_max_annual_cents',
+        'formula:pay-rank',
+      ],
+      freshness: 'official_pages',
+      note: 'A statutory maximum stands in only where pay is not known, and is always marked up_to.',
+    },
+  ),
+  entry(
+    'office.overall',
+    'derived',
+    [
+      ...onOffice('overall'),
+      'OfficeDetail#rankInputs.relevanceBasis',
+      'OfficeDetail#rankInputs.confidenceFactor',
+    ],
+    {
+      ...SCORE,
+      upstream: ['formula:overall', 'formula:opportunity', 'formula:relevance-confidence'],
+      freshness: 'reference',
+      note: 'Pay and relevance confidence enter the combined rank only, never Impact or Ease.',
+    },
+  ),
+  entry(
     'office.votes',
     'derived',
     [
       ...onOffice('votesToWin', 'votesLow', 'votesHigh', 'votesEstimated'),
       'OfficeDetail#votesBasis',
       'OfficeDetail#decidedIn',
+      'OfficeDetail#rankInputs.turnout.**',
+      'OfficeDetail#rankInputs.retentionOnly',
     ],
     {
       owner: 'pipeline/s10-derive',
