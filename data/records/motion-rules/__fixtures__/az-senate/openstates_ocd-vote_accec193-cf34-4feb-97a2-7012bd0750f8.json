@@ -1,0 +1,172 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-08 20:15:30.795127+00",
+      "2025-04-25 04:05:59.723688+00",
+      "{}",
+      "ocd-vote/accec193-cf34-4feb-97a2-7012bd0750f8",
+      "",
+      "Passed",
+      "{passage}",
+      "2025-04-08",
+      "pass",
+      "ocd-bill/ccdba0f5-3678-4139-aa66-dabb917a5c88",
+      null,
+      "71e16d6a-bd5d-4249-91df-1fcef844f3a3",
+      "ocd-organization/c3d4c85b-888e-4188-b903-a251b957c162",
+      "0",
+      "https://apps.azleg.gov/api/BillStatusFloorAction?billStatusId=81728&billStatusActionId=235083&includeVotes=true1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7b248506-3ae5-4661-8003-c6ddd46731c1",
+        "yes",
+        "17",
+        "ocd-vote/accec193-cf34-4feb-97a2-7012bd0750f8"
+      ],
+      [
+        "92d0137c-4b27-435a-8dcb-5bb4d5b1df73",
+        "no",
+        "11",
+        "ocd-vote/accec193-cf34-4feb-97a2-7012bd0750f8"
+      ],
+      [
+        "977cf9ec-ecd3-41bd-9e41-544ad0a32d1e",
+        "other",
+        "0",
+        "ocd-vote/accec193-cf34-4feb-97a2-7012bd0750f8"
+      ],
+      [
+        "7d79d792-1133-4e20-b97d-06d9902cb1b4",
+        "absent",
+        "0",
+        "ocd-vote/accec193-cf34-4feb-97a2-7012bd0750f8"
+      ],
+      [
+        "31762306-93f0-4e91-ae69-c4b4fa7ba8d7",
+        "excused",
+        "0",
+        "ocd-vote/accec193-cf34-4feb-97a2-7012bd0750f8"
+      ],
+      [
+        "23023dd7-b912-48b6-a15c-588c6c36cb7a",
+        "not voting",
+        "2",
+        "ocd-vote/accec193-cf34-4feb-97a2-7012bd0750f8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-08 22:32:35.917176+00",
+      "2025-04-23 22:16:34.259296+00",
+      "{}",
+      "ocd-bill/ccdba0f5-3678-4139-aa66-dabb917a5c88",
+      "HB 2062",
+      "sex-based terms; laws; rules; regulations",
+      "{bill}",
+      "{}",
+      "ocd-organization/b00585a8-0bd5-4a6b-bde1-1c96400f882f",
+      "71e16d6a-bd5d-4249-91df-1fcef844f3a3",
+      "2025-01-08",
+      "2025-04-15",
+      "Vetoed by Governor",
+      "2025-04-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e6f67df7-58e7-4488-b6cf-0dae741f8465",
+        "Introduced Version",
+        "",
+        "ocd-bill/ccdba0f5-3678-4139-aa66-dabb917a5c88",
+        "{}",
+        ""
+      ],
+      [
+        "7685e49a-f85f-4d47-b956-55b87ebadea1",
+        "House Engrossed Version",
+        "",
+        "ocd-bill/ccdba0f5-3678-4139-aa66-dabb917a5c88",
+        "{}",
+        ""
+      ],
+      [
+        "dc494059-b853-4919-827e-c24701989d3f",
+        "HOUSE - 2062GOVERNMENT.PDF",
+        "",
+        "ocd-bill/ccdba0f5-3678-4139-aa66-dabb917a5c88",
+        "{}",
+        ""
+      ],
+      [
+        "72023b58-aada-4323-badb-981270e93701",
+        "HOUSE - Government",
+        "",
+        "ocd-bill/ccdba0f5-3678-4139-aa66-dabb917a5c88",
+        "{}",
+        ""
+      ],
+      [
+        "9b5dc4d2-94fb-4e33-9421-efaee984a20f",
+        "HOUSE - Government - Strike Everything",
+        "",
+        "ocd-bill/ccdba0f5-3678-4139-aa66-dabb917a5c88",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

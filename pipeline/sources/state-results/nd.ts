@@ -4,7 +4,8 @@
 // browser session (the source's register mode). The page is read first: its election date must be
 // the one asked for (the site's default page shows its newest election), and its heading carries
 // the certified label. The CSV holds one row per contest, area and candidate with the contest's
-// statewide total, so no precinct or county is summed.
+// statewide total, or, for the site's default election, one row per county as well, summed here. A
+// run with no browser asks for nothing and reads the exports a run with one stored.
 import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { createHash } from 'node:crypto';
@@ -31,13 +32,19 @@ const HOST_URL = `https://${HOST}`;
 export const ND_CERTIFIED_LABEL = 'Official 2022 General Election Results';
 
 /**
- * The general elections the Secretary of State's Election Results page links, by date, with the
- * site's election id; null: the site's default election (data/sources.yaml `nd-results` notes).
+ * The June primaries and November generals the Secretary of State's Election Results page links on
+ * this site, by date, with the site's election id; null: the site's default election
+ * (data/sources.yaml `nd-results` notes). The 2026 elections are on another site
+ * (`nd-enr-results`).
  */
 export const ND_ELECTIONS: Readonly<Record<string, string | null>> = Object.freeze({
+  '2018-06-12': 'YWxkP9oDgHk.',
   '2018-11-06': 'bdXDzl1YpEQ.',
+  '2020-06-09': 'ae0__NBsfOw.',
   '2020-11-03': 'StuhWbgeuSk.',
+  '2022-06-14': 'Next2sICxjI.',
   '2022-11-08': 'vxUYQ0lrpP4.',
+  '2024-06-11': 'OhimOTJtayc.',
   '2024-11-05': null,
 });
 
@@ -110,20 +117,33 @@ export function ndArea(area: string): {
   return { districtText: null, jurisdictionText: numbered?.[1] ?? text };
 }
 
-/** The tallies of one All Contests CSV: one contest per name and area, its rows already totals. */
-export function parseNdText(text: string): readonly ContestTally[] {
+/** The party code of a candidate on no party's ballot: a nonpartisan contest's candidates and write-ins. */
+const ND_NO_PARTY: ReadonlySet<string> = new Set(['', 'NON']);
+
+/** The election a recorded date is: the June primary or the November general (`hidElectionType`). */
+export function ndElectionLabel(date: string): 'Primary' | 'General' {
+  return date.slice(5, 7) === '06' ? 'Primary' : 'General';
+}
+
+/**
+ * The tallies of one All Contests CSV: one contest per name, area and vote-for count, its rows
+ * already totals. In a primary each party's candidates for an office are that party's contest (the
+ * row's party code); a nonpartisan contest's candidates carry no party.
+ */
+export function parseNdText(text: string, date: string): readonly ContestTally[] {
+  const label = ndElectionLabel(date);
   let rows: string[][];
   try {
     rows = parseCsv(text, {
       delimiter: ',',
-      relax_column_count: false,
+      relax_column_count: true,
       skip_empty_lines: true,
       record_delimiter: ['\r\n', '\n'],
     });
   } catch {
     throw new ResultsFormatError(SOURCE_ID, 'the export is not a well-formed CSV file');
   }
-  const [header, ...body] = rows;
+  const [header, ...cells] = rows;
   if (
     header === undefined ||
     header.length !== ND_RESULTS_COLUMNS.length ||
@@ -131,33 +151,45 @@ export function parseNdText(text: string): readonly ContestTally[] {
   ) {
     throw new ResultsFormatError(SOURCE_ID, 'the export has a header the reader does not know');
   }
+  // A county breakdown's rows end with an empty cell after the county (a trailing comma).
+  const body = cells.map((row) => {
+    const extra = row.length - ND_RESULTS_COLUMNS.length;
+    if (extra === 0) return row;
+    if (extra === 1 && (row.at(-1) ?? '').trim() === '') return row.slice(0, -1);
+    throw new ResultsFormatError(SOURCE_ID, 'a row has more or fewer cells than the header');
+  });
+  // The All Contests export gives statewide totals, or, for the site's default election, each
+  // county's votes of every contest (the county column), which are summed: never the two mixed.
+  const breakdowns = new Set(body.map((row) => (row[8] ?? '').trim() !== ''));
+  if (breakdowns.size > 1) {
+    throw new ResultsFormatError(SOURCE_ID, 'totals and county rows are mixed');
+  }
   const contests = new Map<string, ContestAccumulator>();
-  for (const [contestCell, party, areaCell, candidate, voteFor, votes, , , county] of body) {
+  for (const [contestCell, party, areaCell, candidate, voteFor, votes] of body) {
     const contestName = (contestCell ?? '').trim().replace(/\s+/gu, ' ');
     if (contestName === '') {
       throw new ResultsFormatError(SOURCE_ID, 'a row names no contest');
     }
-    // The All Contests export gives statewide totals; a county breakdown is another export.
-    if ((county ?? '').trim() !== '') {
-      throw new ResultsFormatError(SOURCE_ID, 'a row is a county breakdown');
-    }
     const area = (areaCell ?? '').trim().replace(/\s+/gu, ' ');
     const { districtText, jurisdictionText } = ndArea(area);
-    const key = `${contestName}\u0000${area}`;
+    const partyCode = (party ?? '').trim();
+    const primaryParty = label === 'Primary' && !ND_NO_PARTY.has(partyCode) ? partyCode : null;
+    // A city's or park district's regular seats and an unexpired seat on one ballot share the
+    // contest's name and area and differ in their vote-for counts: each is a contest of its own.
+    const key = [contestName, area, primaryParty ?? '', (voteFor ?? '').trim()].join('\u0000');
     let contest = contests.get(key);
     if (contest === undefined) {
       contest = new ContestAccumulator(contestName, {
         districtText,
-        partyText: null,
-        // The recorded elections are the generals the site names (`hidElectionType`).
-        electionLabel: 'General',
+        partyText: primaryParty,
+        electionLabel: label,
       });
       contests.set(key, contest);
     }
     contest.add({
       choice: (candidate ?? '').trim().replace(/\s+/gu, ' '),
       namedWriteIn: null,
-      partyText: (party ?? '').trim() || null,
+      partyText: partyCode || null,
       votes: countCell(SOURCE_ID, votes) ?? 0,
       place: jurisdictionText,
       magnitude: countCell(SOURCE_ID, voteFor),
@@ -170,11 +202,12 @@ export function parseNdText(text: string): readonly ContestTally[] {
 export type NdResultsSession = Pick<FormBrowserSession, 'exportAfterChoices' | 'close'>;
 
 /**
- * What the reader's fetch needs from outside: a browser session of the fetch layer, only the
- * results host reached. Its route decision records robots.txt and refuses nothing for it (D-982);
- * a challenge stops the host.
+ * What the reader's fetch needs from outside: whether the run has a browser, and a browser session
+ * of the fetch layer, only the results host reached. Its route decision records robots.txt and
+ * refuses nothing for it (D-982); a challenge stops the host.
  */
 export type NdResultsDeps = {
+  readonly hasBrowser: (ctx: RunContext) => boolean;
   readonly openSession: (ctx: RunContext) => Promise<NdResultsSession>;
 };
 
@@ -189,6 +222,9 @@ function pipelineFetcher(fetcher: Fetcher): PipelineFetcher | null {
 }
 
 export const ND_LIVE_DEPS: NdResultsDeps = {
+  // The results workflow's browser job runs with it (PIPELINE_BROWSER, D-1005); the other jobs read
+  // what that job stored.
+  hasBrowser: (ctx) => ctx.env.PIPELINE_BROWSER === true,
   async openSession(ctx) {
     const fetcher = pipelineFetcher(ctx.fetcher);
     if (fetcher === null) {
@@ -242,7 +278,8 @@ export function createNdResults(deps: NdResultsDeps): HistorySource {
     state: 'ND',
     status: 'export',
     certifiedLabel: ND_CERTIFIED_LABEL,
-    parserVersion: 1,
+    // 2: a primary's party contests, unexpired seats and the default election's county rows.
+    parserVersion: 2,
 
     listDates(): Promise<readonly string[] | null> {
       // The elections recorded from the Secretary of State's results page: no request.
@@ -256,6 +293,9 @@ export function createNdResults(deps: NdResultsDeps): HistorySource {
     ): Promise<StoredExport | null> {
       const pageUrl = ndExportPageUrl(date);
       if (pageUrl === null) return null;
+      // The export comes back only in a browser session: a run with none asks for nothing, and the
+      // date's stored export, if any, is read.
+      if (!deps.hasBrowser(ctx)) return null;
       const page = await fetchPage(ctx, source, pageUrl);
       if (page === null) return null;
       if (ndPageElection(decodeText(page.bytes))?.date !== date) {
@@ -291,8 +331,8 @@ export function createNdResults(deps: NdResultsDeps): HistorySource {
       };
     },
 
-    parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
-      return Promise.resolve().then(() => parseNdText(decodeText(raw)));
+    parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
+      return Promise.resolve().then(() => parseNdText(decodeText(raw), date));
     },
 
     certifiedLabelUrl(stored: StoredExport): string {

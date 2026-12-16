@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:42:00.292069+00",
+      "2026-11-28 22:40:56.041672+00",
+      "{}",
+      "ocd-vote/6d46235a-1d5c-48ad-91ac-48d77e1d4bf2",
+      "",
+      "Committee of the Whole - Amendment by  was rejected",
+      "{passage}",
+      "2025-01-28",
+      "fail",
+      "ocd-bill/cfb90a86-642b-432f-a022-30b0f8669869",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year1/senate/legislative_days/day011_20250128/vote_records/vote_13_0831.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5398afcf-797a-4836-a845-0fc5cff7eb6d",
+        "yes",
+        "11",
+        "ocd-vote/6d46235a-1d5c-48ad-91ac-48d77e1d4bf2"
+      ],
+      [
+        "569d2f52-d64c-40e9-af3b-f3b81363bd51",
+        "no",
+        "25",
+        "ocd-vote/6d46235a-1d5c-48ad-91ac-48d77e1d4bf2"
+      ],
+      [
+        "efa8c965-4766-44cb-8031-65ea35b88fd2",
+        "absent",
+        "4",
+        "ocd-vote/6d46235a-1d5c-48ad-91ac-48d77e1d4bf2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-15 16:03:57.735165+00",
+      "2026-11-17 05:53:25.537782+00",
+      "{}",
+      "ocd-bill/cfb90a86-642b-432f-a022-30b0f8669869",
+      "SB 10",
+      "Providing property tax exemptions for certain personal property including watercraft, marine equipment, off-road vehicles, motorized bicycles and certain trailers.",
+      "{bill}",
+      "{Taxation}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2025-01-15",
+      "2026-04-10",
+      "Died on House Calendar",
+      "2025-01-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "81c2802c-ff1a-40ca-8a98-a790e1d80dfb",
+        "As Amended by House Committee on Taxation",
+        "",
+        "ocd-bill/cfb90a86-642b-432f-a022-30b0f8669869",
+        "{}",
+        ""
+      ],
+      [
+        "c0805028-4fb2-4936-be7a-3d84cebbfa0f",
+        "As Amended by Senate Committee on Assessment and Taxation",
+        "",
+        "ocd-bill/cfb90a86-642b-432f-a022-30b0f8669869",
+        "{}",
+        ""
+      ],
+      [
+        "84a6de88-3fb7-4e8a-a2a9-48f30813bf49",
+        "As Introduced",
+        "",
+        "ocd-bill/cfb90a86-642b-432f-a022-30b0f8669869",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:41:28.562898+00",
+      "2026-11-28 22:39:54.851288+00",
+      "{}",
+      "ocd-vote/64258f6d-c32e-472b-b663-b220e60b9b88",
+      "",
+      "Committee of the Whole - Ruling of the chair was sustained",
+      "{passage}",
+      "2025-03-19",
+      "pass",
+      "ocd-bill/a3d87b0e-8cda-42b8-ad13-0e6641206144",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year1/house/legislative_days/day044_20250319/vote_records/0253_HB2299.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "39def845-a3a9-42e9-b84b-7d7b0c19b429",
+        "yes",
+        "86",
+        "ocd-vote/64258f6d-c32e-472b-b663-b220e60b9b88"
+      ],
+      [
+        "68165eac-370a-41c4-b5aa-88cc19a48d5d",
+        "no",
+        "36",
+        "ocd-vote/64258f6d-c32e-472b-b663-b220e60b9b88"
+      ],
+      [
+        "1e81d98e-27aa-4e96-96b7-df614114dc31",
+        "absent",
+        "3",
+        "ocd-vote/64258f6d-c32e-472b-b663-b220e60b9b88"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-05 20:46:59.488719+00",
+      "2026-11-17 05:56:37.075223+00",
+      "{}",
+      "ocd-bill/a3d87b0e-8cda-42b8-ad13-0e6641206144",
+      "HB 2299",
+      "Senate Substitute for Substitute for HB2299 by Committee on Education - Providing that certain statutory references to accredited nonpublic schools mean nonpublic schools accredited by the state board of education, requiring that schools accredited by a national or regional accrediting agency shall have the same rights as schools accredited by the state board, requiring school districts and accredited nonpublic schools to prohibit the use of personal electronic communication devices during the school day and prohibiting employees of a school district from using social media to communicate with students for official school purposes.",
+      "{bill}",
+      "{\"Attorney General\",Discrimination,\"Labor and Employment\",Schools}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2025-02-05",
+      "2026-03-20",
+      "Approved by Governor on Thursday, March 19, 2026",
+      "2026-03-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d4f2381f-6fd1-4b08-9224-a4a071cb2e57",
+        "Enrolled",
+        "",
+        "ocd-bill/a3d87b0e-8cda-42b8-ad13-0e6641206144",
+        "{}",
+        ""
+      ],
+      [
+        "6c09996b-c746-4185-bdcd-b390bbd194c9",
+        "{As Amended by Senate Committee of the Whole}",
+        "",
+        "ocd-bill/a3d87b0e-8cda-42b8-ad13-0e6641206144",
+        "{}",
+        ""
+      ],
+      [
+        "df8aaeb5-6bd4-4463-b929-fddc5522e3d5",
+        "S Sub for Sub",
+        "",
+        "ocd-bill/a3d87b0e-8cda-42b8-ad13-0e6641206144",
+        "{}",
+        ""
+      ],
+      [
+        "87b14e00-df08-4dca-bd59-f16c8a13030c",
+        "Sub",
+        "",
+        "ocd-bill/a3d87b0e-8cda-42b8-ad13-0e6641206144",
+        "{}",
+        ""
+      ],
+      [
+        "319ee893-3534-47b4-9879-cf0395a12908",
+        "As Amended by House Committee on Education",
+        "",
+        "ocd-bill/a3d87b0e-8cda-42b8-ad13-0e6641206144",
+        "{}",
+        ""
+      ],
+      [
+        "ee2a3bb0-a16f-4eb8-8cd9-612e44a6382d",
+        "As Introduced",
+        "",
+        "ocd-bill/a3d87b0e-8cda-42b8-ad13-0e6641206144",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

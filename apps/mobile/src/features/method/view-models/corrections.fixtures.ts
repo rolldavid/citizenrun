@@ -1,7 +1,7 @@
 import type { CorrectionItem } from '@citizenrun/shared/api';
 import { line } from '@citizenrun/shared/record';
 
-import { publicPageVisitor } from '@/features/record';
+import { publicPageVisitor } from '@/features/record/fixtures';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import type { Href, Paged } from '@/lib/view-models/common.types';
 

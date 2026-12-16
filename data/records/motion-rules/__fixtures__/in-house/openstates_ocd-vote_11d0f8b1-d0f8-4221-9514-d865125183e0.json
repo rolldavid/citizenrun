@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-11 01:04:06.531935+00",
+      "2026-02-11 01:04:06.531967+00",
+      "{}",
+      "ocd-vote/11d0f8b1-d0f8-4221-9514-d865125183e0",
+      "",
+      "Committee",
+      "{passage}",
+      "2026-02-10T14:59:11-05:00",
+      "fail",
+      "ocd-bill/9472451d-1605-4e12-a68e-33ec87076b86",
+      null,
+      "ecee0ef1-8579-47e3-8c71-1288d8e1bf46",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6dc3b9d9-19de-4e49-8d41-51809c95583e",
+        "yes",
+        "29",
+        "ocd-vote/11d0f8b1-d0f8-4221-9514-d865125183e0"
+      ],
+      [
+        "25141c49-e5f3-422b-839f-5da3212c7cb5",
+        "no",
+        "67",
+        "ocd-vote/11d0f8b1-d0f8-4221-9514-d865125183e0"
+      ],
+      [
+        "ea21bdde-8826-481e-ac2b-8a13e993fec4",
+        "excused",
+        "1",
+        "ocd-vote/11d0f8b1-d0f8-4221-9514-d865125183e0"
+      ],
+      [
+        "3824d907-0310-4b1b-983e-8cbfd5819921",
+        "not voting",
+        "3",
+        "ocd-vote/11d0f8b1-d0f8-4221-9514-d865125183e0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-04 20:27:24.852303+00",
+      "2026-11-03 05:10:09.428198+00",
+      "{}",
+      "ocd-bill/9472451d-1605-4e12-a68e-33ec87076b86",
+      "SB 76",
+      "Immigration matters.",
+      "{bill}",
+      "{\"AGENCIES; Department of Corrections (DOC)\",\"AGENCIES; Department of Labor (DOL)\",\"AGENCIES; Family and Social Services Administration (FSSA)\",\"AGENCIES; Indiana State Police (ISP)\",\"CIVIL LAW AND PROCEDURE; Generally\",\"CORRECTIONS; Adult Inmates and Facilities\",\"COUNTIES; Miami\",\"COURTS; Judges\",\"CRIMINAL LAW AND PROCEDURE; Generally\",\"FEDERAL GOVERNMENT; Citizenship and Immigration\",\"FEDERAL GOVERNMENT; Generally\",\"GENERAL ASSEMBLY; Budget and Appropriations\",\"GENERAL ASSEMBLY; Legislative Council\",\"HEALTH; Medicaid\",\"HIGHER EDUCATION; Colleges and Universities (Including Ivy Tech)\",\"LABOR AND EMPLOYMENT; Generally\",\"LAW ENFORCEMENT; County Sheriffs' Departments\",\"LAW ENFORCEMENT; Generally\",\"LOCAL ELECTED OFFICIALS; Sheriffs\",\"SOCIAL SERVICES; Food stamps and Supplemental Nutrition Assistance Program (SNAP)\",\"SOCIAL SERVICES; Temporary Assistance to Needy Families (TANF)\",\"STATE ELECTED OFFICIALS; Attorney General\"}",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "ecee0ef1-8579-47e3-8c71-1288d8e1bf46",
+      "2025-12-08",
+      "2026-03-05",
+      "Public Law 106",
+      "2026-02-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c5ccf001-2fad-4f92-8e0b-0a2b93307f16",
+        "Enrolled Senate Bill (S)",
+        "",
+        "ocd-bill/9472451d-1605-4e12-a68e-33ec87076b86",
+        "{}",
+        ""
+      ],
+      [
+        "4fe15bb2-2afc-4782-8cb8-a19c774e19c0",
+        "Engrossed Senate Bill (S)",
+        "",
+        "ocd-bill/9472451d-1605-4e12-a68e-33ec87076b86",
+        "{}",
+        ""
+      ],
+      [
+        "83e599ba-2e87-43ee-9a88-7d489f096706",
+        "Senate Bill (H)",
+        "",
+        "ocd-bill/9472451d-1605-4e12-a68e-33ec87076b86",
+        "{}",
+        ""
+      ],
+      [
+        "8bba4d9e-7e59-49ff-81c3-f63221b16b44",
+        "Engrossed Senate Bill (H)",
+        "",
+        "ocd-bill/9472451d-1605-4e12-a68e-33ec87076b86",
+        "{}",
+        ""
+      ],
+      [
+        "7f86690d-a460-47fd-b21f-cc10d90ead15",
+        "Senate Bill (S)",
+        "",
+        "ocd-bill/9472451d-1605-4e12-a68e-33ec87076b86",
+        "{}",
+        ""
+      ],
+      [
+        "9ecb41c8-1054-4908-aac8-c2dbed164b98",
+        "Introduced Senate Bill (S)",
+        "",
+        "ocd-bill/9472451d-1605-4e12-a68e-33ec87076b86",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

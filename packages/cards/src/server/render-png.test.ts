@@ -36,14 +36,14 @@ import { altText, buildRunAgainstModel } from '../model/run-against.ts';
 import { buildSetLocationModel } from '../model/set-location.ts';
 import { buildShareModel } from '../model/share.ts';
 import { buildSleeperModel } from '../model/sleeper-win.ts';
+import type { ThumbModel } from '../model/thumbnail.ts';
 import {
   buildDeadlineThumb,
   buildPosterThumb,
   buildStatementThumb,
   buildStoryThumb,
   buildTitleThumb,
-} from '../model/thumbnail.ts';
-import type { ThumbModel } from '../model/thumbnail.ts';
+} from '../model/thumbnail-kinds.ts';
 import { fontAttrs, Text } from '../primitives/dom.ts';
 import { CardCanvas } from '../templates/card-canvas.tsx';
 import { DeadlineCanvas } from '../templates/deadline.tsx';
@@ -51,7 +51,7 @@ import { HeadlineCanvas } from '../templates/headline.tsx';
 import { HelloCard } from '../templates/hello-card.tsx';
 import { PosterCanvas } from '../templates/poster.tsx';
 import { ShareCanvas } from '../templates/share.tsx';
-import { ThumbnailCanvas } from '../templates/thumbnail.tsx';
+import { KindThumbnailCanvas } from '../templates/thumbnail-kinds.tsx';
 import {
   assertFontFiles,
   CardMarkupError,
@@ -386,7 +386,7 @@ const FEED_AND_SHARE_FIXTURES: readonly FeedShareFixture[] = [
     themes: BOTH_THEMES,
     size: CARD_SIZE,
     element: (colors) =>
-      createElement(ThumbnailCanvas, {
+      createElement(KindThumbnailCanvas, {
         model: drawn(kindThumbModel(name), name),
         colors,
         width: CARD_SIZE.width,

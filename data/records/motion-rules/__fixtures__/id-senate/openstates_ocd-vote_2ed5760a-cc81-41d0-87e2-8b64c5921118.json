@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-02 02:45:14.07002+00",
+      "2026-11-30 12:48:49.901736+00",
+      "{}",
+      "ocd-vote/2ed5760a-cc81-41d0-87e2-8b64c5921118",
+      "",
+      "Read third time as amended in the Senate –",
+      "{passage}",
+      "2026-04-01",
+      "pass",
+      "ocd-bill/7b7f3b4d-8edc-422e-9e32-01763b25ef4d",
+      null,
+      "196b2eff-a81c-46b7-bf88-9c257f66634d",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "74098680-712c-4fb4-bc9a-c3e5d628a1c8",
+        "yes",
+        "20",
+        "ocd-vote/2ed5760a-cc81-41d0-87e2-8b64c5921118"
+      ],
+      [
+        "180995d7-b757-41a0-8b9e-e18f5636207f",
+        "no",
+        "14",
+        "ocd-vote/2ed5760a-cc81-41d0-87e2-8b64c5921118"
+      ],
+      [
+        "099171cc-9119-4b48-bb45-b962187e7653",
+        "absent",
+        "1",
+        "ocd-vote/2ed5760a-cc81-41d0-87e2-8b64c5921118"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-22 20:22:35.95501+00",
+      "2026-10-31 12:40:17.764077+00",
+      "{}",
+      "ocd-bill/7b7f3b4d-8edc-422e-9e32-01763b25ef4d",
+      "H 516",
+      "EDUCATION – Amends and adds to existing law to establish provisions regarding the prohibition of taxpayer funding of teachers unions.",
+      "{bill}",
+      "{FUNDS,GENDER,GOVERNMENT,LABOR,\"SCHOOLS AND SCHOOL DISTRICTS\",\"SCHOOLS AND SCHOOL DISTRICTS\",STUDENTS,\"TEACHING AND TEACHERS\",\"TEACHING AND TEACHERS\"}",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "196b2eff-a81c-46b7-bf88-9c257f66634d",
+      "2026-01-22",
+      "2026-04-02",
+      "Reported Signed by Governor on April 10, 2026    Session Law Chapter 342    Effective: 07/01/2026 and shall apply to contracts entered into or amended on or after July 1, 2026 and to any renewal or extension of existing contract on or after July 1, 2026.",
+      "2026-04-02",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 342\", \"effective\": null, \"publication\": \"Idaho Session Laws 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "150e7e6b-57e4-4c02-823c-c1da5275c47c",
+        "Bill Text",
+        "",
+        "ocd-bill/7b7f3b4d-8edc-422e-9e32-01763b25ef4d",
+        "{}",
+        ""
+      ],
+      [
+        "174f971f-cb27-4fd5-8c8f-375385ebeb6e",
+        "Amendment",
+        "",
+        "ocd-bill/7b7f3b4d-8edc-422e-9e32-01763b25ef4d",
+        "{}",
+        "amendment"
+      ],
+      [
+        "fc353eaf-07cd-468b-94a8-8d65a62e29c2",
+        "Engrossment 1",
+        "",
+        "ocd-bill/7b7f3b4d-8edc-422e-9e32-01763b25ef4d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

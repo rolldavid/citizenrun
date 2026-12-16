@@ -20,6 +20,8 @@ import type {
   PublicDeclarationView,
   ResultView,
 } from '@citizenrun/shared';
+import { buildWinPath } from './win-path.ts';
+import type { WinPathInput } from './win-path.ts';
 
 // The pure half of E-OFF-01: the page's own keys from the rows its reads returned. Every stored
 // snake_case shape becomes camelCase here; a value not known stays null.
@@ -126,6 +128,8 @@ export type OfficeDetailInput = {
   declaredRunnersCount: number;
   /** loadFinanceReports' list of the office. */
   financeReports: FinanceReportView[];
+  /** What the win path reads beside the summary and the detail (D-943): the row, parts (c) and (d), and today. */
+  win: Omit<WinPathInput, 'summary' | 'detail'>;
 };
 
 // Code-unit order, so the split never depends on the runtime's locale.
@@ -298,7 +302,7 @@ export function buildOfficeDetail(
     }
   }
 
-  return {
+  const detail: Omit<OfficeDetail, 'winPath'> = {
     ...summary,
     officeTypeName: row.officeTypeName,
     termYears: row.termYears,
@@ -365,4 +369,5 @@ export function buildOfficeDetail(
     changedAt: row.changedAt,
     fieldMeta,
   };
+  return { ...detail, winPath: buildWinPath({ ...input.win, summary, detail }) };
 }

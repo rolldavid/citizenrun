@@ -11,5 +11,5 @@ export type PersonMoneySeat = {
   senateClass: (typeof PersonMoneySeatSenateClass)[keyof typeof PersonMoneySeatSenateClass];
   upInCycle: boolean;
   nextElectionYear: number;
-  line: RenderedLine | null;
+  line: RenderedLine;
 } | null;

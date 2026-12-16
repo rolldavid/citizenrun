@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-25 23:17:53.031525+00",
+      "2026-11-19 14:04:15.430521+00",
+      "{}",
+      "ocd-vote/164f6dc9-0bda-4a82-bcf6-a4a5e4697564",
+      "",
+      "Resolution adopted in final form.",
+      "{passage}",
+      "2025-04-24",
+      "pass",
+      "ocd-bill/0a1e6118-8342-4845-880e-ec21312fdccd",
+      null,
+      "536e898c-b41d-4494-9093-136a5df43130",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "0",
+      "1#SCR136#2025-04-24#Resolution adopted in final form. 17 Aye(s); Aye(s) with reservations: Senator(s) Gabbard, Inouye, Kim . 5 No(es): Senator(s) DeCorte, Fukunaga, Ihara, McKelvey, San Buenaventura. 3 Excused: Senator(s) Awa, Chang, Fevella."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f14094d2-0ccc-4385-a76a-5d7b248176aa",
+        "yes",
+        "17",
+        "ocd-vote/164f6dc9-0bda-4a82-bcf6-a4a5e4697564"
+      ],
+      [
+        "529feb33-ac99-4b54-b38a-a3449383fc1f",
+        "no",
+        "5",
+        "ocd-vote/164f6dc9-0bda-4a82-bcf6-a4a5e4697564"
+      ],
+      [
+        "338496cb-f74d-43a0-b30a-af33c160ae66",
+        "not voting",
+        "3",
+        "ocd-vote/164f6dc9-0bda-4a82-bcf6-a4a5e4697564"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-08 07:31:32.77315+00",
+      "2026-11-19 12:48:18.873404+00",
+      "{\"current_referral\": \"EEP, CPC\"}",
+      "ocd-bill/0a1e6118-8342-4845-880e-ec21312fdccd",
+      "SCR 136",
+      "REQUESTING THE HAWAII STATE ENERGY OFFICE TO CONVENE A NUCLEAR ENERGY WORKING GROUP TO STUDY THE FEASIBILITY OF USING ADVANCED NUCLEAR POWER TECHNOLOGIES IN THE STATE.",
+      "{\"concurrent resolution\"}",
+      "{\"Hawaii State Energy Office\",\"Nuclear Energy\",Report,\"Working Group\"}",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "536e898c-b41d-4494-9093-136a5df43130",
+      "2025-03-07",
+      "2025-04-25",
+      "Received notice of Adoption (Sen. Com. No. 877).",
+      "2025-04-24",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1ca81885-e40c-4cbc-bc9e-5a54de474050",
+        "SCR136_HD2",
+        "",
+        "ocd-bill/0a1e6118-8342-4845-880e-ec21312fdccd",
+        "{}",
+        ""
+      ],
+      [
+        "3811e6af-0f3e-4872-bc89-24dc4dd26b49",
+        "SCR136_HD1",
+        "",
+        "ocd-bill/0a1e6118-8342-4845-880e-ec21312fdccd",
+        "{}",
+        ""
+      ],
+      [
+        "a9d7dd15-11d2-4cb8-8793-b4aa4a34cf24",
+        "SCR136_SD1",
+        "",
+        "ocd-bill/0a1e6118-8342-4845-880e-ec21312fdccd",
+        "{}",
+        ""
+      ],
+      [
+        "fb62b84e-9fc3-456a-8082-890bac589a44",
+        "SCR136",
+        "",
+        "ocd-bill/0a1e6118-8342-4845-880e-ec21312fdccd",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

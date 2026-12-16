@@ -9,6 +9,8 @@ import {
   GITHUB_TOKEN_HOSTS,
   BLOCKED_RETRY_MS,
   DOCQUERY_POSTED_PATH,
+  FORBIDDEN_PLATFORMS,
+  forbiddenPlatformOfHost,
   HostRegistry,
   RECORD_HOST_CLASSES,
   assertHostClass,
@@ -589,5 +591,127 @@ describe('the lobbying, local-vote and state finance datasets', () => {
     for (const host of ['lda.gov', 'www.lda.gov', 'lda.senate.gov']) {
       expect(isForbiddenHost(host, rules), host).toBe(true);
     }
+  });
+});
+
+describe('the meeting platforms we do not read (12b 1.8)', () => {
+  afterEach(async () => {
+    await removeStateDirs();
+  });
+
+  const PLATFORM_URLS: readonly (readonly [string, string])[] = [
+    ['https://go.boarddocs.com/zz/fixture/Board.nsf/Public', 'boarddocs'],
+    ['https://www.boarddocs.com/', 'boarddocs'],
+    ['https://GO.BoardDocs.com/zz/fixture/Board.nsf/files/x.pdf', 'boarddocs'],
+    ['https://fixture.civicweb.net/Portal/MeetingInformation.aspx?Id=1', 'civicweb'],
+    ['https://fixture.civicweb.net/FileStorage/x.pdf', 'civicweb'],
+    ['http://fixture.civicweb.net/Portal/', 'civicweb'],
+    ['https://www.civicclerk.com/', 'civicclerk-portal'],
+    ['https://fixture.portal.civicclerk.com/event/1/files', 'civicclerk-portal'],
+    ['https://fixture.civicclerk.com/Web/Home.aspx', 'civicclerk-portal'],
+  ];
+
+  it('a BoardDocs, CivicWeb or CivicClerk portal URL is refused before any request', async () => {
+    const register = sourceHostRules(await loadSources());
+    for (const [url, platform] of PLATFORM_URLS) {
+      expect(forbiddenPlatformOfHost(new URL(url).hostname), url).toBe(platform);
+    }
+    // The register lists them, and the host table refuses them with no register at all.
+    for (const rules of [register, EMPTY_RULES]) {
+      const { fetcher, transport } = await makeFetcher({
+        hostRules: rules,
+        handler: (_req, url) =>
+          url.pathname === '/robots.txt' ? robotsAnswer(url) : { status: 200, body: 'x' },
+      });
+      for (const [url] of PLATFORM_URLS) {
+        expect(fetcher.isForbidden(new URL(url).hostname), url).toBe(true);
+        for (const cls of ['dataset', 'adapter', 'crawl', 'api'] as const) {
+          await expect(fetcher.fetch({ url, class: cls }), url).rejects.toThrow(ForbiddenHostError);
+        }
+        await expect(fetcher.download({ url, class: 'crawl' }, 'raw/x')).rejects.toThrow(
+          ForbiddenHostError,
+        );
+        await expect(fetcher.robotsFor(url)).rejects.toThrow(ForbiddenHostError);
+      }
+      // Not even robots.txt was asked for.
+      expect(transport.requests).toEqual([]);
+    }
+  });
+
+  it('a redirect to a forbidden platform is never followed', async () => {
+    const { fetcher, transport } = await makeFetcher({
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : {
+              status: 302,
+              headers: { location: 'https://go.boarddocs.com/zz/fixture/Board.nsf/Public' },
+            },
+    });
+    await expect(
+      fetcher.fetch({ url: 'https://www.fixture-district.test/board/minutes', class: 'crawl' }),
+    ).rejects.toThrow(ForbiddenHostError);
+    expect(transport.requests.map((req) => req.host)).not.toContain('go.boarddocs.com');
+  });
+
+  it('a CivicClerk API tenant of M16-S5 is still allowed', async () => {
+    const sources = await loadSources();
+    const register = sourceHostRules(sources);
+    const civic = sources.find((entry) => entry.id === 'civicclerk-votes');
+    expect(civic?.forbidden).toBe(false);
+    const tenants = civic === undefined ? [] : sourceHosts(civic);
+    expect(tenants).toEqual(['stjosephmo.api.civicclerk.com', 'penderconc.api.civicclerk.com']);
+    for (const host of [...tenants, 'fixture.api.civicclerk.com']) {
+      expect(forbiddenPlatformOfHost(host), host).toBeNull();
+      expect(isForbiddenHost(host, register), host).toBe(false);
+    }
+    for (const host of tenants) {
+      expect(RECORD_HOST_CLASSES[host], host).toBe('api');
+    }
+    const { fetcher } = await makeFetcher({
+      hostRules: register,
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt' ? robotsAnswer(url) : { status: 200, body: '{}' },
+    });
+    for (const host of tenants) {
+      expect(fetcher.isForbidden(host), host).toBe(false);
+      const result = await fetcher.fetch({ url: `https://${host}/v1/Events?$top=1`, class: 'api' });
+      expect(result.kind, host).toBe('ok');
+    }
+  });
+
+  it('each platform is a forbidden register entry whose hosts the table refuses, and no read source is caught', async () => {
+    const sources = await loadSources();
+    const rules = sourceHostRules(sources);
+    for (const platform of FORBIDDEN_PLATFORMS) {
+      const entry = sources.find((candidate) => candidate.id === platform.sourceId);
+      expect(entry?.forbidden, platform.sourceId).toBe(true);
+      expect(entry?.kind, platform.sourceId).toBe('crawl_host');
+      expect(entry?.fields, platform.sourceId).toBeUndefined();
+      expect(entry?.robots_checked_on, platform.sourceId).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      for (const host of entry === undefined ? [] : sourceHosts(entry)) {
+        expect(forbiddenPlatformOfHost(host), host).toBe(platform.sourceId);
+        expect(rules.forbiddenHosts, host).toContain(host);
+      }
+    }
+    for (const entry of sources.filter((candidate) => !candidate.forbidden)) {
+      for (const host of sourceHosts(entry)) {
+        expect(forbiddenPlatformOfHost(host), `${entry.id} ${host}`).toBeNull();
+      }
+    }
+    for (const host of [
+      'notboarddocs.com',
+      'civicweb.net.example.test',
+      'civicclerk.example.gov',
+    ]) {
+      expect(forbiddenPlatformOfHost(host), host).toBeNull();
+    }
+  });
+
+  it('the Socrata catalog host is an api host', () => {
+    expect(RECORD_HOST_CLASSES['api.us.socrata.com']).toBe('api');
+    expect(() => {
+      assertHostClass('api.us.socrata.com', 'crawl');
+    }).toThrow('host_class');
   });
 });

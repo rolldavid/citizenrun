@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-23 01:51:44.190472+00",
+      "2024-01-10 06:34:12.72823+00",
+      "{}",
+      "ocd-vote/ae68c8ba-c61a-419b-b41c-662004a500a4",
+      "",
+      "D - 113938, Amendment, Second Reading",
+      "{passage}",
+      "2023-03-22T05:52:00-04:00",
+      "fail",
+      "ocd-bill/53c5e324-de18-49a8-8d5f-a5e3d5c10b1b",
+      null,
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4578adcd-9042-40c7-ada7-d3e50e1d1d03",
+        "yes",
+        "16",
+        "ocd-vote/ae68c8ba-c61a-419b-b41c-662004a500a4"
+      ],
+      [
+        "e042f6bc-3e07-4369-a796-6283e922040d",
+        "no",
+        "23",
+        "ocd-vote/ae68c8ba-c61a-419b-b41c-662004a500a4"
+      ],
+      [
+        "bbcf0204-581e-4759-bdf4-51eb971ac39a",
+        "not voting",
+        "1",
+        "ocd-vote/ae68c8ba-c61a-419b-b41c-662004a500a4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-16 09:48:21.033496+00",
+      "2024-03-01 04:36:04.2815+00",
+      "{}",
+      "ocd-bill/53c5e324-de18-49a8-8d5f-a5e3d5c10b1b",
+      "HB 837",
+      "Civil Remedies",
+      "{bill}",
+      "{\"and solicitations\",\"civil practice and procedure\",evidence,insurance,limitations,\"regulation of professions and occupations\",torts}",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "2023-02-15",
+      "2023-03-27",
+      "Chapter No. 2023-15",
+      "2023-03-23",
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2022/57.104\", \"expires\": null, \"citation\": \"57.104\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d6e9eb6b-a6a5-441b-8569-4107c77d1ba7",
+        "H 837 Filed",
+        "",
+        "ocd-bill/53c5e324-de18-49a8-8d5f-a5e3d5c10b1b",
+        "{}",
+        ""
+      ],
+      [
+        "da1475a8-47f2-4c2d-b1f4-b00a25406efa",
+        "H 837 c1",
+        "",
+        "ocd-bill/53c5e324-de18-49a8-8d5f-a5e3d5c10b1b",
+        "{}",
+        ""
+      ],
+      [
+        "215a699e-89cf-4d17-89b2-e3376617047a",
+        "H 837 c2",
+        "",
+        "ocd-bill/53c5e324-de18-49a8-8d5f-a5e3d5c10b1b",
+        "{}",
+        ""
+      ],
+      [
+        "1b8e1cdb-bab1-410c-a1ad-fee2986cb5c4",
+        "H 837 e1",
+        "",
+        "ocd-bill/53c5e324-de18-49a8-8d5f-a5e3d5c10b1b",
+        "{}",
+        ""
+      ],
+      [
+        "ad5b1932-d3ac-4e04-9a97-3e757bc7028e",
+        "H 837 er",
+        "",
+        "ocd-bill/53c5e324-de18-49a8-8d5f-a5e3d5c10b1b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

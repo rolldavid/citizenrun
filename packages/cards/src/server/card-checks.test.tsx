@@ -29,21 +29,21 @@ import type { RunAgainstModel } from '../model/run-against.ts';
 import { buildSetLocationModel } from '../model/set-location.ts';
 import { buildShareModel } from '../model/share.ts';
 import { buildSleeperModel } from '../model/sleeper-win.ts';
+import type { ThumbModel } from '../model/thumbnail.ts';
 import {
   buildDeadlineThumb,
   buildPosterThumb,
   buildStatementThumb,
   buildStoryThumb,
   buildTitleThumb,
-} from '../model/thumbnail.ts';
-import type { ThumbModel } from '../model/thumbnail.ts';
+} from '../model/thumbnail-kinds.ts';
 import { runAgainstFitProblems } from '../regions/fit.ts';
 import { CardCanvas } from '../templates/card-canvas.tsx';
 import { DeadlineCanvas } from '../templates/deadline.tsx';
 import { HeadlineCanvas } from '../templates/headline.tsx';
 import { PosterCanvas } from '../templates/poster.tsx';
 import { ShareCanvas } from '../templates/share.tsx';
-import { ThumbnailCanvas } from '../templates/thumbnail.tsx';
+import { KindThumbnailCanvas } from '../templates/thumbnail-kinds.tsx';
 import { CARD_COLORS, cardT } from './testing/golden.ts';
 
 // CARD-tests over the feed and share fixtures: the checks every canvas keeps, run over the feed's
@@ -194,7 +194,8 @@ function feedAndShareFixtures(): Fixture[] {
       pseudo: false,
       data,
       runAgainst: null,
-      render: (colors) => createElement(ThumbnailCanvas, { model, colors, width: CARD_SIZE.width }),
+      render: (colors) =>
+        createElement(KindThumbnailCanvas, { model, colors, width: CARD_SIZE.width }),
     });
   }
   for (const [name, fixture] of entriesOf(SHARE_FIXTURES)) {

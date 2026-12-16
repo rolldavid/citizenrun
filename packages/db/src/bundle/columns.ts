@@ -43,7 +43,12 @@ export type LoaderTable =
   | 'finance_report_deadlines'
   | 'campaign_links'
   | 'legislative_committees'
-  | 'committee_memberships';
+  | 'committee_memberships'
+  // J-filings.match's writes, recorded under the bundle it matches (T-bundle_changes).
+  | 'candidacies'
+  | 'candidacy_filings'
+  | 'unmatched_filings'
+  | 'declarations';
 
 export type LoaderColumn = { readonly name: string; readonly type: ColumnType };
 
@@ -86,6 +91,10 @@ export const KEY_COLUMNS: { readonly [T in RevertTable]: readonly string[] } = {
   campaign_links: ['id'],
   legislative_committees: ['id'],
   committee_memberships: ['committee_id', 'person_id'],
+  candidacies: ['id'],
+  candidacy_filings: ['filing_key'],
+  unmatched_filings: ['id'],
+  declarations: ['id'],
   field_reports: ['id'],
 };
 
@@ -101,6 +110,7 @@ export const KEY_COLUMN_TYPES: Readonly<Record<string, ColumnType>> = {
   term: 'text',
   year: 'int',
   period: 'text',
+  filing_key: 'text',
 };
 
 /** A key column whose type differs from KEY_COLUMN_TYPES on one table. */
@@ -400,6 +410,24 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['retired_at', 'timestamptz'],
   ),
   committee_memberships: cols(['committee_id', 'uuid'], ['person_id', 'uuid'], ['role', 'text']),
+  // The match writes only these columns, never overrides, a score or a user id (T-bundle_changes).
+  candidacies: cols(['status', 'text'], ['status_history', 'jsonb']),
+  candidacy_filings: cols(
+    ['status', 'text'],
+    ['source_url', 'text'],
+    ['last_seen_at', 'timestamptz'],
+    ['gone_at', 'timestamptz'],
+  ),
+  unmatched_filings: cols(
+    ['filing_key', 'text'],
+    ['kind', 'text'],
+    ['source', 'text'],
+    ['state', 'text'],
+    ['raw', 'jsonb'],
+    ['reason', 'text'],
+    ['suggested', 'jsonb'],
+  ),
+  declarations: cols(['ended_at', 'timestamptz']),
 };
 
 const NAME = /^[a-z][a-z0-9_]*$/;

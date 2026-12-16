@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-12-05 20:29:21.175579+00",
+      "2026-01-31 01:01:32.82681+00",
+      "{}",
+      "ocd-vote/d9b0b692-b15f-4c86-ab00-30834723c234",
+      "",
+      "Postpone Indefinitely - Johnson B",
+      "{passage}",
+      "2025-12-05T10:13:25-05:00",
+      "fail",
+      "ocd-bill/9cf1f4e2-3858-43bf-9d41-b1948e06eb99",
+      null,
+      "ecee0ef1-8579-47e3-8c71-1288d8e1bf46",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d777caa8-e8e8-4eb4-8915-95fcd2561170",
+        "yes",
+        "28",
+        "ocd-vote/d9b0b692-b15f-4c86-ab00-30834723c234"
+      ],
+      [
+        "1cf03ac2-4f57-452d-9ff9-180a866d6e7c",
+        "no",
+        "65",
+        "ocd-vote/d9b0b692-b15f-4c86-ab00-30834723c234"
+      ],
+      [
+        "5cc47ea0-873c-484d-97a4-6d44491db1ab",
+        "excused",
+        "2",
+        "ocd-vote/d9b0b692-b15f-4c86-ab00-30834723c234"
+      ],
+      [
+        "2e6a207c-2303-4874-a7c4-50e1c7aa20d3",
+        "not voting",
+        "5",
+        "ocd-vote/d9b0b692-b15f-4c86-ab00-30834723c234"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-01 20:23:28.666933+00",
+      "2026-04-17 21:08:50.286895+00",
+      "{}",
+      "ocd-bill/9cf1f4e2-3858-43bf-9d41-b1948e06eb99",
+      "HB 1032",
+      "Redistricting.",
+      "{bill}",
+      "{\"GENERAL ASSEMBLY; Apportionment and Redistricting\"}",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "ecee0ef1-8579-47e3-8c71-1288d8e1bf46",
+      "2025-12-01",
+      "2025-12-11",
+      "Third reading: defeated; Roll Call 8: yeas 19, nays 31",
+      "2025-12-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fff42ee5-0115-4483-80da-f229be81959b",
+        "House Bill (S)",
+        "",
+        "ocd-bill/9cf1f4e2-3858-43bf-9d41-b1948e06eb99",
+        "{}",
+        ""
+      ],
+      [
+        "804c1653-0a9f-4dac-ba3d-d12d6707ee84",
+        "Introduced House Bill (H)",
+        "",
+        "ocd-bill/9cf1f4e2-3858-43bf-9d41-b1948e06eb99",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

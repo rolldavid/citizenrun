@@ -350,6 +350,23 @@ describe('inventoryOfficeSlug', () => {
     expect(inventoryOfficeSlug('ZZ|census:900010|mayor|all', [ward, other])).toBeNull();
   });
 
+  it('a commissioners court seat on its precinct is the seat of the precinct’s number', () => {
+    const seats = [1, 2].map((n) =>
+      office({
+        slug: `zz-fixture-county-commissioner-precinct-${String(n)}`,
+        identity: `census:900001|county-commissioner-precinct-${String(n)}|parent_fallback:census:900001:precinct-${String(n)}`,
+        jurisdiction_key: 'census:900001',
+        office_type_id: 'county-commission',
+        district_key: `parent_fallback:census:900001:precinct-${String(n)}`,
+      }),
+    );
+    expect(inventoryOfficeSlug('ZZ|census:900001|county-commission|2', seats)).toBe(
+      'zz-fixture-county-commissioner-precinct-2',
+    );
+    expect(inventoryOfficeSlug('ZZ|census:900001|county-commission|3', seats)).toBeNull();
+    expect(inventoryOfficeSlug('ZZ|census:900001|county-commission|all', seats)).toBeNull();
+  });
+
   it('a ward district and a title label name the seat too', () => {
     const ward = office({ slug: 'zz-ward-2', district_key: 'ward:9900010:ward-2' });
     expect(inventoryOfficeSlug('ZZ|census:900010|city-council|002', [ward])).toBe('zz-ward-2');
@@ -385,6 +402,44 @@ describe('inventoryOfficeSlug', () => {
       identity: 'census:900010|council-b|x',
     });
     expect(inventoryOfficeSlug('ZZ|census:900010|city-council|all', [atLarge, second])).toBeNull();
+  });
+
+  it('several offices of one unit, type and seat are told apart by the rule’s title', () => {
+    const clerk = office({
+      slug: 'zz-fixture-township-clerk',
+      identity: 'census:900010|township-clerk|x',
+      office_type_id: 'township-officer',
+      title: 'Fixture township Clerk',
+    });
+    const treasurer = office({
+      slug: 'zz-fixture-township-treasurer',
+      identity: 'census:900010|township-treasurer|x',
+      office_type_id: 'township-officer',
+      title: 'Fixture township Treasurer',
+    });
+    const key = 'ZZ|census:900010|township-officer|all';
+    expect(inventoryOfficeSlug(key, [clerk, treasurer])).toBeNull();
+    expect(
+      inventoryOfficeSlug(key, [clerk, treasurer], { text: 'Treasurer', required: false }),
+    ).toBe('zz-fixture-township-treasurer');
+    // A title neither ends with, or one that several end with, tells none apart.
+    expect(
+      inventoryOfficeSlug(key, [clerk, treasurer], { text: 'Supervisor', required: false }),
+    ).toBeNull();
+    expect(
+      inventoryOfficeSlug(key, [clerk, { ...treasurer, title: 'Fixture township Deputy Clerk' }], {
+        text: 'Clerk',
+        required: false,
+      }),
+    ).toBeNull();
+    // The one office is the office, unless the rule requires its title and it has another.
+    expect(inventoryOfficeSlug(key, [clerk], { text: 'Trustee', required: false })).toBe(
+      'zz-fixture-township-clerk',
+    );
+    expect(inventoryOfficeSlug(key, [clerk], { text: 'Trustee', required: true })).toBeNull();
+    expect(inventoryOfficeSlug(key, [clerk], { text: 'Clerk', required: true })).toBe(
+      'zz-fixture-township-clerk',
+    );
   });
 
   it('a placeholder is never the office', () => {

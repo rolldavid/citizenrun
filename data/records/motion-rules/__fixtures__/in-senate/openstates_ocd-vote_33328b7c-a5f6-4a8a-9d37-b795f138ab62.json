@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-18 23:22:44.807261+00",
+      "2025-11-18 06:48:45.48584+00",
+      "{}",
+      "ocd-vote/33328b7c-a5f6-4a8a-9d37-b795f138ab62",
+      "",
+      "SB 2 - Mishler - 3rd Reading",
+      "{passage}",
+      "2025-02-18T16:05:28-05:00",
+      "pass",
+      "ocd-bill/feac3f66-d4f2-4781-af7e-cc9519e0afe3",
+      null,
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ff40510d-258a-448e-bc00-952f5b5c6e56",
+        "yes",
+        "40",
+        "ocd-vote/33328b7c-a5f6-4a8a-9d37-b795f138ab62"
+      ],
+      [
+        "3c68a900-0b6c-4e76-81e7-bb1dabd81b98",
+        "no",
+        "9",
+        "ocd-vote/33328b7c-a5f6-4a8a-9d37-b795f138ab62"
+      ],
+      [
+        "938a2ba0-122e-4038-ba61-647593c011c9",
+        "excused",
+        "1",
+        "ocd-vote/33328b7c-a5f6-4a8a-9d37-b795f138ab62"
+      ],
+      [
+        "6dd9163f-c00c-48ff-a12a-b962af2381fc",
+        "not voting",
+        "0",
+        "ocd-vote/33328b7c-a5f6-4a8a-9d37-b795f138ab62"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-14 16:53:10.132062+00",
+      "2025-11-19 06:35:12.023332+00",
+      "{}",
+      "ocd-bill/feac3f66-d4f2-4781-af7e-cc9519e0afe3",
+      "SB 2",
+      "Medicaid matters.",
+      "{bill}",
+      "{\"ADMINISTRATIVE LAW; Generally\",\"AGENCIES; Family and Social Services Administration (FSSA)\",\"BOARDS, COMMISSIONS, AND COUNCILS; Budget Committee\",\"HEALTH CARE FACILITIES; Hospitals\",\"HEALTH; Billing and Costs\",\"HEALTH; Medicaid\",\"INSURANCE; Health Insurance\",\"LABOR AND EMPLOYMENT; Generally\",\"SOCIAL SERVICES; Generally\",\"STATE GOVERNMENT; Federal Funding\"}",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "2025-01-14",
+      "2025-05-01",
+      "Public Law 126",
+      "2025-04-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b64849cf-0665-460a-9158-3f8fb3549ee6",
+        "Enrolled Senate Bill (S)",
+        "",
+        "ocd-bill/feac3f66-d4f2-4781-af7e-cc9519e0afe3",
+        "{}",
+        ""
+      ],
+      [
+        "3cf57819-a917-49e3-981e-b7063f5653a9",
+        "Senate Bill (S)",
+        "",
+        "ocd-bill/feac3f66-d4f2-4781-af7e-cc9519e0afe3",
+        "{}",
+        ""
+      ],
+      [
+        "b0a3c722-e035-4a4a-af6a-40d50c2ea9fa",
+        "Senate Bill (H)",
+        "",
+        "ocd-bill/feac3f66-d4f2-4781-af7e-cc9519e0afe3",
+        "{}",
+        ""
+      ],
+      [
+        "1584fa30-b820-43e2-b117-0790e508e813",
+        "Engrossed Senate Bill (H)",
+        "",
+        "ocd-bill/feac3f66-d4f2-4781-af7e-cc9519e0afe3",
+        "{}",
+        ""
+      ],
+      [
+        "745c05c5-34c7-4bd4-9948-93becb8535a2",
+        "Introduced Senate Bill (S)",
+        "",
+        "ocd-bill/feac3f66-d4f2-4781-af7e-cc9519e0afe3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

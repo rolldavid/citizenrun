@@ -81,12 +81,17 @@ function dispatchInputs(file: string): YamlMap {
 }
 
 const BOTH = [RECORDS, MONEY] as const;
-const SATURDAY = "github.event.schedule == '29 9 * * 6'";
+const LOCAL_DAILY = "github.event.schedule == '29 9 * * *'";
+const MINUTES_DAILY = "github.event.schedule == '17 16 * * *'";
+const CATALOG_MONTHLY = "github.event.schedule == '41 9 3 * *'";
+const dispatchOf = (command: string): string =>
+  `(github.event_name == 'workflow_dispatch' && inputs.command == '${command}')`;
+const PULLED = "needs.reports-pull.result == 'success'";
 const DISPATCH_BODY_PATTERN =
   '^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*|legistar:[a-z0-9]+(-[a-z0-9]+)*)$';
 
 describe('pipeline-records workflow', () => {
-  it('the records workflow has exactly the six crons and workflow_dispatch, and no push trigger', () => {
+  it('the records workflow has exactly the eight crons and workflow_dispatch, and no push trigger', () => {
     const on = asMap(workflow(RECORDS).on, 'on');
     expect(Object.keys(on).sort()).toEqual(['schedule', 'workflow_dispatch']);
     expect(crons(RECORDS)).toEqual([
@@ -94,8 +99,10 @@ describe('pipeline-records workflow', () => {
       '19 8 * * 3',
       '47 16 * * *',
       '17 6 * * *',
-      '29 9 * * 6',
+      '29 9 * * *',
       '43 6 * * *',
+      '17 16 * * *',
+      '41 9 3 * *',
     ]);
     expect(on.push).toBeUndefined();
     expect(workflow(RECORDS).concurrency).toEqual({
@@ -138,6 +145,8 @@ describe('pipeline-records workflow', () => {
       'documents-bundle',
       'executive-checks',
       'local',
+      'minutes',
+      'socrata-catalog',
       'committees',
       'dispatch',
     ]) {
@@ -154,6 +163,7 @@ describe('pipeline-records workflow', () => {
       'documents-bundle',
       'executive-checks',
       'local',
+      'minutes',
       'promote',
     ]) {
       expect(condition(job(RECORDS, id)), id).toMatch(/^\$\{\{\s*!cancelled\(\)\s*&&/);
@@ -181,6 +191,7 @@ describe('pipeline-records workflow', () => {
       'documents-bundle',
       'executive-checks',
       'local',
+      'minutes',
     ]);
   });
 
@@ -262,7 +273,7 @@ describe('pipeline-records workflow', () => {
         }
       }
     }
-    expect(uploads).toBe(12);
+    expect(uploads).toBe(13);
   });
 
   it('no run script interpolates an input', () => {
@@ -392,6 +403,7 @@ describe('pipeline-records workflow', () => {
       'documents-bundle',
       'executive-checks',
       'local',
+      'minutes',
     ]) {
       const value = job(RECORDS, id);
       const list = steps(value);
@@ -424,11 +436,11 @@ describe('pipeline-records workflow', () => {
     }
     const promote = job(RECORDS, 'promote');
     expect(condition(promote)).toBe(
-      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents-bundle.outputs.version != '' || needs.executive-checks.outputs.version != '' || needs.local.outputs.version != '') }}`,
+      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents-bundle.outputs.version != '' || needs.executive-checks.outputs.version != '' || needs.local.outputs.version != '' || needs.minutes.outputs.version != '') }}`,
     );
     const list = steps(promote);
     const version =
-      '${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version }}';
+      '${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}';
     const check = list.findIndex((step) => runOf(step).includes('not a records version'));
     const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
     const run = list.findIndex((step) =>
@@ -465,6 +477,9 @@ describe('pipeline-records workflow', () => {
       'records-states',
       'records-committees',
       'records-congress',
+      'records-local',
+      'records-minutes',
+      'records-socrata-catalog',
     ]);
     expect(asMap(inputs.draw, 'draw').options).toEqual([
       '',
@@ -476,7 +491,7 @@ describe('pipeline-records workflow', () => {
     expect(asMap(inputs.check, 'check')).toMatchObject({ type: 'boolean', default: false });
     const dispatch = job(RECORDS, 'dispatch');
     expect(condition(dispatch)).toBe(
-      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && inputs.command != 'records-committees' && ${STAGING_READY} }}`,
+      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && inputs.command != 'records-committees' && inputs.command != 'records-local' && inputs.command != 'records-minutes' && inputs.command != 'records-socrata-catalog' && ${STAGING_READY} }}`,
     );
     const step = steps(dispatch).find((entry) => runOf(entry).includes('"${args[@]}"')) ?? {};
     expect(asMap(step.env, 'env')).toEqual({
@@ -638,13 +653,16 @@ describe('pipeline-records workflow', () => {
     );
     const changed = bundleSteps.findIndex((step) => step.id === 'changed');
     const gated = "${{ !cancelled() && steps.changed.outputs.changed == 'true' }}";
+    const gatedExports = `\${{ !cancelled() && steps.changed.outputs.changed == 'true' && ${PULLED} }}`;
     const exports = bundleSteps.findIndex((step) => withOf(step).name === 'records-exports');
     const bundle = bundleSteps.findIndex((step) => runOf(step).includes('records-bundle'));
     expect(marks).toBeGreaterThan(-1);
     expect(changed).toBeGreaterThan(marks);
     expect(exports).toBeGreaterThan(changed);
     expect(bundle).toBeGreaterThan(exports);
-    expect(condition(bundleSteps[exports] ?? {})).toBe(gated);
+    // Until production exists no exports artifact is uploaded: the download waits on a pull that
+    // ran, and the bundle still runs on a mark.
+    expect(condition(bundleSteps[exports] ?? {})).toBe(gatedExports);
     expect(condition(bundleSteps[bundle] ?? {})).toBe(gated);
     const scripts = bundleSteps.map(runOf).join('\n');
     expect(scripts).not.toContain('records-build');
@@ -745,9 +763,12 @@ describe('pipeline-records workflow', () => {
     expect(download).toBeGreaterThan(check);
     expect(rebuild).toBeGreaterThan(download);
     expect(bundle).toBeGreaterThan(rebuild);
-    for (const index of [download, rebuild, bundle]) {
+    for (const index of [rebuild, bundle]) {
       expect(condition(list[index] ?? {}), String(index)).toBe(gated);
     }
+    expect(condition(list[download] ?? {})).toBe(
+      `\${{ !cancelled() && steps.checks.outputs.changed == 'true' && ${PULLED} }}`,
+    );
     expect(asMap(list[rebuild]?.env, 'env').BUILD).toBe('${{ steps.checks.outputs.build }}');
     expect(runOf(list[rebuild] ?? {})).toContain("pattern='^(US|[A-Z]{2})$'");
     // No daily state run: the daily state ingest carries no bill actions.
@@ -756,12 +777,12 @@ describe('pipeline-records workflow', () => {
     }
   });
 
-  it('the local job runs only on the Saturday cron, declares staging with its ready variable, starts its condition with !cancelled() and reads no AI key', () => {
+  it('the local job runs on the daily 09:29 cron and on a dispatch of records-local, declares staging with its ready variable, starts its condition with !cancelled() and reads no AI key', () => {
     const local = job(RECORDS, 'local');
     expect(local.environment).toBe('staging');
     expect(local.needs).toBe('reports-pull');
     expect(condition(local)).toBe(
-      `\${{ !cancelled() && ${STAGING_READY} && ${SATURDAY} && needs.reports-pull.result != 'failure' }}`,
+      `\${{ !cancelled() && ${STAGING_READY} && (${LOCAL_DAILY} || ${dispatchOf('records-local')}) && needs.reports-pull.result != 'failure' }}`,
     );
     expect(local['timeout-minutes']).toBe(360);
     expect(local['runs-on']).toBe('ubuntu-24.04');
@@ -778,9 +799,9 @@ describe('pipeline-records workflow', () => {
     ]);
     expect(env).toEqual(asMap(job(RECORDS, 'congress').env, 'congress env'));
     expect(JSON.stringify(local)).not.toMatch(/ANTHROPIC|AI_LABELS/);
-    // No other job answers the Saturday cron.
+    // No other job answers its cron: the day's one process on the Legistar host (PIPE-records-legistar step 7).
     for (const [id, value] of Object.entries(jobs(RECORDS))) {
-      if (id !== 'local') expect(condition(value), id).not.toContain('29 9 * * 6');
+      if (id !== 'local') expect(condition(value), id).not.toContain('29 9 * * *');
     }
     // The checkout is the pinned one the other jobs use.
     const checkout = (value: YamlMap): unknown =>
@@ -788,7 +809,7 @@ describe('pipeline-records workflow', () => {
     expect(checkout(local)).toBe(checkout(job(RECORDS, 'congress')));
   });
 
-  it('the local job runs records-local --state all once, then records-local --plan, then records-build per planned state, then records-bundle', () => {
+  it('the local job runs records-local --state all --with-discovery once, then records-local --plan, then records-build per planned state, then records-bundle', () => {
     const list = steps(job(RECORDS, 'local'));
     const at = (needle: string): number => list.findIndex((step) => runOf(step).includes(needle));
     const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
@@ -798,12 +819,15 @@ describe('pipeline-records workflow', () => {
     const bundle = at('records-bundle');
     expect(download).toBeGreaterThan(-1);
     expect(list[download]?.['continue-on-error']).toBe(true);
+    expect(condition(list[download] ?? {})).toBe(`\${{ ${PULLED} }}`);
     expect(withOf(list[download] ?? {})).toEqual({
       name: 'records-exports',
       path: '${{ runner.temp }}/records-exports',
     });
     expect(ingest).toBeGreaterThan(download);
-    expect(runOf(list[ingest] ?? {})).toBe('pnpm run pipeline records-local --state all');
+    expect(runOf(list[ingest] ?? {})).toBe(
+      'pnpm run pipeline records-local --state all --with-discovery',
+    );
     // A client outage must not stop the job: the build applies the failure and age rules.
     expect(list[ingest]?.['continue-on-error']).toBe(true);
     expect(list.filter((step) => runOf(step).includes('records-local --state'))).toHaveLength(1);
@@ -988,6 +1012,142 @@ describe('pipeline-records workflow', () => {
     for (const id of Object.keys(jobs(AI_SUBMIT))) {
       if (id === 'ai-submit') continue;
       expect(labelSteps(id), id).toEqual([]);
+    }
+  });
+
+  it('the minutes job runs daily at 16:17 and on a dispatch of records-minutes on staging: discovery, the daily check, then the planned and minutes states built and bundled, never on the Legistar host', () => {
+    const minutes = job(RECORDS, 'minutes');
+    expect(minutes.environment).toBe('staging');
+    expect(minutes.needs).toBe('reports-pull');
+    expect(condition(minutes)).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && (${MINUTES_DAILY} || ${dispatchOf('records-minutes')}) && needs.reports-pull.result != 'failure' }}`,
+    );
+    expect(minutes['timeout-minutes']).toBe(360);
+    expect(minutes.container).toBeUndefined();
+    expect(asMap(minutes.env, 'minutes env')).toEqual(
+      asMap(job(RECORDS, 'local').env, 'local env'),
+    );
+    const list = steps(minutes);
+    const at = (needle: string): number => list.findIndex((step) => runOf(step).includes(needle));
+    const discover = at('records-minutes --discover');
+    const check = list.findIndex((step) => step.id === 'minutes');
+    const plan = list.findIndex((step) => step.id === 'plan');
+    const build = at('records-build --scope "$ST"');
+    const bundle = at('records-bundle');
+    expect(runOf(list[discover] ?? {})).toBe(
+      'pnpm run pipeline records-minutes --discover --state all --max-units 400',
+    );
+    expect(list[discover]?.['continue-on-error']).toBe(true);
+    expect(check).toBeGreaterThan(discover);
+    expect(runOf(list[check] ?? {})).toBe(
+      `pnpm -s run pipeline records-minutes --state all | grep -E '^states=\\[.*\\]$' >> "$GITHUB_OUTPUT"`,
+    );
+    expect(list[check]?.['continue-on-error']).toBe(true);
+    expect(plan).toBeGreaterThan(check);
+    expect(runOf(list[plan] ?? {})).toBe(
+      `pnpm -s run pipeline records-local --plan | grep -E '^states=\\[.*\\]$' >> "$GITHUB_OUTPUT"`,
+    );
+    expect(build).toBeGreaterThan(plan);
+    expect(bundle).toBeGreaterThan(build);
+    // Both state lists reach the shell through env; every code is checked before the first build.
+    const buildStep = list[build] ?? {};
+    expect(asMap(buildStep.env, 'env')).toEqual({
+      STATES: '${{ steps.plan.outputs.states }}',
+      MINUTES_STATES: '${{ steps.minutes.outputs.states }}',
+    });
+    const script = runOf(buildStep);
+    expect(script).toContain("pattern='^[A-Z]{2}$'");
+    expect(script).toContain('sort -u');
+    expect(script.indexOf('exit 1')).toBeLessThan(
+      script.indexOf('pnpm run pipeline records-build'),
+    );
+    // It never runs the Legistar ingest: the local job is the day's one process on that host.
+    expect(JSON.stringify(list)).not.toMatch(
+      /records-local --state|records-local --daily|--with-discovery/,
+    );
+    expect(JSON.stringify(minutes)).not.toMatch(/ANTHROPIC|AI_LABELS|AI_MINUTES/);
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      if (id !== 'minutes') expect(condition(value), id).not.toContain('17 16 * * *');
+    }
+  });
+
+  it('the socrata-catalog job runs records-local --socrata-catalog on the third of each month and on a dispatch of records-socrata-catalog, on staging', () => {
+    const catalog = job(RECORDS, 'socrata-catalog');
+    expect(condition(catalog)).toBe(
+      `\${{ ${STAGING_READY} && (${CATALOG_MONTHLY} || ${dispatchOf('records-socrata-catalog')}) }}`,
+    );
+    expect(catalog.environment).toBe('staging');
+    expect(catalog.needs).toBeUndefined();
+    expect(catalog['timeout-minutes']).toBe(30);
+    expect(
+      steps(catalog)
+        .map(runOf)
+        .filter((run) => run !== ''),
+    ).toEqual(['pnpm run pipeline records-local --socrata-catalog']);
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      if (id === 'socrata-catalog') continue;
+      expect(condition(value), id).not.toContain('41 9 3 * *');
+      expect(JSON.stringify(steps(value)), id).not.toContain('--socrata-catalog');
+    }
+  });
+
+  it('records-local, records-minutes and records-socrata-catalog are each answered by their one job, and the dispatch job leaves them to it', () => {
+    const owners: Record<string, string> = {
+      'records-local': 'local',
+      'records-minutes': 'minutes',
+      'records-socrata-catalog': 'socrata-catalog',
+    };
+    for (const [command, owner] of Object.entries(owners)) {
+      for (const [id, value] of Object.entries(jobs(RECORDS))) {
+        const guard = condition(value);
+        if (id === owner) {
+          expect(guard, id).toContain(dispatchOf(command));
+        } else if (id === 'dispatch') {
+          expect(guard, id).toContain(`inputs.command != '${command}'`);
+        } else {
+          expect(guard, id).not.toContain(`'${command}'`);
+        }
+      }
+    }
+  });
+
+  it('every records-exports download waits on a reports-pull that ran and never fails its job', () => {
+    let downloads = 0;
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      for (const step of steps(value)) {
+        if (!usesAction(step, 'actions/download-artifact')) continue;
+        if (withOf(step).name !== 'records-exports') continue;
+        downloads += 1;
+        expect([value.needs].flat(), id).toContain('reports-pull');
+        expect(condition(step), id).toContain(PULLED);
+        expect(step['continue-on-error'], id).toBe(true);
+      }
+    }
+    expect(downloads).toBe(6);
+  });
+
+  it('the daily ai-submit job sends the minutes passes after the labels, with the minutes sub-cap', () => {
+    const submit = job(AI_SUBMIT, 'ai-submit');
+    const runs = steps(submit)
+      .map(runOf)
+      .filter((run) => run !== '');
+    expect(runs).toEqual([
+      'pnpm run pipeline ai-submit',
+      'pnpm run pipeline ai-submit --kind label',
+      'pnpm run pipeline ai-submit --kind minutes',
+      'pnpm run pipeline ai-submit --kind donor',
+    ]);
+    expect(asMap(submit.env, 'env').AI_MINUTES_BUDGET_USD).toBe(
+      '${{ vars.AI_MINUTES_BUDGET_USD }}',
+    );
+    expect(asMap(submit.concurrency, 'concurrency')).toEqual({
+      group: 'pipeline-ai',
+      'cancel-in-progress': false,
+    });
+    // Only the daily job sends them.
+    for (const id of Object.keys(jobs(AI_SUBMIT))) {
+      if (id === 'ai-submit') continue;
+      expect(JSON.stringify(steps(job(AI_SUBMIT, id))), id).not.toContain('--kind minutes');
     }
   });
 });

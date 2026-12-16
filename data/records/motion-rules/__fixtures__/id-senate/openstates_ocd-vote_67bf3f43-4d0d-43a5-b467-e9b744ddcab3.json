@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-21 00:40:39.94209+00",
+      "2026-11-19 05:19:04.18232+00",
+      "{}",
+      "ocd-vote/67bf3f43-4d0d-43a5-b467-e9b744ddcab3",
+      "",
+      "Rules Suspended (2/3 Vote  Read in full as required) – Read third time in full –",
+      "{passage}",
+      "2025-03-20",
+      "pass",
+      "ocd-bill/7a316fd9-0464-469f-9894-ac89cd8c75c3",
+      null,
+      "60d45927-4cd6-476b-bfe7-7dfd728311e5",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d5f292fc-e172-4b91-b2df-81825689c69c",
+        "yes",
+        "24",
+        "ocd-vote/67bf3f43-4d0d-43a5-b467-e9b744ddcab3"
+      ],
+      [
+        "2ec36c41-f70b-48d5-a8e4-2256e20967cd",
+        "no",
+        "11",
+        "ocd-vote/67bf3f43-4d0d-43a5-b467-e9b744ddcab3"
+      ],
+      [
+        "56e558f2-0b6c-4f8a-a197-3fb07010112a",
+        "absent",
+        "0",
+        "ocd-vote/67bf3f43-4d0d-43a5-b467-e9b744ddcab3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-18 18:35:17.234064+00",
+      "2026-11-19 05:08:31.295639+00",
+      "{}",
+      "ocd-bill/7a316fd9-0464-469f-9894-ac89cd8c75c3",
+      "S 1177",
+      "APPROPRIATIONS – DIVISION OF OCCUPATIONAL AND PROFESSIONAL LICENSES – Relates to the appropriation to the Division of Occupational and Professional Licenses for fiscal year 2026.",
+      "{bill}",
+      "{APPROPRIATIONS,\"OCCUPATIONAL AND PROFESSIONAL LICENSES\"}",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "60d45927-4cd6-476b-bfe7-7dfd728311e5",
+      "2025-03-18",
+      "2025-04-03",
+      "Signed by Governor on 03/31/25    Session Law Chapter 232    Effective: 07/01/2025",
+      "2025-03-27",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 232\", \"effective\": \"2025-07-01\", \"publication\": \"Idaho Session Laws 2025\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c7fbcba7-5318-4ff5-8323-cc3c6b5732c5",
+        "Bill Text",
+        "",
+        "ocd-bill/7a316fd9-0464-469f-9894-ac89cd8c75c3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

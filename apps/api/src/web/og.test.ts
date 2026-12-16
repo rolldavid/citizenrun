@@ -1,4 +1,4 @@
-import { PREVIEW_TEMPLATE_VERSION } from '@citizenrun/cards';
+import { PREVIEW_TEMPLATE_VERSION } from '@citizenrun/cards/server';
 import type { RunAgainstData } from '@citizenrun/cards';
 import { describe, expect, it } from 'vitest';
 import { ogCacheKey, ogDataHash, ogPreviewInput, parseOgRequest } from './og.ts';

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-07 18:05:58.75109+00",
+      "2026-10-21 10:09:51.410033+00",
+      "{}",
+      "ocd-vote/739505ef-33eb-4eb8-97e7-54d7d630acee",
+      "",
+      "Referred to Full House for final action.",
+      "{passage}",
+      "2026-04-20",
+      "fail",
+      "ocd-bill/14dfc461-9a3f-4dd6-a531-d3baa252f95c",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ac3b742c-5576-4c4c-9e73-74e5973ee624",
+        "yes",
+        "3",
+        "ocd-vote/739505ef-33eb-4eb8-97e7-54d7d630acee"
+      ],
+      [
+        "3238b5e0-28da-4a2a-957c-ccb1b38194bf",
+        "no",
+        "8",
+        "ocd-vote/739505ef-33eb-4eb8-97e7-54d7d630acee"
+      ],
+      [
+        "3b76021f-f473-47d8-a8a3-9dc7f957707e",
+        "other",
+        "0",
+        "ocd-vote/739505ef-33eb-4eb8-97e7-54d7d630acee"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-04-14 01:44:10.344755+00",
+      "2026-11-26 09:49:00.768576+00",
+      "{}",
+      "ocd-bill/14dfc461-9a3f-4dd6-a531-d3baa252f95c",
+      "HR 1008",
+      "Affirm Commitment to the Taxpayer Bill of Rights",
+      "{bill}",
+      "{\"Fiscal Policy & Taxes\",\"General Assembly\",\"State Government\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-04-13",
+      "2026-04-20",
+      "House Committee on State, Civic, Military, & Veterans Affairs Postpone Indefinitely",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c8902024-84d9-4793-a20c-f3c3d5294bf4",
+        "Introduced",
+        "2026-04-13",
+        "ocd-bill/14dfc461-9a3f-4dd6-a531-d3baa252f95c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

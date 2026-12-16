@@ -621,6 +621,71 @@ describe('J-records.load', () => {
     expect(notifications?.n).toBe(0);
   });
 
+  describe('the new_votes notice (D-945 item 4)', () => {
+    // The house listed with no claims, and roll call 5 left out of the first load.
+    function listed(rows: RecordsFixtureRows): void {
+      replaceRecordsRow(rows, 'record_bodies', FIXTURE_HOUSE, (body) => ({
+        ...body,
+        stage: 'listed',
+        audit_status: 'none',
+        audited_on: null,
+        directed_on: null,
+      }));
+      rows.position_claims = [];
+    }
+
+    function withoutFive(rows: RecordsFixtureRows): void {
+      removeRecordsRows(rows, 'roll_calls', (key) => key === rollCallKeyOf(5));
+      removeRecordsRows(
+        rows,
+        'member_votes',
+        (_key, member) => member.roll_call_key === rollCallKeyOf(5),
+      );
+    }
+
+    async function loadFiveOn(voteDate: string): Promise<string> {
+      await loadThroughJob(
+        withRecordsChange(world, (rows) => {
+          listed(rows);
+          withoutFive(rows);
+        }),
+        1,
+      );
+      // A body's first load is a backfill: no notice.
+      expect(await allJobs()).toEqual([]);
+      return loadThroughJob(
+        withRecordsChange(world, (rows) => {
+          listed(rows);
+          replaceRecordsRow(rows, 'roll_calls', rollCallKeyOf(5), (rollCall) => ({
+            ...rollCall,
+            vote_date: voteDate,
+          }));
+        }),
+        2,
+      );
+    }
+
+    it("a roll call of the load's day enqueues one new_votes for its body, 30 minutes on", async () => {
+      const bundleId = await loadFiveOn('2026-06-01');
+      const stats = (await row(bundleId)).stats as { new_roll_calls?: unknown };
+      expect(stats.new_roll_calls).toEqual({
+        [FIXTURE_HOUSE]: [civicId('roll_calls', rollCallKeyOf(5))],
+      });
+      const queued = await peekQueue('notify.event');
+      expect(queued.map((job) => job.data)).toEqual([
+        { event: 'new_votes', bundleId, bodyKey: FIXTURE_HOUSE },
+      ]);
+      // A revert within the half hour cancels it.
+      expect(queued[0]?.startAfter.getTime()).toBeGreaterThan(Date.now() + 25 * 60_000);
+      expect((await allJobs()).map((job) => job.name)).toEqual(['notify.event']);
+    });
+
+    it('a roll call of last month enqueues nothing', async () => {
+      await loadFiveOn('2026-05-01');
+      expect(await allJobs()).toEqual([]);
+    });
+  });
+
   it('the same bundle loaded twice changes nothing', async () => {
     const bundleId = await loadThroughJob(baseRecordsRows(world), 1);
     const before = await snapshotRecords(getTestDb());

@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-20 23:26:49.961624+00",
+      "2025-11-18 06:49:01.309168+00",
+      "{}",
+      "ocd-vote/c9602cef-bc7f-44ac-988f-83e455dfda1c",
+      "",
+      "SB 497 - Walker G - 3rd Reading",
+      "{passage}",
+      "2025-02-20T14:03:29-05:00",
+      "pass",
+      "ocd-bill/bcde83a0-774c-4148-86d3-53a750df49aa",
+      null,
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0666f44b-bee9-4b90-92d9-6d0ca1ae6198",
+        "yes",
+        "47",
+        "ocd-vote/c9602cef-bc7f-44ac-988f-83e455dfda1c"
+      ],
+      [
+        "8bef48cb-9524-4508-bae1-d45aff30d118",
+        "no",
+        "0",
+        "ocd-vote/c9602cef-bc7f-44ac-988f-83e455dfda1c"
+      ],
+      [
+        "8d5dcddd-7d6f-4c65-add2-493e60f0e3c0",
+        "excused",
+        "1",
+        "ocd-vote/c9602cef-bc7f-44ac-988f-83e455dfda1c"
+      ],
+      [
+        "85474d8b-f886-487c-aadc-8408b7320a82",
+        "not voting",
+        "2",
+        "ocd-vote/c9602cef-bc7f-44ac-988f-83e455dfda1c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-14 16:57:00.644872+00",
+      "2025-02-24 19:17:22.460844+00",
+      "{}",
+      "ocd-bill/bcde83a0-774c-4148-86d3-53a750df49aa",
+      "SB 497",
+      "Tax credit for newborn children.",
+      "{bill}",
+      "{\"CHILDREN AND MINORS; Generally\",\"TAXES; Adjusted Gross Income Taxes\",\"TAXES; Credits\",\"TAXES; Exemptions\"}",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "2025-01-14",
+      "2025-03-03",
+      "First reading: referred to Committee on Ways and Means",
+      "2025-02-20",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1c72f32a-52f0-4cd8-9113-47e0634a77ab",
+        "Senate Bill (H)",
+        "",
+        "ocd-bill/bcde83a0-774c-4148-86d3-53a750df49aa",
+        "{}",
+        ""
+      ],
+      [
+        "1f3d80ce-6330-4cf5-8118-c5ec6b1f01ed",
+        "Introduced Senate Bill (S)",
+        "",
+        "ocd-bill/bcde83a0-774c-4148-86d3-53a750df49aa",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

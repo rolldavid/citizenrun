@@ -86,4 +86,4 @@ export type * from './schemas/feed.ts';
 export { FEED_CONSTANTS } from './feed/constants.ts';
 export { CARD_TYPES } from './feed/card-types.ts';
 export type { CardType } from './feed/card-types.ts';
-export { ITEM_KEY_PATTERN } from './feed/item-key.ts';
+export { ITEM_KEY_PATTERN } from './feed/item-key-pattern.ts';

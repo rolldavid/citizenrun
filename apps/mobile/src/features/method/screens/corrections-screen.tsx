@@ -48,6 +48,11 @@ type LogProps = {
  * every change as it was sent, newest first, a page at a time. With no change yet it says so in a
  * sentence. An entry names what changed and never who reported it.
  */
+/** An entry's sentence, read as possibly missing: the server sends one, the screen does not rely on it. */
+function sentLine<Line>(item: { readonly line: Line | null }): Line | null {
+  return item.line;
+}
+
 function Log({ vm }: LogProps): JSX.Element {
   const { t, lines, ctx } = useMethodWords();
   const layout = useBreakpoint();
@@ -59,9 +64,9 @@ function Log({ vm }: LogProps): JSX.Element {
   const entries = useMemo<readonly Entry[]>(
     () =>
       (sent ?? []).flatMap((entry) => {
-        // Every entry is sent with its sentence; the client's own type also allows none. An entry
-        // with none, or with a sentence this build has no words for, is left out.
-        const { line } = entry.item;
+        // Every entry is sent with its sentence; an entry that arrives with none anyway, or with a
+        // sentence this build has no words for, is left out.
+        const line = sentLine(entry.item);
         const row = line === null ? null : presentCorrection({ ...entry.item, line }, lines, ctx);
         if (row === null) return [];
         const subject =

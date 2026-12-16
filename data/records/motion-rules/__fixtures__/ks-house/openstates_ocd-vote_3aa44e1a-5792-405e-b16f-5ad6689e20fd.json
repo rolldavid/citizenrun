@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:40:21.397069+00",
+      "2026-10-30 22:40:21.39709+00",
+      "{}",
+      "ocd-vote/3aa44e1a-5792-405e-b16f-5ad6689e20fd",
+      "",
+      "Prohibiting aliens who are unlawfully present in the United States from receiving any state or local public benefit in accordance with applicable federal law.",
+      "{passage}",
+      "2026-02-05",
+      "pass",
+      "ocd-bill/4b64540e-ada9-4394-9310-4970a5b96056",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day018_20260205/vote_records/0038_SB254.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1e171f0f-41f3-4af7-abb5-f9a99fbbbbbf",
+        "yes",
+        "88",
+        "ocd-vote/3aa44e1a-5792-405e-b16f-5ad6689e20fd"
+      ],
+      [
+        "952607ac-7f98-4a33-a077-6ea5c0ccbac3",
+        "no",
+        "34",
+        "ocd-vote/3aa44e1a-5792-405e-b16f-5ad6689e20fd"
+      ],
+      [
+        "8fefbe2b-4798-4614-9006-5b4defceae30",
+        "absent",
+        "3",
+        "ocd-vote/3aa44e1a-5792-405e-b16f-5ad6689e20fd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-10 22:57:53.974347+00",
+      "2026-11-03 22:44:30.56261+00",
+      "{}",
+      "ocd-bill/4b64540e-ada9-4394-9310-4970a5b96056",
+      "SB 254",
+      "Prohibiting aliens who are unlawfully present in the United States from receiving any state or local public benefit in accordance with applicable federal law.",
+      "{bill}",
+      "{Cities,Counties,State}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2025-02-10",
+      "2026-04-10",
+      "No motion to reconsider vetoed bill; Veto sustained",
+      "2026-02-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2ff97173-0ae6-4349-bce0-43777d8e3dcf",
+        "Enrolled",
+        "",
+        "ocd-bill/4b64540e-ada9-4394-9310-4970a5b96056",
+        "{}",
+        ""
+      ],
+      [
+        "95e2d45d-a846-49c4-9885-d6a2acd69e17",
+        "{As Amended by House on Final Action}",
+        "",
+        "ocd-bill/4b64540e-ada9-4394-9310-4970a5b96056",
+        "{}",
+        ""
+      ],
+      [
+        "25bee6a2-5a47-4110-be0e-2c7f2c1dcbdb",
+        "As Amended by Senate Committee on Federal and State Affairs",
+        "",
+        "ocd-bill/4b64540e-ada9-4394-9310-4970a5b96056",
+        "{}",
+        ""
+      ],
+      [
+        "3e355f07-8e7e-4143-af44-4a29600f209f",
+        "As Introduced",
+        "",
+        "ocd-bill/4b64540e-ada9-4394-9310-4970a5b96056",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

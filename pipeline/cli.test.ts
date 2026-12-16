@@ -36,6 +36,7 @@ import { dataDir, repoRoot } from './lib/paths.ts';
 import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
 import type { LocalRunOptions } from './records/local.ts';
+import type { MinutesDiscoveryOptions, MinutesRunOptions } from './records/minutes.ts';
 import type { LocalDiscoverOptions } from './records/local-discover.ts';
 import type { IntakeReport, LocalIntakeOptions } from './records/local-intake.ts';
 import { localFiles } from './records/__fixtures__/local/zz-local.ts';
@@ -330,6 +331,7 @@ describe('the command line', () => {
         'records-intake',
         'records-daily-plan',
         'records-local',
+        'records-minutes',
         'records-build',
         'records-bundle',
         'records-audit',
@@ -2397,7 +2399,7 @@ describe('the records ingest commands', () => {
     const stubs = recordsStubs();
     const { deps, lines } = fixtureDeps({ recordsStages: stubs.recordsStages });
     expect(await main(['records-openstates', '--state', 'ZZ'], deps)).toBe(2);
-    expect(await main(['records-openstates', '--state=NC,WY', '--dry-run'], deps)).toBe(2);
+    expect(await main(['records-openstates', '--state=NC,PR', '--dry-run'], deps)).toBe(2);
     expect(await main(['records-openstates', '--state', 'all'], deps)).toBe(2);
     expect(events(lines, 'cli.bad_state')).toHaveLength(3);
     expect(stubs.ran).toEqual([]);
@@ -2413,7 +2415,10 @@ describe('the records ingest commands', () => {
     );
     expect(help).toContain('  records-daily-plan\n');
     expect(help).toContain(
-      '  records-local --state <ST,ST|all> [--dry-run], records-local --plan, records-local --daily [--dry-run], records-local --discover --out <dir> [--names-file <path>], or records-local --intake --client <slug> --out <dir> [--save-fixtures]\n',
+      '  records-minutes --state <ST,ST|all> [--dry-run], or records-minutes --discover --state <ST,ST|all> [--max-units <n>] [--dry-run]\n',
+    );
+    expect(help).toContain(
+      '  records-local --state <ST,ST|all> [--with-discovery] [--dry-run], records-local --plan, records-local --daily [--dry-run], records-local --socrata-catalog [--dry-run], records-local --discover --out <dir> [--names-file <path>], or records-local --intake --client <slug> --out <dir> [--save-fixtures]\n',
     );
   });
 
@@ -2425,23 +2430,32 @@ describe('the records ingest commands', () => {
       'LA',
       'VA',
       'AL',
+      'AK',
       'AZ',
+      'AR',
       'CA',
       'CO',
+      'CT',
+      'DE',
       'DC',
+      'FL',
       'GA',
       'HI',
       'IA',
       'ID',
       'IL',
       'IN',
+      'KS',
+      'KY',
       'MA',
       'MD',
       'ME',
+      'MI',
       'MN',
       'MO',
       'MS',
       'MT',
+      'ND',
       'NE',
       'NH',
       'NJ',
@@ -2449,12 +2463,18 @@ describe('the records ingest commands', () => {
       'NV',
       'NY',
       'OH',
+      'OK',
+      'OR',
       'PA',
+      'RI',
       'SC',
       'SD',
       'TN',
       'UT',
+      'VT',
       'WV',
+      'WI',
+      'WY',
     ];
     const stubs = recordsStubs();
     const { deps } = fixtureDeps({
@@ -2965,7 +2985,7 @@ describe('the records commands', { timeout: 30_000 }, () => {
     const { deps } = fixtureDeps({
       recordsExecutive: (opts) => {
         made.push(opts);
-        // FL has no records body: the bundle reads its part itself, so it is not built.
+        // FL and NC both have records bodies, so records-build copies both parts.
         return executiveStage(opts, ['FL', 'NC'], seen);
       },
     });
@@ -2977,7 +2997,7 @@ describe('the records commands', { timeout: 30_000 }, () => {
     expect(made[0]?.scopes.at(-1)).toBe('DC');
     expect(seen.at(-1)).toBe('commit 1');
     expect(seen.filter((entry) => !entry.startsWith('commit'))).toEqual(made[0]?.scopes);
-    expect(printed.slice(-3)).toEqual(['changed=true', 'scopes=["FL","NC"]', 'build=["NC"]']);
+    expect(printed.slice(-3)).toEqual(['changed=true', 'scopes=["FL","NC"]', 'build=["FL","NC"]']);
   });
 
   it('records-executive --daily reaches the stage, and a scope not written prints its status only', async () => {
@@ -3121,6 +3141,100 @@ describe('records-local --state and --plan', () => {
       recordsLocalFiles: () => localFiles(),
     });
     expect(await main(['records-local', '--state', 'ZZ'], deps)).toBe(1);
+  });
+});
+
+describe('records-local --with-discovery and --socrata-catalog, and records-minutes', () => {
+  function minutesDeps(opts: { refuseEnv?: boolean } = {}) {
+    const local: LocalRunOptions[] = [];
+    const minutes: MinutesRunOptions[] = [];
+    const discovers: MinutesDiscoveryOptions[] = [];
+    const { deps, lines } = fixtureDeps({
+      // These cases read the command line only; the data files are checked by their own tests.
+      validateDataFiles: () => Promise.resolve(),
+      recordsLocalFiles: () => localFiles(),
+      runRecordsLocal: (_ctx: RunContext, run: LocalRunOptions) => {
+        local.push(run);
+        return Promise.resolve({ files: [], checks: [], datasets: {} });
+      },
+      runRecordsMinutes: (_ctx: RunContext, run: MinutesRunOptions) => {
+        minutes.push(run);
+        return Promise.resolve({ files: [], checks: [], datasets: {} });
+      },
+      runMinutesDiscovery: (_ctx: RunContext, run: MinutesDiscoveryOptions) => {
+        discovers.push(run);
+        return Promise.resolve([]);
+      },
+      searchVoteSets: () => Promise.resolve([]),
+      ...(opts.refuseEnv === true
+        ? {
+            loadEnv: () => {
+              throw new Error('a refused argument reads no environment');
+            },
+          }
+        : {}),
+    });
+    return { deps, lines, local, minutes, discovers };
+  }
+
+  it("records-local --state all --with-discovery continues the month's discovery", async () => {
+    bucketCalls.memory = true;
+    const { deps, local } = minutesDeps();
+    expect(await main(['records-local', '--state', 'all', '--with-discovery'], deps)).toBe(0);
+    expect(await main(['records-local', '--state', 'ZZ'], deps)).toBe(0);
+    expect(local.map((run) => [run.states, run.withDiscovery])).toEqual([
+      ['all', true],
+      [['ZZ'], undefined],
+    ]);
+  });
+
+  it("records-local --socrata-catalog writes the month's candidates and requests no set", async () => {
+    bucketCalls.memory = true;
+    const { deps, local } = minutesDeps();
+    expect(await main(['records-local', '--socrata-catalog'], deps)).toBe(0);
+    expect(local).toEqual([]);
+    const written = bucketCalls.made.at(-1);
+    const keys = written === undefined ? [] : written.keys();
+    expect(
+      keys.some((key) => /^reports\/records\/discovery\/\d{4}-\d{2}\/socrata\.json$/.test(key)),
+    ).toBe(true);
+  });
+
+  it('records-minutes --state and --discover parse', async () => {
+    bucketCalls.memory = true;
+    const { deps, minutes, discovers } = minutesDeps();
+    expect(await main(['records-minutes', '--state', 'all'], deps)).toBe(0);
+    expect(await main(['records-minutes', '--state=ZZ', '--dry-run'], deps)).toBe(0);
+    expect(
+      await main(['records-minutes', '--discover', '--state', 'all', '--max-units', '400'], deps),
+    ).toBe(0);
+    expect(await main(['records-minutes', '--discover', '--state', 'WA,ZZ'], deps)).toBe(0);
+    expect(minutes.map((run) => run.states)).toEqual(['all', ['ZZ']]);
+    expect(discovers.map((run) => [run.states, run.maxUnits])).toEqual([
+      ['all', 400],
+      [['WA', 'ZZ'], 400],
+    ]);
+  });
+
+  it('any other records-minutes or switch form exits 2 before the environment', async () => {
+    const { deps, local, minutes, discovers } = minutesDeps({ refuseEnv: true });
+    for (const argv of [
+      ['records-minutes'],
+      ['records-minutes', '--state', 'zz'],
+      ['records-minutes', '--state', 'ZZ', '--max-units', '5'],
+      ['records-minutes', '--discover', '--state', 'ZZ', '--max-units', '0'],
+      ['records-minutes', '--discover'],
+      ['records-minutes', '--minutes-states', 'ZZ'],
+      ['records-minutes', '--state', 'ZZ', '--scope', 'ZZ'],
+      ['records-local', '--with-discovery'],
+      ['records-local', '--plan', '--with-discovery'],
+      ['records-local', '--socrata-catalog', '--state', 'ZZ'],
+      ['records-local', '--local-with-discovery=on', '--state', 'ZZ'],
+      ['records-local', '--discover', '--out', 'x', '--with-discovery'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect([...local, ...minutes, ...discovers]).toEqual([]);
   });
 });
 

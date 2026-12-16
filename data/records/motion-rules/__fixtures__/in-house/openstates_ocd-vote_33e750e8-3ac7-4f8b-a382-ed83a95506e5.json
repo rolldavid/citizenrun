@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-28 01:00:09.581334+00",
+      "2026-01-31 01:01:30.935266+00",
+      "{}",
+      "ocd-vote/33e750e8-3ac7-4f8b-a382-ed83a95506e5",
+      "",
+      "HB 1002 - Shonkwiler",
+      "{passage}",
+      "2026-01-27T16:20:42-05:00",
+      "pass",
+      "ocd-bill/5204ab17-f856-46ee-a067-5163e328544e",
+      null,
+      "ecee0ef1-8579-47e3-8c71-1288d8e1bf46",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dbcdb5d5-b331-477f-9283-c1abd0011cf9",
+        "yes",
+        "63",
+        "ocd-vote/33e750e8-3ac7-4f8b-a382-ed83a95506e5"
+      ],
+      [
+        "81f5f4f4-4dc9-458d-968d-068b543a8297",
+        "no",
+        "30",
+        "ocd-vote/33e750e8-3ac7-4f8b-a382-ed83a95506e5"
+      ],
+      [
+        "8f73bf26-1cbe-4846-a814-774cbedd62ae",
+        "excused",
+        "4",
+        "ocd-vote/33e750e8-3ac7-4f8b-a382-ed83a95506e5"
+      ],
+      [
+        "4db26885-d8ca-4bad-8fa5-b0ef5390ea93",
+        "not voting",
+        "3",
+        "ocd-vote/33e750e8-3ac7-4f8b-a382-ed83a95506e5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-08 16:46:42.905825+00",
+      "2026-11-20 05:06:26.155932+00",
+      "{}",
+      "ocd-bill/5204ab17-f856-46ee-a067-5163e328544e",
+      "HB 1002",
+      "Electric utility affordability.",
+      "{bill}",
+      "{\"AGENCIES; Utility Regulatory Commission (IURC)\",\"UTILITIES; Generally\"}",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "ecee0ef1-8579-47e3-8c71-1288d8e1bf46",
+      "2026-01-08",
+      "2026-02-26",
+      "Signed by the Governor",
+      "2026-02-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c1b386d8-ad05-44c5-96c0-b694fae49b51",
+        "Enrolled House Bill (H)",
+        "",
+        "ocd-bill/5204ab17-f856-46ee-a067-5163e328544e",
+        "{}",
+        ""
+      ],
+      [
+        "89e2de92-74ce-4c0b-a05a-22815ba543a6",
+        "House Bill (H)",
+        "",
+        "ocd-bill/5204ab17-f856-46ee-a067-5163e328544e",
+        "{}",
+        ""
+      ],
+      [
+        "c4d2933a-3706-491c-80ff-bf6777689272",
+        "House Bill (S)",
+        "",
+        "ocd-bill/5204ab17-f856-46ee-a067-5163e328544e",
+        "{}",
+        ""
+      ],
+      [
+        "2e8cccce-a174-451f-9a0e-19fb73bcf71e",
+        "Engrossed House Bill (S)",
+        "",
+        "ocd-bill/5204ab17-f856-46ee-a067-5163e328544e",
+        "{}",
+        ""
+      ],
+      [
+        "1238f7f7-205e-4af3-9884-7a4589f966f5",
+        "Introduced House Bill (H)",
+        "",
+        "ocd-bill/5204ab17-f856-46ee-a067-5163e328544e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:42:27.293429+00",
+      "2026-11-28 22:43:01.669685+00",
+      "{}",
+      "ocd-vote/1ac4c347-ffa0-4c5f-9c48-8e4386133587",
+      "",
+      "Motion to Amend",
+      "{passage}",
+      "2026-03-03",
+      "fail",
+      "ocd-bill/b5bdc901-90f2-4df6-91a4-99f65b59bde1",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day034_20260303/vote_records/vote_117_3976.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "328d0b2d-1888-4289-acd9-6952942c02dc",
+        "yes",
+        "12",
+        "ocd-vote/1ac4c347-ffa0-4c5f-9c48-8e4386133587"
+      ],
+      [
+        "02b5cee6-285e-48a2-b692-d6c79b128d8c",
+        "no",
+        "28",
+        "ocd-vote/1ac4c347-ffa0-4c5f-9c48-8e4386133587"
+      ],
+      [
+        "1c4bd208-c749-4b14-aba2-ad90b1adbde7",
+        "absent",
+        "0",
+        "ocd-vote/1ac4c347-ffa0-4c5f-9c48-8e4386133587"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-13 08:15:23.57504+00",
+      "2026-11-17 05:57:40.815312+00",
+      "{}",
+      "ocd-bill/b5bdc901-90f2-4df6-91a4-99f65b59bde1",
+      "SB 315",
+      "Substitute for SB 315 by Committee on Ways and Means - Making and concerning supplemental appropriations for fiscal year 2026 and appropriations for fiscal years 2027, 2028, 2029 and 2030 for various state agencies, authorizing certain capital improvement projects and fees, authorizing certain transfers.",
+      "{bill}",
+      "{Appropriations}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2026-01-12",
+      "2026-04-10",
+      "Died in House Committee",
+      "2026-03-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1d732e38-3f14-437e-96a8-9b0dc15930c4",
+        "{As Amended by Senate Committee of the Whole}",
+        "",
+        "ocd-bill/b5bdc901-90f2-4df6-91a4-99f65b59bde1",
+        "{}",
+        ""
+      ],
+      [
+        "4242837d-c033-48b7-a593-fe0ea6cf0da7",
+        "Sub",
+        "",
+        "ocd-bill/b5bdc901-90f2-4df6-91a4-99f65b59bde1",
+        "{}",
+        ""
+      ],
+      [
+        "f628985e-7aba-4dd6-8529-5f35a5b8b9ee",
+        "As Introduced",
+        "",
+        "ocd-bill/b5bdc901-90f2-4df6-91a4-99f65b59bde1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 10:01:58.20646+00",
+      "2026-10-14 10:01:58.206477+00",
+      "{}",
+      "ocd-vote/0d8e1334-d40a-41bc-b092-fa3a2c1af392",
+      "",
+      "NOT CNCR",
+      "{passage}",
+      "2026-04-17",
+      "pass",
+      "ocd-bill/f31d09fd-8180-4fde-a3dd-d8966d20b4bd",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "caa44b68-a6c8-4dba-8435-3f16a6d9de07",
+        "yes",
+        "51",
+        "ocd-vote/0d8e1334-d40a-41bc-b092-fa3a2c1af392"
+      ],
+      [
+        "d0143b5e-e253-46be-8be0-2921ebfd8bdb",
+        "no",
+        "11",
+        "ocd-vote/0d8e1334-d40a-41bc-b092-fa3a2c1af392"
+      ],
+      [
+        "fc08164b-17ec-4372-b001-900f9a01885d",
+        "other",
+        "3",
+        "ocd-vote/0d8e1334-d40a-41bc-b092-fa3a2c1af392"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-04-03 01:34:19.574259+00",
+      "2026-10-09 12:37:14.44349+00",
+      "{}",
+      "ocd-bill/f31d09fd-8180-4fde-a3dd-d8966d20b4bd",
+      "HB 1405",
+      "Cash Fund Transfers to General Fund",
+      "{bill}",
+      "{\"State Revenue & Budget\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-04-02",
+      "2026-06-04",
+      "Governor Signed",
+      "2026-06-03",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/HB26-1405/396/download\", \"expires\": null, \"citation\": \"Chapter: 396 Cash Fund Transfers to General Fund\", \"effective\": \"2026-06-04\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d0de9657-1fc2-4d72-8c42-a1b09cc2b238",
+        "Signed Act",
+        "2026-06-04",
+        "ocd-bill/f31d09fd-8180-4fde-a3dd-d8966d20b4bd",
+        "{}",
+        ""
+      ],
+      [
+        "6628d1dc-ca78-4413-8e7c-0db4a84cbb98",
+        "Final Act",
+        "2026-06-03",
+        "ocd-bill/f31d09fd-8180-4fde-a3dd-d8966d20b4bd",
+        "{}",
+        ""
+      ],
+      [
+        "088fe6c2-cf2c-41bd-9b0c-81c710da6f68",
+        "Rerevised",
+        "2026-04-16",
+        "ocd-bill/f31d09fd-8180-4fde-a3dd-d8966d20b4bd",
+        "{}",
+        ""
+      ],
+      [
+        "8766cfd1-ca3d-4589-8918-27ca6a4e21a9",
+        "Revised",
+        "2026-04-15",
+        "ocd-bill/f31d09fd-8180-4fde-a3dd-d8966d20b4bd",
+        "{}",
+        ""
+      ],
+      [
+        "d86ce093-232a-4d3f-b656-98ef2bae2714",
+        "Reengrossed",
+        "2026-04-11",
+        "ocd-bill/f31d09fd-8180-4fde-a3dd-d8966d20b4bd",
+        "{}",
+        ""
+      ],
+      [
+        "48edf447-1bad-47b8-9b17-c51b6bb49196",
+        "Engrossed",
+        "2026-04-09",
+        "ocd-bill/f31d09fd-8180-4fde-a3dd-d8966d20b4bd",
+        "{}",
+        ""
+      ],
+      [
+        "dc3ee613-39a1-498d-8e93-18e876822f66",
+        "Introduced",
+        "2026-04-02",
+        "ocd-bill/f31d09fd-8180-4fde-a3dd-d8966d20b4bd",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-16 04:27:11.986978+00",
+      "2023-03-16 04:27:11.986994+00",
+      "{}",
+      "ocd-vote/a314aec1-d4b5-4f96-b6d2-9427cb2db875",
+      "",
+      "Motion to reconsider",
+      "{passage}",
+      "2023-03-15",
+      "pass",
+      "ocd-bill/042d4118-393a-49ce-a64c-e807bf3a88d2",
+      null,
+      "6eaad726-3942-45f6-863b-f2bb057fe184",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d9b37e2e-909f-4f8b-9f7e-4c48743d504c",
+        "yes",
+        "42",
+        "ocd-vote/a314aec1-d4b5-4f96-b6d2-9427cb2db875"
+      ],
+      [
+        "f3d1ed9a-56d6-4857-bea1-4e41e649fe75",
+        "no",
+        "26",
+        "ocd-vote/a314aec1-d4b5-4f96-b6d2-9427cb2db875"
+      ],
+      [
+        "12b8d73b-0d84-4341-be59-a24bec954aec",
+        "absent",
+        "2",
+        "ocd-vote/a314aec1-d4b5-4f96-b6d2-9427cb2db875"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-07 02:19:59.094389+00",
+      "2023-05-09 20:28:48.176898+00",
+      "{}",
+      "ocd-bill/042d4118-393a-49ce-a64c-e807bf3a88d2",
+      "S 1046",
+      "ALCOHOLIC BEVERAGES – Amends existing law to revise a provision regarding issuance of a liquor license to a golf course.",
+      "{bill}",
+      "{\"LICENSES AND PERMITS\",LIQUOR}",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "6eaad726-3942-45f6-863b-f2bb057fe184",
+      "2023-02-06",
+      "2023-03-22",
+      "Signed by Governor on 03/21/23    Session Law Chapter 100    Effective: 07/01/2023",
+      "2023-03-17",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 100\", \"effective\": \"2023-07-01\", \"publication\": \"Idaho Session Laws 2023\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "83b1f6f4-7b94-42c4-a4ed-74cebb62a990",
+        "Bill Text",
+        "",
+        "ocd-bill/042d4118-393a-49ce-a64c-e807bf3a88d2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

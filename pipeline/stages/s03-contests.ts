@@ -20,7 +20,7 @@ import {
   loadMedslYear,
 } from '../sources/medsl.ts';
 import type { MedslYear, MedslYearSource } from '../sources/medsl.ts';
-import { kindFromSource } from '../sources/state-results/contest.ts';
+import { kindFromSource, siteCountyFips } from '../sources/state-results/contest.ts';
 import { STATE_RESULTS_SOURCES } from '../sources/state-results/index.ts';
 import { listStoredExports, readTallies } from '../sources/state-results/store.ts';
 import { ResultsFormatError } from '../sources/state-results/types.ts';
@@ -264,6 +264,7 @@ function exportGroups(
   stored: StoredExport,
   tallies: readonly ContestTally[],
   counts: Record<ContestsCount, number>,
+  units: readonly UnitIndexEntry[],
 ): readonly ContestGroup[] {
   const parse = sourceOnlyParse(ctx, state);
   const drafts = new Map<string, GroupDraft>();
@@ -289,7 +290,9 @@ function exportGroups(
           officeText: tally.contestName,
           districtText: collapse(tally.districtText),
           jurisdictionText: collapse(tally.jurisdictionText),
-          countyFips: null,
+          // A county site's contests are its county's: its county code tells same-named units apart.
+          countyFips:
+            source.severalPerDate === true ? siteCountyFips(tally.jurisdictionText, units) : null,
           sourceUrl: stored.url,
         },
         magnitudes: new Set(),
@@ -475,7 +478,7 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
             throw error;
           }
           counts.exports += 1;
-          appendAll(groups, exportGroups(ctx, state, source, stored, tallies, counts));
+          appendAll(groups, exportGroups(ctx, state, source, stored, tallies, counts, units));
         }
       }
 

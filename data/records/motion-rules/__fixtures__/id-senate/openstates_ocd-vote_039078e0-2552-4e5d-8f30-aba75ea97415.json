@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-19 00:41:53.243619+00",
+      "2026-11-30 12:45:17.735379+00",
+      "{}",
+      "ocd-vote/039078e0-2552-4e5d-8f30-aba75ea97415",
+      "",
+      "Read in full –",
+      "{passage}",
+      "2026-03-18",
+      "pass",
+      "ocd-bill/476f325f-ac67-40e2-af27-72b93c58c632",
+      null,
+      "196b2eff-a81c-46b7-bf88-9c257f66634d",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e1d89cda-34aa-45cb-89cd-31e631d58ce6",
+        "yes",
+        "24",
+        "ocd-vote/039078e0-2552-4e5d-8f30-aba75ea97415"
+      ],
+      [
+        "84a94637-bb01-43f1-9e7a-4fd9c97f5621",
+        "no",
+        "10",
+        "ocd-vote/039078e0-2552-4e5d-8f30-aba75ea97415"
+      ],
+      [
+        "475f0546-7756-4603-91f9-4ab7ae4137ab",
+        "absent",
+        "1",
+        "ocd-vote/039078e0-2552-4e5d-8f30-aba75ea97415"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-24 18:30:08.680169+00",
+      "2026-07-09 12:47:49.550883+00",
+      "{}",
+      "ocd-bill/476f325f-ac67-40e2-af27-72b93c58c632",
+      "HCR 30",
+      "COMPREHENSIVE MEDICAID MANAGED CARE – States findings of the Legislature and directs the Medicaid Review Panel to study the implementation of comprehensive Medicaid managed care.",
+      "{\"concurrent resolution\"}",
+      "{HEALTH,\"HEALTH AND WELFARE DEPARTMENT\",\"HEALTH CARE FACILITIES\",\"HEALTH CARE PROFESSIONS AND PROVIDERS\",INSURANCE,LEGISLATURE,MEDICAL,\"PUBLIC ASSISTANCE\",REPORTS}",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "196b2eff-a81c-46b7-bf88-9c257f66634d",
+      "2026-02-24",
+      "2026-03-23",
+      "Delivered to Secretary of State at 1:55 p.m. on March 20, 2026",
+      "2026-03-19",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a8d6e837-8dbf-47d6-b686-547f3c0bb403",
+        "Bill Text",
+        "",
+        "ocd-bill/476f325f-ac67-40e2-af27-72b93c58c632",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

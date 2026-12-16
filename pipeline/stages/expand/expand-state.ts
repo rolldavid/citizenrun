@@ -22,8 +22,9 @@ import { fallbackDistricts } from './districts.ts';
 import { buildElections } from './elections.ts';
 import { templatePatternErrors } from './match.ts';
 import { unitOffices } from './offices.ts';
-import type { DraftOffice, FallbackPlan, OfficeContext } from './offices.ts';
+import type { FallbackPlan, OfficeContext } from './offices.ts';
 import { partyCommittees } from './party.ts';
+import type { PartyDraft, PrecinctInput } from './party.ts';
 import { PAY_COUNTS } from './pay.ts';
 import type { PayInputs } from './pay.ts';
 import type { BlockSumInput } from './population.ts';
@@ -63,7 +64,41 @@ export type ExpandInput = {
   readonly countyZone?: (countyGeoid: string) => string | null;
   /** The state's `s03-pay` rows (PIPE-pay join); absent: none, so only templates and rules give pay. */
   readonly pay?: PayInputs;
+  /**
+   * PIPE-precincts: stage 1's `tiger:vtd:` districts of the state and its counties whose voting
+   * districts are all actual (`precinctInputOf`); absent or null: no precinct offices.
+   */
+  readonly vtd?: PrecinctInput | null;
+  /** Whether the state is in data/precinct-rollout.yaml; absent: not. */
+  readonly rollout?: boolean;
 };
+
+/** One county's voting districts in stage 1's `vtd_counties` file: actual and pseudo. */
+export type VtdCountyCounts = {
+  readonly county_geoid: string;
+  readonly actual: number;
+  readonly pseudo: number;
+};
+
+/**
+ * The `vtd` input of a state (PIPE-precincts): stage 1's `tiger:vtd:` districts and the counties
+ * whose voting districts are all actual, from stage 1's per-county counts. Null when stage 1 wrote
+ * no counts (a state outside the rollout, or an output from before them).
+ */
+export function precinctInputOf(
+  districts: readonly BDistrict[],
+  counties: readonly VtdCountyCounts[] | null,
+): PrecinctInput | null {
+  if (counties === null) {
+    return null;
+  }
+  return {
+    districts: districts.filter((d) => d.source_key.startsWith('tiger:vtd:')),
+    allActualCounties: new Set(
+      counties.filter((c) => c.actual > 0 && c.pseudo === 0).map((c) => c.county_geoid),
+    ),
+  };
+}
 
 export type ExpandCheck = {
   readonly name: string;
@@ -213,7 +248,7 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     ...(input.pay === undefined ? {} : { pay: input.pay }),
   };
 
-  const drafts: DraftOffice[] = [];
+  const drafts: PartyDraft[] = [];
   const plans: FallbackPlan[] = [];
   for (const unit of input.units) {
     const made = unitOffices(unit, template, ctx);
@@ -245,8 +280,11 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     geometry: geometryByKey,
     countyZone: input.countyZone,
     fallbackRow: input.geometryFns.fallbackRow,
+    vtd: input.vtd,
+    rollout: input.rollout,
   });
-  drafts.push(...party.drafts);
+  // Both forms of a rollout county's precinct seats: the bundle writer's ramp keeps one (PIPE-precincts).
+  drafts.push(...party.drafts, ...party.standIns);
   const created = await fallbackDistricts({
     plans,
     districts: districtsByKey,
@@ -263,7 +301,7 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
   );
   const unassigned: string[] = [];
   const holders = new Map<string, number>();
-  const placed: { draft: DraftOffice; slug: string }[] = [];
+  const placed: { draft: PartyDraft; slug: string }[] = [];
   for (const draft of drafts) {
     const slug = assigned.get(draft.identity);
     if (slug === undefined) {
@@ -284,7 +322,11 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     .map(({ draft, slug }) => ({
       draft,
       slug,
-      ref: OfficeRefRowSchema.parse({ slug, ...draft.ref }),
+      ref: OfficeRefRowSchema.parse({
+        slug,
+        ...draft.ref,
+        ...(draft.ramp === undefined ? {} : { ramp: draft.ramp }),
+      }),
     }));
   if (input.rules === null) {
     counts['rules_missing'] = 1;

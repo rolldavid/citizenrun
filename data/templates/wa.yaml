@@ -5150,5 +5150,6 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      per_precinct: true
 eligibility_common: []
 notes: 'Each house and senate district is listed as electing at every even-year general: the constitution retires one half of the senators every two years, and which districts are up in which year is not yet written here. Precinct committee officer contests appear on the ballot only when contested (RCW 29A.80.051).'

@@ -351,6 +351,23 @@ describe('officeSummaryRows featured officeholder and live bodies', () => {
     expect(row.featuredHolderFieldMeta).toBeNull();
   });
 
+  it("the win line's holder stays for an office whose body is listed (12c 13.1, D-948)", async () => {
+    const db = getTestDb();
+    await insertRecordBody(db, { congress: 'us-house', ...LISTED });
+    const officeId = await heldHouseOffice(db);
+    const before = await featuredOf(db, officeId);
+    expect(before.featuredPersonId).not.toBeNull();
+    expect(before.winLineHolder).toEqual({
+      personId: before.featuredPersonId,
+      cashOnHandCents: null,
+      cashAsOf: null,
+    });
+    await switchOn(db, true);
+    const row = await featuredOf(db, officeId);
+    expect(row.featuredPersonId).toBeNull();
+    expect(row.winLineHolder).toEqual(before.winLineHolder);
+  });
+
   it('it stays for an office whose body is off', async () => {
     const db = getTestDb();
     await insertRecordBody(db, { congress: 'us-house' });

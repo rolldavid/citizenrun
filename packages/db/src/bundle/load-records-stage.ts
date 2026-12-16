@@ -357,6 +357,12 @@ function evidenceKeysParse(entry: unknown): boolean {
   }
 }
 
+/**
+ * A local body's key, `legistar:<client>` (L-record-keys' body row), which parseBodyKey does not
+ * read: it parses the congress and state chambers only.
+ */
+const LOCAL_BODY_KEY = /^legistar:[a-z0-9]+(-[a-z0-9]+)*$/;
+
 /** The key of a row: `source_key`, or `key` for an executive action (B-executive_actions). */
 function rowKeyOf(file: RecordsLoadFileName, row: Row): unknown {
   return file === 'executive_actions' ? row.key : row.source_key;
@@ -368,7 +374,7 @@ export function recordsRowKeyMatches(file: RecordsLoadFileName, row: Row): boole
   try {
     switch (file) {
       case 'record_bodies':
-        return parseBodyKey(key) !== null;
+        return parseBodyKey(key) !== null || LOCAL_BODY_KEY.test(key);
       case 'issue_families':
         return parseFamilyKey(key) !== null;
       case 'measures':

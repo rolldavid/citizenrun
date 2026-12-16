@@ -86,6 +86,7 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      per_precinct: true
     # Cook County (10 ILCS 5/7-8(b)): a ward committeeperson for each ward of Chicago, the one city of
     # 200,000 or more, elected at the general primaries of 1972 and every 4 years after, and a township
     # committeeperson for each township or part of one outside Chicago, elected at those of 1970 and

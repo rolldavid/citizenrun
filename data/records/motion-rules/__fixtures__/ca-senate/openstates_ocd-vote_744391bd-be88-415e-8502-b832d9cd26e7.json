@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-17 12:30:19.922526+00",
+      "2024-04-17 12:30:19.922545+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/744391bd-be88-415e-8502-b832d9cd26e7",
+      "",
+      "Amendments (Committee's)",
+      "{}",
+      "2024-04-16T07:00:00+00:00",
+      "pass",
+      "ocd-bill/0db0e4ed-79e6-4c7c-8358-af05a1de7819",
+      null,
+      "4afff259-c0ff-42d7-b4b6-e9254e23bd5b",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202320240SB1414#1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c129b9e7-f7ee-4680-833a-cef975106aca",
+        "yes",
+        "3",
+        "ocd-vote/744391bd-be88-415e-8502-b832d9cd26e7"
+      ],
+      [
+        "8dc3dc26-5d7d-41b6-989e-ae10ff282516",
+        "no",
+        "1",
+        "ocd-vote/744391bd-be88-415e-8502-b832d9cd26e7"
+      ],
+      [
+        "fffb0a5d-d842-42c5-a2aa-0e4728c2ed03",
+        "other",
+        "1",
+        "ocd-vote/744391bd-be88-415e-8502-b832d9cd26e7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-17 12:19:31.290311+00",
+      "2024-10-11 12:30:24.109601+00",
+      "{\"tags\": [\"fiscal committee\", \"local program\"], \"impact_clause\": \"An act to amend Sections 290 and 647 of the Penal Code, relating to crimes.\"}",
+      "ocd-bill/0db0e4ed-79e6-4c7c-8358-af05a1de7819",
+      "SB 1414",
+      "Crimes: solicitation of a minor.",
+      "{bill}",
+      "{Crimes,\"solicitation of a minor\"}",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "4afff259-c0ff-42d7-b4b6-e9254e23bd5b",
+      "2024-02-16",
+      "2024-09-26",
+      "Chaptered by Secretary of State. Chapter 617, Statutes of 2024.",
+      "2024-08-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2201f829-0e3d-4ed6-858e-6eee2adf2749",
+        "SB1414",
+        "",
+        "ocd-bill/0db0e4ed-79e6-4c7c-8358-af05a1de7819",
+        "{}",
+        ""
+      ],
+      [
+        "1ffd4ba6-a819-4021-9418-311dce03e829",
+        "02/16/24 - Introduced",
+        "2024-02-16",
+        "ocd-bill/0db0e4ed-79e6-4c7c-8358-af05a1de7819",
+        "{}",
+        ""
+      ],
+      [
+        "90d566d3-aa9e-463e-8102-b8a9e85d8c73",
+        "04/22/24 - Amended Senate",
+        "2024-04-22",
+        "ocd-bill/0db0e4ed-79e6-4c7c-8358-af05a1de7819",
+        "{}",
+        ""
+      ],
+      [
+        "2d73f5c5-d9d4-43e2-b038-7da0ee0e76b9",
+        "05/20/24 - Amended Senate",
+        "2024-05-20",
+        "ocd-bill/0db0e4ed-79e6-4c7c-8358-af05a1de7819",
+        "{}",
+        ""
+      ],
+      [
+        "1223412b-8154-4151-81c5-3f865a00eafe",
+        "07/03/24 - Amended Assembly",
+        "2024-07-03",
+        "ocd-bill/0db0e4ed-79e6-4c7c-8358-af05a1de7819",
+        "{}",
+        ""
+      ],
+      [
+        "d5e1ae87-4ce3-4d15-89b4-be987dfa0889",
+        "08/22/24 - Amended Assembly",
+        "2024-08-22",
+        "ocd-bill/0db0e4ed-79e6-4c7c-8358-af05a1de7819",
+        "{}",
+        ""
+      ],
+      [
+        "a4bbe8a7-f17f-4514-8cf4-061164de9e1c",
+        "09/05/24 - Enrolled",
+        "2024-09-05",
+        "ocd-bill/0db0e4ed-79e6-4c7c-8358-af05a1de7819",
+        "{}",
+        ""
+      ],
+      [
+        "7b26c25d-5cee-47ae-8258-263f75da2aed",
+        "09/26/24 - Chaptered",
+        "2024-09-26",
+        "ocd-bill/0db0e4ed-79e6-4c7c-8358-af05a1de7819",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

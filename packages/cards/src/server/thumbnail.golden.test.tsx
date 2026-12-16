@@ -20,26 +20,26 @@ import type { CanvasColors, CardTheme } from '../colors.ts';
 import type { CardContext } from '../feed.ts';
 import { fitWrapped, measureText, setStrictGlyphs } from '../layout-text.ts';
 import type { RunAgainstData } from '../model/run-against.ts';
+import { buildOfficeThumb, thumbFitProblems } from '../model/thumbnail.ts';
+import type { OfficeThumbModel, ThumbModel } from '../model/thumbnail.ts';
 import {
   buildDeadlineThumb,
-  buildOfficeThumb,
   buildPosterThumb,
   buildStatementThumb,
   buildStoryThumb,
   buildTitleThumb,
-  thumbFitProblems,
-} from '../model/thumbnail.ts';
-import type { OfficeThumbModel, ThumbModel } from '../model/thumbnail.ts';
+} from '../model/thumbnail-kinds.ts';
 import { BOLD, COLORS, LABEL, MEDIUM } from '../regions/testing/support.ts';
 import { draw, elementsOf, linesOf, lineWith, marginProblems } from '../regions/testing/tree.ts';
 import type { Drawn } from '../regions/testing/tree.ts';
+import { ThumbnailCanvas } from '../templates/thumbnail.tsx';
 import {
+  KindThumbnailCanvas,
   layoutDeadlineThumb,
   layoutPosterThumb,
   layoutStatementThumb,
   layoutTitleThumb,
-  ThumbnailCanvas,
-} from '../templates/thumbnail.tsx';
+} from '../templates/thumbnail-kinds.tsx';
 import {
   CARD_COLORS,
   cardT,
@@ -83,7 +83,7 @@ function markupOf(data: RunAgainstData, theme: CardTheme): string {
 
 /** The canvas of a model as primitives, drawn with colors that name their own role. */
 function canvasOf(model: ThumbModel, width = SIZE.width): Drawn {
-  const [root] = draw(<ThumbnailCanvas model={model} colors={COLORS} width={width} />);
+  const [root] = draw(<KindThumbnailCanvas model={model} colors={COLORS} width={width} />);
   if (root === undefined) {
     throw new Error('The thumbnail drew nothing.');
   }
@@ -413,7 +413,12 @@ describe('thumbnail checks', () => {
 
   it('pure', () => {
     // Neither the builder nor the template reads a clock: the day comes from ctx.now alone.
-    for (const file of ['model/thumbnail.ts', 'templates/thumbnail.tsx']) {
+    for (const file of [
+      'model/thumbnail.ts',
+      'model/thumbnail-kinds.ts',
+      'templates/thumbnail.tsx',
+      'templates/thumbnail-kinds.tsx',
+    ]) {
       const source = readFileSync(join(import.meta.dirname, '..', file), 'utf8');
       expect(source, file).not.toMatch(/Date\.now|new Date\(\s*\)|performance\.now/);
     }
@@ -463,7 +468,7 @@ function kindModelOf(name: KindName): ThumbModel {
 function kindRenderOf(name: KindName): (colors: CanvasColors) => ReactElement {
   const model = kindModelOf(name);
   return function render(colors) {
-    return <ThumbnailCanvas model={model} colors={colors} width={SIZE.width} />;
+    return <KindThumbnailCanvas model={model} colors={colors} width={SIZE.width} />;
   };
 }
 
@@ -520,7 +525,7 @@ function allKindModels(): ThumbModel[] {
 
 function markupOfModel(model: ThumbModel, theme: CardTheme): string {
   return renderToStaticMarkup(
-    <ThumbnailCanvas model={model} colors={CARD_COLORS[theme]} width={SIZE.width} />,
+    <KindThumbnailCanvas model={model} colors={CARD_COLORS[theme]} width={SIZE.width} />,
   );
 }
 

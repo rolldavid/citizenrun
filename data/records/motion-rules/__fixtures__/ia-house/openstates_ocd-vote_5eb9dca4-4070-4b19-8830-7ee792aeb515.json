@@ -1,0 +1,128 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-27 00:21:18.663588+00",
+      "2025-01-14 18:18:36.006967+00",
+      "{}",
+      "ocd-vote/5eb9dca4-4070-4b19-8830-7ee792aeb515",
+      "",
+      "Shall the bill pass?",
+      "{passage}",
+      "2023-01-26T05:00:00+00:00",
+      "pass",
+      "ocd-bill/7e0b1364-42b2-439a-bf3c-fbd84ebaa731",
+      null,
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5e9ddd47-3fef-437f-87c4-77d0a5f3e1ad",
+        "yes",
+        "94",
+        "ocd-vote/5eb9dca4-4070-4b19-8830-7ee792aeb515"
+      ],
+      [
+        "b20f026d-09c0-435c-8a28-ba45ac1e4b09",
+        "no",
+        "1",
+        "ocd-vote/5eb9dca4-4070-4b19-8830-7ee792aeb515"
+      ],
+      [
+        "a295f0fa-5d79-48ff-967b-19a797f5a849",
+        "absent",
+        "5",
+        "ocd-vote/5eb9dca4-4070-4b19-8830-7ee792aeb515"
+      ],
+      [
+        "aa60177d-1982-4b7d-bd80-05d5115ac3d7",
+        "abstain",
+        "0",
+        "ocd-vote/5eb9dca4-4070-4b19-8830-7ee792aeb515"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-23 18:15:18.050884+00",
+      "2023-03-17 06:10:55.706456+00",
+      "{}",
+      "ocd-bill/7e0b1364-42b2-439a-bf3c-fbd84ebaa731",
+      "HF 94",
+      "A bill for an act related to forgery involving movie prop money, and providing penalties.",
+      "{bill}",
+      "{\"commercial law\",\"criminal offenders\",felonies,forgery,fraud,misdemeanors,money,\"motion pictures\"}",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "2023-01-23",
+      "2023-02-02",
+      "Subcommittee: Rowley, De Witt, and Weiner.",
+      "2023-01-26",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0549af9e-49bc-48cc-8590-4d6cacb839fe",
+        "Introduced",
+        "",
+        "ocd-bill/7e0b1364-42b2-439a-bf3c-fbd84ebaa731",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

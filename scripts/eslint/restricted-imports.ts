@@ -90,16 +90,30 @@ const FEATURE_TEST_GLOBS = [
   'apps/mobile/e2e/**',
 ];
 
+/** Modules that build fixtures without a fixture's name; only fixtures and tests import them (D-1053). */
+const FIXTURE_SUPPORT = [
+  'apps/mobile/src/features/*/view-models/*-fixture-builders.ts',
+  'apps/mobile/src/features/*/view-models/*.fixture-data.ts',
+  'apps/mobile/src/features/explore/view-models/live-map-sentinels.ts',
+  'apps/mobile/src/features/record/view-models/public-page-states.ts',
+  'apps/mobile/src/features/record/view-models/report-flow-states.ts',
+];
+const FIXTURE_SUPPORT_NAMES =
+  '[a-z-]+-fixture-builders|[a-z-]+\\.fixture-data|live-map-sentinels|public-page-states|report-flow-states';
+
 /** The server code of the records and funding feature, which reads its tables and logic (D-591). */
 const RECORDS_SERVER_FILES = [
   'apps/api/src/services/records/**',
   'apps/api/src/services/funding/**',
   'apps/api/src/services/people/record-keys.ts',
   'apps/api/src/services/offices/record-pointers.ts',
+  'apps/api/src/services/offices/win-path-money.ts',
+  'apps/api/src/services/offices/win-path-record.ts',
   'apps/worker/src/jobs/records/**',
   'packages/db/src/sql/records.ts',
   'packages/db/src/sql/funding.ts',
   'packages/db/src/sql/record-surface.ts',
+  'packages/db/src/sql/win-path.ts',
   'packages/db/src/records.ts',
   'packages/db/src/schema/money.ts',
   'packages/db/src/schema/disputes.ts',
@@ -149,7 +163,8 @@ const RECORDS_SHARED_MESSAGE =
 const RECORDS_SCHEMA_PATH =
   '^\\.{1,2}/(?:.*/)?schema/(?:money|disputes|records|records-executive)(?:\\.ts)?$';
 /** A relative path into the feature's SQL files from outside their folder. */
-const RECORDS_SQL_PATH = '^\\.{1,2}/(?:.*/)?sql/(?:records|funding|record-surface)(?:\\.ts)?$';
+const RECORDS_SQL_PATH =
+  '^\\.{1,2}/(?:.*/)?sql/(?:records|funding|record-surface|win-path)(?:\\.ts)?$';
 
 /** The restricted-import table (D-451, INV-14), one entry per row and per "outside" clause. */
 export const ROWS: readonly RestrictedRow[] = [
@@ -352,6 +367,11 @@ export const ROWS: readonly RestrictedRow[] = [
           'The app imports only @citizenrun/shared (without ./storage) and @citizenrun/cards.',
       },
       {
+        regex: mod('@citizenrun/cards/server'),
+        message:
+          'The app never imports @citizenrun/cards/server: it holds what only the server draws (D-1052).',
+      },
+      {
         regex: '^@aws-sdk/',
         message: 'The app never holds storage credentials: no AWS SDK.',
       },
@@ -467,6 +487,29 @@ export const ROWS: readonly RestrictedRow[] = [
       {
         name: 'fetch',
         message: 'Visual code gets its data from the view-model; it never fetches.',
+      },
+    ],
+  },
+  {
+    // D-1053: no fixture reaches a route's bundle. Only the dev screens, fixtures and tests import one.
+    id: 'mobile-fixtures',
+    files: ['apps/mobile/src/**', 'apps/mobile/app/**'],
+    ignores: [
+      ...FEATURE_TEST_GLOBS,
+      'apps/mobile/src/features/*/fixtures.ts',
+      'apps/mobile/src/features/dev/**',
+      'apps/mobile/app/dev/**',
+      ...FIXTURE_SUPPORT,
+    ],
+    patterns: [
+      {
+        regex: `^@/features/[^/]+/fixtures$|(?:^|/)__fixtures__(?:/|$)|(?:^|[/.])fixtures$|(?:^|/)(?:${FIXTURE_SUPPORT_NAMES})$`,
+        message:
+          'Production code never imports a fixture (D-1053); the dev screens, fixtures and tests do.',
+      },
+      {
+        regex: mod('@citizenrun/cards/hello'),
+        message: 'Only the dev spike screen draws the hello card (D-1053).',
       },
     ],
   },
@@ -655,7 +698,7 @@ export const ROWS: readonly RestrictedRow[] = [
     ignores: [...RECORDS_DB_IMPORTERS, RECORDS_CIVIC_SQL],
     patterns: [
       {
-        regex: '^\\./(?:records|funding|record-surface)(?:\\.ts)?$',
+        regex: '^\\./(?:records|funding|record-surface|win-path)(?:\\.ts)?$',
         message: RECORDS_DB_MESSAGE,
       },
     ],
@@ -668,7 +711,7 @@ export const ROWS: readonly RestrictedRow[] = [
       { regex: mod('@citizenrun/db/records'), message: RECORDS_DB_MESSAGE },
       { regex: RECORDS_SCHEMA_PATH, message: RECORDS_DB_MESSAGE },
       {
-        regex: '^\\.{1,2}/(?:.*/)?(?:sql/)?(?:records|funding)(?:\\.ts)?$',
+        regex: '^\\.{1,2}/(?:.*/)?(?:sql/)?(?:records|funding|win-path)(?:\\.ts)?$',
         message: RECORDS_DB_MESSAGE,
       },
     ],
@@ -709,11 +752,12 @@ export function featureRows(features: readonly string[]): RestrictedRow[] {
       {
         regex:
           feature === 'office' || feature === 'profile'
-            ? `^@/features/(?!${feature}/|explore/map-entry$)[^/]+/`
+            ? `^@/features/(?!${feature}/|explore/map-entry$|[^/]+/fixtures$)[^/]+/`
             : feature === 'dev'
-              ? `^@/features/(?!${feature}/|office/preview$)[^/]+/`
-              : `^@/features/(?!${feature}/)[^/]+/`,
-        message: 'Import another feature only through its index: @/features/<name>.',
+              ? `^@/features/(?!${feature}/|office/preview$|[^/]+/fixtures$)[^/]+/`
+              : `^@/features/(?!${feature}/|[^/]+/fixtures$)[^/]+/`,
+        message:
+          'Import another feature only through its index, @/features/<name>, or its fixtures, @/features/<name>/fixtures.',
       },
     ],
   }));

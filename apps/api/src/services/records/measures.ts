@@ -16,6 +16,7 @@ import { sql } from 'drizzle-orm';
 import { measureCorrectionItems } from './correction-items.ts';
 import { loadRecordChanges } from './read-changes.ts';
 import { partyTalliesOut } from './row-facts.ts';
+import { voteKeyOf } from './votes.ts';
 
 // E-REC-03: the measure page. Its versions, its labels per version, its roll calls with tallies and
 // no member list (PC12C-08), and its change log; the measure's hold and its label override applied
@@ -81,6 +82,8 @@ type RollCallDbRow = {
   result: string;
   not_counted_reason: RollCallNotCountedReason | null;
   source_url: string;
+  read_from: 'structured' | 'minutes';
+  source_quote: string | null;
   version_code: string | null;
 };
 
@@ -115,7 +118,7 @@ async function readRollCalls(tx: Db | Tx, measureId: string): Promise<RollCallDb
     sql`select rc.id, rc.source_key, rc.body_id, rc.vote_date::text as vote_date, rc.motion_text,
                rc.kind, rc.yes_relation, rc.contest, rc.yes_count, rc.no_count, rc.present_count,
                rc.not_voting_count, rc.party_tallies, rc.result, rc.not_counted_reason,
-               rc.source_url, v.version_code
+               rc.source_url, rc.read_from, rc.source_quote, v.version_code
         from roll_calls rc
         left join measure_versions v on v.id = rc.measure_version_id
         where rc.measure_id = ${measureId}::uuid
@@ -156,6 +159,26 @@ async function readLabels(tx: Db | Tx, measureId: string): Promise<LabelDbRow[]>
         where l.measure_id = ${measureId}::uuid and l.status <> 'withdrawn'`,
     'objects',
   );
+}
+
+/**
+ * The member-vote keys (`<roll call key>|<person key>`) of the roll calls read from minutes, whose
+ * holds and overrides decide whether the vote sentence is sent; one statement, none for no ids.
+ */
+async function minutesVoteKeys(tx: Db | Tx, rollCallIds: readonly string[]): Promise<string[]> {
+  if (rollCallIds.length === 0) {
+    return [];
+  }
+  // index: member_votes_pkey, roll_calls primary key, people primary key
+  const rows = await tx.execute<{ roll_call_key: string; person_key: string }>(
+    sql`select rc.source_key as roll_call_key, p.source_key as person_key
+        from member_votes mv
+        join roll_calls rc on rc.id = mv.roll_call_id
+        join people p on p.id = mv.person_id
+        where mv.roll_call_id = any(${sql.param([...rollCallIds])}::uuid[])`,
+    'objects',
+  );
+  return rows.map((row) => voteKeyOf(row.roll_call_key, row.person_key));
 }
 
 /** The roll calls that a counted evidence row of any claim names; one statement. */
@@ -309,13 +332,17 @@ export async function buildMeasureDetail(
     return 'not_found';
   }
   const directed = stage === 'directed';
+  const voteKeys = await minutesVoteKeys(
+    tx,
+    rollCalls.filter((rollCall) => rollCall.read_from === 'minutes').map((rollCall) => rollCall.id),
+  );
 
   const [versions, labelRows, changes] = await Promise.all([
     readVersions(tx, measure.id),
     readLabels(tx, measure.id),
     loadRecordChanges(tx, {
       measureKeys: [measure.source_key],
-      memberVoteKeys: [],
+      memberVoteKeys: voteKeys,
       claimKeys: [],
       personKeys: [],
       quoteKeys: [],
@@ -373,6 +400,15 @@ export async function buildMeasureDetail(
     shownRollCalls.filter((shown) => shown.directed).map((shown) => shown.rollCall.id),
   );
   const items = await measureCorrectionItems(tx, ctx, measure.id);
+  // A minutes roll call's sentence names every member's vote, so it is not sent while the measure,
+  // or any member's vote on the roll call, is held or withdrawn (L-record-hold).
+  const hiddenVoteKeys = [
+    ...changes.heldMemberVotes,
+    ...[...changes.voteOverrides].flatMap(([key, value]) =>
+      value.action === 'withdraw' ? [key] : [],
+    ),
+  ];
+  const quoteHidden = new Set(hiddenVoteKeys.map((key) => key.slice(0, key.lastIndexOf('|'))));
 
   return {
     key: measure.source_key,
@@ -415,6 +451,8 @@ export async function buildMeasureDetail(
         ...linkOf('roll_call', rollCall.source_url),
         ...linkOf('measure', measure.source_url),
       ],
+      readFrom: rollCall.read_from,
+      sourceQuote: held || quoteHidden.has(rollCall.source_key) ? null : rollCall.source_quote,
     })),
     changes: items,
     itemUrl: `/measures/${measure.slug}`,

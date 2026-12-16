@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-05 07:13:01.803251+00",
+      "2026-11-30 07:04:37.747979+00",
+      "{}",
+      "ocd-vote/229f4870-a487-41a0-92bd-5d54478f7237",
+      "",
+      "Passed Third Reading.",
+      "{passage}",
+      "2026-03-06",
+      "pass",
+      "ocd-bill/e1ba9f87-9230-4169-aafd-2c5e6de40a80",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "0",
+      "33#SB2466#2026-03-06#Passed Third Reading. Ayes, 21; Aye(s) with reservations: none.  Noes, 3 (Senator(s) Awa, DeCorte, Fevella).  Excused, 1 (Senator(s) Ihara).  Transmitted to House."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8dad5a3f-3ce7-4f56-92e5-4fe0e6545688",
+        "yes",
+        "21",
+        "ocd-vote/229f4870-a487-41a0-92bd-5d54478f7237"
+      ],
+      [
+        "d52ff47b-aa24-4745-879f-24ee8f93bcbd",
+        "no",
+        "3",
+        "ocd-vote/229f4870-a487-41a0-92bd-5d54478f7237"
+      ],
+      [
+        "eb2323d2-4e9a-4c84-b42c-6a253417209d",
+        "not voting",
+        "1",
+        "ocd-vote/229f4870-a487-41a0-92bd-5d54478f7237"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-22 07:13:29.343477+00",
+      "2026-11-26 06:55:51.512766+00",
+      "{\"current_referral\": \"LAB, JHA\"}",
+      "ocd-bill/e1ba9f87-9230-4169-aafd-2c5e6de40a80",
+      "SB 2466",
+      "RELATING TO THE CHIEF ELECTIONS OFFICER.",
+      "{bill}",
+      "{\"Chief Election Officer\",\"Elections Commission\",Termination}",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-22",
+      "2026-06-04",
+      "Act 082, 06/04/2026 (Gov. Msg. No. 1182).",
+      "2026-04-30",
+      "[{\"url\": \"https://capitol.hawaii.gov/sessions/session2026/bills/GM1182_.PDF\", \"expires\": null, \"citation\": \"82\", \"effective\": null, \"publication\": \"Hawaii 2026 Acts\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e2bbb2a7-e5c7-4fae-8090-f3749fb32987",
+        "SB2466_HD2",
+        "",
+        "ocd-bill/e1ba9f87-9230-4169-aafd-2c5e6de40a80",
+        "{}",
+        ""
+      ],
+      [
+        "a4ad9d38-b2be-41fd-a4c2-c9088aecb51c",
+        "SB2466_CD1",
+        "",
+        "ocd-bill/e1ba9f87-9230-4169-aafd-2c5e6de40a80",
+        "{}",
+        ""
+      ],
+      [
+        "6b913fa3-11be-47bc-8418-79d2ad1418f2",
+        "SB2466_HD1",
+        "",
+        "ocd-bill/e1ba9f87-9230-4169-aafd-2c5e6de40a80",
+        "{}",
+        ""
+      ],
+      [
+        "ac5d0f7b-a4d9-474f-a72b-6e736a4529db",
+        "SB2466",
+        "",
+        "ocd-bill/e1ba9f87-9230-4169-aafd-2c5e6de40a80",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

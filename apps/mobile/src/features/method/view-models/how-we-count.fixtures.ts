@@ -24,7 +24,7 @@ import {
   reasonsFor,
 } from '@citizenrun/shared/record';
 
-import { publicPageVisitor, reportFlowStates } from '@/features/record';
+import { publicPageVisitor, reportFlowStates } from '@/features/record/fixtures';
 import type { RecordReportFlow } from '@/features/record';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 07:45:38.529814+00",
+      "2026-10-27 07:45:38.529843+00",
+      "{\"vote_requirement\": \"SM\"}",
+      "ocd-vote/537e0bf6-6129-4c87-920f-a707874b38ee",
+      "",
+      "Motion to Table HB 403",
+      "{}",
+      "2026-06-11",
+      "pass",
+      "ocd-bill/be914db2-d5da-428f-921a-f2bf63239210",
+      null,
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "0",
+      "HB 403 in 153#58451#SM#lower#2026-06-11"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0479082c-6187-42d5-8623-82b17113c79d",
+        "yes",
+        "25",
+        "ocd-vote/537e0bf6-6129-4c87-920f-a707874b38ee"
+      ],
+      [
+        "cbbba891-a938-4891-94a9-64afd32d7b6f",
+        "no",
+        "14",
+        "ocd-vote/537e0bf6-6129-4c87-920f-a707874b38ee"
+      ],
+      [
+        "106b568f-1280-476d-8eed-54de2c093153",
+        "other",
+        "2",
+        "ocd-vote/537e0bf6-6129-4c87-920f-a707874b38ee"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-05-08 05:09:50.490553+00",
+      "2026-11-19 19:48:23.631582+00",
+      "{}",
+      "ocd-bill/be914db2-d5da-428f-921a-f2bf63239210",
+      "HB 403",
+      "AN ACT TO AMEND TITLE 4 OF THE DELAWARE CODE RELATING TO OPIOID ANTAGONISTS AND THE SALE OF ALCOHOL.",
+      "{bill}",
+      "{}",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "2026-05-07",
+      "2026-06-11",
+      "Laid On Table in House",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "94582356-8781-4342-9b62-045686a423bf",
+        "Bill Text",
+        "",
+        "ocd-bill/be914db2-d5da-428f-921a-f2bf63239210",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

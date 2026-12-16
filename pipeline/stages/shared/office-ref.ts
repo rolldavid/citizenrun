@@ -103,6 +103,10 @@ export const OfficeRefRowSchema = z.strictObject({
   derived_cycle: DerivedCycleRowSchema.nullable().optional(),
   // D-993 item 1: the template entry's `elected_in_part`; absent: not elected in part.
   elected_in_part: z.literal(true).optional(),
+  // PIPE-bundle-writer's precinct ramp (D-318): the form of a party office that stage 4 writes in
+  // two forms, `precinct` on a voting district and `county` the stand-in it replaces; absent on
+  // every other office. Never a bundle field.
+  ramp: z.enum(['precinct', 'county']).optional(),
 });
 export type OfficeRefRow = z.infer<typeof OfficeRefRowSchema>;
 

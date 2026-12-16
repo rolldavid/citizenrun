@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 18:09:44.358186+00",
+      "2025-01-14 18:16:47.600528+00",
+      "{}",
+      "ocd-vote/f62a18c2-81ec-42cb-9b9e-d4b4f063141f",
+      "",
+      "Shall the bill pass?",
+      "{passage}",
+      "2023-01-23T05:00:00+00:00",
+      "pass",
+      "ocd-bill/4483c43c-3ea7-4a02-96a8-aabb3eefdf2b",
+      null,
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "801e6d32-821f-4d35-8518-6dc59adf4c84",
+        "yes",
+        "31",
+        "ocd-vote/f62a18c2-81ec-42cb-9b9e-d4b4f063141f"
+      ],
+      [
+        "db89b07d-0375-4f05-b03f-05fc1bfef171",
+        "no",
+        "18",
+        "ocd-vote/f62a18c2-81ec-42cb-9b9e-d4b4f063141f"
+      ],
+      [
+        "4aa97258-9174-4cd3-af3e-2f45daacbdf3",
+        "absent",
+        "1",
+        "ocd-vote/f62a18c2-81ec-42cb-9b9e-d4b4f063141f"
+      ],
+      [
+        "d6bb60b0-3a81-4ee4-a088-63372c5ba895",
+        "abstain",
+        "0",
+        "ocd-vote/f62a18c2-81ec-42cb-9b9e-d4b4f063141f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 00:12:32.532137+00",
+      "2023-05-25 05:57:00.614217+00",
+      "{}",
+      "ocd-bill/4483c43c-3ea7-4a02-96a8-aabb3eefdf2b",
+      "HF 68",
+      "A bill for an act relating to education programs and funding by establishing an education savings account program, modifying certain school district categorical funding supplements and supplementary weighting, making appropriations, providing penalties, and including effective date and retroactive applicability provisions.",
+      "{bill}",
+      "{accounts,appropriations,education,\"education board\",\"education department\",\"private education\",savings,\"school budgets\",\"school districts\",schools,students,tuition}",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "2023-01-18",
+      "2023-05-24",
+      "Fiscal note.",
+      "2023-01-23",
+      "[{\"url\": \"https://www.legis.iowa.gov/docs/publications/iactc/90.1/CH0001.pdf\", \"expires\": null, \"citation\": \"Chapter 1\", \"effective\": null, \"publication\": \"IA Acts, 2023-2024\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2b6334df-3165-453a-baaa-f64329b481d5",
+        "Enrolled",
+        "",
+        "ocd-bill/4483c43c-3ea7-4a02-96a8-aabb3eefdf2b",
+        "{}",
+        ""
+      ],
+      [
+        "b97a7b11-ff94-4426-aa9a-5cca20378b29",
+        "Reprinted",
+        "",
+        "ocd-bill/4483c43c-3ea7-4a02-96a8-aabb3eefdf2b",
+        "{}",
+        ""
+      ],
+      [
+        "0afb4d3e-2d50-482a-be35-20a2a006c7d4",
+        "Introduced",
+        "",
+        "ocd-bill/4483c43c-3ea7-4a02-96a8-aabb3eefdf2b",
+        "{}",
+        ""
+      ],
+      [
+        "a349c39e-7e7e-49d0-a299-cd05c07ec600",
+        "Amendment H-1001",
+        "",
+        "ocd-bill/4483c43c-3ea7-4a02-96a8-aabb3eefdf2b",
+        "{}",
+        ""
+      ],
+      [
+        "d1008f6c-cdf2-4e79-b39a-7a4755cbc683",
+        "Signed Enrolled Bill (PDF)",
+        "",
+        "ocd-bill/4483c43c-3ea7-4a02-96a8-aabb3eefdf2b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

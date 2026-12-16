@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:40:03.281521+00",
+      "2026-10-30 22:40:03.281541+00",
+      "{}",
+      "ocd-vote/5144a8ac-7e9c-4444-933b-abe69f6f4854",
+      "",
+      "Conference Committee Report not adopted;  appointed as  conferees",
+      "{passage}",
+      "2026-03-25",
+      "pass",
+      "ocd-bill/49d4e270-b8c9-48f6-807e-48a00ddf1447",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day050_20260325/vote_records/0324_HB2422.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "66f5f545-4f94-4eb8-b562-392d73dbf250",
+        "yes",
+        "69",
+        "ocd-vote/5144a8ac-7e9c-4444-933b-abe69f6f4854"
+      ],
+      [
+        "9a0abccd-f4e1-4242-9dc0-37d75349fdf0",
+        "no",
+        "55",
+        "ocd-vote/5144a8ac-7e9c-4444-933b-abe69f6f4854"
+      ],
+      [
+        "d3b8a263-4bc1-4b6d-b67f-5877735a4fef",
+        "absent",
+        "1",
+        "ocd-vote/5144a8ac-7e9c-4444-933b-abe69f6f4854"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-09 08:14:13.551504+00",
+      "2026-07-08 22:37:57.560858+00",
+      "{}",
+      "ocd-bill/49d4e270-b8c9-48f6-807e-48a00ddf1447",
+      "HB 2422",
+      "Providing that the theft of grain or hay is a severity level 6, nonperson felony.",
+      "{bill}",
+      "{\"Crimes, Punishment and Criminal Procedure\",\"SB 372\"}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2026-01-12",
+      "2026-04-10",
+      "Died on Calendar",
+      "2026-03-10",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "503768de-fc44-42e0-bd3c-8584ac01244a",
+        "As Amended by Senate Committee",
+        "",
+        "ocd-bill/49d4e270-b8c9-48f6-807e-48a00ddf1447",
+        "{}",
+        ""
+      ],
+      [
+        "47510f9b-b1c8-4c6c-978b-916a9c3e67fb",
+        "As Introduced",
+        "",
+        "ocd-bill/49d4e270-b8c9-48f6-807e-48a00ddf1447",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

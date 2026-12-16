@@ -9,12 +9,14 @@ import type {
   OfficeDetail,
   OfficeLastResult,
   OfficeSummary,
+  OfficeWinLine,
   PersonDetail,
   PersonSummary,
   PublicDeclarationView,
   ResultView,
   RunPlan,
   RunPlanStep,
+  WinPath,
 } from './civic.ts';
 import type { FieldMeta } from './common.ts';
 import type { UserSummary } from './users.ts';
@@ -46,6 +48,8 @@ const UP_TO_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f74';
 const UP_TO_CONFLICT_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f75';
 const REGISTERED_TURNOUT_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f76';
 const ADULT_TURNOUT_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f77';
+const WIN_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f78';
+const WIN_HOLDER_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f79';
 
 export const FIXTURE_IDS = {
   office: OFFICE_ID,
@@ -67,6 +71,270 @@ const SOURCE = {
   secondSourceUrl: null,
   conflict: null,
 } as const;
+
+/** The win line with every part null and nothing shown known (D-943): the form of an office with no facts. */
+export const winLineNotKnown: OfficeWinLine = {
+  result: null,
+  turnout: null,
+  votes: null,
+  ballot: null,
+  money: null,
+  record: null,
+  notKnown: ['result', 'votes', 'ballot', 'money', 'record'],
+};
+
+/** The win path of an office with nothing known: every part not_known with no page to check (D-943). */
+export const winPathNotKnown: WinPath = {
+  result: {
+    status: 'not_known',
+    general: null,
+    retention: null,
+    turnout: null,
+    conflict: false,
+    checkUrl: null,
+  },
+  votes: {
+    status: 'not_known',
+    votesToWin: null,
+    votesLow: null,
+    votesHigh: null,
+    estimated: null,
+    basis: null,
+    ease: null,
+    easeConfidence: null,
+    decidedIn: null,
+    openSeat: null,
+    electionDate: null,
+    electionKind: null,
+    proof: { sourceUrl: null, checkedAt: null },
+    checkUrl: null,
+  },
+  money: { status: 'not_known', holders: [], benchmark: null, checkUrl: null },
+  record: {
+    status: 'not_known',
+    personId: null,
+    name: null,
+    topics: [],
+    recordHref: null,
+    checkUrl: null,
+  },
+  ballot: {
+    status: 'not_known',
+    electionDate: null,
+    electionKind: null,
+    deadline: null,
+    filingStatus: 'no_election',
+    feeCents: null,
+    signatures: null,
+    whereToFile: null,
+    conflict: false,
+    proof: { sourceUrl: null, checkedAt: null },
+    runPlanHref: null,
+    obligations: [],
+    support: [],
+    checkUrl: null,
+  },
+};
+
+/**
+ * A win line with every part known: unopposed in 2024, 31.0% of adults, about 2,200 votes to win,
+ * Fixture Holder's $1,520,000 against winners' $980,000, a yes vote on housing, and the filing
+ * deadline 2027-03-03 with a $50 fee.
+ */
+export const officeWinLineFull: OfficeWinLine = {
+  result: { kind: 'unopposed', year: 2024, certified: true },
+  turnout: { rateBp: 3100, baseKind: 'adults' },
+  votes: { votesToWin: 2200, estimated: true },
+  ballot: {
+    deadline: { date: '2027-03-03', time: null, timezone: 'America/New_York' },
+    feeCents: 5000,
+    signatures: null,
+  },
+  money: {
+    personId: WIN_HOLDER_ID,
+    name: 'Fixture Holder',
+    cycle: 2026,
+    totalReceiptsCents: 152_000_000,
+    largestKind: 'individuals',
+    benchmarkCents: 98_000_000,
+    proof: {
+      sourceUrl: 'https://example.test/fixture-money-summary',
+      checkedAt: '2027-01-15T10:00:00.000Z',
+    },
+  },
+  record: {
+    personId: WIN_HOLDER_ID,
+    name: 'Fixture Holder',
+    issueId: 'rent-housing',
+    topicName: 'Housing costs',
+    listedCount: 7,
+    latest: {
+      kind: 'vote',
+      identifier: 'H.R. 1834',
+      option: 'yes',
+      date: '2026-01-08',
+      itemUrl: 'https://example.test/fixture-roll-call',
+    },
+    proof: {
+      sourceUrl: 'https://example.test/fixture-roll-call',
+      checkedAt: '2027-01-15T10:00:00.000Z',
+    },
+  },
+  notKnown: [],
+};
+
+const WIN_PROOF = {
+  sourceUrl: 'https://example.test/fixture-win-source',
+  checkedAt: '2027-01-15T10:00:00.000Z',
+} as const;
+
+/**
+ * A win path with every part known: won by 5,400 of 52,000 votes in 2024 with 118,000 registered;
+ * about 2,200 votes to win and Ease 77; Fixture Holder's 2026 money by kind against 41 winners'
+ * median; 7 recorded votes on housing; and the filing deadline 2027-03-03 at 12:00 with a $50 fee
+ * and 50 signatures.
+ */
+export const winPathFull: WinPath = {
+  result: {
+    status: 'known',
+    general: {
+      resultId: WIN_RESULT_ID,
+      electionDate: '2024-11-05',
+      totalVotes: 52000,
+      winnerVotes: 28700,
+      marginVotes: 5400,
+      marginPoints: 10.4,
+      contested: true,
+      certified: true,
+      sourceUrl: 'https://example.test/fixture-results',
+      checkedAt: '2027-01-15T10:00:00.000Z',
+      turnoutRate: 44.1,
+      turnoutBasis: 'registered',
+      turnoutDenominator: 118000,
+      turnoutAsOf: '2024-10-15',
+      turnoutPopulationYear: null,
+      turnoutSourceUrl: 'https://example.test/fixture-registration',
+      turnoutConflict: null,
+    },
+    retention: null,
+    turnout: {
+      ballots: 52000,
+      base: 118000,
+      baseKind: 'registered',
+      rateBp: 4407,
+      baseProof: {
+        sourceUrl: 'https://example.test/fixture-registration',
+        checkedAt: '2027-01-15T10:00:00.000Z',
+      },
+    },
+    conflict: false,
+    checkUrl: null,
+  },
+  votes: {
+    status: 'known',
+    votesToWin: 2200,
+    votesLow: 1100,
+    votesHigh: 3300,
+    estimated: true,
+    basis: 'estimate',
+    ease: 77,
+    easeConfidence: 'low',
+    decidedIn: null,
+    openSeat: null,
+    electionDate: '2027-11-02',
+    electionKind: 'general',
+    proof: WIN_PROOF,
+    checkUrl: null,
+  },
+  money: {
+    status: 'known',
+    holders: [
+      {
+        personId: WIN_HOLDER_ID,
+        name: 'Fixture Holder',
+        scope: 'federal',
+        cycle: 2026,
+        through: '2026-12-31',
+        coverage: 'covered',
+        kinds: {
+          totalReceiptsCents: 152_000_000,
+          smallDonorsCents: 31_000_000,
+          itemisedIndividualsCents: 70_000_000,
+          committees: [{ fecKind: 'N', cents: 40_000_000 }],
+          partyCents: 1_000_000,
+          candidateContributionsCents: 0,
+          candidateLoansCents: 0,
+          outside: [{ channel: 'ie_support', cents: 12_500_000 }],
+          industries: null,
+        },
+        cashOnHandCents: null,
+        cashAsOf: null,
+        fundingHref: '/c/fixture-holder/funding',
+        proof: WIN_PROOF,
+      },
+    ],
+    benchmark: {
+      medianReceiptsCents: 98_000_000,
+      sample: 41,
+      cycles: [2024, 2022],
+      groupLevel: 'state',
+      checkedAt: '2027-01-15T10:00:00.000Z',
+    },
+    checkUrl: null,
+  },
+  record: {
+    status: 'known',
+    personId: WIN_HOLDER_ID,
+    name: 'Fixture Holder',
+    topics: [
+      {
+        issueId: 'rent-housing',
+        topicName: 'Housing costs',
+        stage: 'listed',
+        counts: [],
+        latest: [
+          {
+            kind: 'vote',
+            date: '2026-01-08',
+            identifier: 'H.R. 1834',
+            title: 'A bill',
+            option: 'yes',
+            links: [
+              {
+                kind: 'roll_call',
+                url: 'https://example.test/fixture-roll-call',
+                host: 'example.test',
+              },
+            ],
+            itemUrl: 'https://example.test/fixture-roll-call',
+          },
+        ],
+        listedCount: 7,
+        ownWords: null,
+        votesHref: '/c/fixture-holder/record/rent-housing',
+        positionSummary: null,
+      },
+    ],
+    recordHref: '/c/fixture-holder/record',
+    checkUrl: null,
+  },
+  ballot: {
+    status: 'known',
+    electionDate: '2027-11-02',
+    electionKind: 'general',
+    deadline: { date: '2027-03-03', time: '12:00', timezone: 'America/New_York' },
+    filingStatus: 'open',
+    feeCents: 5000,
+    signatures: 50,
+    whereToFile: null,
+    conflict: false,
+    proof: WIN_PROOF,
+    runPlanHref: null,
+    obligations: [],
+    support: [],
+    checkUrl: null,
+  },
+};
 
 export const officeSummaryFixture: OfficeSummary = {
   id: OFFICE_ID,
@@ -133,6 +401,7 @@ export const officeSummaryFixture: OfficeSummary = {
   openSeat: null,
   lastResult: null,
   electoral: null,
+  winLine: winLineNotKnown,
   fieldMeta: {},
   retiredAt: null,
   viewer: { following: false, bookmarked: false, running: true, declarationId: DECLARATION_ID },
@@ -667,6 +936,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   declaredRunners: [],
   declaredRunnersCount: 0,
   financeReports: [],
+  winPath: winPathNotKnown,
   changedAt: '2027-01-15T10:00:00.000Z',
   fieldMeta: { termYears: SOURCE },
 };

@@ -1,9 +1,10 @@
-// The package's public surface. Nothing else is imported from outside the package.
+// The package's public surface for the app and the server; what only the server draws is in
+// server/index.ts, the `@citizenrun/cards/server` entry (D-1052), and the dev spike screen's hello
+// card is the `@citizenrun/cards/hello` entry (D-1053). Nothing else is imported from outside the
+// package.
 export { CANVAS, CAP_HEIGHT, PHOTO_BOX } from './canvas.ts';
 export { canvasColorsFrom } from './colors.ts';
 export type { CanvasColors, CardTheme } from './colors.ts';
-export { HelloCard } from './templates/hello-card.tsx';
-export type { HelloCardProps } from './templates/hello-card.tsx';
 export { EmptyChairSvg } from './art/empty-chair.tsx';
 export type { EmptyChairSvgProps } from './art/empty-chair.tsx';
 export { IssueIconSvg } from './art/issue-icon.tsx';
@@ -29,18 +30,8 @@ export { eligiblePhotoUrl, feedCardCanvases, planStickers } from './feed.ts';
 export type { CanvasPage, CardContext, FeedCanvasOptions } from './feed.ts';
 export { CardCanvas } from './templates/card-canvas.tsx';
 export { ThumbnailCanvas } from './templates/thumbnail.tsx';
-export {
-  buildDeadlineThumb,
-  buildOfficeThumb,
-  buildPosterThumb,
-  buildStatementThumb,
-  buildStoryThumb,
-  buildTitleThumb,
-} from './model/thumbnail.ts';
+export { buildOfficeThumb } from './model/thumbnail.ts';
 export type { ThumbModel } from './model/thumbnail.ts';
-export { buildShareModel } from './model/share.ts';
-export { buildPreviewElement } from './preview/build-preview.tsx';
-export type { PreviewInput, PreviewLink } from './preview/build-preview.tsx';
 export {
   altText as runAgainstAltText,
   altTextSentences as runAgainstAltTextSentences,
@@ -116,4 +107,3 @@ export {
   altTextSentences as confirmDistrictsAltTextSentences,
 } from './model/confirm-districts.ts';
 export { isEligiblePhoto } from './model/photo.ts';
-export { PREVIEW_TEMPLATE_VERSION } from './version.ts';

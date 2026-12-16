@@ -3,8 +3,8 @@
  */
 import type { LabelMethod } from './labelMethod.ts';
 import type { RecordVoteRowLabelConfidence } from './recordVoteRowLabelConfidence.ts';
+import type { RecordVoteRowLabelEffect } from './recordVoteRowLabelEffect.ts';
 import type { RecordVoteRowLabelStatus } from './recordVoteRowLabelStatus.ts';
-import type { RenderedLine } from './renderedLine.ts';
 
 /**
  * @nullable
@@ -18,5 +18,5 @@ export type RecordVoteRowLabel = {
   quoteSource: string;
   method: LabelMethod;
   confidence: RecordVoteRowLabelConfidence;
-  effect: RenderedLine | null;
+  effect: RecordVoteRowLabelEffect;
 } | null;

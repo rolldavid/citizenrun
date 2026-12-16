@@ -20,7 +20,10 @@ import {
   RECORDS_FILES_R25,
   RECORDS_FILES_R7,
   RECORDS_ROW_SCHEMAS,
+  ROLL_CALL_SOURCE_REVISION,
+  rollCallSourceQuoteValid,
 } from './records-schemas.ts';
+import { BUNDLE_SCHEMA_REVISION, LOADER_SCHEMA_REVISION } from './common.ts';
 import * as recordsSchemas from './records-schemas.ts';
 
 // Fixture rows: state ZZ, person keys of the shape-only form; no real person or record.
@@ -496,6 +499,8 @@ describe('key sets equal the columns', () => {
         'not_counted_reason',
         'source_url',
         'checked_at',
+        'read_from',
+        'source_quote',
       ],
     ],
     ['member_votes', BMemberVoteSchema, ['source_key', 'roll_call_key', 'person_key', 'option']],
@@ -901,6 +906,88 @@ describe('roll-call and member refinements', () => {
         not_counted_reason: 'motion_kind',
       }),
     ).toEqual([]);
+  });
+});
+
+// D-942 O-Q: a roll call read from a body's published minutes carries its vote sentence.
+describe('the minutes source of a roll call', () => {
+  const QUOTE =
+    'On the motion to adopt the fixture ordinance, Fixture Member 1 and Fixture Member 2 voted aye.';
+  const SOURCE_CHECK = 'roll_calls_source_quote_check';
+
+  it('a structured row with a quote is refused', () => {
+    expect(
+      messages(BRollCallSchema, { ...ROLL, read_from: 'structured', source_quote: QUOTE }),
+    ).toEqual([SOURCE_CHECK]);
+    expect(messages(BRollCallSchema, { ...ROLL, source_quote: QUOTE })).toEqual([SOURCE_CHECK]);
+  });
+
+  it('a minutes row without a quote is refused', () => {
+    expect(
+      messages(BRollCallSchema, { ...ROLL, read_from: 'minutes', source_quote: null }),
+    ).toEqual([SOURCE_CHECK]);
+    expect(messages(BRollCallSchema, { ...ROLL, read_from: 'minutes' })).toEqual([SOURCE_CHECK]);
+  });
+
+  it('a minutes quote of 19 or 1,201 characters is refused', () => {
+    for (const quote of ['x'.repeat(19), 'x'.repeat(1201)]) {
+      expect(
+        BRollCallSchema.safeParse({ ...ROLL, read_from: 'minutes', source_quote: quote }).success,
+        String(quote.length),
+      ).toBe(false);
+    }
+  });
+
+  it('a quote counts characters as the database does', () => {
+    // Ten characters outside the basic plane are twenty UTF-16 units but ten characters.
+    const short = '\u{1F5F3}'.repeat(10);
+    expect(short).toHaveLength(20);
+    expect(rollCallSourceQuoteValid({ read_from: 'minutes', source_quote: short })).toBe(false);
+    expect(
+      BRollCallSchema.safeParse({ ...ROLL, read_from: 'minutes', source_quote: short }).success,
+    ).toBe(false);
+    expect(rollCallSourceQuoteValid({ read_from: 'minutes', source_quote: 'x'.repeat(20) })).toBe(
+      true,
+    );
+    expect(rollCallSourceQuoteValid({ read_from: 'minutes', source_quote: 'x'.repeat(1200) })).toBe(
+      true,
+    );
+  });
+
+  it('a quote holding a NUL character or another source is refused', () => {
+    expect(
+      BRollCallSchema.safeParse({
+        ...ROLL,
+        read_from: 'minutes',
+        source_quote: `${QUOTE}\u0000`,
+      }).success,
+    ).toBe(false);
+    expect(
+      BRollCallSchema.safeParse({ ...ROLL, read_from: 'agenda', source_quote: QUOTE }).success,
+    ).toBe(false);
+  });
+
+  it('both valid forms parse, and a row of an earlier revision reads as structured', () => {
+    expect(
+      messages(BRollCallSchema, { ...ROLL, read_from: 'structured', source_quote: null }),
+    ).toEqual([]);
+    expect(
+      messages(BRollCallSchema, { ...ROLL, read_from: 'minutes', source_quote: QUOTE }),
+    ).toEqual([]);
+    for (const quote of ['x'.repeat(20), 'x'.repeat(1200)]) {
+      expect(
+        messages(BRollCallSchema, { ...ROLL, read_from: 'minutes', source_quote: quote }),
+      ).toEqual([]);
+    }
+    expect('read_from' in ROLL || 'source_quote' in ROLL).toBe(false);
+    expect(messages(BRollCallSchema, ROLL)).toEqual([]);
+    expect(rollCallSourceQuoteValid({})).toBe(true);
+  });
+
+  it('the fields arrive at the current revision, which the loader accepts', () => {
+    expect(ROLL_CALL_SOURCE_REVISION).toBe(27);
+    expect(ROLL_CALL_SOURCE_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
+    expect(BUNDLE_SCHEMA_REVISION).toBeLessThanOrEqual(LOADER_SCHEMA_REVISION);
   });
 });
 

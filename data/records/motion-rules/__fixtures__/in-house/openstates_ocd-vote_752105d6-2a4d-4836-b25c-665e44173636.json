@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-17 23:22:47.727976+00",
+      "2025-11-18 06:47:37.316749+00",
+      "{}",
+      "ocd-vote/752105d6-2a4d-4836-b25c-665e44173636",
+      "",
+      "HB 1389 - Pressel - 3rd Reading",
+      "{passage}",
+      "2025-02-17T15:35:17-05:00",
+      "pass",
+      "ocd-bill/f463a9fa-88a5-4263-b9bc-1b28c2cfed66",
+      null,
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ae7f0175-77f0-4651-b03a-1704a48fcb25",
+        "yes",
+        "90",
+        "ocd-vote/752105d6-2a4d-4836-b25c-665e44173636"
+      ],
+      [
+        "24ba9261-6742-4d9d-b114-e639ec15ab06",
+        "no",
+        "6",
+        "ocd-vote/752105d6-2a4d-4836-b25c-665e44173636"
+      ],
+      [
+        "5dc02368-090d-4b8f-a37e-deffac04dbf2",
+        "excused",
+        "2",
+        "ocd-vote/752105d6-2a4d-4836-b25c-665e44173636"
+      ],
+      [
+        "dfe9633f-1c46-441b-9a3a-5effbdf44607",
+        "not voting",
+        "2",
+        "ocd-vote/752105d6-2a4d-4836-b25c-665e44173636"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-11 00:51:54.697766+00",
+      "2025-10-25 06:45:31.583725+00",
+      "{}",
+      "ocd-bill/f463a9fa-88a5-4263-b9bc-1b28c2cfed66",
+      "HB 1389",
+      "Local regulation.",
+      "{bill}",
+      "{\"TRANSPORTATION; Equipment, Parts, and Repairs\",\"TRANSPORTATION; Fuel\",\"TRANSPORTATION; Generally\"}",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "2025-01-13",
+      "2025-04-24",
+      "CCR # 1 filed in the Senate",
+      "2025-04-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3d5dafdc-2033-49f6-98df-6471a7957d36",
+        "Engrossed House Bill (H)",
+        "",
+        "ocd-bill/f463a9fa-88a5-4263-b9bc-1b28c2cfed66",
+        "{}",
+        ""
+      ],
+      [
+        "f32c80d0-b8c0-4ceb-ae47-b3d51a077b45",
+        "House Bill (S)",
+        "",
+        "ocd-bill/f463a9fa-88a5-4263-b9bc-1b28c2cfed66",
+        "{}",
+        ""
+      ],
+      [
+        "62ccf128-df26-4961-9874-a84d0971ca17",
+        "Introduced House Bill (H)",
+        "",
+        "ocd-bill/f463a9fa-88a5-4263-b9bc-1b28c2cfed66",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

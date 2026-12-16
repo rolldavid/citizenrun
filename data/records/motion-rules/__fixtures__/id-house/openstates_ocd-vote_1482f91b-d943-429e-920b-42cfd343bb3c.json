@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-06 00:37:18.755287+00",
+      "2026-11-30 12:47:14.153297+00",
+      "{}",
+      "ocd-vote/1482f91b-d943-429e-920b-42cfd343bb3c",
+      "",
+      "Read third time in full as amended –",
+      "{passage}",
+      "2026-03-05",
+      "pass",
+      "ocd-bill/379c0b3e-93ef-405d-94a7-f6a11dd1abd0",
+      null,
+      "196b2eff-a81c-46b7-bf88-9c257f66634d",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "24846cd4-7145-4c6b-9eee-dbc59d657a66",
+        "yes",
+        "51",
+        "ocd-vote/1482f91b-d943-429e-920b-42cfd343bb3c"
+      ],
+      [
+        "b8de57f6-decb-4ff4-a9c9-153730603a1b",
+        "no",
+        "17",
+        "ocd-vote/1482f91b-d943-429e-920b-42cfd343bb3c"
+      ],
+      [
+        "1b8fb859-ce4d-4dca-8ea4-584c412f128a",
+        "absent",
+        "2",
+        "ocd-vote/1482f91b-d943-429e-920b-42cfd343bb3c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-30 16:32:43.962203+00",
+      "2026-10-31 12:39:22.7942+00",
+      "{}",
+      "ocd-bill/379c0b3e-93ef-405d-94a7-f6a11dd1abd0",
+      "H 562",
+      "INSURANCE – Amends existing law to revise provisions regarding cancellation and nonrenewal of certain policies.",
+      "{bill}",
+      "{\"BUSINESS AND BUSINESS ENTITIES\",\"FIRE AND FIREFIGHTERS\",INSURANCE,LIABILITY,NOTICES}",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "196b2eff-a81c-46b7-bf88-9c257f66634d",
+      "2026-01-30",
+      "2026-03-30",
+      "Reported Signed by Governor on March 27, 2026    Session Law Chapter 201    Effective: 01/01/2027",
+      "2026-03-25",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 201\", \"effective\": \"2027-01-01\", \"publication\": \"Idaho Session Laws 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a16781e1-7810-4d21-a9b5-ff585e5e0888",
+        "Bill Text",
+        "",
+        "ocd-bill/379c0b3e-93ef-405d-94a7-f6a11dd1abd0",
+        "{}",
+        ""
+      ],
+      [
+        "b0a333b4-0159-4886-aeb8-7887d86cd8b5",
+        "Amendment",
+        "",
+        "ocd-bill/379c0b3e-93ef-405d-94a7-f6a11dd1abd0",
+        "{}",
+        "amendment"
+      ],
+      [
+        "8ea0cf90-6b63-48e2-bdf1-24accc19217e",
+        "Engrossment 1",
+        "",
+        "ocd-bill/379c0b3e-93ef-405d-94a7-f6a11dd1abd0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

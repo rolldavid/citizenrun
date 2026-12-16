@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-04 00:52:59.266958+00",
+      "2026-10-21 09:58:26.858995+00",
+      "{}",
+      "ocd-vote/66fd3dc9-515a-4d87-ba3e-bc666bf6a9c8",
+      "",
+      "Postpone Senate Bill 26-029 indefinitely.",
+      "{passage}",
+      "2026-02-03",
+      "pass",
+      "ocd-bill/072817d4-fbed-4aa3-91da-52760f927e50",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6cba6266-b3e5-4a08-b389-226dee4d5187",
+        "yes",
+        "3",
+        "ocd-vote/66fd3dc9-515a-4d87-ba3e-bc666bf6a9c8"
+      ],
+      [
+        "c744fd60-44ba-42df-8ddc-950d8b7475e4",
+        "no",
+        "2",
+        "ocd-vote/66fd3dc9-515a-4d87-ba3e-bc666bf6a9c8"
+      ],
+      [
+        "d73ce046-1798-4846-8873-a3bdcdb17397",
+        "other",
+        "0",
+        "ocd-vote/66fd3dc9-515a-4d87-ba3e-bc666bf6a9c8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 00:49:18.949153+00",
+      "2026-11-26 09:49:24.56892+00",
+      "{}",
+      "ocd-bill/072817d4-fbed-4aa3-91da-52760f927e50",
+      "SB 29",
+      "Health Savings Account Tax Credit",
+      "{bill}",
+      "{\"Fiscal Policy & Taxes\"}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-14",
+      "2026-02-03",
+      "Senate Committee on State, Veterans, & Military Affairs Postpone Indefinitely",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "dd7771f7-aa4e-48ba-ad2d-42b39e2d5d29",
+        "Introduced",
+        "2026-01-14",
+        "ocd-bill/072817d4-fbed-4aa3-91da-52760f927e50",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-28 12:10:58.593475+00",
+      "2024-10-09 00:36:38.421547+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/9bf1b2bd-e96b-4589-bb50-8adb2d3ba40a",
+      "",
+      "Bill measure be retained in committee, and subject matter be referred to Rules Committee for assignment to the proper committee.",
+      "{}",
+      "2023-04-27T07:00:00+00:00",
+      "pass",
+      "ocd-bill/1170da79-8774-4f2a-8c0d-df45cb50d331",
+      null,
+      "4afff259-c0ff-42d7-b4b6-e9254e23bd5b",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202320240AB955#0"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c0e7513d-5fa1-4af9-8bb4-3457c0e7d78f",
+        "yes",
+        "8",
+        "ocd-vote/9bf1b2bd-e96b-4589-bb50-8adb2d3ba40a"
+      ],
+      [
+        "205bde6f-6c03-4588-8c53-bfda19f64580",
+        "no",
+        "0",
+        "ocd-vote/9bf1b2bd-e96b-4589-bb50-8adb2d3ba40a"
+      ],
+      [
+        "a9362946-3db8-4494-927a-e07ca3a50888",
+        "other",
+        "0",
+        "ocd-vote/9bf1b2bd-e96b-4589-bb50-8adb2d3ba40a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-15 12:04:28.051759+00",
+      "2024-02-02 12:17:24.266629+00",
+      "{\"tags\": [\"fiscal committee\", \"local program\"], \"impact_clause\": \"An act to add Section 11351.7 to the Health and Safety Code, relating to controlled substances.\"}",
+      "ocd-bill/1170da79-8774-4f2a-8c0d-df45cb50d331",
+      "AB 955",
+      "Controlled substances.",
+      "{bill}",
+      "{\"Controlled substances\"}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "4afff259-c0ff-42d7-b4b6-e9254e23bd5b",
+      "2023-02-14",
+      "2024-02-01",
+      "From committee: Filed with the Chief Clerk pursuant to Joint Rule 56.",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "272d49e1-6069-466a-8dae-8ee92f1b66f4",
+        "AB955",
+        "",
+        "ocd-bill/1170da79-8774-4f2a-8c0d-df45cb50d331",
+        "{}",
+        ""
+      ],
+      [
+        "8c07b2c7-cc73-4579-a950-843753555269",
+        "02/14/23 - Introduced",
+        "2023-02-14",
+        "ocd-bill/1170da79-8774-4f2a-8c0d-df45cb50d331",
+        "{}",
+        ""
+      ],
+      [
+        "5ad34550-df95-4f65-b305-52399b243002",
+        "03/15/23 - Amended Assembly",
+        "2023-03-15",
+        "ocd-bill/1170da79-8774-4f2a-8c0d-df45cb50d331",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

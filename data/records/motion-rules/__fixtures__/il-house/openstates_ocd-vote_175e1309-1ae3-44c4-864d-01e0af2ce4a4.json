@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-23 15:51:34.665741+00",
+      "2026-10-27 01:48:20.548519+00",
+      "{}",
+      "ocd-vote/175e1309-1ae3-44c4-864d-01e0af2ce4a4",
+      "",
+      "Amendments",
+      "{}",
+      "2026-04-22",
+      "pass",
+      "ocd-bill/972bb99c-594c-4c6d-b243-77c6a9baef5d",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/house/10400HC0028_04222026_002000A.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "01b86c70-d689-4669-a036-41874f374a77",
+        "yes",
+        "74",
+        "ocd-vote/175e1309-1ae3-44c4-864d-01e0af2ce4a4"
+      ],
+      [
+        "19dac0f1-dbd1-4b4d-8e17-626ca96e6ed2",
+        "no",
+        "38",
+        "ocd-vote/175e1309-1ae3-44c4-864d-01e0af2ce4a4"
+      ],
+      [
+        "9c55c224-896b-4fa6-9c09-e31370164ee6",
+        "other",
+        "0",
+        "ocd-vote/175e1309-1ae3-44c4-864d-01e0af2ce4a4"
+      ],
+      [
+        "97f7deb6-4e7d-4b3a-9c38-53ecb10d307c",
+        "excused",
+        "3",
+        "ocd-vote/175e1309-1ae3-44c4-864d-01e0af2ce4a4"
+      ],
+      [
+        "6145e5e5-3493-449c-aea2-e0049c57adbb",
+        "absent",
+        "0",
+        "ocd-vote/175e1309-1ae3-44c4-864d-01e0af2ce4a4"
+      ],
+      [
+        "6cd26ca1-9cf2-40a0-ab4b-28bfa4cc4999",
+        "not voting",
+        "3",
+        "ocd-vote/175e1309-1ae3-44c4-864d-01e0af2ce4a4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-04-21 17:29:18.163582+00",
+      "2026-07-11 01:49:52.464249+00",
+      "{}",
+      "ocd-bill/972bb99c-594c-4c6d-b243-77c6a9baef5d",
+      "HJRCA 28",
+      "CONAMEND-REDISTRICTING",
+      "{\"constitutional amendment\"}",
+      "{}",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2026-04-20",
+      "2026-04-28",
+      "Referred to Assignments",
+      "2026-04-22",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3e24d0d9-dace-44c6-baa5-fd74793ccb0b",
+        "Introduced",
+        "",
+        "ocd-bill/972bb99c-594c-4c6d-b243-77c6a9baef5d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

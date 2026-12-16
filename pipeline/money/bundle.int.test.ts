@@ -322,7 +322,7 @@ describe('runMoneyBundle', () => {
       JSON.parse(Buffer.from((await inner.getBytes(manifestKey)) ?? []).toString('utf8')),
     );
     expect(manifest.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(26);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(28);
     // The money kind's state lobbying file is a revision this build writes and loads (DL-S26).
     expect(STATE_LOBBYING_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     const pointer = KindPointerSchema.parse(
@@ -1380,5 +1380,140 @@ describe('the donor categories', () => {
     const outcome = await run(bucket);
     expect(outcome.published).toBeNull();
     expect(failedNames(outcome)).toEqual(['input:s07-money-categories']);
+  });
+});
+
+describe('the winners benchmark', () => {
+  /** The passing set's person cycles, its first covered federal cycle given a total to be a winner. */
+  function personCycles(): Record<string, unknown>[] {
+    let given = false;
+    return (buildFiles().money_person_cycles as Record<string, unknown>[]).map((row) => {
+      if (given || row.scope !== 'federal' || row.coverage !== 'covered') {
+        return row;
+      }
+      given = true;
+      return { ...row, total_receipts_cents: 1_250_000 };
+    });
+  }
+
+  /** The person cycles' covered federal cycles with a total, in source key order. */
+  function coveredCycles(): Record<string, unknown>[] {
+    return personCycles()
+      .filter(
+        (row) =>
+          row.scope === 'federal' &&
+          row.coverage === 'covered' &&
+          typeof row.total_receipts_cents === 'number',
+      )
+      .sort((a, b) => (String(a.source_key) < String(b.source_key) ? -1 : 1));
+  }
+
+  function benchmark(
+    winners: Record<string, unknown>[],
+    overrides: Record<string, unknown> = {},
+  ): Record<string, unknown> {
+    const cycle = Number(winners[0]?.cycle ?? 2026);
+    return {
+      source_key: `federal|us-house|ZZ|${String(cycle)}`,
+      scope: 'federal',
+      office_type_id: 'us-house',
+      state: 'ZZ',
+      level: 'federal',
+      cycles: [cycle],
+      sample: winners.length,
+      median_receipts_cents: null,
+      group_level: 'state',
+      winner_person_cycles: winners.map((row) => String(row.source_key)),
+      checked_at: '2026-12-04T10:00:00.000Z',
+      ...overrides,
+    };
+  }
+
+  const REPORT = {
+    version: 1,
+    checked_at: '2026-12-04T10:00:00.000Z',
+    counts: { rows: 1, groups_under_floor: 1, elections: 1, winner_unknown: 0, money_missing: 0 },
+    groups: [],
+    own_money_conflicts: [],
+  };
+
+  it('a build with benchmarks publishes the file before the label changes, money_gate_17 and the report', async () => {
+    const { bucket } = await getTestBucket('data');
+    const [winner] = coveredCycles();
+    expect(winner).toBeDefined();
+    await writeBundleInputs(bucket, {
+      files: {
+        money_person_cycles: personCycles(),
+        money_win_benchmarks: [benchmark([winner ?? {}])],
+        report_win_benchmarks: [REPORT],
+      },
+    });
+    const outcome = await run(bucket);
+    expect(failedNames(outcome)).toEqual([]);
+    expect(outcome.published).toBe(VERSION);
+    const manifest = KindManifestSchema.parse(
+      JSON.parse(
+        Buffer.from((await bucket.getBytes(`bundles/${VERSION}/manifest.json`)) ?? []).toString(
+          'utf8',
+        ),
+      ),
+    );
+    const names = manifest.files.map((file) => file.name);
+    expect(names.indexOf('money_win_benchmarks')).toBe(names.indexOf('label_changes') - 1);
+    expect(manifest.checks.find((check) => check.name === 'money_gate_17')).toEqual({
+      name: 'money_gate_17',
+      passed: true,
+      detail: 'checked 1 rows',
+    });
+    expect(await bundleRows(bucket, VERSION, 'money_win_benchmarks')).toEqual([
+      benchmark([winner ?? {}]),
+    ]);
+    const report = await bucket.getBytes(`reports/funding/${VERSION}/win-benchmarks.json`);
+    expect(JSON.parse(Buffer.from(report ?? []).toString('utf8'))).toEqual(REPORT);
+  });
+
+  it('a winner the bundle does not carry is dropped and the median recomputed', async () => {
+    const { bucket } = await getTestBucket('data');
+    const [winner] = coveredCycles();
+    const gone = { ...winner, source_key: `${String(winner?.person_key)}|federal|2020` };
+    const winners = [winner ?? {}, gone].sort((a, b) =>
+      String(a.source_key) < String(b.source_key) ? -1 : 1,
+    );
+    await writeBundleInputs(bucket, {
+      files: { money_person_cycles: personCycles(), money_win_benchmarks: [benchmark(winners)] },
+    });
+    const outcome = await run(bucket);
+    expect(failedNames(outcome)).toEqual([]);
+    const [published] = await bundleRows(bucket, VERSION, 'money_win_benchmarks');
+    expect(published).toMatchObject({
+      sample: 1,
+      median_receipts_cents: null,
+      winner_person_cycles: [String(winner?.source_key)],
+    });
+  });
+
+  it('a row that does not parse stops the publish with money_gate_17', async () => {
+    const { bucket } = await getTestBucket('data');
+    const [winner] = coveredCycles();
+    await writeBundleInputs(bucket, {
+      files: {
+        money_person_cycles: personCycles(),
+        money_win_benchmarks: [benchmark([winner ?? {}], { group_level: 'national' })],
+      },
+    });
+    const outcome = await run(bucket);
+    expect(outcome.published).toBeNull();
+    expect(failedNames(outcome)).toEqual(['money_gate_17']);
+    const detail = outcome.result.checks.find((check) => check.name === 'money_gate_17')?.detail;
+    expect(detail).toContain('row does not parse');
+  });
+
+  it('a build without benchmarks lists no benchmark file and runs no money_gate_17', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    const outcome = await run(bucket);
+    expect(outcome.published).toBe(VERSION);
+    expect(outcome.result.checks.some((check) => check.name === 'money_gate_17')).toBe(false);
+    expect(await keysOf(bucket, `bundles/${VERSION}/money_win_benchmarks`)).toEqual([]);
   });
 });

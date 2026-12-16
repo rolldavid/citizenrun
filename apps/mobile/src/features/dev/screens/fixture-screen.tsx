@@ -3,17 +3,20 @@ import type { JSX } from 'react';
 
 import { SCREEN_FIXTURES } from '@/features/dev/screen-fixtures';
 import type { ScreenRegistryEntry, ScreenShell } from '@/features/dev/screen-fixtures';
-import { HomeScreenView, homeFixtures } from '@/features/feed';
+import { HomeScreenView } from '@/features/feed';
+import { homeFixtures } from '@/features/feed/fixtures';
 import {
   AdultsOnlyScreenView,
   AgreementsScreenView,
   NotFoundScreenView,
   RootLayoutScreenView,
   SystemUpdateScreenView,
+} from '@/features/system';
+import {
   adultsOnlyFixtures,
   agreementsFixtures,
   systemUpdateFixtures,
-} from '@/features/system';
+} from '@/features/system/fixtures';
 import type { RootViewModel } from '@/features/system';
 import { useRecordCatalogs } from '@/lib/record-catalogs';
 import { ToastOutlet } from '@/ui/components/toast';

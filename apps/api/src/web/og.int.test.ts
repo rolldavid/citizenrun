@@ -1,5 +1,6 @@
 import { DeleteObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
-import { buildShareModel, CANVAS, PREVIEW_TEMPLATE_VERSION } from '@citizenrun/cards';
+import { CANVAS } from '@citizenrun/cards';
+import { buildShareModel, PREVIEW_TEMPLATE_VERSION } from '@citizenrun/cards/server';
 import { offices } from '@citizenrun/db';
 import {
   insertJurisdiction,

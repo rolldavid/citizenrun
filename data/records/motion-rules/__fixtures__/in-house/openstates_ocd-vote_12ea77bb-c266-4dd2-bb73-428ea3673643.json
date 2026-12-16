@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-07 02:44:24.65138+00",
+      "2024-12-20 01:13:05.717906+00",
+      "{}",
+      "ocd-vote/12ea77bb-c266-4dd2-bb73-428ea3673643",
+      "",
+      "Committee Report",
+      "{passage}",
+      "2024-02-22T11:45:04-05:00",
+      "pass",
+      "ocd-bill/3371ce48-6e8a-457b-81bf-7ac2a2c38fc2",
+      null,
+      "d6304fd7-dcb8-4b13-b394-1aabc3cce866",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a1aa38c4-8457-4c5a-8897-62dae512c3b1",
+        "yes",
+        "59",
+        "ocd-vote/12ea77bb-c266-4dd2-bb73-428ea3673643"
+      ],
+      [
+        "907199a5-8da8-4787-8fca-e9b8f1e189f2",
+        "no",
+        "28",
+        "ocd-vote/12ea77bb-c266-4dd2-bb73-428ea3673643"
+      ],
+      [
+        "7057e0b0-8ae8-43e3-b5c8-f7ef478e6376",
+        "excused",
+        "11",
+        "ocd-vote/12ea77bb-c266-4dd2-bb73-428ea3673643"
+      ],
+      [
+        "e168c506-df5b-49db-818f-a6754f4fd3ae",
+        "not voting",
+        "2",
+        "ocd-vote/12ea77bb-c266-4dd2-bb73-428ea3673643"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-09 17:12:51.248277+00",
+      "2024-12-18 01:05:54.415877+00",
+      "{}",
+      "ocd-bill/3371ce48-6e8a-457b-81bf-7ac2a2c38fc2",
+      "SB 202",
+      "State educational institution matters.",
+      "{bill}",
+      "{\"AGENCIES; Commission for Higher Education (CHE)\",\"GENERAL ASSEMBLY; Legislative Council\",\"HIGHER EDUCATION; Colleges and Universities (Including Ivy Tech)\",\"HIGHER EDUCATION; Generally\",\"PROTECTED CLASSES\"}",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "d6304fd7-dcb8-4b13-b394-1aabc3cce866",
+      "2024-01-09",
+      "2024-03-13",
+      "Public Law 113",
+      "2024-03-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "aaa6be85-3e91-4d40-b9cb-46818c03999e",
+        "Enrolled Senate Bill (S)",
+        "",
+        "ocd-bill/3371ce48-6e8a-457b-81bf-7ac2a2c38fc2",
+        "{}",
+        ""
+      ],
+      [
+        "730f2443-3771-4afb-bcf9-3de94f2a2b37",
+        "Engrossed Senate Bill (S)",
+        "",
+        "ocd-bill/3371ce48-6e8a-457b-81bf-7ac2a2c38fc2",
+        "{}",
+        ""
+      ],
+      [
+        "989ce23e-65b1-4958-a809-7f8c58b1c7bb",
+        "Senate Bill (H)",
+        "",
+        "ocd-bill/3371ce48-6e8a-457b-81bf-7ac2a2c38fc2",
+        "{}",
+        ""
+      ],
+      [
+        "6d088a5d-9811-4a3a-85e6-d38b89c6cbc8",
+        "Engrossed Senate Bill (H)",
+        "",
+        "ocd-bill/3371ce48-6e8a-457b-81bf-7ac2a2c38fc2",
+        "{}",
+        ""
+      ],
+      [
+        "bca05340-da31-4823-94e3-ca1db5284828",
+        "Senate Bill (S)",
+        "",
+        "ocd-bill/3371ce48-6e8a-457b-81bf-7ac2a2c38fc2",
+        "{}",
+        ""
+      ],
+      [
+        "576b0aee-4a26-4099-84f7-0a37b2b579ae",
+        "Introduced Senate Bill (S)",
+        "",
+        "ocd-bill/3371ce48-6e8a-457b-81bf-7ac2a2c38fc2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

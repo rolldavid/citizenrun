@@ -9,4 +9,3 @@ export {
   topicRecordLine,
 } from './page-meta.ts';
 export type { MethodPage } from './page-meta.ts';
-export { isPreviewSafeLicense, PREVIEW_SAFE_LICENSES } from './preview-licenses.ts';

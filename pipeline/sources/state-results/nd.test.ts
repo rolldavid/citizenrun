@@ -19,11 +19,14 @@ import { contestRow } from './contest.ts';
 import { carriesCertifiedLabel } from './history.ts';
 import {
   ND_CERTIFIED_LABEL,
+  ND_ELECTIONS,
   ND_EXPORT_CONTROL,
   ND_FORMAT_CHOICE,
+  ND_LIVE_DEPS,
   ND_RESULTS_COLUMNS,
   createNdResults,
   ndArea,
+  ndElectionLabel,
   ndExportPageUrl,
   ndPageElection,
   ndResults,
@@ -84,12 +87,59 @@ describe('nd-results parse', () => {
 
   it('an unknown header fails', () => {
     const text = decodeText(bytes(CSV)).replace('ContestName', 'Contest');
-    expect(() => parseNdText(text)).toThrow(ResultsFormatError);
+    expect(() => parseNdText(text, '2022-11-08')).toThrow(ResultsFormatError);
   });
 
-  it('a county breakdown is not read as totals', () => {
-    const text = `${ND_RESULTS_COLUMNS.join(',')}\n"County Sheriff","NON","Billings","Fixture Person",1,10,100.00%,1/1,Billings\n`;
-    expect(() => parseNdText(text)).toThrow(ResultsFormatError);
+  it('a county breakdown is summed over its counties, and never mixed with totals', () => {
+    // The default election's export: every row a county's, ending with an empty cell.
+    const header = ND_RESULTS_COLUMNS.join(',');
+    const rows = [
+      '"Fixture Office","REP","","Fixture Person A",1,10,60.00%,1/1,"Adams",',
+      '"Fixture Office","DEM","","Fixture Person B",1,7,40.00%,1/1,"Adams",',
+      '"Fixture Office","REP","","Fixture Person A",1,5,50.00%,2/2,"Billings",',
+      '"Fixture Office","DEM","","Fixture Person B",1,5,50.00%,2/2,"Billings",',
+    ];
+    const [summed] = parseNdText(`${header}\n${rows.join('\n')}\n`, '2024-11-05');
+    expect(summed?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Fixture Person A', 15],
+      ['Fixture Person B', 12],
+    ]);
+    const mixed = `${header}\n${rows[0] ?? ''}\n"Fixture Office","DEM","","Fixture Person B",1,7,40.00%,1/1,\n`;
+    expect(() => parseNdText(mixed, '2024-11-05')).toThrow(ResultsFormatError);
+    const wide = `${header}\n"Fixture Office","REP","","Fixture Person A",1,10,60.00%,1/1,"Adams","x"\n`;
+    expect(() => parseNdText(wide, '2024-11-05')).toThrow(ResultsFormatError);
+  });
+
+  it('a primary is one contest per party, and an unexpired seat one of its own', () => {
+    const header = ND_RESULTS_COLUMNS.join(',');
+    const rows = [
+      '"State Senator","REP","District 1","Fixture Person A",1,90,90.00%,1/1,',
+      '"State Senator","REP","District 1","write-in ",1,10,10.00%,1/1,',
+      '"State Senator","DEM","District 1","Fixture Person B",1,40,100.00%,1/1,',
+      '"Council Member","NON","Fixture City","Fixture Person C",2,30,40.00%,1/1,',
+      '"Council Member","NON","Fixture City","Fixture Person D",2,25,33.00%,1/1,',
+      '"Council Member","NON","Fixture City","Fixture Person E",1,20,100.00%,1/1,',
+    ];
+    const list = parseNdText(`${header}\n${rows.join('\n')}\n`, '2024-06-11');
+    expect(
+      list.map((t) => [
+        t.contestName,
+        t.partyText,
+        t.electionLabel,
+        t.magnitude,
+        t.candidates.length,
+      ]),
+    ).toEqual([
+      ['Council Member', null, 'Primary', 2, 2],
+      ['Council Member', null, 'Primary', 1, 1],
+      ['State Senator', 'REP', 'Primary', 1, 1],
+      ['State Senator', 'DEM', 'Primary', 1, 1],
+    ]);
+    // A general's parties are its candidates', never the contest's.
+    const general = parseNdText(`${header}\n${rows.slice(0, 3).join('\n')}\n`, '2024-11-05');
+    expect(general.map((t) => [t.partyText, t.electionLabel, t.candidates.length])).toEqual([
+      [null, 'General', 2],
+    ]);
   });
 
   it('reads an area as a district and a place', () => {
@@ -191,7 +241,23 @@ describe('nd-results fetch', () => {
   it('names each recorded election’s export page', () => {
     expect(ndExportPageUrl('2022-11-08')).toBe(PAGE_URL);
     expect(ndExportPageUrl('2024-11-05')).toBe('https://results.sos.nd.gov/ResultsExport.aspx');
-    expect(ndExportPageUrl('2022-06-14')).toBeNull();
+    expect(ndExportPageUrl('2022-06-14')).toBe(
+      'https://results.sos.nd.gov/ResultsExport.aspx?eid=Next2sICxjI.',
+    );
+    // The 2026 elections are on another site, read by nd-enr-results.
+    expect(ndExportPageUrl('2026-11-03')).toBeNull();
+    expect(Object.keys(ND_ELECTIONS)).toEqual([
+      '2018-06-12',
+      '2018-11-06',
+      '2020-06-09',
+      '2020-11-03',
+      '2022-06-14',
+      '2022-11-08',
+      '2024-06-11',
+      '2024-11-05',
+    ]);
+    expect(ndElectionLabel('2024-06-11')).toBe('Primary');
+    expect(ndElectionLabel('2024-11-05')).toBe('General');
     expect(ndPageElection(decodeText(bytes(PAGE)))).toEqual({
       type: 'General',
       date: '2022-11-08',
@@ -209,7 +275,10 @@ describe('nd-results fetch', () => {
       log: captureLogger().log,
     });
     const fake = fakeSession(bytes(CSV));
-    const source = createNdResults({ openSession: () => Promise.resolve(fake.session) });
+    const source = createNdResults({
+      hasBrowser: () => true,
+      openSession: () => Promise.resolve(fake.session),
+    });
     const stored = await source.fetchDate(ctx, '2022-11-08', null);
     expect(fetcher.urls).toEqual([PAGE_URL]);
     expect(fake.steps).toEqual([
@@ -232,6 +301,29 @@ describe('nd-results fetch', () => {
     await expect(source.fetchDate(ctx, '2022-11-08', stored)).resolves.toBeNull();
   });
 
+  it('a run with no browser asks for nothing, so its stored export is read', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = pageFetcher(bucket, bytes(PAGE));
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-15T15:00:00Z'),
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    });
+    const fake = fakeSession(bytes(CSV));
+    const source = createNdResults({
+      hasBrowser: () => false,
+      openSession: () => Promise.resolve(fake.session),
+    });
+    await expect(source.fetchDate(ctx, '2022-11-08', null)).resolves.toBeNull();
+    expect(fetcher.urls).toEqual([]);
+    expect(fake.steps).toEqual([]);
+    // The live reader asks whether the run's environment has the browser on (PIPELINE_BROWSER).
+    expect(ND_LIVE_DEPS.hasBrowser(ctx)).toBe(false);
+    expect(ND_LIVE_DEPS.hasBrowser({ ...ctx, env: { ...ENV, PIPELINE_BROWSER: true } })).toBe(true);
+  });
+
   it('a page of another election is refused before the export', async () => {
     const bucket = createMemoryBucket();
     const ctx = createRunContext({
@@ -242,7 +334,10 @@ describe('nd-results fetch', () => {
       log: captureLogger().log,
     });
     const fake = fakeSession(bytes(CSV));
-    const source = createNdResults({ openSession: () => Promise.resolve(fake.session) });
+    const source = createNdResults({
+      hasBrowser: () => true,
+      openSession: () => Promise.resolve(fake.session),
+    });
     await expect(source.fetchDate(ctx, '2024-11-05', null)).rejects.toThrow(ResultsFetchError);
     expect(fake.steps).toEqual([]);
   });
@@ -308,6 +403,7 @@ const ndContext: ParseContext = {
       'state:ND',
       'tiger:cd:3800',
     ),
+    office('nd-fixture-governor', 'Fixture Governor', 'governor', 'state:ND', 'tiger:state:38'),
     office(
       'nd-fixture-sos',
       'Fixture Secretary of State',
@@ -426,6 +522,7 @@ const ndContext: ParseContext = {
 const CASES: readonly { rule: string; name: string; area: string; slug: string }[] = [
   { rule: 'us-senate', name: 'United States Senator', area: '', slug: 'nd-fixture-us-senate' },
   { rule: 'us-house', name: 'Representative in Congress', area: '', slug: 'nd-fixture-us-house' },
+  { rule: 'governor', name: 'Governor and Lt. Governor', area: '', slug: 'nd-fixture-governor' },
   { rule: 'secretary-of-state', name: 'Secretary of State', area: '', slug: 'nd-fixture-sos' },
   { rule: 'attorney-general', name: 'Attorney General', area: '', slug: 'nd-fixture-ag' },
   {
@@ -554,6 +651,53 @@ describe('nd-results contest map', () => {
       const ctx = single === undefined ? ndContext : singleOffice(single);
       expect({ rule, slug: resolveOffice(rowOf(name, area), ctx) }).toEqual({ rule, slug });
     }
+  });
+
+  it('a U.S. Senator contest on a date with no Senate election is the seat of the year’s class', () => {
+    const seats: ParseContext = {
+      ...ndContext,
+      offices: [
+        office(
+          'nd-fixture-class-1',
+          'U.S. Senator, Class 1',
+          'us-senate',
+          'state:ND',
+          'tiger:state:38',
+        ),
+        office(
+          'nd-fixture-class-3',
+          'U.S. Senator, Class 3',
+          'us-senate',
+          'state:ND',
+          'tiger:state:38',
+        ),
+      ],
+    };
+    const row = (date: string) => ({ ...rowOf('United States Senator', ''), election_date: date });
+    expect(resolveOffice(row('2018-11-06'), seats)).toBe('nd-fixture-class-1');
+    expect(resolveOffice(row('2022-06-14'), seats)).toBe('nd-fixture-class-3');
+    // A year with no Senate class up, or a date with a Senate election the stages list, places none.
+    expect(resolveOffice(row('2021-11-02'), seats)).toBeNull();
+    const dated: ParseContext = {
+      ...seats,
+      elections: [
+        {
+          key: 'fixture-election',
+          officeSlug: 'nd-fixture-class-1',
+          date: '2018-11-06',
+          kind: 'general',
+          party: null,
+        },
+        {
+          key: 'fixture-election-3',
+          officeSlug: 'nd-fixture-class-3',
+          date: '2018-11-06',
+          kind: 'general',
+          party: null,
+        },
+      ],
+    };
+    expect(resolveOffice(row('2018-11-06'), dated)).toBeNull();
   });
 
   it('a commissioner at large is the county’s seat without a district', () => {

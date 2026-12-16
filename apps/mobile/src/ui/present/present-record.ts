@@ -166,6 +166,12 @@ export function presentVoteRow(
     }
   }
 
+  // The receipt row is named by the words it shows, so its spoken name holds its visible label.
+  const receiptLabel =
+    roll.link === null
+      ? t('record:ui.vote.receiptOpen')
+      : t('record:ui.vote.receipt', { host: roll.link.host });
+
   return {
     props: {
       measure: t('record:ui.vote.measure', {
@@ -187,11 +193,8 @@ export function presentVoteRow(
           ? t('record:ui.measure.quoted', { title: row.label.quote })
           : null,
       receipt: {
-        label:
-          roll.link === null
-            ? t('record:ui.vote.receiptOpen')
-            : t('record:ui.vote.receipt', { host: roll.link.host }),
-        accessibilityLabel: t('record:ui.vote.receiptOpen'),
+        label: receiptLabel,
+        accessibilityLabel: receiptLabel,
         onPress: bind.onOpenReceipt,
       },
       underReview,

@@ -184,8 +184,15 @@ function textOf(value: unknown): string | null {
   return text === '' ? null : text;
 }
 
-/** A primary contest's party, as its text ends: `... - Democratic Party`. */
-const CONTEST_PARTY = /\s-\s([^-]*\S\s+Party)$/u;
+/**
+ * A primary contest's party, as its text ends: `... - Democratic Party`, or a county site's party
+ * code (`County Commissioner 5th District - DEM`, `Sheriff - Rep`).
+ */
+const CONTEST_PARTY = /\s-\s([^-]*\S\s+Party|DEM|Dem|REP|Rep)$/u;
+/** A party code a choice of a primary carries, in the forms CONTEST_PARTY reads. */
+const CHOICE_PARTY = /^(?:[^-]*\S\s+Party|DEM|Dem|REP|Rep)$/u;
+/** An election the export names a primary or a primary runoff (`2022 Primary`, `MAY 2018 PRIMARY RUNOFF`). */
+const PRIMARY_ELECTION = /\bprimary\b/iu;
 /** A named write-in choice: `Jane Doe (Write-In)`. */
 const NAMED_WRITE_IN = /^(.+?)\s*\(Write-In\)$/iu;
 
@@ -197,11 +204,39 @@ function choiceParty(code: string | undefined): string | null {
 
 const SOURCE_FOR_ERRORS = 'clarity';
 
+/** The party codes a primary's own name may give (`2020 Republican Primary`, `2020 DEM Primary`). */
+const LABEL_PARTIES: readonly (readonly [string, RegExp])[] = [
+  ['DEM', /\b(?:Democratic|DEM)\b/iu],
+  ['REP', /\b(?:Republican|REP)\b/iu],
+];
+
+/**
+ * A primary contest whose text names no party takes the one party code every candidate carries
+ * (a joint primary lists each party's contest under the same text: `County Judge` twice, its
+ * choices `REP` in one and `DEM` in the other), else the one party the election's name gives (a
+ * site of one party's primary). A general election's contest, or one whose party neither names
+ * alone, keeps its party unread.
+ */
+function withChoiceParty(tally: ContestTally): ContestTally {
+  const label = tally.electionLabel ?? '';
+  if (tally.partyText !== null || !PRIMARY_ELECTION.test(label)) return tally;
+  const named = tally.candidates.filter((candidate) => !candidate.writeIn);
+  const parties = new Set(named.map((candidate) => candidate.partyText));
+  const [only] = parties;
+  if (parties.size === 1 && only !== undefined && only !== null && CHOICE_PARTY.test(only)) {
+    return { ...tally, partyText: only };
+  }
+  const labelled = LABEL_PARTIES.filter(([, test]) => test.test(label));
+  const [one] = labelled;
+  return labelled.length === 1 && one !== undefined ? { ...tally, partyText: one[0] } : tally;
+}
+
 /**
  * The tallies of one Clarity `detail.xml`. A candidate's votes are its `Choice`'s `totalVotes` alone,
  * never the sum of its `VoteType` children as well. A statewide file (with `ElectionVoterTurnout`)
  * reads the per-county `County` votes of each choice only to name the county when one county holds
- * every vote of the contest; a county site's file names its `Region` as every contest's county.
+ * every vote of the contest; a county site's file names its `Region` as every contest's county. A
+ * primary contest's party is its text's ending, else its candidates' one party code.
  */
 export function parseClarityDetailXml(
   raw: Uint8Array,
@@ -271,7 +306,7 @@ export function parseClarityDetailXml(
       const [only] = holding;
       jurisdiction = holding.length === 1 && only !== undefined ? only : null;
     }
-    tallies.push(accumulator.tally(source, jurisdiction));
+    tallies.push(withChoiceParty(accumulator.tally(source, jurisdiction)));
   }
   return sortTallies(tallies);
 }
@@ -356,7 +391,9 @@ export function claritySource(
     certifiedLabel,
     // A county source stores one export per county site of a date.
     severalPerDate: scope === 'county',
-    parserVersion: 1,
+    // 2: a county site's party code ending a primary contest's name is the contest's party.
+    // 3: a primary contest naming no party takes its candidates' one party code.
+    parserVersion: 3,
 
     async listDates(): Promise<readonly string[] | null> {
       // The listed elections, not the host's own indexes: no request.

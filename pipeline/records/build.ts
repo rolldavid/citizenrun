@@ -29,6 +29,7 @@ import type {
 } from '@citizenrun/shared/kinds';
 import { loadExecutiveActionIssuesSync } from '../lib/data-files.ts';
 import { loadRecordsFiles } from '../lib/data-files-records.ts';
+import { loadMinutesAudits } from '../lib/data-files-minutes.ts';
 import type {
   RecordsAuditsFile,
   RecordsBodyEntry,
@@ -45,6 +46,7 @@ import { readAuditBatches } from './audit-worksheets.ts';
 import { auditState, bodyAsOf, bodyCoverage, recallState, recordBodyRow } from './bodies.ts';
 import type { BodyChecks } from './bodies.ts';
 import { buildLocalBodies, heldReason } from './build-local.ts';
+import { buildMinutesBodies } from './build-minutes.ts';
 import {
   applyBodyLinks,
   currentOfficesOf,
@@ -86,6 +88,7 @@ import {
   mergeLabelsQueue,
   orderLabelsQueue,
   readLabelQueue,
+  isMinutesKind,
   relabelPlan,
   tagOnlyEntries,
   writeLabelQueue,
@@ -377,7 +380,9 @@ async function writeQueue(
     relabel,
   );
   if (merged.length === existing.length) return queued;
-  for (const entry of merged.slice(existing.length)) queued[entry.kind] += 1;
+  for (const entry of merged.slice(existing.length)) {
+    if (!isMinutesKind(entry.kind)) queued[entry.kind] += 1;
+  }
   const bodySort = new Map(inputs.bodies.map((body) => [body.key, body.sort]));
   await writeLabelQueue(ctx.bucket, orderLabelsQueue(merged, bodySort));
   return queued;
@@ -848,6 +853,21 @@ export async function runRecordsBuild(
   linkCounts.moved += local.priorOffice.moved;
   for (const counts of local.bodies) bodyCounts.push({ ...counts });
 
+  // 2.14 The state's minutes bodies (PIPE-records-bodies, D-942 O-Q).
+  const minutes = await buildMinutesBodies(ctx, scope, {
+    people,
+    minutesAudits: inputs.minutesAudits ?? loadMinutesAudits(join(inputs.fixtureRoot, 'data')),
+  });
+  appendAll(out.bodies, minutes.rows.record_bodies ?? []);
+  appendAll(out.measures, minutes.rows.measures ?? []);
+  out.versions.push([...(minutes.rows.measure_versions ?? [])]);
+  out.labels.push([...(minutes.rows.measure_labels ?? [])]);
+  appendAll(out.rollCalls, minutes.rows.roll_calls ?? []);
+  appendAll(out.memberVotes, minutes.rows.member_votes ?? []);
+  appendAll(out.members, minutes.rows.record_body_members ?? []);
+  appendAll(checks, minutes.checks);
+  for (const counts of minutes.bodies) bodyCounts.push({ ...counts });
+
   // The executive orders' pass A entries and the executive action labels.
   const documents = await enqueueExecutiveDocuments(
     ctx,
@@ -870,7 +890,11 @@ export async function runRecordsBuild(
       ...(work.labelWork?.screenEntries ?? []),
     ]),
     ...documents.entries,
-    ...tagOnlyEntries(local.tagJobs, tagOnlyFixedBlock(SCREEN_ISSUE_LINES).length, ctx.now),
+    ...tagOnlyEntries(
+      [...local.tagJobs, ...minutes.tagJobs],
+      tagOnlyFixedBlock(SCREEN_ISSUE_LINES).length,
+      ctx.now,
+    ),
   ];
   const labelled = [
     ...works.flatMap((work) => work.labelWork?.labelled ?? []),
@@ -879,7 +903,7 @@ export async function runRecordsBuild(
   const queued = await writeQueue(ctx, inputs, added, labelled, {
     la: new Set(labelled.map((text) => text.textSha256)),
     s: new Set<string>(),
-    t: local.tagged,
+    t: new Set([...local.tagged, ...minutes.tagged]),
   });
 
   // The review queues: each local body's person matches and the scope's earlier offices.
@@ -902,7 +926,10 @@ export async function runRecordsBuild(
       inputs,
       [...new Set(scopeLabels.map((label) => label.version_key))].sort(byteOrder),
     ),
-    queues: { personMatches: local.personMatches, priorOffice: priorOfficeQueue },
+    queues: {
+      personMatches: [...local.personMatches, ...minutes.personMatches],
+      priorOffice: priorOfficeQueue,
+    },
   };
 
   // 4. Write, with the executive actions copied, their measures carried and their labels.
@@ -941,6 +968,7 @@ export async function runRecordsBuild(
     state: scope,
     ingest: ingested === null ? 'missing' : 'read',
     local_output: local.output,
+    minutes_output: minutes.output,
     queued_label_a: queued.label_a,
     queued_issue_screen: queued.issue_screen,
     queued_tag_only: queued.tag_only,
@@ -957,7 +985,10 @@ export async function runRecordsBuild(
     prior_office_person_unknown: linkCounts.person_unknown,
     prior_office_moved: linkCounts.moved,
     prior_office_queue: priorOfficeQueue.counts,
-    person_match_names: local.personMatches.reduce((n, queue) => n + queue.proposals.length, 0),
+    person_match_names: [...local.personMatches, ...minutes.personMatches].reduce(
+      (n, queue) => n + queue.proposals.length,
+      0,
+    ),
     bodies: bodyCounts,
   };
   if (failed.length === 0) {

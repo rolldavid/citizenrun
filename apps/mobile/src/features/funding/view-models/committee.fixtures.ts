@@ -2,7 +2,7 @@ import type { CommitteeDetail, IssueId } from '@citizenrun/shared';
 import { entityLinkKey, topicLinkKey } from '@citizenrun/shared/funding';
 import { itemUrl, line } from '@citizenrun/shared/record';
 
-import { publicPageVisitor, reportFlowStates } from '@/features/record';
+import { publicPageVisitor, reportFlowStates } from '@/features/record/fixtures';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import { topicListHref } from './committee.build';
