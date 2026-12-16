@@ -1,0 +1,226 @@
+# Wyoming: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/wy/).
+schema_version: 1
+state: 'WY'
+calendar_pages:
+  - url: 'https://sos.wyo.gov/Elections/Docs/2026/2026_Election_Calendar.pdf'
+    scope: 'school_district'
+    notes: "The Secretary of State's 2025-2026 election calendar: the school board and college trustee candidate filing period, the general election and the day the trustees' terms begin."
+statewide:
+  - key: 'superintendent-of-public-instruction'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Wyoming Superintendent of Public Instruction'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+        citation: 'Wyo. Const. art. 4, § 11'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+      citation: 'Wyo. Const. art. 4, § 11'
+    # W.S. 22-2-105(a)(ii): "At the general election in 1974 and in every fourth (4th) year thereafter".
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'They shall severally hold their offices at the seat of government, for the term of four (4) years and until their successors are elected and duly qualified.'
+      citation: 'Wyo. Const. art. 4, § 11'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: 'All state and county officers elected at a general election shall assume their offices on the first Monday in January next following their election.'
+      citation: 'W.S. 22-2-107'
+    schedule: 'wy_school_superintendent'
+    track_set: 'wy_school_partisan'
+    partisan:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: '(iv) Candidates for governor, secretary of state, state auditor, state treasurer, and superintendent of public instruction;'
+      citation: 'W.S. 22-6-117(a)(iv)'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
+        quote: '(a) The general supervision of the public schools shall be entrusted to the state superintendent who shall be the administrative head and chief executive officer of the department of education.'
+        citation: 'W.S. 21-2-201(a)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The governor, secretary of state, state treasurer, state auditor and superintendent of public instruction shall constitute a board of land commissioners, which under direction of the legislature as limited by this constitution, shall have direction, control, leasing and disposal of lands of the state granted, or which may be hereafter granted for the support and benefit of public schools,'
+        citation: 'Wyo. Const. art. 18, § 3'
+    pay:
+      kind: 'salary'
+      amount_cents: 12500000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+      quote: '(v) Superintendent of public instruction $125,000.00.'
+      citation: 'W.S. 9-3-101(a)(v)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+        citation: 'Wyo. Const. art. 4, § 11'
+      - kind: 'other'
+        value: 'United States citizen with the qualifications of a state elector'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+        citation: 'Wyo. Const. art. 4, § 11'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://edu.wyoming.gov/about/leadership/'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: '(a) The election of members of the board of trustees of each school district and community college district shall be held at the regular polling places for each district on the Tuesday next following the first Monday in November in general election years, except as otherwise provided by law.'
+      citation: 'W.S. 22-22-102(a)'
+    offices:
+      # The board is the only elected body of the type and its size is each district's own: a
+      # reorganized district's board is five, seven or nine (21-6-215(a)) and no section sets a
+      # default, so every board takes the placeholder entry's office (D-772; PIPE-expand step 2).
+      - key: 'school-board'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Terms of office shall run for four (4) years beginning at 12:00 noon on the first day in December following the election, except as otherwise provided by law.'
+          citation: 'W.S. 22-22-102(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Terms of office shall run for four (4) years beginning at 12:00 noon on the first day in December following the election, except as otherwise provided by law.'
+          citation: 'W.S. 22-22-102(a)'
+        schedule: 'wy_school_trustee'
+        track_set: 'wy_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(a) The nonpartisan ballot shall contain the offices and ballot propositions to be voted on in the following order: (i) Retention of justices of the supreme court; (ii) Retention of district court judges; (iii) Retention of circuit court judges; (iv) Retention of magistrates; (v) Repealed By Laws 2004, Chapter 42, § 2 and Chapter 94, § 4. (vi) Candidates for municipal offices; (vii) Candidates for community college trustees; (viii) Candidates for school board trustees;'
+          citation: 'W.S. 22-6-125(a)(viii)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
+          quote: 'The members of the boards of trustees of each school district shall serve without compensation; provided, that the members may receive mileage to and from board meetings at a rate not to exceed the maximum allowed by law for state employees.'
+          citation: 'W.S. 21-3-107'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the school district, and of the trustee residence area the seat represents where the district has them'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: '(a) A qualified elector resident in a school district is eligible to hold the office of school district trustee in the school district, but only from the trustee residence area in which he resides if the district is divided into residence areas.'
+            citation: 'W.S. 22-22-201(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'community-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
+      quote: '(a) Each community college district board shall consist of seven (7) members to be elected as provided by law.'
+      citation: 'W.S. 21-18-308(a)'
+    offices:
+      # A board that partitions its district into election subdistricts by resolution
+      # (21-18-308(b), (c)) keeps this at-large entry; its subdistricts are a local exception left
+      # to notices (D-330).
+      - key: 'community-college-board'
+        office_type: 'community-college-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
+            quote: '(a) Each community college district board shall consist of seven (7) members to be elected as provided by law.'
+            citation: 'W.S. 21-18-308(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
+          quote: '(a) Each community college district board shall consist of seven (7) members to be elected as provided by law.'
+          citation: 'W.S. 21-18-308(a)'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(c) Not more than a simple majority of members of the board of trustees of each school district and each community college district shall be elected at any election unless the election is to fill an unexpired term.'
+          citation: 'W.S. 22-22-102(c)'
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Terms of office shall run for four (4) years beginning at 12:00 noon on the first day in December following the election, except as otherwise provided by law.'
+          citation: 'W.S. 22-22-102(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Terms of office shall run for four (4) years beginning at 12:00 noon on the first day in December following the election, except as otherwise provided by law.'
+          citation: 'W.S. 22-22-102(a)'
+        schedule: 'wy_school_college'
+        track_set: 'wy_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(a) The nonpartisan ballot shall contain the offices and ballot propositions to be voted on in the following order: (i) Retention of justices of the supreme court; (ii) Retention of district court judges; (iii) Retention of circuit court judges; (iv) Retention of magistrates; (v) Repealed By Laws 2004, Chapter 42, § 2 and Chapter 94, § 4. (vi) Candidates for municipal offices; (vii) Candidates for community college trustees;'
+          citation: 'W.S. 22-6-125(a)(vii)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
+            quote: '(i) Prescribe and enforce rules and regulations for its own government and for government of the community college under its jurisdiction.'
+            citation: 'W.S. 21-18-304(a)(i)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the community college district, and of the subdistrict the seat represents where the district has them'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: '(b) A qualified elector resident in a community college district may be elected to the district board of the community college district, but only from the subdistrict in which he resides if the district is divided into subdistricts.'
+            citation: 'W.S. 22-22-201(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
