@@ -1,0 +1,24 @@
+{
+  "state": "CT",
+  "counties": [
+    "09110",
+    "09170"
+  ],
+  "captured_at": "2026-12-16T06:17:09.634Z",
+  "stage1_finished_at": "2026-12-14T04:59:50.715Z",
+  "stage2_finished_at": "2026-12-04T11:37:53.271Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 1,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 0,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 09110, 09170 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut for the party family: kept the state's own jurisdiction and district and the two planning regions' tiger:county districts with their geometry rows, and no stage 2 office ref."
+  ]
+}
