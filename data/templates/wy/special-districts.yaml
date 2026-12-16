@@ -260,11 +260,11 @@ special_districts:
         - '61 - PARKS AND RECREATION'
         - '32 - HEALTH'
       name_patterns:
-        - '^(?!.*\b(watershed|sanitary|joint powers)\b).*\bimprove?ment\b.*\b(and|&)\s*(services?|sewer)\b'
-        - '\bimprovement service\b'
-        - '\bservice and improvement\b'
-        - '\bI ?& ?S\b'
-        - '^(?!.*\b(watershed|sanitary|joint powers|water users)\b).*\b(special\s+)?(road\s+)?improve?ment dist(rict)?\b'
+        - '^(?!.*\b(watershed|sanitary|joint powers|water users)\b).*\bimprove?ment\s*(and|&)\s*(services?|sewer)\b'
+        - '\bimprovement services?\b'
+        - '\bservices? and improvement\b'
+        - '\bI\s*&\s*S\b'
+        - '^(?!.*\b(watershed|sanitary|joint powers|water users)\b).*\bimprove?ment dist(rict)?\b'
     offices: []
   - key: 'joint-powers-board'
     enabling_statute:

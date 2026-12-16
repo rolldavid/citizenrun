@@ -1,0 +1,25 @@
+{
+  "state": "WY",
+  "counties": [
+    "56003",
+    "56007",
+    "56039"
+  ],
+  "captured_at": "2026-12-16T01:49:53.202Z",
+  "stage1_finished_at": "2026-12-14T05:07:12.184Z",
+  "stage2_finished_at": "2026-12-04T11:39:34.799Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 20,
+    "districts": 23,
+    "district_fallbacks": 19,
+    "geometry": 23,
+    "listing": 19,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 19 special districts chosen by PID6 in three counties: one of each block of the fragment and kinds no block classifies.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}
