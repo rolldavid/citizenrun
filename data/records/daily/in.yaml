@@ -1,0 +1,23 @@
+# DATA-records-daily (Indiana). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2026 and 2027 regular sessions, read 2026-12-16. Own
+# source: the General Assembly's site, opened 2026-12-16; every page and roll-call document address
+# answers with the same script shell, and the documents are served through its keyed API.
+state: IN
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:in/government'
+  sessions:
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-01-09
+      end: 2026-04-29
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2026-11-17
+      end: 2027-04-29
+own_source:
+  host: iga.in.gov
+  listing_url: 'https://iga.in.gov/'
+  format: pdf
+  parser: null
+  reason: 'needs a key: the site is a script application with no roll-call listing in its pages; each roll call is a PDF under the bill, served through the General Assembly''s keyed API'
+chambers: [in-house, in-senate]
