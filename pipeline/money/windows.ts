@@ -183,6 +183,16 @@ function sum(values: readonly (number | null)[]): number | null {
   return total;
 }
 
+/**
+ * The candidate's own contributions or loans over the period's summaries (D-943), as the summaries
+ * state them; null when none states it, and null for a net negative sum, which the column cannot
+ * hold (money_person_cycles_own_check).
+ */
+function ownMoney(values: readonly (number | null | undefined)[]): number | null {
+  const total = sum(values.map((value) => value ?? null));
+  return total === null || total < 0 ? null : total;
+}
+
 function maxDate(values: readonly (string | null)[]): string | null {
   let latest: string | null = null;
   for (const value of values) {
@@ -557,6 +567,12 @@ export function buildWindows(inputs: WindowInputs): WindowBuild {
         : null,
       individual_unitemised_cents: hasSummary
         ? sum(summaries.map((s) => s.individualUnitemisedCents))
+        : null,
+      candidate_contributions_cents: hasSummary
+        ? ownMoney(summaries.map((s) => s.candidateContributionsCents))
+        : null,
+      candidate_loans_cents: hasSummary
+        ? ownMoney(summaries.map((s) => s.candidateLoansCents))
         : null,
       form3l_lobbyist_count: null,
       form3l_lobbyist_cents: null,

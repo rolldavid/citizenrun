@@ -39,6 +39,7 @@ import type { OfficeDetailPowersItem } from './officeDetailPowersItem.ts';
 import type { OfficeDetailViewer } from './officeDetailViewer.ts';
 import type { OfficeDetailVotesBasis } from './officeDetailVotesBasis.ts';
 import type { OfficeLastResult } from './officeLastResult.ts';
+import type { OfficeWinLine } from './officeWinLine.ts';
 import type { PartySelection } from './partySelection.ts';
 import type { PayKind } from './payKind.ts';
 import type { PayMaxPeriod } from './payMaxPeriod.ts';
@@ -46,6 +47,7 @@ import type { PayPeriod } from './payPeriod.ts';
 import type { PersonSummary } from './personSummary.ts';
 import type { PublicDeclarationView } from './publicDeclarationView.ts';
 import type { ResultView } from './resultView.ts';
+import type { WinPath } from './winPath.ts';
 
 export interface OfficeDetail {
   id: string;
@@ -133,6 +135,7 @@ export interface OfficeDetail {
   openSeat: OfficeDetailOpenSeat;
   lastResult: OfficeLastResult | null;
   electoral: ElectoralSummary | null;
+  winLine: OfficeWinLine;
   fieldMeta: OfficeDetailFieldMeta;
   /** @nullable */
   retiredAt: string | null;
@@ -190,5 +193,6 @@ export interface OfficeDetail {
   /** @minimum 0 */
   declaredRunnersCount: number;
   financeReports: FinanceReportView[];
+  winPath: WinPath;
   changedAt: string;
 }

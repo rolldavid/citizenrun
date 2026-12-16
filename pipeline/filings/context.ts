@@ -3,6 +3,7 @@
 import { addDays } from '@citizenrun/rules';
 import { ElectionKindSchema, IsoDateSchema } from '@citizenrun/shared';
 import { z } from 'zod';
+import { PreviousBundleUnreadable, previousPrecincts } from '../bundle/merge.ts';
 import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import { NdjsonLineError } from '../lib/ndjson.ts';
 import {
@@ -55,6 +56,11 @@ const TrackFields = z.object({
   election_key: z.string(),
   opens_on: IsoDateSchema.nullable(),
   closes_on: IsoDateSchema.nullable(),
+});
+// The form a stage 4 office takes in the precinct ramp (PIPE-bundle-writer step 4); absent on most.
+const OfficeRefFields = z.object({
+  slug: z.string(),
+  ramp: z.enum(['precinct', 'county']).optional(),
 });
 const OfficeholderFields = z.object({
   source_key: z.string(),
@@ -126,6 +132,49 @@ function firstByKey<T>(lists: readonly (readonly T[])[], key: (row: T) => string
 
 const UNIT_STAGES: readonly StageId[] = ['s01-base', 's02-coops', 's04-expand'];
 
+/** Per bucket, the states whose precinct seats the published full bundle carries (read once). */
+const publishedPrecinctStates = new WeakMap<object, Promise<ReadonlySet<string>>>();
+
+/**
+ * The states the precinct ramp has admitted: those whose precinct offices the published full
+ * bundle carries, which every later bundle keeps (PIPE-bundle-writer step 4). None when that bundle
+ * cannot be read, so the county form, which a bundle carries until the ramp admits the state, is
+ * the one placed against.
+ */
+function admittedPrecinctStates(ctx: RunContext): Promise<ReadonlySet<string>> {
+  let found = publishedPrecinctStates.get(ctx.bucket);
+  if (found === undefined) {
+    found = previousPrecincts(ctx).then(
+      (previous) => previous.states,
+      (error: unknown) => {
+        if (error instanceof PreviousBundleUnreadable) {
+          ctx.log.warn('filings.precinct_ramp_unread', { reason: error.message });
+          return new Set<string>();
+        }
+        throw error;
+      },
+    );
+    publishedPrecinctStates.set(ctx.bucket, found);
+  }
+  return found;
+}
+
+/**
+ * The slugs of the stage 4 offices of the state that no bundle carries now: the precinct form of
+ * its precinct seats until the ramp admits the state, the county stand-ins after. Stage 4 writes
+ * both (PIPE-precincts); a contest placed on the form the bundle leaves out would place nothing.
+ */
+async function rampHidden(ctx: RunContext, state: string): Promise<ReadonlySet<string>> {
+  const refs = (await readRows(ctx, 's04-expand', state, 'office_refs', OfficeRefFields)).filter(
+    (row) => row.ramp !== undefined,
+  );
+  if (refs.length === 0) {
+    return new Set();
+  }
+  const hidden = (await admittedPrecinctStates(ctx)).has(state) ? 'county' : 'precinct';
+  return new Set(refs.filter((row) => row.ramp === hidden).map((row) => row.slug));
+}
+
 function contestOffice(row: z.infer<typeof OfficeFields>): ContestOffice {
   return {
     slug: row.slug,
@@ -152,16 +201,32 @@ function contestElection(row: z.infer<typeof ElectionFields>): ContestElection {
  * A state's offices and elections from stage 4's and stage 2's outputs (D-1048): stage 4's rows
  * first, then stage 2's known offices (the legislature's and Congress's seats) and their elections.
  * An office both list keeps stage 4's row; stage 2's elections of an office stage 4 dates are left
- * out (D-1044, `stateElections`), so no seat has the elections of both.
+ * out (D-1044, `stateElections`), so no seat has the elections of both. The `hidden` offices (the
+ * precinct ramp's form no bundle carries, `rampHidden`) and their elections are left out.
  */
 async function stateOffices(
   ctx: RunContext,
   state: string,
+  hidden: ReadonlySet<string> = new Set(),
 ): Promise<{ offices: ContestOffice[]; elections: ContestElection[] }> {
-  const expandOffices = await readRows(ctx, 's04-expand', state, 'offices', OfficeFields);
-  const knownOffices = await readRows(ctx, 's02-known', state, 'offices', OfficeFields);
-  const expandElections = await readRows(ctx, 's04-expand', state, 'elections', ElectionFields);
-  const knownElections = await readRows(ctx, 's02-known', state, 'elections', ElectionFields);
+  const shown = <T>(rows: readonly T[], slug: (row: T) => string): T[] =>
+    rows.filter((row) => !hidden.has(slug(row)));
+  const expandOffices = shown(
+    await readRows(ctx, 's04-expand', state, 'offices', OfficeFields),
+    (row) => row.slug,
+  );
+  const knownOffices = shown(
+    await readRows(ctx, 's02-known', state, 'offices', OfficeFields),
+    (row) => row.slug,
+  );
+  const expandElections = shown(
+    await readRows(ctx, 's04-expand', state, 'elections', ElectionFields),
+    (row) => row.office_key,
+  );
+  const knownElections = shown(
+    await readRows(ctx, 's02-known', state, 'elections', ElectionFields),
+    (row) => row.office_key,
+  );
   const { known } = stateElections(knownElections, expandElections);
   return {
     offices: firstByKey([expandOffices, knownOffices], (row) => row.slug).map(contestOffice),
@@ -201,7 +266,7 @@ export async function loadParseContext(
       })),
     );
   }
-  const { offices, elections } = await stateOffices(ctx, state);
+  const { offices, elections } = await stateOffices(ctx, state, await rampHidden(ctx, state));
   const tracks: ContestTrack[] = (
     await readRows(ctx, 's05-deadlines', state, 'filing_tracks', TrackFields)
   ).map((row) => ({

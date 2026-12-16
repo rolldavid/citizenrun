@@ -586,6 +586,48 @@ const CASES: Case[] = [
   },
   {
     row: 'records-db',
+    file: 'apps/api/src/services/offices/win-path-record.ts',
+    code: "import '@citizenrun/db/records';",
+    fails: false,
+  },
+  {
+    row: 'records-db',
+    file: 'apps/api/src/services/offices/win-path-money.ts',
+    code: "import '@citizenrun/db/records';",
+    fails: false,
+  },
+  {
+    row: 'records-db',
+    file: 'apps/api/src/services/offices/win-path.ts',
+    code: "import '@citizenrun/db/records';",
+    fails: true,
+  },
+  {
+    row: 'records-shared',
+    file: 'apps/api/src/services/offices/win-path-record.ts',
+    code: "import '@citizenrun/shared/record';",
+    fails: false,
+  },
+  {
+    row: 'records-shared',
+    file: 'apps/api/src/services/offices/win-path-money.ts',
+    code: "import '@citizenrun/shared/funding';",
+    fails: false,
+  },
+  {
+    row: 'records-shared',
+    file: 'apps/api/src/services/offices/win-path.ts',
+    code: "import '@citizenrun/shared/record';",
+    fails: true,
+  },
+  {
+    row: 'records-db',
+    file: 'packages/db/src/bundle/load.ts',
+    code: "import '../sql/win-path.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db',
     file: 'packages/db/src/seed/steps/090-money-records.ts',
     code: "import '../../schema/money';",
     fails: false,
@@ -721,6 +763,24 @@ const CASES: Case[] = [
     file: 'packages/db/src/sql/records.ts',
     code: "import './funding.ts';",
     fails: false,
+  },
+  {
+    row: 'records-db-sql-folder',
+    file: 'packages/db/src/sql/tiles.ts',
+    code: "import './win-path.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db-sql-folder',
+    file: 'packages/db/src/sql/win-path.ts',
+    code: "import './records.ts';",
+    fails: false,
+  },
+  {
+    row: 'records-db-civic',
+    file: 'packages/db/src/sql/civic.ts',
+    code: "import './win-path.ts';",
+    fails: true,
   },
   {
     row: 'records-db-schema-folder',

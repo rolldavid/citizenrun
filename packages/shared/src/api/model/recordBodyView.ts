@@ -19,9 +19,9 @@ export interface RecordBodyView {
   asOf: string;
   /** @nullable */
   years: RecordBodyViewYears;
-  lines: (RenderedLine | null)[];
+  lines: RenderedLine[];
   /** @nullable */
-  summary: (RenderedLine | null)[] | null;
+  summary: RenderedLine[] | null;
   /** @nullable */
-  composition: (RenderedLine | null)[] | null;
+  composition: RenderedLine[] | null;
 }

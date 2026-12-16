@@ -73,6 +73,7 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      per_precinct: true
     - key: county-chair
       office_type: party-committee
       applies_to: null

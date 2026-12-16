@@ -32,6 +32,7 @@ import type {
   FreshnessFamily,
   Logger,
   OfficeSummary,
+  OfficeWinLine,
   PartyLabel,
   PersonSummary,
   ResultView,
@@ -45,6 +46,10 @@ import type { Deps } from '../../deps.ts';
 import type { MediaBucket } from '../../lib/media.ts';
 import { filingStatusFor, officeFilingStatus } from '../offices/filing-status.ts';
 import { partyLabelInOffice } from '../offices/office-detail.ts';
+import { headlineTrackOf, newerRetentionOf, turnoutRateBp } from '../offices/win-path.ts';
+import { buildWinLineMoney } from '../offices/win-path-money.ts';
+import type { HolderUpNextRef } from '../offices/win-path-money.ts';
+import { buildWinLineRecord } from '../offices/win-path-record.ts';
 import { pickNextElection } from './next-election.ts';
 import type { ElectionCandidate } from './next-election.ts';
 import { personSummaryRows } from './person-summary.ts';
@@ -55,11 +60,24 @@ import { personSummaryRows } from './person-summary.ts';
 
 export type { MediaBucket } from '../../lib/media.ts';
 
-/** What a civic read needs beside the database: the media bucket that signs photo URLs, and the logger. */
-export type CivicReadContext = { media: MediaBucket; log: Logger };
+/**
+ * What a civic read needs beside the database: the media bucket that signs photo URLs, the logger,
+ * and the service dependencies the win line's money and record builders read (D-948). A context
+ * without `deps` shows neither item.
+ */
+export type CivicReadContext = { media: MediaBucket; log: Logger; deps?: Deps };
 
-/** The media bucket loadMe passes to toAvatarMedia, and the request's logger. */
+/** The media bucket loadMe passes to toAvatarMedia, the request's logger and the dependencies. */
 export function civicReadContextOf(deps: Deps): CivicReadContext {
+  return { media: deps.storage.media, log: deps.logger, deps };
+}
+
+/**
+ * The civic context of the feed and the suggestions: without `deps`, so their office summaries
+ * carry no win line money or record item and no read of those tables (12c 13.2: nothing from the
+ * record or money tables enters the feed or suggestions).
+ */
+export function feedReadContextOf(deps: Deps): CivicReadContext {
   return { media: deps.storage.media, log: deps.logger };
 }
 
@@ -296,6 +314,140 @@ function electoralOf(row: OfficeSummaryRow, ctx: CivicReadContext): ElectoralSum
   };
 }
 
+/** The calendar year of a `YYYY-MM-DD` date. */
+function yearOf(date: string): number {
+  return Number(date.slice(0, 4));
+}
+
+const WIN_LINE_PARTS = ['result', 'votes', 'ballot', 'money', 'record'] as const;
+
+/**
+ * The parts of a win line that are null because nothing is known, in order (step 8c). A money or
+ * record item that is not shown (switched off, held) is never listed.
+ */
+function notKnownOf(
+  line: Omit<OfficeWinLine, 'notKnown'>,
+  shown: { money: boolean; record: boolean },
+): OfficeWinLine['notKnown'] {
+  return WIN_LINE_PARTS.filter((part) => {
+    if ((part === 'money' || part === 'record') && !shown[part]) {
+      return false;
+    }
+    return line[part] === null;
+  });
+}
+
+/**
+ * The win line of a summary from its row (L-office-summary step 8c, D-943): the last result, or the
+ * newest retention result when it is newer; turnout of that result over the registered count, else
+ * the district's adults; votes to win; and the headline track of the next election. The money and
+ * record items are null here and not listed as not known; `withWinLineItems` sets them from the
+ * builders.
+ */
+export function winLineOf(
+  row: OfficeSummaryRow,
+  summary: Omit<OfficeSummary, 'winLine'>,
+): OfficeWinLine {
+  const general = summary.lastResult;
+  const retention = newerRetentionOf(row);
+  let result: OfficeWinLine['result'] = null;
+  let turnout: OfficeWinLine['turnout'] = null;
+  if (retention !== null) {
+    // The stored outcome under the state's cited threshold, never yes against no (D-1049); with
+    // none stated, the yes share alone.
+    result = {
+      kind:
+        retention.retained === null
+          ? 'retention'
+          : retention.retained
+            ? 'retained'
+            : 'not_retained',
+      year: yearOf(retention.electionDate),
+      yesPoints: retention.yesPoints,
+      certified: retention.certified,
+    };
+    const rateBp = turnoutRateBp(retention.totalVotes, row.retentionTurnoutDenominator);
+    turnout =
+      rateBp === null || row.retentionTurnoutBasis === null
+        ? null
+        : { rateBp, baseKind: row.retentionTurnoutBasis };
+  } else if (general !== null) {
+    if (general.contested === false) {
+      result = {
+        kind: 'unopposed',
+        year: yearOf(general.electionDate),
+        certified: general.certified,
+      };
+    } else if (general.marginVotes !== null) {
+      result = {
+        kind: 'margin',
+        year: yearOf(general.electionDate),
+        marginVotes: general.marginVotes,
+        marginPoints: general.marginPoints,
+        seats: summary.seats,
+        certified: general.certified,
+      };
+    }
+    const rateBp = turnoutRateBp(general.totalVotes, general.turnoutDenominator);
+    turnout =
+      result === null || rateBp === null || general.turnoutBasis === null
+        ? null
+        : { rateBp, baseKind: general.turnoutBasis };
+  }
+  const votes: OfficeWinLine['votes'] =
+    summary.votesToWin === null
+      ? null
+      : { votesToWin: summary.votesToWin, estimated: summary.votesEstimated === true };
+  const track = headlineTrackOf(row, summary.nextElection?.id ?? null);
+  const ballot: OfficeWinLine['ballot'] =
+    summary.nextElection === null
+      ? null
+      : {
+          deadline: summary.filingDeadline,
+          feeCents: track.feeCents,
+          signatures: track.signatures,
+        };
+  const line = { result, turnout, votes, ballot, money: null, record: null };
+  return { ...line, notKnown: notKnownOf(line, { money: false, record: false }) };
+}
+
+/**
+ * A win line with the builders' money and record items (D-948): an office in a builder's map shows
+ * its item (null when not known); an office out of it shows none.
+ */
+export function withWinLineItems(
+  line: OfficeWinLine,
+  items: {
+    money: ReadonlyMap<string, OfficeWinLine['money']>;
+    record: ReadonlyMap<string, OfficeWinLine['record']>;
+    officeId: string;
+  },
+): OfficeWinLine {
+  const shown = {
+    money: items.money.has(items.officeId),
+    record: items.record.has(items.officeId),
+  };
+  const next = {
+    result: line.result,
+    turnout: line.turnout,
+    votes: line.votes,
+    ballot: line.ballot,
+    money: items.money.get(items.officeId) ?? null,
+    record: items.record.get(items.officeId) ?? null,
+  };
+  return { ...next, notKnown: notKnownOf(next, shown) };
+}
+
+/** A list response holding a money or record item is never stored by a shared cache (12c 1.4). */
+export function winLineNeedsNoStore(summaries: Iterable<Pick<OfficeSummary, 'winLine'>>): boolean {
+  for (const summary of summaries) {
+    if (summary.winLine.money !== null || summary.winLine.record !== null) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** A value sent rounded (PB-04, L-rounding); null stays null. */
 function rounded(value: number | null): number | null {
   return value === null ? null : roundHalfAwayFromZero(value);
@@ -308,7 +460,7 @@ function toOfficeSummary(
     ctx: CivicReadContext;
     persons: ReadonlyMap<string, PersonSummary>;
   },
-): OfficeSummary {
+): Omit<OfficeSummary, 'winLine'> {
   const zone = row.jurisdictionTimezone;
   const next = pickNextElection(
     {
@@ -481,34 +633,64 @@ function toOfficeSummary(
   };
 }
 
-/** An OfficeSummary with the unrounded Impact it was built from, which is never sent. */
-export type OfficeSummaryEntry = { summary: OfficeSummary; impactExact: number | null };
+/** An OfficeSummary with the unrounded Impact and the row it was built from, neither of which is sent. */
+export type OfficeSummaryEntry = {
+  summary: OfficeSummary;
+  impactExact: number | null;
+  row: OfficeSummaryRow;
+};
+
+/** What a summary read takes beside the ids and the viewer. */
+type OfficeSummaryReadInput = {
+  ids: readonly string[];
+  viewerId: string | null;
+  now: Date;
+  ctx: CivicReadContext;
+  singleIssueId?: string | null;
+  /** A public page: no viewer (D-949); the record item reads each office's impactIssueId. */
+  publicPage?: boolean;
+};
+
+/**
+ * The holder up next of a summary as the win line builders take it: the featured holder as read,
+ * also where step 8 took the portrait off a live body's card (12c 13.1, D-948); null with none or
+ * when the person does not resolve.
+ */
+function winLineHolderRef(
+  row: OfficeSummaryRow,
+  persons: ReadonlyMap<string, PersonSummary>,
+): HolderUpNextRef | null {
+  const holder = row.winLineHolder;
+  const person = holder === null ? undefined : persons.get(holder.personId);
+  if (holder === null || person === undefined) {
+    return null;
+  }
+  return {
+    personId: person.id,
+    slug: person.slug,
+    name: person.name,
+    cashOnHandCents: holder.cashOnHandCents,
+    cashAsOf: holder.cashAsOf,
+  };
+}
 
 /** OfficeSummary of each id with the viewer's flags (L-office-summary); viewerId null gives single-issue mode and flags false. */
 export async function loadOfficeSummaries(
   db: Db | Tx,
-  input: {
-    ids: readonly string[];
-    viewerId: string | null;
-    now: Date;
-    ctx: CivicReadContext;
-    singleIssueId?: string | null;
-  },
+  input: OfficeSummaryReadInput,
 ): Promise<Map<string, OfficeSummary>> {
   const entries = await loadOfficeSummaryEntries(db, input);
   return new Map([...entries].map(([id, entry]) => [id, entry.summary]));
 }
 
-/** loadOfficeSummaries with each summary's unrounded Impact beside it, for the office page's Impact block (L-impact-office). */
+/**
+ * loadOfficeSummaries with each summary's unrounded Impact and row beside it, for the office page's
+ * Impact block (L-impact-office) and win path. The win line's money and record items come from one
+ * batched call of each builder for the whole page (step 8c, D-948).
+ */
 export async function loadOfficeSummaryEntries(
   db: Db | Tx,
-  input: {
-    ids: readonly string[];
-    viewerId: string | null;
-    now: Date;
-    ctx: CivicReadContext;
-    singleIssueId?: string | null;
-  },
+  input: OfficeSummaryReadInput,
 ): Promise<Map<string, OfficeSummaryEntry>> {
   const singleIssueId = input.singleIssueId ?? null;
   const rows = await officeSummaryRows(db, {
@@ -517,26 +699,75 @@ export async function loadOfficeSummaryEntries(
     singleIssueId,
     todayPagoPago: localDateTimeIn(PREFILTER_ZONE, input.now).date,
   });
-  const featuredIds = rows.flatMap((row) =>
-    row.featuredPersonId === null ? [] : [row.featuredPersonId],
-  );
+  // The featured holders, and the win line's holders a live body's card keeps (step 8).
+  const personIds = rows.flatMap((row) => [
+    ...(row.featuredPersonId === null ? [] : [row.featuredPersonId]),
+    ...(row.winLineHolder === null ? [] : [row.winLineHolder.personId]),
+  ]);
   const persons =
-    featuredIds.length === 0
+    personIds.length === 0
       ? new Map<string, PersonSummary>()
       : await loadPersonSummaries(db, {
-          ids: featuredIds,
+          ids: [...new Set(personIds)],
           viewerId: input.viewerId,
           now: input.now,
           ctx: input.ctx,
         });
+  const built = rows.map((row) => {
+    const summary = toOfficeSummary(row, { now: input.now, ctx: input.ctx, persons });
+    return {
+      row,
+      summary,
+      line: winLineOf(row, summary),
+      holder: winLineHolderRef(row, persons),
+    };
+  });
+  const items = await winLineItems(built, input);
   const result = new Map<string, OfficeSummaryEntry>();
-  for (const row of rows) {
+  for (const { row, summary, line } of built) {
     result.set(row.id, {
-      summary: toOfficeSummary(row, { now: input.now, ctx: input.ctx, persons }),
+      summary: {
+        ...summary,
+        winLine: withWinLineItems(line, { ...items, officeId: row.id }),
+      },
       impactExact: row.impactExact,
+      row,
     });
   }
   return result;
+}
+
+/** The money and record items of a page of win lines: one call of each builder (D-948); none without the dependencies. */
+async function winLineItems(
+  built: ReadonlyArray<{ row: OfficeSummaryRow; holder: HolderUpNextRef | null }>,
+  input: OfficeSummaryReadInput,
+): Promise<{
+  money: ReadonlyMap<string, OfficeWinLine['money']>;
+  record: ReadonlyMap<string, OfficeWinLine['record']>;
+}> {
+  const deps = input.ctx.deps;
+  if (deps === undefined || built.length === 0) {
+    return { money: new Map(), record: new Map() };
+  }
+  const publicPage = input.publicPage ?? false;
+  // The viewer's issues come with the summary statement (step 8c); a public page has no viewer.
+  const viewerIssueIds = publicPage ? [] : (built[0]?.row.viewerIssueIds ?? []);
+  const offices = built.map(({ row, holder }) => ({
+    officeId: row.id,
+    state: row.state,
+    officeTypeId: row.officeTypeId,
+    holder,
+  }));
+  const [money, record] = await Promise.all([
+    buildWinLineMoney(deps, { offices, publicPage, now: input.now }),
+    buildWinLineRecord(deps, {
+      offices: offices.map(({ officeId, holder }) => ({ officeId, holder })),
+      viewerIssueIds,
+      publicPage,
+      now: input.now,
+    }),
+  ]);
+  return { money, record };
 }
 
 // ---------------------------------------------------------------------------------------------------

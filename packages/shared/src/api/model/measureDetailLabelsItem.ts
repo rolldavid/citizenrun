@@ -3,8 +3,8 @@
  */
 import type { LabelMethod } from './labelMethod.ts';
 import type { MeasureDetailLabelsItemClean } from './measureDetailLabelsItemClean.ts';
+import type { MeasureDetailLabelsItemEffect } from './measureDetailLabelsItemEffect.ts';
 import type { MeasureDetailLabelsItemStatus } from './measureDetailLabelsItemStatus.ts';
-import type { RenderedLine } from './renderedLine.ts';
 import type { ReportTarget } from './reportTarget.ts';
 
 export type MeasureDetailLabelsItem = {
@@ -30,7 +30,7 @@ export type MeasureDetailLabelsItem = {
   /** @nullable */
   model: string | null;
   checkedAt: string;
-  effect: RenderedLine | null;
+  effect: MeasureDetailLabelsItemEffect;
   underReview: boolean;
   reportTarget: ReportTarget;
 };

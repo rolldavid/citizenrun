@@ -1,8 +1,12 @@
+import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { BundleManifestSchema, BundlePointerSchema } from '@citizenrun/shared';
+import type { BundleManifest } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import {
   filingsRunContext,
   memoryBucket,
@@ -317,6 +321,153 @@ describe('loadParseContext', () => {
     const parse = await loadParseContext(ctx, 'ZZ', '2027-05-04');
     expect(parse.offices).toEqual([]);
     expect(parse.elections).toHaveLength(1);
+  });
+});
+
+describe('loadParseContext and the precinct ramp', () => {
+  const STAND_IN = 'zz-fixture-county-democratic-party-precinct-committee-member';
+  const PRECINCT = `${STAND_IN}-precinct-1`;
+  const PARTY = 'party:ZZ:99001:democratic';
+
+  /** Stage 4's two forms of one county's precinct seat, each with its primary. */
+  async function twoForms() {
+    const bucket = memoryBucket();
+    const office = (slug: string, districtKey: string, title: string) => ({
+      source_key: slug,
+      slug,
+      jurisdiction_key: PARTY,
+      district_key: districtKey,
+      office_type_id: 'party-precinct-committee',
+      title,
+      placeholder: false,
+      seats: 1,
+      term_years: 2,
+    });
+    const election = (slug: string) => ({
+      source_key: `${slug}|2028-03-07|primary|democratic`,
+      office_key: slug,
+      election_date: '2028-03-07',
+      kind: 'primary',
+      party: 'democratic',
+      turnout_class: 'primary',
+    });
+    await writeStageOutput(bucket, 's04-expand', 'ZZ', {
+      offices: [
+        office(OFFICE, 'parent_fallback:census:000001:district-1', 'Fixture County Commissioner'),
+        office(STAND_IN, `county_approx:${PARTY}`, 'Fixture County Democratic Party Member'),
+        office(
+          PRECINCT,
+          'tiger:vtd:99001000001',
+          'Fixture County Democratic Party Member, Precinct 1',
+        ),
+      ],
+      elections: [election(STAND_IN), election(PRECINCT)],
+      office_refs: [
+        { slug: OFFICE },
+        { slug: STAND_IN, ramp: 'county' },
+        { slug: PRECINCT, ramp: 'precinct' },
+      ],
+    });
+    return bucket;
+  }
+
+  /** A published full bundle carrying the precinct seats of `states`. */
+  async function publishFull(bucket: ReturnType<typeof memoryBucket>, states: readonly string[]) {
+    const version = '20261201T020000Z-full';
+    const rows = states.map((state) => ({
+      jurisdiction_key: `party:${state}:99001:democratic`,
+      district_key: 'tiger:vtd:99001000001',
+      office_type_id: 'party-precinct-committee',
+    }));
+    const bytes = encodeNdjsonGz(rows);
+    await bucket.putBytes(`bundles/${version}/offices.ndjson.gz`, bytes, 'application/gzip');
+    const manifest: BundleManifest = {
+      format: 'citizenrun-bundle',
+      kind: 'full',
+      version,
+      schema_version: 1,
+      schema_revision: 24,
+      created_at: '2026-12-01T02:00:00.000Z',
+      git_sha: 'f'.repeat(40),
+      geometry_version: null,
+      tiger_vintage: null,
+      states: [...states],
+      files: [
+        {
+          name: 'offices',
+          state: null,
+          path: 'offices.ndjson.gz',
+          sha256: createHash('sha256').update(bytes).digest('hex'),
+          bytes: bytes.byteLength,
+          rows: rows.length,
+        },
+      ],
+      assets: [],
+      datasets: {},
+      checks: [],
+      filing_sources: [],
+      two_source_fields: 0,
+      coverage_path: null,
+      attribution_path: null,
+    };
+    await bucket.putJson(`bundles/${version}/manifest.json`, manifest, BundleManifestSchema);
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: `bundles/${version}/manifest.json`,
+        published_at: '2026-12-01T02:10:00.000Z',
+      },
+      BundlePointerSchema,
+    );
+  }
+
+  const slugs = (parse: ParseContext) => ({
+    offices: parse.offices.map((o) => o.slug),
+    elections: parse.elections.map((e) => e.officeSlug),
+  });
+
+  it('places against the county stand-in until the ramp admits the state', async () => {
+    const bucket = await twoForms();
+    const ctx = filingsRunContext({ bucket, now: '2027-05-04T09:29:00.000Z' });
+    expect(slugs(await loadParseContext(ctx, 'ZZ', '2027-05-04'))).toEqual({
+      offices: [OFFICE, STAND_IN],
+      elections: [STAND_IN],
+    });
+    // A bundle carrying another state's precinct seats does not admit this one.
+    const other = await twoForms();
+    await publishFull(other, ['ZY']);
+    const otherCtx = filingsRunContext({ bucket: other, now: '2027-05-04T09:29:00.000Z' });
+    expect(slugs(await loadParseContext(otherCtx, 'ZZ', '2027-05-04')).offices).toEqual([
+      OFFICE,
+      STAND_IN,
+    ]);
+  });
+
+  it('places against the precinct offices once the published bundle carries the state', async () => {
+    const bucket = await twoForms();
+    await publishFull(bucket, ['ZZ']);
+    const ctx = filingsRunContext({ bucket, now: '2027-05-04T09:29:00.000Z' });
+    expect(slugs(await loadParseContext(ctx, 'ZZ', '2027-05-04'))).toEqual({
+      offices: [OFFICE, PRECINCT],
+      elections: [PRECINCT],
+    });
+  });
+
+  it('places against the stand-in when the published bundle cannot be read', async () => {
+    const bucket = await twoForms();
+    await publishFull(bucket, ['ZZ']);
+    await bucket.putBytes(
+      'bundles/20261201T020000Z-full/offices.ndjson.gz',
+      encodeNdjsonGz([]),
+      'application/gzip',
+    );
+    const ctx = filingsRunContext({ bucket, now: '2027-05-04T09:29:00.000Z' });
+    expect(slugs(await loadParseContext(ctx, 'ZZ', '2027-05-04')).offices).toEqual([
+      OFFICE,
+      STAND_IN,
+    ]);
   });
 });
 
