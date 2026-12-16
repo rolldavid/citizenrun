@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-09 06:53:14.995937+00",
+      "2023-03-09 06:53:14.995952+00",
+      "{}",
+      "ocd-vote/cb94df74-3011-4dea-a303-64eebb69ba16",
+      "",
+      "Take from the Table",
+      "{passage}",
+      "2023-03-08T15:30:12-06:00",
+      "pass",
+      "ocd-bill/b799327b-62af-42e3-8093-a23fb906631e",
+      null,
+      "08a3de91-8b1b-40e5-b1c4-8c39ab34628f",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": []
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-23 08:20:42.563415+00",
+      "2023-11-10 08:59:47.691261+00",
+      "{\"BDR\": \"1260\"}",
+      "ocd-bill/b799327b-62af-42e3-8093-a23fb906631e",
+      "HB 594",
+      "AN ACT relating to the regulation of game machines.",
+      "{bill}",
+      "{\"Amusements and Recreation\",\"Effective Dates, Emergency\",Gambling,Lottery,Wagering}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "08a3de91-8b1b-40e5-b1c4-8c39ab34628f",
+      "2023-02-22T05:00:00+00:00",
+      "2023-03-16T04:00:00+00:00",
+      "signed by Governor (Acts Ch. 4)",
+      "2023-03-15T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f8fb85f3-9d8e-43f8-8304-108428c8fd08",
+        "Acts Chapter 4",
+        "",
+        "ocd-bill/b799327b-62af-42e3-8093-a23fb906631e",
+        "{}",
+        ""
+      ],
+      [
+        "c23aa9e5-08bd-4beb-9758-34e0372981d3",
+        "Current/Final",
+        "",
+        "ocd-bill/b799327b-62af-42e3-8093-a23fb906631e",
+        "{}",
+        ""
+      ],
+      [
+        "a2498172-53d6-4e90-ad58-8823d85e09a8",
+        "Introduced",
+        "",
+        "ocd-bill/b799327b-62af-42e3-8093-a23fb906631e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-30 06:53:48.472509+00",
+      "2023-03-30 06:53:48.472527+00",
+      "{}",
+      "ocd-vote/6c21723c-7191-4313-9b2e-21d0b8253c21",
+      "",
+      "Limit Debate",
+      "{passage}",
+      "2023-03-29T13:38:37-05:00",
+      "pass",
+      "ocd-bill/8ca182c6-e38a-409e-a652-23bde95baf0e",
+      null,
+      "08a3de91-8b1b-40e5-b1c4-8c39ab34628f",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": []
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-15 01:12:16.052925+00",
+      "2023-11-10 08:57:07.830501+00",
+      "{\"BDR\": \"898\"}",
+      "ocd-bill/8ca182c6-e38a-409e-a652-23bde95baf0e",
+      "SB 126",
+      "AN ACT relating to venue and declaring an emergency.",
+      "{bill}",
+      "{\"Civil Actions\",\"Civil Procedure\",\"Court, Supreme\",\"Courts, Circuit\",\"Effective Dates, Emergency\"}",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "08a3de91-8b1b-40e5-b1c4-8c39ab34628f",
+      "2023-02-14T05:00:00+00:00",
+      "2023-03-29T04:00:00+00:00",
+      "delivered to Secretary of State  (Acts Ch. 131)",
+      "2023-03-29T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6c17640c-97fc-4477-a73b-ab04f186410a",
+        "Acts Chapter 131",
+        "",
+        "ocd-bill/8ca182c6-e38a-409e-a652-23bde95baf0e",
+        "{}",
+        ""
+      ],
+      [
+        "6717e983-9add-4f59-aa0f-d5d497cfd530",
+        "Current/Final",
+        "",
+        "ocd-bill/8ca182c6-e38a-409e-a652-23bde95baf0e",
+        "{}",
+        ""
+      ],
+      [
+        "82ecba39-65cd-4720-8cbe-6393bc4ddb76",
+        "Introduced",
+        "",
+        "ocd-bill/8ca182c6-e38a-409e-a652-23bde95baf0e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 01:20:54.943379+00",
+      "2026-11-29 01:17:53.338092+00",
+      "{}",
+      "ocd-vote/f2e7d727-b4fd-4e86-bf28-93e78b1e5f39",
+      "",
+      "Pass",
+      "{passage}",
+      "2026-04-01T20:57:10-04:00",
+      "pass",
+      "ocd-bill/083c4b99-b966-4f14-adfe-99042ad53797",
+      null,
+      "86baf0de-468f-4b6b-a012-a0f43b0d5d17",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e0734322-8238-4c7f-89b5-d03a9e7b9909",
+        "yes",
+        "92",
+        "ocd-vote/f2e7d727-b4fd-4e86-bf28-93e78b1e5f39"
+      ],
+      [
+        "39a3f8ed-6a5c-4a38-90d4-a0f823e24449",
+        "no",
+        "0",
+        "ocd-vote/f2e7d727-b4fd-4e86-bf28-93e78b1e5f39"
+      ],
+      [
+        "5be868f0-a5bb-4d6a-aa3d-d2ecc196e4dd",
+        "other",
+        "8",
+        "ocd-vote/f2e7d727-b4fd-4e86-bf28-93e78b1e5f39"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-07 05:29:23.513786+00",
+      "2026-10-30 01:15:33.229691+00",
+      "{\"BDR\": \"1365\"}",
+      "ocd-bill/083c4b99-b966-4f14-adfe-99042ad53797",
+      "SB 30",
+      "AN ACT relating to motor vehicles.",
+      "{bill}",
+      "{\"Budget And Financial Administration\",Funds,\"Motor Vehicles\"}",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "86baf0de-468f-4b6b-a012-a0f43b0d5d17",
+      "2026-01-06T05:00:00+00:00",
+      "2026-04-13T04:00:00+00:00",
+      "signed by Governor (Acts Ch. 133)",
+      "2026-04-01T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "802e7dc4-6605-4e52-82e4-574c872f4eaa",
+        "Acts Chapter 133",
+        "",
+        "ocd-bill/083c4b99-b966-4f14-adfe-99042ad53797",
+        "{}",
+        ""
+      ],
+      [
+        "ad0b8f38-6090-4feb-8090-19e86f439744",
+        "Current/Final",
+        "",
+        "ocd-bill/083c4b99-b966-4f14-adfe-99042ad53797",
+        "{}",
+        ""
+      ],
+      [
+        "78ab9834-464d-4d79-94a0-856d0e1daf89",
+        "Introduced",
+        "",
+        "ocd-bill/083c4b99-b966-4f14-adfe-99042ad53797",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

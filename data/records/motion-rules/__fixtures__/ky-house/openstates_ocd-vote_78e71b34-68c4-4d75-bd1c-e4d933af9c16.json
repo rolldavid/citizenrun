@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-06 06:05:07.961387+00",
+      "2023-01-07 06:06:30.708371+00",
+      "{}",
+      "ocd-vote/78e71b34-68c4-4d75-bd1c-e4d933af9c16",
+      "",
+      "Pass",
+      "{passage}",
+      "2023-01-05T15:53:35-06:00",
+      "pass",
+      "ocd-bill/35c8e1be-f8b6-4de3-8f0d-8af58a9e9478",
+      null,
+      "08a3de91-8b1b-40e5-b1c4-8c39ab34628f",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": []
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 00:22:05.351039+00",
+      "2023-11-10 08:59:57.251381+00",
+      "{\"BDR\": \"225\"}",
+      "ocd-bill/35c8e1be-f8b6-4de3-8f0d-8af58a9e9478",
+      "HB 1",
+      "AN ACT relating to income taxation.",
+      "{bill}",
+      "{\"Fiscal Note\",Taxation,\"Taxation, Income--Individual\"}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "08a3de91-8b1b-40e5-b1c4-8c39ab34628f",
+      "2023-01-03T05:00:00+00:00",
+      "2023-02-17T05:00:00+00:00",
+      "signed by Governor (Acts Ch. 3)",
+      "2023-02-09T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "29f332ff-12ce-4189-9a0f-404c2fa1b492",
+        "Acts Chapter 3",
+        "",
+        "ocd-bill/35c8e1be-f8b6-4de3-8f0d-8af58a9e9478",
+        "{}",
+        ""
+      ],
+      [
+        "e7b1a797-908c-47ef-829e-9f950f26172e",
+        "Current/Final",
+        "",
+        "ocd-bill/35c8e1be-f8b6-4de3-8f0d-8af58a9e9478",
+        "{}",
+        ""
+      ],
+      [
+        "5e45888b-9193-493a-b815-f9afd3883999",
+        "Introduced",
+        "",
+        "ocd-bill/35c8e1be-f8b6-4de3-8f0d-8af58a9e9478",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

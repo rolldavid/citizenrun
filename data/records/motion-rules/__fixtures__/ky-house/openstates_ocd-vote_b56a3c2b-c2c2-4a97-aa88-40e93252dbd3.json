@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-28 01:04:24.303549+00",
+      "2025-01-08 01:18:39.035148+00",
+      "{}",
+      "ocd-vote/b56a3c2b-c2c2-4a97-aa88-40e93252dbd3",
+      "",
+      "Concur",
+      "{passage}",
+      "2024-02-27T14:18:57-06:00",
+      "pass",
+      "ocd-bill/4d1df7c5-55ad-4e40-a053-424318f6776a",
+      null,
+      "9ae3ceae-ce0c-439d-b307-dfaa900ea100",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": []
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-03 05:47:24.39974+00",
+      "2024-07-10 13:11:17.75069+00",
+      "{\"BDR\": \"810\"}",
+      "ocd-bill/4d1df7c5-55ad-4e40-a053-424318f6776a",
+      "HB 18",
+      "AN ACT relating to the rights of property owners and declaring an emergency.",
+      "{bill}",
+      "{\"Effective Dates, Emergency\",\"Emergency Medical Services\",\"Firefighters and Fire Departments\",\"Landlord and Tenant\",\"Local Government\",\"Local Mandate\",\"Police, City and County\",Property,\"Special Districts\"}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "9ae3ceae-ce0c-439d-b307-dfaa900ea100",
+      "2024-01-02T05:00:00+00:00",
+      "2024-03-06T05:00:00+00:00",
+      "delivered to Secretary of State (Acts Ch. 3)",
+      "2024-03-06T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "14215387-fb40-49fb-8ab9-f15480a73b79",
+        "Acts Chapter 3",
+        "",
+        "ocd-bill/4d1df7c5-55ad-4e40-a053-424318f6776a",
+        "{}",
+        ""
+      ],
+      [
+        "f03f3c83-3d4e-462b-a664-e2aaf1275a38",
+        "Current/Final",
+        "",
+        "ocd-bill/4d1df7c5-55ad-4e40-a053-424318f6776a",
+        "{}",
+        ""
+      ],
+      [
+        "00b26bc5-52aa-4599-8801-262b21ecb29c",
+        "Introduced",
+        "",
+        "ocd-bill/4d1df7c5-55ad-4e40-a053-424318f6776a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

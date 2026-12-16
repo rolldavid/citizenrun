@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-19 05:47:32.657302+00",
+      "2026-11-19 05:47:32.65733+00",
+      "{}",
+      "ocd-vote/58ca0b90-1036-428d-b9b6-52aa85fb85ae",
+      "",
+      "SFA 8",
+      "{passage}",
+      "2025-03-12T17:43:13-04:00",
+      "fail",
+      "ocd-bill/0156d006-0f68-4318-9c92-1993ebf66f8b",
+      null,
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a1c1d623-b6d0-44ac-9fab-1ecda9eaaf99",
+        "yes",
+        "6",
+        "ocd-vote/58ca0b90-1036-428d-b9b6-52aa85fb85ae"
+      ],
+      [
+        "be3c9d79-8b44-441f-8d2e-a679d03f895a",
+        "no",
+        "32",
+        "ocd-vote/58ca0b90-1036-428d-b9b6-52aa85fb85ae"
+      ],
+      [
+        "f91631fc-42cb-4ab0-8ae9-022e9977552b",
+        "other",
+        "0",
+        "ocd-vote/58ca0b90-1036-428d-b9b6-52aa85fb85ae"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-13 00:41:45.151015+00",
+      "2026-11-19 05:41:17.644871+00",
+      "{\"BDR\": \"193\"}",
+      "ocd-bill/0156d006-0f68-4318-9c92-1993ebf66f8b",
+      "HB 4",
+      "AN ACT relating to initiatives regarding diversity, equity, and inclusion.",
+      "{bill}",
+      "{\"Attorney General\",\"Civil Actions\",\"Civil Rights\",Claims,\"Education, Finance\",\"Education, Higher\",\"Education, Vocational\",\"Public Officers and Employees\",\"Public Salaries\",\"Reports Mandated\",\"State Agencies\",\"State Employees\",Treasurer,\"Universities and Colleges\"}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "2025-02-12T05:00:00+00:00",
+      "2025-03-28T04:00:00+00:00",
+      "delivered to Secretary of State (Acts Ch. 120)",
+      "2025-03-28T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f18907e3-cfde-479b-ba76-7e535e1ed3c9",
+        "Acts Chapter 120",
+        "",
+        "ocd-bill/0156d006-0f68-4318-9c92-1993ebf66f8b",
+        "{}",
+        ""
+      ],
+      [
+        "74009901-0780-49cd-b571-6179ca4d980e",
+        "Current/Final",
+        "",
+        "ocd-bill/0156d006-0f68-4318-9c92-1993ebf66f8b",
+        "{}",
+        ""
+      ],
+      [
+        "4f385367-d457-4c4a-a161-acaf4ddbe826",
+        "Introduced",
+        "",
+        "ocd-bill/0156d006-0f68-4318-9c92-1993ebf66f8b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

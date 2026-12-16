@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 01:22:57.040517+00",
+      "2026-11-29 01:18:55.377384+00",
+      "{}",
+      "ocd-vote/fbec1915-ed3a-4285-8f8a-802cb6bc4a3d",
+      "",
+      "Veto Override",
+      "{passage}",
+      "2026-04-14T13:23:42-04:00",
+      "pass",
+      "ocd-bill/a4635dc4-0a8f-44b9-96e6-2e57dbb1972c",
+      null,
+      "86baf0de-468f-4b6b-a012-a0f43b0d5d17",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0dcdb363-1310-4d93-9057-a30233405150",
+        "yes",
+        "74",
+        "ocd-vote/fbec1915-ed3a-4285-8f8a-802cb6bc4a3d"
+      ],
+      [
+        "613fe2bc-abb7-445b-951f-c0bf03554130",
+        "no",
+        "19",
+        "ocd-vote/fbec1915-ed3a-4285-8f8a-802cb6bc4a3d"
+      ],
+      [
+        "0a7ebcc3-b4b4-4b2b-b13d-049066e17e07",
+        "other",
+        "7",
+        "ocd-vote/fbec1915-ed3a-4285-8f8a-802cb6bc4a3d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-28 02:43:46.2119+00",
+      "2026-11-17 01:13:35.717847+00",
+      "{\"BDR\": \"1374\"}",
+      "ocd-bill/a4635dc4-0a8f-44b9-96e6-2e57dbb1972c",
+      "HB 500",
+      "AN ACT relating to appropriations measures providing funding and establishing conditions for the operations, maintenance, support, and functioning of the government of the Commonwealth of Kentucky and its various officers, cabinets, departments, boards, commissions, institutions, subdivisions, agencies, and other state-supported activities.",
+      "{bill}",
+      "{Agriculture,Appropriations,\"Area Development Districts\",\"Attorney General\",\"Attorney, Commonwealth's\",\"Attorney, County\",\"Auditor Of Public Accounts\",\"Boards And Commissions\",\"Budget And Financial Administration\",\"Capital Construction\",\"Corrections And Correctional Facilities, State\",\"Economic Development\",\"Education, Elementary And Secondary\",\"Education, Finance\",\"Education, Higher\",\"Education, Vocational\",Energy,\"Environment And Conservation\",\"Fish And Wildlife\",Governor,\"Health And Medical Services\",\"Homeland Security\",\"Housing, Building, And Construction\",\"Jails And Jailers\",\"Labor And Industry\",\"Lieutenant Governor\",\"Local Government\",Lottery,Medicaid,\"Mental Health\",\"Military Affairs And Civil Defense\",\"Police, State\",\"Probation And Parole\",Prosecutors,\"Public Advocate\",\"Public Buildings And Grounds\",\"Public Officers And Employees\",\"Public Records And Reports\",\"Public Utilities\",\"Retirement And Pensions\",\"Secretary Of State\",\"State Agencies\",\"State Employees\",Tobacco,Tourism,Treasurer,\"Universities And Colleges\"}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "86baf0de-468f-4b6b-a012-a0f43b0d5d17",
+      "2026-01-27T05:00:00+00:00",
+      "2026-04-14T04:00:00+00:00",
+      "delivered to Secretary of State (Acts Ch. 168)",
+      "2026-04-14T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4d520441-36c6-4c27-aa37-4d12bb912522",
+        "Acts Chapter 168",
+        "",
+        "ocd-bill/a4635dc4-0a8f-44b9-96e6-2e57dbb1972c",
+        "{}",
+        ""
+      ],
+      [
+        "3d4cbebe-908e-4258-9ae4-da8ad2a54839",
+        "Current/Final",
+        "",
+        "ocd-bill/a4635dc4-0a8f-44b9-96e6-2e57dbb1972c",
+        "{}",
+        ""
+      ],
+      [
+        "2e254a77-f737-4fd0-ba76-94c5cdef2242",
+        "Introduced",
+        "",
+        "ocd-bill/a4635dc4-0a8f-44b9-96e6-2e57dbb1972c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
