@@ -295,6 +295,35 @@ describe('createFeedEventTracker', () => {
     );
   });
 
+  it.each([
+    { status: 503, code: 'rate_limited', attempts: 1 },
+    { status: 429, code: 'internal', attempts: 2 },
+  ])(
+    'uses HTTP $status for retries even when the envelope says $code',
+    async ({ status, code, attempts }) => {
+      configureTestApiClient();
+      const fetch = vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ error: { code, message: 'fixture', fields: {} } }), {
+            status,
+          }),
+        )
+        .mockResolvedValueOnce(new Response('{"accepted":1,"dropped":0}'));
+      vi.stubGlobal('fetch', fetch);
+      const delivery = createFeedEventTracker({
+        send: sendBatch,
+        now: Date.now,
+        newSessionId: () => SNAPSHOT,
+        subscribeAppState: () => () => undefined,
+      });
+      delivery.record({ ...originOf(1), event: 'follow', value: null });
+      await delivery.flush('interval');
+      await delivery.flush('background');
+      expect(fetch).toHaveBeenCalledTimes(attempts);
+    },
+  );
+
   it('does not retry an accepted batch when the response stream breaks', async () => {
     configureTestApiClient();
     const response = new Response(null, { status: 200 });

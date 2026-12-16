@@ -1,4 +1,4 @@
-import { ApiError, ApiResponseBodyError, newId } from '@citizenrun/shared';
+import { ApiError, ApiResponseBodyError, apiResponseStatus, newId } from '@citizenrun/shared';
 import { recordFeedEvents } from '@citizenrun/shared/api';
 import type { RecordFeedEventsBody } from '@citizenrun/shared/api';
 import { useEffect } from 'react';
@@ -249,7 +249,7 @@ export async function sendBatch(
     return 'ok';
   } catch (error) {
     if (error instanceof ApiError) {
-      return error.code === 'rate_limited' ? 'retry' : 'drop';
+      return apiResponseStatus(error) === 429 ? 'retry' : 'drop';
     }
     // The generated client decodes JSON only after accepting a successful status.
     // A truncated JSON response must not replay the accepted events.

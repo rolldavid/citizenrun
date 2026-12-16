@@ -33,6 +33,14 @@ export class ApiResponseBodyError extends Error {
   }
 }
 
+// ApiError.status comes from the code registry. Keep the wire status separately for
+// non-idempotent clients, even if a proxy supplied a different error envelope.
+const responseStatuses = new WeakMap<ApiError, number>();
+
+export function apiResponseStatus(error: ApiError): number | undefined {
+  return responseStatuses.get(error);
+}
+
 let clientConfig: ApiClientConfig | null = null;
 let requestId: string | null = null;
 
@@ -124,8 +132,10 @@ export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
     config.onUpgradeRequired();
   }
   const retryAfterSeconds = retryAfterOf(response.headers);
-  throw new ApiError(code, {
+  const error = new ApiError(code, {
     fields,
     ...(retryAfterSeconds === null ? {} : { retryAfterSeconds }),
   });
+  responseStatuses.set(error, response.status);
+  throw error;
 }

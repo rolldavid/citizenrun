@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../errors.ts';
-import { ApiResponseBodyError, apiFetch, configureApiClient } from './mutator.ts';
+import {
+  ApiResponseBodyError,
+  apiFetch,
+  apiResponseStatus,
+  configureApiClient,
+} from './mutator.ts';
 import type { ApiClientConfig } from './mutator.ts';
 
 type Answer = { status: number; body?: string; headers?: Record<string, string> };
@@ -217,9 +222,10 @@ describe('apiFetch', () => {
 
   it('keeps the code of an envelope on a 503', async () => {
     fakeFetch({ status: 503, body: envelope('rate_limited') });
-    expect((await rejection(apiFetch('/v1/openapi.json', { method: 'GET' }))).code).toBe(
-      'rate_limited',
-    );
+    const error = await rejection(apiFetch('/v1/openapi.json', { method: 'GET' }));
+    expect(error.code).toBe('rate_limited');
+    expect(error.status).toBe(429);
+    expect(apiResponseStatus(error)).toBe(503);
   });
 
   it('reads Retry-After', async () => {
