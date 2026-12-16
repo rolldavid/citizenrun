@@ -1,0 +1,24 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes a floor roll call as the measure, the senator
+# who moves it and the reading: "<measure> - <member> - 3rd Reading" is the passage of the measure;
+# "<measure> - <member> - 2nd Reading" is a vote on an amendment moved on second reading.
+# "<measure> - <member>" with no reading named is, after the third reading, the Senate's final
+# action on the measure (a concurrence in the House's amendments, a conference committee report, a
+# vote over the governor's veto); on a concurrent or simple resolution it is the resolution's
+# adoption.
+body: in-senate
+version: '2026.1'
+rules:
+  - id: in-senate-second-reading-amendment
+    match: { question_pattern: '^(HB|SB|HJR|SJR) [0-9]+ - .+ - 2nd Reading$' }
+    kind: amendment
+  - id: in-senate-third-reading
+    match: { question_pattern: '^(HB|SB|HJR|SJR) [0-9]+ - .+ - 3rd Reading$' }
+    kind: passage
+  - id: in-senate-resolution-adoption
+    match: { question_pattern: '^(HCR|SCR|HR|SR) [0-9]+ - .+$' }
+    kind: passage
+  - id: in-senate-final-action
+    match: { question_pattern: '^(HB|SB|HJR|SJR) [0-9]+ - .+$' }
+    kind: passage
+default: unknown
