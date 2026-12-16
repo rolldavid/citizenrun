@@ -1,0 +1,10 @@
+{
+  "url": "https://www2.census.gov/programs-surveys/gus/datasets/2026/gov_units_2026.zip",
+  "fetchedAt": "2026-12-15T00:00:00.000Z",
+  "sha256": "6b86d7a00bd0c8a2fa71cbe8f0bcf5a765489e01a61dc800d2773e914aea43d1",
+  "contentType": "application/x-ndjson",
+  "transformations": [
+    "the original is stage 1's jurisdictions output stage-out/s01-base/CT/jurisdictions.ndjson.gz (finished 2026-12-14T04:59:50.715Z, 762 rows); sha256 is that of the decompressed output",
+    "kept the 179 rows of kind township or city, each with key, kind, name and POPULATION (the row's population from the 2026 Census listing), one JSON object per line, in key order"
+  ]
+}

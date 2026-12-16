@@ -1,0 +1,10 @@
+{
+  "url": "https://www2.census.gov/geo/tiger/TIGER2026/COUSUB/tl_2026_09_cousub.zip",
+  "fetchedAt": "2026-12-15T00:00:00.000Z",
+  "sha256": "e0422a753559bb65e4a1aa68fe8d1a98b98b6c07fc1926978429b74a0ac0f1b7",
+  "contentType": "application/x-ndjson",
+  "transformations": [
+    "the original is stage 1's districts output stage-out/s01-base/CT/districts.ndjson.gz (finished 2026-12-14T04:59:50.715Z, 962 rows); sha256 is that of the decompressed output",
+    "kept the 178 tiger:cousub and tiger:place districts with source_key, jurisdiction_key and name, one JSON object per line, in source_key order"
+  ]
+}
