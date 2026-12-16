@@ -4,6 +4,8 @@
 // columns) keeps one item per name, which plain text extraction would run together.
 import { getDocumentProxy } from 'unpdf';
 
+import { appendAll } from '../../../../lib/arrays.ts';
+
 /** Items whose baselines differ by no more than this many points share a line. */
 const SAME_LINE = 2;
 
@@ -51,7 +53,7 @@ export async function pdfItemLines(bytes: Uint8Array, pages?: readonly number[])
       items.push({ x: transform[4] ?? 0, y: transform[5] ?? 0, text });
     }
     if (out.length > 0) out.push(PAGE_BREAK);
-    out.push(...linesOf(items));
+    appendAll(out, linesOf(items));
   }
   return `${out.join('\n')}\n`;
 }
