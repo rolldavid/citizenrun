@@ -1,0 +1,74 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes the Senate's roll calls with the motion line
+# its vote record prints: "On Third Reading" with the bill's notes in parentheses ("(Amend)",
+# "(Emerg)", "(Const)"); "Bill is on Third Reading for Final Passage.", the passage of a bill
+# again after the Senate concurs in House amendments or adopts a conference committee report;
+# a floor amendment as "Floor Amendment <sponsor> /<amendment number>"; a committee amendment
+# by its number; the adoption of a committee's favorable report, which orders the bill to third
+# reading, as "Favorable with <n> amendments /<number>" or "the adoption of the favorable report".
+# A bill vetoed by the Governor is voted on at a later session with "Shall the Bill pass
+# notwithstanding the objections of the Chief Executive?" (a yes overrides the veto). A
+# third-reading calendar voted in one roll call is written as the list of its bills.
+body: md-senate
+version: '2026.1'
+rules:
+  - id: md-senate-floor-amendment
+    match:
+      { question_pattern: '^(Floor Amendment [^/]+|by Senator [^/]+) /[0-9]+/[0-9]+( \(Amend\))?$' }
+    kind: amendment
+  - id: md-senate-committee-amendment
+    match:
+      {
+        question_pattern: '^((adoption of )?committee amendment #[0-9]+|Question is on the adoption of committee amendment number [0-9]+\.|Question is on the adoption of the committee amendments \([0-9]+\) /[0-9]+/[0-9]+)$',
+      }
+    kind: amendment
+  - id: md-senate-favorable-report
+    match:
+      {
+        question_pattern: '^(Favorable with [0-9]+ amendments? /[0-9]+/[0-9]+|Question is on the adoption of the favorable report, as amended\.)$',
+      }
+    kind: procedure
+  - id: md-senate-special-order
+    match: { question_pattern: '^Motion To Special Order by Senator [^/]+$' }
+    kind: procedure
+  - id: md-senate-limit-debate
+    match: { question_pattern: '^Motion to limit debate$' }
+    kind: procedure
+  - id: md-senate-suspend-the-rules
+    match:
+      {
+        question_pattern: '^(Suspended Rule 24 to allow two readings of a bill in the same day|Suspend Rule 24 to allow two readings of a bill in the same day|Motion to suspend rules|Motion to suspend rules to bypass Rules Committee)$',
+      }
+    kind: procedure
+  - id: md-senate-postpone
+    match: { question_pattern: '^Motion to postpone$' }
+    kind: procedure
+  - id: md-senate-veto-override
+    match:
+      {
+        question_pattern: '^Shall the Bill pass notwithstanding the objections of the Chief Executive\?$',
+      }
+    kind: passage
+  - id: md-senate-concur
+    match: { question_pattern: '^Motion to concur with the House amendments$' }
+    kind: passage
+  - id: md-senate-conference-report
+    match:
+      {
+        question_pattern: '^(Conference Committee Report - Adoption|Question is on the adoption of the Conference Committee Report\.)$',
+      }
+    kind: passage
+  - id: md-senate-final-passage
+    match:
+      {
+        question_pattern: '^(The )?Bill (is )?on third reading for final passage\.( \((Amend|Emerg|Const|Emerg/Amend)\))?$',
+      }
+    kind: passage
+  - id: md-senate-third-reading
+    match:
+      { question_pattern: '^On Third Reading( \((Amend|Emerg|Const|Emerg/Amend|Const/Amend)\))*$' }
+    kind: passage
+  - id: md-senate-third-reading-calendar
+    match: { question_pattern: '^([HS]B [0-9]+ ?)+$' }
+    kind: passage
+default: unknown

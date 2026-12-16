@@ -905,7 +905,7 @@
   official_hosts: [mgaleg.maryland.gov]
   sort: 1710
 - key: md-senate
-  name: Maryland Senate
+  name: Senate of Maryland
   tier: state
   scope: MD
   state: MD
