@@ -1,0 +1,10 @@
+{
+  "url": "https://www2.census.gov/geo/tiger/TIGER2026/",
+  "fetchedAt": "2026-12-15T00:00:00.000Z",
+  "sha256": "98819bb36f9068725fb5ea66657121a7af2327c8198dcfc8ccab1c54ffd05751",
+  "contentType": "application/x-ndjson",
+  "transformations": [
+    "the original is stage 1's districts output stage-out/s01-base/CT/districts.ndjson.gz (finished 2026-12-14T04:59:50.715Z), built from the TIGER 2026 county layer",
+    "kept the 9 rows whose source_key starts with tiger:county:, each with source_key, jurisdiction_key, name and level, one JSON object per line, in source_key order"
+  ]
+}
