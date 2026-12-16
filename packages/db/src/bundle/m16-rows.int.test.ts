@@ -494,7 +494,20 @@ describe('the records bundle with a local body, tag-only labels and an earlier o
         },
       });
     });
-    await expectRecordsRejected(rows, 'records_gate_07');
+    // The load refuses it at the claim's key check, which reads a chamber's body key only, and
+    // leaves every live table unchanged.
+    await expectRecordsRejected(rows, 'schema_valid');
+    // records_gate_07 refuses the same claim once it is staged.
+    const bundleId = newId();
+    try {
+      const failing = await recordsGate07(await stageRecordsDirectly(db, bundleId, rows));
+      expect(failing.passed).toBe(false);
+      expect(failing.failures.map((failure) => failure.file)).toEqual(['position_claims']);
+    } finally {
+      await db.execute(
+        sql`delete from staging.money_records_rows where bundle_id = ${bundleId}::uuid`,
+      );
+    }
   });
 
   it('a local body at directed is rejected at schema_valid', async () => {
