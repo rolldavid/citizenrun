@@ -3,8 +3,10 @@
   "fetchedAt": "2026-12-16T00:00:00.000Z",
   "sha256": "6f125f937e89f48800904b18435d584161c48003d54c91110755e4626f0a5305",
   "contentType": "application/x-ndjson",
+  "originalSha256": "4d483faf335398920a607c97f8bf1e1db3dfa507e3a709c925decf2d3d2ab1ab",
   "transformations": [
-    "the original is stage 1's jurisdictions output stage-out/s01-base/RI/jurisdictions.ndjson.gz (finished 2026-12-14T05:04:58.599Z, 161 rows) joined by census_id to the parsed Census listing datasets/census-gus/2026/parsed.ndjson.gz",
-    "kept every row, each with key, kind, name and the listing's UNIT_TYPE, FUNCTION_NAME and POPULATION (null for the state row and for the one unit whose census_id has no listing row), one JSON object per line, in key order"
+    "the original is stage 1's jurisdictions output stage-out/s01-base/RI/jurisdictions.ndjson.gz (161 rows, finished 2026-12-14T05:04:58.599Z)",
+    "joined by census_id to the parsed Census listing datasets/census-gus/2026/parsed.ndjson.gz for UNIT_TYPE, FUNCTION_NAME and POPULATION",
+    "kept every row with key, kind, name, UNIT_TYPE, FUNCTION_NAME and POPULATION (null where no listing row joins), one JSON object per line, in key order"
   ]
 }
