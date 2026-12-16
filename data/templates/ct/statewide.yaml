@@ -1,0 +1,593 @@
+schema_version: 1
+state: 'CT'
+calendar_pages:
+  - url: 'https://portal.ct.gov/sots/election-services/calendars/election-calendars'
+    scope: 'state'
+    notes: "Secretary of the State, Election Services: the year's state and municipal election calendars, with the special election calendars"
+# The major parties (Conn. Gen. Stat. § 9-372(5)), whose primaries § 9-423 holds: the Secretary of
+# the State's 2026 sample primary ballots
+# (https://portal.ct.gov/-/media/sots/electionservices/town_ballots/2026/primary/2026-primary-sample-ballots/26pctnewtown_sample.pdf)
+# are headed "Democratic Primary August 11, 2026" and "Republican Primary August 11, 2026".
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Connecticut'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+        quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+        citation: 'Conn. Gen. Stat. § 9-181'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
+    term_limit_terms: null
+    schedule: 'ct_statewide'
+    track_set: 'ct_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'No person who is not an elector of the state, and who has not arrived at the age of thirty years, shall be eligible.'
+        citation: 'Conn. Const. art. IV, § 5'
+      - kind: 'registered_voter'
+        value: 'an elector of Connecticut'
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'No person who is not an elector of the state, and who has not arrived at the age of thirty years, shall be eligible.'
+        citation: 'Conn. Const. art. IV, § 5'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the duties of the office'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_031.htm'
+        quote: 'The Governor shall devote full time to the duties of the office.'
+        citation: 'Conn. Gen. Stat. § 3-2(a)'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Connecticut'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+        quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+        citation: 'Conn. Gen. Stat. § 9-181'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
+    term_limit_terms: null
+    schedule: 'ct_statewide'
+    track_set: 'ct_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30, as the Governor'
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'The lieutenant-governor shall possess the same qualifications as are herein prescribed for the governor.'
+        citation: 'Conn. Const. art. IV, § 6'
+      - kind: 'registered_voter'
+        value: 'an elector of Connecticut, as the Governor'
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'The lieutenant-governor shall possess the same qualifications as are herein prescribed for the governor.'
+        citation: 'Conn. Const. art. IV, § 6'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-the-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Secretary of the State of Connecticut'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+        quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+        citation: 'Conn. Gen. Stat. § 9-181'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
+    term_limit_terms: null
+    schedule: 'ct_statewide'
+    track_set: 'ct_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the duties of the office'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_033.htm'
+        quote: 'The Secretary shall devote full time to the duties of the office.'
+        citation: 'Conn. Gen. Stat. § 3-77'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Treasurer of Connecticut'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+        quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+        citation: 'Conn. Gen. Stat. § 9-181'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
+    term_limit_terms: null
+    schedule: 'ct_statewide'
+    track_set: 'ct_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the duties of the office'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_032.htm'
+        quote: 'The Treasurer shall devote full time to the duties of the office.'
+        citation: 'Conn. Gen. Stat. § 3-11(b)'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://portal.ct.gov/ott'
+  - key: 'comptroller'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Comptroller of Connecticut'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+        quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+        citation: 'Conn. Gen. Stat. § 9-181'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
+    term_limit_terms: null
+    schedule: 'ct_statewide'
+    track_set: 'ct_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the duties of the office'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_034.htm'
+        quote: 'The Comptroller shall devote full time to the duties of the office.'
+        citation: 'Conn. Gen. Stat. § 3-111'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://osc.ct.gov/about/'
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Connecticut'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+        quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+        citation: 'Conn. Gen. Stat. § 9-181'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'At the state election to be held in 1966, and quadrennially thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary, Treasurer, Comptroller and Attorney General to hold their respective offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday following the first Monday of the fifth January succeeding their election and until their successors are qualified.'
+      citation: 'Conn. Gen. Stat. § 9-181'
+    term_limit_terms: null
+    schedule: 'ct_statewide'
+    track_set: 'ct_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'an elector of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_035.htm'
+        quote: 'The Attorney General shall (1) be an elector of this state, (2) be a member in good standing of the bar of this state, and (3) have engaged in the practice of law in this state for at least ten years, either consecutively or nonconsecutively.'
+        citation: 'Conn. Gen. Stat. § 3-124(a)'
+      - kind: 'other'
+        value: 'a member in good standing of the Connecticut bar who has practised law in Connecticut for at least ten years, consecutively or not'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_035.htm'
+        quote: 'The Attorney General shall (1) be an elector of this state, (2) be a member in good standing of the bar of this state, and (3) have engaged in the practice of law in this state for at least ten years, either consecutively or nonconsecutively.'
+        citation: 'Conn. Gen. Stat. § 3-124(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the duties of the office'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_035.htm'
+        quote: 'The Attorney General shall devote full time to the duties of the office and shall give bond in the sum of ten thousand dollars.'
+        citation: 'Conn. Gen. Stat. § 3-124(b)'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'teachers-retirement-board-active-teachers'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement Board, two active teachers elected by all the members of the system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+        quote: '(2) On or before June 15, 1985, and quadrennially thereafter, the members of the system shall elect from their number, in a manner prescribed by said board, two persons to serve as members of said board for terms of four years beginning July first following such election.'
+        citation: 'Conn. Gen. Stat. § 10-183l(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: '(2) On or before June 15, 1985, and quadrennially thereafter, the members of the system shall elect from their number, in a manner prescribed by said board, two persons to serve as members of said board for terms of four years beginning July first following such election.'
+      citation: 'Conn. Gen. Stat. § 10-183l(a)'
+    term_limit_terms: null
+    schedule: 'ct_pension_board'
+    track_set: 'ct_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://portal.ct.gov/trb'
+  - key: 'teachers-retirement-board-retired-and-active-teachers'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement Board, two retired teachers and one active teacher elected by all the members of the system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+        quote: 'On or before July 1, 1991, and quadrennially thereafter, the members of the system shall elect from their number, in a manner prescribed by said board, three persons to serve as members of said board for terms of four years beginning July first following such election.'
+        citation: 'Conn. Gen. Stat. § 10-183l(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: 'On or before July 1, 1991, and quadrennially thereafter, the members of the system shall elect from their number, in a manner prescribed by said board, three persons to serve as members of said board for terms of four years beginning July first following such election.'
+      citation: 'Conn. Gen. Stat. § 10-183l(a)'
+    term_limit_terms: null
+    schedule: 'ct_pension_board'
+    track_set: 'ct_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://portal.ct.gov/trb'
+  - key: 'teachers-retirement-board-bargaining-unit-teacher'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement Board, one active teacher of another bargaining unit elected by all the members of the system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+        quote: '(3) On or before July 1, 2011, and quadrennially thereafter, the members of the system shall elect from their number, in a manner prescribed by said board, one person to serve as a member of said board for a term of four years beginning July first following such election.'
+        citation: 'Conn. Gen. Stat. § 10-183l(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: '(3) On or before July 1, 2011, and quadrennially thereafter, the members of the system shall elect from their number, in a manner prescribed by said board, one person to serve as a member of said board for a term of four years beginning July first following such election.'
+      citation: 'Conn. Gen. Stat. § 10-183l(a)'
+    term_limit_terms: null
+    schedule: 'ct_pension_board'
+    track_set: 'ct_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://portal.ct.gov/trb'
+  - key: 'teachers-retirement-board-retired-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement Board, two retired teachers elected by the retired members of the system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+        quote: '(4) On or before October 1, 2023, and quadrennially thereafter, the retired members of the system shall elect from their number, in a manner prescribed by said board, two persons to serve as members of said board for a term of four years beginning October first following such election.'
+        citation: 'Conn. Gen. Stat. § 10-183l(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: '(4) On or before October 1, 2023, and quadrennially thereafter, the retired members of the system shall elect from their number, in a manner prescribed by said board, two persons to serve as members of said board for a term of four years beginning October first following such election.'
+      citation: 'Conn. Gen. Stat. § 10-183l(a)'
+    term_limit_terms: null
+    schedule: 'ct_pension_board'
+    track_set: 'ct_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://portal.ct.gov/trb'
+legislature:
+  # Conn. Const. art. III, §§ 3 and 4: each senatorial and each assembly district elects no more
+  # than one member; the 2021 districting plan has 36 senatorial and 151 assembly districts, the
+  # TIGER layers' counts.
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+      quote: 'The members of the general assembly shall hold their offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday after the first Monday of the third January next succeeding their election, and until their successors are duly qualified.'
+      citation: 'Conn. Const. art. III, § 10'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    pay: null
+    schedule: 'ct_legislature'
+    track_set: 'ct_state_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'The senate shall consist of not less than thirty and not more than fifty members, each of whom shall have attained the age of eighteen and be an elector residing in the senatorial district from which he is elected.'
+        citation: 'Conn. Const. art. III, § 3'
+      - kind: 'residency'
+        value: 'an elector residing in the senatorial district'
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'The senate shall consist of not less than thirty and not more than fifty members, each of whom shall have attained the age of eighteen and be an elector residing in the senatorial district from which he is elected.'
+        citation: 'Conn. Const. art. III, § 3'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not, during the term, hold or accept an appointive position or office in the judicial or executive department of the state, in the courts of its political subdivisions or in a county government'
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'No member of the general assembly shall, during the term for which he is elected, hold or accept any appointive position or office in the judicial or executive department of the state government, or in the courts of the political subdivisions of the state, or in the government of any county.'
+        citation: 'Conn. Const. art. III, § 11'
+      - kind: 'outside_employment_ban'
+        value: 'may not be a member of Congress or hold a federal office, or an office in the judicial or executive department of the state or in a county government, while a member'
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'No member of congress, no person holding any office under the authority of the United States and no person holding any office in the judicial or executive department of the state government or in the government of any county shall be a member of the general assembly during his continuance in such office.'
+        citation: 'Conn. Const. art. III, § 11'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+      quote: 'The members of the general assembly shall hold their offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday after the first Monday of the third January next succeeding their election, and until their successors are duly qualified.'
+      citation: 'Conn. Const. art. III, § 10'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    pay: null
+    schedule: 'ct_legislature'
+    track_set: 'ct_state_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'each of whom shall have attained the age of eighteen years and be an elector residing in the assembly district from which he is elected.'
+        citation: 'Conn. Const. art. III, § 4'
+      - kind: 'residency'
+        value: 'an elector residing in the assembly district'
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'each of whom shall have attained the age of eighteen years and be an elector residing in the assembly district from which he is elected.'
+        citation: 'Conn. Const. art. III, § 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not, during the term, hold or accept an appointive position or office in the judicial or executive department of the state, in the courts of its political subdivisions or in a county government'
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'No member of the general assembly shall, during the term for which he is elected, hold or accept any appointive position or office in the judicial or executive department of the state government, or in the courts of the political subdivisions of the state, or in the government of any county.'
+        citation: 'Conn. Const. art. III, § 11'
+      - kind: 'outside_employment_ban'
+        value: 'may not be a member of Congress or hold a federal office, or an office in the judicial or executive department of the state or in a county government, while a member'
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'No member of congress, no person holding any office under the authority of the United States and no person holding any office in the judicial or executive department of the state government or in the government of any county shall be a member of the general assembly during his continuance in such office.'
+        citation: 'Conn. Const. art. III, § 11'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    schedule: 'ct_state'
+    track_set: 'ct_state_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    schedule: 'ct_state'
+    track_set: 'ct_state_partisan'
+eligibility_common:
+  - kind: 'min_age'
+    value: '18'
+    source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+    quote: 'Every elector who has attained the age of eighteen years shall be eligible to any office in the state, but no person who has not attained the age of eighteen shall be eligible therefor, except in cases provided for in this constitution.'
+    citation: 'Conn. Const. art. VI, § 10'
+  - kind: 'registered_voter'
+    value: 'an elector of Connecticut'
+    source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+    quote: 'Every elector who has attained the age of eighteen years shall be eligible to any office in the state, but no person who has not attained the age of eighteen shall be eligible therefor, except in cases provided for in this constitution.'
+    citation: 'Conn. Const. art. VI, § 10'
