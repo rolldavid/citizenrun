@@ -1,0 +1,159 @@
+import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import type { Db, Tx } from '../client.ts';
+import type { StagedFiling } from './match-staged.ts';
+
+// PIPE-filing-match: the office and the election a new filing key names. Every
+// similarity is the database's (`pg_trgm`), never computed here.
+
+export type OfficeResolution =
+  { officeId: string } | { reason: 'no_jurisdiction' | 'no_office' | 'ambiguous_office' };
+
+const JURISDICTION_SIM_MIN = 0.8; // J-filings.match
+const OFFICE_TITLE_SIM_MIN = 0.6; // J-filings.match
+
+/** SQL: os_unaccent(lower(x)) with every run of white space one space, trimmed. */
+function folded(expr: SQL): SQL {
+  return sql`btrim(regexp_replace(os_unaccent(lower(${expr})), '[[:space:]]+', ' ', 'g'))`;
+}
+
+async function hintedOffice(db: Db | Tx, row: StagedFiling): Promise<string | null> {
+  if (row.office_hint === null) {
+    return null;
+  }
+  // index: offices_slug_key
+  const [found] = await db.execute<{ id: string }>(
+    sql`select id from offices
+        where slug = ${row.office_hint} and state = ${row.state} and retired_at is null`,
+    'objects',
+  );
+  return found?.id ?? null;
+}
+
+// The live jurisdictions of the state the text names: by exact normalised name, else those of the
+// best trigram similarity at or above the floor. Several when they tie.
+async function jurisdictionsNamed(
+  db: Db | Tx,
+  state: string,
+  text: string,
+): Promise<readonly string[]> {
+  // index: jurisdictions_state
+  const exact = await db.execute<{ id: string }>(
+    sql`select id from jurisdictions
+        where state = ${state} and retired_at is null
+          and os_unaccent(lower(name)) = os_unaccent(lower(${text}))
+        order by id`,
+    'objects',
+  );
+  if (exact.length > 0) {
+    return exact.map((j) => j.id);
+  }
+  // index: jurisdictions_name_trgm (the % operator), then the 0.80 floor
+  const near = await db.execute<{ id: string; sim: number }>(
+    sql`select id, similarity(name, ${text}) as sim from jurisdictions
+        where state = ${state} and retired_at is null and name % ${text}
+          and similarity(name, ${text}) >= ${JURISDICTION_SIM_MIN}
+        order by id`,
+    'objects',
+  );
+  if (near.length === 0) {
+    return [];
+  }
+  const best = Math.max(...near.map((j) => j.sim));
+  return near.filter((j) => j.sim === best).map((j) => j.id);
+}
+
+async function officeIn(
+  db: Db | Tx,
+  jurisdictionId: string,
+  row: StagedFiling,
+): Promise<OfficeResolution> {
+  const officeText = row.raw.office_text;
+  const districtText = row.raw.district_text;
+  const aliasHit = sql`exists (select 1 from unnest(t.aliases) a
+                               where ${folded(sql`a`)} = ${folded(sql`${officeText}::text`)})`;
+  const districtHit =
+    districtText === null
+      ? sql`false`
+      : sql`coalesce(${folded(sql`d.name`)} = ${folded(sql`${districtText}::text`)}, false)
+            or exists (select 1 from officeholders h
+                       where h.office_id = o.id and h.until is null
+                         and ${folded(sql`h.seat_label`)} = ${folded(sql`${districtText}::text`)})`;
+  // index: offices_jurisdiction; officeholders_office
+  const found = await db.execute<{ id: string; score: number; district_hit: boolean }>(
+    sql`select o.id,
+               case when ${aliasHit} then 1.0::float8
+                    else similarity(o.title, ${officeText})::float8 end as score,
+               (${districtHit}) as district_hit
+        from offices o
+        join office_types t on t.id = o.office_type_id
+        left join districts d on d.id = o.district_id
+        where o.jurisdiction_id = ${jurisdictionId}::uuid and o.retired_at is null
+          and (similarity(o.title, ${officeText}) >= ${OFFICE_TITLE_SIM_MIN} or ${aliasHit})
+        order by o.id`,
+    'objects',
+  );
+  if (found.length === 0) {
+    return { reason: 'no_office' };
+  }
+  let kept = found;
+  if (found.length > 1 && districtText !== null) {
+    const inDistrict = found.filter((o) => o.district_hit);
+    if (inDistrict.length > 0) {
+      kept = inDistrict;
+    }
+  }
+  const best = Math.max(...kept.map((o) => o.score));
+  const top = kept.filter((o) => o.score === best);
+  const [only] = top;
+  return top.length === 1 && only !== undefined
+    ? { officeId: only.id }
+    : { reason: 'ambiguous_office' };
+}
+
+/** The office a new filing names: its live hint, else the jurisdiction and title match (J-filings.match). */
+export async function resolveOffice(db: Db | Tx, row: StagedFiling): Promise<OfficeResolution> {
+  const hinted = await hintedOffice(db, row);
+  if (hinted !== null) {
+    return { officeId: hinted };
+  }
+  const text = row.raw.jurisdiction_text;
+  if (text === null) {
+    return { reason: 'no_jurisdiction' };
+  }
+  const named = await jurisdictionsNamed(db, row.state, text);
+  if (named.length === 0) {
+    return { reason: 'no_jurisdiction' };
+  }
+  const tried: OfficeResolution[] = [];
+  for (const jurisdictionId of named) {
+    tried.push(await officeIn(db, jurisdictionId, row));
+  }
+  if (named.length === 1) {
+    return tried[0] ?? { reason: 'no_jurisdiction' };
+  }
+  // Tied jurisdictions: the one that yields exactly one office wins.
+  const won = tried.filter((r): r is { officeId: string } => 'officeId' in r);
+  const [winner] = won;
+  return won.length === 1 && winner !== undefined ? winner : { reason: 'ambiguous_office' };
+}
+
+/** The office's live election on the filing's date and kind: the filing's party first, then the null-party election. */
+export async function resolveElection(
+  db: Db | Tx,
+  officeId: string,
+  row: StagedFiling,
+): Promise<{ electionId: string } | { reason: 'no_election' }> {
+  // index: elections_contest_key
+  const found = await db.execute<{ id: string; party: string | null }>(
+    sql`select id, party from elections
+        where office_id = ${officeId}::uuid and retired_at is null
+          and election_date = ${row.raw.election_date}::date and kind = ${row.election_kind}
+        order by id`,
+    'objects',
+  );
+  const sameParty =
+    row.raw.party === null ? undefined : found.find((e) => e.party === row.raw.party);
+  const chosen = sameParty ?? found.find((e) => e.party === null);
+  return chosen === undefined ? { reason: 'no_election' } : { electionId: chosen.id };
+}

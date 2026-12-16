@@ -77,16 +77,62 @@ function undoUpdate(run: Run, now: SQL): SQL {
     where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}`;
 }
 
-/** An inserted row: retired on the five retiring tables (A4), deleted on the others. */
+/**
+ * A candidacy the match inserted that a revert keeps (PC04-19, D-493): a declaration links it, or
+ * its person has a pending or an approved claim (a claim holds no candidacy id, T-claims).
+ */
+function candidacyKept(alias: string): SQL {
+  const t = sql.identifier(alias);
+  // index: declarations_candidacy; claims_person
+  return sql`(exists (select 1 from declarations d where d.candidacy_id = ${t}.id)
+    or exists (select 1 from claims cl where cl.person_id = ${t}.person_id
+               and cl.status in ('pending', 'approved')))`;
+}
+
+/** The condition under which an inserted row is not undone; null: always undone. */
+function insertKept(table: LoaderTable): SQL | null {
+  if (table === 'candidacies') {
+    return candidacyKept('t');
+  }
+  if (table === 'people') {
+    // A person stays live while a candidacy still names it: one the revert kept, or one a load
+    // not reverted made (PIPE-loader-hold-revert).
+    // index: candidacies_person_election_key
+    return sql`exists (select 1 from candidacies k where k.person_id = t.id)`;
+  }
+  if (table === 'unmatched_filings') {
+    // An admin's decision is never undone by a revert.
+    return sql`t.resolved_at is not null`;
+  }
+  return null;
+}
+
+/** An inserted row: retired on the five retiring tables (A4), deleted on the others, unless kept. */
 function undoInsert(run: Run<LoaderTable>, now: SQL): SQL {
+  const kept = insertKept(run.table);
+  const unlessKept = kept === null ? sql`` : sql` and not ${kept}`;
   if (RETIRING_TABLES.includes(run.table)) {
     const alsoSet = run.table === 'offices' ? sql`, updated_at = ${now}` : sql``;
     return sql`update ${id(run.table)} t set retired_at = ${now}${alsoSet}
       from bundle_changes c
-      where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}`;
+      where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}${unlessKept}`;
   }
   return sql`delete from ${id(run.table)} t using bundle_changes c
-    where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}`;
+    where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}${unlessKept}`;
+}
+
+/** The candidacies of an insert run that the revert keeps. */
+async function countKeptCandidacies(tx: Tx, run: Run): Promise<number> {
+  if (run.table !== 'candidacies' || run.op !== 'insert') {
+    return 0;
+  }
+  const [row] = await tx.execute<{ n: number }>(
+    sql`select count(*)::int as n from candidacies t join bundle_changes c
+          on ${rowKeyMatch('candidacies', 't', 'c')}
+        where c.id = any(${changeIds(run)}) and ${candidacyKept('t')}`,
+    'objects',
+  );
+  return row?.n ?? 0;
 }
 
 /** A deleted row is inserted again from `before || row_key`. */
@@ -148,11 +194,12 @@ async function noteTouched(tx: Tx, run: Run): Promise<void> {
   }
 }
 
-async function undo(tx: Tx, run: Run, now: SQL): Promise<void> {
+/** Undoes one run; returns the candidacy inserts it kept. */
+async function undo(tx: Tx, run: Run, now: SQL): Promise<number> {
   await noteTouched(tx, run);
   if (run.op === 'update' || run.op === 'retire') {
     await tx.execute(undoUpdate(run, now));
-    return;
+    return 0;
   }
   const { table } = run;
   if (!isLoaderTable(table)) {
@@ -160,10 +207,12 @@ async function undo(tx: Tx, run: Run, now: SQL): Promise<void> {
     throw new Error('A bundle change inserts or deletes a row the loader only updates.');
   }
   if (run.op === 'insert') {
+    const kept = await countKeptCandidacies(tx, run);
     await tx.execute(undoInsert({ ...run, table }, now));
-  } else {
-    await tx.execute(undoDelete({ ...run, table }));
+    return kept;
   }
+  await tx.execute(undoDelete({ ...run, table }));
+  return 0;
 }
 
 /**
@@ -252,15 +301,19 @@ async function readIds(tx: Tx, table: 'revert_elections' | 'revert_offices'): Pr
   return rows.map((row) => row.id);
 }
 
+/** What a revert kept: the candidacy inserts its keep rule left live (J-bundle.revert's `keptCandidacies`). */
+export type RevertOutcome = { readonly keptCandidacies: number };
+
 /**
- * Restores a bundle's load from its bundle_changes in one transaction, newest first, so children
- * are undone before parents; then recomputes the headline deadline and the search vector of what
- * it touched, and marks the bundle `reverted`. A bundle already `reverted` is left as it is.
+ * Restores a bundle's load, and the filing match recorded under it, from its bundle_changes in one
+ * transaction, newest first, so children are undone before parents; then recomputes the headline
+ * deadline and the search vector of what it touched, and marks the bundle `reverted`. A bundle
+ * already `reverted` is left as it is.
  */
-export async function revertBundle(db: Db, bundleId: string, now: Date): Promise<void> {
+export async function revertBundle(db: Db, bundleId: string, now: Date): Promise<RevertOutcome> {
   const b = sql`${bundleId}::uuid`;
   const at = sql`${now.toISOString()}::timestamptz`;
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const [bundle] = await tx.execute<{ status: string }>(
       sql`select status from data_bundles where id = ${b} for update`,
       'objects',
@@ -269,12 +322,13 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
       throw new Error('No such bundle.');
     }
     if (bundle.status === 'reverted') {
-      return;
+      return { keptCandidacies: 0 };
     }
     await tx.execute(sql`create temp table revert_elections (id uuid primary key) on commit drop`);
     await tx.execute(sql`create temp table revert_offices (id uuid primary key) on commit drop`);
     let below: string | null = null;
     let phrasesRestored = false;
+    let keptCandidacies = 0;
     for (;;) {
       const before: SQL = below === null ? sql`` : sql`and c.id < ${below}::bigint`;
       // index: bundle_changes_bundle
@@ -289,7 +343,7 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
         break;
       }
       for (const run of runsOf(page)) {
-        await undo(tx, run, at);
+        keptCandidacies += await undo(tx, run, at);
         phrasesRestored ||= run.table === 'powers';
       }
       below = page.at(-1)?.id ?? null;
@@ -309,5 +363,6 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
       await refreshPowerSearch(tx);
     }
     await tx.execute(sql`update data_bundles set status = 'reverted' where id = ${b}`);
+    return { keptCandidacies };
   });
 }

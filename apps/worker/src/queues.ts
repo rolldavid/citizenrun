@@ -9,6 +9,8 @@ import { accountDelete } from './jobs/account/delete.ts';
 import { accountExport } from './jobs/account/export.ts';
 import { aiLedgerSyncJob } from './jobs/ai/ledger-sync.ts';
 import { fieldReportsExport } from './jobs/bundle/field-reports-export.ts';
+import { filingsMatch } from './jobs/bundle/filings-match.ts';
+import { filingsPoll } from './jobs/bundle/filings-poll.ts';
 import { bundleLoad } from './jobs/bundle/load.ts';
 import { bundlePoll } from './jobs/bundle/poll.ts';
 import { bundleRevert } from './jobs/bundle/revert.ts';
@@ -110,6 +112,8 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   mlExportJob,
   modelsPollJob,
   partitionsEnsureJob,
+  filingsPoll,
+  filingsMatch,
   moneyPoll,
   moneyLoad,
   recordReportsExport,
@@ -244,8 +248,8 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: '',
     missed: 'skip',
   },
-  // The 24-hour report clock and the removal requests' 48-hour and business-day clocks (T:963,
-  // D-353). The key is also the singleton key, so a queued hourly run never refuses the digest.
+  // The 24-hour report clock and the removal requests' 48-hour and business-day clocks
+  // (D-353). The key is also the singleton key, so a queued hourly run never refuses the digest.
   {
     id: 'S-reports.sla.hourly',
     queue: 'reports.sla',
@@ -298,6 +302,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'once',
+  },
+  // Every 5 minutes: a filings-only bundle is read within minutes of its publication (D-083).
+  {
+    id: 'S-filings.poll',
+    queue: 'filings.poll',
+    cron: '*/5 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
   },
   // Weekly, Sunday; the training workflow runs after it.
   {

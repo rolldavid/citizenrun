@@ -32,8 +32,14 @@ async function isRevertable(ctx: JobContext, row: BundleRow): Promise<boolean> {
   return newest.some((loaded) => loaded.id === row.id);
 }
 
-/** Reverts every loaded bundle of the kind created after this one, newest first, then this one; returns the count. */
-async function revertFrom(ctx: JobContext, row: BundleRow): Promise<number> {
+/**
+ * Reverts every loaded bundle of the kind created after this one, newest first, then this one;
+ * returns the count and the candidacy inserts the keep rule left live.
+ */
+async function revertFrom(
+  ctx: JobContext,
+  row: BundleRow,
+): Promise<{ count: number; keptCandidacies: number }> {
   const later = await ctx.db.execute<{ id: string }>(
     sql`select id from data_bundles
         where kind = ${row.kind} and status = 'loaded' and version not like 'sample-%'
@@ -42,11 +48,12 @@ async function revertFrom(ctx: JobContext, row: BundleRow): Promise<number> {
     'objects',
   );
   // Each revert is its own transaction inside the core; a retry skips the ones already reverted.
+  let keptCandidacies = 0;
   for (const bundle of later) {
-    await revertBundle(ctx.db, bundle.id, ctx.now());
+    keptCandidacies += (await revertBundle(ctx.db, bundle.id, ctx.now())).keptCandidacies;
   }
-  await revertBundle(ctx.db, row.id, ctx.now());
-  return later.length + 1;
+  keptCandidacies += (await revertBundle(ctx.db, row.id, ctx.now())).keptCandidacies;
+  return { count: later.length + 1, keptCandidacies };
 }
 
 export const bundleRevert: JobDefinition<'bundle.revert'> = {
@@ -84,6 +91,10 @@ export const bundleRevert: JobDefinition<'bundle.revert'> = {
     // Every office's issues are rebuilt from the restored powers and its scores from the restored rows.
     await ctx.enqueue('score.issues', { scope: 'all' });
     await ctx.enqueue('score.offices', { scope: 'all', reason: 'revert' });
-    ctx.log.info('bundle.reverted', { bundleId: row.id, count: locked.value });
+    ctx.log.info('bundle.reverted', {
+      bundleId: row.id,
+      count: locked.value.count,
+      keptCandidacies: locked.value.keptCandidacies,
+    });
   },
 };

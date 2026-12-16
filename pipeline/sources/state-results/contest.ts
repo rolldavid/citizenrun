@@ -29,6 +29,7 @@ import { resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
 import { resolveOffice as resolveMd } from './contest-maps/md.ts';
 import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
+import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
 import type { ContestTally, ResultsState, StateResultsSource } from './types.ts';
 
 export type ResolvedResultContest = {
@@ -60,6 +61,7 @@ const CONTEST_MAPS: Readonly<
   MD: resolveMd,
   NC: resolveNc,
   ND: resolveNd,
+  SC: resolveSc,
   VA: resolveVa,
   WA: resolveWa,
 };
@@ -106,8 +108,9 @@ export function kindFromLabel(label: string | null): ElectionKind | null {
   // Virginia's database names its May town and city elections `Local Election`: generals of those offices.
   if (text.includes('general') || text.includes('local election')) return 'general';
   // An archive's regular election of local offices on its own date: a `Municipal Election`, Texas's
-  // `Uniform Election` (its uniform election dates) and Illinois's `Consolidated Election`.
-  if (/\b(?:municipal|uniform|consolidated) election\b/u.test(text)) return 'general';
+  // `Uniform Election` (its uniform election dates) and Illinois's `Consolidated Election`, which a
+  // county site may name `2023 Consolidated` alone.
+  if (/\b(?:(?:municipal|uniform) election|consolidated)\b/u.test(text)) return 'general';
   return null;
 }
 

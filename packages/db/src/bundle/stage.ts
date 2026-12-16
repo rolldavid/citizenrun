@@ -1,5 +1,10 @@
-import { BGeometrySchema, civicId, looksPersonal } from '@citizenrun/shared';
-import type { BGeometry, BundleManifest } from '@citizenrun/shared';
+import {
+  BGeometrySchema,
+  civicId,
+  filingRowLooksPersonal,
+  looksPersonal,
+} from '@citizenrun/shared';
+import type { BFiling, BGeometry, BundleManifest } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import {
@@ -16,6 +21,7 @@ import {
   DEFERRED_FILES,
   DEFERRED_ROW_SCHEMAS,
   FULL_FILES,
+  MATCH_FILES,
   ROW_SCHEMAS,
   SIDE_FILES,
   SIDE_ROW_ID_FIELD,
@@ -123,12 +129,41 @@ function recordSchemaFailure(report: StageReport, ref: LineRef): void {
   }
 }
 
+/** Every string of a filings row, `raw` included, by D-084's patterns; the detail names `raw.<field>` or the top-level field. */
+function scanFiling(report: StageReport, line: number, row: Record<string, unknown>): void {
+  // The row passed BFilingSchema in parseLine.
+  if (!filingRowLooksPersonal(row as BFiling)) {
+    return;
+  }
+  const fields: string[] = [];
+  for (const [field, value] of Object.entries(row)) {
+    if (field === 'raw' && isRecord(value)) {
+      for (const [inner, innerValue] of Object.entries(value)) {
+        if (anyStringPersonal(innerValue)) {
+          fields.push(`raw.${inner}`);
+        }
+      }
+    } else if (anyStringPersonal(value)) {
+      fields.push(field);
+    }
+  }
+  for (const field of fields.length === 0 ? ['raw'] : fields) {
+    if (report.personalData.length < REPORT_ENTRIES_KEPT) {
+      report.personalData.push({ file: 'filings', line, field });
+    }
+  }
+}
+
 function scanPersonal(
   report: StageReport,
   file: StagedFile,
   line: number,
   row: Record<string, unknown>,
 ): void {
+  if (file === 'filings') {
+    scanFiling(report, line, row);
+    return;
+  }
   if (ALL_STRING_FILES.has(file)) {
     for (const [field, value] of Object.entries(row)) {
       if (anyStringPersonal(value) && report.personalData.length < REPORT_ENTRIES_KEPT) {
@@ -271,6 +306,9 @@ async function checkDeferredRows(
   report: StageReport,
 ): Promise<void> {
   const schema = DEFERRED_ROW_SCHEMAS[file];
+  if (schema === undefined) {
+    return;
+  }
   let line = 0;
   let valid = 0;
   try {
@@ -292,8 +330,34 @@ async function checkDeferredRows(
 }
 
 /**
- * Stages every FULL_FILES file the manifest lists, in that order, then its SIDE_FILES; a file it does
- * not list is skipped and its table left untouched. Then checks each deferred file the manifest lists (D-958).
+ * PIPE-loader step 2: one staged row per entry of the manifest's filing_sources,
+ * `file` 'filing_sources', `line` its index, `id` null, `source_key` `<source>|<state>`, `data` the
+ * entry, so J-filings.match reads from staging which sources are `full`. Returns the rows staged.
+ */
+export async function stageFilingSources(
+  db: Db,
+  bundleId: string,
+  manifest: BundleManifest,
+): Promise<number> {
+  const entries = manifest.filing_sources;
+  for (let start = 0; start < entries.length; start += STAGE_BATCH_ROWS) {
+    const batch = entries.slice(start, start + STAGE_BATCH_ROWS);
+    await db.execute(
+      sql`insert into staging.bundle_rows (bundle_id, file, line, id, source_key, data)
+          select ${bundleId}::uuid, 'filing_sources', l.line, null, l.source_key, l.data
+          from unnest(${sql.param(batch.map((_, index) => start + index))}::int[],
+                      ${sql.param(batch.map((entry) => `${entry.source}|${entry.state}`))}::text[],
+                      ${sql.param(batch.map((entry) => JSON.stringify(entry)))}::jsonb[])
+            as l(line, source_key, data)`,
+    );
+  }
+  return entries.length;
+}
+
+/**
+ * Stages every FULL_FILES file the manifest lists, in that order, then its SIDE_FILES and its
+ * filing sources; a file it does not list is skipped and its table left untouched. Then checks each
+ * deferred file the manifest lists (D-958).
  */
 export async function stageFullFiles(
   db: Db,
@@ -308,6 +372,7 @@ export async function stageFullFiles(
       await stageRows(db, reader, bundleId, file, entry, report);
     }
   }
+  await stageFilingSources(db, bundleId, manifest);
   for (const file of DEFERRED_FILES) {
     const entry = manifest.files.find((candidate) => candidate.name === file);
     if (entry !== undefined) {
@@ -315,6 +380,63 @@ export async function stageFullFiles(
     }
   }
   return report;
+}
+
+/** The bundle's files no longer match the manifest it was loaded from: restaging cannot succeed (a permanent failure). */
+export class BundleRestageError extends Error {
+  override readonly name = 'BundleRestageError';
+}
+
+/** Deletes the bundle's staged rows of the files J-filings.match reads (MATCH_FILES). */
+export async function clearMatchStaging(db: Db, bundleId: string): Promise<void> {
+  // index: bundle_rows pkey (bundle_id, file prefix)
+  await db.execute(
+    sql`delete from staging.bundle_rows
+        where bundle_id = ${bundleId}::uuid and file in ${[...MATCH_FILES]}`,
+  );
+}
+
+/**
+ * Stages the bundle's `filings`, `results` and `filing_sources` rows again, as step 2 stages them,
+ * after a crash emptied the unlogged staging table (J-filings.match step 3). Rows of other bundles
+ * stay. A manifest that no longer reads, a checksum, a schema or a personal-data failure clears
+ * what it staged and throws BundleRestageError.
+ */
+export async function restageForMatch(
+  db: Db,
+  reader: BundleReader,
+  manifestPath: string,
+  bundleId: string,
+): Promise<void> {
+  let manifest: BundleManifest;
+  try {
+    manifest = await reader.readManifest(manifestPath);
+  } catch (error) {
+    if (isUnreadableManifest(error)) {
+      throw new BundleRestageError('The bundle manifest no longer reads.');
+    }
+    throw error;
+  }
+  await clearMatchStaging(db, bundleId);
+  const report = emptyStageReport();
+  for (const file of FULL_FILES) {
+    if (file !== 'results' && file !== 'filings') {
+      continue;
+    }
+    const entry = manifest.files.find((candidate) => candidate.name === file);
+    if (entry !== undefined) {
+      await stageRows(db, reader, bundleId, file, entry, report);
+    }
+  }
+  await stageFilingSources(db, bundleId, manifest);
+  if (
+    report.checksumFailures.length > 0 ||
+    report.schemaFailures.length > 0 ||
+    report.personalData.length > 0
+  ) {
+    await clearMatchStaging(db, bundleId);
+    throw new BundleRestageError('The bundle files no longer match their manifest.');
+  }
 }
 
 type GeometryRow = BGeometry & { line: number };

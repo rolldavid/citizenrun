@@ -397,3 +397,44 @@ export const committeeMemberships = pgTable(
 
 export type CommitteeMembershipRow = typeof committeeMemberships.$inferSelect;
 export type NewCommitteeMembershipRow = typeof committeeMemberships.$inferInsert;
+
+/**
+ * What an admin merge or split moved, so a split can be exact (T-person_merges). A `split` row
+ * means its two people are never matched to each other or merged automatically.
+ */
+export const personMerges = pgTable(
+  'person_merges',
+  {
+    id: uuid('id').primaryKey(),
+    kind: text('kind').notNull(),
+    fromPersonId: uuid('from_person_id').notNull(),
+    toPersonId: uuid('to_person_id').notNull(),
+    moved: jsonb('moved').$type<Record<string, unknown>>().notNull().default({}),
+    adminId: uuid('admin_id'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'person_merges_from_person_id_fkey',
+      columns: [table.fromPersonId],
+      foreignColumns: [people.id],
+    }),
+    foreignKey({
+      name: 'person_merges_to_person_id_fkey',
+      columns: [table.toPersonId],
+      foreignColumns: [people.id],
+    }),
+    foreignKey({
+      name: 'person_merges_admin_id_fkey',
+      columns: [table.adminId],
+      foreignColumns: [users.id],
+    }).onDelete('set null'),
+    check('person_merges_kind_check', sql`${table.kind} in ('merge', 'split')`),
+    check('person_merges_distinct_check', sql`${table.fromPersonId} <> ${table.toPersonId}`),
+    index('person_merges_from').on(table.fromPersonId),
+    index('person_merges_to').on(table.toPersonId),
+  ],
+);
+
+export type PersonMergeRow = typeof personMerges.$inferSelect;
+export type NewPersonMergeRow = typeof personMerges.$inferInsert;

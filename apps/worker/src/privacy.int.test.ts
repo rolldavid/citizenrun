@@ -2131,6 +2131,15 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it touches partition metadata only`,
   },
+  'filings.poll': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; it reads the filings pointer only`,
+  },
+  'filings.match': {
+    covered: false,
+    reason:
+      'reads public filing rows of a bundle; its log lines carry ids and counts only, and the core logs counts and enum values only',
+  },
   'money.poll': {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it reads the money pointer and bundle rows only`,
