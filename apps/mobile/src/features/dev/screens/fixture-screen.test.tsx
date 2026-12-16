@@ -258,15 +258,15 @@ describe('FixtureView', () => {
     }
   });
 
-  it('draws a Home fixture of the default registry inside the shell, with Home active', () => {
+  it('draws a Home fixture of the default registry inside the shell, with Home active', async () => {
     setViewport(...EXPANDED);
     renderWithProviders(<FixtureView screen="home" fixture="homeFeed" />);
-    expect(screen.getByTestId('feed.screen')).toBeTruthy();
+    expect(await screen.findByTestId('feed.screen')).toBeTruthy();
     expect(screen.getByTestId('shell.rail-home').getAttribute('aria-current')).toBe('page');
     cleanup();
     setViewport(...COMPACT);
     renderWithProviders(<FixtureView screen="home" fixture="homeFeed" />);
-    expect(screen.getByTestId('feed.screen')).toBeTruthy();
+    expect(await screen.findByTestId('feed.screen')).toBeTruthy();
     expect(screen.queryByTestId('shell.rail')).toBeNull();
   });
 
@@ -283,12 +283,12 @@ describe('FixtureView', () => {
     expect(notFound()).not.toBeNull();
   });
 
-  it('draws the root layout fixture with the one shell it brings', () => {
+  it('draws the root layout fixture with the one shell it brings', async () => {
     setViewport(...EXPANDED);
     renderWithProviders(<FixtureView screen="root-layout" fixture="rootSignedOut" />);
     expect(screen.getAllByTestId('shell.rail')).toHaveLength(1);
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(screen.getByTestId('feed.screen')).toBeTruthy();
+    expect(await screen.findByTestId('feed.screen')).toBeTruthy();
   });
 });
 
