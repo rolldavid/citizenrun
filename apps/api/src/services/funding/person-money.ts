@@ -10,6 +10,7 @@ import {
   unreconciledFilers,
 } from '@citizenrun/db/records';
 import type {
+  CategoryBreakdownRead,
   DonorEntityRow,
   FinanceFilerLinkRow,
   MoneyPersonCycleRow,
@@ -51,7 +52,7 @@ import { resolvePerson } from '../people/resolve-person.ts';
 import { loadMoneyChanges } from './changes.ts';
 import { personLobbyingLines } from './lobbying.ts';
 import { applyRaceRule } from './race.ts';
-import { buildPeriodRows } from './rows.ts';
+import { buildPeriodRows, stateEntitiesFor } from './rows.ts';
 import type { FundingReadContext, PeriodPerson, PeriodReceipt, PeriodRow } from './rows.ts';
 import { answeredScope, logUnknownAgency, personMoneyScopes, scopeFacts } from './scopes.ts';
 import type { ScopeFacts } from './scopes.ts';
@@ -487,6 +488,8 @@ async function coveredStatePeriod(
     soFar: boolean;
     links: readonly FinanceFilerLinkRow[];
     receipts: readonly PeriodReceipt[];
+    entities: ReadonlyMap<string, DonorEntityRow>;
+    sourceRows: readonly CategoryBreakdownRead[];
     changes: MoneyChanges;
     scope: ScopeFacts;
     scheme: ReadonlyMap<string, SchemeEntry>;
@@ -498,17 +501,12 @@ async function coveredStatePeriod(
     person,
     cycle,
     electionsInCycle: null,
-    links: input.links.filter((l) => l.cycle === cycle),
+    links: input.links,
     receipts: input.receipts,
+    stateEntities: input.entities,
     changes: input.changes,
     scope: input.scope,
     stateWindow: stateWindowOf(pc),
-  });
-  // D-946: the period's breakdowns by the givers' category in its own scope, as for federal.
-  const sourceRows = await categoryBreakdownsFor(tx, {
-    personId: person.id,
-    scope: input.scope.scope,
-    cycle,
   });
   return {
     cycle,
@@ -525,7 +523,7 @@ async function coveredStatePeriod(
     registrantTotal: null,
     individualsTotal: null,
     platformTotals: [],
-    sources: toMoneySources(sourceRows, input.scheme, ctx.log),
+    sources: toMoneySources(input.sourceRows, input.scheme, ctx.log),
     groups: groupsOf(
       person.name,
       [...built.rows].sort((a, b) => compareRows(a.order, b.order)),
@@ -634,6 +632,16 @@ async function federalPeriods(
   return { periods, notShownCount: new Set(unreconciled.map((f) => f.entityId)).size };
 }
 
+function byCycle<T extends { cycle: number }>(rows: readonly T[]): Map<number, T[]> {
+  const groups = new Map<number, T[]>();
+  for (const row of rows) {
+    const group = groups.get(row.cycle) ?? [];
+    group.push(row);
+    groups.set(row.cycle, group);
+  }
+  return groups;
+}
+
 /** The periods of a state scope: rows through the person's state filer links of that scope only. */
 async function statePeriods(
   tx: Db | Tx,
@@ -650,13 +658,20 @@ async function statePeriods(
     kept.map((c) => c.cycle),
   );
   const coveredLinks = links.filter((l) => coveredCycles.includes(l.cycle));
-  const [receipts, schemeRows] = await Promise.all([
+  const [receipts, schemeRows, breakdowns] = await Promise.all([
     stateReceiptsThroughLinks(tx, facts.scope, stateReachOf(coveredLinks)),
     coveredCycles.length === 0 ? Promise.resolve([]) : donorCategoryScheme(tx),
+    categoryBreakdownsFor(tx, { personId: person.id, scope: facts.scope, cycles: coveredCycles }),
   ]);
   const scheme = schemeOf(schemeRows);
+  const linksByCycle = byCycle(coveredLinks);
+  const receiptsByCycle = byCycle(receipts);
+  const sourcesByCycle = byCycle(breakdowns);
   // A state scope prints no "none" (L-money-lines): no "none" key is read.
-  const changes = await loadChangesFor(tx, links, receipts, []);
+  const [changes, entities] = await Promise.all([
+    loadChangesFor(tx, links, receipts, []),
+    stateEntitiesFor(tx, receipts),
+  ]);
   const periods: MoneyPeriod[] = [];
   for (const pc of kept) {
     const coverage = coverageOf(pc.coverage);
@@ -667,8 +682,10 @@ async function statePeriods(
             person,
             pc,
             soFar,
-            links: coveredLinks,
-            receipts,
+            links: linksByCycle.get(pc.cycle) ?? [],
+            receipts: receiptsByCycle.get(pc.cycle) ?? [],
+            sourceRows: sourcesByCycle.get(pc.cycle) ?? [],
+            entities,
             changes,
             scope: facts,
             scheme,

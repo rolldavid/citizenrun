@@ -619,6 +619,21 @@ describe('GET /v1/people/:id/record/:issueId/votes: local lists and earlier offi
     }
   });
 
+  it('pages only votes inside the earlier membership, including both endpoints', async () => {
+    await zzOn();
+    await db.execute(
+      sql`update record_body_members set first_day = '2021-03-11', last_day = '2021-03-12'
+          where body_id = ${m.earlierBodyId} and person_id = ${m.member.id}`,
+    );
+    const query = `?bodyKey=${m.earlierBodyKey}&limit=1`;
+    const first = await page(m.member.id, query);
+    expect(first.items).toMatchObject([{ date: '2021-03-12', counted: true }]);
+    expect(first.nextCursor).toBeTruthy();
+    const last = await page(m.member.id, `${query}&cursor=${first.nextCursor ?? ''}`);
+    expect(last.items).toMatchObject([{ date: '2021-03-11', counted: true }]);
+    expect(last.nextCursor).toBeNull();
+  });
+
   it("an earlier body's rows are listed under its name and filtered by its key", async () => {
     await zzOn();
     const rows = (await page(m.member.id, `?bodyKey=${m.earlierBodyKey}`)).items;

@@ -5,7 +5,7 @@ import {
   receiptsThroughLinks,
   stateReceiptsThroughLinks,
 } from '@citizenrun/db/records';
-import { MoneyChannelSchema, RecipientKindSchema } from '@citizenrun/shared';
+import { ApiError, MoneyChannelSchema, RecipientKindSchema } from '@citizenrun/shared';
 import type { MoneyChannel, MoneyRow, MoneyRowPage, RecipientKind } from '@citizenrun/shared';
 import {
   compareRows,
@@ -28,7 +28,7 @@ import {
 } from './person-money.ts';
 import { applyRaceRule } from './race.ts';
 import { buildPeriodRows } from './rows.ts';
-import type { FundingReadContext, PeriodReceipt } from './rows.ts';
+import type { FundingReadContext, PeriodReceipt, PeriodRow } from './rows.ts';
 import { answeredScope, logUnknownAgency, personMoneyScopes, scopeFacts } from './scopes.ts';
 
 // E-FND-02: every listed row of a person in one period, channel list and recipient kind, in the
@@ -38,7 +38,7 @@ import { answeredScope, logUnknownAgency, personMoneyScopes, scopeFacts } from '
 const FEDERAL = 'federal';
 
 /** The cursor of E-FND-02: channel index, giving committee's FEC id or '', state donor name or '' (16), election index or -1, row key. */
-const MoneyRowCursorSchema = z.object({
+const OrderCursorSchema = z.object({
   c: z
     .number()
     .int()
@@ -54,9 +54,20 @@ const MoneyRowCursorSchema = z.object({
   k: z.string().min(1).max(300),
 });
 
+// A full order key can exceed L-cursor's limit. The ASCII receipt key locates the row
+// in the request's listed rows without truncating the donor name or the tie-breaker.
+const ReceiptCursorSchema = z.strictObject({ receipt: OrderCursorSchema.shape.k });
+const MoneyRowCursorSchema = z.union([OrderCursorSchema, ReceiptCursorSchema]);
 type MoneyRowCursor = z.infer<typeof MoneyRowCursorSchema>;
 
-function orderKeyOf(cursor: MoneyRowCursor): RowOrderKey {
+function orderKeyOf(cursor: MoneyRowCursor, rows: readonly PeriodRow[]): RowOrderKey {
+  if ('receipt' in cursor) {
+    const anchor = rows.find((r) => r.order.key === cursor.receipt);
+    if (anchor === undefined) {
+      throw new ApiError('invalid_cursor');
+    }
+    return anchor.order;
+  }
   const channel = MONEY_CHANNELS[cursor.c] ?? 'direct';
   // A cursor issued before the name key reads `n` as '': right for every federal row.
   const donorName = cursor.n ?? '';
@@ -70,13 +81,14 @@ function orderKeyOf(cursor: MoneyRowCursor): RowOrderKey {
 }
 
 function cursorOf(order: RowOrderKey): string {
-  return encodeCursor(MoneyRowCursorSchema, {
+  const cursor = encodeCursor(OrderCursorSchema, {
     c: channelIndex(order.channel),
     f: order.committeeFecId ?? '',
     n: order.donorName ?? '',
     e: order.election === null ? -1 : ELECTION_ORDER.indexOf(order.election),
     k: order.key,
   });
+  return cursor.length <= 512 ? cursor : encodeCursor(ReceiptCursorSchema, { receipt: order.key });
 }
 
 function keptKind(channel: string, stored: string | null, wanted: RecipientKind): boolean {
@@ -153,9 +165,11 @@ export async function buildMoneyRowPage(
     stateWindow: facts.isState ? stateWindowOf(pc) : null,
   });
   const committees = query.committees === null ? null : new Set(query.committees);
-  const start = after === null ? null : orderKeyOf(after);
-  const listed = built.rows
-    .filter((r) => committees === null || committees.has(r.row.committee.key))
+  const eligible = built.rows.filter(
+    (r) => committees === null || committees.has(r.row.committee.key),
+  );
+  const start = after === null ? null : orderKeyOf(after, eligible);
+  const listed = eligible
     .sort((a, b) => compareRows(a.order, b.order))
     .filter((r) => start === null || compareRows(r.order, start) > 0);
   const page = listed.slice(0, query.limit);

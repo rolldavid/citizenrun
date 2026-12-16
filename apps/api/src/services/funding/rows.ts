@@ -138,7 +138,7 @@ function comparisonKey(entityId: string, cycle: number, channel: string, group: 
 }
 
 type Lookups = {
-  entities: Map<string, DonorEntityRow>;
+  entities: ReadonlyMap<string, DonorEntityRow>;
   filers: Map<string, MoneyFilerRow>;
   comparisons: Map<string, ComparisonRow>;
   filings: Map<number, FilingRow>;
@@ -150,17 +150,17 @@ async function loadLookups(
   receipts: readonly PeriodReceipt[],
   linkByKey: ReadonlyMap<string, FinanceFilerLinkRow>,
   isState: boolean,
+  stateEntities?: ReadonlyMap<string, DonorEntityRow>,
 ): Promise<Lookups> {
-  const entityIds = [...new Set(receipts.map((r) => r.entityId))];
   if (isState) {
-    const entities = await entitiesByIds(tx, entityIds);
     return {
-      entities: new Map(entities.map((e) => [e.id, e])),
+      entities: stateEntities ?? (await stateEntitiesFor(tx, receipts)),
       filers: new Map(),
       comparisons: new Map(),
       filings: new Map(),
     };
   }
+  const entityIds = [...new Set(receipts.map((r) => r.entityId))];
   const fileNumbers = [...new Set(receipts.flatMap((r) => r.sourceFiles ?? []))];
   const comparisonKeys = new Map<
     string,
@@ -192,6 +192,15 @@ async function loadLookups(
     ),
     filings: new Map(filings.map((f) => [f.fileNumber, f])),
   };
+}
+
+/** State donors for all the requested periods, including the single period of a rows page. */
+export async function stateEntitiesFor(tx: Db | Tx, receipts: readonly PeriodReceipt[]) {
+  const entities = await entitiesByIds(
+    tx,
+    receipts.map((r) => r.entityId),
+  );
+  return new Map(entities.map((e) => [e.id, e]));
 }
 
 type Prepared = MoneyRowInput & { entityId: string; noticeCents: number | null };
@@ -370,6 +379,7 @@ export async function buildPeriodRows(
     scope: ScopeFacts;
     /** A state period's person-cycle window_from and window_to; null for federal. */
     stateWindow: { from: string; to: string } | null;
+    stateEntities?: ReadonlyMap<string, DonorEntityRow>;
   },
 ): Promise<{ rows: PeriodRow[]; listedSpendingRows: number; heldSpendingRows: number }> {
   const { person, cycle, links, changes } = input;
@@ -380,7 +390,7 @@ export async function buildPeriodRows(
     return { rows: [], listedSpendingRows: 0, heldSpendingRows: 0 };
   }
   const linkByKey = new Map(links.map((l) => [l.sourceKey, l]));
-  const lookups = await loadLookups(tx, cycle, receipts, linkByKey, isState);
+  const lookups = await loadLookups(tx, cycle, receipts, linkByKey, isState, input.stateEntities);
   const prepared = receipts.flatMap((r) => {
     const entity = lookups.entities.get(r.entityId);
     const row =

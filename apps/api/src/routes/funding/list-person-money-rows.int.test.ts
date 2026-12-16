@@ -27,7 +27,11 @@ import {
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
 import type { WorkedExamples } from '../../services/funding/testing/worked-examples.ts';
-import { insertM16FundingFixture } from '../../services/funding/testing/m16-funding-fixture.ts';
+import {
+  insertM16FundingFixture,
+  stateDonor,
+  stateRow,
+} from '../../services/funding/testing/m16-funding-fixture.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
@@ -391,6 +395,50 @@ describe('GET /v1/people/:id/money/rows, state scopes and Form 3L rows', () => {
     } while (cursor !== null);
     expect(pages).toBe(3);
     expect(seen).toEqual(all.items.map((r) => r.key));
+  });
+
+  it('pages long state keys and ASCII and multibyte donor names without losing ties', async () => {
+    const db = testApp.deps.db;
+    const m = await insertM16FundingFixture(db);
+    await turnFundingOn(testApp);
+    const expected: string[] = [];
+    for (const [suffix, name] of [
+      ['z', 'Fixture A' + 'a'.repeat(172)],
+      ['a', 'Fixture B' + 'é'.repeat(180)],
+      ['b', 'Fixture B' + 'É'.repeat(180)],
+    ] as const) {
+      const slug = `fixture-${'x'.repeat(170)}-${suffix}`;
+      const key = await stateRow(db, {
+        state: 'WA',
+        cycle: 2026,
+        filerId: 'FIXTURE-WA-1',
+        entity: await stateDonor(db, 'WA', slug, name),
+        channel: 'state_direct',
+        cents: 150_000,
+        count: 1,
+        url: `https://data.wa.gov/fixture-report/${suffix}`,
+      });
+      expect(key.length).toBeGreaterThanOrEqual(220);
+      expected.push(key);
+    }
+    const query = `?scope=WA&cycle=2026${STATE}&limit=1`;
+    let cursor: string | null = null;
+    for (const key of [m.keys.waGuild, ...expected, m.keys.waBuilders, m.keys.waCouncil]) {
+      const page: MoneyRowPage = await pageOf(
+        m.waLegislator.id,
+        query + (cursor === null ? '' : `&cursor=${cursor}`),
+      );
+      expect(page.items.map((row) => row.key)).toEqual([key]);
+      cursor = page.nextCursor;
+      if (key === expected[0]) {
+        const otherPeriod = query.replace('cycle=2026', 'cycle=2025');
+        await expectEnvelope(
+          await get(m.waLegislator.id, `${otherPeriod}&cursor=${cursor ?? ''}`),
+          'invalid_cursor',
+        );
+      }
+    }
+    expect(cursor).toBeNull();
   });
 
   it('a cursor issued before the name key still pages federal rows', async () => {

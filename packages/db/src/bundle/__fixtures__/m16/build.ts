@@ -740,7 +740,7 @@ function addLocalList(w: M16World, rows: RecordsRows): void {
         quote_source: 'text',
         method: 'tag_only',
         status: 'tagged',
-        rubric_version: FIXTURE_RUBRIC_VERSION,
+        rubric_version: null,
         model: 'fixture-model',
         audited_on: null,
         checked_at: FIXTURE_RECORDS_CHECKED_AT,

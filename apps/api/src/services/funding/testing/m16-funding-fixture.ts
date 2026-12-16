@@ -97,7 +97,7 @@ function refOf(p: FixturePerson): PersonRef {
   return { id: p.id, sourceKey: p.key };
 }
 
-async function stateDonor(
+export async function stateDonor(
   db: Db,
   state: string,
   slug: string,
@@ -114,7 +114,7 @@ async function stateDonor(
   });
 }
 
-async function stateLink(
+export async function stateLink(
   db: Db,
   person: FixturePerson,
   input: { state: string; filerId: string; name: string; cycle: number; method?: string },
@@ -141,7 +141,7 @@ async function stateLink(
 }
 
 /** One state row of a scope, found through the state filer id of a link. */
-async function stateRow(
+export async function stateRow(
   db: Db,
   input: {
     state: string;

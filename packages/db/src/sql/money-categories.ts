@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 
 // The donor category reads (T-donor_categories, T-money_category_breakdowns; D-946): one person's
-// period or one committee at a time, never a list, and the published scheme. Each function is one
+// periods or one committee at a time, never a list, and the published scheme. Each function is one
 // statement and names the index it uses. Nothing here writes, sorts or filters by these values.
 
 /** One stored line of a breakdown, joined to its scheme row; name, kind and sort are null for a code the scheme lacks. */
@@ -121,18 +121,22 @@ function breakdownOf(row: CategoryBreakdownDbRow): CategoryBreakdownRead {
   };
 }
 
-/** A person's breakdowns of one scope and period: at most one per giver kind, individuals first. */
+/** A person's breakdowns in one scope, individuals first within each requested period. */
 export async function categoryBreakdownsFor(
   db: Db | Tx,
-  input: { personId: string; scope: string; cycle: number },
+  input: { personId: string; scope: string } & ({ cycle: number } | { cycles: readonly number[] }),
 ): Promise<CategoryBreakdownRead[]> {
+  const cycles = 'cycles' in input ? input.cycles : [input.cycle];
+  if (cycles.length === 0) {
+    return [];
+  }
   // index: money_category_breakdowns_person; donor_categories_pkey
   const rows = await db.execute<CategoryBreakdownDbRow>(
     sql`select ${BREAKDOWN_COLUMNS}
         from money_category_breakdowns b
         where b.person_id = ${input.personId}::uuid and b.scope = ${input.scope}
-          and b.cycle = ${input.cycle}
-        order by b.givers desc, b.source_key`,
+          and b.cycle = any(${sql.param([...cycles])}::int[])
+        order by b.cycle desc, b.givers desc, b.source_key`,
     'objects',
   );
   return rows.map(breakdownOf);

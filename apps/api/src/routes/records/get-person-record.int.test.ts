@@ -729,6 +729,39 @@ describe('GET /v1/people/:id/record: earlier offices, local lists and the fixed 
     expect(families[0]?.lines[0]?.template).toBe('record.all_for');
   });
 
+  it('clips earlier votes and absences to the reviewed days before recomputing the family', async () => {
+    await m16();
+    await db.execute(
+      sql`update record_body_members set first_day = '2021-03-11', last_day = '2021-03-15'
+          where body_id = ${m.earlierBodyId} and person_id = ${m.member.id}`,
+    );
+    await db.execute(
+      sql`update position_claim_evidence set vote = 'absent', counted = false
+          where claim_id = (select id from position_claims where source_key = ${m.earlierFamilyClaimKey})
+            and ordinal in (1, 3)`,
+    );
+    await db.execute(
+      sql`update position_claims set not_voting = 2 where source_key = ${m.earlierFamilyClaimKey}`,
+    );
+    const topic = topicOf(await record(m.member.id));
+    expect(topic.listedCount).toBe(13);
+    expect(topic.families[0]?.mCounted).toBe(6);
+    expect(topic.families[1]).toMatchObject({
+      mCounted: 4,
+      notVoting: 1,
+      heldCount: 0,
+      advances: { for: 3, of: 4 },
+      reverses: { of: 0 },
+    });
+    await db.execute(
+      sql`update record_body_members set first_day = '2022-01-01', last_day = '2022-12-31'
+          where body_id = ${m.earlierBodyId} and person_id = ${m.member.id}`,
+    );
+    const empty = await record(m.member.id);
+    expect(empty.bodies[1]?.years).toBeNull();
+    expect(topicOf(empty).families.map((family) => family.bodyKey)).toEqual(['us-house']);
+  });
+
   it('an earlier body shown listed gives its rows and no family', async () => {
     await m16({ earlierStage: 'listed' });
     const body = await record(m.member.id);

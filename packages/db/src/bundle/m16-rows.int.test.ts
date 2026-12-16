@@ -394,9 +394,10 @@ describe('the records bundle with a local body, tag-only labels and an earlier o
       yes_means: string | null;
       clean: string | null;
       country: string | null;
+      rubric_version: string | null;
       status: string;
     }>(
-      sql`select source_key, family_id::text, yes_means, clean, country, status from measure_labels
+      sql`select source_key, family_id::text, yes_means, clean, country, rubric_version, status from measure_labels
           where method = 'tag_only' order by source_key`,
       'objects',
     );
@@ -410,6 +411,7 @@ describe('the records bundle with a local body, tag-only labels and an earlier o
         yes_means: null,
         clean: null,
         country: null,
+        rubric_version: null,
         status: 'tagged',
       });
     }

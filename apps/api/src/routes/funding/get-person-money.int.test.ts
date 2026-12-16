@@ -1,5 +1,6 @@
 import {
   insertDonorEntity,
+  insertMoneyCategoryBreakdown,
   insertMoneyReceipt,
   insertPerson,
   insertRecordHold,
@@ -33,7 +34,11 @@ import {
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
 import type { WorkedExamples } from '../../services/funding/testing/worked-examples.ts';
-import { insertM16FundingFixture } from '../../services/funding/testing/m16-funding-fixture.ts';
+import {
+  insertM16FundingFixture,
+  stateLink,
+  stateRow,
+} from '../../services/funding/testing/m16-funding-fixture.ts';
 import type { M16FundingFixture } from '../../services/funding/testing/m16-funding-fixture.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -965,6 +970,44 @@ describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform tota
     const one = await moneyOf(m.memberF.id);
     expect(periodOf(one).platformTotals).toHaveLength(1);
     expect(testApp.statementCount()).toBe(two);
+  });
+
+  it('batches state donors and breakdowns across populated and empty covered periods', async () => {
+    const db = testApp.deps.db;
+    const person = m.waLegislator;
+    const account = { state: 'WA', cycle: 2025, filerId: 'FIXTURE-WA-EARLIER' };
+    await stateLink(db, person, { ...account, name: 'Fixture Earlier Campaign' });
+    await insertMoneyCategoryBreakdown(db, {
+      person: { id: person.id, sourceKey: person.key },
+      scope: 'WA',
+      cycle: 2025,
+      withheld: 'few_contributors',
+      baseCents: null,
+      lines: [],
+      smallerCents: null,
+      notClassifiedCents: null,
+    });
+    await moneyOf(person.id);
+    await moneyOf(person.id, '?scope=WA&cycle=2026');
+    const oneCount = testApp.statementCount();
+    const empty = await moneyOf(person.id);
+    expect(testApp.statementCount()).toBe(oneCount);
+    expect(rowsOf(periodOf(empty, 2025))).toEqual([]);
+    expect(periodOf(empty, 2025).sources?.individualsWithheld).toBe('few_contributors');
+    expect(periodOf(empty, 2026).sources).toBeNull();
+
+    const key = await stateRow(db, {
+      ...account,
+      entity: await insertStateDonor(db, 'WA', 'fixture-earlier-donor'),
+      channel: 'state_direct',
+      cents: 150_000,
+      count: 1,
+      url: 'https://data.wa.gov/fixture-report/25',
+    });
+    const both = await moneyOf(person.id);
+    expect(testApp.statementCount()).toBe(oneCount);
+    expect(rowsOf(periodOf(both, 2025)).map((r) => r.key)).toEqual([key]);
+    expect(periodOf(both, 2026)).toEqual(periodOf(empty, 2026));
   });
 
   it('twenty state rows load in the same number of statements as one', async () => {

@@ -619,7 +619,7 @@ export async function personLabelledVotes(
   if (q.bodyIds.length === 0) {
     return [];
   }
-  // index: member_votes_person, roll_calls primary key, measure_labels_measure
+  // index: member_votes_person, roll_calls primary key, measure_labels_measure, record_body_members_body_person_key
   const rows = await db.execute<LabelledVoteDbRow>(
     sql`select mv.option, rc.id as roll_call_id, rc.source_key as roll_call_key, rc.body_id,
                rc.vote_date, rc.motion_text, rc.kind, rc.yes_relation, rc.fast_track_statute,
@@ -636,6 +636,8 @@ export async function personLabelledVotes(
                mv2.version_code as label_version_code
         from member_votes mv
         join roll_calls rc on rc.id = mv.roll_call_id
+        left join record_body_members prior on prior.body_id = rc.body_id
+          and prior.person_id = mv.person_id and not prior.is_current
         join measures m on m.id = rc.measure_id
         join measure_labels ml on ml.measure_id = rc.measure_id
           and ml.status in ('tagged', 'audited') and ml.method <> 'title_only'
@@ -643,6 +645,7 @@ export async function personLabelledVotes(
         left join issue_families f on f.id = ml.family_id
         where mv.person_id = ${q.personId}
           and rc.body_id = any(${sql.param([...q.bodyIds])}::uuid[])
+          and (prior.body_id is null or rc.vote_date between prior.first_day and prior.last_day)
           and (${q.issueId}::text is null or ml.issue_id = ${q.issueId}::text)`,
     'objects',
   );
@@ -791,16 +794,22 @@ export async function claimsWithEvidence(
   if (claims.length === 0) {
     return [];
   }
-  // index: position_claim_evidence primary key
+  // index: position_claim_evidence primary key, position_claims_pkey, record_body_members_body_person_key
   const evidence = await db.execute<EvidenceDbRow>(
     sql`select e.claim_id, e.ordinal, e.type, e.counted, e.vote, e.yes_means,
                rc.source_key as roll_call_key, rc.vote_date, rc.kind as roll_call_kind, rc.passed,
                coalesce(rm.source_key, mm.source_key) as measure_key, e.measure_label_id
         from position_claim_evidence e
+        join position_claims pc on pc.id = e.claim_id
+        left join record_body_members prior on prior.body_id = pc.body_id
+          and prior.person_id = pc.person_id and not prior.is_current
         left join roll_calls rc on rc.id = e.roll_call_id
         left join measures rm on rm.id = rc.measure_id
         left join measures mm on mm.id = e.measure_id
         where e.claim_id = any(${sql.param(claims.map((claim) => claim.id))}::uuid[])
+          and (pc.kind <> 'prior_office_votes' or
+               (e.person_id = prior.person_id and rc.body_id = prior.body_id
+                and rc.vote_date between prior.first_day and prior.last_day))
         order by e.claim_id, e.ordinal`,
     'objects',
   );
@@ -823,25 +832,35 @@ export async function claimsWithEvidence(
     });
     byClaim.set(row.claim_id, list);
   }
-  return claims.map((row) => ({
-    id: row.id,
-    sourceKey: row.source_key,
-    personId: row.person_id,
-    personKey: row.person_key,
-    bodyId: row.body_id,
-    bodyKey: row.body_key,
-    issueId: row.issue_id,
-    familyId: row.family_id,
-    familyKey: row.family_key,
-    kind: row.kind,
-    notVoting: row.not_voting,
-    mCounted: row.m_counted,
-    windowFrom: dateText(row.window_from) ?? '',
-    windowTo: dateText(row.window_to) ?? '',
-    ruleVersion: row.rule_version,
-    rubricVersion: row.rubric_version,
-    evidence: byClaim.get(row.id) ?? [],
-  }));
+  // Earlier-office absences are the uncounted roll calls in the reviewed service, just
+  // as the counted votes come only from that service. Drop a claim with no evidence left.
+  return claims.flatMap((row) => {
+    const items = byClaim.get(row.id) ?? [];
+    const prior = row.kind === 'prior_office_votes';
+    if (prior && items.length === 0) {
+      return [];
+    }
+    const counted = prior ? items.filter((item) => item.counted).length : row.m_counted;
+    return {
+      id: row.id,
+      sourceKey: row.source_key,
+      personId: row.person_id,
+      personKey: row.person_key,
+      bodyId: row.body_id,
+      bodyKey: row.body_key,
+      issueId: row.issue_id,
+      familyId: row.family_id,
+      familyKey: row.family_key,
+      kind: row.kind,
+      notVoting: prior ? items.length - counted : row.not_voting,
+      mCounted: counted,
+      windowFrom: dateText(row.window_from) ?? '',
+      windowTo: dateText(row.window_to) ?? '',
+      ruleVersion: row.rule_version,
+      rubricVersion: row.rubric_version,
+      evidence: items,
+    };
+  });
 }
 
 export type FamilyRow = {
