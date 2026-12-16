@@ -9,8 +9,8 @@ import {
   senateOffice,
   thousand,
   worldOf,
-} from './__fixtures__/win-benchmarks/world.ts';
-import type { WinnerSpec } from './__fixtures__/win-benchmarks/world.ts';
+} from './__fixtures__/win-benchmarks/zz-world.ts';
+import type { WinnerSpec } from './__fixtures__/win-benchmarks/zz-world.ts';
 import {
   WIN_BENCHMARK_MIN_SAMPLE,
   WinBenchmarkReportSchema,
