@@ -126,6 +126,15 @@ import type { HolderIndex } from './executive-holders.ts';
 import { EXECUTIVE_STAGE, latestExecutiveOutput } from './executive-io.ts';
 import { applyVisibility } from './bundle-visibility.ts';
 import {
+  POSITION_SUMMARIES_FILE,
+  encodePositionSummaries,
+  positionSummariesFingerprint,
+  positionSummaryCandidates,
+  resolvableSummaries,
+} from './summary-bundle.ts';
+import { loadMeasureSource } from './summary-measure.ts';
+import type { MeasureSource } from './summary-measure.ts';
+import {
   encodeRecordsFiles,
   filePath,
   localMeasureParts,
@@ -150,6 +159,8 @@ export type RecordsBundleOptions = {
   readonly inputs?: RecordsBundleInputs;
   /** data/sources.yaml; read from `data/` when absent. */
   readonly sources?: SourcesFile;
+  /** The position summaries' pairs (PIPE-ai-summary); read only when a findings file exists. */
+  readonly summarySource?: (ctx: RunContext) => Promise<MeasureSource>;
 };
 
 export type RecordsBundleOutcome = { result: StageResult; published: string | null };
@@ -922,6 +933,8 @@ export async function runRecordsBundle(
 
   // 3. Nothing new: the last good bundle stays.
   const executive = await loadExecutiveParts(ctx, loaded.outputs);
+  // PIPE-ai-summary: the current pairs' summaries are an input of their own.
+  const summaries = await positionSummaryCandidates(ctx, opts.summarySource ?? loadMeasureSource);
   const fingerprint = Object.fromEntries(
     Object.entries({
       ...(await inputFingerprint(ctx, {
@@ -934,6 +947,9 @@ export async function runRecordsBundle(
       })),
       ...loaded.service.fingerprint,
       ...executive.fingerprint,
+      ...(summaries.rows.length === 0
+        ? {}
+        : { [POSITION_SUMMARIES_FILE]: positionSummariesFingerprint(summaries.rows) }),
     }).sort(([a], [b]) => byteOrder(a, b)),
   );
   const last = await ctx.bucket.readIndexFile(lastBundleKey(), LastRecordsBundleSchema);
@@ -1074,6 +1090,23 @@ export async function runRecordsBundle(
       part: '',
       path: filePath('person_documents', ''),
       ...encodePersonDocuments(documents.rows),
+    });
+    // PIPE-ai-summary step 8: every bundle carries the file, so a summary gone is removed.
+    const shipped = resolvableSummaries(summaries.rows, {
+      ...rows,
+      executive_actions: executive.parts.flatMap((part) => part.rows),
+      executive_action_labels: executive.parts.flatMap((part) => part.labels),
+    });
+    ctx.log.info('records.position_summaries', {
+      rows: shipped.rows.length,
+      unresolved: shipped.unresolved,
+      stale: summaries.stale,
+    });
+    encoded.push({
+      name: POSITION_SUMMARIES_FILE,
+      part: '',
+      path: filePath(POSITION_SUMMARIES_FILE, ''),
+      ...encodePositionSummaries(shipped.rows),
     });
     // The manifest lists the files in the load order (stable: parts keep their order).
     encoded.sort((a, b) => loadOrder(a.name) - loadOrder(b.name));

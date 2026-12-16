@@ -13,6 +13,9 @@ import { repoRoot } from '../lib/paths.ts';
 import { runStage } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { labelQueueKey, runLabelSubmit } from '../records/label-queue.ts';
+import { loadMeasureSource } from '../records/summary-measure.ts';
+import type { MeasureSource } from '../records/summary-measure.ts';
+import { runSummarySubmit } from '../records/summary-queue.ts';
 import type { LabelResolver, LabelSubmitDeps } from '../records/label-queue.ts';
 import { s06Extract } from '../stages/s06-extract.ts';
 import { listOpenMarkers } from './batch-files.ts';
@@ -53,10 +56,19 @@ export type DonorCommandDeps = {
   readonly categoryFiles: () => Promise<CategoryFiles>;
 };
 
+/**
+ * The position summary source of `ai-submit --kind summary` (PIPE-ai-summary): the newest records
+ * build outputs and the repository's files; `loadMeasureSource` when absent.
+ */
+export type SummaryCommandDeps = {
+  readonly summaries: (ctx: RunContext) => Promise<MeasureSource>;
+};
+
 type AllDeps = AiCommandDeps &
   Partial<LabelCommandDeps> &
   Partial<MinutesCommandDeps> &
-  Partial<DonorCommandDeps>;
+  Partial<DonorCommandDeps> &
+  Partial<SummaryCommandDeps>;
 
 /** Logs `ai.skipped` once and returns true when the key is not set (D-562). */
 export function skipWithoutKey(ctx: RunContext, command: string): boolean {
@@ -120,8 +132,14 @@ function aiSetup(
   return { ai, budgetUsd };
 }
 
-const SUBMIT_USAGE = 'ai-submit [--kind pages|label|minutes|donor] [--urgent] [--dry-run]';
-const SUBMIT_KINDS: ReadonlySet<string> = new Set(['pages', 'label', 'minutes', 'donor']);
+const SUBMIT_USAGE = 'ai-submit [--kind pages|label|minutes|donor|summary] [--urgent] [--dry-run]';
+const SUBMIT_KINDS: ReadonlySet<string> = new Set([
+  'pages',
+  'label',
+  'minutes',
+  'donor',
+  'summary',
+]);
 const SUBMIT_FLAGS: ReadonlySet<string> = new Set(['kind', 'urgent']);
 /** `--urgent` takes no value: the command line hands it on as the flag `urgent` with this value. */
 const URGENT = 'urgent';
@@ -250,6 +268,33 @@ async function runDonorSubmitCommand(ctx: RunContext, deps: AllDeps): Promise<nu
   return report.exitCode;
 }
 
+/**
+ * `ai-submit --kind summary` (PIPE-ai-summary): the no_key and no_summary_budget skips first,
+ * before any bucket read; then the pipeline budget and the submit of the summaries queue on the
+ * `summaries` line.
+ */
+async function runSummarySubmitCommand(ctx: RunContext, deps: AllDeps): Promise<number> {
+  const command = 'ai-submit --kind summary';
+  if (skipWithoutKey(ctx, command)) {
+    return 0;
+  }
+  const summariesBudgetUsd = ctx.env.AI_SUMMARY_BUDGET_USD ?? null;
+  if (summariesBudgetUsd === null) {
+    ctx.log.warn('ai.skipped', { command, reason: 'no_summary_budget' });
+    return 0;
+  }
+  const setup = aiSetup(ctx, deps);
+  if (setup === 2) {
+    return 2;
+  }
+  const report = await runSummarySubmit(ctx, {
+    ...setup,
+    summariesBudgetUsd,
+    source: deps.summaries ?? loadMeasureSource,
+  });
+  return report.exitCode;
+}
+
 /** `ai-submit`, `ai-calibrate` and `ai-collect`; the command line registers every command this returns. */
 export function aiCommands(deps: AllDeps): readonly Command[] {
   return [
@@ -277,6 +322,9 @@ export function aiCommands(deps: AllDeps): readonly Command[] {
         }
         if (kind === 'donor') {
           return runDonorSubmitCommand(ctx, deps);
+        }
+        if (kind === 'summary') {
+          return runSummarySubmitCommand(ctx, deps);
         }
         if (skipWithoutKey(ctx, urgent ? 'ai-submit --urgent' : 'ai-submit')) {
           return 0;
