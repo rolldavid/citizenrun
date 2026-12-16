@@ -412,6 +412,48 @@ const CASES: Case[] = [
     fails: false,
   },
   {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/view-models/use-x.ts',
+    code: "import '@/features/office/fixtures';",
+    fails: true,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/index.ts',
+    code: "export * as xFixtures from './view-models/x.fixtures';",
+    fails: true,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/screens/a.tsx',
+    code: "import '@/lib/view-models/__fixtures__/civic';",
+    fails: true,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/screens/a.tsx',
+    code: "import { HelloCard } from '@citizenrun/cards/hello';\nexport { HelloCard };",
+    fails: true,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/dev/screen-fixtures.ts',
+    code: "import '@/features/office/fixtures';",
+    fails: false,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/fixtures.ts',
+    code: "export * as xFixtures from './view-models/x.fixtures';",
+    fails: false,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/view-models/x.fixtures.ts',
+    code: "import '@/lib/view-models/__fixtures__/civic';",
+    fails: false,
+  },
+  {
     row: 'mobile-lib',
     file: 'apps/mobile/src/lib/a.ts',
     code: "import '@/ui/tokens';",
@@ -918,6 +960,9 @@ describe('restricted imports', () => {
       imports('feature-office'),
     );
     expect(reports(configs, file, "import '@/features/office/view-models/a';")).not.toContain(
+      imports('feature-office'),
+    );
+    expect(reports(configs, file, "import '@/features/explore/fixtures';")).not.toContain(
       imports('feature-office'),
     );
   });

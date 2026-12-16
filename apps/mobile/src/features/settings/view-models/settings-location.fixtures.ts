@@ -1,4 +1,4 @@
-import { FIXTURE_DISTRICTS, FIXTURE_SUGGESTIONS } from '@/features/onboarding';
+import { FIXTURE_DISTRICTS, FIXTURE_SUGGESTIONS } from '@/features/onboarding/fixtures';
 import type { StateUnavailableViewModel } from '@/features/system';
 import { fixtureMe, noop } from '@/lib/view-models/__fixtures__/common';
 
