@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { reservationMicroUsd } from '../pricing.ts';
+import {
+  EXPECTED_SUMMARY_INPUT_TOKENS_P95,
+  EXPECTED_SUMMARY_OUTPUT_TOKENS_P95,
+  reservationMicroUsd,
+} from '../pricing.ts';
 import { fakeFetchFrom } from './__fixtures__/fake-fetch.ts';
 import { createAnthropicClient } from './client.ts';
 import { SUMMARY_SYSTEM_V1 } from './prompts/summary-v1.ts';
@@ -174,12 +178,22 @@ describe('the summary request', () => {
     expect(() => summaryCustomId('XYZ')).toThrow(RangeError);
   });
 
-  it('the reservation is the estimate at the batch input price plus max_tokens at the output price', () => {
-    expect(summaryReservationMicroUsd(1, 2_000, 400)).toBe(
-      reservationMicroUsd('claude-haiku-5-5', 'batch', 2_000, 400),
-    );
-    // 2,000 x 50,000 / 1e6 + 400 x 250,000 / 1e6 = 100 + 100
-    expect(summaryReservationMicroUsd(1, 2_000, 400)).toBe(200);
+  it('reserves batch prices for each tier, capping each estimate at its measured percentile', () => {
+    // 2,000 x 50,000 / 1e6 + 400 x 250,000 / 1e6 = 100 + 100 before caps
+    expect(reservationMicroUsd('claude-haiku-5-5', 'batch', 2_000, 400)).toBe(200);
+    for (const tier of [1, 2, 3, 4] as const) {
+      for (const [input, output] of [
+        [2_000, 400],
+        [9_000, 200],
+        [1, 1],
+      ] as const) {
+        const reservedInput = Math.min(input, EXPECTED_SUMMARY_INPUT_TOKENS_P95[tier] ?? input);
+        const reservedOutput = Math.min(output, EXPECTED_SUMMARY_OUTPUT_TOKENS_P95[tier] ?? output);
+        expect(summaryReservationMicroUsd(tier, input, output)).toBe(
+          reservationMicroUsd('claude-haiku-5-5', 'batch', reservedInput, reservedOutput),
+        );
+      }
+    }
   });
 });
 

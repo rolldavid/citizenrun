@@ -62,14 +62,14 @@ export type SummaryTierNumber = 1 | 2 | 3 | 4;
 export type SummaryTierFigures = Readonly<Record<SummaryTierNumber, number | null>>;
 /** The 95th percentile of a position summary request's input tokens, per tier (PIPE-ai-summary). */
 export const EXPECTED_SUMMARY_INPUT_TOKENS_P95: SummaryTierFigures = {
-  1: null,
+  1: 2789,
   2: null,
   3: null,
   4: null,
 }; // measured by summary-measure (D-943)
 /** The 95th percentile of a position summary request's output tokens, per tier (PIPE-ai-summary). */
 export const EXPECTED_SUMMARY_OUTPUT_TOKENS_P95: SummaryTierFigures = {
-  1: null,
+  1: 368,
   2: null,
   3: null,
   4: null,

@@ -309,7 +309,7 @@ describe('without the key', () => {
     expect(await readFile(join(scratch, 'packages', 'ai', 'pricing.ts'), 'utf8')).toBe(
       before.pricing,
     );
-    expect((await loadSummaryTiers()).enabled).toBe(false);
+    expect(await loadSummaryTiers()).toEqual(parseSummaryTiers(before.tiers));
   });
 
   it('without AI_SUMMARY_BUDGET_USD the measurement skips with no_summary_budget', async () => {

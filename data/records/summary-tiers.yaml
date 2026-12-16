@@ -1,11 +1,11 @@
 # PIPE-ai-summary: the position summary tiers (D-943). Tier 1 is federal and statewide offices, 2 the
 # state legislatures, 3 county offices, 4 every other office. Written by `summary-measure --report`;
 # enabled stays false until the measured projection of tier 1 fits AI_SUMMARY_BUDGET_USD.
-version: start
-enabled: false
+version: measured-2026-12-16
+enabled: true
 tiers:
   - tier: 1
-    on: false
+    on: true
     max_items: 40
     max_output_tokens: 400
     max_sentences: 4

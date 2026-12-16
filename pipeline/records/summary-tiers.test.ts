@@ -1,3 +1,7 @@
+import {
+  EXPECTED_SUMMARY_INPUT_TOKENS_P95,
+  EXPECTED_SUMMARY_OUTPUT_TOKENS_P95,
+} from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
 import { DataFileError } from '../lib/yaml.ts';
 import {
@@ -11,12 +15,21 @@ import {
 import type { SummaryTiersFile } from './summary-tiers.ts';
 
 describe('data/records/summary-tiers.yaml', () => {
-  it('holds the four tiers, each off, and enabled false until a measurement sets them', async () => {
+  it('enables only a consecutive set of measured tiers, starting with tier 1', async () => {
     const file = await loadSummaryTiers();
-    expect(file.enabled).toBe(false);
     expect(file.tiers.map((row) => row.tier)).toEqual([1, 2, 3, 4]);
-    expect(file.tiers.every((row) => !row.on)).toBe(true);
-    expect(tierIsOn(file, 1)).toBe(false);
+    expect(file.enabled).toBe(file.tiers[0]?.on);
+    if (file.version === 'start') expect(file.enabled).toBe(false);
+    let previousOn = file.enabled;
+    for (const row of file.tiers) {
+      if (row.on) {
+        expect(previousOn).toBe(true);
+        expect(EXPECTED_SUMMARY_INPUT_TOKENS_P95[row.tier]).toBeGreaterThan(0);
+        expect(EXPECTED_SUMMARY_OUTPUT_TOKENS_P95[row.tier]).toBeGreaterThan(0);
+      }
+      expect(tierIsOn(file, row.tier)).toBe(row.on);
+      previousOn = row.on;
+    }
   });
 
   it('the starting values are the plan defaults when no measurement has run', async () => {
