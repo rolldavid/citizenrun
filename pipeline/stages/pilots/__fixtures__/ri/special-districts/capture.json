@@ -1,0 +1,26 @@
+{
+  "state": "RI",
+  "counties": [
+    "44001",
+    "44003",
+    "44007",
+    "44009"
+  ],
+  "captured_at": "2026-12-16T10:45:10.077Z",
+  "stage1_finished_at": "2026-12-14T05:04:58.599Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 25,
+    "districts": 29,
+    "district_fallbacks": 24,
+    "geometry": 29,
+    "listing": 24,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 24 special districts chosen by PID6 in four counties: blocks of the fragment and kinds no block classifies.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}
