@@ -41,11 +41,17 @@ const BLOCK_GEOID = /^\d{15}$/;
  * `-`, `.` and `/` some states' codes carry (`VTD-27`, `0011-N`, `01-.12`).
  */
 const VTD_CODE = /^[0-9A-Za-z./-]{6}$/;
-const VTD_GEOID = /^\d{5}[0-9A-Za-z./-]{6}$/;
 const NAME_MAX = 150;
 const DBF_PREFIX = 32;
 const DBF_FIELD = 32;
 const DBF_FIELD_END = 0x0d;
+
+/** One state's skipped codes. Retain block IDs for duplicate and block-table checks only. */
+export class VtdCodeSkips {
+  features = 0;
+  readonly blocks = new Set<string>();
+  readonly counties = new Set<string>();
+}
 
 /** A VTD20 or block assignment file whose layout or values are not the recorded ones. */
 export class VtdFormatError extends Error {
@@ -233,7 +239,7 @@ function hasControl(text: string): boolean {
   return false;
 }
 
-/** One feature's attributes, checked: GEOID20 is STATEFP20 and COUNTYFP20 and a six-character code. */
+/** Check every attribute and the GEOID20 prefix before deciding whether to skip its code. */
 function attributes(properties: Record<string, unknown>): Attributes {
   const state = fieldText(properties, 'STATEFP20');
   const county = fieldText(properties, 'COUNTYFP20');
@@ -245,7 +251,7 @@ function attributes(properties: Record<string, unknown>): Attributes {
       'a voting district has no two-digit STATEFP20 or three-digit COUNTYFP20',
     );
   }
-  if (!VTD_GEOID.test(geoid20) || !geoid20.startsWith(`${state}${county}`)) {
+  if (!geoid20.startsWith(`${state}${county}`)) {
     throw new VtdFormatError(`GEOID20 ${geoid20.slice(0, 20)} is not its state, county and code`);
   }
   if (flag !== 'A' && flag !== 'P') {
@@ -269,30 +275,36 @@ function outputJson(output: Record<string, Uint8Array | string>): unknown {
   ) as unknown;
 }
 
-function featureProperties(json: unknown): Record<string, unknown>[] {
+function featuresOf(json: unknown): unknown[] {
   const features =
     typeof json === 'object' && json !== null && 'features' in json ? json.features : null;
   if (!Array.isArray(features)) {
     throw new VtdFormatError('the voting district layer gave no features');
   }
-  return features.map((feature: unknown) => {
-    const properties =
-      typeof feature === 'object' && feature !== null && 'properties' in feature
-        ? feature.properties
-        : null;
-    return typeof properties === 'object' && properties !== null
-      ? (properties as Record<string, unknown>)
-      : {};
-  });
+  return features;
+}
+
+function featureProperties(feature: unknown): Record<string, unknown> {
+  const properties =
+    typeof feature === 'object' && feature !== null && 'properties' in feature
+      ? feature.properties
+      : null;
+  return typeof properties === 'object' && properties !== null
+    ? (properties as Record<string, unknown>)
+    : {};
 }
 
 /**
  * The voting districts of a VTD20 zip at `zipPath`, in GEOID20 order: the header checked, each
- * feature's attributes checked, and its shape read in EPSG:4326 and cleaned once on the seven-place
- * grid, as every TIGER layer is (PIPE-geometry steps 1 and 2). Pseudo districts are included with
+ * feature's attributes checked, unsupported codes counted and omitted. Each retained shape is
+ * read in EPSG:4326 and cleaned once on the seven-place grid (PIPE-geometry steps 1 and 2).
+ * Pseudo districts are included with
  * `actual: false`; a feature left with no valid polygon has `wkb: null`.
  */
-export async function* readVtd(zipPath: string): AsyncIterable<VtdFeature> {
+export async function* readVtd(
+  zipPath: string,
+  skipped = new VtdCodeSkips(),
+): AsyncIterable<VtdFeature> {
   const inputs = await shapefileInputs(zipPath);
   const encoding = 'in.cpg' in inputs ? '' : ' encoding=utf8';
   let json: unknown;
@@ -306,23 +318,37 @@ export async function* readVtd(zipPath: string): AsyncIterable<VtdFeature> {
       `the voting district layer could not be read: ${error instanceof Error ? error.message : 'unknown error'}`,
     );
   }
-  const byGeoid = new Map<string, Attributes>();
-  for (const properties of featureProperties(json)) {
-    const read = attributes(properties);
-    if (byGeoid.has(read.geoid20)) {
-      throw new VtdFormatError(`GEOID20 ${read.geoid20} appears twice`);
+  const seen = new Set<string>();
+  const valid: Attributes[] = [];
+  const features: unknown[] = [];
+  for (const feature of featuresOf(json)) {
+    const read = attributes(featureProperties(feature));
+    if (seen.has(read.geoid20)) {
+      throw new VtdFormatError('a voting district GEOID20 appears twice');
     }
-    byGeoid.set(read.geoid20, read);
+    seen.add(read.geoid20);
+    if (!VTD_CODE.test(read.geoid20.slice(5))) {
+      skipped.features += 1;
+      skipped.counties.add(read.countyGeoid);
+      continue;
+    }
+    valid.push(read);
+    features.push(feature);
   }
-  const cleaned = await readGeoJsonLayer(json as object, {
-    layer: 'vtd20',
-    fields: { id: 'GEOID20', name: 'NAME20' },
-  });
+  if (seen.size === 0) throw new VtdFormatError('the voting district layer gave no features');
+  if (features.length === 0) return;
+  const cleaned = await readGeoJsonLayer(
+    { type: 'FeatureCollection', features },
+    {
+      layer: 'vtd20',
+      fields: { id: 'GEOID20', name: 'NAME20' },
+    },
+  );
   const shapes = new Map<string, string>();
   for (const feature of cleaned.features) {
     shapes.set(feature.geoid, toHex(multiPolygonToWkb(feature.coords)));
   }
-  const ordered = [...byGeoid.values()].sort((a, b) =>
+  const ordered = valid.sort((a, b) =>
     a.geoid20 < b.geoid20 ? -1 : a.geoid20 > b.geoid20 ? 1 : 0,
   );
   for (const feature of ordered) {
@@ -338,9 +364,12 @@ export async function* readVtd(zipPath: string): AsyncIterable<VtdFeature> {
  * `BlockAssign_ST<fips>_<ST>_VTD.txt` member, whose header must be `BLOCKID|COUNTYFP|DISTRICT`.
  * The voting district of a block is its GEOID20: the block's state FIPS code, COUNTYFP and
  * DISTRICT. A row whose COUNTYFP is not its block's county, a block listed twice or a malformed
- * row throws VtdFormatError.
+ * row throws VtdFormatError. Unsupported district codes are counted and left unassigned.
  */
-export async function readVtdBlockAssignment(zipPath: string): Promise<Map<string, string>> {
+export async function readVtdBlockAssignment(
+  zipPath: string,
+  skipped = new VtdCodeSkips(),
+): Promise<Map<string, string>> {
   let names: string[];
   try {
     names = (await listZip(zipPath)).map((entry) => entry.name);
@@ -383,8 +412,7 @@ export async function readVtdBlockAssignment(zipPath: string): Promise<Map<strin
       county === undefined ||
       district === undefined ||
       !BLOCK_GEOID.test(block) ||
-      !COUNTY_FP.test(county) ||
-      !VTD_CODE.test(district)
+      !COUNTY_FP.test(county)
     ) {
       lines.close();
       throw new VtdFormatError(`line ${String(line)} of the voting district member is malformed`);
@@ -393,9 +421,14 @@ export async function readVtdBlockAssignment(zipPath: string): Promise<Map<strin
       lines.close();
       throw new VtdFormatError(`block ${block} is not in county ${county}`);
     }
-    if (assignment.has(block)) {
+    if (assignment.has(block) || skipped.blocks.has(block)) {
       lines.close();
       throw new VtdFormatError(`block ${block} is assigned twice`);
+    }
+    if (!VTD_CODE.test(district)) {
+      skipped.blocks.add(block);
+      skipped.counties.add(block.slice(0, 5));
+      continue;
     }
     assignment.set(block, `${block.slice(0, 5)}${district}`);
   }

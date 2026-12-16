@@ -78,12 +78,13 @@ export type VtdCountyCounts = {
   readonly county_geoid: string;
   readonly actual: number;
   readonly pseudo: number;
+  readonly incomplete?: true | undefined;
 };
 
 /**
  * The `vtd` input of a state (PIPE-precincts): stage 1's `tiger:vtd:` districts and the counties
- * whose voting districts are all actual, from stage 1's per-county counts. Null when stage 1 wrote
- * no counts (a state outside the rollout, or an output from before them).
+ * whose voting districts are all actual and whose codes all passed validation. Null when stage 1
+ * wrote no counts (a state outside the rollout, or an output from before them).
  */
 export function precinctInputOf(
   districts: readonly BDistrict[],
@@ -95,7 +96,9 @@ export function precinctInputOf(
   return {
     districts: districts.filter((d) => d.source_key.startsWith('tiger:vtd:')),
     allActualCounties: new Set(
-      counties.filter((c) => c.actual > 0 && c.pseudo === 0).map((c) => c.county_geoid),
+      counties
+        .filter((c) => c.actual > 0 && c.pseudo === 0 && !c.incomplete)
+        .map((c) => c.county_geoid),
     ),
   };
 }

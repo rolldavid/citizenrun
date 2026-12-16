@@ -95,6 +95,9 @@ describe('the voting district layer', () => {
       'vtd:actual': 3,
       'vtd:pseudo': 1,
       'vtd:counties_all_actual': 1,
+      'vtd:invalid_code_features': 0,
+      'vtd:invalid_code_blocks': 0,
+      'vtd:counties_with_invalid_codes': 0,
     });
     for (const row of result.districts) {
       expect(BDistrictSchema.parse(row)).toEqual(row);

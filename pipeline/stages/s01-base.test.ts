@@ -86,6 +86,7 @@ import {
 import {
   FIXTURE_BLOCKS,
   bafZipBytes,
+  fixtureAssignmentText,
   fixtureLayer,
   vtdZipBytes,
 } from '../sources/__fixtures__/tiger-vtd/zz-vtd-zips.ts';
@@ -1550,9 +1551,9 @@ describe('stage 1: voting districts', () => {
     ],
   ];
 
-  async function run(rollout: readonly string[], vtdLayer?: FixtureLayer) {
+  async function run(rollout: readonly string[], vtdLayer?: FixtureLayer, assignment?: string) {
     const vtd = await vtdZipBytes(vtdLayer);
-    const baf = await bafZipBytes();
+    const baf = await bafZipBytes(assignment);
     const listing =
       '<html><body><a href="tl_2020_46_vtd20.zip">tl_2020_46_vtd20.zip</a></body></html>';
     const { ctx, bucket, fetcher } = scriptedRun((url) => {
@@ -1649,6 +1650,9 @@ describe('stage 1: voting districts', () => {
       'vtd:actual': 3,
       'vtd:pseudo': 1,
       'vtd:counties_all_actual': 1,
+      'vtd:invalid_code_features': 0,
+      'vtd:invalid_code_blocks': 0,
+      'vtd:counties_with_invalid_codes': 0,
       'vtd:vest_agree': 2,
       'vtd:vest_differ': 1,
     });
@@ -1665,6 +1669,78 @@ describe('stage 1: voting districts', () => {
       ['tiger-baf2020', '2020'],
       ['vest', '2021-06-01'],
     ]);
+  });
+
+  it('skips unsupported codes in both sources and compares only retained shapes', async () => {
+    const source = await fixtureLayer();
+    for (const { properties } of source.features) {
+      if (properties['GEOID20'] === '99001000001') properties['GEOID20'] = '99001#00001';
+    }
+    const text = (await fixtureAssignmentText()).replaceAll('|001|000001', '|001|#00001');
+    const { layer, compared } = await run(['SD'], source, text);
+    expect(layer?.counters).toMatchObject({
+      'vtd:actual': 2,
+      'vtd:pseudo': 1,
+      'vtd:counties_all_actual': 0,
+      'vtd:invalid_code_features': 1,
+      'vtd:invalid_code_blocks': 2,
+      'vtd:counties_with_invalid_codes': 1,
+    });
+    expect(layer?.counties).toEqual([
+      { county_geoid: '99001', actual: 1, pseudo: 0, incomplete: true },
+      { county_geoid: '99003', actual: 1, pseudo: 1 },
+    ]);
+    expect(layer?.districts.map((d) => [d.source_key, d.population])).toEqual([
+      ['tiger:vtd:99001000002', 40],
+      ['tiger:vtd:99003000001', 80],
+    ]);
+    expect(compared[0]?.map((d) => d.geoid20)).toEqual(['99001000002', '99003000001']);
+    await expect(run(['SD'], source)).rejects.toThrow(/99001000001/);
+  });
+
+  it('a bad assignment alone marks its county incomplete and still requires a known block', async () => {
+    const text = (await fixtureAssignmentText()).replace('|000002', '|?');
+    const { layer } = await run(['SD'], undefined, text);
+    expect(layer?.counties[0]).toEqual({
+      county_geoid: '99001',
+      actual: 2,
+      pseudo: 0,
+      incomplete: true,
+    });
+    expect(layer?.districts[1]?.population).toBeNull();
+    expect(layer?.counters).toMatchObject({
+      'vtd:invalid_code_blocks': 1,
+      'vtd:counties_all_actual': 0,
+    });
+    await expect(
+      run(['SD'], undefined, text.replace('990010001002000', '990010001002999')),
+    ).rejects.toThrow(/missing from the block table/);
+  });
+
+  it('reports a fully skipped layer without attempting a comparison', async () => {
+    const source = await fixtureLayer();
+    for (const { properties } of source.features) {
+      const geoid = properties['GEOID20'] ?? '';
+      properties['GEOID20'] = geoid.slice(0, 5) + '#' + geoid.slice(6);
+    }
+    const text = (await fixtureAssignmentText()).replaceAll(/\|(?:00000[12]|ZZZZZZ)/g, '|#00000');
+    const { layer, compared } = await run(['SD'], source, text);
+    expect(layer?.districts).toEqual([]);
+    expect(layer?.geometry).toEqual([]);
+    expect(layer?.counties).toEqual(
+      ['99001', '99003'].map((county_geoid) => ({
+        county_geoid,
+        actual: 0,
+        pseudo: 0,
+        incomplete: true,
+      })),
+    );
+    expect(layer?.counters).toMatchObject({
+      'vtd:invalid_code_features': 4,
+      'vtd:invalid_code_blocks': 5,
+      'vtd:counties_with_invalid_codes': 2,
+    });
+    expect(compared).toEqual([]);
   });
 
   it('a voting district left without a shape holds the state back, not the bundle', async () => {
@@ -1685,7 +1761,25 @@ describe('stage 1: voting districts', () => {
       'vtd:actual': 3,
       'vtd:pseudo': 1,
       'vtd:counties_all_actual': 1,
+      'vtd:invalid_code_features': 0,
+      'vtd:invalid_code_blocks': 0,
+      'vtd:counties_with_invalid_codes': 0,
     });
+  });
+
+  it('still holds all districts if a retained shape is missing alongside an invalid code', async () => {
+    const source = await fixtureLayer();
+    for (const feature of source.features) {
+      if (feature.properties['GEOID20'] === '99003000001') feature.geometry = null;
+      if (feature.properties['GEOID20'] === '99001000002')
+        feature.properties['GEOID20'] = '99001#00002';
+    }
+    const text = (await fixtureAssignmentText()).replace('|000002', '|#00002');
+    const { layer, compared } = await run(['SD'], source, text);
+    expect(layer?.check.detail).toMatch(/^held: .*tiger:vtd:99003000001/);
+    expect(layer?.districts).toEqual([]);
+    expect(layer?.counters['vtd:invalid_code_features']).toBe(1);
+    expect(compared).toEqual([]);
   });
 
   it('a state outside the rollout does not', async () => {
@@ -1728,6 +1822,9 @@ describe('stage 1: voting districts', () => {
       'vtd:actual': 3,
       'vtd:pseudo': 1,
       'vtd:counties_all_actual': 1,
+      'vtd:invalid_code_features': 0,
+      'vtd:invalid_code_blocks': 0,
+      'vtd:counties_with_invalid_codes': 0,
     });
     expect(layer?.used).toEqual([
       ['tiger-vtd20', '2020'],

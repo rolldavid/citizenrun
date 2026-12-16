@@ -16,6 +16,7 @@ import { scriptedRun } from './dataset.fixtures.ts';
 import {
   BAF_ROOT,
   VTD_ROOT,
+  VtdCodeSkips,
   VtdFormatError,
   bafFileName,
   ensureVtdEdition,
@@ -39,9 +40,9 @@ afterEach(async () => {
   }
 });
 
-async function readAll(zipPath: string): Promise<VtdFeature[]> {
+async function readAll(zipPath: string, skipped?: VtdCodeSkips): Promise<VtdFeature[]> {
   const out: VtdFeature[] = [];
-  for await (const feature of readVtd(zipPath)) out.push(feature);
+  for await (const feature of readVtd(zipPath, skipped)) out.push(feature);
   return out;
 }
 
@@ -129,6 +130,30 @@ describe('readVtd', () => {
     expect(features.map((feature) => feature.geoid20)).toContain('99001VTD-27');
   });
 
+  it('counts unsupported codes while preserving other features and validation', async () => {
+    const layer = await fixtureLayer();
+    const [first, second] = layer.features;
+    if (!first || !second) throw new Error('missing features');
+    first.properties['GEOID20'] = '99001#00001';
+    const dir = await tempDir();
+    const skipped = new VtdCodeSkips();
+    const keep = await readAll(
+      await writeFixture(dir, 'skip.zip', await vtdZipBytes(layer)),
+      skipped,
+    );
+    expect(keep.map((f) => f.geoid20)).toEqual(['99001000002', '99003000001', '99003ZZZZZZ']);
+    expect(skipped.features).toBe(1);
+    expect([...skipped.counties]).toEqual(['99001']);
+    second.properties['GEOID20'] = '99001#00001';
+    await expect(
+      readAll(await writeFixture(dir, 'dup.zip', await vtdZipBytes(layer))),
+    ).rejects.toThrow(/appears twice/);
+    first.properties['VTDI20'] = 'X';
+    await expect(
+      readAll(await writeFixture(dir, 'flag.zip', await vtdZipBytes(layer))),
+    ).rejects.toThrow(/VTDI20/);
+  });
+
   it('a GEOID20 that appears twice fails', async () => {
     const layer = await fixtureLayer();
     const [, second] = layer.features;
@@ -176,13 +201,35 @@ describe('readVtdBlockAssignment', () => {
     await expect(readVtdBlockAssignment(path)).rejects.toThrow(/header/);
   });
 
-  it('a row outside its county, a repeated block or a short code fails', async () => {
+  it('counts unsupported district codes, including short ones, by block', async () => {
+    const text = (await fixtureAssignmentText())
+      .replace('|000001', '|01')
+      .replace('|ZZZZZZ', '|ABC#00');
+    const path = await writeFixture(await tempDir(), 'skip.zip', await bafZipBytes(text));
+    const skipped = new VtdCodeSkips();
+    const assignments = await readVtdBlockAssignment(path, skipped);
+    expect([...assignments.keys()]).toEqual([
+      '990010001001001',
+      '990010001002000',
+      '990030001001000',
+    ]);
+    expect([...skipped.blocks]).toEqual(['990010001001000', '990030001001001']);
+    expect([...skipped.counties]).toEqual(['99001', '99003']);
+  });
+
+  it('a row outside its county, a repeated block or a malformed row still fails', async () => {
     const base = await fixtureAssignmentText();
     const dir = await tempDir();
     for (const [name, text, message] of [
       ['county.zip', `${base}990010001003000|003|000001\n`, /is not in county/],
       ['twice.zip', `${base}990010001001000|001|000002\n`, /assigned twice/],
-      ['short.zip', `${base}990010001003000|001|01\n`, /malformed/],
+      ['missing.zip', base + '990010001003000|001\n', /malformed/],
+      ['bad-county.zip', base + '990010001003000|003|#\n', /is not in county/],
+      [
+        'repeat.zip',
+        base.replace('|000001', '|#') + '990010001001000|001|000001\n',
+        /assigned twice/,
+      ],
     ] as const) {
       const path = await writeFixture(dir, name, await bafZipBytes(text));
       await expect(readVtdBlockAssignment(path)).rejects.toThrow(message);
