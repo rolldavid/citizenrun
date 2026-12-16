@@ -1,27 +1,41 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
+  M16_LOAD_NOW,
+  M16_MARKER,
   RECORD_MARKER,
   captureStatements,
   clearMoneyTables,
   clearRecordTables,
   insertConsents,
+  insertM16World,
   insertMoneySurfaceFixture,
   insertRecordHold,
   insertRecordSurfaceFixture,
   insertSuggestion,
   insertUser,
   isRecordsLiveStatement,
+  loadM16Bundles,
+  resetDb,
   setRecordScopeRule,
   setUserDistricts,
   setUserIssues,
   statementsNamingFeatureTables,
 } from '@citizenrun/db/testing';
-import type { MoneySurfaceFixture, RecordSurfaceFixture } from '@citizenrun/db/testing';
+import type {
+  InsertedM16World,
+  MoneySurfaceFixture,
+  RecordSurfaceFixture,
+} from '@citizenrun/db/testing';
+import { SearchResultSchema } from '@citizenrun/shared';
 import type { OfficeWinLine } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as WinPathMoney from '../services/offices/win-path-money.ts';
 import type * as WinPathRecord from '../services/offices/win-path-record.ts';
 import { resetRecordContextCache } from '../services/records/context.ts';
+import { turnRecordSwitches } from '../services/records/testing/record-fixture.ts';
 import {
   RECORD_KEYS,
   WIN_LINE_SCHEMA,
@@ -715,5 +729,148 @@ describe('the API ranking paths read records only through the card path and the 
       }
     }
     expect(items).toBeGreaterThan(0);
+  });
+});
+
+// TEST-money-no-ranking and TEST-records-no-ranking for the state scopes, Form 3L rows, platform
+// totals, registrants, earlier offices and local lists (CTL-109, INV-73, as
+// D-948 reads them), loaded through the real loaders: the ranking paths read the feature's tables
+// only through the card path's one statement and the win line's readers, and answer as with the
+// tables emptied, the featured officeholder and the win line's items aside.
+
+/** The ranking and listing reads on the world of these rows. */
+const M16_PATHS: readonly Path[] = [
+  { name: 'feed', path: '/v1/feed', query: {} },
+  { name: 'explore', path: '/v1/explore', query: {} },
+  { name: 'offices by opportunity', path: '/v1/offices', query: { sort: 'opportunity' } },
+  {
+    name: 'the nation by opportunity',
+    path: '/v1/offices',
+    query: { sort: 'opportunity', scope: 'nation' },
+  },
+  { name: 'search for the marker', path: '/v1/search', query: { q: M16_MARKER } },
+  { name: 'search for the fixtures', path: '/v1/search', query: { q: 'Fixture' } },
+  { name: 'suggestions', path: '/v1/suggestions', query: {} },
+];
+
+describe('the ranking paths with the state, Form 3L, earlier-office and local rows loaded', () => {
+  let world: InsertedM16World;
+  let dir: string;
+
+  beforeEach(async () => {
+    // A world of its own: the surface fixtures above are taken out first.
+    await resetDb();
+    dir = await mkdtemp(join(tmpdir(), 'm16-ranking-'));
+    world = await insertM16World(app.deps.db);
+    const loaded = await loadM16Bundles(app.deps.db, world, dir, M16_LOAD_NOW);
+    expect([loaded.money.status, loaded.records.status]).toEqual(['loaded', 'loaded']);
+    resetRecordContextCache();
+    await turnRecordSwitches(app.deps.db, app.fakes.clock, {
+      records: true,
+      funding: true,
+      directions: ['US', 'ZZ'],
+    });
+    const user = await insertUser(app.deps.db);
+    userId = user.id;
+    await insertConsents(app.deps.db, user.id);
+    await setUserIssues(app.deps.db, user.id);
+    const districts: string[] = [];
+    for (const officeId of [
+      world.officeId,
+      world.waOfficeId,
+      world.laOfficeId,
+      world.councilOfficeId,
+    ]) {
+      districts.push(await districtOf(app.deps.db, officeId));
+    }
+    await setUserDistricts(app.deps.db, user.id, districts);
+    for (const [index, officeId] of [world.councilOfficeId, world.waOfficeId].entries()) {
+      await insertSuggestion(app.deps.db, {
+        userId,
+        targetType: 'office',
+        targetId: officeId,
+        score: 1 - index / 10,
+        reason: 'similar_office',
+      });
+    }
+    auth = await signIn(app.deps.db, user, 'bearer');
+  });
+
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  /** Empties the feature's tables; the switch rows go back to the migration's values. */
+  async function emptyFeature(): Promise<void> {
+    await clearMoneyTables(app.deps.db);
+    await clearRecordTables(app.deps.db);
+    settle();
+  }
+
+  it("reads no feature table with these rows loaded, but the card path's one statement and the win line's readers", async () => {
+    const without = await readEach(M16_PATHS, { withoutReaders: true });
+    for (const [name, { statements }] of without) {
+      expect(statements.length, name).toBeGreaterThan(0);
+      expect(
+        statementsNamingFeatureTables(statements, { allowRecordsLiveOfficeIds: true }),
+        name,
+      ).toEqual([]);
+    }
+    // The council office's local body is live: a path that lists it sent the card path's read.
+    expect(JSON.stringify(without.get(NATION)?.body)).toContain(world.councilOfficeId);
+    expect(without.get(NATION)?.statements.some(isRecordsLiveStatement)).toBe(true);
+    settle();
+    const reads = await readEach(M16_PATHS);
+    const all = [...reads.values()].flatMap((read) => read.statements);
+    expect(foreignMarked(all)).toEqual([]);
+    // No path carries a name of the rows outside the win line.
+    for (const [name, { body }] of reads) {
+      expect(JSON.stringify(withoutWinLineItems(body)).toLowerCase(), name).not.toContain(
+        M16_MARKER.toLowerCase(),
+      );
+    }
+  });
+
+  it('the same output with these rows emptied, outside the win line and the featured officeholder', async () => {
+    const filled = await readEach(M16_PATHS);
+    await emptyFeature();
+    const emptied = await readEach(M16_PATHS);
+    for (const { name } of M16_PATHS) {
+      expect(withoutWinLineItems(maskFeatured(emptied.get(name)?.body)), name).toEqual(
+        withoutWinLineItems(maskFeatured(filled.get(name)?.body)),
+      );
+    }
+    // Before masking, the council office's card showed no featured officeholder; emptied, it does.
+    const differing: string[] = [];
+    for (const { name } of M16_PATHS) {
+      differing.push(
+        ...diffPaths(filled.get(name)?.body, emptied.get(name)?.body).map(
+          (path) => `${name}${path}`,
+        ),
+      );
+    }
+    expect(differing.some((path) => path.endsWith('.featuredOfficeholder'))).toBe(true);
+    expect(differing.filter((path) => !isFeaturedPath(path) && !isWinLineItemPath(path))).toEqual(
+      [],
+    );
+  });
+
+  it('search order ignores these rows', async () => {
+    const ids = async (): Promise<string[]> => {
+      const response = await app.request.get('/v1/search', {
+        auth,
+        client: IOS,
+        query: { q: 'Fixture' },
+      });
+      expect(response.status).toBe(200);
+      const result = SearchResultSchema.parse(await response.json());
+      return result.items.map((item) =>
+        item.kind === 'office' ? `office:${item.office.id}` : `user:${item.user.id}`,
+      );
+    };
+    const before = await ids();
+    expect(before.length).toBeGreaterThan(1);
+    await emptyFeature();
+    expect(await ids()).toEqual(before);
   });
 });

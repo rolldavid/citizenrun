@@ -131,3 +131,4 @@ export {
   insertMoneySurfaceFixture,
 } from './money-surface-fixture.ts';
 export type { MoneySurfaceFixture } from './money-surface-fixture.ts';
+export * from './m16-bundles.ts';
