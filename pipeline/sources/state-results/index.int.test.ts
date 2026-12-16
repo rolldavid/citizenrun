@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { rulesFor } from '@citizenrun/rules';
+import * as stateRules from '@citizenrun/rules';
 import { BResultSchema, STATE_CODES } from '@citizenrun/shared';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { certificationMap } from '../../__fixtures__/state-results/zz-certification.fixtures.ts';
 import type { PipelineEnv } from '../../env.ts';
 import { bucketKeys } from '../../lib/bucket.ts';
@@ -455,15 +455,19 @@ describe('runStateResults', () => {
   it('a state with no rules module lists the November general of an even year; one with a module lists only its own', async () => {
     const bucket = await data();
     const { ctx } = runOf(bucket, fakeFetcher(bucket), '2026-11-20T15:00:00.000Z');
-    // New Hampshire has no rules module and its reader lists no date: the 2026 general alone.
-    const nh = STATE_RESULTS_SOURCES.NH?.[0];
-    expect(rulesFor('NH')).toBeNull();
-    expect(await nh?.listDates(ctx)).toEqual(['2026-11-03']);
-    // In an odd year there is no general to add.
-    const odd = runOf(bucket, fakeFetcher(bucket), '2027-11-20T15:00:00.000Z');
-    expect(await nh?.listDates(odd.ctx)).toBeNull();
+    // All states now have rules. Simulate an unregistered state at registration time.
+    const lookup = vi.spyOn(stateRules, 'rulesFor').mockReturnValueOnce(null);
+    try {
+      const fallback = withGeneralDate({ ...ndResults, listDates: () => Promise.resolve(null) });
+      expect(lookup).toHaveBeenCalledWith(ndResults.state);
+      expect(await fallback.listDates(ctx)).toEqual(['2026-11-03']);
+      const odd = runOf(bucket, fakeFetcher(bucket), '2027-11-20T15:00:00.000Z');
+      expect(await fallback.listDates(odd.ctx)).toBeNull();
+    } finally {
+      lookup.mockRestore();
+    }
     // North Dakota has one: its reader's recorded elections only.
-    expect(rulesFor('ND')).not.toBeNull();
+    expect(stateRules.rulesFor('ND')).not.toBeNull();
     expect(await STATE_RESULTS_SOURCES.ND?.[0]?.listDates(ctx)).toEqual(
       await ndResults.listDates(ctx),
     );

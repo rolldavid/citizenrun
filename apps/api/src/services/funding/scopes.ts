@@ -1,0 +1,105 @@
+import type { Db, Tx } from '@citizenrun/db';
+import { moneyScopeRow, personScopes } from '@citizenrun/db/records';
+import { SOURCE_CREDITS } from '@citizenrun/shared';
+import type { Logger } from '@citizenrun/shared';
+import { stateAgencyName } from '@citizenrun/shared/funding';
+import type { SourceCredit, StateScopeFacts } from '@citizenrun/shared/funding';
+import { fundingShown } from '@citizenrun/shared/record';
+import type { RecordContext } from '@citizenrun/shared/record';
+
+// The money scopes of a person's Funding (E-FND-01 "scope") and the facts of one scope: its hosts,
+// whether its totals are as filed, its state site and its agency. Louisiana's marks and every other
+// state's come from these stored facts, never from the scope's code (INV-76).
+
+const FEDERAL = 'federal';
+
+/** One money scope's facts, as the funding reads use them. */
+export type ScopeFacts = {
+  scope: string;
+  isState: boolean;
+  officialHosts: readonly string[];
+  totalsAsFiled: boolean;
+  stateSiteUrl: string | null;
+  agency: string | null;
+  periods: ReadonlyArray<{
+    cycle: number;
+    summaryThrough: string | null;
+    spendingThrough: string | null;
+  }>;
+};
+
+/** The scopes with a Funding section for the person: 'federal' first when the person has a federal person-cycle, then each state scope with one, ascending; each scope only while fundingShown. */
+export async function personMoneyScopes(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  personId: string,
+): Promise<string[]> {
+  const stored = await personScopes(tx, personId);
+  const states = stored.filter((scope) => scope !== FEDERAL).sort();
+  const ordered = stored.includes(FEDERAL) ? [FEDERAL, ...states] : states;
+  return ordered.filter((scope) => fundingShown(ctx, scope));
+}
+
+/** query.scope when given; else the first of the person's scopes; else 'federal'. */
+export function answeredScope(scopes: readonly string[], requested: string | null): string {
+  return requested ?? scopes[0] ?? FEDERAL;
+}
+
+function periodsOf(stored: unknown): ScopeFacts['periods'] {
+  if (!Array.isArray(stored)) {
+    return [];
+  }
+  return (stored as unknown[]).flatMap((period) => {
+    if (typeof period !== 'object' || period === null) {
+      return [];
+    }
+    const p = period as { cycle?: unknown; summary_through?: unknown; spending_through?: unknown };
+    const cycle = Number(p.cycle);
+    if (!Number.isInteger(cycle)) {
+      return [];
+    }
+    return [
+      {
+        cycle,
+        summaryThrough: typeof p.summary_through === 'string' ? p.summary_through : null,
+        spendingThrough: typeof p.spending_through === 'string' ? p.spending_through : null,
+      },
+    ];
+  });
+}
+
+/** One scope's facts from its money_scopes row; null when the scope has no row. */
+export async function scopeFacts(
+  tx: Db | Tx,
+  scope: string,
+  credits: readonly SourceCredit[] = SOURCE_CREDITS,
+): Promise<ScopeFacts | null> {
+  const row = await moneyScopeRow(tx, scope);
+  if (row === null) {
+    return null;
+  }
+  const isState = scope !== FEDERAL;
+  const officialHosts = row.officialHosts ?? [];
+  return {
+    scope,
+    isState,
+    officialHosts,
+    totalsAsFiled: row.totalsAsFiled,
+    stateSiteUrl: row.stateSiteUrl,
+    // L-money-links: the one publisher whose dataset is on the scope's hosts.
+    agency: isState ? stateAgencyName(officialHosts, credits) : null,
+    periods: periodsOf(row.periods),
+  };
+}
+
+/** The state scope facts the row links read; null for the federal scope. */
+export function stateScopeOf(facts: ScopeFacts): StateScopeFacts | null {
+  return facts.isState ? { officialHosts: facts.officialHosts, agency: facts.agency } : null;
+}
+
+/** Logs a state scope whose agency no credit names, once for the request; logs the scope only. */
+export function logUnknownAgency(log: Logger, facts: ScopeFacts): void {
+  if (facts.isState && facts.agency === null) {
+    log.warn('funding.state_agency_unknown', { scope: facts.scope });
+  }
+}

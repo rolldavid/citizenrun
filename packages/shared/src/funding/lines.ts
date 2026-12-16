@@ -3,11 +3,12 @@
 import { assertNever } from '../errors.ts';
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
-import type { MoneyChannel, MoneyCoverage, MoneyGroupName } from '../schemas/funding.ts';
+import type { MoneyCoverage, MoneyGroupName } from '../schemas/funding.ts';
 import { ROW_FLOOR_CENTS } from './constants.ts';
 import { limitLine } from './limit.ts';
 import { medianLine } from './median.ts';
 import { ieNoneSafe, noCommitteeMoneySafe } from './none.ts';
+import { mayCountPeople } from './small-group.ts';
 import type { MoneyRowInput, PeriodInput, RowContext } from './types.ts';
 
 /** No type breakdown when committee money is under 5% of total receipts. */
@@ -16,12 +17,6 @@ export const TYPE_BREAKDOWN_MIN_BP = 500;
 export const NO_REGISTRATION_THRESHOLD_CENTS = 500_000;
 /** The footer under every person's Funding section. */
 export const LIMITS_FOOTER: RenderedLine = line('money.limits', {});
-
-const LATER_CHANNELS: ReadonlySet<MoneyChannel> = new Set([
-  'bundled_3l',
-  'state_direct',
-  'state_ie',
-]);
 
 type Amounts = Pick<MoneyRowInput, 'amountNetCents'>;
 
@@ -48,8 +43,12 @@ function voidedOnly(r: MoneyRowInput): boolean {
 
 /** True when the row has a line: rows under the floor have one only for a committee's own and earmarked money. */
 export function hasRowLine(r: MoneyRowInput): boolean {
-  if (LATER_CHANNELS.has(r.channel)) {
-    return false;
+  // A Form 3L row is a committee's and a state row an organisation's: neither is a small group.
+  if (r.channel === 'bundled_3l') {
+    return aboveZero(r);
+  }
+  if (r.channel === 'state_direct' || r.channel === 'state_ie') {
+    return fromFloor(r);
   }
   if (r.smallGroup) {
     return true;
@@ -135,6 +134,77 @@ function filerAsOf(r: MoneyRowInput, ctx: RowContext): RenderedLine | null {
 }
 
 type Lines = { line: RenderedLine; sideLine: RenderedLine | null; notes: RenderedLine[] };
+
+/** The fact a row's line needs and does not have; null when it lacks none. */
+export function rowLineMissing(
+  r: MoneyRowInput,
+  ctx: RowContext,
+): 'form3l_facts' | 'state_count' | 'state_position' | 'state_window' | null {
+  if (r.channel === 'bundled_3l') {
+    return (ctx.form3l ?? null) === null ? 'form3l_facts' : null;
+  }
+  if (r.channel === 'state_direct') {
+    return r.count === null ? 'state_count' : null;
+  }
+  if (r.channel === 'state_ie') {
+    if ((r.position ?? null) === null) return 'state_position';
+    return (ctx.stateWindow ?? null) === null ? 'state_window' : null;
+  }
+  return null;
+}
+
+function needs<T>(value: T | null | undefined, fact: string): T {
+  if (value === null || value === undefined) {
+    throw new RangeError(`the row's line needs ${fact}`);
+  }
+  return value;
+}
+
+/** The lines of a Form 3L row and of the two state channels; null for every other channel. */
+function laterLines(r: MoneyRowInput, ctx: RowContext): Lines | null {
+  if (r.channel === 'bundled_3l') {
+    const facts = needs(ctx.form3l, 'form3l_facts');
+    return {
+      line: line('money.bundled', {
+        recipientCommittee: recipientOf(r),
+        committee: r.committee.name,
+        amountCents: amountOf(r),
+        periodFrom: facts.periodFrom,
+        periodTo: facts.periodTo,
+        thresholdCents: facts.thresholdCents,
+      }),
+      sideLine: null,
+      notes: [],
+    };
+  }
+  if (r.channel === 'state_direct') {
+    return {
+      line: line('money.state_row', {
+        entity: r.committee.name,
+        amountCents: amountOf(r),
+        count: needs(r.count, 'state_count'),
+      }),
+      sideLine: null,
+      notes: [],
+    };
+  }
+  if (r.channel === 'state_ie') {
+    const position = needs(r.position, 'state_position');
+    const window = needs(ctx.stateWindow, 'state_window');
+    return {
+      line: line(position === 'support' ? 'money.state_ie_support' : 'money.state_ie_oppose', {
+        entity: r.committee.name,
+        amountCents: amountOf(r),
+        name: ctx.personName,
+        from: window.from,
+        to: window.to,
+      }),
+      sideLine: null,
+      notes: [],
+    };
+  }
+  return null;
+}
 
 function earmarkedLines(r: MoneyRowInput, ctx: RowContext): Lines {
   const committee = r.committee.name;
@@ -367,14 +437,19 @@ export function rowLines(
   notes: RenderedLine[];
   filerAsOf: RenderedLine | null;
 } {
-  if (LATER_CHANNELS.has(r.channel)) {
-    throw new RangeError(`no line for channel ${r.channel} yet`);
-  }
   if (!hasRowLine(r)) {
     throw new RangeError('the row has no line');
   }
+  const missing = rowLineMissing(r, ctx);
+  if (missing !== null) {
+    throw new RangeError(`the row's line needs ${missing}`);
+  }
   if (ctx.held) {
     return { line: line('money.under_review', {}), sideLine: null, notes: [], filerAsOf: null };
+  }
+  const later = laterLines(r, ctx);
+  if (later !== null) {
+    return { ...later, filerAsOf: null };
   }
   if (r.channel === 'earmarked_through') {
     return { ...earmarkedLines(r, ctx), filerAsOf: null };
@@ -451,6 +526,27 @@ function typeBreakdownLine(p: PeriodInput): RenderedLine | null {
   return line('money.type_breakdown', { committeeCents: committee, cycle: p.cycle });
 }
 
+/**
+ * One money.platform_total per stored entry of a covered federal period, in stored order. A platform
+ * is never a row and never summed with a channel or another platform (L-35).
+ */
+function platformTotalLines(p: PeriodInput): RenderedLine[] {
+  const scope = p.scope ?? 'federal';
+  const entries = p.platformTotals ?? null;
+  if (scope !== 'federal' || p.coverage !== 'covered' || entries === null) {
+    return [];
+  }
+  return entries
+    .filter((e) => e.amountCents > 0 && mayCountPeople(e.contributionCount))
+    .map((e) =>
+      line('money.platform_total', {
+        platform: e.displayName ?? e.nameAsFiled,
+        amountCents: e.amountCents,
+        cycle: p.cycle,
+      }),
+    );
+}
+
 /** Every line of one period. */
 export function periodLines(
   p: PeriodInput,
@@ -464,6 +560,7 @@ export function periodLines(
   registrantTotal: RenderedLine | null;
   individualsTotal: RenderedLine | null;
   ieNone: RenderedLine | null;
+  platformTotals: RenderedLine[];
 } {
   const covered = p.coverage === 'covered';
   const typeBreakdown = typeBreakdownLine(p);
@@ -498,6 +595,7 @@ export function periodLines(
           })
         : null,
     ieNone: ieNoneLine(p, personName),
+    platformTotals: platformTotalLines(p),
   };
 }
 

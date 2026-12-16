@@ -225,6 +225,22 @@ describe('RI school and education part', () => {
     expect(party.fee).toBeNull();
   });
 
+  it('the Newport committee alone takes the statutory 100-signature requirement', () => {
+    const newport = { ...NONPARTISAN, templateKey: 'newport-school-committee' };
+    for (const date of ['2026-11-03', '2028-11-07']) {
+      const track = byKind(tracksOf(newport, general(date)), 'nonpartisan');
+      expect(track.signatures?.value).toEqual({ kind: 'fixed', count: 100 });
+      expect(track.signatures?.citation.citation).toContain('17-14-7(f)');
+      expect(track.petitionDue).not.toBeNull();
+      expect(
+        rules
+          .runPlan('school-board', track.track, date)
+          ?.steps.find((s) => s.id === 'collect_signatures'),
+      ).toMatchObject({ when: 'signatures', anchor: 'petition_due' });
+      expect(byKind(tracksOf(NONPARTISAN, general(date)), 'nonpartisan').signatures).toBeNull();
+    }
+  });
+
   it('nonpartisan committees file nothing for a primary', () => {
     expect(tracksOf(NONPARTISAN, primary('2026-09-09'))).toEqual([]);
     expect(tracksOf(PROVIDENCE, general('2028-11-07')).map((t) => t.track)).toEqual([

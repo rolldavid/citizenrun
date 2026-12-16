@@ -1,6 +1,6 @@
 import type { LabelledVoteRow } from '@citizenrun/db/records';
 import { describe, expect, it } from 'vitest';
-import { chooseRows, rowGroup } from './votes.ts';
+import { chooseRows, localLineOf, rowGroup } from './votes.ts';
 
 // The row chooser of E-REC-02 step 2: which label of an issue a roll call's row shows.
 
@@ -152,5 +152,37 @@ describe('chooseRows', () => {
       'house:200:1:3',
     ]);
     expect(rows.get('taxes')).toHaveLength(1);
+  });
+});
+
+describe('localLineOf', () => {
+  const unanimous = { contest: 'unanimous', yesCount: 9, noCount: 0 } as const;
+
+  it('a local unanimous item that passed reads approved', () => {
+    expect(localLineOf({ tier: 'local', passed: true, ...unanimous })).toEqual({
+      template: 'record.approved_unanimous',
+      values: { yes: 9, no: 0 },
+    });
+  });
+
+  it('a local item with dissent has none', () => {
+    expect(
+      localLineOf({ tier: 'local', contest: 'contested', passed: true, yesCount: 5, noCount: 4 }),
+    ).toBeNull();
+    expect(
+      localLineOf({ tier: 'local', contest: 'lopsided', passed: true, yesCount: 10, noCount: 1 }),
+    ).toBeNull();
+  });
+
+  it('a local unanimous item that failed or has no result has none', () => {
+    expect(
+      localLineOf({ tier: 'local', contest: 'unanimous', passed: false, yesCount: 0, noCount: 9 }),
+    ).toBeNull();
+    expect(localLineOf({ tier: 'local', passed: null, ...unanimous })).toBeNull();
+  });
+
+  it('a unanimous item of a state or Congress body has none', () => {
+    expect(localLineOf({ tier: 'state', passed: true, ...unanimous })).toBeNull();
+    expect(localLineOf({ tier: 'congress', passed: true, ...unanimous })).toBeNull();
   });
 });

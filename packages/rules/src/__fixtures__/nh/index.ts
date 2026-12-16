@@ -89,7 +89,7 @@ export const NH_COUNTIES_DECLARED_RULES: readonly RuleDeclaration[] = [
       never: true,
       fields: ['opensOn', 'closesOn', 'petitionDue'],
       reason:
-        'The declarations of intent share the party filing period (a Wednesday June 1 to 7 to a Friday June 10 to 16; from 2028 Fridays March 1 to 14), and the nomination papers are due on the Wednesday one week before the second-Tuesday September primary (September 1 to 7); no federal or New Hampshire legal holiday falls on a Wednesday or Friday in those ranges (Labor Day is a Monday).',
+        'The declarations of intent share the party filing period (a Wednesday June 1 to 7 to a Friday June 10 to 16; from 2028 Fridays March 1 to 14), and the nomination papers are due on the Wednesday five weeks before the September primary (August 5 to 11) or, from 2028, the Friday five weeks before the June primary (May 7 to 13); no federal or New Hampshire legal holiday falls on a Wednesday or Friday in those ranges (Labor Day is a Monday).',
     },
   },
 ];

@@ -209,8 +209,74 @@ describe('shortList', () => {
     expect(shortList('others', [missing, known]).map((r) => r.key)).toEqual(['b', 'a']);
   });
 
-  it('the later groups have no short list yet', () => {
-    expect(() => shortList('bundled', [])).toThrow(RangeError);
-    expect(() => shortList('state', [])).toThrow(RangeError);
+  it('the bundled and state short lists hold every listed row', () => {
+    const state = [
+      stateRow('s3', 'state_ie', 'Fixture Voters Council', 500_000),
+      stateRow('s1', 'state_direct', 'Fixture Builders Association', 250_000),
+      stateRow('s2', 'state_direct', 'acme fixture guild', 120_000),
+      stateRow('s4', 'state_direct', 'Fixture Under Floor', 1),
+    ];
+    expect(shortList('state', state).map((r) => r.key)).toEqual(['s2', 's1', 's4', 's3']);
+    const bundled = Array.from({ length: 12 }, (_, i) =>
+      row(`b${String(i)}`, 'bundled_3l', 1 + i, { committeeFecId: fecId(100 - i) }),
+    );
+    const listed = shortList('bundled', bundled);
+    expect(listed).toHaveLength(12);
+    expect(listed[0]?.key).toBe('b11');
+    expect(shortList('bundled', [])).toEqual([]);
+  });
+});
+
+function stateRow(
+  key: string,
+  channel: 'state_direct' | 'state_ie',
+  donorName: string,
+  amountNetCents: number,
+): ShortListRow {
+  return {
+    ...row(key, channel, amountNetCents, { committeeFecId: null }),
+    recipientKind: channel === 'state_ie' ? null : 'campaign',
+    donorName,
+  };
+}
+
+describe('compareRows for state and Form 3L rows', () => {
+  const keys = (rows: ShortListRow[]): string[] => [...rows].sort(compareRows).map((r) => r.key);
+
+  it('state rows follow the reviewed donor name, ignoring case', () => {
+    const builders = stateRow('k1', 'state_direct', 'Fixture Builders Association', 250_000);
+    const guild = stateRow('k2', 'state_direct', 'acme fixture guild', 120_000);
+    expect(keys([builders, guild])).toEqual(['k2', 'k1']);
+    expect(keys([guild, builders])).toEqual(['k2', 'k1']);
+    // Accents are ignored too; the amount never orders state rows.
+    const accented = stateRow('k3', 'state_direct', 'Ácme Fixture Guilds', 9_000_000);
+    expect(keys([accented, builders, guild])).toEqual(['k2', 'k3', 'k1']);
+  });
+
+  it('two state rows with one name sort by key', () => {
+    const b = stateRow('key-b', 'state_direct', 'Fixture Builders Association', 900_000);
+    const a = stateRow('key-a', 'state_direct', 'FIXTURE BUILDERS ASSOCIATION', 100_000);
+    expect(keys([b, a])).toEqual(['key-a', 'key-b']);
+  });
+
+  it('state contributions come before state spending', () => {
+    const spending = stateRow('sp', 'state_ie', 'Aardvark Fixture Council', 500_000);
+    const contribution = stateRow('co', 'state_direct', 'Zebra Fixture Fund', 100_000);
+    expect(keys([spending, contribution])).toEqual(['co', 'sp']);
+  });
+
+  it('Form 3L rows follow the bundler committee id', () => {
+    const later = row('later', 'bundled_3l', 9_000_000, { committeeFecId: fecId(99_999_931) });
+    const earlier = row('earlier', 'bundled_3l', 100, { committeeFecId: fecId(99_999_901) });
+    const direct = row('direct', 'direct', 100, { committeeFecId: fecId(99_999_999) });
+    expect(keys([later, earlier, direct])).toEqual(['direct', 'earlier', 'later']);
+  });
+
+  it('federal order is unchanged', () => {
+    // With donorName absent, null or set on one side only, the FEC id rule decides.
+    const a = row('a', 'direct', 100_000, { committeeFecId: fecId(2) });
+    const b = row('b', 'direct', 100_000, { committeeFecId: fecId(1), donorName: 'Zzz' });
+    const c = row('c', 'direct', 100_000, { committeeFecId: fecId(3), donorName: null });
+    expect(keys([a, b, c])).toEqual(['b', 'a', 'c']);
   });
 });

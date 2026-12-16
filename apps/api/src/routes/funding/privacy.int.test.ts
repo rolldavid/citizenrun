@@ -14,6 +14,8 @@ import { findForbiddenKeys } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { resetRecordContextCache } from '../../services/records/context.ts';
+import { insertM16FundingFixture } from '../../services/funding/testing/m16-funding-fixture.ts';
+import type { M16FundingFixture } from '../../services/funding/testing/m16-funding-fixture.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -248,6 +250,82 @@ describe('TEST-money-privacy', () => {
       for (const prefix of PRIVATE_PREFIXES) {
         expect(text.includes(prefix), `${relative(REPO_ROOT, file)}: ${prefix}`).toBe(false);
       }
+    }
+  });
+});
+
+describe('TEST-money-privacy, state scopes, Form 3L rows and platform totals', () => {
+  let m: M16FundingFixture;
+
+  beforeEach(async () => {
+    m = await insertM16FundingFixture(app.deps.db);
+    resetRecordContextCache();
+  });
+
+  async function bodyOf(path: string): Promise<unknown> {
+    const response = await app.request.get(path);
+    const text = await response.text();
+    expect(response.status, `${path}: ${text.slice(0, 200)}`).toBe(200);
+    return JSON.parse(text);
+  }
+
+  function reads(): string[] {
+    return [
+      `/v1/people/${m.waLegislator.id}/money`,
+      `/v1/people/${m.laLegislator.id}/money`,
+      `/v1/people/${m.memberF.id}/money`,
+      `/v1/people/${m.waLegislator.id}/money/rows?scope=WA&cycle=2026&channel=state_direct,state_ie&recipientKind=campaign`,
+      `/v1/committees/${m.registrantFecId}`,
+    ];
+  }
+
+  it('no state or Form 3L response holds a forbidden key', async () => {
+    for (const path of reads()) {
+      expect(findForbiddenKeys(await bodyOf(path)), path).toEqual([]);
+    }
+  });
+
+  it("the lobbyists' total never leaves the server", async () => {
+    for (const path of reads()) {
+      const body = await bodyOf(path);
+      const text = JSON.stringify(body);
+      expect(text, path).not.toContain('4200000');
+      const keys = objectsOf(body).flatMap((object) => Object.keys(object));
+      expect(
+        keys.filter((key) => key.toLowerCase().startsWith('form3l')),
+        path,
+      ).toEqual([]);
+    }
+  });
+
+  it('state individuals appear only as a share', async () => {
+    // Each legislator's stored individuals' total: WA 300,000, LA 250,000.
+    for (const [personId, stored] of [
+      [m.waLegislator.id, '300000'],
+      [m.laLegislator.id, '250000'],
+    ] as const) {
+      const body = await bodyOf(`/v1/people/${personId}/money`);
+      const keys = objectsOf(body).flatMap((object) => Object.keys(object));
+      expect(keys.filter((key) => /individual/i.test(key) && /cents/i.test(key))).toEqual([]);
+      expect(JSON.stringify(body)).not.toContain(stored);
+    }
+    const wa = PersonMoneySchema.parse(await bodyOf(`/v1/people/${m.waLegislator.id}/money`));
+    expect(wa.stateSummary?.values['individualsBp']).toBe(3000);
+    expect(wa.periods.every((p) => p.individualsTotal === null)).toBe(true);
+    const la = PersonMoneySchema.parse(await bodyOf(`/v1/people/${m.laLegislator.id}/money`));
+    expect(la.stateSummary).toBeNull();
+    expect(JSON.stringify(la)).not.toContain('individualsBp');
+  });
+
+  it("a platform total's count never leaves the server", async () => {
+    const money = PersonMoneySchema.parse(await bodyOf(`/v1/people/${m.memberF.id}/money`));
+    const totals = money.periods.flatMap((p) => p.platformTotals);
+    expect(totals.length).toBeGreaterThan(0);
+    const keys = objectsOf(totals).flatMap((object) => Object.keys(object));
+    expect(keys.filter((key) => /contribution|Count/.test(key))).toEqual([]);
+    for (const total of totals) {
+      expect(total.template).toBe('money.platform_total');
+      expect(Object.keys(total.values).sort()).toEqual(['amountCents', 'cycle', 'platform']);
     }
   });
 });

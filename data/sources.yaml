@@ -3817,7 +3817,7 @@
   attribution: U.S. Census Bureau
   robots_checked_on: 2026-12-15
   ci_status: unknown
-  notes: 'The 2022 NAICS structure, 2-6 digit_2022_Codes.xlsx, and its descriptions, https://www.census.gov/naics/2022NAICS/2022_NAICS_Descriptions.xlsx; the donor category scheme names its sectors and subsectors from them (D-946). robots.txt of www.census.gov, read on 2026-12-15, disallows only /search-results.html for every agent. On 2026-12-15 https://www.census.gov/naics/ answered the pipeline''s user agent with a Cloudflare challenge page (403, "Attention Required! | Cloudflare"), so the host was stopped for that run and neither spreadsheet has been read: no column list is verified yet. Reading them waits for a hand fetch (OI-local-fetches); the citation policy page answered 200.'
+  notes: 'The 2022 NAICS structure and descriptions were verified on 2026-12-16. The codes file has 2,125 rows with sequence, NAICS code and title. The descriptions file at https://www.census.gov/naics/2022NAICS/2022_NAICS_Descriptions.xlsx has 2,125 rows with code, title and description. The landing page challenged the automated reader. Both official files are stored as a manual basis edition for donor classifications. The robots rules disallow only /search-results.html for every agent.'
   cadence: on_publication
   fetch_class: dataset
   schedule:
@@ -3836,7 +3836,7 @@
   attribution: U.S. Census Bureau
   robots_checked_on: 2026-12-15
   ci_status: unknown
-  notes: "The 2022 NAICS index entries; each employer and occupation rule of the donor categories rests on one (D-946). robots.txt of www.census.gov, read on 2026-12-15, disallows only /search-results.html for every agent. On 2026-12-15 https://www.census.gov/naics/ answered the pipeline's user agent with a Cloudflare challenge page (403), so the host was stopped for that run and the index file has not been read: no column list is verified yet. Reading it waits for a hand fetch (OI-local-fetches)."
+  notes: 'The 2022 NAICS index file was verified on 2026-12-16. Its 20,398 rows have columns NAICS22 and INDEX ITEM DESCRIPTION. The landing page challenged the automated reader. The official file is stored as a manual basis edition for donor classifications. The robots rules disallow only /search-results.html for every agent.'
   cadence: on_publication
   fetch_class: dataset
   schedule:

@@ -2123,6 +2123,8 @@
     "PersonMoney.periods[].noneReportTargets.committeeMoney~.targetType enum record.keys",
     "PersonMoney.periods[].noneReportTargets.ie~.targetKey string record.keys",
     "PersonMoney.periods[].noneReportTargets.ie~.targetType enum record.keys",
+    "PersonMoney.periods[].platformTotals[].template enum record.links",
+    "PersonMoney.periods[].platformTotals[].values{}~ boolean|number|string record.links",
     "PersonMoney.periods[].raised~.template enum record.links",
     "PersonMoney.periods[].raised~.values{}~ boolean|number|string record.links",
     "PersonMoney.periods[].registrantTotal~.template enum record.links",

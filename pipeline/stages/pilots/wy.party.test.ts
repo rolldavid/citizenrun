@@ -31,6 +31,7 @@ const NOW = new Date('2026-12-15T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'wy', 'party.yaml');
 const TITLE_22 = 'https://wyoleg.gov/statutes/compress/title22.pdf';
 const PARTIES = [
+  ['constitution', 'Constitution'],
   ['democratic', 'Democratic'],
   ['republican', 'Republican'],
 ] as const;
@@ -223,7 +224,7 @@ describe('Wyoming party family', () => {
     }
     expect(
       run.expand.offices.filter((o) => o.office_type_id === 'party-precinct-committee'),
-    ).toHaveLength(8);
+    ).toHaveLength(COUNTIES.length * PARTIES.length * 2);
   });
 
   it('elections follow the schedules: the primary in the window, with its filing track', () => {
@@ -247,7 +248,16 @@ describe('Wyoming party family', () => {
             ]),
             office.title,
           ).toEqual([
-            ['2026-08-18', 'primary', party, ['party_primary', '2026-05-14', '2026-05-29', null]],
+            ...(party === 'constitution'
+              ? []
+              : [
+                  [
+                    '2026-08-18',
+                    'primary',
+                    party,
+                    ['party_primary', '2026-05-14', '2026-05-29', null],
+                  ],
+                ]),
             ['2028-08-22', 'primary', party, ['party_primary', '2028-05-18', '2028-06-02', null]],
           ]);
         }
@@ -281,6 +291,6 @@ describe('Wyoming party family', () => {
       }
     }
     expect(uncovered).toEqual([]);
-    expect(offices).toBe(23 * 2 * 2);
+    expect(offices).toBe(23 * PARTIES.length * 2);
   });
 });

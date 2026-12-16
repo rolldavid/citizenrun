@@ -3,8 +3,9 @@
 import { assertNever } from '../errors.ts';
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
+import { hostMatches } from '../record/source-hosts.ts';
 import type { ReceiptLink } from '../schemas/record.ts';
-import type { MoneyRowInput } from './types.ts';
+import type { MoneyRowInput, StateScopeFacts } from './types.ts';
 
 export const FEC_ID = /^C\d{8}$/;
 export const FEC_CANDIDATE_ID = /^[HSP]\d[A-Z0-9]{2}\d{5}$/;
@@ -29,6 +30,8 @@ type LinkContext = {
   itemisedThrough: string | null;
   builtFromNotices: boolean;
   personName: string;
+  /** A state row's scope: its official hosts and agency; absent for every other row. */
+  stateScope?: StateScopeFacts | null;
 };
 
 type Built = { links: ReceiptLink[]; invalid: string[] };
@@ -67,6 +70,13 @@ class LinkBuilder {
       }
     }
     return ok;
+  }
+
+  /** Records a failed part given whole, such as `state_url`. */
+  invalidPart(part: string): void {
+    if (!this.invalid.includes(part)) {
+      this.invalid.push(part);
+    }
   }
 
   add(host: string, path: string, label: RenderedLine): void {
@@ -111,10 +121,80 @@ function reportLabel(r: MoneyRowInput, file: FilingRef): RenderedLine {
   return line(ownReport ? 'money.link_report_receipts' : 'money.link_report', values);
 }
 
+/** One link per Form 3L filing, on the recipient's own filing; a filing of another filer or without dates drops its link. */
+function form3lLinks(b: LinkBuilder, r: MoneyRowInput, files: readonly FilingRef[]): void {
+  const recipient = r.recipientCommittee;
+  for (const file of files) {
+    const recipientId = recipient?.fecId ?? null;
+    const ok = b.check([
+      ['committee', recipientId, validCommittee(recipientId)],
+      ['filer', file.filerFecId, recipientId !== null && file.filerFecId === recipientId],
+      ['file', file.fileNumber, validFileNumber(file.fileNumber)],
+      ['coverage', file.fileNumber, file.coverageFrom !== null && file.coverageThrough !== null],
+    ]);
+    if (ok && recipient !== null) {
+      b.add(
+        DOCQUERY_HOST,
+        `/cgi-bin/forms/${recipient.fecId}/${String(file.fileNumber)}/`,
+        line('money.link_form3l', {
+          recipientCommittee: recipient.name,
+          periodFrom: file.coverageFrom,
+          periodTo: file.coverageThrough,
+        }),
+      );
+    }
+  }
+}
+
+/** The state row's stored report link, sent as stored when it is https on the scope's official hosts. */
+function stateReportLink(b: LinkBuilder, r: MoneyRowInput, scope: StateScopeFacts | null): void {
+  if (scope === null || scope.agency === null) {
+    b.check([['agency', 'none', false]]);
+    return;
+  }
+  const stored = r.sourceUrl ?? null;
+  let parsed: URL | null = null;
+  if (stored !== null) {
+    try {
+      parsed = new URL(stored);
+    } catch {
+      parsed = null;
+    }
+  }
+  if (
+    stored === null ||
+    parsed === null ||
+    parsed.protocol !== 'https:' ||
+    parsed.hostname === ''
+  ) {
+    b.invalidPart('state_url');
+    return;
+  }
+  const hostname = parsed.hostname.toLowerCase();
+  if (!hostMatches(hostname, scope.officialHosts)) {
+    b.invalidPart(`state_host:${hostname}`);
+    return;
+  }
+  b.links.push({
+    label: line('money.link_state_report', { agency: scope.agency }),
+    url: stored,
+    host: parsed.host,
+  });
+}
+
 function build(r: MoneyRowInput, ctx: LinkContext): Built {
   const b = new LinkBuilder();
   const committee = r.committee.name;
   const fecId = r.committee.fecId;
+  // A Form 3L row is a committee's and a state row an organisation's: neither is a small group.
+  if (r.channel === 'bundled_3l') {
+    form3lLinks(b, r, ctx.files);
+    return b;
+  }
+  if (r.channel === 'state_direct' || r.channel === 'state_ie') {
+    stateReportLink(b, r, ctx.stateScope ?? null);
+    return b;
+  }
   if (r.smallGroup) {
     b.committee(fecId, r.cycle, committee);
     return b;
@@ -184,10 +264,6 @@ function build(r: MoneyRowInput, ctx: LinkContext): Built {
       }
       return b;
     }
-    case 'bundled_3l':
-    case 'state_direct':
-    case 'state_ie':
-      throw new RangeError(`no links for channel ${r.channel} yet`);
     default:
       return assertNever(r.channel);
   }
@@ -198,10 +274,17 @@ export function rowLinks(r: MoneyRowInput, ctx: LinkContext): ReceiptLink[] {
   return build(r, ctx).links;
 }
 
-/** One entry per part that dropped a link (`committee:<value>`, `filer:<value>`, `candidate:<value>`, `file:<value>`, `cycle:<value>`). */
+/**
+ * One entry per part that dropped a link (`committee:<value>`, `filer:<value>`, `candidate:<value>`,
+ * `file:<value>`, `cycle:<value>`, `coverage:<file number>`, `agency:none`, `state_url`, `state_host:<host>`).
+ */
 export function invalidLinkParts(
   r: MoneyRowInput,
-  ctx: { files: readonly FilingRef[]; candidateFecId: string | null },
+  ctx: {
+    files: readonly FilingRef[];
+    candidateFecId: string | null;
+    stateScope?: StateScopeFacts | null;
+  },
 ): string[] {
   return build(r, {
     files: ctx.files,
@@ -209,6 +292,7 @@ export function invalidLinkParts(
     itemisedThrough: null,
     builtFromNotices: false,
     personName: '',
+    stateScope: ctx.stateScope ?? null,
   }).invalid;
 }
 

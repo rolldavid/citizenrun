@@ -1,5 +1,10 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { activeOverridesFor, claimsWithEvidence, recordBodies } from '@citizenrun/db/records';
+import {
+  activeOverridesFor,
+  claimsWithEvidence,
+  moneyScopeRow,
+  recordBodies,
+} from '@citizenrun/db/records';
 import type { ActiveOverrideRow, TargetRef } from '@citizenrun/db/records';
 import { MONEY_TARGET_TYPES } from '@citizenrun/shared';
 import type { MoneyTargetType, RecordTargetType } from '@citizenrun/shared';
@@ -40,6 +45,7 @@ import { spendingPeopleOfEntity } from './clock-elections.ts';
 import { topicListsPublished } from './context.ts';
 import { recordScopeOf } from './record-scope.ts';
 import { recordSectionsOf } from './section-gate.ts';
+import { topicLineMoneyScope } from './topic-lines.ts';
 
 // The one resolver of a dispute target, shared by the report route, the /support form, the admin
 // routes and the change log (PC12C-14, PC12C-55). Holds never hide an item here, so a second report
@@ -212,25 +218,38 @@ type PersonLinkRow = {
   slug: string;
 };
 
-async function resolveMoneyRow(tx: Db | Tx, shown: boolean, targetKey: string): Promise<MoneyPart> {
+/** A state scope's official hosts as dispute hosts; none for the federal scope (L-record-source-hosts). */
+function stateHostsOf(scope: string, officialHosts: readonly string[] | null): readonly string[] {
+  return scope === FEDERAL ? [] : (officialHosts ?? []);
+}
+
+async function resolveMoneyRow(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  shown: boolean,
+  targetKey: string,
+): Promise<MoneyPart> {
   if (parseMoneyRowKey(targetKey) === null) {
     return missing('money_row', targetKey);
   }
-  // index: money_receipts_source_key_key, donor_entities_pkey
+  // index: money_receipts_source_key_key, donor_entities_pkey, money_scopes_scope_key
   const [row] = await tx.execute<{
     id: string;
     scope: string;
     cycle: number;
     recipient_committee_id: string | null;
     candidate_id: string | null;
+    state_filer_id: string | null;
     entity_id: string;
     entity_key: string;
     fec_committee_id: string | null;
+    official_hosts: string[] | null;
   }>(
-    sql`select r.id, r.scope, r.cycle, r.recipient_committee_id, r.candidate_id, r.entity_id,
-               e.source_key as entity_key, e.fec_committee_id
+    sql`select r.id, r.scope, r.cycle, r.recipient_committee_id, r.candidate_id, r.state_filer_id,
+               r.entity_id, e.source_key as entity_key, e.fec_committee_id, s.official_hosts
         from money_receipts r
         join donor_entities e on e.id = r.entity_id
+        left join money_scopes s on s.scope = r.scope
         where r.source_key = ${targetKey}`,
     'objects',
   );
@@ -238,8 +257,10 @@ async function resolveMoneyRow(tx: Db | Tx, shown: boolean, targetKey: string): 
     return missing('money_row', targetKey);
   }
   // A receipt reaches people only through the links of its own cycle and scope: a contribution
-  // by its recipient committee, a spending row by its candidate (D-582 item 1).
-  // index: finance_filer_links_committee, finance_filer_links_candidate, people_pkey
+  // by its recipient committee, a spending row by its candidate, a state row by its state filer
+  // (D-582 item 1).
+  // index: finance_filer_links_committee, finance_filer_links_candidate,
+  // finance_filer_links_state_filer, people_pkey
   const links = await tx.execute<PersonLinkRow>(
     sql`select l.source_key as link_key, p.id as person_id, p.source_key as person_key, p.slug
         from finance_filer_links l
@@ -248,7 +269,9 @@ async function resolveMoneyRow(tx: Db | Tx, shown: boolean, targetKey: string): 
           and ((${row.recipient_committee_id}::text is not null
                 and l.fec_committee_id = ${row.recipient_committee_id}::text)
             or (${row.candidate_id}::text is not null and l.filer_kind = 'fec_candidate'
-                and l.fec_candidate_id = ${row.candidate_id}::text))
+                and l.fec_candidate_id = ${row.candidate_id}::text)
+            or (${row.state_filer_id}::text is not null and l.filer_kind = 'state_filer'
+                and l.state_filer_id = ${row.state_filer_id}::text))
         order by p.source_key, l.source_key`,
     'objects',
   );
@@ -289,11 +312,15 @@ async function resolveMoneyRow(tx: Db | Tx, shown: boolean, targetKey: string): 
     exists: true,
     shows:
       shown &&
+      fundingShown(ctx, row.scope) &&
       personIds.length > 0 &&
       !withdrawn(overrides, target) &&
       !platformSet &&
       !everyLinkWithdrawn,
-    allowedHosts: allowedHostsFor('money_row', NO_HOST_FACTS),
+    allowedHosts: allowedHostsFor('money_row', {
+      ...NO_HOST_FACTS,
+      stateMoneyHosts: stateHostsOf(row.scope, row.official_hosts),
+    }),
     clockPersonIds: personIds,
     itemUrl: linkOf(target, personSlug, row.fec_committee_id),
   };
@@ -386,17 +413,27 @@ async function resolveEntityPlatform(
 
 async function resolveFinanceLink(
   tx: Db | Tx,
+  ctx: RecordContext,
   shown: boolean,
   targetKey: string,
 ): Promise<MoneyPart> {
   if (parseFinanceLinkKey(targetKey) === null) {
     return missing('finance_link', targetKey);
   }
-  // index: finance_filer_links_source_key_key, people_pkey
-  const [row] = await tx.execute<{ id: string; cycle: number; person_id: string; slug: string }>(
-    sql`select l.id, l.cycle, p.id as person_id, p.slug
+  // index: finance_filer_links_source_key_key, people_pkey, money_scopes_scope_key
+  const [row] = await tx.execute<{
+    id: string;
+    cycle: number;
+    scope: string;
+    filer_kind: string;
+    person_id: string;
+    slug: string;
+    official_hosts: string[] | null;
+  }>(
+    sql`select l.id, l.cycle, l.scope, l.filer_kind, p.id as person_id, p.slug, s.official_hosts
         from finance_filer_links l
         join people p on p.id = l.person_id
+        left join money_scopes s on s.scope = l.scope
         where l.source_key = ${targetKey}`,
     'objects',
   );
@@ -415,8 +452,12 @@ async function resolveFinanceLink(
     committeeFecId: null,
     cycle: row.cycle,
     exists: true,
-    shows: shown && !withdrawn(overrides, target),
-    allowedHosts: allowedHostsFor('finance_link', NO_HOST_FACTS),
+    shows: shown && fundingShown(ctx, row.scope) && !withdrawn(overrides, target),
+    allowedHosts: allowedHostsFor('finance_link', {
+      ...NO_HOST_FACTS,
+      stateMoneyHosts:
+        row.filer_kind === 'state_filer' ? stateHostsOf(row.scope, row.official_hosts) : [],
+    }),
     clockPersonIds: [row.person_id],
     itemUrl: linkOf(target, row.slug, null),
   };
@@ -476,13 +517,13 @@ async function resolveMoneyPart(
   const shown = fundingShown(ctx, FEDERAL);
   switch (targetType) {
     case 'money_row':
-      return resolveMoneyRow(tx, shown, targetKey);
+      return resolveMoneyRow(tx, ctx, shown, targetKey);
     case 'entity_link':
       return resolveEntityLink(tx, shown, targetKey);
     case 'entity_platform':
       return resolveEntityPlatform(tx, shown, targetKey);
     case 'finance_link':
-      return resolveFinanceLink(tx, shown, targetKey);
+      return resolveFinanceLink(tx, ctx, shown, targetKey);
     case 'funding_none':
       return resolveFundingNone(tx, shown, targetKey);
   }
@@ -967,7 +1008,17 @@ async function resolveTopicLine(
     return recordMissing('topic_line', targetKey);
   }
   const section = (await recordSectionsOf(tx, ctx, [row.id])).get(row.id);
-  const shows = section !== undefined && topicLinesShown(ctx, section.scope.scope, FEDERAL);
+  // The lines' money scope: federal, the person's state scope, or none (no line, nothing shows).
+  const moneyScope =
+    section === undefined
+      ? null
+      : await topicLineMoneyScope(tx, ctx, { id: row.id, recordScope: section.scope.scope });
+  const shows =
+    moneyScope !== null && topicLinesShown(ctx, section?.scope.scope ?? null, moneyScope);
+  const stateMoneyHosts =
+    moneyScope === null || moneyScope === FEDERAL
+      ? []
+      : ((await moneyScopeRow(tx, moneyScope))?.officialHosts ?? []);
   return {
     ...NO_RECORD_FIELDS,
     targetType: 'topic_line',
@@ -981,7 +1032,7 @@ async function resolveTopicLine(
     cycle: null,
     exists: true,
     shows,
-    allowedHosts: allowedHostsFor('topic_line', NO_HOST_FACTS),
+    allowedHosts: allowedHostsFor('topic_line', { ...NO_HOST_FACTS, stateMoneyHosts }),
     clockPersonIds: [row.id],
     itemUrl: recordLink({
       targetType: 'topic_line',

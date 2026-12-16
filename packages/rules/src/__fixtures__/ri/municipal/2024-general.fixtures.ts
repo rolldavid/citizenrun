@@ -7,7 +7,7 @@ import {
   CENTRAL_FALLS_MAYOR,
   MIDDLETOWN_COUNCIL,
   NONPARTISAN_OFFICES,
-  PARTISAN_OFFICES,
+  partisanOffices,
 } from './offices.ts';
 
 const EXPECTED: RulesFixture['contests'][number]['expect'] = [
@@ -34,7 +34,7 @@ export const fixture: RulesFixture = {
     },
   ],
   cases: [
-    ...PARTISAN_OFFICES.map((office) => ({
+    ...partisanOffices(2024).map((office) => ({
       id: `ri-municipal-2024-independent-${office.templateKey}`,
       office,
       contest: { date: '2024-11-05', kind: 'general' as const, party: null },

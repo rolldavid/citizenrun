@@ -55,6 +55,14 @@ import { datasetEntry } from '../sources/dataset.ts';
 import { MEDSL_LOCAL_DATAVERSE, readMedslLocalRows, readsAsLocal } from '../sources/medsl-local.ts';
 import type { MedslLocalRow } from '../sources/medsl-local.ts';
 import {
+  MEDSL_LOCAL_2018,
+  MEDSL_PRIMARY_2018,
+  SOURCE_IDS as MEDSL_HISTORY_IDS,
+  loadMedslHistorySources,
+  medslPrimaryKind,
+} from '../sources/medsl-primary.ts';
+import type { MedslHistorySource } from '../sources/medsl-primary.ts';
+import {
   MEDSL_READ_DATAVERSES,
   MEDSL_YEARS,
   MedslFormatError,
@@ -244,6 +252,8 @@ export const CoverageRowSchema = z.strictObject({
 
 const OfficeTypeRowSchema = z.looseObject({ id: RefIdSchema, level: z.string().min(1).max(20) });
 const READ_DATAVERSES: ReadonlySet<string> = new Set(MEDSL_READ_DATAVERSES);
+const HISTORY_DATASETS: ReadonlySet<string> = new Set(MEDSL_HISTORY_IDS);
+const CANDIDATE_NAME = text(200);
 const PAST_LAYERS: readonly PastLayer[] = ['cd', 'sldu', 'sldl'];
 const CURRENT_KEY = /^tiger:(cd|sldu|sldl):/;
 const STATE_KEY = /^tiger:state:(\d{2})$/;
@@ -259,6 +269,7 @@ export class ResultsInputMissing extends Error {
 
 type Accumulator = {
   tally: ContestTally;
+  datasetId: string;
   sourceUrl: string;
   origin: BuiltContest['origin'];
 };
@@ -390,6 +401,8 @@ function contestOf(item: MedslRow): string {
     item.dataverse,
     item.office,
     item.district,
+    // Parties can report different modes for the same precinct and candidate (e.g. WRITE-IN).
+    ...(medslPrimaryKind(item.stage) === null ? [] : [item.partySimplified.toUpperCase()]),
     item.stage,
     String(item.special),
     item.date,
@@ -637,7 +650,16 @@ function regularSenateDate(contest: string): string | null {
     : null;
 }
 
-/** Streams one year's file into contests, unmapped groups and counts. */
+/** The primary archive labels its runoffs separately from a general runoff. */
+function sourceKind(datasetId: string, item: MedslRow): ElectionKind | null {
+  if (datasetId === MEDSL_PRIMARY_2018.datasetId) {
+    return item.special ? null : medslPrimaryKind(item.stage);
+  }
+  if (datasetId === MEDSL_LOCAL_2018.datasetId && item.stage !== 'GEN') return null;
+  return medslKind(item.stage, item.special);
+}
+
+/** Streams one file into contests, unmapped groups and counts. */
 async function readYear(
   source: Extract<MedslYearSource, { status: 'ok' }>,
   x: {
@@ -645,6 +667,7 @@ async function readYear(
     map: MapContext;
     levels: ReadonlyMap<string, string>;
     parties: PartiesFile;
+    seats: ReadonlyMap<string, number>;
     retention: ReadonlyMap<string, RetentionOffice>;
     /** The office of a LOCAL row through the contest inventory (D-942 O-B). */
     local: (row: MedslLocalRow) => LocalOffice;
@@ -663,6 +686,12 @@ async function readYear(
   bump(read.counts, 'mode_partial', scan.modes.partial);
   bump(read.counts, 'mode_conflict', scan.modes.conflicts.length);
   bump(read.counts, 'mode_conflict_contests', scan.modes.skippedContests);
+  // The national local file has no federal or state ballot to scan a second time.
+  if (source.datasetId === MEDSL_LOCAL_2018.datasetId) {
+    await readLocalRows(source, scan, x, read);
+    return read;
+  }
+  let hasLocal = false;
   for await (const item of readMedslRows(source.lines(), x.state)) {
     read.rows += 1;
     if ('skip' in item) {
@@ -674,6 +703,7 @@ async function readYear(
     read.dates.set(item.date, seen);
     // LOCAL rows are read below, with their place columns.
     if (!READ_DATAVERSES.has(item.dataverse) || item.dataverse === MEDSL_LOCAL_DATAVERSE) {
+      hasLocal ||= readsAsLocal(item);
       continue;
     }
     const verdict = scan.verdict(item);
@@ -681,7 +711,7 @@ async function readYear(
       bump(read.counts, `rows_skipped:${verdict}`);
       continue;
     }
-    const medsl = medslKind(item.stage, item.special);
+    const medsl = sourceKind(source.datasetId, item);
     if (medsl === null) {
       bump(read.counts, `rows_skipped:stage:${item.stage}`);
       continue;
@@ -693,9 +723,9 @@ async function readYear(
     }
     // O-E: a contest on the date of its office's retention election is that retention election.
     const kind = contestKind(medsl, resolved.slug, item.date, x.retention);
-    accumulate(read, item, kind, resolved.slug, source.sourceUrl, x.parties);
+    accumulate(read, item, kind, resolved.slug, source, x);
   }
-  await readLocalRows(source, scan, x, read);
+  if (hasLocal) await readLocalRows(source, scan, x, read);
   return read;
 }
 
@@ -712,8 +742,11 @@ async function readLocalRows(
 ): Promise<void> {
   try {
     for await (const item of readMedslLocalRows(source.lines(), x.state)) {
+      if (source.datasetId === MEDSL_LOCAL_2018.datasetId) {
+        read.rows += 1;
+        if ('skip' in item) bump(read.counts, `rows_skipped:${item.skip}`);
+      }
       if ('skip' in item) {
-        // Counted with every other row's value rule by the first pass.
         continue;
       }
       bump(read.counts, 'local_rows');
@@ -722,7 +755,7 @@ async function readLocalRows(
         bump(read.counts, `rows_skipped:${verdict}`);
         continue;
       }
-      const medsl = medslKind(item.stage, item.special);
+      const medsl = sourceKind(source.datasetId, item);
       if (medsl === null) {
         bump(read.counts, `rows_skipped:stage:${item.stage}`);
         continue;
@@ -734,10 +767,10 @@ async function readLocalRows(
         continue;
       }
       const kind = contestKind(medsl, found.slug, item.date, x.retention);
-      accumulate(read, item, kind, found.slug, source.sourceUrl, x.parties);
+      accumulate(read, item, kind, found.slug, source, x);
     }
   } catch (error) {
-    if (!(error instanceof MedslHeaderError)) {
+    if (!(error instanceof MedslHeaderError) || source.datasetId === MEDSL_LOCAL_2018.datasetId) {
       throw error;
     }
     // The file lacks a place column the LOCAL reader needs: its federal, state and legislative
@@ -751,17 +784,19 @@ function accumulate(
   item: MedslRow,
   kind: ElectionKind,
   slug: string,
-  sourceUrl: string,
-  parties: PartiesFile,
+  source: Extract<MedslYearSource, { status: 'ok' }>,
+  { parties, seats }: Parameters<typeof readYear>[1],
 ): void {
-  const party = kind === 'primary' ? partyKey(item.partySimplified, parties) : null;
+  const primary = kind === 'primary' || kind === 'primary_runoff';
+  const party = primary ? partyKey(item.partySimplified, parties) : null;
   // Two office strings mapped to one office stay two contests, so the duplicate check sees them.
   const key = `${resultKey({ slug, date: item.date, kind, party })}|${item.dataverse}|${item.office}`;
   let acc = read.contests.get(key);
   if (acc === undefined) {
     acc = {
       tally: new ContestTally(slug, item.date, kind, party),
-      sourceUrl,
+      datasetId: source.datasetId,
+      sourceUrl: source.sourceUrl,
       origin: {
         year: item.year,
         dataverse: item.dataverse,
@@ -776,7 +811,12 @@ function accumulate(
     candidate: item.candidate,
     votes: item.votes,
     writein: item.writein,
-    magnitude: item.magnitude,
+    // Only the primary archive omits the column. A missing general magnitude stays unknown.
+    magnitude:
+      item.magnitude ??
+      (primary && source.datasetId === MEDSL_PRIMARY_2018.datasetId
+        ? (seats.get(slug) ?? null)
+        : null),
     party: medslCandidateParty(item, parties),
   });
   acc.origin.rows = acc.tally.rows;
@@ -1478,16 +1518,37 @@ async function runPart(
   if (fresh.kind === 'failed') {
     return fresh.result;
   }
+  const previous = await previousOutput(ctx, state);
+  const previousExport = previous.results.filter((item) => isStateExportRow(item.row, hosts));
+  const medsl: (StoredRow | BResult)[] = [...fresh.results];
+  // Weekly and later-window runs do not reopen the national files. Keep their rows for
+  // offices still present, with their original provenance, unless a fresh release covers them.
+  if (deps.fromYear === undefined || deps.fromYear > 2018) {
+    const current = new Set(offices.refs.map((ref) => ref.slug));
+    const keys = new Set(fresh.results.map((row) => row.source_key));
+    for (const id of MEDSL_HISTORY_IDS) {
+      const dataset = previous.datasets[id];
+      if (dataset === undefined) continue;
+      const retained = previous.results.filter(
+        ({ row }) =>
+          row.source_url === dataset.source_url &&
+          current.has(row.office_key) &&
+          !keys.has(row.source_key),
+      );
+      if (retained.length === 0) continue;
+      appendAll(medsl, retained);
+      fresh.datasets[id] = dataset;
+      fresh.coverage.push({ name: `retained:${id}`, value: retained.length });
+    }
+  }
   if (part === 'medsl' || !isResultsState(state)) {
     // The previous output's state-export rows, their check and dataset are kept.
-    const previous = await previousOutput(ctx, state);
-    const exportRows = previous.results.filter((item) => isStateExportRow(item.row, hosts));
     const merged = await mergeParts(
       ctx,
       state,
       opts,
-      fresh.results,
-      exportRows,
+      medsl,
+      previousExport,
       fresh.coverage,
       fresh.modeConflicts,
     );
@@ -1509,15 +1570,28 @@ async function runPart(
   if (exported.kind === 'failed') {
     return { files: [], checks: [...fresh.checks, exported.check], datasets: fresh.datasets };
   }
-  const previousExport = (await previousOutput(ctx, state)).results.filter((item) =>
-    isStateExportRow(item.row, hosts),
-  );
+  const exportRows = keepCertifiedRows(previousExport, exported.rows);
+  // An archive missing from this run can still cover a supplemental contest in the last output.
+  if (fresh.historyKeys.size > 0) {
+    const refreshed = new Set(exported.rows.map((row) => row.source_key));
+    const retained = previousExport.filter(
+      ({ row }) =>
+        row.certified && fresh.historyKeys.has(row.source_key) && !refreshed.has(row.source_key),
+    );
+    if (retained.length > 0) {
+      appendAll(exportRows, retained);
+      for (const [id, dataset] of Object.entries(previous.datasets)) {
+        if (STATE_EXPORT_DATASETS.has(id)) exported.datasets[id] ??= dataset;
+      }
+      fresh.coverage.push({ name: 'history_archive_retained', value: retained.length });
+    }
+  }
   const merged = await mergeParts(
     ctx,
     state,
     opts,
-    fresh.results,
-    keepCertifiedRows(previousExport, exported.rows),
+    medsl,
+    exportRows,
     fresh.coverage,
     fresh.modeConflicts,
   );
@@ -1535,8 +1609,9 @@ type MedslPart =
   | {
       kind: 'rows';
       results: readonly BResult[];
+      historyKeys: ReadonlySet<string>;
       unmapped: readonly UnmappedRow[];
-      coverage: readonly z.infer<typeof CoverageRowSchema>[];
+      coverage: z.infer<typeof CoverageRowSchema>[];
       /** The conflicts report's rows of the precincts whose modes sum to more than their TOTAL. */
       modeConflicts: readonly ConflictRow[];
       checks: Check[];
@@ -1638,17 +1713,23 @@ async function medslPart(
   const checks: { name: string; passed: boolean; detail: string }[] = [];
   const datasets: Record<string, { edition: string; downloaded_on: string; source_url: string }> =
     {};
-  const sources = new Map<MedslYear, MedslYearSource>();
-  // Every year, in history mode too: its first year bounds what the state part asks for, never
-  // which years the output holds.
+  const sources: { year: MedslYear; source: MedslHistorySource }[] = [];
+  // The by-state releases are always read. The two national files supplement 2018 independently.
   for (const year of MEDSL_YEARS) {
-    const source = await loadMedslYear(ctx, year, state);
-    sources.set(year, source);
-    if (source.status === 'ok') {
-      datasets[source.datasetId] = datasetEntry(ctx, source.datasetId, source.edition);
+    sources.push({ year, source: await loadMedslYear(ctx, year, state) });
+  }
+  if (deps.fromYear !== undefined && deps.fromYear <= 2018) {
+    for (const source of await loadMedslHistorySources(ctx, state, deps.fromYear)) {
+      sources.push({ year: 2018, source });
     }
   }
-  const okYears = MEDSL_YEARS.filter((year) => sources.get(year)?.status === 'ok');
+  const okYears = new Set<MedslYear>();
+  for (const { year, source } of sources) {
+    if (source.status === 'ok') {
+      datasets[source.datasetId] = datasetEntry(ctx, source.datasetId, source.edition);
+      if (source.datasetId !== MEDSL_LOCAL_2018.datasetId) okYears.add(year);
+    }
+  }
 
   // 3. Past layers and the overlap.
   const past: PastShape[] = [];
@@ -1707,6 +1788,7 @@ async function medslPart(
     pastNames,
   });
   const local = localOfficeLookup(inputs.local);
+  const seats = new Map(refs.map((ref) => [ref.slug, ref.seats]));
 
   // 4 to 8. Rows per year, aggregated by contest.
   const counts = new Map<string, number>();
@@ -1718,19 +1800,35 @@ async function medslPart(
   // told from the regular seat's term (dropSpecialsWonByRegularWinner needs the regular winner).
   const skippedRegularSenateDates = new Set<string>();
   const checkedAt = ctx.now.toISOString();
-  const yearsRead: number[] = [];
-  for (const year of MEDSL_YEARS) {
-    const source = sources.get(year);
-    if (source === undefined) {
-      continue;
-    }
+  const yearsRead = new Set<MedslYear>();
+  for (const { year, source } of sources) {
+    const history = HISTORY_DATASETS.has(source.datasetId);
     let detail = yearDetail(source);
     let passed = source.status === 'ok';
     if (source.status === 'ok') {
       try {
-        const read = await readYear(source, { state, map, levels, parties, retention, local });
+        const read = await readYear(source, {
+          state,
+          map,
+          levels,
+          parties,
+          retention,
+          local,
+          seats,
+        });
         bump(counts, `rows_read:${String(year)}`, read.rows);
-        yearsRead.push(year);
+        if (history) {
+          bump(counts, `rows_read:${source.datasetId}`, read.rows);
+          bump(counts, `contests:${source.datasetId}`, read.contests.size);
+          for (const [reason, rows] of source.skipped ?? []) {
+            bump(counts, `rows_skipped:${source.datasetId}:${reason}`, rows);
+          }
+          if (read.rows === 0) {
+            passed = false;
+            detail = 'no_rows';
+          }
+        }
+        if (passed) yearsRead.add(year);
         for (const conflict of read.modeConflicts) {
           const date = regularSenateDate(conflict.contest);
           if (date !== null) {
@@ -1768,7 +1866,7 @@ async function medslPart(
       } catch (error) {
         if (error instanceof MedslHeaderError) {
           checks.push({
-            name: `medsl_header:${String(year)}`,
+            name: `medsl_header:${history ? source.datasetId : String(year)}`,
             passed: false,
             detail: error.missing.join(','),
           });
@@ -1785,19 +1883,27 @@ async function medslPart(
         }
       }
     }
-    ctx.log.info('s07_results.year', { state, year, status: source.status, passed });
+    if (history && !passed) bump(counts, `missing:${source.datasetId}`);
+    ctx.log.info('s07_results.year', {
+      state,
+      year,
+      dataset: source.datasetId,
+      status: source.status,
+      passed,
+    });
     checks.push({
-      name: `dataset:medsl-precinct-${String(year)}`,
+      name: `dataset:${source.datasetId}`,
       passed,
       detail: detail.slice(0, 2000),
     });
   }
   checks.push({
     name: MEDSL_YEARS_CHECK,
-    passed: yearsRead.length > 0,
-    detail: yearsRead.length === 0 ? 'none' : yearsRead.join(','),
+    passed: yearsRead.size > 0,
+    detail:
+      yearsRead.size === 0 ? 'none' : MEDSL_YEARS.filter((year) => yearsRead.has(year)).join(','),
   });
-  if (yearsRead.length === 0) {
+  if (yearsRead.size === 0) {
     // The state keeps its last good output.
     return { kind: 'failed', result: { files: [], checks, datasets } };
   }
@@ -1805,6 +1911,7 @@ async function medslPart(
   // Building each contest's row.
   const adults = adultsByOffice(refs, districts ?? []);
   const built: BuiltContest[] = [];
+  const byStateKeys = new Set<string>();
   for (const acc of contests) {
     const turnout = turnoutClass(acc.tally, state, dates);
     if (turnout === null) {
@@ -1812,6 +1919,27 @@ async function medslPart(
       continue;
     }
     const input = acc.tally.input();
+    const history = HISTORY_DATASETS.has(acc.datasetId);
+    if (history) {
+      // Never sum two releases or let a supplemental copy suppress a by-state result.
+      if (byStateKeys.has(resultKey(input))) {
+        bump(counts, 'history_already_covered');
+        continue;
+      }
+      if (input.candidates.size === 0) {
+        bump(counts, 'skipped:no_candidates');
+        continue;
+      }
+      // An unusable label cannot be a winner, and dropping its votes could change the winner.
+      if (
+        [...input.candidates.keys()].some(
+          (name) => !/\p{L}/u.test(name) || !CANDIDATE_NAME.safeParse(name).success,
+        )
+      ) {
+        bump(counts, 'skipped:candidate_name');
+        continue;
+      }
+    }
     const result = buildContestResult(input, retentionRuleOf(input.slug, retention), {
       turnoutClass: turnout,
       sourceUrl: acc.sourceUrl,
@@ -1835,6 +1963,7 @@ async function medslPart(
     if (candidatesCut(input)) {
       bump(counts, 'candidates_cut');
     }
+    if (!history) byStateKeys.add(result.row.source_key);
     built.push({ row: result.row, origin: acc.origin });
   }
   const senateSlugs: ReadonlySet<string> = new Set(map.senateByClass.values());
@@ -1853,6 +1982,9 @@ async function medslPart(
   const results = unique.kept
     .map(({ row }) => row)
     .sort((a, b) => byteOrder(a.source_key, b.source_key));
+  const historyKeys = new Set(
+    results.filter((row) => !byStateKeys.has(row.source_key)).map((row) => row.source_key),
+  );
   const unmappedRows = [...unmapped.values()].sort((a, b) => byteOrder(a.source_key, b.source_key));
   bump(counts, 'contests', contests.length);
   bump(counts, 'results', results.length);
@@ -1887,6 +2019,7 @@ async function medslPart(
   return {
     kind: 'rows',
     results,
+    historyKeys,
     unmapped: unmappedRows,
     coverage,
     modeConflicts,

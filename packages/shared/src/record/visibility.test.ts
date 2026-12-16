@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { FIXED_STATE_BY_OFFICE_TYPE } from './constants.ts';
 import {
   bodyStageShown,
+  fixedStateOf,
   fundingShown,
   ownWordsShown,
   personCoverage,
@@ -261,5 +263,85 @@ describe('personCoverage', () => {
 
   it('null', () => {
     expect(personCoverage({ currentBodies: [], hasCandidacyInCoveredScope: false })).toBeNull();
+  });
+
+  it("a votes body's member coverage comes before a fixed office", () => {
+    expect(
+      personCoverage({
+        currentBodies: [
+          { coverage: 'no_recorded_votes', memberCoverage: null },
+          { coverage: 'votes', memberCoverage: 'incomplete' },
+        ],
+        hasCandidacyInCoveredScope: false,
+      }),
+    ).toBe('incomplete');
+  });
+
+  it('a fixed office comes before a candidacy', () => {
+    expect(
+      personCoverage({
+        currentBodies: [{ coverage: 'documents_only', memberCoverage: null }],
+        hasCandidacyInCoveredScope: true,
+      }),
+    ).toBe('documents_only');
+  });
+
+  it('with two fixed offices the first passed wins', () => {
+    // The service passes the fixed bodies by sort, then the fixed offices by office type id:
+    // `school-board` sorts before `sheriff`, so the answer is the same on every request.
+    expect(
+      personCoverage({
+        currentBodies: [
+          { coverage: fixedOrThrow('school-board'), memberCoverage: null },
+          { coverage: fixedOrThrow('sheriff'), memberCoverage: null },
+        ],
+        hasCandidacyInCoveredScope: false,
+      }),
+    ).toBe('documents_only');
+  });
+});
+
+function fixedOrThrow(officeTypeId: string): 'no_recorded_votes' | 'documents_only' {
+  const state = fixedStateOf(officeTypeId);
+  if (state === null) {
+    throw new Error(`${officeTypeId} has no fixed state`);
+  }
+  return state;
+}
+
+describe('fixedStateOf', () => {
+  it.each([
+    ['governor', 'no_recorded_votes'],
+    ['sheriff', 'no_recorded_votes'],
+    ['county-clerk', 'no_recorded_votes'],
+    ['school-board', 'documents_only'],
+    ['city-council', 'documents_only'],
+    ['pension-board', 'documents_only'],
+  ] as const)('each fixed type gives its state (%s)', (officeTypeId, state) => {
+    expect(fixedStateOf(officeTypeId)).toBe(state);
+  });
+
+  it('a type with no fixed state gives null', () => {
+    for (const officeTypeId of ['us-house', 'mayor', 'state-education-board']) {
+      expect(fixedStateOf(officeTypeId)).toBeNull();
+    }
+  });
+
+  it('an unknown type gives null', () => {
+    expect(fixedStateOf('no-such-office')).toBeNull();
+    expect(fixedStateOf('toString')).toBeNull();
+    expect(fixedStateOf('')).toBeNull();
+  });
+
+  it('the constant names 48 types, each once', () => {
+    // The set is the reference list's, which the API's suite compares with `office_types`.
+    const keys = Object.keys(FIXED_STATE_BY_OFFICE_TYPE);
+    expect(keys).toHaveLength(48);
+    expect(new Set(keys).size).toBe(keys.length);
+    const counts = { no_recorded_votes: 0, documents_only: 0, none: 0 };
+    for (const value of Object.values(FIXED_STATE_BY_OFFICE_TYPE)) {
+      counts[value ?? 'none'] += 1;
+    }
+    expect(counts).toEqual({ no_recorded_votes: 19, documents_only: 15, none: 14 });
   });
 });

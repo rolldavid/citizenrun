@@ -59,6 +59,12 @@ export const method = {
       'Money that reached a campaign through a joint fundraising committee several candidates share. It is listed under its own heading and never credited to one participant.',
     jfc_transfer:
       'Money that reached a campaign through a joint fundraising committee several candidates share. It is listed under its own heading and never credited to one participant.',
+    bundled_3l:
+      "Contributions a campaign reported as forwarded by, or credited to, a registered lobbyist, a registrant or their committee, above the FEC's yearly threshold (FEC Form 3L).",
+    state_direct:
+      'Contributions and spending as filed with a state agency, shown against a reviewed table of donor names.',
+    state_ie:
+      'Contributions and spending as filed with a state agency, shown against a reviewed table of donor names.',
   },
   kinds: {
     colWhat: 'What it is',
@@ -74,6 +80,9 @@ export const method = {
     ec: "The spender's reports and its 24- and 48-hour notices.",
     via_jfc: "The recipient's reports, checked against the giver's own.",
     jfc_transfer: "The recipient's reports, checked against the giver's own.",
+    bundled_3l: "The campaign's Form 3L.",
+    state_direct: "The state agency's file.",
+    state_ie: "The state agency's file.",
   },
   numbers: {
     rowFloor:

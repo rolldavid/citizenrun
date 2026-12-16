@@ -21,6 +21,7 @@ import { appliesTo } from '../expand/offices.ts';
 import type { ExpandUnit, ExpandUnitKind } from '../expand/units.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { rulesFixtureInfo } from '../shared/rules-fixtures.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
 
@@ -65,6 +66,7 @@ const PARTY_COUNTIES = [
   ['56027', 'Niobrara County'],
 ] as const;
 const PARTIES = [
+  ['constitution', 'Constitution'],
   ['democratic', 'Democratic'],
   ['republican', 'Republican'],
 ] as const;
@@ -187,6 +189,28 @@ beforeAll(async () => {
 }, 300_000);
 
 describe('Wyoming, the merged template', () => {
+  it('keeps computed verification tied to the newest registered calendar on reruns', async () => {
+    expect(await rulesFixtureInfo(repoRoot(), 'WY')).toEqual({
+      files: 37,
+      newestRetrievedOn: '2026-12-15',
+    });
+    const rerun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: wyRules,
+      units: await loadPilotUnits(join(FIXTURE, 'statewide')),
+      today: '2026-12-16',
+      now: new Date('2026-12-16T12:00:00.000Z'),
+    });
+    for (const run of [family('statewide'), rerun]) {
+      const governor = officeByTitle(run, STATE, 'Governor of Wyoming');
+      const elections = electionsOf(run, governor.slug);
+      expect(elections.length).toBeGreaterThan(0);
+      for (const row of elections) {
+        expect(row.field_meta['election_date']?.checked_at).toBe('2026-12-15T00:00:00.000Z');
+      }
+    }
+  });
+
   it('the template validates', () => {
     expect([template.state, template.name, template.rules_module]).toEqual(['WY', 'Wyoming', 'wy']);
     // Wyo. Const. art. 4, §§ 1 and 11: the Governor, Secretary of State, Auditor, Treasurer and
@@ -507,7 +531,7 @@ describe('Wyoming, the merged template', () => {
         const key = `party:WY:${geoid}:${party}`;
         for (const office of officesOf(family('party'), key)) {
           expect(datesOf(family('party'), key, office.title), office.title).toEqual([
-            ['2026-08-18', 'primary', party],
+            ...(party === 'constitution' ? [] : [['2026-08-18', 'primary', party]]),
             ['2028-08-22', 'primary', party],
           ]);
         }

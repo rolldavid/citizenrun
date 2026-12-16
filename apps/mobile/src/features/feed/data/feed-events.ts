@@ -240,7 +240,7 @@ export function createFeedEventTracker(deps: FeedEventTrackerDeps): FeedEventTra
 
 // E-FEED-02: a batch that got a response is not sent again; 429 stores nothing, and no response at
 // all is a network failure, so both go back to the queue.
-async function sendBatch(
+export async function sendBatch(
   body: RecordFeedEventsBody,
   options: { keepalive: boolean },
 ): Promise<SendOutcome> {
@@ -251,7 +251,9 @@ async function sendBatch(
     if (error instanceof ApiError) {
       return error.code === 'rate_limited' ? 'retry' : 'drop';
     }
-    return 'retry';
+    // The generated client decodes JSON only after accepting a successful status.
+    // A truncated JSON response must not replay the accepted events.
+    return error instanceof SyntaxError ? 'ok' : 'retry';
   }
 }
 

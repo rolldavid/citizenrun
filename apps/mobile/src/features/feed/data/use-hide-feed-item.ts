@@ -33,9 +33,13 @@ export function useHideFeedItem(): {
       if (pending !== undefined) {
         return pending;
       }
+      const cache = client.getQueryCache();
+      const query = cache.find({ queryKey: feedQueryKey() });
       const send = async (): Promise<HideResult> => {
         try {
           await mutateAsync({ data: { snapshotId, position, itemKey } });
+          if (!query || cache.get(query.queryHash) !== query) return { ok: true };
+          void query.cancel({ revert: true });
           client.setQueryData<FeedInfiniteData>(
             feedQueryKey(),
             (data) => data && removeFeedItemsByKey(data, itemKey),

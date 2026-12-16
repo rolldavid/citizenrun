@@ -1,8 +1,10 @@
 import { insertMoneyPersonCycle, insertPerson, insertRecordHold } from '@citizenrun/db/testing';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { insertCoveredCycle } from '../funding/testing/worked-examples.ts';
+import { insertM16FundingFixture } from '../funding/testing/m16-funding-fixture.ts';
 import { insertRecordFixture } from '../records/testing/record-fixture.ts';
 import type { RecordFixture } from '../records/testing/record-fixture.ts';
 import { personFunding, personRecordKey } from './record-keys.ts';
@@ -61,6 +63,38 @@ describe('personFunding', () => {
   it('a person with no rows gets a null cycle', async () => {
     const { row } = await person();
     expect(await personFunding(testApp.deps.db, ON, row.id)).toEqual({ cycle: null });
+  });
+
+  const STATES: RecordContext = {
+    ...ON,
+    moneyScopes: new Map([
+      ['federal', { loadedCycles: [2024, 2026], topicLinesLive: false }],
+      ['WA', { loadedCycles: [2025, 2026], topicLinesLive: false }],
+      ['LA', { loadedCycles: [2024], topicLinesLive: false }],
+    ]),
+  };
+
+  it("a state-only legislator's funding carries the state default period", async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    expect(await personFunding(testApp.deps.db, STATES, m.laLegislator.id)).toEqual({
+      cycle: 2024,
+    });
+    expect(await personFunding(testApp.deps.db, STATES, m.waLegislator.id)).toEqual({
+      cycle: 2026,
+    });
+    // A state scope that is not loaded is not the person's default scope.
+    expect(await personFunding(testApp.deps.db, ON, m.laLegislator.id)).toEqual({ cycle: null });
+  });
+
+  it('a person with both scopes carries the federal default period', async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    await testApp.deps.db.execute(
+      sql`update money_person_cycles set cycle = 2025, window_first_cycle = 2025
+          where person_id = ${m.federalAndWa.id}::uuid and scope = 'WA'`,
+    );
+    expect(await personFunding(testApp.deps.db, STATES, m.federalAndWa.id)).toEqual({
+      cycle: 2026,
+    });
   });
 });
 

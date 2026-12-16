@@ -32,10 +32,10 @@ party_committee:
   # page: "Republican and Democratic Precinct Committee People"). The Secretary of State's political
   # party page now also lists the Constitution Party as major (22-1-102(a)(xvii)), and chapter 4,
   # article 1 applies to every major party (22-4-101(a)); its seats are first elected at the 2028
-  # primary, which the rules part dates. It is not listed here while the pipeline's election window
-  # still reaches the 2026 primary, since a party office takes every primary date of its schedule
-  # with its own party and would show a Constitution primary in 2026 that was never held.
+  # primary. The party schedule supplies the eligible party list for each year.
+  # https://sos.wyo.gov/elections/politicalpartyinfo.aspx
   parties:
+    - 'constitution'
     - 'democratic'
     - 'republican'
   offices:

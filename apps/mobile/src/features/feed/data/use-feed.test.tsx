@@ -126,24 +126,97 @@ describe('useFeed', () => {
     expect(hook.result.current.refreshErrorCode).toBeNull();
   });
 
-  it('does not refetch on focus or reconnect', async () => {
+  it.each(['focus', 'reconnect', 'remount'])(
+    'never replays stale cursors on %s',
+    async (trigger) => {
+      serveFeed();
+      let hook = await mountWithFirstPage();
+      act(() => {
+        hook.result.current.fetchNext();
+      });
+      await waitFor(() => {
+        expect(hook.result.current.pages).toHaveLength(2);
+      });
+
+      act(() => {
+        hook.client.setQueryData(feedQueryKey(), hook.result.current.query.data, {
+          updatedAt: Date.now() - 25 * 3_600_000,
+        });
+      });
+      hook.rerender();
+      expect(hook.result.current.query.isStale).toBe(true);
+      if (trigger === 'remount') {
+        hook.unmount();
+        hook = renderHookWithClient(() => useFeed());
+      } else {
+        await act(async () => {
+          const toggle =
+            trigger === 'focus' ? queryClientFake.setFocused : queryClientFake.setOnline;
+          toggle(false);
+          toggle(true);
+          await Promise.resolve();
+        });
+      }
+      expect(feedRequests()).toHaveLength(2);
+      expect(hook.result.current.pages).toEqual([PAGE_1, PAGE_2]);
+      act(() => {
+        hook.result.current.reload();
+      });
+      await waitFor(() => {
+        expect(hook.result.current.pages).toEqual([PAGE_1]);
+      });
+      expect(feedRequests().map((request) => request.query)).toEqual([
+        {},
+        { cursor: SECOND_CURSOR },
+        {},
+      ]);
+    },
+  );
+
+  it.each(['reload', 'pullRefresh'] as const)(
+    'discards a late %s after sign-out',
+    async (method) => {
+      serveFeed();
+      const hook = await mountWithFirstPage();
+      const release = holdWhere(() => true);
+      act(() => {
+        hook.result.current[method]();
+      });
+      await waitFor(() => {
+        expect(feedRequests()).toHaveLength(2);
+      });
+      hook.unmount();
+      hook.client.clear();
+      await act(async () => {
+        release();
+        await Promise.resolve();
+      });
+      expect(hook.client.getQueryData(feedQueryKey())).toBeUndefined();
+
+      serveFeed({ first: () => json(200, FRESH) });
+      const next = await mountWithFirstPage();
+      expect(next.result.current.pages).toEqual([FRESH]);
+      expect(feedRequests()).toHaveLength(3);
+    },
+  );
+
+  it('does not overwrite a replacement query even while the original hook is mounted', async () => {
     serveFeed();
-    await mountWithFirstPage();
-
+    const hook = await mountWithFirstPage();
+    const release = holdWhere(() => true);
+    act(() => {
+      hook.result.current.reload();
+    });
+    await waitFor(() => {
+      expect(feedRequests()).toHaveLength(2);
+    });
+    hook.client.clear();
+    hook.client.setQueryData(feedQueryKey(), { pages: [FRESH], pageParams: [undefined] });
     await act(async () => {
-      queryClientFake.setFocused(false);
-      queryClientFake.setFocused(true);
-      queryClientFake.setOnline(false);
-      queryClientFake.setOnline(true);
+      release();
       await Promise.resolve();
     });
-    // A second screen reading the feed does not ask again either.
-    renderHookWithClient(() => useFeed());
-    await act(async () => {
-      await Promise.resolve();
-    });
-
-    expect(feedRequests()).toHaveLength(1);
+    expect(cachedPages(hook)).toEqual([FRESH]);
   });
 
   it('pages by cursor', async () => {

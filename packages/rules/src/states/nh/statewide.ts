@@ -393,6 +393,20 @@ function weekdayWeeksBefore(primary: IsoDate, weekday: 3 | 5, weeks: number): Is
   return addDays(primary, weekday - TUESDAY - 7 * weeks);
 }
 
+/** The two separate deadlines for nomination papers, including county officers. */
+export function nominationDeadlines(year: number, holidays: StateHolidays) {
+  const primary = nhPrimaryDate(year);
+  const rule = filingRule(year);
+  return {
+    supervisors: lastDay(
+      weekdayWeeksBefore(primary, rule.papersWeekday, 5),
+      holidays,
+      rule.supervisors,
+    ),
+    secretary: lastDay(weekdayWeeksBefore(primary, rule.papersWeekday, 1), holidays, rule.papers),
+  };
+}
+
 function primaryGeneralContests(year: number): readonly ContestOut[] {
   assertServed(year);
   if (year % 2 !== 0) {
@@ -491,7 +505,7 @@ function partisanTracks(
     ];
   }
   if (contest.kind === 'general') {
-    const primary = nhPrimaryDate(year);
+    const { supervisors, secretary } = nominationDeadlines(year, holidays);
     const closes = lastDay(period.closes, holidays, DECLARATION_OF_INTENT);
     const papersCitation = rsa(
       CHAPTER_655,
@@ -499,26 +513,17 @@ function partisanTracks(
       row.papersQuote,
       PAPERS_COUNT_FROM,
     );
-    const papersFiled = lastDay(
-      weekdayWeeksBefore(primary, rule.papersWeekday, 1),
-      holidays,
-      rule.papers,
-    );
     return [
       track('independent', closes, {
         opensOn: computed(period.opens, DECLARATION_OF_INTENT),
-        petitionDue: lastDay(
-          weekdayWeeksBefore(primary, rule.papersWeekday, 5),
-          holidays,
-          rule.supervisors,
-        ),
+        petitionDue: supervisors,
         fee: assessment(level),
         signatures:
           contest.date >= PAPERS_COUNT_FROM
             ? computed({ kind: 'fixed', count: row.papers }, papersCitation)
             : null,
         whereToFile: computed(SECRETARY_OF_STATE, DECLARATION_OF_INTENT),
-        withdrawalDeadline: computed(papersFiled.value, WITHDRAWAL),
+        withdrawalDeadline: computed(secretary.value, WITHDRAWAL),
       }),
     ];
   }
