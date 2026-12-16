@@ -103,6 +103,10 @@ export type { ProgressCardProps } from './progress-card';
 // only the cards themselves reach `@/ui`.
 export { OfficeCard } from './office-card';
 export type { OfficeCardProps } from './office-card';
+export * from './deadline-card';
+export * from './filing-card';
+export * from './spotlight-carousel';
+export * from './prompt-card';
 export { PostCard } from './post-card';
 export type { PostCardProps } from './post-card';
 export * from './repost-header';

@@ -438,7 +438,11 @@ export const common = {
       signatures_other: 'signatures',
     },
     calendar: { day: '{{day}} {{weekday}}, {{event}}' },
-    carousel: { previous: 'Previous', next: 'Next' },
+    carousel: {
+      previous: 'Previous',
+      next: 'Next',
+      position: 'Page {{current}} of {{total}}',
+    },
     media: {
       counter: '{{current}} / {{total}}',
       photoOf: 'Photo {{current}} of {{total}}',

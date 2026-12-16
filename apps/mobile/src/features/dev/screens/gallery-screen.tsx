@@ -34,6 +34,7 @@ import { CommitteeHeader } from '@/ui/components/committee-header';
 import { CommitteeTotals } from '@/ui/components/committee-totals';
 import { CountBadge } from '@/ui/components/count-badge';
 import { DeadlineBlock } from '@/ui/components/deadline-block';
+import { DeadlineCard } from '@/ui/components/deadline-card';
 import { DeadlineLine } from '@/ui/components/deadline-line';
 import { DeadlineRing } from '@/ui/components/deadline-ring';
 import { DealLine } from '@/ui/components/deal-line';
@@ -47,6 +48,7 @@ import { FactTile, FactTiles } from '@/ui/components/fact-tile';
 import { FamilyLines } from '@/ui/components/family-lines';
 import { FeaturedCard } from '@/ui/components/featured-card';
 import { FeedRule } from '@/ui/components/feed-rule';
+import { FilingCard } from '@/ui/components/filing-card';
 import { FilterSheet } from '@/ui/components/filter-sheet';
 import { Flag } from '@/ui/components/flag';
 import { FollowButton } from '@/ui/components/follow-button';
@@ -102,6 +104,7 @@ import { PostStateBlock } from '@/ui/components/post-state-block';
 import { InteractionPreview, Pressable } from '@/ui/components/pressable';
 import { ProfileHeader } from '@/ui/components/profile-header';
 import { Progress } from '@/ui/components/progress';
+import { PromptCard } from '@/ui/components/prompt-card';
 import { ProgressCard } from '@/ui/components/progress-card';
 import { ProgressRing } from '@/ui/components/progress-ring';
 import { Prose } from '@/ui/components/prose';
@@ -131,6 +134,7 @@ import { SharedItemCard } from '@/ui/components/shared-item-card';
 import { Sheet } from '@/ui/components/sheet';
 import { Skeleton } from '@/ui/components/skeleton';
 import { SourceLink } from '@/ui/components/source-link';
+import { SpotlightCarousel } from '@/ui/components/spotlight-carousel';
 import { SourcesSheet } from '@/ui/components/sources-sheet';
 import { StatRow } from '@/ui/components/stat-row';
 import { StickyFooter } from '@/ui/components/sticky-footer';
@@ -170,9 +174,11 @@ import type {
   CodeFieldProps,
   ComposerProps,
   CropperProps,
+  DeadlineCardProps,
   DialogProps,
   ElevationStep,
   FactTileProps,
+  FilingCardProps,
   FilterSheetProps,
   FollowButtonProps,
   GradientSurfaceProps,
@@ -193,6 +199,7 @@ import type {
   OfficeCardProps,
   PopoverProps,
   PostCardProps,
+  PromptCardProps,
   PullToRefreshProps,
   RadioGroupProps,
   ReplyEditorProps,
@@ -205,6 +212,7 @@ import type {
   SelectProps,
   SheetProps,
   SourcesSheetProps,
+  SpotlightCarouselProps,
   TableProps,
   StickyFooterProps,
   SwitchProps,
@@ -240,6 +248,7 @@ import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtu
 import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtures';
 import * as countBadgeFixtures from '@/ui/components/count-badge.fixtures';
 import * as deadlineBlockFixtures from '@/ui/components/deadline-block.fixtures';
+import * as deadlineCardFixtures from '@/ui/components/deadline-card.fixtures';
 import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
@@ -253,6 +262,7 @@ import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
 import * as familyLinesFixtures from '@/ui/components/family-lines.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
+import * as filingCardFixtures from '@/ui/components/filing-card.fixtures';
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
@@ -307,6 +317,7 @@ import * as postStateBlockFixtures from '@/ui/components/post-state-block.fixtur
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
 import * as progressFixtures from '@/ui/components/progress.fixtures';
+import * as promptCardFixtures from '@/ui/components/prompt-card.fixtures';
 import * as progressCardFixtures from '@/ui/components/progress-card.fixtures';
 import * as progressRingFixtures from '@/ui/components/progress-ring.fixtures';
 import * as proseFixtures from '@/ui/components/prose.fixtures';
@@ -337,6 +348,7 @@ import * as sharedItemCardFixtures from '@/ui/components/shared-item-card.fixtur
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
+import * as spotlightCarouselFixtures from '@/ui/components/spotlight-carousel.fixtures';
 import * as sourcesSheetFixtures from '@/ui/components/sources-sheet.fixtures';
 import * as statRowFixtures from '@/ui/components/stat-row.fixtures';
 import * as stickyFooterFixtures from '@/ui/components/sticky-footer.fixtures';
@@ -1277,6 +1289,66 @@ function CardSpecimen({ children }: { children: ReactNode }): JSX.Element {
       }
     >
       {children}
+    </View>
+  );
+}
+
+/** An office action row, followed and bookmarked by its own presses. */
+function useToggledOffice(actions: OfficeCardProps['actions']): OfficeCardProps['actions'] {
+  const [following, setFollowing] = useState(actions.following);
+  const [bookmarked, setBookmarked] = useState(actions.bookmarked);
+  return {
+    ...actions,
+    following,
+    bookmarked,
+    onToggleFollow: () => {
+      setFollowing(!following);
+    },
+    onToggleBookmark: () => {
+      setBookmarked(!bookmarked);
+    },
+  };
+}
+
+/** One state of C-DeadlineCard, followed and bookmarked by its own presses. */
+function DeadlineCardSpecimen({ fixture }: { fixture: DeadlineCardProps }): JSX.Element {
+  const actions = useToggledOffice(fixture.actions);
+  return (
+    <CardSpecimen>
+      <DeadlineCard {...fixture} actions={actions} />
+    </CardSpecimen>
+  );
+}
+
+/** One state of C-FilingCard, followed and bookmarked by its own presses. */
+function FilingCardSpecimen({ fixture }: { fixture: FilingCardProps }): JSX.Element {
+  const actions = useToggledOffice(fixture.actions);
+  return (
+    <CardSpecimen>
+      <FilingCard {...fixture} actions={actions} />
+    </CardSpecimen>
+  );
+}
+
+// From the medium shell up a set stands at the middle of its row, with the room its pager buttons
+// take at each side of its box.
+const CAROUSEL_ROW: ViewStyle = { alignItems: 'center' };
+
+/**
+ * One state of C-SpotlightCarousel at the width the feed gives it. At compact it takes back the
+ * room around its cell, as every card does; from medium up it is centered in a row of its own.
+ */
+function SpotlightCarouselSpecimen({ fixture }: { fixture: SpotlightCarouselProps }): JSX.Element {
+  const layout = useBreakpoint();
+  return (
+    <View
+      style={
+        layout.breakpoint === 'compact'
+          ? { marginHorizontal: -(space.x3 + layout.gutter) }
+          : CAROUSEL_ROW
+      }
+    >
+      <SpotlightCarousel {...fixture} />
     </View>
   );
 }
@@ -2311,6 +2383,40 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     'full',
     officeCardFixtures,
     (fixture) => <OfficeCardSpecimen fixture={fixture} />,
+  ),
+  fixtureSection<DeadlineCardProps>(
+    'C-DeadlineCard',
+    'deadline-card',
+    'full',
+    deadlineCardFixtures,
+    (fixture) => <DeadlineCardSpecimen fixture={fixture} />,
+  ),
+  fixtureSection<FilingCardProps>(
+    'C-FilingCard',
+    'filing-card',
+    'full',
+    filingCardFixtures,
+    (fixture) => <FilingCardSpecimen fixture={fixture} />,
+  ),
+  // Each state in a row of its own, as wide as the gallery's column: the pager buttons stand
+  // outside the box.
+  fixtureSection<SpotlightCarouselProps>(
+    'C-SpotlightCarousel',
+    'spotlight-carousel',
+    'full',
+    spotlightCarouselFixtures,
+    (fixture) => <SpotlightCarouselSpecimen fixture={fixture} />,
+  ),
+  fixtureSection<PromptCardProps>(
+    'C-PromptCard',
+    'prompt-card',
+    'full',
+    promptCardFixtures,
+    (fixture) => (
+      <CardSpecimen>
+        <PromptCard {...fixture} />
+      </CardSpecimen>
+    ),
   ),
   fixtureSection<PostCardProps>('C-PostCard', 'post-card', 'full', postCardFixtures, (fixture) => (
     <PostCardSpecimen fixture={fixture} />
