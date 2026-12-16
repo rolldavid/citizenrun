@@ -356,6 +356,8 @@ export type StateDonorTable = {
     readonly name: string;
     readonly spellings: readonly string[];
     readonly decidedOn: string | null;
+    /** The reviewed scheme code (DATA-funding-state-donors); absent or null when the entry has none. */
+    readonly category?: string | null;
   }[];
 };
 
@@ -382,6 +384,7 @@ export function loadStateDonorTable(repoRoot: string, state: string): StateDonor
       name: donor.name,
       spellings: [...donor.spellings],
       decidedOn: donor.decided_on,
+      category: donor.category ?? null,
     })),
   };
 }

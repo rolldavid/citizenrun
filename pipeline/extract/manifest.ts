@@ -1,7 +1,11 @@
 // The batch manifests (PIPE-ai-runner, D-284): the page manifest of the extraction flow, the label
-// manifest of PIPE-ai-label and the minutes manifest of the two minutes passes (D-942 O-Q). Collect
-// routes each batch by its manifest's `purpose`, then each item by its kind.
+// manifest of PIPE-ai-label, the minutes manifest of the two minutes passes (D-942 O-Q) and the
+// donor category manifest of PIPE-money-categories. Collect routes each batch by its manifest's
+// `purpose`, then each item by its kind.
 import {
+  DONOR_FIELDS,
+  DONOR_ITEMS_PER_REQUEST,
+  DONOR_PROMPT_VERSION,
   EXTRACT_PROMPT_VERSION,
   EXTRACT_PROMPT_VERSIONS,
   LABEL_PROMPT_VERSIONS,
@@ -179,10 +183,54 @@ export const ManifestSchema = z.union([
   MinutesManifestSchema,
 ]);
 
+/**
+ * A donor category request (D-946): each text by its number, field and input hash, never the text,
+ * which stays in the private queue until collect grounds the answer against it.
+ */
+export const DonorManifestItemSchema = z.strictObject({
+  custom_id: z.string().regex(/^D[0-9a-f]{40}$/),
+  kind: z.literal('donor_category'),
+  texts: z
+    .array(
+      z.strictObject({
+        n: z.int().min(1).max(DONOR_ITEMS_PER_REQUEST),
+        field: z.enum(DONOR_FIELDS),
+        hash: Sha256,
+        attempt: z.union([z.literal(1), z.literal(2)]),
+      }),
+    )
+    .min(1)
+    .max(DONOR_ITEMS_PER_REQUEST),
+  reserved_micro_usd: z.int().min(0),
+});
+
+export const DonorManifestSchema = z.strictObject({
+  run_id: RunIdSchema,
+  created_at: IsoInstantSchema,
+  purpose: z.literal('donors'),
+  model: z.string().min(1).max(100),
+  prompt_version: z.literal(DONOR_PROMPT_VERSION),
+  scheme_version: z.string().regex(/^\d{4}-\d{2}$/),
+  cache: z.boolean(),
+  batch_id: BatchIdSchema.nullable(),
+  items: z.array(DonorManifestItemSchema).min(1).max(10_000),
+});
+
+/** Every manifest collect reads: the page, label, minutes and donor category manifests. */
+export const AnyManifestSchema = z.union([
+  PageManifestSchema,
+  LabelManifestSchema,
+  MinutesManifestSchema,
+  DonorManifestSchema,
+]);
+
 export type PageManifestItem = z.infer<typeof PageManifestItemSchema>;
 export type PageManifest = z.infer<typeof PageManifestSchema>;
 export type LabelManifestItem = z.infer<typeof LabelManifestItemSchema>;
 export type LabelManifest = z.infer<typeof LabelManifestSchema>;
 export type MinutesManifestItem = z.infer<typeof MinutesManifestItemSchema>;
 export type MinutesManifest = z.infer<typeof MinutesManifestSchema>;
+export type DonorManifestItem = z.infer<typeof DonorManifestItemSchema>;
+export type DonorManifest = z.infer<typeof DonorManifestSchema>;
 export type Manifest = z.infer<typeof ManifestSchema>;
+export type AnyManifest = z.infer<typeof AnyManifestSchema>;

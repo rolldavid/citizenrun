@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { AI_SHARE_USD } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
 import {
+  DONORS_BUDGET_MAX_USD,
   EnvError,
   LABELS_BUDGET_MAX_USD,
   MINUTES_BUDGET_DEFAULT_USD,
@@ -75,6 +76,7 @@ describe('loadEnv', () => {
     expect(env.ANTHROPIC_API_KEY).toBeNull();
     expect(env.AI_BUDGET_USD).toBe(42);
     expect(env.AI_LABELS_BUDGET_USD).toBe(5);
+    expect(env.AI_DONORS_BUDGET_USD).toBe(10);
   });
 
   it('FEC_API_KEY unset is null and logged once', () => {
@@ -362,6 +364,34 @@ describe('loadEnv', () => {
     const { log } = captureLogger();
     expect(loadEnv(BASE, log).AI_LABELS_BUDGET_USD).toBeNull();
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '' }, log).AI_LABELS_BUDGET_USD).toBeNull();
+  });
+
+  it('AI_DONORS_BUDGET_USD: 50 parses and 50.01 fails', () => {
+    const { log, lines } = captureLogger();
+    expect(DONORS_BUDGET_MAX_USD).toBe(50);
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '50' }, log).AI_DONORS_BUDGET_USD).toBe(50);
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '0' }, log).AI_DONORS_BUDGET_USD).toBe(0);
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '10' }, log).AI_DONORS_BUDGET_USD).toBe(10);
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '49.99' }, log).AI_DONORS_BUDGET_USD).toBe(
+      49.99,
+    );
+    for (const value of ['50.01', '51', '100', '-1', '10.125', 'ten']) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: value }, log));
+      expect(message, value).toContain('AI_DONORS_BUDGET_USD');
+      expect(message, value).not.toContain(value);
+    }
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('50.01');
+  });
+
+  it('AI_DONORS_BUDGET_USD unset is null', () => {
+    const { log } = captureLogger();
+    expect(loadEnv(BASE, log).AI_DONORS_BUDGET_USD).toBeNull();
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '' }, log).AI_DONORS_BUDGET_USD).toBeNull();
+    // The labels sub-cap does not stand in for it, nor it for the labels sub-cap.
+    const labelsOnly = loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '5' }, log);
+    expect(labelsOnly.AI_DONORS_BUDGET_USD).toBeNull();
+    const donorsOnly = loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '10' }, log);
+    expect(donorsOnly.AI_LABELS_BUDGET_USD).toBeNull();
   });
 
   it('FEC_API_KEY of DEMO_KEY fails naming the variable and not the value', () => {

@@ -591,9 +591,6 @@ export async function runLabelSubmit(
     });
     const reservation = session.reserve(customId, microUsd, 'labels');
     if (!reservation.ok) {
-      if (reservation.reason === 'minutes_exhausted') {
-        throw new Error('a labels reservation is never refused on the minutes line');
-      }
       stopped = reservation.reason;
       break;
     }

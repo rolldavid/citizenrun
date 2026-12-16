@@ -1,0 +1,6 @@
+# DATA-funding-employers (D-946): exact employer entries by employer key. An entry is admitted when
+# its key is used by at least five distinct contributors in the measured sample; its basis is the
+# employer's own page or a public filing stating its line of business, and a parent is named only
+# where a public filing or the parent's own page states the relation. A child with no code takes
+# its parent's code. `money-categories --check` grounds every quote.
+employers: []

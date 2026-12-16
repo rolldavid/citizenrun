@@ -11,6 +11,8 @@ export const LABELS_BUDGET_MAX_USD = 100; // D-942 O-I
 export const MINUTES_BUDGET_MAX_USD = 200; // D-942 O-Q
 /** The monthly `minutes` sub-cap in dollars while AI_MINUTES_BUDGET_USD is unset. */
 export const MINUTES_BUDGET_DEFAULT_USD = 10; // D-942 O-Q
+/** The highest monthly `donors` sub-cap in dollars the schema accepts. */
+export const DONORS_BUDGET_MAX_USD = 50; // D-946
 
 /** Corpus Law's monthly quota of calls per key; the cap leaves the rest to the owner (D-1005). */
 export const CORPUS_LAW_MONTHLY_QUOTA = 1000;
@@ -85,6 +87,12 @@ const PipelineEnvFields = z.object({
     .string()
     .regex(/^\d{1,3}(\.\d{1,2})?$/)
     .refine((value) => Number(value) <= MINUTES_BUDGET_MAX_USD)
+    .optional(),
+  // D-946: the `donors` sub-cap inside AI_BUDGET_USD, in dollars a month; only the donor category kind needs it.
+  AI_DONORS_BUDGET_USD: z
+    .string()
+    .regex(/^\d{1,2}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= DONORS_BUDGET_MAX_USD)
     .optional(),
   // D-287: the local second pass's model server on this machine; local runs only, never in CI.
   LOCAL_LLM_ENDPOINT: z
@@ -183,6 +191,12 @@ export type PipelineEnv = Readonly<{
    * MINUTES_BUDGET_DEFAULT_USD when the variable is unset, and an env built without it reads the same.
    */
   AI_MINUTES_BUDGET_USD?: number | undefined;
+  /**
+   * The month's `donors` sub-cap in dollars, at most DONORS_BUDGET_MAX_USD (D-946); only the donor
+   * category kind needs it. loadEnv always sets it, null when unset; a context built by hand may
+   * leave it out, which reads as unset.
+   */
+  AI_DONORS_BUDGET_USD?: number | null;
   /** True only when CI is `true` (GitHub Actions); only the fetcher reads it. */
   isCi: boolean;
   /** The local model server's OpenAI-compatible endpoint (OI-local-model); unset skips `second-pass`. */
@@ -224,8 +238,8 @@ export type PipelineEnv = Readonly<{
  * (OI-anthropic-workspaces) is unset it logs one `env.input_missing` line for it, which names the
  * variable and never holds a value (D-416). AI_BUDGET_USD above the pipeline's share,
  * AI_LABELS_BUDGET_USD above LABELS_BUDGET_MAX_USD or above a set AI_BUDGET_USD,
- * AI_MINUTES_BUDGET_USD above MINUTES_BUDGET_MAX_USD or above a set AI_BUDGET_USD, and a FEC_API_KEY
- * of DEMO_KEY fail here.
+ * AI_MINUTES_BUDGET_USD above MINUTES_BUDGET_MAX_USD or above a set AI_BUDGET_USD,
+ * AI_DONORS_BUDGET_USD above DONORS_BUDGET_MAX_USD, and a FEC_API_KEY of DEMO_KEY fail here.
  * `source` defaults to the process environment, read only here.
  */
 export function loadEnv(
@@ -258,6 +272,8 @@ export function loadEnv(
       parsed.AI_MINUTES_BUDGET_USD === undefined
         ? MINUTES_BUDGET_DEFAULT_USD
         : Number(parsed.AI_MINUTES_BUDGET_USD),
+    AI_DONORS_BUDGET_USD:
+      parsed.AI_DONORS_BUDGET_USD === undefined ? null : Number(parsed.AI_DONORS_BUDGET_USD),
     isCi: parsed.CI === 'true',
     LOCAL_LLM_ENDPOINT: parsed.LOCAL_LLM_ENDPOINT,
     LOCAL_LLM_MODEL: parsed.LOCAL_LLM_MODEL,

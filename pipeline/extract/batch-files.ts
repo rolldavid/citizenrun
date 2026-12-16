@@ -16,15 +16,18 @@ export {
 } from './manifest.ts';
 export type { Manifest, PageManifestItem as ManifestItem, PageManifest } from './manifest.ts';
 
-/** A page item's id (40 hex and the pass), a label item's (PC12B-53), or a minutes pass's. */
+/**
+ * A page item's id (40 hex and the pass), a label item's (PC12B-53), a minutes pass's or a donor
+ * category request's.
+ */
 const CustomIdSchema = z
   .string()
-  .regex(/^([0-9a-f]{40}[AB]|[LM][0-9a-f]{40}[AB]|[SWT][0-9a-f]{40})$/);
+  .regex(/^([0-9a-f]{40}[AB]|[LM][0-9a-f]{40}[AB]|[SWTD][0-9a-f]{40})$/);
 
 export const OpenMarkerSchema = z.strictObject({
   batch_id: BatchIdSchema,
   created_at: IsoInstantSchema,
-  purpose: z.enum(['extract', 'calibration', 'labels', 'minutes']),
+  purpose: z.enum(['extract', 'calibration', 'labels', 'donors', 'minutes']),
   items: z.int().min(1).max(10_000),
 });
 

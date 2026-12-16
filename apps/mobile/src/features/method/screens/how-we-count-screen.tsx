@@ -1,16 +1,21 @@
 import { assertNever, methodPageMeta } from '@citizenrun/shared';
-import { useEffect, useRef } from 'react';
+import { useIsFocused } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { HostInstance, ScrollViewInstance, ViewInstance, ViewStyle } from 'react-native';
 
 import { head } from '@/platform/head';
+import { BasisSheet } from '@/ui/components/basis-sheet';
 import { Link } from '@/ui/components/link';
 import { MethodSection } from '@/ui/components/method-section';
 import { Notice } from '@/ui/components/notice';
 import { Screen, useScreenScrollProps } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useFocusOnMount } from '@/ui/focus';
+import { presentBasisSheet } from '@/ui/present/present-committee';
+import type { ReportControl } from '@/ui/present/present-funding';
+import { reportControl } from '@/ui/present/present-report-sheet';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
@@ -32,15 +37,21 @@ import {
   leave,
 } from '../components/page-states';
 import { usePublicPageReady } from '../components/public-page';
-import { METHOD_ANCHORS } from '../view-models/constants';
-import type { MethodAnchor } from '../view-models/how-we-count.build';
+import { CoverageSection, RUBRIC_ANCHORS, RubricSections } from '../components/record-sections';
+import { ReportSheetHost } from '../components/report-sheet-host';
+import { TopicsSection, topicAnchor } from '../components/topic-sections';
+import type { MoneyTopic } from '../components/topic-sections';
+import type { MethodSectionAnchor } from '../view-models/how-we-count.build';
 import type { HowWeCountViewModel } from '../view-models/how-we-count.types';
+import { METHOD_TEST_IDS } from '../view-models/test-ids';
 import { useHowWeCountViewModel } from '../view-models/use-how-we-count-view-model';
 
 type ReadyMethod = Extract<HowWeCountViewModel, { status: 'ready' }>;
 
-const SCREEN_TEST_ID = 'method.screen';
-const CONTENTS_TEST_ID = 'method.contents';
+const SCREEN_TEST_ID = METHOD_TEST_IDS.screen;
+const CONTENTS_TEST_ID = METHOD_TEST_IDS.contents;
+/** The report sheet has one id on every screen that draws it. */
+const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 
 /** The lines that stand for the contents list while the page loads, and the sections under them. */
 const LOADING_CONTENTS_LINES = 5;
@@ -54,10 +65,8 @@ const LOADING_SECTION: ViewStyle = { marginTop: space.x8 };
 const PART: ViewStyle = { marginTop: space.x8 };
 const PART_GROUP: ViewStyle = { paddingVertical: space.x3 };
 
-/** True for one of the page's own anchors: the part of an address after its '#'. */
-function isAnchor(value: string | null): value is MethodAnchor {
-  return METHOD_ANCHORS.some((anchor) => anchor === value);
-}
+/** The sections that come with the money part, as plain anchors. */
+const MONEY_SECTIONS: readonly string[] = MONEY_ANCHORS;
 
 /** Moves focus to a section's heading once, when it mounts: the page mounts one for each anchor it lands on. */
 function HeadingFocus({ target }: { target: RefObject<HostInstance | null> }): null {
@@ -111,6 +120,74 @@ function MoneyPartState({ part }: { part: Exclude<MoneyPart, { status: 'ready' }
   );
 }
 
+type ReadyData = ReadyMethod['data'];
+/** The committee whose basis is shown, with the list it was opened from. */
+type ShownBasis = Pick<ReadyData['basis'], 'item' | 'issueId'>;
+
+/**
+ * The basis sheet of the committee the reader opened from a topic's list, drawn once. It names the
+ * topic of that list, because a committee can be on several. Its report control closes it before
+ * the report sheet opens, so one sheet never stands over another, and leaving the page closes it.
+ * While it closes it keeps what it showed.
+ */
+function TopicBasis({
+  vm,
+  topics,
+}: {
+  vm: ReadyMethod;
+  topics: readonly MoneyTopic[] | null;
+}): JSX.Element | null {
+  const { funding, report: reportT, ctx } = useMethodWords();
+  const { basis, topicLists, report, committeeHref } = vm.data;
+  const { onClose } = basis;
+  const open = basis.item !== null;
+
+  // What the sheet last showed, so it does not empty while it goes away.
+  const [shown, setShown] = useState<ShownBasis>({ item: basis.item, issueId: basis.issueId });
+  if (basis.item !== null && (basis.item !== shown.item || basis.issueId !== shown.issueId)) {
+    setShown({ item: basis.item, issueId: basis.issueId });
+  }
+
+  // A page the reader has left for another keeps no sheet over it.
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (!focused && open) onClose();
+  }, [focused, open, onClose]);
+
+  const { item, issueId } = open ? basis : shown;
+  if (item === null) {
+    return null;
+  }
+  const topicName =
+    (issueId === null ? undefined : topicLists[issueId]?.list?.topicName) ??
+    topics?.find((topic) => topic.issueId === issueId)?.topicName ??
+    '';
+  const control = reportControl(report, item.reportTarget, item.name, reportT, vm.stale);
+  // The control that opens the report sheet closes this sheet first; the correction form's link
+  // and the offline form are passed on as they are.
+  const closing: ReportControl =
+    control !== null && 'onPress' in control
+      ? {
+          label: control.label,
+          onPress: () => {
+            onClose();
+            control.onPress();
+          },
+        }
+      : control;
+  return (
+    <BasisSheet
+      {...presentBasisSheet(item, topicName, funding, ctx, {
+        committeeHref,
+        report: closing,
+        onClose,
+        testID: METHOD_TEST_IDS.basisSheet,
+      })}
+      open={open}
+    />
+  );
+}
+
 type MethodPageProps = {
   vm: ReadyMethod;
   /** The page's scroll area, which the page moves to the section an address names. */
@@ -119,30 +196,46 @@ type MethodPageProps = {
 
 /**
  * The page itself: the list of its sections, then the sections, one column of headings, sentences
- * and small tables. When the address names a section, the page moves to it and its heading takes
- * focus, on the first view and each time the address names another.
+ * and small tables. Each part of the page is drawn as its own answer arrives, and a part that is
+ * switched off is absent with its entries of the list. When the address names a section or a
+ * topic, the page moves to it and its heading takes focus, on the first view and each time the
+ * address names another.
  */
 function MethodPage({ vm, scrollRef }: MethodPageProps): JSX.Element {
   const words = useMethodWords();
   const { t } = words;
-  const { money, correctionsHref, supportHref, publicPage } = vm.data;
+  const { money, rubric, coverage, correctionsHref, supportHref, publicPage } = vm.data;
   usePublicPageReady(publicPage);
 
   const titles = sectionTitles(t);
-  // The heading of the section the address names: the one section that is handed this.
+  // The heading the address names, a section's or a topic's: the one heading that is handed this.
   const landed = useRef<ViewInstance>(null);
   const content = useRef<ViewInstance>(null);
 
-  // The sections the page draws now, in its order: the money sections come with the money part.
-  const drawn: readonly MethodAnchor[] = [
-    ...(money?.status === 'ready' ? MONEY_ANCHORS : []),
+  // The topic lists come with the money part, and only while they are published.
+  const topics = money?.status === 'ready' ? money.data.topics : null;
+  // The sections the contents list names, in the page's order: a part that is switched off has
+  // none, and the money sections are named from the first view, while they load.
+  const listed: readonly MethodSectionAnchor[] = [
+    ...(money === null ? [] : MONEY_ANCHORS),
+    ...(topics === null ? [] : (['topics'] as const)),
+    ...(rubric === null ? [] : RUBRIC_ANCHORS),
+    ...(coverage === null ? [] : (['coverage'] as const)),
     'corrections',
   ];
-  // The contents list names the money sections from the first view, while they load.
-  const listed: readonly MethodAnchor[] = [...(money === null ? [] : MONEY_ANCHORS), 'corrections'];
+  // The sections whose headings stand on the page now: the money sections come with their answer.
+  const drawn = listed.filter(
+    (each) => money?.status === 'ready' || !MONEY_SECTIONS.includes(each),
+  );
 
-  // The section the address names, once the page draws it.
-  const anchor = isAnchor(vm.data.anchor) && drawn.includes(vm.data.anchor) ? vm.data.anchor : null;
+  // The section or the topic the address names, once the page draws it.
+  const named = vm.data.anchor;
+  const anchor =
+    named !== null &&
+    (drawn.some((each) => each === named) ||
+      (topics ?? []).some((topic) => topicAnchor(topic.issueId) === named))
+      ? named
+      : null;
   useEffect(() => {
     const heading = anchor === null ? null : landed.current;
     const within = content.current;
@@ -177,6 +270,39 @@ function MethodPage({ vm, scrollRef }: MethodPageProps): JSX.Element {
         <MoneyPartState part={money} />
       )}
 
+      {topics === null ? null : (
+        <TopicsSection
+          topics={topics}
+          topicLists={vm.data.topicLists}
+          onOpenTopic={vm.data.onOpenTopic}
+          onOpenBasis={vm.data.basis.onOpen}
+          title={titles.topics}
+          landing={anchor}
+          landingRef={landed}
+          words={words}
+        />
+      )}
+
+      {rubric === null ? null : (
+        <RubricSections
+          part={rubric}
+          titles={titles}
+          landing={anchor}
+          landingRef={landed}
+          words={words}
+        />
+      )}
+
+      {coverage === null ? null : (
+        <CoverageSection
+          part={coverage}
+          titles={titles}
+          landing={anchor}
+          landingRef={landed}
+          words={words}
+        />
+      )}
+
       <MethodSection
         anchor="corrections"
         title={titles.corrections}
@@ -203,6 +329,9 @@ function MethodPage({ vm, scrollRef }: MethodPageProps): JSX.Element {
       </MethodSection>
 
       {anchor === null ? null : <HeadingFocus key={anchor} target={landed} />}
+
+      <TopicBasis vm={vm} topics={topics} />
+      <ReportSheetHost flow={vm.data.report} testID={REPORT_SHEET_TEST_ID} />
     </View>
   );
 }
@@ -247,7 +376,12 @@ export function HowWeCountScreenView({ vm }: { vm: HowWeCountViewModel }): JSX.E
       case 'loading':
         return <MethodLoading />;
       case 'notFound':
-        return <PageNotFound testID="method.not-found" actionTestID="method.not-found-action" />;
+        return (
+          <PageNotFound
+            testID={METHOD_TEST_IDS.notFound}
+            actionTestID={`${METHOD_TEST_IDS.notFound}-action`}
+          />
+        );
       case 'error':
         return (
           <PageFailed code={vm.code} onRetry={vm.onRetry} retryTestID={`${SCREEN_TEST_ID}-retry`} />

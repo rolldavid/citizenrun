@@ -2,9 +2,9 @@
 # display name of each key that an official list of parties names (D-944). A key with no entry
 # under names shows the label the most official source printed for it.
 aliases:
-  democratic: [dem, democrat, democratic, voteview 100]
-  republican: [rep, gop, republican, voteview 200]
-  libertarian: [lib, libertarian]
+  democratic: [dem, democrat, democratic, voteview 100, florida democratic party]
+  republican: [rep, gop, republican, voteview 200, republican party of florida]
+  libertarian: [lib, libertarian, libertarian party of florida]
   green: [gre, grn, green]
   independent:
     [
@@ -35,11 +35,11 @@ aliases:
   communist: [com]
   concerned_citizens_party_of_connecticut: [cnc]
   conservative: [crv]
-  constitution: [con, constitution]
+  constitution: [con, constitution, constitution party of florida]
   constitutional: [cst]
   country: [cou]
   d_c_statehood_green: [dcg, statehood green]
-  democratic_nonpartisan_league: [dnl]
+  democratic_nonpartisan_league: [dnl, democratic-npl]
   democratic_farmer_labor: [dfl]
   desert_green: [dgr]
   federalist: [fed]

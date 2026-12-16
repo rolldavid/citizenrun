@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
@@ -496,9 +496,15 @@ describe('Button', () => {
     expect(onPress).not.toHaveBeenCalled();
     expect(hapticsFake.calls).toEqual([]);
     expect(target.getAttribute('aria-busy')).toBe('true');
-    // Waiting is not disabled: the button stays in the Tab order and keeps its look.
-    expect(target.getAttribute('aria-disabled')).toBeNull();
+    // A button that waits is inactive and says so (D-971). It is not switched off: it stays in
+    // the Tab order, holds the focus it was pressed with and keeps its look.
+    expect(target.getAttribute('aria-disabled')).toBe('true');
+    expect(target.hasAttribute('disabled')).toBe(false);
     expect(target.getAttribute('tabindex')).toBe('0');
+    act(() => {
+      target.focus();
+    });
+    expect(document.activeElement).toBe(target);
     expect(box.style.backgroundColor).toBe(written('#2747F5'));
     expect(label.textContent).toBe('Continue');
     // The label sits in the view that pulses; there is no spinner.
@@ -507,6 +513,7 @@ describe('Button', () => {
 
     const idle = drawState('primary');
     expect(idle.target.getAttribute('aria-busy')).toBe('false');
+    expect(idle.target.getAttribute('aria-disabled')).toBeNull();
     expect(idle.target.querySelector('[style*="opacity"]')).toBeNull();
   });
 

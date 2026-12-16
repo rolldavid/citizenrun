@@ -1,0 +1,44 @@
+{
+  "kind": "result",
+  "suite": "unit",
+  "shard": {
+    "index": 1,
+    "count": 2
+  },
+  "reason": "passed",
+  "unhandledErrors": 0,
+  "modules": [
+    {
+      "id": "dom:mobile|apps/mobile/src/home.test.tsx",
+      "state": "passed",
+      "durationMs": 1200,
+      "tests": [
+        {
+          "id": "t1",
+          "name": "home > shows the feed",
+          "state": "passed",
+          "flaky": false
+        },
+        {
+          "id": "t2",
+          "name": "home > retries the feed",
+          "state": "passed",
+          "flaky": true
+        }
+      ]
+    },
+    {
+      "id": "unit:worker|apps/worker/src/index.test.ts",
+      "state": "passed",
+      "durationMs": 1200,
+      "tests": [
+        {
+          "id": "t6",
+          "name": "worker index > exports the queues",
+          "state": "passed",
+          "flaky": false
+        }
+      ]
+    }
+  ]
+}

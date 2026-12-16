@@ -174,7 +174,7 @@ export async function runMinutesSubmit(
     );
     const reservation = session.reserve(customId, microUsd, 'minutes');
     if (!reservation.ok) {
-      stopped = reservation.reason === 'labels_exhausted' ? null : reservation.reason;
+      stopped = reservation.reason;
       // The passes of one text go together: the other pass already reserved waits with this one.
       const last = reserved.at(-1);
       if (last !== undefined && last.entry.text_sha256 === entry.text_sha256) {
@@ -316,7 +316,7 @@ export async function runMinutesSubmit(
     await writeLedgerObject(bucket, month, object);
   }
   if (object !== null || stopped !== null) {
-    await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log, minutesCap);
+    await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log, null, minutesCap);
   }
   log.info('minutes_submit.done', {
     entries: candidates.length,

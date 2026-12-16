@@ -1,0 +1,41 @@
+{
+  "origin": "reference",
+  "request": {
+    "method": "POST",
+    "path": "/v1/messages"
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_fixture_donor_out_of_scheme"
+  },
+  "body": {
+    "id": "msg_fixture_donor_out_of_scheme",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-haiku-5-5",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"items\":[{\"n\":1,\"code\":\"naics-99\",\"quote\":\"LAW GROUP\"},{\"n\":2,\"code\":\"none\",\"quote\":\"\"},{\"n\":3,\"code\":\"ig-labor\",\"quote\":\"WORKERS UNION\"}]}",
+        "citations": null
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 640,
+      "output_tokens": 61,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "inference_geo": null
+    }
+  }
+}

@@ -6,7 +6,9 @@
 // dropped by `finishIndivState` (INV-75). From milestone 16 a covered campaign's 15E rows coded to a
 // listed payment platform are folded into PIPE-money-platforms' sums by campaign and platform, with
 // nothing of the line but those ids, the amount and the date, which the match reads and drops. Log
-// lines carry counts only.
+// lines carry counts only. An optional `onIndividual` hook (D-946) receives an individual's
+// row inside the line function for the contributor classifier (PIPE-money-categories); the stream
+// keeps none of what it hands over.
 import { createHash } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
@@ -46,6 +48,11 @@ const READ_COLUMNS = [
   'TRANSACTION_AMT',
   'OTHER_ID',
   'MEMO_CD',
+  // PIPE-money-categories: read only to call `onIndividual`.
+  'AMNDT_IND',
+  'EMPLOYER',
+  'OCCUPATION',
+  'FILE_NUM',
 ] as const;
 
 type ReadColumn = (typeof READ_COLUMNS)[number];
@@ -103,6 +110,27 @@ export type PlatformStreamOptions = {
   readonly earmarks: ConduitEarmarkIndex;
 };
 
+/**
+ * One individual's row (`ENTITY_TP` IND) as the contributor classifier's hook sees it, inside the
+ * line function (PIPE-money-categories). The name, ZIP code, employer and occupation exist only in
+ * this object; the stream keeps none of them and the hook returns nothing.
+ */
+export type IndivLine = {
+  readonly cmteId: string;
+  readonly fileNum: number | null;
+  readonly amendment: string | null;
+  readonly transactionType: string;
+  readonly memo: boolean;
+  readonly amountCents: number;
+  readonly date: string | null;
+  readonly employer: string | null;
+  readonly occupation: string | null;
+  readonly name: string;
+  readonly zip: string | null;
+};
+
+export type IndivLineHook = (line: IndivLine) => void;
+
 export type IndivStreamState = {
   readonly superPacIds: ReadonlySet<string>;
   readonly listedOrRuleMIds: ReadonlySet<string>;
@@ -123,6 +151,8 @@ export type IndivStreamState = {
     readonly coveredCampaigns: ReadonlySet<string>;
     readonly acc: PlatformAccumulator;
   } | null;
+  /** PIPE-money-categories' hook; null without it. */
+  readonly onIndividual: IndivLineHook | null;
 };
 
 export type IndivStreamResult = {
@@ -140,8 +170,10 @@ export function newIndivState(opts: {
   superPacIds: ReadonlySet<string>;
   listedOrRuleMIds: ReadonlySet<string>;
   platforms?: PlatformStreamOptions;
+  onIndividual?: IndivLineHook;
 }): IndivStreamState {
   return {
+    onIndividual: opts.onIndividual ?? null,
     superPacIds: opts.superPacIds,
     listedOrRuleMIds: opts.listedOrRuleMIds,
     pairs15e: new Map(),
@@ -183,6 +215,48 @@ function addRecipient(state: IndivStreamState, conduit: string, recipient: strin
   }
 }
 
+const FILE_NUMBER = /^[1-9]\d{0,9}$/;
+
+/**
+ * Hands an individual's row to the hook (PIPE-money-categories). A memo row whose amount does not
+ * parse is not handed over; a non-memo row with such an amount fails the stream, as the fold does.
+ */
+function handIndividual(
+  hook: IndivLineHook,
+  fields: readonly string[],
+  index: IndivFieldIndex,
+): void {
+  const cell = (at: number): string => (fields[at] ?? '').trim();
+  const text = (at: number): string | null => {
+    const value = cell(at);
+    return value === '' ? null : value;
+  };
+  const memo = cell(index.MEMO_CD) === 'X';
+  let amountCents: number;
+  try {
+    amountCents = parseCents(cell(index.TRANSACTION_AMT));
+  } catch (error) {
+    if (memo) {
+      return;
+    }
+    throw error;
+  }
+  const fileNum = cell(index.FILE_NUM);
+  hook({
+    cmteId: cell(index.CMTE_ID),
+    fileNum: FILE_NUMBER.test(fileNum) ? Number(fileNum) : null,
+    amendment: text(index.AMNDT_IND),
+    transactionType: cell(index.TRANSACTION_TP),
+    memo,
+    amountCents,
+    date: fecDate(cell(index.TRANSACTION_DT)),
+    employer: text(index.EMPLOYER),
+    occupation: text(index.OCCUPATION),
+    name: cell(index.NAME),
+    zip: text(index.ZIP_CODE),
+  });
+}
+
 /**
  * Folds one line, already split on `|`, into the state. Pure per line: nothing of the line but
  * committee ids, an organisation's name as filed, the amount and a hash of an individual's name and
@@ -198,6 +272,9 @@ export function foldIndivLine(
   }
   state.counts.lines += 1;
   const cell = (at: number): string => (fields[at] ?? '').trim();
+  if (state.onIndividual !== null && cell(index.ENTITY_TP) === 'IND') {
+    handIndividual(state.onIndividual, fields, index);
+  }
   if (cell(index.MEMO_CD) === 'X') {
     state.counts.memoSkipped += 1;
     return;
@@ -369,6 +446,8 @@ export async function streamIndiv(
     superPacIds: ReadonlySet<string>;
     listedOrRuleMIds: ReadonlySet<string>;
     platforms?: PlatformStreamOptions;
+    /** PIPE-money-categories: called for every individual's row, inside the line function. */
+    onIndividual?: IndivLineHook;
   },
 ): Promise<IndivStreamResult> {
   const source = await indivSource();

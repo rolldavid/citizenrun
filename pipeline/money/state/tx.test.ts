@@ -46,6 +46,8 @@ import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, spellingKey } from './rows.ts';
+import { unclassifiedStateClassifier } from './rows-individuals.ts';
+import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
 import type { StateContributionRow, StateFiler, StateScopeEntry, StateWindow } from './types.ts';
 
 const testScope: StateScopeEntry = {
@@ -467,7 +469,7 @@ describe('the tx-tec parsers', () => {
     }
   });
 
-  it("an individual's rows leave the adapter only as one total per filer and class, with no name", async () => {
+  it("an individual's rows leave the adapter only as one total per filer, class and category, with no name", async () => {
     const individuals = CONTRIBS.rows.filter(
       (row) =>
         row['contributorPersentTypeCd'] === 'INDIVIDUAL' &&
@@ -495,6 +497,8 @@ describe('the tx-tec parsers', () => {
         amountCents: filed.reduce((sum, row) => sum + centsOf(row), 0),
         contributorClass: 'INDIVIDUAL',
         organisationName: null,
+        industryKey: null,
+        contributorsCapped: expect.any(Number) as number,
       },
     ]);
     expect(
@@ -551,6 +555,8 @@ describe('the tx-tec parsers', () => {
         amountCents: centsOf(entity),
         contributorClass: 'ENTITY',
         organisationName: (entity['contributorNameOrganization'] ?? '').trim(),
+        industryKey: null,
+        contributorsCapped: null,
       },
     });
     const blank = { ...entity, contributorNameOrganization: '  ' };
@@ -1116,7 +1122,9 @@ describe('the tx-tec entry and the saved files', () => {
   it('the entry names the adapter, its state and its profile, with no report link', () => {
     expect(txTecEntry.id).toBe('tx-tec');
     expect(txTecEntry.profile).toBe(txTecProfile);
-    expect(txTecEntry.create()).not.toBe(txTecEntry.create());
+    expect(txTecEntry.create(unclassifiedStateClassifier())).not.toBe(
+      txTecEntry.create(unclassifiedStateClassifier()),
+    );
     expect(txTecProfile.tiers).toEqual(['chamber_district_family', 'full_name']);
     expect(txTecProfile.reportUrl('1', '2')).toBeNull();
     expect(txTecProfile.chamberOf(' staterep ')).toBe('house');
@@ -1163,5 +1171,95 @@ describe('the tx-tec entry and the saved files', () => {
       }
     }
     expect(sidecars).toHaveLength(files.filter((name) => !name.startsWith('zz-')).length);
+  });
+});
+
+describe('the tx-tec contributor classifier', () => {
+  const template = CONTRIBS.rows.find(
+    (row) =>
+      row['contributorPersentTypeCd'] === 'INDIVIDUAL' &&
+      inPeriod(row) &&
+      row['infoOnlyFlag'] !== 'Y',
+  );
+  if (template === undefined)
+    throw new Error("contribs.csv holds no individual's row in the period");
+  const filerId = template['filerIdent'] ?? '';
+
+  /** A made-up individual's row of the template's filer and report. */
+  function individual(n: number, employer: string, last = `Person ${String(n)}`): Record_ {
+    return {
+      ...template,
+      contributorNameFirst: 'Fixture',
+      contributorNameLast: last,
+      contributorStreetPostalCode: '00000',
+      contributorEmployer: employer,
+      contributorOccupation: 'FIXTURE OCCUPATION MARKER 1',
+      contributionAmount: '100.00',
+    };
+  }
+
+  it('employer and occupation reach the classifier and not the row', async () => {
+    const rows = [1, 2, 3, 4, 5, 6, 7].map((n) =>
+      individual(n, n <= 6 ? 'FIXTURE EMPLOYER MARKER 1' : 'FIXTURE EMPLOYER 2'),
+    );
+    const classifier = recordingClassifier({ 'FIXTURE EMPLOYER MARKER 1': 'naics-54' });
+    const { rows: out, report } = await run({
+      zip: testZip({ contribs: encodeCsv(CONTRIBS.header, rows) }),
+      filerIds: [filerId],
+      deps: { ...RECORDED, classifier },
+    });
+    expect(classifier.texts).toContainEqual({
+      kind: 'individual',
+      employer: 'FIXTURE EMPLOYER MARKER 1',
+      occupation: 'FIXTURE OCCUPATION MARKER 1',
+    });
+    const text = JSON.stringify(out);
+    for (const marker of ['MARKER', 'FIXTURE EMPLOYER', 'Person 1']) {
+      expect(text).not.toContain(marker);
+    }
+    expect(out.map((row) => [row.industryKey, row.amountCents, row.contributorsCapped])).toEqual([
+      [null, 10_000, 1],
+      ['naics-54', 60_000, 5],
+    ]);
+    expect(report.categoryCents).toEqual({ rule: 60_000, model: 0, none: 10_000 });
+  });
+
+  it('contributorsCapped counts distinct contributors up to five', async () => {
+    const rows = [
+      individual(1, 'FIXTURE EMPLOYER 1'),
+      individual(1, 'FIXTURE EMPLOYER 1'),
+      individual(2, 'FIXTURE EMPLOYER 1'),
+    ];
+    const { rows: out } = await run({
+      zip: testZip({ contribs: encodeCsv(CONTRIBS.header, rows) }),
+      filerIds: [filerId],
+      deps: { ...RECORDED, classifier: recordingClassifier() },
+    });
+    expect(out.map((row) => [row.amountCents, row.contributorsCapped])).toEqual([[30_000, 2]]);
+  });
+
+  it('without the employer and occupation in the recorded header neither is read', async () => {
+    const recorded = CONTRIBS.header.filter(
+      (column) => column !== 'contributorEmployer' && column !== 'contributorOccupation',
+    );
+    const classifier = recordingClassifier({ 'FIXTURE EMPLOYER MARKER 1': 'naics-54' });
+    const { rows: out } = await run({
+      zip: testZip({
+        contribs: encodeCsv(CONTRIBS.header, [individual(1, 'FIXTURE EMPLOYER MARKER 1')]),
+      }),
+      filerIds: [filerId],
+      deps: {
+        classifier,
+        sources: () =>
+          Promise.resolve([
+            sourceEntry([
+              { name: 'filers.csv', columns: FILERS.header },
+              { name: 'contribs_01.csv', columns: recorded },
+            ]),
+          ]),
+      },
+    });
+    expect(classifier.texts).toEqual([{ kind: 'individual', employer: null, occupation: null }]);
+    expect(out.map((row) => row.industryKey)).toEqual([null]);
   });
 });

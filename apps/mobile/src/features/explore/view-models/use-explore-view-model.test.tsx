@@ -14,7 +14,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import {
   markNavigationReady,
-  openExploreOnOffice,
   requestSearchFocus,
   resetNavigationState,
   takeSearchFocusRequest,
@@ -29,7 +28,7 @@ import { locationFake } from '@/test/platform/location';
 import { mapFake } from '@/test/platform/map';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
-import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mock';
+import { resetRouterMock, routerModule, routerCalls, setScreenFocused } from '@/test/router-mock';
 
 import {
   FIXTURE_COVERAGE_ONE,
@@ -221,7 +220,12 @@ async function until(check: () => boolean): Promise<void> {
 }
 
 function mount(
-  options: { me?: Me | null; view?: 'map' | null; onRender?: (vm: ExploreViewModel) => void } = {},
+  options: {
+    me?: Me | null;
+    office?: string | null;
+    view?: 'map' | null;
+    onRender?: (vm: ExploreViewModel) => void;
+  } = {},
 ) {
   const me = options.me === undefined ? fixtureMe({ issues: VIEWER_ISSUES }) : options.me;
   if (me !== null) writeMeToCache(queryClient.get(), me);
@@ -232,7 +236,7 @@ function mount(
       options.onRender?.(vm);
       return vm;
     },
-    { initialProps: { view: options.view ?? null, mapRef } },
+    { initialProps: { office: options.office ?? null, view: options.view ?? null, mapRef } },
   );
 }
 
@@ -702,30 +706,67 @@ describe('useExploreViewModel', () => {
     expect(propsOf(hook).cameraRequest).toBeNull();
   });
 
-  it('opens on an office handed over by the mini map', async () => {
-    openExploreOnOffice(TREASURER);
-    const hook = await withMap();
+  it('opens a linked office once, then follows a different district', async () => {
+    useRoutes({
+      [`GET /v1/offices/${TREASURER.slug}`]: json(200, TREASURER),
+      [`GET /v1/offices/${WARD_3.slug}`]: json(200, {
+        ...WARD_3,
+        outline: { svg: 'M0 0 L10 0 L10 10 Z', bbox: OUTLINE_BBOX },
+      }),
+    });
+    const hook = await withMap({ office: TREASURER.slug });
+    await until(() => propsOf(hook).selection !== null);
     const data = dataOf(hook);
     expect(data.mode).toBe('map');
-    expect(data.map.props?.selection).toMatchObject({
+    expect(propsOf(hook).selection).toMatchObject({
       kind: 'district',
       districtId: TREASURER.district.id,
     });
-    expect(data.map.props?.cameraRequest).toMatchObject({ kind: 'bounds', maxZoom: 14 });
-    expect(data.map.props?.level).toBe('county');
-
-    const other: OfficeSummary = {
-      ...WARD_3,
-      outline: { svg: 'M0 0 L10 0 L10 10 Z', bbox: OUTLINE_BBOX },
-    };
-    act(() => {
-      openExploreOnOffice(other);
-    });
+    expect(propsOf(hook).cameraRequest).toMatchObject({ kind: 'bounds', maxZoom: 14 });
+    expect(propsOf(hook).level).toBe('county');
+    const props = { view: null, office: TREASURER.slug, mapRef: { current: handle } };
+    hook.rerender(props);
+    expect(propsOf(hook).cameraRequest).toBe(data.map.props?.cameraRequest);
+    hook.rerender({ ...props, office: WARD_3.slug });
+    await until(() => propsOf(hook).level === 'local');
     expect(propsOf(hook).selection).toMatchObject({ districtId: WARD_3.district.id });
-    expect(propsOf(hook).level).toBe('local');
     expect(propsOf(hook).cameraRequest?.seq).toBeGreaterThan(
       data.map.props?.cameraRequest?.seq ?? 0,
     );
+  });
+
+  it('clears the link once and can open the same office again', async () => {
+    useRoutes({ [`GET /v1/offices/${TREASURER.slug}`]: json(200, TREASURER) });
+    const set = vi.spyOn(routerModule.router, 'setParams');
+    const hook = await withMap({ office: TREASURER.slug });
+    await until(() => dataOf(hook).map.sheet !== null);
+    act(() => dataOf(hook).map.sheet?.onClose());
+    expect(set).toHaveBeenCalledTimes(1);
+    expect(propsOf(hook).selection).toBeNull();
+    expect(dataOf(hook).map.clearedSeq).toBe(1);
+    const props = { mapRef: { current: handle }, view: 'map' as const, office: null };
+    hook.rerender(props);
+    hook.rerender({ ...props, office: TREASURER.slug });
+    await until(() => propsOf(hook).selection !== null);
+    act(() => {
+      propsOf(hook).onSelectionChange(propsOf(hook).selection, 'press');
+    });
+    expect(set).toHaveBeenCalledTimes(2);
+    expect(dataOf(hook).map.clearedSeq).toBe(1);
+    set.mockRestore();
+  });
+
+  it('leaves the plain map on a missing office and never requests a null slug', async () => {
+    const set = vi.spyOn(routerModule.router, 'setParams');
+    useRoutes({ 'GET /v1/offices/zz-missing': apiError(404, 'not_found') });
+    const hook = await withMap();
+    expect(stub.requests.some((r) => r.path.startsWith('/v1/offices/'))).toBe(false);
+    hook.rerender({ view: null, office: 'zz-missing', mapRef: { current: handle } });
+    await until(() => set.mock.calls.length === 1);
+    expect(dataOf(hook).mode).toBe('map');
+    expect(propsOf(hook).selection).toBeNull();
+    expect(dataOf(hook).map.clearedSeq).toBe(0);
+    set.mockRestore();
   });
 
   it('opens on the map for view=map', async () => {

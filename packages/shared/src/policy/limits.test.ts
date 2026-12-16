@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FEED_CONSTANTS } from '../feed/constants.ts';
 import { LIMITS } from './limits.ts';
 
 describe('LIMITS', () => {
@@ -6,13 +7,15 @@ describe('LIMITS', () => {
     expect(LIMITS.clientErrorBytes).toBe(4096);
   });
 
-  it('LIMITS holds the civic, run and social keys', () => {
+  it('LIMITS holds the civic, run, social and feed keys', () => {
     expect(Object.keys(LIMITS).sort()).toEqual([
       'aiScreensPerDay',
       'captionChars',
       'clientErrorBytes',
       'commentChars',
       'commentsPerDay',
+      'feedEventsPerBatch',
+      'feedSnapshotBuildSeconds',
       'fieldReportsPerDay',
       'followListMaxForOthers',
       'followListPage',
@@ -71,6 +74,16 @@ describe('LIMITS', () => {
     expect(LIMITS.notificationsPerActorTargetDay).toBe(1);
     expect(LIMITS).not.toHaveProperty('pushBatchMinutes');
     expect(LIMITS).not.toHaveProperty('calendarFeedPerHour');
+  });
+
+  it('one feed build per 30 seconds', () => {
+    expect(LIMITS.feedSnapshotBuildSeconds).toBe(30);
+    expect(LIMITS.feedSnapshotBuildSeconds).toBe(FEED_CONSTANTS.snapshotMinIntervalSeconds);
+  });
+
+  it('100 feed events a batch', () => {
+    expect(LIMITS.feedEventsPerBatch).toBe(100);
+    expect(LIMITS).not.toHaveProperty('feedBatchesPerMinute');
   });
 
   it('the follow limit has a new-account value', () => {

@@ -985,7 +985,7 @@ describe('the minutes source of a roll call', () => {
   });
 
   it('the fields arrive at the current revision, which the loader accepts', () => {
-    expect(ROLL_CALL_SOURCE_REVISION).toBe(26);
+    expect(ROLL_CALL_SOURCE_REVISION).toBe(27);
     expect(ROLL_CALL_SOURCE_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     expect(BUNDLE_SCHEMA_REVISION).toBeLessThanOrEqual(LOADER_SCHEMA_REVISION);
   });

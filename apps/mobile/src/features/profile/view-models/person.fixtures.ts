@@ -1,3 +1,5 @@
+import { FIXTURE_LIVE_STYLE_URL } from '@/lib/view-models/__fixtures__/district-map';
+import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import type { OfficeRef, PersonDetail } from '@citizenrun/shared';
 
 import {
@@ -121,6 +123,7 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     showParty,
     onToggleFollow: null,
     links,
+    where: null,
     seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
     soliciting: showsSolicitingControl({ links, help: null }),
     record: null,
@@ -267,3 +270,33 @@ export const personShareMenu: PersonViewModel = ready({
   ...personReadyData,
   shareMenu: fixtureShareMenu({ open: true, items: ['shareLink', 'copyLink'] }),
 });
+
+const seatMap: DistrictMapModel = {
+  district: {
+    id: '01890000-0000-7000-8000-000000000101',
+    tileId: 101,
+    level: 'county',
+    name: 'Fixture Wren County',
+    geometryQuality: 'exact',
+  },
+  outline: {
+    svg: 'M180 0 L720 40 L1000 260 L930 690 L640 1000 L210 930 L0 560 L60 190 Z',
+    bbox: [-8800000, 4200000, -8780000, 4220000],
+  },
+  style: { styleUrl: FIXTURE_LIVE_STYLE_URL, styleUrlDark: FIXTURE_LIVE_STYLE_URL, sources: [] },
+  onOpen: noop,
+};
+export const personSeatMap = ready({
+  ...personReadyData,
+  where: { status: 'ready', map: seatMap, officeTitle: TREASURER.title },
+});
+export const personSeatMapLoading = ready({ ...personReadyData, where: { status: 'loading' } });
+export const personSeatMapApproximate = ready({
+  ...personReadyData,
+  where: {
+    status: 'ready',
+    map: { ...seatMap, district: { ...seatMap.district, geometryQuality: 'county_approx' } },
+    officeTitle: TREASURER.title,
+  },
+});
+export const personNoCurrentSeat = ready(dataOf({ ...CAROL_WYNN, seats: [DEPUTY_SEAT] }, false));

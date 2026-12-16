@@ -21,7 +21,8 @@ import { elections, offices } from './civic.ts';
 import { people } from './people.ts';
 import { issues } from './reference.ts';
 
-// The funding tables (T-entity_groups to T-issue_money_lists, and T-state_lobbying_rows). Not re-exported by schema/index.ts:
+// The funding tables (T-entity_groups to T-issue_money_lists, T-state_lobbying_rows, T-donor_categories
+// and T-money_category_breakdowns). Not re-exported by schema/index.ts:
 // they are reached only through the records entry (CTL-109). Every table is loaded from a `money`
 // bundle; ids are civicId(table, source_key), except the composite-key `donor_entity_names` and
 // `money_filings`, keyed by the file number.
@@ -316,6 +317,8 @@ export const moneyScopes = pgTable(
     stateSiteUrl: text('state_site_url'),
     checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    /** Per cycle and giver kind, the scope's rules, model, review, filed-code and not-classified shares (D-946); null before it. */
+    categorySplit: jsonb('category_split'),
   },
   (table) => [
     unique('money_scopes_source_key_key').on(table.sourceKey),
@@ -1147,3 +1150,116 @@ export const stateLobbyingRows = pgTable(
 
 export type StateLobbyingRowRow = typeof stateLobbyingRows.$inferSelect;
 export type NewStateLobbyingRowRow = typeof stateLobbyingRows.$inferInsert;
+
+/** The published donor category scheme, keyed by its code (T-donor_categories; D-946). */
+export const donorCategories = pgTable(
+  'donor_categories',
+  {
+    code: text('code').primaryKey(),
+    kind: text('kind').notNull(),
+    name: text('name').notNull(),
+    sort: integer('sort').notNull(),
+    basisSource: text('basis_source').notNull(),
+    basisCode: text('basis_code').notNull(),
+    basisUrl: text('basis_url').notNull(),
+    schemeVersion: text('scheme_version').notNull(),
+  },
+  (table) => [
+    check(
+      'donor_categories_code_check',
+      sql`code ~ '^(naics-[0-9]{2,6}(-[0-9]{2})?|ig-[a-z]+(-[a-z]+)*|st-[a-z]+(-[a-z]+)*)$'`,
+    ),
+    check('donor_categories_kind_check', sql`kind in ('industry', 'interest_group', 'status')`),
+    check('donor_categories_basis_url_check', sql`basis_url like 'https://%'`),
+    unique('donor_categories_sort_key').on(table.sort),
+  ],
+);
+
+export type DonorCategoryRow = typeof donorCategories.$inferSelect;
+export type NewDonorCategoryRow = typeof donorCategories.$inferInsert;
+
+/**
+ * Where a person's or a committee's money comes from, by the givers' category (T-money_category_breakdowns;
+ * D-946). No column holds an individual's name, employer, occupation, transaction, date or count
+ * (F2, INV-75); `lines` is in donor_categories.sort order, never by amount (F5, INV-73).
+ */
+export const moneyCategoryBreakdowns = pgTable(
+  'money_category_breakdowns',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    scope: text('scope').notNull(),
+    cycle: integer('cycle').notNull(),
+    subjectKind: text('subject_kind').notNull(),
+    personId: uuid('person_id'),
+    entityId: uuid('entity_id'),
+    givers: text('givers').notNull(),
+    withheld: text('withheld'),
+    baseCents: bigint('base_cents', { mode: 'number' }),
+    lines: jsonb('lines').notNull(),
+    smallerCents: bigint('smaller_cents', { mode: 'number' }),
+    smallerIncludesNotClassified: boolean('smaller_includes_not_classified').notNull(),
+    notClassifiedCents: bigint('not_classified_cents', { mode: 'number' }),
+    agreement: text('agreement').notNull(),
+    secondSourceCents: bigint('second_source_cents', { mode: 'number' }),
+    schemeVersion: text('scheme_version').notNull(),
+    sourceUrl: text('source_url').notNull(),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'money_category_breakdowns_person_id_fkey',
+      columns: [table.personId],
+      foreignColumns: [people.id],
+    }),
+    foreignKey({
+      name: 'money_category_breakdowns_entity_id_fkey',
+      columns: [table.entityId],
+      foreignColumns: [donorEntities.id],
+    }),
+    unique('money_category_breakdowns_source_key_key').on(table.sourceKey),
+    check('money_category_breakdowns_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'money_category_breakdowns_subject_check',
+      sql`(subject_kind = 'person' and person_id is not null and entity_id is null)
+      or (subject_kind = 'committee' and entity_id is not null and person_id is null)`,
+    ),
+    check('money_category_breakdowns_givers_check', sql`givers in ('individuals', 'committees')`),
+    check(
+      'money_category_breakdowns_withheld_check',
+      sql`(withheld is null and base_cents is not null and base_cents >= 0)
+      or (withheld in ('few_contributors', 'no_count') and givers = 'individuals' and base_cents is null
+          and lines = '[]'::jsonb and smaller_cents is null and not_classified_cents is null
+          and not smaller_includes_not_classified)`,
+    ),
+    check(
+      'money_category_breakdowns_amounts_check',
+      sql`coalesce(smaller_cents, 0) >= 0 and coalesce(not_classified_cents, 0) >= 0 and coalesce(second_source_cents, 0) >= 0`,
+    ),
+    check(
+      'money_category_breakdowns_smaller_check',
+      sql`not smaller_includes_not_classified or (smaller_cents is not null and not_classified_cents is null)`,
+    ),
+    check(
+      'money_category_breakdowns_agreement_check',
+      sql`(agreement = 'no_second_source' and second_source_cents is null)
+      or (agreement in ('agrees', 'conflict') and second_source_cents is not null)`,
+    ),
+    check(
+      'money_category_breakdowns_lines_check',
+      sql`jsonb_typeof(lines) = 'array' and jsonb_array_length(lines) <= 64`,
+    ),
+    check('money_category_breakdowns_source_url_check', sql`source_url like 'https://%'`),
+    check('money_category_breakdowns_cycle_check', sql`cycle between 1976 and 2100`),
+    index('money_category_breakdowns_person')
+      .on(table.personId, table.scope, table.cycle)
+      .where(sql`person_id is not null`),
+    index('money_category_breakdowns_entity')
+      .on(table.entityId, table.cycle)
+      .where(sql`entity_id is not null`),
+  ],
+);
+
+export type MoneyCategoryBreakdownRow = typeof moneyCategoryBreakdowns.$inferSelect;
+export type NewMoneyCategoryBreakdownRow = typeof moneyCategoryBreakdowns.$inferInsert;

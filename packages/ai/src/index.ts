@@ -89,6 +89,8 @@ export {
   type MinutesParse,
   type MinutesPass,
 } from './minutes.ts';
+export * from './donor-categories.ts';
+export * from './prompts/donor-category-v1.ts';
 export * from './screening.ts';
 export {
   MODERATION_POLICY_LINE,

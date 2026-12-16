@@ -802,7 +802,7 @@ export const RECORDS_FILES_R25 = [...RECORDS_FILES_R19, 'executive_action_labels
 /** The first revision of the executive action labels file; a bundle below it has none. */
 export const EXECUTIVE_LABELS_REVISION = 25;
 /** The first revision whose roll calls may carry read_from and source_quote (D-942 O-Q); no file is added. */
-export const ROLL_CALL_SOURCE_REVISION = 26;
+export const ROLL_CALL_SOURCE_REVISION = 27;
 /** Any file a records bundle may carry and the loader stages; a file a lower revision lacks leaves its table untouched. */
 export type RecordsLoadFileName = (typeof RECORDS_FILES_R25)[number];
 /** The files the pipeline's records writer composes: every file but the executive actions and their labels, which the bundle adds itself. */

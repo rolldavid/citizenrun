@@ -1,0 +1,157 @@
+# Kansas's official candidate forms (PIPE-forms, D-334): the Secretary of State's nomination
+# petitions and declarations of intention on its elections forms page, and the Public Disclosure
+# Commission's appointment of treasurer forms on its campaign finance blank forms pages, each kept
+# on the state's own host. The Secretary of State publishes no declaration form for a partisan
+# office: the declaration is completed with the filing officer when the fee is paid (K.S.A.
+# 25-205), and city, school and special district candidates file with the county election officer.
+# Statewide candidates file the appointment of treasurer online (K.S.A. 25-4148), with no paper form.
+- id: ks-primary-nomination-petition
+  kind: petition
+  title: Kansas Primary Nomination Petition (PP)
+  office_types:
+    - us-senate
+    - us-house
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - insurance-commissioner
+    - state-senate
+    - state-house
+    - state-education-board
+    - trial-judge
+    - county-commission
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - sheriff
+    - township-board
+    - township-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.ks.gov/forms/Elections/PP.pdf
+  field_map: null
+- id: ks-primary-nomination-petition-district-attorney
+  kind: petition
+  title: Kansas Primary Nomination Petition for District Attorney (DAP)
+  office_types:
+    - district-attorney
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.ks.gov/forms/Elections/DAP.pdf
+  field_map: null
+- id: ks-primary-nomination-petition-governor
+  kind: petition
+  title: Kansas Primary Nomination Petition Governor & Lt. Governor (GP)
+  office_types:
+    - governor
+    - statewide-executive-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.ks.gov/forms/Elections/GP.pdf
+  field_map: null
+- id: ks-independent-nomination-petition
+  kind: petition
+  title: Kansas Independent Nomination Petition (IP)
+  office_types:
+    - us-senate
+    - us-house
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - insurance-commissioner
+    - state-senate
+    - state-house
+    - state-education-board
+    - trial-judge
+    - district-attorney
+    - county-commission
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - sheriff
+    - township-board
+    - township-officer
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sos.ks.gov/forms/Elections/IP.pdf
+  field_map: null
+- id: ks-independent-nomination-petition-governor
+  kind: petition
+  title: Kansas Independent Nomination Petition Governor & Lt. Governor (GI)
+  office_types:
+    - governor
+    - statewide-executive-other
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sos.ks.gov/forms/Elections/GI.pdf
+  field_map: null
+- id: ks-nonpartisan-city-school-nomination-petition
+  kind: petition
+  title: Kansas Non-Partisan City / School Nomination Petition (CP)
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.ks.gov/forms/Elections/CP.pdf
+  field_map: null
+- id: ks-judicial-retention-declaration
+  kind: declaration
+  title: Judicial Retention Candidate's Declaration of Intention (JR)
+  office_types:
+    - state-appellate-judge
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.ks.gov/forms/Elections/JR.pdf
+  field_map: data/forms/ks/ks-judicial-retention-declaration.fieldmap.yaml
+- id: ks-precinct-committee-declaration
+  kind: declaration
+  title: Declaration of Intention (Precinct Committeeman/woman) (PD)
+  office_types:
+    - party-precinct-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.ks.gov/forms/Elections/PD.pdf
+  field_map: null
+- id: ks-write-in-affidavit-governor
+  kind: declaration
+  title: Affidavit of Candidacy Governor & Lt. Governor (WG)
+  office_types:
+    - governor
+    - statewide-executive-other
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://sos.ks.gov/forms/Elections/WG.pdf
+  field_map: null
+- id: ks-appointment-of-treasurer-state
+  kind: finance_registration
+  title: Appointment of Treasurer or Candidate Committee Form (IIF1B)
+  office_types:
+    - state-senate
+    - state-house
+    - state-education-board
+    - trial-judge
+    - district-attorney
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.kansas.gov/ethics/CFAForms/IIF1B.pdf
+  field_map: data/forms/ks/ks-appointment-of-treasurer-state.fieldmap.yaml
+- id: ks-appointment-of-treasurer-local
+  kind: finance_registration
+  title: Appointment of Treasurer or Candidate Committee Form (IIF1A)
+  office_types:
+    - county-commission
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - sheriff
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.kansas.gov/ethics/CFAForms/IIF1A.pdf
+  field_map: data/forms/ks/ks-appointment-of-treasurer-local.fieldmap.yaml

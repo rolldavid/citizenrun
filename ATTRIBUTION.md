@@ -63,6 +63,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - North Carolina State Board of Elections: https://cf.ncsbe.gov/
 - Louisiana Board of Ethics: https://www.ethics.la.gov/
 - Federal Election Commission: https://www.fec.gov/
+- U.S. Census Bureau: https://www.census.gov/
+- U.S. Census Bureau: https://www.census.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
 - Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
 - Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
 - Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/

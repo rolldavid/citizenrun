@@ -28,4 +28,5 @@ export interface UpdateMeBody {
   avatarUploadKey?: string | null;
   locale?: UpdateMeBodyLocale;
   tagPolicy?: TagPolicy;
+  personalize?: boolean;
 }

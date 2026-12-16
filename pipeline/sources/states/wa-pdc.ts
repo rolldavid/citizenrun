@@ -1,14 +1,25 @@
 // Washington Public Disclosure Commission campaign finance (PIPE-money-state-wa): the `wa-pdc` state
 // funding adapter. It lists the legislative campaigns of `kv7h-kjye`, reads their organisational
-// contributions by name and every individual's money only as server-side sums, and reads the
-// independent spending of `67cp-h962` with each sponsor's own position. It never requests an
-// individual's name, address, phone, email, occupation or employer, and never stores a response:
-// every request is streamed through the fetcher and parsed in memory (INV-75, INV-86).
+// contributions by name and every individual's money as server-side sums per contributor, and
+// reads the independent spending of `67cp-h962` with each sponsor's own position. An individual's
+// name and ZIP code, and the employer and occupation where the dataset's recorded fields name them,
+// are requested only for the contributor classifier: hashed and classified inside the parser and
+// dropped (12b invariant 6; D-946). It never requests an address, phone or email, and never stores
+// a response: every request is streamed through the fetcher and parsed in memory (INV-75, INV-86).
 import type { Readable } from 'node:stream';
 import { loadSources } from '../../lib/data-files.ts';
 import type { StreamResult } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { AmountFormatError, parseCents } from '../../money/amounts.ts';
+import {
+  CategoryCentsTally,
+  IndividualSums,
+  NO_CATEGORY,
+  organisationProposal,
+  textColumnReadable,
+  unclassifiedStateClassifier,
+} from '../../money/state/rows-individuals.ts';
+import type { IndividualPart } from '../../money/state/rows-individuals.ts';
 import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
 import type {
   AdapterReport,
@@ -16,6 +27,7 @@ import type {
   ContributorCategory,
   StateAdapterEntry,
   StateAdapterProfile,
+  StateClassifier,
   StateContributionRow,
   StateFiler,
   StateMoneyAdapter,
@@ -93,16 +105,53 @@ export const ORG_SELECT = [
   'contributor_name',
 ] as const;
 
-/** The individuals' query: server-side sums, no row and no name. */
-export const SUM_SELECT = [
+/** The individuals' query groups by contributor: the name and ZIP code are hashed in memory and dropped. */
+export const SUM_GROUP = [
   'committee_id',
   'code',
   'contributor_category',
+  'contributor_name',
+  'contributor_zip',
+] as const;
+const SUM_AGGREGATES = [
   'sum(amount) AS amount_sum',
   'count(id) AS row_count',
   'max(receipt_date) AS last_date',
   'max(report_number) AS last_report',
 ] as const;
+/** The individuals' query with no employer or occupation column. */
+export const SUM_SELECT = [...SUM_GROUP, ...SUM_AGGREGATES] as const;
+
+/**
+ * An individual's employer and occupation: grouped by and passed to the classifier only when the
+ * dataset's recorded field list names the column (PIPE-money-categories); never in a row.
+ */
+export const WA_TEXT_COLUMNS = {
+  employer: 'contributor_employer_name',
+  occupation: 'contributor_occupation',
+} as const;
+
+/** The text columns a run reads: each null when the recorded fields do not name it. */
+export type WaTextColumns = {
+  readonly employer: string | null;
+  readonly occupation: string | null;
+};
+
+const NO_TEXT_COLUMNS: WaTextColumns = { employer: null, occupation: null };
+
+/** The individuals' query's group columns, with the text columns the run reads. */
+export function sumGroupColumns(text: WaTextColumns): string[] {
+  return [
+    ...SUM_GROUP,
+    ...(text.employer === null ? [] : [text.employer]),
+    ...(text.occupation === null ? [] : [text.occupation]),
+  ];
+}
+
+/** The individuals' query's select list. */
+export function sumSelect(text: WaTextColumns): string[] {
+  return [...sumGroupColumns(text), ...SUM_AGGREGATES];
+}
 
 /** The spending query. */
 export const IE_SELECT = [
@@ -406,14 +455,15 @@ export function parseFilerRows(rows: readonly unknown[]): {
   return { filers: ordered.map((group) => group.filer), pdcIds, variants, dropped };
 }
 
-export type IndividualTotal = {
-  readonly filerId: string;
-  readonly contributorClass: string;
-  readonly cents: number;
-  readonly rows: number;
-  readonly lastDate: string;
-  readonly lastReport: string;
+/** What a parser needs to classify an individual inside it: the run's classifier and the text columns read. */
+export type WaIndividualReader = {
+  readonly classifier: StateClassifier;
+  readonly text: WaTextColumns;
 };
+
+function defaultReader(): WaIndividualReader {
+  return { classifier: unclassifiedStateClassifier(), text: NO_TEXT_COLUMNS };
+}
 
 /** True for a row the source marks as an organisation's; any other row never yields a name. */
 function isOrganisationRow(row: Record<string, unknown>): boolean {
@@ -421,17 +471,53 @@ function isOrganisationRow(row: Record<string, unknown>): boolean {
 }
 
 /**
- * One page of the named query. Only the listed fields of a row are read; an organisation's row
- * yields its name, an individual's row (possible only in a full-row response) is added to a total
- * by filer and class in memory and yields no name.
+ * An individual's or the candidate's own row as a part of a total: the name and ZIP code hashed,
+ * the employer and occupation (where read) classified, every text dropped here.
  */
-export function parseContributionPage(rows: readonly unknown[]): {
+function individualPart(
+  row: Record<string, unknown>,
+  reader: WaIndividualReader,
+  fields: {
+    filerId: string;
+    contributorClass: string;
+    reportId: string;
+    date: string;
+    amountCents: number;
+  },
+): IndividualPart {
+  const { classifier } = reader;
+  const name = text(row, 'contributor_name');
+  const contributor = name === null ? null : classifier.hash(name, text(row, 'contributor_zip'));
+  const classified = CLASSES[fields.contributorClass] !== 'self';
+  const category = classified
+    ? classifier.classify(
+        {
+          kind: 'individual',
+          employer: reader.text.employer === null ? null : text(row, reader.text.employer),
+          occupation: reader.text.occupation === null ? null : text(row, reader.text.occupation),
+        },
+        contributor,
+        fields.amountCents,
+      )
+    : NO_CATEGORY;
+  return { ...fields, category, classified, contributor, counted: true };
+}
+
+/**
+ * One page of the named query. Only the listed fields of a row are read; an organisation's row
+ * yields its name and the classifier's proposal, an individual's row (possible only in a full-row
+ * response) becomes a part of a total in memory and yields no name.
+ */
+export function parseContributionPage(
+  rows: readonly unknown[],
+  reader: WaIndividualReader = defaultReader(),
+): {
   named: StateContributionRow[];
-  individualTotals: ReadonlyMap<string, IndividualTotal>;
+  individuals: IndividualPart[];
   dropped: Record<string, number>;
 } {
   const named: StateContributionRow[] = [];
-  const totals = new Map<string, IndividualTotal>();
+  const individuals: IndividualPart[] = [];
   const dropped: Record<string, number> = {};
   for (const raw of rows) {
     const row = asRecord(raw);
@@ -449,38 +535,24 @@ export function parseContributionPage(rows: readonly unknown[]): {
     }
     const contributorClass = classOf(row);
     if (isOrganisationRow(row)) {
+      const organisationName = text(row, 'contributor_name');
       named.push({
         filerId,
         reportId,
         date,
         amountCents,
         contributorClass,
-        organisationName: text(row, 'contributor_name'),
+        organisationName,
+        industryKey: organisationProposal(reader.classifier, organisationName, amountCents),
+        contributorsCapped: null,
       });
       continue;
     }
-    const key = `${filerId}|${contributorClass}`;
-    const known = totals.get(key);
-    if (known === undefined) {
-      totals.set(key, {
-        filerId,
-        contributorClass,
-        cents: amountCents,
-        rows: 1,
-        lastDate: date,
-        lastReport: reportId,
-      });
-    } else {
-      totals.set(key, {
-        ...known,
-        cents: known.cents + amountCents,
-        rows: known.rows + 1,
-        lastDate: date > known.lastDate ? date : known.lastDate,
-        lastReport: reportOrder(reportId, known.lastReport) > 0 ? reportId : known.lastReport,
-      });
-    }
+    individuals.push(
+      individualPart(row, reader, { filerId, contributorClass, reportId, date, amountCents }),
+    );
   }
-  return { named, individualTotals: totals, dropped };
+  return { named, individuals, dropped };
 }
 
 /** A server sum: a decimal string with at most two decimals once trailing zeros are removed. */
@@ -503,12 +575,19 @@ function sumCents(value: string): number {
   }
 }
 
-/** The individuals' server sums, one total row per group with no name; three decimals throw amount_format. */
-export function parseIndividualSums(rows: readonly unknown[]): {
-  totals: StateContributionRow[];
+/**
+ * The individuals' server sums, one part per contributor group: the name and ZIP code hashed, the
+ * employer and occupation (where read) classified, and nothing of them kept. Three decimals throw
+ * amount_format.
+ */
+export function parseIndividualSums(
+  rows: readonly unknown[],
+  reader: WaIndividualReader = defaultReader(),
+): {
+  parts: IndividualPart[];
   dropped: Record<string, number>;
 } {
-  const totals: StateContributionRow[] = [];
+  const parts: IndividualPart[] = [];
   const dropped: Record<string, number> = {};
   for (const raw of rows) {
     const row = asRecord(raw);
@@ -525,16 +604,17 @@ export function parseIndividualSums(rows: readonly unknown[]): {
       bump(dropped, 'row_invalid');
       continue;
     }
-    totals.push({
-      filerId,
-      reportId,
-      date,
-      amountCents,
-      contributorClass: classOf(row),
-      organisationName: null,
-    });
+    parts.push(
+      individualPart(row, reader, {
+        filerId,
+        reportId,
+        date,
+        amountCents,
+        contributorClass: classOf(row),
+      }),
+    );
   }
-  return { totals, dropped };
+  return { parts, dropped };
 }
 
 const IE_TYPES: ReadonlySet<string> = new Set([
@@ -746,6 +826,8 @@ async function recordedFieldsFromRegister(): Promise<RecordedFields> {
 export type WaPdcAdapterOptions = {
   /** The `fields` lists of data/sources.yaml; read from the register when absent. */
   readonly recordedFields?: () => Promise<RecordedFields>;
+  /** The run's classifier pass; one that classifies nothing when absent. */
+  readonly classifier?: StateClassifier;
 };
 
 type WaPdcAdapter = StateMoneyAdapter & {
@@ -756,6 +838,9 @@ type WaPdcAdapter = StateMoneyAdapter & {
 /** One fresh `wa-pdc` adapter: it remembers its field check, its filers and its counts. */
 export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdapter {
   const loadFields = options.recordedFields ?? recordedFieldsFromRegister;
+  const classifier = options.classifier ?? unclassifiedStateClassifier();
+  const tally = new CategoryCentsTally();
+  let textColumns: WaTextColumns = NO_TEXT_COLUMNS;
   let fieldsChecked: Promise<void> | null = null;
   let pdcIds: ReadonlyMap<string, { pdcFilerId: string; electionYear: number }> | null = null;
   let today: string | null = null;
@@ -806,6 +891,18 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
         if (!present.has(column) || (listedSet !== null && !listedSet.has(column))) {
           throw new DatasetFieldsChanged(datasetId, column);
         }
+      }
+      if (datasetId === CONTRIBUTIONS_ID) {
+        const readable = (column: string): string | null =>
+          textColumnReadable(column, present, listed) ? column : null;
+        textColumns = {
+          employer: readable(WA_TEXT_COLUMNS.employer),
+          occupation: readable(WA_TEXT_COLUMNS.occupation),
+        };
+        ctx.log.info('wa_pdc.text_columns', {
+          employer: textColumns.employer !== null,
+          occupation: textColumns.occupation !== null,
+        });
       }
     }
   };
@@ -896,8 +993,9 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
       const cycle = yearLiteral(window.cycle);
       for (let at = 0; at < window.filerIds.length; at += FILER_ID_CHUNK) {
         const ids = committeeList(window.filerIds.slice(at, at + FILER_ID_CHUNK));
+        const reader: WaIndividualReader = { classifier, text: textColumns };
         const named: StateContributionRow[] = [];
-        const inMemory = new Map<string, IndividualTotal>();
+        const sums = new IndividualSums(tally, reportOrder);
         for await (const page of pages(
           ctx,
           WA_PDC_CONTRIBUTIONS,
@@ -908,56 +1006,29 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
           },
           CONTRIBUTIONS_DATASET,
         )) {
-          const parsed = parseContributionPage(page);
+          const parsed = parseContributionPage(page, reader);
           addDropped(parsed.dropped);
           for (const row of parsed.named) named.push(row);
-          for (const [key, total] of parsed.individualTotals) {
-            const known = inMemory.get(key);
-            inMemory.set(
-              key,
-              known === undefined
-                ? total
-                : {
-                    ...known,
-                    cents: known.cents + total.cents,
-                    rows: known.rows + total.rows,
-                    lastDate: total.lastDate > known.lastDate ? total.lastDate : known.lastDate,
-                    lastReport:
-                      reportOrder(total.lastReport, known.lastReport) > 0
-                        ? total.lastReport
-                        : known.lastReport,
-                  },
-            );
-          }
+          for (const part of parsed.individuals) sums.add(part);
         }
-        const sums: StateContributionRow[] = [];
+        const group = sumGroupColumns(textColumns);
         for await (const page of pages(
           ctx,
           WA_PDC_CONTRIBUTIONS,
           {
-            $select: SUM_SELECT.join(','),
+            $select: sumSelect(textColumns).join(','),
             $where: `election_year=${cycle} AND committee_id in(${ids}) AND (contributor_category='Individual' OR contributor_category IS NULL)`,
-            $group: 'committee_id,code,contributor_category',
-            $order: 'committee_id,code',
+            $group: group.join(','),
+            $order: group.join(','),
           },
           CONTRIBUTIONS_DATASET,
         )) {
-          const parsed = parseIndividualSums(page);
+          const parsed = parseIndividualSums(page, reader);
           addDropped(parsed.dropped);
-          for (const row of parsed.totals) sums.push(row);
+          for (const part of parsed.parts) sums.add(part);
         }
         yield* named;
-        for (const total of inMemory.values()) {
-          yield {
-            filerId: total.filerId,
-            reportId: total.lastReport,
-            date: total.lastDate,
-            amountCents: total.cents,
-            contributorClass: total.contributorClass,
-            organisationName: null,
-          };
-        }
-        yield* sums;
+        yield* sums.rows();
       }
     },
 
@@ -1013,6 +1084,7 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
         rowsDropped: Object.entries(dropped)
           .sort(([a], [b]) => byteOrder(a, b))
           .map(([reason, count]) => ({ reason, count })),
+        categoryCents: tally.snapshot(),
       };
     },
   };
@@ -1023,5 +1095,5 @@ export const waPdcEntry: StateAdapterEntry = {
   id: 'wa-pdc',
   state: 'WA',
   profile: waPdcProfile,
-  create: () => createWaPdcAdapter(),
+  create: (classifier) => createWaPdcAdapter({ classifier }),
 };

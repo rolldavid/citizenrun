@@ -326,6 +326,7 @@ describe('loadStateDonorTable', () => {
           name: 'Fixture Builders Guild',
           spellings: ['FIXTURE BUILDERS GUILD', 'Fixture Builders Guild PAC'],
           decidedOn: '2026-02-01',
+          category: null,
         },
       ],
     });

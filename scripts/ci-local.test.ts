@@ -10,6 +10,7 @@ import {
   ANDROID_API_ORIGIN,
   AWAITING_HANDLER_QUEUES,
   CI_JOBS,
+  CI_ONLY_JOBS,
   IMAGE_BUILDS,
   IMAGE_SMOKES,
   MEDIA_TESTS_STEP,
@@ -71,7 +72,11 @@ function names(args: readonly string[]): string[] {
 
 describe('ci-local', () => {
   it('the ci jobs are exactly the workflow jobs, in order', () => {
-    expect(workflowJobs('ci.yml')).toEqual(CI_JOBS.map((job) => job.name));
+    // The plan, shard, unsplit and verdict jobs exist only on GitHub (D-1038).
+    expect(workflowJobs('ci.yml').filter((name) => !CI_ONLY_JOBS.includes(name))).toEqual(
+      CI_JOBS.map((job) => job.name),
+    );
+    expect(CI_ONLY_JOBS.filter((name) => !workflowJobs('ci.yml').includes(name))).toEqual([]);
     expect(CI_JOBS.map((job) => job.name)).toEqual([
       'static',
       'unit',
@@ -793,6 +798,9 @@ describe('the worker smoke', () => {
       'moderate.sweep',
       'reports.sla',
       'ai.ledger-sync',
+      'suggestions.build',
+      'affinity.decay',
+      'partitions.ensure',
       'record-reports.export',
       'record-overrides.export',
       'record-reports.sla',

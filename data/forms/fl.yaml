@@ -1,0 +1,208 @@
+# Florida's official candidate forms (PIPE-forms, D-334), as the Division of Elections' forms page
+# (https://dos.fl.gov/elections/forms-publications/forms/) links them: the candidate oaths by office
+# and ballot line, the candidate petition form, the appointment of campaign treasurer and
+# designation of campaign depository, and the statements of candidate. The oaths and the
+# treasurer appointment are filed on the Florida Administrative Code's reference host, which the
+# Department of State runs, as the page links them. The Department's terms forbid copying or
+# republishing material of any site it operates, so the pipeline never requests these files:
+# every entry is link only until the owner saves the file and seeds it with pnpm run pipeline
+# forms seed. Municipal candidates qualify with the municipal clerk on the municipality's own
+# papers, so no municipal form is listed.
+- id: fl-ds-de-300a
+  kind: declaration
+  title: Candidate Oath Federal Office with Party Affiliation (DS-DE 300A)
+  office_types: [us-senate, us-house]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://flrules.org/gateway/readRefFile.asp?refId=19896&filename=DSDE300A%20Fed%20Oath%20Pty%20Aff%20Final%2010-2026.pdf
+  field_map: null
+- id: fl-ds-de-300b
+  kind: declaration
+  title: Candidate Oath Federal Office without Party Affiliation (DS-DE 300B)
+  office_types: [us-senate, us-house]
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://flrules.org/gateway/reference.asp?No=Ref-19897
+  field_map: null
+- id: fl-ds-de-300c
+  kind: declaration
+  title: Candidate Oath Federal Office Write-In Candidate (DS-DE 300C)
+  office_types: [us-senate, us-house]
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://flrules.org/gateway/readRefFile.asp?refId=19898&filename=DSDE300C%20Fed%20Oath%20Write-in%20Final%2010-2026.pdf
+  field_map: null
+- id: fl-ds-de-301a
+  kind: declaration
+  title: Candidate Oath State and Local Partisan Office with Party Affiliation (DS-DE 301A)
+  office_types:
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - district-attorney
+    - county-commission
+    - county-executive
+    - county-assessor
+    - county-treasurer
+    - county-clerk
+    - county-row-other
+    - sheriff
+    - school-superintendent
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://flrules.org/gateway/readRefFile.asp?refId=19887&filename=DSDE301A%20State%20Local%20Partisan%20Oath%20Pty%20Aff%20Final%2010-2026.pdf
+  field_map: null
+- id: fl-ds-de-301b
+  kind: declaration
+  title: Candidate Oath State and Local Partisan Office without Party Affiliation (DS-DE 301B)
+  office_types:
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - district-attorney
+    - county-commission
+    - county-executive
+    - county-assessor
+    - county-treasurer
+    - county-clerk
+    - county-row-other
+    - sheriff
+    - school-superintendent
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://flrules.org/gateway/readRefFile.asp?refId=19888&filename=DSDE301B%20State%20Local%20Partisan%20Oath%20No%20Pty%20Aff%20Final%2010-2026.pdf
+  field_map: null
+- id: fl-ds-de-301c
+  kind: declaration
+  title: Candidate Oath State and Local Partisan Office Write-In Candidate (DS-DE 301C)
+  office_types:
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - district-attorney
+    - county-commission
+    - county-executive
+    - county-assessor
+    - county-treasurer
+    - county-clerk
+    - county-row-other
+    - sheriff
+    - school-superintendent
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://flrules.org/gateway/readRefFile.asp?refId=19889&filename=DSDE301C%20State%20Local%20Partisan%20Oath%20Write-in%20Final%2010-2026.pdf
+  field_map: null
+- id: fl-ds-de-302np
+  kind: declaration
+  title: Candidate Oath Nonpartisan Office (DS-DE 302NP)
+  office_types:
+    - county-commission
+    - county-executive
+    - county-clerk
+    - fire-district-board
+    - soil-water-conservation-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://flrules.org/gateway/readRefFile.asp?refId=19893&filename=DSDE302NP%20Nonpartisan%20Oath%20Final%2010-2026.pdf
+  field_map: null
+- id: fl-ds-de-303ju
+  kind: declaration
+  title: Candidate Oath Judicial Office (DS-DE 303JU)
+  office_types: [trial-judge]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://flrules.org/gateway/readRefFile.asp?refId=19895&filename=DSDE303JU%20Judicial%20Oath%20Final%2010-2026.pdf
+  field_map: null
+- id: fl-ds-de-304sb
+  kind: declaration
+  title: Candidate Oath School Board Office (DS-DE 304SB)
+  office_types: [school-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://flrules.org/gateway/readRefFile.asp?refId=19894&filename=DSDE304SB%20School%20Board%20Oath%20Final%2010-2026.pdf
+  field_map: null
+- id: fl-ds-de-305a
+  kind: declaration
+  title: Candidate Oath State Committeemen and Committeewomen (DS-DE 305A)
+  office_types: [party-committee]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://flrules.org/gateway/readRefFile.asp?refId=19890&filename=DSDE305A%20Committeemen%20Committeewomen%20Oath%20State%20Final%2010-2026.pdf
+  field_map: null
+- id: fl-ds-de-305b
+  kind: declaration
+  title: Candidate Oath District Committeemen and Committeewomen (DS-DE 305B)
+  office_types: [party-committee]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://flrules.org/gateway/readRefFile.asp?refId=19891&filename=DSDE305B%20Committeemen%20Committeewomen%20Oath%20District%20Final%2010-2026.pdf
+  field_map: null
+- id: fl-ds-de-305c
+  kind: declaration
+  title: Candidate Oath Precinct Committeemen and Committeewomen (DS-DE 305C)
+  office_types: [party-precinct-committee]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://flrules.org/gateway/readRefFile.asp?refId=19892&filename=DSDE305C%20Committeemen%20Committeewomen%20Oath%20Precinct%20Final%2010-2026.pdf
+  field_map: null
+- id: fl-ds-de-104
+  kind: petition
+  title: Candidate Petition Form (DS-DE 104)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://dos.fl.gov/media/693291/dsde104.pdf
+  field_map: null
+- id: fl-ds-de-9
+  kind: finance_registration
+  title: Appointment of Campaign Treasurer and Designation of Campaign Depository for Candidates (DS-DE 9)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://flrules.org/gateway/readRefFile.asp?refId=19886&filename=DSDE09%20CAN%20App%20Cam%20Treas%20Final%2010-2026.pdf
+  field_map: null
+- id: fl-ds-de-83
+  kind: other
+  title: Statement of Candidate for Judicial Office (DS-DE 83)
+  office_types: [trial-judge, state-appellate-judge]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://dos.fl.gov/media/710422/dsde83-st-of-cand-jud-apr-2026.pdf
+  field_map: null
+- id: fl-ds-de-84
+  kind: other
+  title: Statement of Candidate (DS-DE 84)
+  office_types:
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - district-attorney
+    - county-commission
+    - county-executive
+    - county-assessor
+    - county-treasurer
+    - county-clerk
+    - county-row-other
+    - sheriff
+    - school-board
+    - school-superintendent
+    - fire-district-board
+    - soil-water-conservation-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://dos.fl.gov/media/710423/dsde84-st-of-cand-apr-2026.pdf
+  field_map: null

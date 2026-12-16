@@ -1,0 +1,41 @@
+form_id: ok-candidate-petition
+sha256: a5e0abc50af81c1e9d4c5f8636cdf6b8863e3c97073b67dc11226309ee4e142d
+flatten: true
+# Fifteen numbered signature lines on each sheet.
+rows_per_sheet: 15
+never_fill:
+  # The circulator's own line under "Witnessed by:", beside the circulator's signature.
+  - Circulators name printed
+fields:
+  - {
+      pdf_name: Candidates name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Header, Candidate’s name.',
+    }
+  - {
+      pdf_name: Party affiliation,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'Header, Party affiliation.',
+    }
+  - {
+      pdf_name: Title of office sought,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Header, Title of office sought.',
+    }
+  - {
+      pdf_name: District if applicable,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Header, District (if applicable). The county where the sheet is circulated is left for the circulator.',
+    }

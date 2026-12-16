@@ -17,7 +17,10 @@ import { dataOpsDigest } from './jobs/data-ops/digest.ts';
 import { dataOpsIngest } from './jobs/data-ops/ingest.ts';
 import { dataOpsSaveCopy } from './jobs/data-ops/save-copy.ts';
 import { uploadsCleanup } from './jobs/cleanup/uploads-cleanup.ts';
+import { partitionsEnsureJob } from './jobs/db/partitions-ensure.ts';
 import { dbSizeCheck } from './jobs/db/size-check.ts';
+import { affinityDecayJob } from './jobs/feed/affinity-decay.ts';
+import { suggestionsBuildJob } from './jobs/feed/suggestions-build.ts';
 import { legalDestroyJob } from './jobs/legal/destroy.ts';
 import { legalHoldJob } from './jobs/legal/hold.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
@@ -100,6 +103,9 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   reportsSla,
   aiLedgerSyncJob,
   replayLogJob,
+  suggestionsBuildJob,
+  affinityDecayJob,
+  partitionsEnsureJob,
   moneyPoll,
   moneyLoad,
   recordReportsExport,
@@ -261,6 +267,33 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'skip',
+  },
+  // Nightly (D-238).
+  {
+    id: 'S-suggestions.build',
+    queue: 'suggestions.build',
+    cron: '20 9 * * *',
+    data: {},
+    key: '',
+    missed: 'once',
+  },
+  // Daily: weights lose 2% a day.
+  {
+    id: 'S-affinity.decay',
+    queue: 'affinity.decay',
+    cron: '25 10 * * *',
+    data: {},
+    key: '',
+    missed: 'once',
+  },
+  // Daily, so next month's partitions exist well before the month turns (D-237).
+  {
+    id: 'S-partitions.ensure',
+    queue: 'partitions.ensure',
+    cron: '35 6 * * *',
+    data: {},
+    key: '',
+    missed: 'once',
   },
   // Hourly; a weekly money bundle is loaded within the hour of its publication.
   {

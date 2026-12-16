@@ -369,3 +369,35 @@ describe('the local vote sources', () => {
     }
   });
 });
+
+describe('the donor category sources', () => {
+  it('each new source is registered with its terms, robots date and a publication cadence', async () => {
+    const sources = await loadSources();
+    for (const id of [
+      'census-naics-2022',
+      'census-naics-index-2022',
+      'fec-committee-types',
+      'fec-transaction-types',
+    ]) {
+      const entry = sources.find((candidate) => candidate.id === id);
+      expect(entry, id).toBeDefined();
+      expect(entry?.kind, id).toBe('dataset');
+      expect(entry?.fetch_class, id).toBe('dataset');
+      expect(entry?.cadence, id).toBe('on_publication');
+      expect(entry?.publication?.every_days, id).toBeGreaterThan(0);
+      expect(entry?.terms_url, id).toMatch(/^https:\/\//);
+      expect(entry?.terms_read_on, id).not.toBeNull();
+      expect(entry?.robots_checked_on, id).not.toBeNull();
+      expect(entry !== undefined && isReadSource(entry), id).toBe(true);
+    }
+  });
+
+  it('the FEC files the categories read carry the daily and on-publication cadences', async () => {
+    const sources = await loadSources();
+    const cadence = (id: string) => sources.find((entry) => entry.id === id)?.cadence;
+    expect(cadence('fec-indiv')).toBe('on_publication');
+    expect(sources.find((entry) => entry.id === 'fec-indiv')?.publication?.every_days).toBe(7);
+    expect(cadence('fec-raw')).toBe('daily');
+    expect(cadence('fec-rss')).toBe('daily');
+  });
+});

@@ -74,8 +74,9 @@ function Card({
 /**
  * The post as a page, on a phone and in the medium shell: one list whose header is the post's
  * card, its tags and the heading of the comments, and whose rows are the comments with their
- * replies. The composer is the screen's footer. The card runs to the edges of the column, and
- * everything under it keeps the gutter.
+ * replies. The composer is the screen's footer. The list is as wide as the column, as the feed's
+ * is, so the card stands in it as it does in the feed and nothing cuts it; everything under the
+ * card keeps the gutter.
  */
 export function PostPageBody({ vm, onBack }: { vm: ReadyPost; onBack: () => void }): JSX.Element {
   const { data } = vm;
@@ -86,33 +87,38 @@ export function PostPageBody({ vm, onBack }: { vm: ReadyPost; onBack: () => void
   const cardMenu = useRef<HostInstance | null>(null);
   const active = focused && !isOverlayOpen(data, menu);
 
+  const { gutter } = layout;
   const items = useMemo(() => commentItems(data.comments.items), [data.comments.items]);
   const renderItem = useCallback(
     (item: CommentItem): ReactElement => (
-      <CommentListRow item={item} data={data} onOpenMenu={openComment} />
+      <View style={{ paddingHorizontal: gutter }}>
+        <CommentListRow item={item} data={data} onOpenMenu={openComment} />
+      </View>
     ),
-    [data, openComment],
+    [data, openComment, gutter],
   );
 
   const header = (
     <View>
-      <View style={{ marginHorizontal: -layout.gutter }}>
+      <View>
         <Card data={data} active={active} onOpenMenu={openPost} anchor={cardMenu} />
         <View ref={cardMenu} collapsable={false} pointerEvents="none" style={MENU_ANCHOR} />
       </View>
       {data.tags.length === 0 ? null : (
-        <View style={TAGS}>
+        <View style={[TAGS, { paddingHorizontal: gutter }]}>
           <TagRows tags={data.tags} />
         </View>
       )}
-      <CommentsHeading data={data} />
+      <View style={{ paddingHorizontal: gutter }}>
+        <CommentsHeading data={data} />
+      </View>
     </View>
   );
 
   return (
     <>
       <Screen
-        width="column"
+        width="feed"
         scroll={false}
         appBar={{ variant: 'screen', title: t('post:title'), onBack }}
         offline={vm.stale}

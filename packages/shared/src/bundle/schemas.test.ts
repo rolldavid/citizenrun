@@ -25,7 +25,21 @@ import {
   BSearchSynonymSchema,
   BZipCentroidSchema,
 } from './schemas.ts';
-import { BUNDLE_SCHEMA_REVISION, FieldMetaRowSchema, LOADER_SCHEMA_REVISION } from './common.ts';
+import {
+  BUNDLE_SCHEMA_REVISION,
+  DONOR_CATEGORIES_REVISION,
+  FieldMetaRowSchema,
+  LOADER_SCHEMA_REVISION,
+} from './common.ts';
+import { categoryBreakdownKey } from './category-key.ts';
+import {
+  BDonorCategorySchema,
+  BMoneyCategoryBreakdownSchema,
+  BMoneyScopeSchema,
+  MONEY_FILE_FIRST_REVISION,
+  MONEY_KIND_FILES,
+  MONEY_KIND_ROW_SCHEMAS,
+} from './money-schemas.ts';
 import { FILE_FIRST_REVISION, filesOfRevision } from './manifest.ts';
 
 type FileKind = keyof typeof ROW_FIXTURES;
@@ -583,9 +597,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 26 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(26);
-    expect(LOADER_SCHEMA_REVISION).toBe(26);
+  it('the schema revision is 27 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(27);
+    expect(LOADER_SCHEMA_REVISION).toBe(27);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {
@@ -1018,5 +1032,241 @@ describe('bundle row schemas', () => {
     }
     // where_to_file names an election office, whose public address may appear, so it is not scanned.
     expect(looksPersonal(ROW_FIXTURES.filing_tracks.where_to_file ?? '')).toBe(true);
+  });
+});
+
+describe('the donor category rows (D-946)', () => {
+  const category = {
+    code: 'naics-5411',
+    kind: 'industry',
+    name: 'Legal services',
+    sort: 210,
+    basis_source: 'census-naics-2022',
+    basis_code: '5411',
+    basis_url: 'https://www.census.gov/naics/',
+    scheme_version: '2026-12',
+  };
+  const breakdown = {
+    source_key: categoryBreakdownKey(
+      'federal',
+      2026,
+      'person',
+      'zz-fixture-person-1',
+      'individuals',
+    ),
+    scope: 'federal',
+    cycle: 2026,
+    subject_kind: 'person',
+    person_key: 'zz-fixture-person-1',
+    entity_key: null,
+    givers: 'individuals',
+    withheld: null,
+    base_cents: 1_250,
+    lines: [{ code: 'naics-5411', cents: 900 }],
+    smaller_cents: 350,
+    smaller_includes_not_classified: false,
+    not_classified_cents: 0,
+    agreement: 'no_second_source',
+    second_source_cents: null,
+    scheme_version: '2026-12',
+    source_url: 'https://www.fec.gov/data/receipts/individual-contributions/',
+    checked_at: '2026-12-01T10:00:00.000Z',
+  };
+  const withheld = {
+    ...breakdown,
+    withheld: 'few_contributors',
+    base_cents: null,
+    lines: [],
+    smaller_cents: null,
+    not_classified_cents: null,
+  };
+  const committee = {
+    ...breakdown,
+    source_key: categoryBreakdownKey('federal', 2026, 'committee', 'fec:C99999901', 'committees'),
+    subject_kind: 'committee',
+    person_key: null,
+    entity_key: 'fec:C99999901',
+    givers: 'committees',
+    lines: [{ code: 'ig-labor', cents: 900 }],
+    agreement: 'agrees',
+    second_source_cents: 1_250,
+  };
+  const issues = (schema: z.ZodType, row: unknown): string[] => {
+    const result = schema.safeParse(row);
+    return result.success ? [] : result.error.issues.map((issue) => issue.message);
+  };
+
+  it('the two schemas parse their fixtures', () => {
+    expect(issues(BDonorCategorySchema, category)).toEqual([]);
+    expect(
+      issues(BDonorCategorySchema, {
+        ...category,
+        code: 'ig-business-assoc',
+        kind: 'interest_group',
+      }),
+    ).toEqual([]);
+    expect(
+      issues(BDonorCategorySchema, { ...category, code: 'naics-31-33', basis_code: '31-33' }),
+    ).toEqual([]);
+    expect(issues(BMoneyCategoryBreakdownSchema, breakdown)).toEqual([]);
+    expect(issues(BMoneyCategoryBreakdownSchema, withheld)).toEqual([]);
+    expect(issues(BMoneyCategoryBreakdownSchema, committee)).toEqual([]);
+    expect(
+      issues(BMoneyCategoryBreakdownSchema, {
+        ...breakdown,
+        smaller_includes_not_classified: true,
+        not_classified_cents: null,
+      }),
+    ).toEqual([]);
+  });
+
+  it('an unknown key is refused', () => {
+    expect(BDonorCategorySchema.safeParse({ ...category, extra: 1 }).success).toBe(false);
+    expect(BMoneyCategoryBreakdownSchema.safeParse({ ...breakdown, extra: 1 }).success).toBe(false);
+    expect(BMoneyCategoryBreakdownSchema.safeParse({ ...breakdown, employer: 'X' }).success).toBe(
+      false,
+    );
+    expect(
+      BMoneyCategoryBreakdownSchema.safeParse({
+        ...breakdown,
+        lines: [{ code: 'naics-5411', cents: 900, count: 5 }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('lines of 65 are refused and 64 pass', () => {
+    const line = { code: 'naics-5411', cents: 1 };
+    expect(
+      BMoneyCategoryBreakdownSchema.safeParse({
+        ...breakdown,
+        lines: Array.from({ length: 64 }, () => line),
+      }).success,
+    ).toBe(true);
+    expect(
+      BMoneyCategoryBreakdownSchema.safeParse({
+        ...breakdown,
+        lines: Array.from({ length: 65 }, () => line),
+      }).success,
+    ).toBe(false);
+  });
+
+  it('a code that fails the pattern is refused', () => {
+    for (const code of ['naics-1', 'naics-5411-333', 'NAICS-11', 'ig-', 'st-Retired', 'other']) {
+      expect(BDonorCategorySchema.safeParse({ ...category, code }).success, code).toBe(false);
+      expect(
+        BMoneyCategoryBreakdownSchema.safeParse({ ...breakdown, lines: [{ code, cents: 1 }] })
+          .success,
+        code,
+      ).toBe(false);
+    }
+    expect(BDonorCategorySchema.safeParse({ ...category, kind: 'sector' }).success).toBe(false);
+    expect(
+      BDonorCategorySchema.safeParse({ ...category, basis_url: 'http://www.census.gov/' }).success,
+    ).toBe(false);
+  });
+
+  it('every row-only check of the table is refined', () => {
+    expect(
+      issues(BMoneyCategoryBreakdownSchema, { ...breakdown, entity_key: 'fec:C99999901' }),
+    ).toEqual(['money_category_breakdowns_subject_check']);
+    expect(issues(BMoneyCategoryBreakdownSchema, { ...withheld, givers: 'committees' })).toEqual([
+      'money_category_breakdowns_withheld_check',
+    ]);
+    expect(
+      issues(BMoneyCategoryBreakdownSchema, {
+        ...withheld,
+        lines: [{ code: 'naics-11', cents: 1 }],
+      }),
+    ).toEqual(['money_category_breakdowns_withheld_check']);
+    expect(issues(BMoneyCategoryBreakdownSchema, { ...breakdown, base_cents: null })).toEqual([
+      'money_category_breakdowns_withheld_check',
+    ]);
+    expect(
+      issues(BMoneyCategoryBreakdownSchema, {
+        ...breakdown,
+        smaller_includes_not_classified: true,
+      }),
+    ).toEqual(['money_category_breakdowns_smaller_check']);
+    expect(issues(BMoneyCategoryBreakdownSchema, { ...breakdown, agreement: 'agrees' })).toEqual([
+      'money_category_breakdowns_agreement_check',
+    ]);
+    expect(
+      issues(BMoneyCategoryBreakdownSchema, { ...breakdown, second_source_cents: 1_250 }),
+    ).toEqual(['money_category_breakdowns_agreement_check']);
+    expect(BMoneyCategoryBreakdownSchema.safeParse({ ...breakdown, base_cents: -1 }).success).toBe(
+      false,
+    );
+    expect(BMoneyCategoryBreakdownSchema.safeParse({ ...breakdown, cycle: 1975 }).success).toBe(
+      false,
+    );
+    expect(BMoneyCategoryBreakdownSchema.safeParse({ ...breakdown, scope: 'zz' }).success).toBe(
+      false,
+    );
+  });
+
+  it('a scope may carry its category split from revision 26', () => {
+    const split = {
+      cycle: 2026,
+      givers: 'individuals',
+      rule_bp: 6_000,
+      model_bp: 1_000,
+      review_bp: 0,
+      filed_code_bp: 0,
+      not_classified_bp: 3_000,
+    };
+    const scope = {
+      source_key: 'federal',
+      scope: 'federal',
+      topic_lines_live: false,
+      topics_matched_on: null,
+      cycles: [2024, 2026],
+      current_cycle: 2026,
+      through: null,
+      periods: [
+        { cycle: 2024, summary_through: null, spending_through: null },
+        { cycle: 2026, summary_through: null, spending_through: null },
+      ],
+      window_rule: 'fec_period',
+      rule_m: {
+        direct_cents: 1,
+        independent_cents: 1,
+        earmarked_cents: 1,
+        window: 'current_or_previous_cycle',
+        kept_for: 'cycle_and_next',
+        excluded: [],
+      },
+      official_hosts: null,
+      totals_as_filed: false,
+      state_site_url: null,
+      checked_at: '2026-12-01T10:00:00.000Z',
+    };
+    expect(issues(BMoneyScopeSchema, scope)).toEqual([]);
+    expect(issues(BMoneyScopeSchema, { ...scope, category_split: null })).toEqual([]);
+    expect(issues(BMoneyScopeSchema, { ...scope, category_split: [split] })).toEqual([]);
+    expect(issues(BMoneyScopeSchema, { ...scope, category_split: [split, split] })).toEqual([
+      'one entry per cycle and giver kind',
+    ]);
+    expect(
+      issues(BMoneyScopeSchema, { ...scope, category_split: [{ ...split, cycle: 2022 }] }),
+    ).toEqual(['category_split names only cycles of the scope']);
+    expect(
+      BMoneyScopeSchema.safeParse({ ...scope, category_split: [{ ...split, rule_bp: 10_001 }] })
+        .success,
+    ).toBe(false);
+    expect(
+      BMoneyScopeSchema.safeParse({ ...scope, category_split: [{ ...split, person: 'x' }] })
+        .success,
+    ).toBe(false);
+  });
+
+  it('the two files are money files from revision 26', () => {
+    expect(MONEY_FILE_FIRST_REVISION.donor_categories).toBe(DONOR_CATEGORIES_REVISION);
+    expect(MONEY_FILE_FIRST_REVISION.money_category_breakdowns).toBe(DONOR_CATEGORIES_REVISION);
+    expect(DONOR_CATEGORIES_REVISION).toBe(26);
+    expect(DONOR_CATEGORIES_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
+    const files: readonly string[] = MONEY_KIND_FILES;
+    expect(files.indexOf('donor_categories')).toBe(files.indexOf('state_lobbying_rows') + 1);
+    expect(files.indexOf('money_category_breakdowns')).toBe(files.indexOf('donor_categories') + 1);
+    expect(MONEY_KIND_ROW_SCHEMAS.money_category_breakdowns).toBe(BMoneyCategoryBreakdownSchema);
   });
 });

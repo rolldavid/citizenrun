@@ -1,0 +1,81 @@
+# Kansas: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# At each August primary of an even-numbered year the members of each party in each precinct elect a man
+# as precinct committeeman and a woman as precinct committeewoman (K.S.A. 25-3801(a)); the sections apply
+# only to the parties that nominate by primary (K.S.A. 25-3809), the Democratic and Republican parties. A
+# candidate files a notarized declaration of intention with the county election officer and pays no fee
+# (K.S.A. 25-206, 25-208). The county central committee those members form elects its own chair and
+# officers (K.S.A. 25-3801(b), 25-3807, 25-3808), so no other party office is on a ballot. The number of
+# precincts of a county is not stated in any text read, so the entry is a placeholder entry with no count.
+# No section read states a term in years for the seats or a term start the schema can express (members
+# take office "on the day after the primary election", 25-3801(a)), so both are null.
+schema_version: 1
+state: 'KS'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_038_0001.html'
+    quote: 'At each primary election, the members of the party residing in each precinct in each county of the state shall elect a man from such members as precinct committeeman and a woman from such members as precinct committeewoman.'
+    citation: 'K.S.A. 25-3801(a)'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one precinct committeeman and one precinct committeewoman of each party in each precinct'
+    source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_038_0001.html'
+    quote: 'At each primary election, the members of the party residing in each precinct in each county of the state shall elect a man from such members as precinct committeeman and a woman from such members as precinct committeewoman.'
+    citation: 'K.S.A. 25-3801(a)'
+  term_years: null
+  # The parties that nominate by primary (K.S.A. 25-202(b), 25-3809), as the statewide family's
+  # parties_with_primaries and the Secretary of State's Election Standards name them.
+  parties:
+    - 'democratic'
+    - 'republican'
+  offices:
+    # Each party's precinct committeemen and committeewomen of a county: two per precinct, elected at
+    # each August primary of an even-numbered year (K.S.A. 25-3801(a), (g)).
+    - key: 'precinct-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committeeman or Committeewoman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      # O-D: members take office "on the day after the primary election" (25-3801(a)), a day no
+      # month-and-day or nth-weekday rule gives in every year.
+      term_start: null
+      schedule: 'ks_party_precinct'
+      track_set: 'ks_party_precinct'
+      partisan:
+        value: true
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_038_0001.html'
+        quote: 'At each primary election, the members of the party residing in each precinct in each county of the state shall elect a man from such members as precinct committeeman and a woman from such members as precinct committeewoman.'
+        citation: 'K.S.A. 25-3801(a)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'actually resides in the precinct'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_038_0001.html'
+          quote: 'No person shall be eligible to file a declaration of intention to be a candidate for, to be a candidate for or hold the office of precinct committeeman or precinct committeewoman of a party in any precinct unless the person actually resides in such precinct, is a qualified elector and is a member of such party on the party affiliation list maintained in the office of the county election officer.'
+          citation: 'K.S.A. 25-3801(a)'
+        - kind: 'registered_voter'
+          value: 'a qualified elector'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_038_0001.html'
+          quote: 'No person shall be eligible to file a declaration of intention to be a candidate for, to be a candidate for or hold the office of precinct committeeman or precinct committeewoman of a party in any precinct unless the person actually resides in such precinct, is a qualified elector and is a member of such party on the party affiliation list maintained in the office of the county election officer.'
+          citation: 'K.S.A. 25-3801(a)'
+        - kind: 'party_member'
+          value: 'a member of the party on the party affiliation list of the county election officer'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_038_0001.html'
+          quote: 'No person shall be eligible to file a declaration of intention to be a candidate for, to be a candidate for or hold the office of precinct committeeman or precinct committeewoman of a party in any precinct unless the person actually resides in such precinct, is a qualified elector and is a member of such party on the party affiliation list maintained in the office of the county election officer.'
+          citation: 'K.S.A. 25-3801(a)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

@@ -44,11 +44,12 @@ targetRules = ["generic-api-key"]
 regexTarget = "match"
 condition = "AND"
 # An office or template key is lowercase words and numbers joined by hyphens, such as
-# austin-council-district-2; no segment mixes letters and digits.
+# austin-council-district-2; a segment mixes letters and digits only as an ordinal (18th) or a
+# numbered district with one letter (64a).
 regexes = [
-  '''^(key|templateKey|template_key|office_key|source_key): '?(?:[a-z]+|[0-9]+)(?:-(?:[a-z]+|[0-9]+))+'?$''',
+  '''^(key|templateKey|template_key|office_key|source_key): '?(?:[a-z]+|[0-9]+(?:st|nd|rd|th|[a-z])?)(?:-(?:[a-z]+|[0-9]+(?:st|nd|rd|th|[a-z])?))+'?$''',
   # A pilot test comparing an office's key, such as o.key === 'district-attorney-2'.
-  '''^(?:[a-z]+\.)?key === '(?:[a-z]+|[0-9]+)(?:-(?:[a-z]+|[0-9]+))+'$''',
+  '''^(?:[a-z]+\.)?key === '(?:[a-z]+|[0-9]+(?:st|nd|rd|th|[a-z])?)(?:-(?:[a-z]+|[0-9]+(?:st|nd|rd|th|[a-z])?))+'$''',
 ]
 paths = [
   '''^data/templates/[a-z]{2}(/[a-z-]+)?\.yaml$''',

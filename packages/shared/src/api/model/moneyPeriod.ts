@@ -6,6 +6,7 @@ import type { MoneyGroup } from './moneyGroup.ts';
 import type { MoneyPeriodNoneItemUrls } from './moneyPeriodNoneItemUrls.ts';
 import type { MoneyPeriodNoneReportTargets } from './moneyPeriodNoneReportTargets.ts';
 import type { MoneyPeriodRole } from './moneyPeriodRole.ts';
+import type { MoneySources } from './moneySources.ts';
 import type { RenderedLine } from './renderedLine.ts';
 
 export interface MoneyPeriod {
@@ -27,6 +28,7 @@ export interface MoneyPeriod {
   typeBreakdownRows: (RenderedLine | null)[];
   registrantTotal: RenderedLine | null;
   individualsTotal: RenderedLine | null;
+  sources: MoneySources | null;
   groups: MoneyGroup[];
   ieNone: RenderedLine | null;
   noneItemUrls: MoneyPeriodNoneItemUrls;

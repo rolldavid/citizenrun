@@ -1,0 +1,7 @@
+Synthetic category codes table for the cross-check fixtures; no real code or name.
+
+Catcode	Catname	Catorder	Industry	Sector	Sector Long
+Z0001	Fixture category one	Z01	Fixture Industry A	Fixture Sector A	Fixture Sector A Long
+Z0002	Fixture category two	Z02	Fixture Industry B	Fixture Sector B	Fixture Sector B Long
+Z0003	Fixture category three	Z03	Fixture Industry C	Fixture Sector Skip	Fixture Sector Skip Long
+Z0004	Fixture category four	Z04	Fixture Industry R	Fixture Sector R	Fixture Sector R Long

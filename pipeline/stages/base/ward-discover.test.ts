@@ -21,9 +21,13 @@ import {
   discoverWards,
   governmentOrganization,
   nameKey,
+  nextWardJournal,
+  readWardJournal,
+  readWardReport,
   sameGovernmentHost,
   socrataSearchUrl,
   wardCandidates,
+  wardJournalKey,
   wardReportKey,
   wardUnits,
 } from './ward-discover.ts';
@@ -746,5 +750,183 @@ describe('discovery', () => {
     expect(lines.map((line) => [line.kind, line.geoid, line.rule])).toEqual([
       ['county', '99001', 'register_key'],
     ]);
+  });
+});
+
+describe('discovery across runs', () => {
+  const TODAY = '2026-12-14';
+
+  function alpha(): WardCandidate {
+    const [found] = wardCandidates('ZZ', cityTypes(), [unit('Alpha city', 20_000)]);
+    if (found === undefined) throw new Error('no candidate');
+    return found;
+  }
+
+  /** The routed fetcher, with the clock set to `at` once a request for `url` is answered. */
+  function timedFetcher(routes: Record<string, Route>, url: string, at: number) {
+    const clock = { now: 0 };
+    const { fetcher, requests } = routedFetcher(routes);
+    const timed: Fetcher = {
+      ...fetcher,
+      async stream(req, consume) {
+        const result = await fetcher.stream(req, consume);
+        if (req.url === url) clock.now = at;
+        return result;
+      },
+    };
+    return { fetcher: timed, requests, clock };
+  }
+
+  it('the deadline stops the run between candidates, and the next run goes on from there', async () => {
+    const city = candidate();
+    const other = alpha();
+    const empty = JSON.stringify({ results: [] });
+    const routes: Record<string, Route> = {
+      ...fixtureRoutes(city),
+      [arcgisSearchUrl(other)]: { body: empty },
+      [socrataSearchUrl(other)]: { body: empty },
+    };
+    const bucket = createMemoryBucket();
+    const ctx = { bucket, log: quietLogger(), today: TODAY };
+    // The city's last request reaches the deadline: the city is finished, Alpha is not started.
+    const first = timedFetcher(routes, geojson(CITY_LAYER), 100);
+    const one = await discoverWards(
+      { ...ctx, fetcher: first.fetcher },
+      {
+        state: 'ZZ',
+        candidates: [city, other],
+        registered: [],
+        deadline: 100,
+        clock: () => first.clock.now,
+      },
+    );
+    expect(one.stopped).toBe(true);
+    expect(one.searched).toEqual([city.unitKey]);
+    expect(one.accepted.map((entry) => entry.place_geoid)).toEqual(['9912345']);
+    expect(one.report.map((row) => [row.name, row.rule])).toEqual([['Fixturecity city', 'count']]);
+    expect(first.requests.some((req) => req.url === arcgisSearchUrl(other))).toBe(false);
+    const journal = nextWardJournal(null, {
+      state: 'ZZ',
+      today: TODAY,
+      candidates: [city, other],
+      searched: one.searched,
+      accepted: one.accepted,
+    });
+    expect(journal).toMatchObject({
+      state: 'ZZ',
+      pass_started: TODAY,
+      complete: false,
+      searched: [city.unitKey],
+    });
+    expect(journal.accepted).toEqual(one.accepted);
+
+    // The next run, in a fresh checkout, registers the kept layer and searches only Alpha.
+    const second = timedFetcher(routes, '', 0);
+    const two = await discoverWards(
+      { ...ctx, fetcher: second.fetcher, today: '2026-12-15' },
+      {
+        state: 'ZZ',
+        candidates: [city, other],
+        registered: journal.accepted,
+        skip: new Set(journal.searched),
+        previousReport: await readWardReport(ctx, 'ZZ'),
+        deadline: 100,
+        clock: () => second.clock.now,
+      },
+    );
+    expect(second.requests.map((req) => req.url)).toEqual([
+      arcgisSearchUrl(other),
+      socrataSearchUrl(other),
+    ]);
+    expect(two.stopped).toBe(false);
+    expect(two.searched).toEqual([other.unitKey]);
+    expect(two.accepted).toEqual([]);
+    // The report is the pass's: the city's row from the first run, then Alpha's.
+    expect((await readWardReport(ctx, 'ZZ')).map((row) => [row.name, row.rule])).toEqual([
+      ['Fixturecity city', 'count'],
+      ['Alpha city', 'no_layer'],
+    ]);
+    const done = nextWardJournal(journal, {
+      state: 'ZZ',
+      today: '2026-12-15',
+      candidates: [city, other],
+      searched: two.searched,
+      accepted: two.accepted,
+    });
+    expect(done).toMatchObject({
+      pass_started: TODAY,
+      complete: true,
+      searched: [city.unitKey, other.unitKey],
+    });
+    expect(done.accepted).toEqual(one.accepted);
+
+    // A complete pass is followed by a new one, which keeps every layer found.
+    const fresh = nextWardJournal(done, {
+      state: 'ZZ',
+      today: '2027-10-20',
+      candidates: [city, other],
+      searched: [],
+      accepted: [],
+    });
+    expect(fresh).toMatchObject({ pass_started: '2027-10-20', complete: false, searched: [] });
+    expect(fresh.accepted).toEqual(one.accepted);
+  });
+
+  it('a deadline within a candidate leaves it for the next run and lists none of its layers', async () => {
+    const city = candidate();
+    const bucket = createMemoryBucket();
+    // The superset's metadata reaches the deadline: the city layer is never read.
+    const timed = timedFetcher(fixtureRoutes(city), meta(`${SERVICE}/0`), 100);
+    const result = await discoverWards(
+      { fetcher: timed.fetcher, bucket, log: quietLogger(), today: TODAY },
+      {
+        state: 'ZZ',
+        candidates: [city],
+        registered: [],
+        deadline: 100,
+        clock: () => timed.clock.now,
+      },
+    );
+    expect(result).toMatchObject({ stopped: true, searched: [], accepted: [], report: [] });
+    expect(timed.requests.some((req) => req.url === meta(CITY_LAYER))).toBe(false);
+  });
+
+  it('a candidate a daily cap cut short is searched again', async () => {
+    const city = candidate();
+    const cap = { kind: 'disallowed', reason: 'daily_cap' } as const;
+    const { result } = await discover(
+      { [arcgisSearchUrl(city)]: cap, [socrataSearchUrl(city)]: cap },
+      [city],
+    );
+    expect(result.searched).toEqual([]);
+    expect(result.stopped).toBe(false);
+  });
+
+  it('a journal of another state, or one that cannot be read, starts a new pass', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = { bucket, log: quietLogger() };
+    expect(await readWardJournal(ctx, 'ZZ')).toBeNull();
+    const journal = nextWardJournal(null, {
+      state: 'ZY',
+      today: TODAY,
+      candidates: [],
+      searched: [],
+      accepted: [],
+    });
+    await bucket.putBytes(
+      wardJournalKey('ZZ'),
+      new TextEncoder().encode(JSON.stringify(journal)),
+      'application/json',
+    );
+    expect(await readWardJournal(ctx, 'ZZ')).toBeNull();
+    await bucket.putBytes(wardJournalKey('ZZ'), new TextEncoder().encode('{'), 'application/json');
+    expect(await readWardJournal(ctx, 'ZZ')).toBeNull();
+    await bucket.putBytes(
+      wardJournalKey('ZZ'),
+      new TextEncoder().encode(JSON.stringify({ ...journal, state: 'ZZ' })),
+      'application/json',
+    );
+    expect(await readWardJournal(ctx, 'ZZ')).toMatchObject({ state: 'ZZ', complete: true });
+    expect(wardJournalKey('ZZ')).toBe('reports/wards/ZZ.journal.json');
   });
 });

@@ -16,7 +16,7 @@ import { STATES as SHELL_STATES } from '@/ui/shells/app-shell.fixtures';
 import { useBottomChromeHeight } from '@/ui/shells/bottom-chrome';
 import { emitReselect } from '@/ui/shells/reselect';
 import { layoutFor, useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { color, gutter, size, space } from '@/ui/tokens';
+import { color, gutter, rule, size, space } from '@/ui/tokens';
 
 import { BannerSlotContext } from './banner';
 import { Hero } from './hero';
@@ -524,6 +524,30 @@ describe('Screen', () => {
     expect(scrollOf(STATES.homeAppBar.testID).contains(screen.getByRole('img'))).toBe(true);
   });
 
+  it("keeps the feed's gap between the shell's banner and the first item of Home's list", () => {
+    setViewport(...COMPACT);
+    const banner = <Text role="body">Suspended</Text>;
+    const listed = { scroll: false, children: <ListProbe /> } as const;
+    draw(inShell({ banner }, { ...STATES.homeAppBar, ...listed }));
+    const list = screen.getByTestId('probe.list');
+    const band = screen.getByText('Suspended').nextElementSibling;
+    if (!(band instanceof HTMLElement)) throw new Error('nothing follows the banner');
+    expect(list.contains(band)).toBe(true);
+    expect(band.style.height).toBe(`${String(space.feedGap)}px`);
+    expect(band.textContent).toBe('');
+    expect(follows(band, screen.getByText('First office'))).toBe(true);
+
+    // The offline line has room of its own above and below it, so no band stands between the two.
+    draw(inShell({ banner }, { ...STATES.homeAppBar, ...listed, offline: true }));
+    const line = screen.getByText('Suspended').nextElementSibling;
+    expect(line?.contains(screen.getByText(OFFLINE))).toBe(true);
+
+    // No banner, no band: the first item follows the bar as it always did.
+    draw(inShell({}, { ...STATES.homeAppBar, ...listed }));
+    const top = screen.getByTestId('probe.list').firstElementChild;
+    expect(top?.querySelector(`[style*="height: ${String(space.feedGap)}px"]`)).toBeNull();
+  });
+
   it('sets a screen bar as wide as the content under it from medium up', () => {
     /** The box round the bar's title, and the ground round that box; null where the bar has none. */
     const barBoxOf = (
@@ -713,6 +737,31 @@ describe('Screen', () => {
     view.unmount();
     emitReselect('home');
     expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('its scroll area is a Tab stop that draws the focus ring inside its edge while it has focus', () => {
+    setViewport(...COMPACT);
+    for (const theme of ['light', 'dark'] as const) {
+      drawState('screenAppBar', { theme });
+      const area = scrollOf(STATES.screenAppBar.testID);
+      expect(area.getAttribute('tabindex'), theme).toBe('0');
+      expect(area.style.outlineStyle, theme).toBe('');
+      act(() => {
+        area.focus();
+      });
+      expect(document.activeElement, theme).toBe(area);
+      expect(area.style.outlineStyle, theme).toBe('solid');
+      expect(area.style.outlineWidth, theme).toBe(`${String(rule.focus)}px`);
+      expect(area.style.outlineColor, theme).toBe(written(color[theme].focusRing));
+      expect(area.style.outlineOffset, theme).toBe(`${String(-(rule.focus + rule.focusGap))}px`);
+      act(() => {
+        area.blur();
+      });
+      expect(area.style.outlineStyle, theme).toBe('');
+      // The ring changes nothing else of the area: it still scrolls one way and fills its row.
+      expect(window.getComputedStyle(area).overflowY, theme).toBe('auto');
+      expect(area.style.flexGrow, theme).toBe('1');
+    }
   });
 
   it('scrolls in one direction, in one container, and lets a child that scrolls fill it', () => {

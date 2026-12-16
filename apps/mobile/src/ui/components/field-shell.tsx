@@ -124,7 +124,13 @@ export function FieldShell({
   const alerts = announce === 'alert' && verdict === 'error';
   const words =
     verdict === 'none' ? (
-      <Animated.View style={[SENTENCE, pulsing]}>
+      <Animated.View
+        style={[SENTENCE, pulsing]}
+        // A line that waits for an answer is busy, and inactive while it waits: its words are held
+        // on the pulse's low point (D-971).
+        aria-busy={pulse ? true : undefined}
+        aria-disabled={pulse ? true : undefined}
+      >
         <Text role="caption" tone="secondary">
           {sentence ?? NO_BREAK_SPACE}
         </Text>

@@ -1,0 +1,41 @@
+form_id: nd-certificate-of-endorsement
+sha256: f82bb54162fa7cba178141aa301fab91f3255d9e79322c263d8efa9f25f06e8c
+flatten: true
+rows_per_sheet: null
+# The party's chairperson signs on paper; the signature date is never filled. The governor and
+# lieutenant governor blocks are left to the candidate.
+never_fill:
+  - 'form1[0].page1[0].signatureDate[0]'
+fields:
+  - {
+      pdf_name: 'form1[0].page1[0].namePoliticalParty[0]',
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: '"Name of political party endorsing candidate".',
+    }
+  - {
+      pdf_name: 'form1[0].page1[0].electionDate[0]',
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: '"Date of Election".',
+    }
+  - {
+      pdf_name: 'form1[0].page1[0].nameCandidate[0]',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The endorsed candidate''s "Name".',
+    }
+  - {
+      pdf_name: 'form1[0].page1[0].officeEndorsed[0]',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: '"Office endorsed for (for legislative candidate, include district number)".',
+    }

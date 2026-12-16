@@ -1,3 +1,4 @@
+import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import type {
   OfficeCandidateView,
   ErrorCode,
@@ -46,7 +47,7 @@ export type OfficeReadyData = {
   };
   officeholders: readonly { holder: OfficeDetail['officeholders'][number]; entry: PersonEntry }[];
   posts: Paged<{ post: PostView; href: Href }> | null; // SCR-office-slug block 16; null while the first page loads, fails or is empty
-  mapRow: { onOpen: (() => void) | null }; // MAP-mini-map: opens Explore's map on the district; null with no outline
+  where: DistrictMapModel; // MAP-mini-map: opens Explore's map on the district; null with no outline
   fieldReport: OfficeFieldReport | null; // null when logged out
   share: (() => void) | null; // SCR-office-slug: opens the share menu on the office's link
   shareMenu: ShareMenuViewModel; // SCR-office-slug: the open share menu, or its closed state

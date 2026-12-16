@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'ND'
+name: 'North Dakota'
+rules_module: 'nd'
+notes: null

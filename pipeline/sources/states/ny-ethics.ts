@@ -31,8 +31,26 @@ export type { ListingCheck, SeenDocument } from '../house-ethics.ts';
 
 // ---- Shapes the state readers share ------------------------------------------------------------
 
-export type StateEthicsPublisher = 'ny-ethics-enforcement' | 'wv-ethics-decisions';
-export type StateStatementPublisher = 'ny-ethics-fds' | 'wv-ethics-fds';
+export type StateEthicsPublisher =
+  | 'ny-ethics-enforcement'
+  | 'wv-ethics-decisions'
+  | 'sc-ethics-orders'
+  | 'ok-ethics-settlements'
+  | 'nv-ethics-opinions'
+  | 'nh-ethics-complaints'
+  | 'nd-ethics-resolutions'
+  | 'ar-ethics-decisions'
+  | 'dc-ethics-orders'
+  | 'tx-scjc-sanctions'
+  | 'ca-cjp-decisions'
+  | 'tx-ethics-orders'
+  | 'fl-ethics-orders'
+  | 'ga-ethics-orders'
+  | 'il-ethics-decisions'
+  | 'mn-ethics-enforcement'
+  | 'ct-ethics-enforcement';
+export type StateStatementPublisher =
+  'ny-ethics-fds' | 'wv-ethics-fds' | 'ky-klec-fds' | 'vt-ethics-fds';
 
 /** A state's published final disposition about a named person, as EthicsDocument is for Congress. */
 export type StateEthicsDocument = Omit<EthicsDocument, 'publisher'> & {
@@ -95,6 +113,8 @@ export type StateReadOptions = {
   readonly known?: ReadonlyMap<string, SeenDocument>;
   /** Whether a final document's text is read; all are read when absent. */
   readonly readText?: (document: StateEthicsDocument) => boolean;
+  /** The daily change test: only the pages that show a new document are read, and no document's text. */
+  readonly changeTest?: boolean;
 };
 
 export type StateStatementOptions = {
@@ -103,16 +123,31 @@ export type StateStatementOptions = {
   readonly changeTest?: boolean;
 };
 
-/** One state's two readers, each under the source id its change-test state is kept by. */
+export type StateEthicsReader = {
+  readonly id: StateEthicsPublisher;
+  readonly read: (ctx: RunContext, opts: StateReadOptions) => Promise<StateEthicsRead>;
+};
+
+export type StateStatementReader = {
+  readonly id: StateStatementPublisher;
+  readonly read: (ctx: RunContext, opts: StateStatementOptions) => Promise<StateStatementsRead>;
+};
+
+/**
+ * One state's readers, each under the source id its change-test state is kept by: its final orders,
+ * and its statements where the state publishes a listing of them.
+ */
 export type StateReaders = {
-  readonly ethics: {
-    readonly id: StateEthicsPublisher;
-    readonly read: (ctx: RunContext, opts: StateReadOptions) => Promise<StateEthicsRead>;
-  };
-  readonly statements: {
-    readonly id: StateStatementPublisher;
-    readonly read: (ctx: RunContext, opts: StateStatementOptions) => Promise<StateStatementsRead>;
-  };
+  readonly ethics: StateEthicsReader;
+  readonly statements?: StateStatementReader;
+};
+
+/** A row of the state reader table: a state may publish only final orders, or only statements. */
+export type StateReaderRow = {
+  readonly ethics?: StateEthicsReader;
+  readonly statements?: StateStatementReader;
+  /** The state's judicial conduct commission's final orders, each read as an ethics reader is. */
+  readonly judicial?: readonly StateEthicsReader[];
 };
 
 export function emptyStateCounts(): StateEthicsCounts {
@@ -571,7 +606,7 @@ export function readNyStatements(
 }
 
 /** New York's readers, registered in the documents stage's state reader table. */
-export const NY_READERS: StateReaders = {
+export const NY_READERS = {
   ethics: { id: 'ny-ethics-enforcement', read: readNyEnforcement },
   statements: { id: 'ny-ethics-fds', read: readNyStatements },
-};
+} satisfies StateReaders;

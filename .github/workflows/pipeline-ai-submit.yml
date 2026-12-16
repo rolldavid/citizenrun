@@ -54,6 +54,8 @@ jobs:
       AI_BUDGET_USD: ${{ vars.AI_BUDGET_USD }}
       AI_LABELS_BUDGET_USD: ${{ vars.AI_LABELS_BUDGET_USD }}
       AI_MINUTES_BUDGET_USD: ${{ vars.AI_MINUTES_BUDGET_USD }}
+      # The `donors` sub-cap inside AI_BUDGET_USD (D-946); only the donor step reads it.
+      AI_DONORS_BUDGET_USD: ${{ vars.AI_DONORS_BUDGET_USD }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -62,6 +64,9 @@ jobs:
       - run: pnpm run pipeline ai-submit --kind label
       # The minutes passes after the labels, on the minutes ledger line (D-942 O-Q).
       - run: pnpm run pipeline ai-submit --kind minutes
+      # The donor category queue after the labels, on the `donors` line (D-946). It skips with
+      # no_key or donor_ai_off and leaves the queue waiting.
+      - run: pnpm run pipeline ai-submit --kind donor
 
   # Every other hour of the day: only the queue's notice and calendar entries of an open filing
   # window, under the same ledger and group as the daily run (PIPE-extract-on-change).

@@ -113,6 +113,10 @@ export const ERROR_CODES = {
   cannot_block_self: { status: 422, message: 'Users cannot block themselves.' },
   invalid_parent: { status: 422, message: 'The parent comment cannot take a reply.' },
   cannot_report_self: { status: 422, message: 'Users cannot report their own content.' },
+  snapshot_expired: {
+    status: 409,
+    message: "The feed snapshot is gone, expired or not the caller's.",
+  },
   outcome_not_allowed: { status: 422, message: 'The outcome is not allowed for this target.' },
   target_gone: { status: 422, message: 'The reported item no longer exists.' },
   use_legal_hold: { status: 422, message: 'Preserve with a legal hold first.' },

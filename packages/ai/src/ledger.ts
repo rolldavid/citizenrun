@@ -14,23 +14,24 @@ export const LEDGER_WORKFLOWS = [
   'field-reports',
   'ai-calibrate',
   'spike-labels',
+  'spike-donors',
 ] as const;
 export type LedgerWorkflow = (typeof LEDGER_WORKFLOWS)[number];
 
 /**
- * The lines of the pipeline's share: pages, the `labels` sub-cap inside it (L-15), and the
- * `minutes` sub-cap of the two minutes passes (D-942 O-Q).
+ * The lines of the pipeline's share: pages, the `labels` sub-cap inside it (L-15), the `donors`
+ * sub-cap inside it (D-946) and the `minutes` sub-cap of the two minutes passes (D-942 O-Q).
  */
-export const LEDGER_LINES = ['pages', 'labels', 'minutes'] as const;
+export const LEDGER_LINES = ['pages', 'labels', 'donors', 'minutes'] as const;
 export type LedgerLine = (typeof LEDGER_LINES)[number];
-/** A line with its own sub-cap inside the share. */
-type CappedLine = Exclude<LedgerLine, 'pages'>;
-/** The refusal of a capped line's reservation. */
-export type LineExhausted = 'labels_exhausted' | 'minutes_exhausted';
-const EXHAUSTED: Readonly<Record<CappedLine, LineExhausted>> = {
-  labels: 'labels_exhausted',
-  minutes: 'minutes_exhausted',
-};
+/** The lines with a sub-cap of their own inside the pipeline's share. */
+type SubCapLine = Exclude<LedgerLine, 'pages'>;
+/** Why a reservation was refused: the pipeline's share, or the sub-cap of its line. */
+export type ReserveRefusal =
+  'share_exhausted' | 'labels_exhausted' | 'donors_exhausted' | 'minutes_exhausted';
+export type ReserveResult<R extends ReserveRefusal = ReserveRefusal> =
+  | { readonly ok: true; readonly reservationId: string }
+  | { readonly ok: false; readonly reason: R };
 /** An entry written before the line existed reads as `pages`. */
 const LineSchema = z.enum(LEDGER_LINES).default('pages');
 
@@ -121,15 +122,20 @@ function assertMicroUsd(microUsd: number): void {
 
 type MutableReserve = { -readonly [K in keyof ReserveEntry]: ReserveEntry[K] };
 type SessionEntry = MutableReserve | SettleEntry;
+type SubCap = { readonly cap: number | null; settled: number; reserved: number };
 
-type LineTally = { cap: number | null; settled: number; reserved: number };
+const EXHAUSTED: { readonly [L in SubCapLine]: ReserveRefusal } = {
+  labels: 'labels_exhausted',
+  donors: 'donors_exhausted',
+  minutes: 'minutes_exhausted',
+};
 
 /**
  * One run's ledger writes. The session never throws for a refusal: it returns share_exhausted (the
- * pipeline's share, every line), labels_exhausted (the `labels` sub-cap) or minutes_exhausted (the
- * `minutes` sub-cap) and the caller stops. A settle of a reservation made by an earlier run raises
- * the settled amount and leaves this session's reserved figure as it was, so its later checks err
- * on the side of refusing.
+ * pipeline's share, every line), labels_exhausted (the `labels` sub-cap), donors_exhausted (the
+ * `donors` sub-cap) or minutes_exhausted (the `minutes` sub-cap) and the caller stops. A settle of
+ * a reservation made by an earlier run raises the settled amount and leaves this session's
+ * reserved figure as it was, so its later checks err on the side of refusing.
  */
 export class LedgerSession {
   readonly #runId: string;
@@ -140,9 +146,9 @@ export class LedgerSession {
   readonly #entries: SessionEntry[] = [];
   readonly #reserves = new Map<string, MutableReserve>();
   readonly #settled = new Set<string>();
+  readonly #subCaps: { readonly [L in SubCapLine]: SubCap };
   #settledMicroUsd: number;
   #reservedMicroUsd: number;
-  readonly #lines: Record<CappedLine, LineTally>;
 
   constructor(opts: {
     readonly runId: string;
@@ -154,6 +160,10 @@ export class LedgerSession {
     readonly labelsCapMicroUsd: number | null;
     /** The month's `labels` line state (monthState(objects, 'labels')). */
     readonly labelsState: MonthState;
+    /** The `donors` sub-cap (D-946); null or absent refuses every `donors` reservation. */
+    readonly donorsCapMicroUsd?: number | null;
+    /** The month's `donors` line state (monthState(objects, 'donors')); absent reads as empty. */
+    readonly donorsState?: MonthState;
     /** The `minutes` sub-cap; null or absent refuses every `minutes` reservation. */
     readonly minutesCapMicroUsd?: number | null;
     /** The month's `minutes` line state (monthState(objects, 'minutes')); absent reads as none. */
@@ -167,11 +177,16 @@ export class LedgerSession {
     this.#newId = opts.newId;
     this.#settledMicroUsd = opts.state.settledMicroUsd;
     this.#reservedMicroUsd = opts.state.reservedMicroUsd;
-    this.#lines = {
+    this.#subCaps = {
       labels: {
         cap: opts.labelsCapMicroUsd,
         settled: opts.labelsState.settledMicroUsd,
         reserved: opts.labelsState.reservedMicroUsd,
+      },
+      donors: {
+        cap: opts.donorsCapMicroUsd ?? null,
+        settled: opts.donorsState?.settledMicroUsd ?? 0,
+        reserved: opts.donorsState?.reservedMicroUsd ?? 0,
       },
       minutes: {
         cap: opts.minutesCapMicroUsd ?? null,
@@ -181,31 +196,38 @@ export class LedgerSession {
     };
   }
 
-  /** The tally of a capped line; null for `pages`. */
-  #tally(line: LedgerLine): LineTally | null {
-    return line === 'pages' ? null : this.#lines[line];
-  }
-
   /**
    * Refuses with share_exhausted when settled + reserved of every line + this would exceed the cap
-   * (D-283, checked first); a `labels` reservation with labels_exhausted when the line's settled +
-   * reserved + this would exceed the labels cap (L-15), and a `minutes` one with
+   * (D-283, checked first); then a `labels` reservation with labels_exhausted when the line's
+   * settled + reserved + this would exceed the labels cap (L-15), a `donors` reservation with
+   * donors_exhausted when the line's would exceed the donors cap (D-946), and a `minutes` one with
    * minutes_exhausted against the minutes cap (D-942 O-Q).
    */
+  reserve(customId: string, microUsd: number, line?: 'pages'): ReserveResult<'share_exhausted'>;
   reserve(
     customId: string,
     microUsd: number,
-    line: LedgerLine = 'pages',
-  ):
-    | { readonly ok: true; readonly reservationId: string }
-    | { readonly ok: false; readonly reason: 'share_exhausted' | LineExhausted } {
+    line: 'labels',
+  ): ReserveResult<'share_exhausted' | 'labels_exhausted'>;
+  reserve(
+    customId: string,
+    microUsd: number,
+    line: 'donors',
+  ): ReserveResult<'share_exhausted' | 'donors_exhausted'>;
+  reserve(
+    customId: string,
+    microUsd: number,
+    line: 'minutes',
+  ): ReserveResult<'share_exhausted' | 'minutes_exhausted'>;
+  reserve(customId: string, microUsd: number, line: LedgerLine): ReserveResult;
+  reserve(customId: string, microUsd: number, line: LedgerLine = 'pages'): ReserveResult {
     assertMicroUsd(microUsd);
     if (this.#settledMicroUsd + this.#reservedMicroUsd + microUsd > this.#cap) {
       return { ok: false, reason: 'share_exhausted' };
     }
     if (line !== 'pages') {
-      const tally = this.#lines[line];
-      if (tally.cap === null || tally.settled + tally.reserved + microUsd > tally.cap) {
+      const sub = this.#subCaps[line];
+      if (sub.cap === null || sub.settled + sub.reserved + microUsd > sub.cap) {
         return { ok: false, reason: EXHAUSTED[line] };
       }
     }
@@ -228,8 +250,9 @@ export class LedgerSession {
       this.#reserves.delete(id);
       this.#entries.splice(this.#entries.indexOf(entry), 1);
       this.#reservedMicroUsd -= entry.micro_usd;
-      const tally = this.#tally(entry.line);
-      if (tally !== null) tally.reserved -= entry.micro_usd;
+      if (entry.line !== 'pages') {
+        this.#subCaps[entry.line].reserved -= entry.micro_usd;
+      }
     }
   }
 
@@ -252,12 +275,14 @@ export class LedgerSession {
     const settledLine = own ? own.line : line;
     if (own) {
       this.#reservedMicroUsd -= own.micro_usd;
-      const ownTally = this.#tally(own.line);
-      if (ownTally !== null) ownTally.reserved -= own.micro_usd;
+      if (own.line !== 'pages') {
+        this.#subCaps[own.line].reserved -= own.micro_usd;
+      }
     }
     this.#settledMicroUsd += cost.microUsd;
-    const settledTally = this.#tally(settledLine);
-    if (settledTally !== null) settledTally.settled += cost.microUsd;
+    if (settledLine !== 'pages') {
+      this.#subCaps[settledLine].settled += cost.microUsd;
+    }
     const usage = cost.usage;
     this.#entries.push({
       kind: 'settle',
@@ -313,8 +338,9 @@ export class LedgerSession {
     this.#entries.push(entry);
     this.#reserves.set(reservationId, entry);
     this.#reservedMicroUsd += microUsd;
-    const tally = this.#tally(line);
-    if (tally !== null) tally.reserved += microUsd;
+    if (line !== 'pages') {
+      this.#subCaps[line].reserved += microUsd;
+    }
     return reservationId;
   }
 

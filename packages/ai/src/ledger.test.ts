@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { AiUsage } from '../pricing.ts';
 import {
+  LEDGER_LINES,
+  LEDGER_WORKFLOWS,
   LedgerObjectSchema,
   LedgerSession,
   monthState,
@@ -211,6 +213,14 @@ describe('LedgerSession', () => {
     const obj = { ...object(s), workflow: 'spike-labels' };
     expect(LedgerObjectSchema.safeParse(obj).success).toBe(true);
   });
+
+  it('spike-donors is a ledger workflow', () => {
+    const s = session(10_000, EMPTY);
+    s.recordReserve('a1', 'msgbatch_fixture_01', 10);
+    const obj = { ...object(s), workflow: 'spike-donors' };
+    expect(LEDGER_WORKFLOWS).toContain('spike-donors');
+    expect(LedgerObjectSchema.safeParse(obj).success).toBe(true);
+  });
 });
 
 describe('the labels line', () => {
@@ -403,6 +413,183 @@ describe('the minutes line', () => {
     expect(monthState([obj], 'minutes')).toEqual({ settledMicroUsd: 250, reservedMicroUsd: 750 });
     expect(monthState([obj], 'labels')).toEqual(EMPTY);
     expect(LedgerObjectSchema.safeParse(obj).success).toBe(true);
+  });
+});
+
+describe('the donors line', () => {
+  const DONORS_ID = 'D0123456789abcdef0123456789abcdef01234567';
+  const LABELS_OPEN = { cap: 100_000, state: EMPTY } as const;
+
+  function donorsSession(
+    capMicroUsd: number,
+    state: MonthState,
+    donors: { readonly cap: number | null; readonly state: MonthState } | null,
+  ): LedgerSession {
+    return new LedgerSession({
+      runId: 'fixture-donors',
+      workflow: 'ai-submit',
+      now: NOW,
+      capMicroUsd,
+      state,
+      labelsCapMicroUsd: LABELS_OPEN.cap,
+      labelsState: LABELS_OPEN.state,
+      ...(donors === null ? {} : { donorsCapMicroUsd: donors.cap, donorsState: donors.state }),
+      newId: ids(300),
+    });
+  }
+
+  it('donors is a ledger line', () => {
+    expect(LEDGER_LINES).toEqual(['pages', 'labels', 'donors', 'minutes']);
+  });
+
+  it('a donors reservation over the sub-cap is refused with donors_exhausted while pages go on', () => {
+    const s = donorsSession(1_000_000, EMPTY, {
+      cap: 1_000,
+      state: { settledMicroUsd: 600, reservedMicroUsd: 300 },
+    });
+    expect(s.reserve(DONORS_ID, 101, 'donors')).toEqual({ ok: false, reason: 'donors_exhausted' });
+    expect(s.reserve(DONORS_ID, 100, 'donors').ok).toBe(true);
+    expect(s.reserve('a2', 1, 'donors')).toEqual({ ok: false, reason: 'donors_exhausted' });
+    // Pages and labels go on, and do not count against the donors sub-cap.
+    expect(s.reserve('a3', 50_000).ok).toBe(true);
+    expect(s.reserve('a4', 50_000, 'pages').ok).toBe(true);
+    expect(s.reserve('L0123456789abcdef0123456789abcdef01234567A', 500, 'labels').ok).toBe(true);
+    const reserves = object(s).entries.filter((e) => e.kind === 'reserve');
+    expect(reserves.map((e) => [e.custom_id, e.line])).toEqual([
+      [DONORS_ID, 'donors'],
+      ['a3', 'pages'],
+      ['a4', 'pages'],
+      ['L0123456789abcdef0123456789abcdef01234567A', 'labels'],
+    ]);
+  });
+
+  it('the labels sub-cap does not limit donors, nor donors labels', () => {
+    const s = new LedgerSession({
+      runId: 'fixture-donors',
+      workflow: 'ai-submit',
+      now: NOW,
+      capMicroUsd: 1_000_000,
+      state: EMPTY,
+      labelsCapMicroUsd: 100,
+      labelsState: { settledMicroUsd: 100, reservedMicroUsd: 0 },
+      donorsCapMicroUsd: 100,
+      donorsState: EMPTY,
+      newId: ids(400),
+    });
+    expect(s.reserve(DONORS_ID, 100, 'donors').ok).toBe(true);
+    expect(s.reserve('L0123456789abcdef0123456789abcdef01234567A', 1, 'labels')).toEqual({
+      ok: false,
+      reason: 'labels_exhausted',
+    });
+  });
+
+  it('the pipeline share is checked first', () => {
+    // Both the share and the donors sub-cap are spent: the share's refusal is the one returned.
+    const s = donorsSession(
+      1_000,
+      { settledMicroUsd: 1_000, reservedMicroUsd: 0 },
+      {
+        cap: 1_000,
+        state: { settledMicroUsd: 1_000, reservedMicroUsd: 0 },
+      },
+    );
+    expect(s.reserve(DONORS_ID, 1, 'donors')).toEqual({ ok: false, reason: 'share_exhausted' });
+    // Donor reservations count against the share like any other line.
+    const t = donorsSession(1_000, EMPTY, { cap: 10_000, state: EMPTY });
+    expect(t.reserve(DONORS_ID, 800, 'donors').ok).toBe(true);
+    expect(t.reserve('a1', 201)).toEqual({ ok: false, reason: 'share_exhausted' });
+    expect(t.reserve('a1', 200).ok).toBe(true);
+  });
+
+  it('a null or absent donors cap refuses every donors reservation', () => {
+    for (const s of [
+      donorsSession(10_000, EMPTY, null),
+      donorsSession(10_000, EMPTY, { cap: null, state: EMPTY }),
+    ]) {
+      expect(s.reserve(DONORS_ID, 0, 'donors')).toEqual({ ok: false, reason: 'donors_exhausted' });
+      expect(s.reserve('a1', 10).ok).toBe(true);
+    }
+  });
+
+  it('settle, drop and a recorded reservation keep the donors line', () => {
+    const s = donorsSession(100_000, EMPTY, { cap: 1_000, state: EMPTY });
+    const a = s.reserve(DONORS_ID, 600, 'donors');
+    const b = s.reserve('D1123456789abcdef0123456789abcdef01234567', 400, 'donors');
+    if (!a.ok || !b.ok) throw new Error('expected ok');
+    expect(s.reserve('D2', 1, 'donors').ok).toBe(false);
+    // A settle below the reservation frees the difference on the line.
+    s.settle(a.reservationId, { microUsd: 250, usage: USAGE }, 'pages');
+    expect(s.reserve('D3', 351, 'donors').ok).toBe(false);
+    // A dropped reservation frees its amount on the line.
+    s.drop([b.reservationId]);
+    const c = s.reserve('D3', 750, 'donors');
+    expect(c.ok).toBe(true);
+    s.recordReserve('D4', 'msgbatch_fixture_03', 5, 'donors');
+    const obj = object(s);
+    expect(obj.entries.find((e) => e.kind === 'settle')).toMatchObject({
+      reservation_id: a.reservationId,
+      micro_usd: 250,
+      line: 'donors',
+    });
+    expect(monthState([obj], 'donors')).toEqual({ settledMicroUsd: 250, reservedMicroUsd: 755 });
+    expect(monthState([obj], 'pages')).toEqual(EMPTY);
+    expect(monthState([obj])).toEqual({ settledMicroUsd: 250, reservedMicroUsd: 755 });
+    expect(LedgerObjectSchema.parse(JSON.parse(JSON.stringify(obj)))).toEqual(obj);
+
+    // A reservation of an earlier run settles on the line its caller read from it.
+    const collect = donorsSession(100_000, EMPTY, null);
+    collect.settle('00000000-0000-4000-8000-000000000099', { microUsd: 7, usage: USAGE }, 'donors');
+    expect(object(collect).entries[0]).toMatchObject({ kind: 'settle', line: 'donors' });
+  });
+
+  it("the month's donors state carries into a later run", () => {
+    const first = donorsSession(100_000, EMPTY, { cap: 1_000, state: EMPTY });
+    const r = first.reserve(DONORS_ID, 700, 'donors');
+    if (!r.ok) throw new Error('expected ok');
+    first.settle(r.reservationId, { microUsd: 500, usage: USAGE });
+    const written = [object(first)];
+    const second = donorsSession(100_000, monthState(written), {
+      cap: 1_000,
+      state: monthState(written, 'donors'),
+    });
+    expect(second.reserve('D1', 501, 'donors')).toEqual({ ok: false, reason: 'donors_exhausted' });
+    expect(second.reserve('D1', 500, 'donors').ok).toBe(true);
+  });
+
+  it('old entries read as pages', () => {
+    const written = {
+      run_id: 'fixture-old',
+      workflow: 'ai-submit',
+      created_at: '2026-10-01T00:00:00.000Z',
+      entries: [
+        {
+          kind: 'reserve',
+          reservation_id: '00000000-0000-4000-8000-000000000011',
+          custom_id: 'a1',
+          batch_id: 'msgbatch_fixture_01',
+          micro_usd: 300,
+        },
+        {
+          kind: 'settle',
+          reservation_id: '00000000-0000-4000-8000-000000000012',
+          micro_usd: 20,
+          input_tokens: 1,
+          output_tokens: 1,
+          cache_read_tokens: 0,
+          cache_write_tokens: 0,
+        },
+      ],
+    };
+    const parsed = LedgerObjectSchema.parse(written);
+    expect(parsed.entries.map((e) => e.line)).toEqual(['pages', 'pages']);
+    expect(monthState([parsed], 'donors')).toEqual(EMPTY);
+    expect(monthState([parsed], 'pages')).toEqual({ settledMicroUsd: 20, reservedMicroUsd: 300 });
+    // An unknown line is refused, not read as pages.
+    const unknown = {
+      ...written,
+      entries: [{ ...written.entries[0], line: 'entities' }],
+    };
+    expect(LedgerObjectSchema.safeParse(unknown).success).toBe(false);
   });
 });
 
