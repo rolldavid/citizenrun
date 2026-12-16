@@ -1,0 +1,26 @@
+{
+  "state": "KS",
+  "counties": [
+    "20155",
+    "20083",
+    "20107",
+    "20123"
+  ],
+  "captured_at": "2026-12-15T06:49:07.282Z",
+  "stage1_finished_at": "2026-12-14T05:01:17.353Z",
+  "stage2_finished_at": "2026-12-04T11:38:16.210Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 6,
+    "districts": 10,
+    "district_fallbacks": 5,
+    "geometry": 10,
+    "listing": 5,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and 5 special districts chosen by PID6 in the counties 20155, 20083, 20107, 20123.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

@@ -3,6 +3,7 @@
 // the state's own adapter entry.
 import type { FundingFiles } from '../../lib/data-files.ts';
 import type { RunContext, StageResult, StateCode } from '../../lib/runner.ts';
+import type { CategoryResult, ContributorHash, ContributorText } from '../categories/classify.ts';
 
 /** One contribution row as the adapter yields it. */
 export type StateContributionRow = {
@@ -14,6 +15,31 @@ export type StateContributionRow = {
   readonly contributorClass: string;
   /** Only when the class is not an individual's; never a person's name. */
   readonly organisationName: string | null;
+  /** The contributor classifier's code (PIPE-money-categories); null when it gives none. */
+  readonly industryKey: string | null;
+  /** Individual and self sums only: distinct contributors in the sum, capped at SMALL_GROUP_MIN; null on organisation rows. */
+  readonly contributorsCapped: number | null;
+};
+
+/**
+ * The contributor classifier as an adapter calls it inside its reading function (D-946): a
+ * synchronous lookup per receipt, and the keyed hash of a contributor's name and ZIP code. The run
+ * opens one pass per state and hands it to the adapter it creates.
+ */
+export type StateClassifier = {
+  classify(
+    text: ContributorText,
+    contributor: ContributorHash | null,
+    cents?: number,
+  ): CategoryResult;
+  hash(name: string, zip: string | null): ContributorHash;
+};
+
+/** Individuals' cents by how the classifier decided their category. */
+export type CategoryCents = {
+  readonly rule: number;
+  readonly model: number;
+  readonly none: number;
 };
 
 /** A filer as the adapter lists it; `electionYear` is null when the source gives none. */
@@ -76,6 +102,8 @@ export type AdapterReport = {
   readonly requests: number;
   readonly duplicatesRemoved: number;
   readonly rowsDropped: readonly { readonly reason: string; readonly count: number }[];
+  /** The individual rows yielded so far, their cents by the classifier's method (category_split). */
+  readonly categoryCents: CategoryCents;
 };
 
 /** The per-state facts the run reads, as data and pure functions. */
@@ -104,8 +132,8 @@ export type StateAdapterEntry = {
   readonly id: StateMoneyAdapter['id'];
   readonly state: StateCode;
   readonly profile: StateAdapterProfile;
-  /** One fresh adapter per run. */
-  create(): StateMoneyAdapter & { report(): AdapterReport };
+  /** One fresh adapter per run, classifying through the run's classifier pass. */
+  create(classifier: StateClassifier): StateMoneyAdapter & { report(): AdapterReport };
 };
 
 /** A state entry of `data/funding/scopes.yaml` (DATA-funding-scopes). */

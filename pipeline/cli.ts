@@ -186,6 +186,7 @@ import {
   runLegistarDiscoverWithResult,
 } from './sources/legistar-discover.ts';
 import { spikeLabelsCommand } from './spike/22/commands.ts';
+import { spikeDonorsCommand } from './spike/donor-categories/commands.ts';
 import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
 import {
@@ -218,6 +219,12 @@ import {
 } from './records/intake.ts';
 import { writeRecordsState } from './records/io.ts';
 import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
+import {
+  fetchExecutiveDocumentTexts,
+  labelsPlan,
+  labelsPlanLines,
+  repositoryPlanInputs,
+} from './records/build-issues.ts';
 import { DOCUMENT_SCOPES, isDocumentScope } from './records/documents.ts';
 import type { DocumentsStageOptions } from './records/documents.ts';
 import { documentsStage } from './records/documents-inputs.ts';
@@ -245,7 +252,16 @@ import type { OpenstatesStageOptions } from './records/openstates.ts';
 import { s07Money } from './stages/s07-money.ts';
 import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
 import { makeS07Results, runResults, s07Results } from './stages/s07-results.ts';
-import { discoverWards, wardCandidates, wardUnits } from './stages/base/ward-discover.ts';
+import {
+  discoverWards,
+  nextWardJournal,
+  readWardJournal,
+  readWardReport,
+  wardCandidates,
+  wardJournalKey,
+  wardUnits,
+  WardJournalSchema,
+} from './stages/base/ward-discover.ts';
 import type { DiscoverKind } from './stages/base/ward-discover.ts';
 import { LISTING_DATASET, LISTING_EDITION, readParsedListing } from './sources/census-gus.ts';
 import type { ParsedListingRow } from './sources/census-gus.ts';
@@ -307,6 +323,14 @@ import { pullMoneyExports } from './money/exports-pull.ts';
 import { moneyWindowCommand } from './money/window-check.ts';
 import { runMoneyStateDraft } from './money/state/draft.ts';
 import { moneyStateCommand } from './money/state/run.ts';
+import {
+  CATEGORY_SWITCHES,
+  MONEY_CATEGORIES,
+  MONEY_CATEGORIES_USAGE,
+  loadedFederalCycles,
+  moneyCategoriesArgs,
+  moneyCategoriesCommand,
+} from './money/categories/commands.ts';
 import {
   moneyBuildCommand,
   moneyBulkCommand,
@@ -570,8 +594,16 @@ function historyStage(module: StageModule, fromYear: number | null): StageModule
   if (fromYear === null) return module;
   return hasHistoryMode(module) ? module.withFrom(fromYear) : null;
 }
-/** The commands that take `--part`: `results` (its parts) and `spike-labels` (its own). */
-const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
+/**
+ * The commands that take `--part`: `base` (`websites`), `results` (its parts), `spike-labels` and
+ * `spike-donors` (their own).
+ */
+const PART_COMMANDS: ReadonlySet<string> = new Set([
+  'base',
+  'results',
+  'spike-labels',
+  'spike-donors',
+]);
 const HISTORY_DATE = 'date';
 
 /** `--date`: a calendar date `YYYY-MM-DD`, or null. */
@@ -656,8 +688,11 @@ function resultsCommand(
 /** The unit kinds `wards discover` searches, in this order: municipalities first. */
 const WARD_KINDS: readonly DiscoverKind[] = ['city', 'county', 'school_district'];
 const WARDS_DISCOVER_USAGE =
-  'wards discover --state <ST,ST|all> [--kinds city,county,school_district] [--dry-run]';
+  'wards discover --state <ST,ST|all> [--kinds city,county,school_district] [--budget-minutes <1-360>] [--dry-run]';
 const WARD_KINDS_FLAG = 'kinds';
+/** `--budget-minutes`: no candidate is searched once the run has spent this many minutes. */
+const WARD_BUDGET_FLAG = 'budget-minutes';
+const WARD_BUDGET_MAX = 360;
 /** How long a run waits for another run's write of data/boundary_sources.yaml. */
 const REGISTER_LOCK_WAIT_MS = 60_000;
 const BOUNDARY_SOURCES_HEADER =
@@ -668,6 +703,10 @@ export type WardsDiscoverOptions = {
   readonly dryRun: boolean;
   /** The unit kinds searched, in this order; all three by default. */
   readonly kinds?: readonly DiscoverKind[];
+  /** The minutes the run may search for, over all its states; absent for no limit. */
+  readonly budgetMinutes?: number;
+  /** The time now in milliseconds; Date.now unless a test gives another. */
+  readonly clock?: () => number;
 };
 
 export type WardsDiscoverLine =
@@ -676,6 +715,8 @@ export type WardsDiscoverLine =
       readonly candidates: number;
       readonly accepted: number;
       readonly rejected: number;
+      /** Candidates the pass has still to search: the next run goes on with them. */
+      readonly remaining?: number;
     }
   | { readonly state: string; readonly skipped: 'no_base' | 'no_template' };
 
@@ -701,6 +742,14 @@ export function renderBoundarySources(entries: readonly BoundarySource[]): strin
     }
   }
   return `${BOUNDARY_SOURCES_HEADER}${stringifyYaml(rows, { lineWidth: 0, singleQuote: true })}`;
+}
+
+/** `--budget-minutes`: undefined when absent, null when it is not a whole number from 1 to 360. */
+function wardBudget(value: string | undefined): number | null | undefined {
+  if (value === undefined) return undefined;
+  if (!/^\d{1,3}$/.test(value)) return null;
+  const minutes = Number(value);
+  return minutes >= 1 && minutes <= WARD_BUDGET_MAX ? minutes : null;
 }
 
 /** `--kinds`: a comma list of the unit kinds, each once, or null. */
@@ -751,12 +800,19 @@ async function addBoundarySources(path: string, entries: readonly BoundarySource
  * template), searched in both catalogs (discoverWards); each state's accepted layers are written
  * to data/boundary_sources.yaml before the next state is searched, except in a dry run. A state
  * with no stage 1 or stage 3 output is skipped.
+ * Each state's journal (reports/wards/<ST>.journal.json) carries a pass over its candidates across
+ * runs: the layers it kept are registered first, so `base` draws them even when this run searches
+ * nothing, and the candidates the pass has searched are not searched again until it is complete.
+ * With `budgetMinutes`, no candidate is started once the run has spent them; the journal keeps
+ * where it stopped and the next run goes on from there.
  */
 export async function runWardsDiscover(
   ctx: RunContext,
   opts: WardsDiscoverOptions,
 ): Promise<WardsDiscoverResult> {
   const path = join(dataDir(), 'boundary_sources.yaml');
+  const clock = opts.clock ?? Date.now;
+  const deadline = opts.budgetMinutes === undefined ? null : clock() + opts.budgetMinutes * 60_000;
   let registered: BoundarySource[] = [...(await loadBoundarySources())];
   const listings = new Map<string, Map<string, ParsedListingRow>>();
   const lines: WardsDiscoverLine[] = [];
@@ -790,13 +846,43 @@ export async function runWardsDiscover(
     const candidates = (opts.kinds ?? WARD_KINDS).flatMap((kind) =>
       wardCandidates(state, template.template, units, [kind]),
     );
-    if (!opts.dryRun) registered = [...(await loadBoundarySources())];
-    const found = await discoverWards(ctx, { state, candidates, registered });
+    const journal = await readWardJournal(ctx, state);
+    const kept = journal?.accepted ?? [];
+    if (!opts.dryRun) {
+      if (kept.length > 0) await addBoundarySources(path, kept);
+      registered = [...(await loadBoundarySources())];
+    } else {
+      const places = new Set(registered.map((entry) => entry.place_geoid));
+      registered = [...registered, ...kept.filter((entry) => !places.has(entry.place_geoid))];
+    }
+    const resumed = journal !== null && !journal.complete;
+    const found = await discoverWards(ctx, {
+      state,
+      candidates,
+      registered,
+      skip: new Set(resumed ? journal.searched : []),
+      previousReport: resumed ? await readWardReport(ctx, state) : [],
+      deadline,
+      clock,
+    });
+    const next = nextWardJournal(journal, {
+      state,
+      today: ctx.today,
+      candidates,
+      searched: found.searched,
+      accepted: found.accepted,
+    });
+    await ctx.bucket.putJson(wardJournalKey(state), next, WardJournalSchema);
+    const done = new Set(next.searched);
+    const remaining = next.complete
+      ? 0
+      : candidates.filter((city) => !done.has(city.unitKey)).length;
     lines.push({
       state,
       candidates: candidates.length,
       accepted: found.accepted.length,
       rejected: found.report.length,
+      ...(remaining > 0 ? { remaining } : {}),
     });
     if (found.accepted.length > 0) {
       registered = [...registered, ...found.accepted];
@@ -819,8 +905,11 @@ function wardsDiscoverCommand(deps: CliDeps): Command {
       const states = args.states;
       if (
         states === null ||
-        [...args.flags.keys()].some((flag) => flag !== WARD_KINDS_FLAG) ||
+        [...args.flags.keys()].some(
+          (flag) => flag !== WARD_KINDS_FLAG && flag !== WARD_BUDGET_FLAG,
+        ) ||
         wardKinds(args.flags.get(WARD_KINDS_FLAG)) === null ||
+        wardBudget(args.flags.get(WARD_BUDGET_FLAG)) === null ||
         (states !== 'all' && states.includes('US'))
       ) {
         console.error(`usage: pnpm run pipeline ${WARDS_DISCOVER_USAGE}`);
@@ -835,16 +924,18 @@ function wardsDiscoverCommand(deps: CliDeps): Command {
           ? PIPELINE_STATES.map((row) => row.code).filter((code) => code !== 'US')
           : [...wanted]
       ).sort();
+      const budgetMinutes = wardBudget(args.flags.get(WARD_BUDGET_FLAG)) ?? undefined;
       const result = await (deps.wardsDiscover ?? runWardsDiscover)(ctx, {
         states,
         dryRun: args.dryRun,
         kinds: wardKinds(args.flags.get(WARD_KINDS_FLAG)) ?? WARD_KINDS,
+        ...(budgetMinutes === undefined ? {} : { budgetMinutes }),
       });
       for (const line of result.lines) {
         console.log(
           'skipped' in line
             ? `wards discover ${line.state}: skipped ${line.skipped}`
-            : `wards discover ${line.state}: candidates=${String(line.candidates)} accepted=${String(line.accepted)} rejected=${String(line.rejected)}`,
+            : `wards discover ${line.state}: candidates=${String(line.candidates)} accepted=${String(line.accepted)} rejected=${String(line.rejected)}${line.remaining === undefined ? '' : ` remaining=${String(line.remaining)}`}`,
         );
       }
       console.log(`wards discover: ${String(result.added)} entries added`);
@@ -861,10 +952,14 @@ const SEED_USAGE = `usage: pnpm run pipeline ${SEED_LINE}`;
 const SEED_FLAGS: ReadonlySet<string> = new Set(['dataset', 'edition', 'file', 'source-url']);
 const PLAN_OUT = 'plan-out';
 
+/** `base --part websites`: step 10 alone on the state's newest stage 1 output (D-320, PIPE-base-load). */
+const BASE_PARTS: readonly NonNullable<StageOptions['part']>[] = ['websites'];
+
 /**
  * A stage command: the module over `--state`, or with `--plan-out` only the states it would run.
- * With `refresh`, it also takes `--refresh <part>` (`base --refresh budgets`, PIPE-budgets); any
- * other value is a usage error.
+ * With `refresh`, it also takes `--refresh <part>` (`base --refresh budgets`, PIPE-budgets); with
+ * `parts`, `--part <part>` (`base --part websites`). Any other value, or both flags at once, is a
+ * usage error.
  */
 function stageCommand(opts: {
   name: StageCommandName;
@@ -872,10 +967,13 @@ function stageCommand(opts: {
   needsFetcher: boolean;
   module: StageModule;
   refresh?: readonly NonNullable<StageOptions['refresh']>[];
+  parts?: readonly NonNullable<StageOptions['part']>[];
 }): Command {
   const refreshParts = opts.refresh ?? [];
+  const stageParts = opts.parts ?? [];
   const refreshUsage = refreshParts.length === 0 ? '' : ` [--refresh ${refreshParts.join('|')}]`;
-  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}`;
+  const partUsage = stageParts.length === 0 ? '' : ` [--part ${stageParts.join('|')}]`;
+  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}${partUsage}`;
   return {
     name: opts.name,
     usage,
@@ -884,11 +982,19 @@ function stageCommand(opts: {
       const refreshValue = args.flags.get(REFRESH);
       const refresh =
         refreshValue === undefined ? undefined : refreshParts.find((part) => part === refreshValue);
+      const partValue = args.flags.get(PART);
+      const part =
+        partValue === undefined ? undefined : stageParts.find((value) => value === partValue);
       if (
         [...args.flags.keys()].some(
-          (flag) => flag !== PLAN_OUT && !(flag === REFRESH && refreshParts.length > 0),
+          (flag) =>
+            flag !== PLAN_OUT &&
+            !(flag === REFRESH && refreshParts.length > 0) &&
+            !(flag === PART && stageParts.length > 0),
         ) ||
-        (refreshValue !== undefined && refresh === undefined)
+        (refreshValue !== undefined && refresh === undefined) ||
+        (partValue !== undefined && part === undefined) ||
+        (refresh !== undefined && part !== undefined)
       ) {
         console.error(`usage: pnpm run pipeline ${usage}`);
         return 2;
@@ -905,6 +1011,7 @@ function stageCommand(opts: {
       const { exitCode, summaries } = await runStage(opts.module, ctx, args.states ?? 'all', {
         dryRun: args.dryRun,
         ...(refresh === undefined ? {} : { refresh }),
+        ...(part === undefined ? {} : { part }),
       });
       if (args.dryRun) {
         for (const summary of summaries) {
@@ -3787,7 +3894,8 @@ function recordsLocalCommand(deps: CliDeps): Command {
 // --- the records build, bundle, audit, own words, notice lists and dump check (PIPE-records) ---
 
 const RECORDS_AUDIT = 'records-audit';
-const RECORDS_BUILD_USAGE = 'records-build --scope <US|ST> [--dry-run]';
+const RECORDS_BUILD_USAGE = 'records-build --scope <US|ST> [--dry-run] [--labels-plan]';
+const LABELS_PLAN = 'labels-plan';
 const RECORDS_BUNDLE_USAGE = 'records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]';
 const OWN_WORDS_USAGE = 'own-words [--state <ST>]';
 const RECORDS_NOTICE_LIST_USAGE = 'records-notice-list --body <key>';
@@ -3925,11 +4033,18 @@ function recordsCommands(deps: CliDeps): Command[] {
     {
       name: 'records-build',
       usage: RECORDS_BUILD_USAGE,
-      description: 'run the records method for one scope from its ingest output; fetches nothing',
+      description:
+        'run the records method for one scope from its ingest output; fetches nothing. With --labels-plan, print the labels queue by kind and tier with what it would reserve, and write nothing',
       needsFetcher: () => false,
       beforeEnv(args) {
         const scope = args.flags.get('scope');
-        if (!onlyFlags(args, ['scope']) || scope === undefined || !SCOPE_CODE.test(scope)) {
+        const plan = args.flags.get(LABELS_PLAN);
+        if (
+          !onlyFlags(args, ['scope', LABELS_PLAN]) ||
+          scope === undefined ||
+          !SCOPE_CODE.test(scope) ||
+          (plan !== undefined && plan !== SWITCH_ON)
+        ) {
           return usageExit(RECORDS_BUILD_USAGE);
         }
         const log = deps.makeLogger('info');
@@ -3943,6 +4058,12 @@ function recordsCommands(deps: CliDeps): Command[] {
       },
       async run(ctx, args) {
         const scope = args.flags.get('scope') ?? '';
+        if (args.flags.get(LABELS_PLAN) === SWITCH_ON) {
+          // The plan reads the one labels queue every scope shares; it reserves and writes nothing.
+          const plan = await labelsPlan(ctx, await repositoryPlanInputs());
+          for (const line of labelsPlanLines(plan)) console.log(line);
+          return 0;
+        }
         try {
           const result = await runRecordsBuild(ctx, scope);
           return result.checks.some((check) => !check.passed) ? 1 : 0;
@@ -4179,6 +4300,15 @@ function recordsCommands(deps: CliDeps): Command[] {
         if (!args.dryRun) {
           await stage.commitChecks(ctx);
           await notePolls(ctx, [...stage.polled].sort());
+        }
+        if (!args.dryRun && !checksOnly) {
+          // The executive orders' texts for the label passes (PIPE-ai-label 5.3): read
+          // here, where the fetcher is, so that records-build fetches nothing.
+          const blockChars = repositoryRecordsMethod().labelBlockChars();
+          for (const summary of summaries) {
+            if (summary.status !== 'done') continue;
+            await fetchExecutiveDocumentTexts(ctx, summary.state, blockChars);
+          }
         }
         if (checksOnly) {
           // build= lists the written scopes that have records bodies: records-build copies their
@@ -5146,6 +5276,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.base,
       refresh: REFRESH_PARTS,
+      parts: BASE_PARTS,
     }),
     stageCommand({ name: 'known', states: 'ST,ST|all', needsFetcher: true, module: stages.known }),
     stageCommand({ name: 'coops', states: 'ST,ST|all', needsFetcher: true, module: stages.coops }),
@@ -5225,6 +5356,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       labels: recordsAndSpikeLabelSource,
     }),
     spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    spikeDonorsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     spikeFecSelftestCommand(),
     ...moneyCommands(),
     moneyLobbyingCommand(deps),
@@ -5594,6 +5726,19 @@ function moneyStateArgs(
   return { state, draft: { out } };
 }
 
+/**
+ * `money-categories`' arguments with `--out` resolved against the repository root; null when they
+ * are not valid (PIPE-money-categories).
+ */
+function moneyCategoriesCliArgs(args: ParsedArgs) {
+  const parsed = moneyCategoriesArgs(args, () => loadedFederalCycles(repoRoot()));
+  if (parsed === null || parsed.draft === null) {
+    return parsed;
+  }
+  const out = folderFlag(args, 'out');
+  return typeof out === 'string' ? { ...parsed, draft: { out } } : null;
+}
+
 /** The `--days` of `money-window`: an integer from 0 to 366; undefined when absent or not valid. */
 function moneyWindowDays(args: ParsedArgs): number | undefined {
   const value = args.flags.get('days');
@@ -5725,6 +5870,23 @@ function moneyCommands(): Command[] {
         return parsed.draft === null
           ? moneyStateCommand(ctx, { state: parsed.state })
           : runMoneyStateDraft(ctx, parsed.state, parsed.draft.out);
+      },
+    },
+    {
+      name: MONEY_CATEGORIES,
+      usage: MONEY_CATEGORIES_USAGE,
+      description:
+        "classify the givers of federal money by category: read new electronic filings, re-stream the FEC's individual contributions file, build the breakdowns, ground the scheme's quotes, or draft the committee category proposals to a git-ignored folder",
+      // The feed, the posted filings and the bulk file are read through the fetcher (PIPE-fetch).
+      needsFetcher: (args) =>
+        args.flags.has(CATEGORY_SWITCHES.increments) || args.flags.has(CATEGORY_SWITCHES.bulk),
+      beforeEnv: (args) =>
+        moneyCategoriesCliArgs(args) === null
+          ? usageExit(MONEY_CATEGORIES_USAGE)
+          : Promise.resolve(null),
+      run(ctx, args) {
+        const parsed = moneyCategoriesCliArgs(args);
+        return parsed === null ? Promise.resolve(2) : moneyCategoriesCommand(ctx, parsed);
       },
     },
     {
@@ -6085,7 +6247,11 @@ export function defaultCliDeps(): CliDeps {
         userAgent: userAgent(pipelineVersion()),
         repoRoot: repoRoot(),
         hostRules,
-        apiKeys: { FEC_API_KEY: env.FEC_API_KEY, CORPUS_LAW_KEY: env.CORPUS_LAW_KEY ?? null },
+        apiKeys: {
+          FEC_API_KEY: env.FEC_API_KEY,
+          CORPUS_LAW_KEY: env.CORPUS_LAW_KEY ?? null,
+          GITHUB_TOKEN: env.GITHUB_TOKEN ?? null,
+        },
         zoneForState: (st) => zoneForState(register, st),
         // no source is marked results_host yet
         electionDatesForState: () => [],
@@ -6277,8 +6443,15 @@ export async function main(
   const dailySwitch = todaySwitch === null ? null : takeSwitch(todaySwitch.argv, DAILY);
   const checksOnlySwitch = dailySwitch === null ? null : takeSwitch(dailySwitch.argv, CHECKS_ONLY);
   const draftSwitch = checksOnlySwitch === null ? null : takeSwitch(checksOnlySwitch.argv, DRAFT);
-  const urgentSwitch = draftSwitch === null ? null : takeSwitch(draftSwitch.argv, URGENT);
-  const replayState = urgentSwitch === null ? null : takeReplayState(urgentSwitch.argv);
+  const labelsPlanSwitch = draftSwitch === null ? null : takeSwitch(draftSwitch.argv, LABELS_PLAN);
+  const urgentSwitch = labelsPlanSwitch === null ? null : takeSwitch(labelsPlanSwitch.argv, URGENT);
+  const incrementsSwitch =
+    urgentSwitch === null ? null : takeSwitch(urgentSwitch.argv, CATEGORY_SWITCHES.increments);
+  const bulkSwitch =
+    incrementsSwitch === null ? null : takeSwitch(incrementsSwitch.argv, CATEGORY_SWITCHES.bulk);
+  const buildSwitch =
+    bulkSwitch === null ? null : takeSwitch(bulkSwitch.argv, CATEGORY_SWITCHES.build);
+  const replayState = buildSwitch === null ? null : takeReplayState(buildSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -6302,7 +6475,11 @@ export async function main(
     dailySwitch === null ||
     checksOnlySwitch === null ||
     draftSwitch === null ||
+    labelsPlanSwitch === null ||
     urgentSwitch === null ||
+    incrementsSwitch === null ||
+    bulkSwitch === null ||
+    buildSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -6351,7 +6528,11 @@ export async function main(
       [dailySwitch.on, DAILY],
       [checksOnlySwitch.on, CHECKS_ONLY],
       [draftSwitch.on, DRAFT],
+      [labelsPlanSwitch.on, LABELS_PLAN],
       [urgentSwitch.on, URGENT],
+      [incrementsSwitch.on, CATEGORY_SWITCHES.increments],
+      [bulkSwitch.on, CATEGORY_SWITCHES.bulk],
+      [buildSwitch.on, CATEGORY_SWITCHES.build],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {
@@ -6369,9 +6550,15 @@ export async function main(
     throw error;
   }
   const name = args.command.join(' ');
-  if (check.on && (name === FRESHNESS || name === RECORDS_AUDIT || name === LOCAL_CYCLES)) {
-    // `freshness --check`, `records-audit --check` and `local-cycles --check` read the switch as
-    // their flag `check`.
+  if (
+    check.on &&
+    (name === FRESHNESS ||
+      name === RECORDS_AUDIT ||
+      name === LOCAL_CYCLES ||
+      name === MONEY_CATEGORIES)
+  ) {
+    // `freshness --check`, `records-audit --check`, `local-cycles --check` and
+    // `money-categories --check` read the switch as their flag `check`.
     args = { ...args, flags: new Map([...args.flags, [CHECK, SWITCH_ON]]) };
   } else if (check.on) {
     if (name !== 'templates' || args.states !== null || args.dryRun || args.flags.size > 0) {
@@ -6386,7 +6573,7 @@ export async function main(
     return 2;
   }
   if (args.flags.has(PART) && !PART_COMMANDS.has(name)) {
-    console.error(`--part is an option of results and spike-labels only`);
+    console.error(`--part is an option of base, results, spike-labels and spike-donors only`);
     console.error(`usage: pnpm run pipeline ${command.usage}`);
     return 2;
   }

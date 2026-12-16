@@ -14,6 +14,7 @@ import { registerCalendarRoutes } from './calendar/index.ts';
 import { registerCommentRoutes } from './comments/index.ts';
 import { registerDevRoutes } from './dev/index.ts';
 import { registerExploreRoutes } from './explore/index.ts';
+import { registerFeedRoutes } from './feed/index.ts';
 import { registerFormRoutes } from './forms/index.ts';
 import { registerFundingRoutes } from './funding/index.ts';
 import { registerGeoRoutes } from './geo/index.ts';
@@ -74,6 +75,7 @@ export function registerRoutes(
   registerUserRoutes(v1, deps, ctx);
   registerPostRoutes(v1, deps, ctx);
   registerCommentRoutes(v1, deps, ctx);
+  registerFeedRoutes(v1, deps, ctx);
   if (options.devMailbox) {
     registerDevRoutes(v1, deps, ctx);
   }

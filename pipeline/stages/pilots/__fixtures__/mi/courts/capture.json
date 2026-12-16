@@ -1,0 +1,27 @@
+{
+  "state": "MI",
+  "counties": [
+    "26021",
+    "26081",
+    "26095",
+    "26163"
+  ],
+  "captured_at": "2026-12-14T23:58:06.671Z",
+  "stage1_finished_at": "2026-12-14T05:02:14.300Z",
+  "stage2_finished_at": "2026-12-04T11:38:29.904Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 26021, 26081, 26095, 26163 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut the counties' other units and districts: the courts family writes only statewide entries on county unions.",
+    "Kept no stage 2 office ref: the court offices read none."
+  ]
+}

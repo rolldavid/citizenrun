@@ -100,6 +100,43 @@ export function donorIndex(table: StateDonorTable): ReadonlyMap<string, string> 
   return index;
 }
 
+/** spellingKey -> the reviewed donor's category, for the donors of the table that carry one. */
+export function donorCategoryIndex(table: StateDonorTable): ReadonlyMap<string, string> {
+  const index = new Map<string, string>();
+  for (const donor of table.donors) {
+    if (donor.category === undefined || donor.category === null) continue;
+    for (const spelling of donor.spellings) {
+      index.set(spellingKey(spelling), donor.category);
+    }
+  }
+  return index;
+}
+
+/**
+ * Each row's `industryKey` as the breakdowns read it (PIPE-money-state step 4, R3): an organisation
+ * or party and caucus row takes its reviewed donor's category and never the classifier's proposal,
+ * so a spelling outside the reviewed table, or a donor with no category, is not classified; an
+ * individual's total keeps the classifier's code; the candidate's own money has none.
+ */
+export function withReviewedCategories(
+  rows: readonly ClassifiedRow[],
+  categories: ReadonlyMap<string, string>,
+): ClassifiedRow[] {
+  return rows.map((row) => {
+    if (NAMED_CATEGORIES.has(row.category)) {
+      const reviewed =
+        row.organisationName === null
+          ? null
+          : (categories.get(spellingKey(row.organisationName)) ?? null);
+      return reviewed === row.industryKey ? row : { ...row, industryKey: reviewed };
+    }
+    if (row.category === 'self' && row.industryKey !== null) {
+      return { ...row, industryKey: null };
+    }
+    return row;
+  });
+}
+
 /**
  * The duplicate helper for adapters (PC12B-33): of each group of rows with one `key`, a group whose
  * rows come from two or more reports keeps one row (the first by report id in byte order); a group
@@ -165,9 +202,9 @@ export function windowOfLink(
 
 type Dated = { readonly reportId: string; readonly date: string | null };
 
-/** The report of the latest dated row (ties: the greater report id in byte order). */
-function latestReport(rows: readonly Dated[]): string {
-  let best: Dated | null = null;
+/** The latest dated row (ties: the greater report id in byte order); null for none. */
+export function latestDatedRow<T extends Dated>(rows: readonly T[]): T | null {
+  let best: T | null = null;
   for (const row of rows) {
     if (best === null) {
       best = row;
@@ -179,7 +216,12 @@ function latestReport(rows: readonly Dated[]): string {
       best = row;
     }
   }
-  return best?.reportId ?? '';
+  return best;
+}
+
+/** The report of the latest dated row (ties: the greater report id in byte order). */
+function latestReport(rows: readonly Dated[]): string {
+  return latestDatedRow(rows)?.reportId ?? '';
 }
 
 function latestDate(rows: readonly Dated[]): string | null {

@@ -10,6 +10,8 @@ import { renderPhrasesYaml } from '../extract/phrases-draft.ts';
 import { SEED_PHRASES, phraseKey } from './data-files-phrases.ts';
 import {
   DATA_FILE_LOADERS,
+  ExecutiveActionIssuesFileSchema,
+  FundingTopicsFileSchema,
   PartiesFileSchema,
   PrecinctRolloutSchema,
   RegistryEntrySchema,
@@ -28,6 +30,7 @@ import {
   loadBoundarySources,
   loadCoopEinOverrides,
   loadCountyNameOverrides,
+  loadExecutiveActionIssues,
   loadNicknameSupplement,
   loadIssues,
   loadMedslOfficeMap,
@@ -60,6 +63,8 @@ import {
   RecordsBodiesFileSchema,
   StateDonorsFileSchema,
   checkRecordsFiles,
+  checkStateDonorCategories,
+  stateDonorCategoryProblems,
   form3lThresholdFor,
   loadFundingFiles,
   loadRecordsDir,
@@ -158,34 +163,40 @@ describe('the register files', () => {
       { canonical: 'francisco', alias: 'paco', note: 'Spanish hypocorism' },
     ]);
     expect(timezones.map((entry) => entry.state).sort()).toEqual([
+      'AK',
       'AL',
       'AR',
       'AZ',
       'CA',
       'CO',
       'DC',
+      'FL',
       'GA',
       'HI',
       'IA',
       'ID',
       'IL',
       'IN',
+      'KS',
       'KY',
       'LA',
       'MA',
       'MD',
       'ME',
+      'MI',
       'MN',
       'MO',
       'MS',
       'MT',
       'NC',
+      'ND',
       'NE',
       'NJ',
       'NM',
       'NV',
       'NY',
       'OH',
+      'OK',
       'OR',
       'PA',
       'SC',
@@ -223,11 +234,11 @@ describe('the register files', () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
     // The five hosts whose terms forbid reuse, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC
-    // and LegiScan (D-331), and the Colorado and Nebraska Secretaries of State, whose terms forbid
-    // automated collection and whose lists (the candidate lists and TRACER's candidate
-    // registrations) are read only from owner-saved copies (D-989), and the Senate's eFD search,
-    // behind a terms gate (D-331 rule 2, D-942); robots.txt alone forbids none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(14);
+    // and LegiScan (D-331), and the Colorado, Nebraska and Florida election offices, whose terms
+    // forbid automated collection and whose lists (the candidate lists and TRACER's candidate
+    // registrations) are read only from owner-saved copies (D-989, D-1005), and the Senate's eFD
+    // search, behind a terms gate (D-331 rule 2, D-942); robots.txt alone forbids none (D-982).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(15);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -816,6 +827,9 @@ describe('keyed_api (D-981)', () => {
   it('an unknown key variable, a Cookie or Authorization header, a zero limit and an unknown key fail', () => {
     for (const keyed of [
       '{ key_variable: OTHER_KEY, key_header: X-Api-Key, limit_per_hour: 1000 }',
+      // The GitHub token goes to GitHub's two hosts only; no entry registers another.
+      '{ key_variable: GITHUB_TOKEN, key_header: X-Api-Key, limit_per_hour: 1000 }',
+      '{ key_variable: GITHUB_TOKEN, key_header: Authorization, limit_per_hour: 1000 }',
       '{ key_variable: FEC_API_KEY, key_header: Cookie, limit_per_hour: 1000 }',
       '{ key_variable: FEC_API_KEY, key_header: authorization, limit_per_hour: 1000 }',
       "{ key_variable: FEC_API_KEY, key_header: 'X Api Key', limit_per_hour: 1000 }",
@@ -2856,5 +2870,205 @@ describe('data/precinct-rollout.yaml', () => {
     expect([
       ...(await precinctSeatStates(join(dataDir(), 'templates'), ['CO', 'AL', 'WA'])),
     ]).toEqual(['WA']);
+  });
+});
+
+describe("state donors' category keys (D-946)", () => {
+  const LABEL = 'data/funding/states/ZZ/donors.yaml';
+  const DONOR = {
+    key: 'state:ZZ:fixture-builders-guild',
+    name: 'Fixture Builders Guild',
+    spellings: ['FIXTURE BUILDERS GUILD PAC'],
+    decided_on: '2026-02-01',
+  };
+
+  function donorsText(extra: Record<string, unknown>): string {
+    return stringify({ state: 'ZZ', reviewed_on: '2026-02-10', donors: [{ ...DONOR, ...extra }] });
+  }
+
+  function problems(text: string): readonly string[] {
+    try {
+      parseDataFile(text, LABEL, StateDonorsFileSchema);
+      return [];
+    } catch (error) {
+      if (error instanceof DataFileError) return error.problems;
+      throw error;
+    }
+  }
+
+  it('a category with the words of the name that show it validates; an entry without one is not classified', () => {
+    expect(problems(donorsText({}))).toEqual([]);
+    expect(problems(donorsText({ category: 'naics-23', category_quote: 'Builders' }))).toEqual([]);
+    expect(
+      problems(donorsText({ category: 'naics-23', category_quote: 'builders guild pac' })),
+    ).toEqual([]);
+  });
+
+  it('a category without its quote, a quote that is not words of the name, or a status fails', () => {
+    expect(problems(donorsText({ category: 'naics-23' })).join('\n')).toContain(
+      'category and category_quote come together',
+    );
+    expect(
+      problems(donorsText({ category: 'naics-23', category_quote: 'Plumbers' })).join('\n'),
+    ).toContain('the quote is not words of the name or a spelling');
+    expect(
+      problems(donorsText({ category: 'st-retired', category_quote: 'Builders' })).join('\n'),
+    ).toContain('not an industry or interest group code');
+  });
+
+  it('a donor category outside the scheme fails', async () => {
+    const funding = join(repoRoot(), 'data', 'funding');
+    const committed = Object.fromEntries(
+      await Promise.all(
+        [
+          'scopes.yaml',
+          'rule-m.yaml',
+          'senate-special-elections.yaml',
+          'platforms.yaml',
+          'links.yaml',
+          'held-spenders.yaml',
+          'tolerances.yaml',
+          'display-names.yaml',
+          'groups.yaml',
+          'row-corrections.yaml',
+          'form3l-thresholds.yaml',
+          'lda-registrants.yaml',
+          'donor-categories.yaml',
+        ].map(async (file) => [
+          `data/funding/${file}`,
+          await readFile(join(funding, file), 'utf8'),
+        ]),
+      ),
+    ) as Record<string, string>;
+    const scheme = (
+      parse(committed['data/funding/donor-categories.yaml'] ?? '') as {
+        categories: { code: string; kind: string }[];
+      }
+    ).categories;
+    const industry = scheme.find((category) => category.kind === 'industry')?.code;
+    if (industry === undefined) throw new Error('the scheme holds no industry');
+    // naics-99 is a well-formed code that the scheme does not publish.
+    const outside = donorsText({ category: 'naics-99', category_quote: 'Builders' });
+    const inside = donorsText({ category: industry, category_quote: 'Builders' });
+    await withTree(
+      { ...committed, 'data/funding/states/ZZ/donors.yaml': outside },
+      async (root) => {
+        const stateDonors = loadFundingFiles(root).stateDonors;
+        expect(stateDonorCategoryProblems(stateDonors, scheme)).toEqual([
+          'data/funding/states/ZZ/donors.yaml: donors.0.category: not an industry or interest group of the donor scheme',
+        ]);
+        await expect(checkStateDonorCategories(join(root, 'data'))).rejects.toBeInstanceOf(
+          DataFileError,
+        );
+      },
+    );
+    await withTree({ ...committed, 'data/funding/states/ZZ/donors.yaml': inside }, async (root) => {
+      await expect(checkStateDonorCategories(join(root, 'data'))).resolves.toBeUndefined();
+    });
+    expect(DATA_FILE_LOADERS['stateDonorCategories']).toBe(checkStateDonorCategories);
+  });
+});
+
+describe('data/records/executive-action-issues.yaml (DATA-records-executive-action-issues)', () => {
+  it('the committed rule file passes and ties 287(g) agreements to policing-justice', async () => {
+    const rules = await loadExecutiveActionIssues();
+    expect(rules).not.toBeNull();
+    expect(rules?.map((rule) => [rule.id, rule.kind, rule.issue])).toEqual([
+      ['287g-policing', 'agreement_287g', 'policing-justice'],
+    ]);
+    expect(rules?.[0]?.basis).toContain('8 U.S.C. 1357(g)');
+    expect(Object.keys(DATA_FILE_LOADERS)).toContain('executiveActionIssues');
+  });
+
+  it('a fixture with a placeholder parses under __fixtures__/', async () => {
+    expect(
+      await fixtureProblems('executive-action-issues', ExecutiveActionIssuesFileSchema),
+    ).toEqual([]);
+  });
+
+  it('a placeholder outside __fixtures__/ fails', async () => {
+    const text = await readFile(fixturePath('executive-action-issues'), 'utf8');
+    expect(() =>
+      parseDataFile(
+        text,
+        'data/records/executive-action-issues.yaml',
+        ExecutiveActionIssuesFileSchema,
+      ),
+    ).toThrow(DataFileError);
+  });
+
+  it('a rule entry with an unknown issue fails, by path and never by value', async () => {
+    const problems = await fixtureProblems(
+      'executive-action-issues-unknown-issue',
+      ExecutiveActionIssuesFileSchema,
+    );
+    expect(problems.join('\n')).toContain('[0].issue');
+    expect(problems.join('\n')).not.toContain('fixture-issue');
+  });
+
+  it('a kind with no fixed subject fails', async () => {
+    const problems = await fixtureProblems(
+      'executive-action-issues-order',
+      ExecutiveActionIssuesFileSchema,
+    );
+    expect(problems.join('\n')).toContain('[0].kind');
+  });
+
+  it('a basis under 20 or over 300 characters, or of two lines, fails; a duplicate id fails', () => {
+    const entry = (basis: string, id = 'fixture-287g') =>
+      `- { id: ${id}, kind: agreement_287g, issue: policing-justice, basis: ${JSON.stringify(basis)}, written_on: 2026-12-01 }`;
+    const ok = 'A fixture statute that fixes the subject.';
+    expect(problemsOf(entry(ok), ExecutiveActionIssuesFileSchema)).toEqual([]);
+    expect(problemsOf(entry('Too short.'), ExecutiveActionIssuesFileSchema).join('\n')).toContain(
+      'a basis is 20 to 300 characters',
+    );
+    expect(problemsOf(entry(`${'A'.repeat(300)}.`), ExecutiveActionIssuesFileSchema)).not.toEqual(
+      [],
+    );
+    expect(
+      problemsOf(
+        entry('A fixture statute.\nA second line of it.'),
+        ExecutiveActionIssuesFileSchema,
+      ).join('\n'),
+    ).toContain('one sentence');
+    expect(
+      problemsOf(`${entry(ok)}\n${entry(ok)}`, ExecutiveActionIssuesFileSchema).join('\n'),
+    ).toContain('duplicate id');
+    expect(
+      problemsOf(
+        `- { id: fixture-287g, kind: agreement_287g, issue: policing-justice, basis: ${JSON.stringify(ok)}, written_on: 2026-12-01, notes: x }`,
+        ExecutiveActionIssuesFileSchema,
+      ),
+    ).not.toEqual([]);
+  });
+});
+
+describe('DATA-funding-topics with state donor keys', () => {
+  it('a state donor decision on its name parses', async () => {
+    expect(await fixtureProblems('topics-state', FundingTopicsFileSchema)).toEqual([]);
+  });
+
+  it('a state-key topic decision with connected_org_statement fails', async () => {
+    const problems = await fixtureProblems('topics-state-connected-org', FundingTopicsFileSchema);
+    expect(problems.join('\n')).toContain(
+      'decisions[0].basis (line 5): a state donor has no connected_org_statement basis',
+    );
+    // The same decision on a committee key parses.
+    const text = (await readFile(fixturePath('topics-state-connected-org'), 'utf8')).replace(
+      'state:ZZ:fixture-teachers-association',
+      'fec:C00000001',
+    );
+    expect(problemsOf(text, FundingTopicsFileSchema)).toEqual([]);
+  });
+
+  it('an org key or a malformed state key fails', async () => {
+    const text = await readFile(fixturePath('topics-state'), 'utf8');
+    for (const key of ['org:fixture-org', 'state:zz:fixture', 'state:ZZ:Fixture']) {
+      const problems = problemsOf(
+        text.replace('state:ZZ:fixture-teachers-association', key),
+        FundingTopicsFileSchema,
+      );
+      expect(problems.join('\n'), key).toContain('decisions[0].entity');
+    }
   });
 });

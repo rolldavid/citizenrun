@@ -2,7 +2,16 @@
 // day job?" and plausibility. Values that fail are dropped, never replaced.
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
-import { BundleManifestSchema, BundlePointerSchema, fitsDayJob } from '@citizenrun/shared';
+import {
+  BDistrictSchema,
+  BElectionSchema,
+  BFilingTrackSchema,
+  BJurisdictionSchema,
+  BOfficeSchema,
+  BundleManifestSchema,
+  BundlePointerSchema,
+  fitsDayJob,
+} from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { NoticeRow } from '../extract/stage6-files.ts';
@@ -49,6 +58,32 @@ const META_TABLES: readonly MetaTable[] = [
   'elections',
   'filing_tracks',
 ];
+
+/**
+ * The columns of a bundle row schema that a parsed row may leave out: those that take no value and
+ * give none (`.optional()`, as the office's body page and contact page of revision 21, D-1017). A
+ * defaulted column is present once parsed, so it is not among them.
+ */
+function optionalColumns(shape: Readonly<Record<string, z.ZodType>>): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const [column, schema] of Object.entries(shape)) {
+    const parsed = schema.safeParse(undefined);
+    if (parsed.success && parsed.data === undefined) out.add(column);
+  }
+  return out;
+}
+
+/**
+ * Per table, the columns a stage may leave out of a row that a fact may still set (the merged row
+ * then carries them). A column the table's schema lacks stays an UnknownFactFieldError.
+ */
+const OPTIONAL_COLUMNS: Readonly<Record<MetaTable, ReadonlySet<string>>> = {
+  jurisdictions: optionalColumns(BJurisdictionSchema.shape),
+  districts: optionalColumns(BDistrictSchema.shape),
+  offices: optionalColumns(BOfficeSchema.shape),
+  elections: optionalColumns(BElectionSchema.shape),
+  filing_tracks: optionalColumns(BFilingTrackSchema.shape),
+};
 
 /** The officeholders columns a fact may set: stage 7's cash values, which carry no field_meta. */
 const OFFICEHOLDER_FACT_FIELDS: ReadonlySet<string> = new Set([
@@ -216,6 +251,7 @@ export function mergeFacts(
         );
       },
       now,
+      OPTIONAL_COLUMNS[table],
     );
     const before = new Map(
       (rows[table] as readonly { source_key: string }[]).map((row) => [row.source_key, row]),

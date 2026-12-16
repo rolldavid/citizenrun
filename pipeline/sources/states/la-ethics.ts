@@ -3,8 +3,9 @@
 // only candidates' reports, gives a filer an office and district only from the covered-office
 // people whose names agree with it and only when they all hold one seat (D-592), counts exact
 // repeated rows once (PC12B-33), and links each row to its filed report. An individual's name is
-// held only inside the repeat key's hash; no address, city, ZIP, description or employer column is
-// ever read (INV-75, INV-86).
+// held only inside the repeat key's hash and, with the ZIP code, inside the contributor
+// classifier's keyed hash, both made while the row is read (12b invariant 6; D-946); no address,
+// city, description or employer column is ever read (INV-75, INV-86).
 import { createHash } from 'node:crypto';
 import { Transform, pipeline } from 'node:stream';
 import type { Readable, TransformCallback } from 'node:stream';
@@ -20,12 +21,22 @@ import { filerNameVariants, givenNameRule } from '../../money/state/join.ts';
 import { dropRepeatsAcrossReports } from '../../money/state/rows.ts';
 import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
 import { nameTokens } from '../../money/inputs.ts';
+import type { CategoryResult, ContributorHash } from '../../money/categories/classify.ts';
+import {
+  CategoryCentsTally,
+  IndividualSums,
+  NO_CATEGORY,
+  countColumnReadable,
+  organisationProposal,
+  unclassifiedStateClassifier,
+} from '../../money/state/rows-individuals.ts';
 import type {
   AdapterReport,
   Chamber,
   ContributorCategory,
   StateAdapterEntry,
   StateAdapterProfile,
+  StateClassifier,
   StateContributionRow,
   StateFiler,
   StateMoneyAdapter,
@@ -56,6 +67,11 @@ export const LA_COLUMNS = [
   'ContributionAmt',
 ] as const;
 export const LA_FILE_MAX_BYTES = 500_000_000;
+/**
+ * An individual's ZIP code, hashed with `ContributorName` to count contributors and dropped. The
+ * file has no employer or occupation column, so the classifier gets no text for an individual.
+ */
+export const LA_COUNT_COLUMNS = { zip: 'ContributorZip' } as const;
 
 const REPORT_PAGE = 'https://www.ethics.la.gov/CampaignFinanceSearch/ShowEForm.aspx?ReportID=';
 const FILER_NUMBER = /^[0-9]{1,12}$/u;
@@ -389,7 +405,14 @@ async function readCsv(
 // ---------------------------------------------------------------------------------------------
 // The adapter
 
-type KeptRow = StateContributionRow & { readonly repeatKey: string };
+type KeptRow = StateContributionRow & {
+  readonly repeatKey: string;
+  /** An individual's row: the classifier's answer, decided while reading the row. */
+  readonly category: CategoryResult;
+  /** An individual's or the candidate's own row: the keyed hash of name and ZIP code. */
+  readonly contributor: ContributorHash | null;
+  readonly counted: boolean;
+};
 
 type FilerState = {
   readonly last: string;
@@ -406,6 +429,8 @@ export type LaAdapterDeps = {
   ) => Promise<{ persons: StatePerson[]; missing: readonly string[] }>;
   readonly loadPairs?: (ctx: RunContext) => Promise<{ pairs: ReadonlySet<string>; found: boolean }>;
   readonly sources?: () => Promise<readonly SourceEntry[]>;
+  /** The run's classifier pass; one that classifies nothing when absent. */
+  readonly classifier?: StateClassifier;
 };
 
 const LA_STATE = 'LA';
@@ -441,6 +466,9 @@ export function makeLaEthicsAdapter(
   const loadRoster = deps.loadRoster ?? loadStatePersons;
   const loadPairs = deps.loadPairs ?? loadNicknamePairs;
   const sources = deps.sources ?? loadSources;
+  const classifier = deps.classifier ?? unclassifiedStateClassifier();
+  const tally = new CategoryCentsTally();
+  let counting = false;
 
   let roster: { persons: readonly StatePerson[]; pairs: ReadonlySet<string> } | null = null;
   let recorded: readonly string[] | null | undefined;
@@ -491,6 +519,7 @@ export function makeLaEthicsAdapter(
         throw new LaFieldsChanged(LA_DATASET_ID, column);
       }
     }
+    counting = countColumnReadable(LA_COUNT_COLUMNS.zip, present, fields);
   };
 
   const filerOf = (
@@ -550,14 +579,52 @@ export function makeLaEthicsAdapter(
     const contributorName = trimmed(record, 'ContributorName');
     const named =
       Object.hasOwn(CLASSES, contributorClass) && !UNNAMED_CLASSES.has(contributorClass);
+    const repeatKey = laRepeatKey(filerId, contributorName, date, amountCents);
+    if (UNNAMED_CLASSES.has(contributorClass)) {
+      // The name and ZIP code are hashed and the row classified here; neither is kept.
+      const zip = trimmed(record, LA_COUNT_COLUMNS.zip);
+      const contributor =
+        counting && contributorName !== ''
+          ? classifier.hash(contributorName, zip === '' ? null : zip)
+          : null;
+      kept.push({
+        filerId,
+        reportId,
+        date,
+        amountCents,
+        contributorClass,
+        organisationName: null,
+        industryKey: null,
+        contributorsCapped: null,
+        repeatKey,
+        category:
+          CLASSES[contributorClass] === 'individual'
+            ? classifier.classify(
+                { kind: 'individual', employer: null, occupation: null },
+                contributor,
+                amountCents,
+              )
+            : NO_CATEGORY,
+        contributor,
+        counted: counting,
+      });
+      filer.years.add(yearOf(date));
+      return;
+    }
+    const organisationName = named && contributorName !== '' ? contributorName : null;
     kept.push({
       filerId,
       reportId,
       date,
       amountCents,
       contributorClass,
-      organisationName: named && contributorName !== '' ? contributorName : null,
-      repeatKey: laRepeatKey(filerId, contributorName, date, amountCents),
+      organisationName,
+      industryKey: organisationProposal(classifier, organisationName, amountCents),
+      contributorsCapped: null,
+      repeatKey,
+      category: NO_CATEGORY,
+      contributor: null,
+      counted: false,
     });
     filer.years.add(yearOf(date));
   };
@@ -687,7 +754,7 @@ export function makeLaEthicsAdapter(
         cents: repeats >= 5 ? before - after : null,
       });
 
-      const totals = new Map<string, { row: StateContributionRow }>();
+      const sums = new IndividualSums(tally);
       for (const row of rows) {
         if (!UNNAMED_CLASSES.has(row.contributorClass)) {
           yield {
@@ -697,40 +764,24 @@ export function makeLaEthicsAdapter(
             amountCents: row.amountCents,
             contributorClass: row.contributorClass,
             organisationName: row.organisationName,
+            industryKey: row.industryKey,
+            contributorsCapped: null,
           };
           continue;
         }
-        const key = `${row.filerId}\u0000${row.contributorClass}`;
-        const known = totals.get(key);
-        if (known === undefined) {
-          totals.set(key, {
-            row: {
-              filerId: row.filerId,
-              reportId: row.reportId,
-              date: row.date,
-              amountCents: row.amountCents,
-              contributorClass: row.contributorClass,
-              organisationName: null,
-            },
-          });
-          continue;
-        }
-        const later =
-          row.date > known.row.date ||
-          (row.date === known.row.date && byteOrder(row.reportId, known.row.reportId) > 0);
-        known.row = {
-          ...known.row,
-          amountCents: known.row.amountCents + row.amountCents,
-          date: later ? row.date : known.row.date,
-          reportId: later ? row.reportId : known.row.reportId,
-        };
+        sums.add({
+          filerId: row.filerId,
+          contributorClass: row.contributorClass,
+          reportId: row.reportId,
+          date: row.date,
+          amountCents: row.amountCents,
+          category: row.category,
+          classified: CLASSES[row.contributorClass] === 'individual',
+          contributor: row.contributor,
+          counted: row.counted,
+        });
       }
-      for (const key of [...totals.keys()].sort(byteOrder)) {
-        const total = totals.get(key);
-        if (total !== undefined) {
-          yield total.row;
-        }
-      }
+      yield* sums.rows();
     },
 
     report() {
@@ -753,6 +804,7 @@ export function makeLaEthicsAdapter(
         rowsDropped: Object.entries(dropped)
           .sort(([a], [b]) => byteOrder(a, b))
           .map(([reason, count]) => ({ reason, count })),
+        categoryCents: tally.snapshot(),
       };
     },
   };
@@ -763,5 +815,5 @@ export const laEthicsEntry: StateAdapterEntry = {
   id: 'la-ethics',
   state: LA_STATE,
   profile: laEthicsProfile,
-  create: () => makeLaEthicsAdapter(),
+  create: (classifier) => makeLaEthicsAdapter({ classifier }),
 };

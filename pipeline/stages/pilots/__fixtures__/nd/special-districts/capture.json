@@ -1,0 +1,26 @@
+{
+  "state": "ND",
+  "counties": [
+    "38017",
+    "38023",
+    "38089",
+    "38105"
+  ],
+  "captured_at": "2026-12-15T01:03:31.025Z",
+  "stage1_finished_at": "2026-12-14T05:04:05.797Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 16,
+    "districts": 20,
+    "district_fallbacks": 15,
+    "geometry": 20,
+    "listing": 15,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 15 special districts (one per block in these counties, a second park district, two unclassified) and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

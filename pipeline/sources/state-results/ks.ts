@@ -8,7 +8,8 @@
 // not in it. The page gives no election date: the November file is the general election of the
 // year, and the August primary is the first Tuesday of August; the PDF's own title must name the
 // same year and election, or the file is refused. Contests resolve through the contest inventory
-// (PIPE-contest-inventory).
+// (PIPE-contest-inventory), and the races it does not place, every race of these files, through
+// the Kansas results contest map (contest-maps/ks.ts).
 import { novemberElectionDay } from '@citizenrun/rules';
 import { load } from 'cheerio';
 import { getDocumentProxy } from 'unpdf';
@@ -71,6 +72,34 @@ export function ksTotalsFiles(html: string, pageUrl: string): ReadonlyMap<string
 
 type Item = { readonly x: number; readonly y: number; readonly text: string };
 
+/** A text item as the reader gives it: its unnormalised text and its advance width. */
+type RawItem = { readonly x: number; readonly y: number; readonly width: number; raw: string };
+
+/** How far apart, in points, the end of one item and the start of the next may be and still be one run. */
+const RUN_GAP = 0.5;
+
+/**
+ * A line's items with each run the reader split joined back: a glyph drawn from another font
+ * starts a new item (`47.6`, `1`, `%` in the 2026 general), so an item that starts where the one
+ * before it ends is part of it. Cells are set apart by space, so they never touch.
+ */
+function joinRuns(line: readonly RawItem[]): Item[] {
+  const runs: RawItem[] = [];
+  for (const item of line) {
+    const last = runs.at(-1);
+    if (last !== undefined && Math.abs(item.x - (last.x + last.width)) <= RUN_GAP) {
+      runs[runs.length - 1] = {
+        ...last,
+        width: item.x + item.width - last.x,
+        raw: last.raw + item.raw,
+      };
+    } else {
+      runs.push({ ...item });
+    }
+  }
+  return runs.map((run) => ({ x: run.x, y: run.y, text: run.raw.replace(/\s+/gu, ' ').trim() }));
+}
+
 /** Each page's text items grouped into lines (items within 2 points of height), top to bottom, left to right. */
 async function pdfLines(raw: Uint8Array): Promise<readonly (readonly Item[])[][]> {
   let doc: Awaited<ReturnType<typeof getDocumentProxy>>;
@@ -83,18 +112,17 @@ async function pdfLines(raw: Uint8Array): Promise<readonly (readonly Item[])[][]
   const pages: (readonly Item[])[][] = [];
   for (let n = 1; n <= doc.numPages; n += 1) {
     const content = await (await doc.getPage(n)).getTextContent();
-    const items: Item[] = [];
+    const items: RawItem[] = [];
     for (const item of content.items) {
       if (!('str' in item)) continue;
-      const text = item.str.replace(/\s+/gu, ' ').trim();
       // The item's matrix is untyped in the reader: its fifth and sixth entries are x and y.
       const x: unknown = item.transform[4];
       const y: unknown = item.transform[5];
-      if (text === '' || typeof x !== 'number' || typeof y !== 'number') continue;
-      items.push({ x, y, text });
+      if (item.str.trim() === '' || typeof x !== 'number' || typeof y !== 'number') continue;
+      items.push({ x, y, width: item.width, raw: item.str });
     }
     items.sort((a, b) => b.y - a.y || a.x - b.x);
-    const lines: Item[][] = [];
+    const lines: RawItem[][] = [];
     for (const item of items) {
       const line = lines.at(-1);
       const top = line?.[0];
@@ -104,7 +132,7 @@ async function pdfLines(raw: Uint8Array): Promise<readonly (readonly Item[])[][]
         lines.push([item]);
       }
     }
-    pages.push(lines.map((line) => [...line].sort((a, b) => a.x - b.x)));
+    pages.push(lines.map((line) => joinRuns([...line].sort((a, b) => a.x - b.x))));
   }
   return pages;
 }
@@ -115,6 +143,23 @@ const PERCENT = /^\d{1,3}(?:\.\d+)?%$/u;
 const PARTY_PREFIX = /^([A-Za-z]{1,3})-(\S.*)$/u;
 /** `Norbert C. Marek - "YES"`: a retention line. */
 const RETENTION = /^(.+) - "(YES|NO)"$/u;
+
+/**
+ * True when two retention lines name one judge: the same first and last name, so a middle name
+ * written on one line only (`Carl William Ossmann`, `Carl Ossmann` in the 2018 general) is the
+ * same judge.
+ */
+export function sameJudge(a: string, b: string): boolean {
+  const words = (name: string) =>
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9 ]/gu, ' ')
+      .split(' ')
+      .filter((word) => word !== '');
+  const left = words(a);
+  const right = words(b);
+  return left[0] === right[0] && left.at(-1) === right.at(-1);
+}
 
 type Line =
   | { readonly kind: 'race'; readonly name: string }
@@ -198,9 +243,9 @@ export async function parseKsPdf(raw: Uint8Array, date: string): Promise<readonl
         throw new ResultsFormatError(SOURCE_ID, 'a choice comes before any race');
       }
       if (read.retained !== null) {
-        // A retention race asks of one judge: a second name under one race is not this layout.
+        // A retention race asks of one judge: a second judge under one race is not this layout.
         const asked = retained.get(race);
-        if (asked !== undefined && asked !== read.retained) {
+        if (asked !== undefined && !sameJudge(asked, read.retained)) {
           throw new ResultsFormatError(SOURCE_ID, 'a retention race names two judges');
         }
         retained.set(race, read.retained);
@@ -246,7 +291,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   // The title every file carries (data/sources.yaml `certified_label`).
   certifiedLabel: 'Official Vote Totals',
-  parserVersion: 1,
+  parserVersion: 2,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     // One request; a refused or failed listing leaves the state's own dates to serve this run.

@@ -32,6 +32,7 @@ export type CivicTable =
   | 'entity_topic_links'
   | 'issue_money_lists'
   | 'state_lobbying_rows'
+  | 'money_category_breakdowns'
   | 'record_bodies'
   | 'issue_families'
   | 'measures'
@@ -42,6 +43,7 @@ export type CivicTable =
   | 'person_quotes'
   | 'person_documents'
   | 'executive_actions'
+  | 'executive_action_labels'
   | 'record_body_members'
   | 'record_committees';
 

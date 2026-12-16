@@ -31,6 +31,8 @@ export const KindFileNameSchema = z.enum([
   'entity_topic_links',
   'issue_money_lists',
   'state_lobbying_rows',
+  'donor_categories',
+  'money_category_breakdowns',
   'record_bodies',
   'issue_families',
   'measures',
@@ -50,6 +52,7 @@ export const KindFileNameSchema = z.enum([
   'record_committees',
   'committee_seats',
   'member_attendance',
+  'executive_action_labels',
 ]);
 
 /** One fetched text an ethics quote grounds in: its SHA-256 (the rows' quote_text_sha256), the UTF-8 object's path and size. */

@@ -54,6 +54,7 @@ export const RECORDS_GATE_ORDER: readonly string[] = [
   'records_gate_11',
   'records_gate_12',
   'records_gate_13',
+  'records_gate_14',
   'personal_data',
 ];
 
@@ -618,6 +619,55 @@ export async function recordsGate13(c: RecordsGateContext): Promise<RecordsGateR
   );
 }
 
+/**
+ * records_gate_14 `executive_action_labels`: a staged label's action is an action of its scope
+ * part (staged, or live where the scope's actions are not staged); its family is a staged family
+ * of its own issue; and its fields keep T-executive_action_labels' checks, with a rule label on a
+ * 287(g) agreement and a pass label on an executive order. Never a direction: the file has none.
+ */
+export async function recordsGate14(c: RecordsGateContext): Promise<RecordsGateResult> {
+  const labelScopes = executiveScopesOf(c.stagedParts, 'executive_action_labels');
+  if (labelScopes.length === 0) {
+    return result('records_gate_14', { failures: [], total: 0 });
+  }
+  const actionScopes = executiveScopesOf(c.stagedParts);
+  const d = (name: string): SQL => sql`x.data ->> ${name}`;
+  const shape = sql`coalesce(
+      (${d('method')} = 'two_pass' and ${d('family_id')} is not null and ${d('quote')} is not null
+        and ${d('quote_source')} = 'text' and ${d('rubric_version')} is not null
+        and ${d('model')} is not null and ${d('rule_basis')} is null)
+      or (${d('method')} = 'tag_only' and ${d('family_id')} is null and ${d('quote')} is not null
+        and ${d('quote_source')} = 'text' and ${d('model')} is not null and ${d('rule_basis')} is null)
+      or (${d('method')} = 'rule' and ${d('family_id')} is null and ${d('quote')} is null
+        and ${d('quote_source')} is null and ${d('model')} is null and ${d('rule_basis')} is not null),
+      false)
+    and coalesce(${d('rubric_version')} ~ '^[0-9]{4}\\.[0-9]+$', true)
+    and split_part(${d('action_key')}, ':', 3)
+        = case ${d('method')} when 'rule' then 'agreement_287g' else 'executive_order' end`;
+  // index: money_records_rows pkey (bundle_id prefix); executive_actions_source_key_key
+  return sqlGate(
+    c,
+    'records_gate_14',
+    sql`with eff_actions as not materialized (
+          select s.source_key as key, s.part as scope from staging.money_records_rows s
+          where s.bundle_id = ${c.bundleId}::uuid and s.file = 'executive_actions'
+          union all
+          select e.source_key, e.scope from executive_actions e
+          where not (e.scope = any(${sql.param(actionScopes)}::text[]))
+        )
+        select 'executive_action_labels' as file, x.part, x.line
+        from staging.money_records_rows x
+        where x.bundle_id = ${c.bundleId}::uuid and x.file = 'executive_action_labels'
+          and (not exists (select 1 from eff_actions a
+                           where a.key = ${d('action_key')} and a.scope = x.part)
+               or (${d('family_id')} is not null
+                   and not exists (select 1 from ${rows(c, 'issue_families')} f
+                                   where f.source_key = ${d('family_id')}
+                                     and f.data ->> 'issue_id' = ${d('issue_id')}))
+               or not (${shape}))`,
+  );
+}
+
 /** `personal_data`: no staged quote, body name or motion text matches the personal-data patterns. */
 export async function recordsPersonalDataGate(c: RecordsGateContext): Promise<RecordsGateResult> {
   const failures: RecordsGateFailure[] = [];
@@ -665,6 +715,7 @@ const GATES: Readonly<Record<string, (c: RecordsGateContext) => Promise<RecordsG
   records_gate_11: recordsGate11,
   records_gate_12: recordsGate12,
   records_gate_13: recordsGate13,
+  records_gate_14: recordsGate14,
   personal_data: recordsPersonalDataGate,
 };
 

@@ -8,9 +8,11 @@ import { MONEY_MERGE_CHAIN_MAX } from './load-money-resolve.ts';
 // of the staged rows resolved by F9 in SQL, and the load of each staged scope part inside the load
 // transaction (after the measures, so a measure staged in this bundle is live by then): upsert by
 // id, then delete the part's rows the file no longer has. A bundle whose manifest lists no
-// executive_actions file (a lower revision) leaves the table untouched.
+// executive_actions file (a lower revision) leaves the table untouched. T-executive_action_labels
+// is loaded the same way per scope part, after the actions it stands on.
 
 const FILE = 'executive_actions';
+const LABELS_FILE = 'executive_action_labels';
 
 export type ExecutiveLoadCounts = {
   readonly rows: number;
@@ -51,9 +53,12 @@ export function executiveActionKeyMatches(row: Readonly<Record<string, unknown>>
   }
 }
 
-/** The scope parts of executive_actions staged in this load, sorted. */
-export function executiveScopesOf(stagedParts: ReadonlySet<string>): string[] {
-  const prefix = `${FILE}/`;
+/** The scope parts of `file` (executive_actions by default) staged in this load, sorted. */
+export function executiveScopesOf(
+  stagedParts: ReadonlySet<string>,
+  file: typeof FILE | typeof LABELS_FILE = FILE,
+): string[] {
+  const prefix = `${file}/`;
   return [...stagedParts]
     .filter((key) => key.startsWith(prefix))
     .map((key) => key.slice(prefix.length))
@@ -185,6 +190,96 @@ export async function loadRecordsExecutive(
             and not exists (select 1 from staging.money_records_rows s
                             where s.bundle_id = ${b}::uuid and s.file = ${FILE}
                               and s.source_key = e.source_key)
+          returning 1
+        )
+        select count(*)::int as n from gone`,
+    'objects',
+  );
+  return {
+    rows: staged.rows,
+    inserted: up?.inserted ?? 0,
+    updated: up?.updated ?? 0,
+    retired: gone?.n ?? 0,
+  };
+}
+
+const LABEL_COLUMNS = [
+  'id',
+  'source_key',
+  'executive_action_id',
+  'issue_id',
+  'family_id',
+  'quote',
+  'quote_source',
+  'method',
+  'rule_basis',
+  'rubric_version',
+  'model',
+  'checked_at',
+] as const;
+const LABEL_UPDATED = LABEL_COLUMNS.filter((name) => name !== 'id');
+
+/**
+ * Loads every staged scope part of executive_action_labels, after the actions: upserts its rows
+ * by id, writing a row only when a value differs, then deletes the labels of those scopes the
+ * files no longer have. An action resolves by key against the live actions (just loaded), a
+ * family by key against the live families; records_gate_14 has already refused a label whose
+ * action is not in its part or whose family is of another issue. A label of an action the actions
+ * load removed went with it (on delete cascade).
+ */
+export async function loadRecordsExecutiveLabels(
+  tx: Tx,
+  staged: { readonly bundleId: string; readonly rows: number },
+  parts: ReadonlySet<string>,
+): Promise<ExecutiveLoadCounts> {
+  const scopes = executiveScopesOf(parts, LABELS_FILE);
+  if (scopes.length === 0) {
+    return { rows: 0, inserted: 0, updated: 0, retired: 0 };
+  }
+  const b = staged.bundleId;
+  const field = (name: string): SQL => sql`s.data ->> ${name}`;
+  const values = list([
+    sql`s.id`,
+    sql`s.source_key`,
+    sql`(select e.id from executive_actions e where e.source_key = s.data ->> 'action_key')`,
+    field('issue_id'),
+    sql`(select f.id from issue_families f where f.source_key = s.data ->> 'family_id')`,
+    field('quote'),
+    field('quote_source'),
+    field('method'),
+    field('rule_basis'),
+    field('rubric_version'),
+    field('model'),
+    sql`(${field('checked_at')})::timestamptz`,
+  ]);
+  // index: executive_actions_source_key_key; issue_families_source_key_key
+  const [up] = await tx.execute<{ inserted: number; updated: number }>(
+    sql`with up as (
+          insert into executive_action_labels (${list(LABEL_COLUMNS.map(ident))})
+          select ${values}
+          from staging.money_records_rows s
+          where s.bundle_id = ${b}::uuid and s.file = ${LABELS_FILE}
+          on conflict (id) do update
+          set ${list(LABEL_UPDATED.map((name) => sql`${ident(name)} = excluded.${ident(name)}`))}
+          where row(${list(LABEL_UPDATED.map((name) => sql`executive_action_labels.${ident(name)}`))})
+                is distinct from row(${list(LABEL_UPDATED.map((name) => sql`excluded.${ident(name)}`))})
+          returning (xmax = 0) as inserted
+        )
+        select count(*) filter (where inserted)::int as inserted,
+               count(*) filter (where not inserted)::int as updated
+        from up`,
+    'objects',
+  );
+  // A load-time sweep of the staged scopes through the labels' actions (executive_action_labels_action).
+  const [gone] = await tx.execute<{ n: number }>(
+    sql`with gone as (
+          delete from executive_action_labels l
+          using executive_actions e
+          where e.id = l.executive_action_id
+            and e.scope = any(${sql.param(scopes)}::text[])
+            and not exists (select 1 from staging.money_records_rows s
+                            where s.bundle_id = ${b}::uuid and s.file = ${LABELS_FILE}
+                              and s.source_key = l.source_key)
           returning 1
         )
         select count(*)::int as n from gone`,

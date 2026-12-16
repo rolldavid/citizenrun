@@ -10,9 +10,12 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'nod
 import { kebab } from '@citizenrun/shared';
 import { stringify } from 'yaml';
 import { loadFundingFiles } from '../../lib/data-files.ts';
+import { loadCategoryFiles } from '../../lib/data-files-categories.ts';
 import { repoRoot as defaultRepoRoot } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { parseYaml } from '../../lib/yaml.ts';
+import { openLookupClassifier } from '../categories/state.ts';
+import type { OrganisationProposal } from '../categories/state.ts';
 import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
 import { loadNicknamePairs, loadStatePersons } from './inputs.ts';
 import type { StatePerson } from './inputs.ts';
@@ -123,7 +126,16 @@ export type DraftDonor = {
   readonly rows: number;
   readonly filers: number;
   readonly recipients: readonly { filerId: string; cents: number; rows: number }[];
+  /** The classifier's proposed category for the reviewer (D-946); null when it gives none. */
+  readonly category: string | null;
+  /** The words of a filed spelling that show the proposed category; null with no category. */
+  readonly categoryQuote: string | null;
 };
+
+/** The classifier's proposal for one filed spelling, or null. */
+export type ProposalOf = (spelling: string) => OrganisationProposal | null;
+
+const NO_PROPOSAL: ProposalOf = () => null;
 
 export type DraftSponsor = {
   key: string;
@@ -207,10 +219,23 @@ function cutSlug(slug: string): string {
   return cut > 0 ? slug.slice(0, cut) : slug.slice(0, SLUG_MAX).replace(/-+$/, '');
 }
 
-/** Draft donors in the group order, keyed `state:<ST>:<kebab(name)>`; a repeated slug gains `-2`, `-3`. */
-function toDonors(state: string, groups: readonly Group[], slugs: Set<string>): DraftDonor[] {
+/**
+ * Draft donors in the group order, keyed `state:<ST>:<kebab(name)>`; a repeated slug gains `-2`,
+ * `-3`. Each carries the classifier's proposal for its spellings, by cents, the first that has one.
+ */
+function toDonors(
+  state: string,
+  groups: readonly Group[],
+  slugs: Set<string>,
+  proposalOf: ProposalOf,
+): DraftDonor[] {
   return groups.map((group) => {
     const spellings = byCents(group.spellings);
+    let proposal: OrganisationProposal | null = null;
+    for (const [spelling] of spellings) {
+      proposal = proposalOf(spelling);
+      if (proposal !== null) break;
+    }
     const name = spellings[0]?.[0] ?? group.draftKey;
     const base = cutSlug(kebab(name)) || NO_SLUG;
     let slug = base;
@@ -228,6 +253,8 @@ function toDonors(state: string, groups: readonly Group[], slugs: Set<string>): 
       recipients: byCents(group.recipients)
         .slice(0, TOP_RECIPIENTS)
         .map(([filerId, tally]) => ({ filerId, ...tally })),
+      category: proposal?.code ?? null,
+      categoryQuote: proposal?.quote ?? null,
     };
   });
 }
@@ -242,7 +269,10 @@ export function draftDonorTable(input: {
   profile: StateAdapterProfile;
   rows: readonly ClassifiedRow[];
   spending: readonly StateSpendingRow[];
+  /** The classifier's proposal for a filed spelling; none when absent. */
+  proposal?: ProposalOf;
 }): DraftDonorTable {
+  const proposalOf = input.proposal ?? NO_PROPOSAL;
   const keyOf = (name: string) => draftEntityKey(name, input.state, input.profile.stateNameTokens);
   const organisations = groupRows(
     input.rows.filter((row) => row.category === 'organisation'),
@@ -265,7 +295,7 @@ export function draftDonorTable(input: {
     spellings: group.spellings.size,
   }));
   const slugs = new Set<string>();
-  const proposed = toDonors(input.state, proposedGroups, slugs);
+  const proposed = toDonors(input.state, proposedGroups, slugs, proposalOf);
   const partyCaucus = toDonors(
     input.state,
     groupRows(
@@ -273,6 +303,7 @@ export function draftDonorTable(input: {
       keyOf,
     ),
     slugs,
+    proposalOf,
   );
 
   const sponsorGroups = new Map<
@@ -463,6 +494,9 @@ function donorYaml(donor: DraftDonor) {
       cents: r.cents,
       rows: r.rows,
     })),
+    // Proposals for the reviewer (DATA-funding-state-donors' two optional keys; D-946).
+    category: donor.category,
+    category_quote: donor.categoryQuote,
   };
 }
 
@@ -570,7 +604,12 @@ export async function runMoneyStateDraft(
     return fail('input:s02-known');
   }
   const nicknames = await loadNicknamePairs(ctx);
-  const adapter = entry.create();
+  // The rules and the cache only: the draft queues nothing and writes nothing to the bucket.
+  const classifier = await openLookupClassifier(
+    ctx,
+    await (deps?.categoryFiles ?? (() => loadCategoryFiles()))(),
+  );
+  const adapter = entry.create(classifier);
   let filers: StateFiler[];
   try {
     filers = await collect(adapter.filers(ctx));
@@ -617,7 +656,13 @@ export async function runMoneyStateDraft(
   if (classified.contractBreaches > 0) {
     return fail('adapter_contract', { rows: classified.contractBreaches });
   }
-  const table = draftDonorTable({ state, profile, rows: classified.rows, spending });
+  const table = draftDonorTable({
+    state,
+    profile,
+    rows: classified.rows,
+    spending,
+    proposal: (spelling) => classifier.proposal(spelling),
+  });
   const used = usedLinks({
     state,
     rule,

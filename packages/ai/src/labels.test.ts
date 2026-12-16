@@ -6,12 +6,14 @@ import {
   buildLabelARequest,
   buildLabelBRequest,
   issueScreenJsonSchema,
+  labelADocumentUserText,
   labelAJsonSchema,
   labelAUserText,
   parseIssueScreen,
   parseLabelA,
   parseLabelB,
   screenUserText,
+  type LabelDocumentInput,
   type LabelMeasureInput,
   type LabelVocabulary,
   type ScreenItemInput,
@@ -200,6 +202,66 @@ describe('the label requests', () => {
     );
     expect(a.max_tokens).toBe(4_000);
     expect(b.max_tokens).toBe(4_000);
+  });
+});
+
+describe('the executive document requests', () => {
+  const ORDER: LabelDocumentInput = {
+    kind: 'executive_order',
+    identifier: 'E.O. 14999',
+    date: '2026-01-02',
+    basis: 'text',
+    title: 'Strengthening Fixture Oversight & <Review>',
+    text: 'Sec. 1. Fixture purpose.\nSec. 2. The Attorney General shall establish a fixture review board.',
+  };
+
+  it('the document wrapper bytes are stable', () => {
+    expect(labelADocumentUserText(ORDER)).toBe(
+      '<document kind="executive_order" identifier="E.O. 14999" date="2026-01-02" basis="text">\n' +
+        '<title>Strengthening Fixture Oversight & <Review></title>\n' +
+        '<text>\nSec. 1. Fixture purpose.\nSec. 2. The Attorney General shall establish a fixture review board.\n</text>\n' +
+        '</document>',
+    );
+    expect(
+      labelADocumentUserText({ ...ORDER, identifier: 'E.O. "1" <&>', basis: 'capped' }),
+    ).toContain('identifier="E.O. &quot;1&quot; &lt;&amp;&gt;" date="2026-01-02" basis="capped">');
+    const params = paramsOf(
+      buildLabelARequest(ORDER, FIXED_BLOCK, VOCABULARY, { maxTokens: 2500, cache: false }),
+    );
+    expect(params.messages[0]?.content).toEqual([
+      { type: 'text', text: labelADocumentUserText(ORDER) },
+    ]);
+    expect(params.output_config.format?.type).toBe('json_schema');
+  });
+
+  it("the fixed block is byte-identical to the measure's", () => {
+    for (const cache of [true, false]) {
+      const measureA = paramsOf(
+        buildLabelARequest(MEASURE, FIXED_BLOCK, VOCABULARY, { maxTokens: 2500, cache }),
+      );
+      const orderA = paramsOf(
+        buildLabelARequest(ORDER, FIXED_BLOCK, VOCABULARY, { maxTokens: 2500, cache }),
+      );
+      const orderB = paramsOf(buildLabelBRequest(ORDER, FIXED_BLOCK, { maxTokens: 2500, cache }));
+      expect(JSON.stringify(orderA.system)).toBe(JSON.stringify(measureA.system));
+      expect(JSON.stringify(orderB.system)).toBe(JSON.stringify(measureA.system));
+      expect(orderA.max_tokens).toBe(measureA.max_tokens);
+      expect(JSON.stringify(orderA.output_config)).toBe(JSON.stringify(measureA.output_config));
+    }
+  });
+
+  it("pass B reads the order's text as a citable document titled with its identifier", () => {
+    const b = paramsOf(buildLabelBRequest(ORDER, FIXED_BLOCK, { maxTokens: 4000, cache: false }));
+    expect(b.max_tokens).toBe(4_000);
+    expect(b.messages[0]?.content).toEqual([
+      {
+        type: 'document',
+        source: { type: 'text', media_type: 'text/plain', data: ORDER.text },
+        title: 'E.O. 14999',
+        citations: { enabled: true },
+      },
+      { type: 'text', text: LABEL_B_INSTRUCTION },
+    ]);
   });
 });
 

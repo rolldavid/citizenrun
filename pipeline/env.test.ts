@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { AI_SHARE_USD } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
-import { EnvError, LABELS_BUDGET_MAX_USD, PipelineEnvSchema, loadEnv } from './env.ts';
+import {
+  DONORS_BUDGET_MAX_USD,
+  EnvError,
+  LABELS_BUDGET_MAX_USD,
+  PipelineEnvSchema,
+  loadEnv,
+} from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import { fixtureContext } from './extract/queue.fixtures.ts';
 import { parseArgs } from './lib/args.ts';
@@ -67,6 +74,7 @@ describe('loadEnv', () => {
     expect(env.ANTHROPIC_API_KEY).toBeNull();
     expect(env.AI_BUDGET_USD).toBe(42);
     expect(env.AI_LABELS_BUDGET_USD).toBe(5);
+    expect(env.AI_DONORS_BUDGET_USD).toBe(10);
   });
 
   it('FEC_API_KEY unset is null and logged once', () => {
@@ -246,21 +254,78 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '' }, log).AI_BUDGET_USD).toBeNull();
   });
 
-  it('AI_LABELS_BUDGET_USD parses 5 and 0 and 29.5', () => {
+  it('AI_LABELS_BUDGET_USD parses 5 and 0 and 14.5 and 15 and 29.5 and 30 and 99.99', () => {
     const { log } = captureLogger();
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '5' }, log).AI_LABELS_BUDGET_USD).toBe(5);
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '0' }, log).AI_LABELS_BUDGET_USD).toBe(0);
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '14.5' }, log).AI_LABELS_BUDGET_USD).toBe(14.5);
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '15' }, log).AI_LABELS_BUDGET_USD).toBe(15);
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '29.5' }, log).AI_LABELS_BUDGET_USD).toBe(29.5);
-    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '30' }, log).AI_LABELS_BUDGET_USD).toBe(
-      LABELS_BUDGET_MAX_USD,
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '30' }, log).AI_LABELS_BUDGET_USD).toBe(30);
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '99.99' }, log).AI_LABELS_BUDGET_USD).toBe(
+      99.99,
     );
   });
 
-  it('AI_LABELS_BUDGET_USD of 31 fails naming the variable', () => {
+  it('AI_LABELS_BUDGET_USD of 101 fails naming the variable', () => {
     const { log } = captureLogger();
-    for (const value of ['31', '30.01', '100', '4.125', '-1', 'five']) {
+    for (const value of ['101', '100.01', '1000', '4.125', '-1', 'five']) {
       const message = envErrorMessage(() => loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: value }, log));
       expect(message).toContain('AI_LABELS_BUDGET_USD');
+      expect(message).not.toContain(value);
+    }
+  });
+
+  it('the labels cap is 100 and the pipeline share holds it with the page share', () => {
+    expect(LABELS_BUDGET_MAX_USD).toBe(100);
+    expect(AI_SHARE_USD.pipeline).toBeGreaterThanOrEqual(LABELS_BUDGET_MAX_USD + 42);
+    expect(AI_SHARE_USD.screening).toBe(8);
+  });
+
+  it('AI_LABELS_BUDGET_USD accepts 60 and 100, and refuses 101', () => {
+    const { log } = captureLogger();
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '60' }, log).AI_LABELS_BUDGET_USD).toBe(60);
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '100' }, log).AI_LABELS_BUDGET_USD).toBe(
+      LABELS_BUDGET_MAX_USD,
+    );
+    const budget = String(AI_SHARE_USD.pipeline);
+    const both = loadEnv({ ...BASE, AI_BUDGET_USD: budget, AI_LABELS_BUDGET_USD: '100' }, log);
+    expect(both.AI_LABELS_BUDGET_USD).toBe(100);
+    expect(both.AI_BUDGET_USD).toBe(AI_SHARE_USD.pipeline);
+    const message = envErrorMessage(() =>
+      loadEnv({ ...BASE, AI_BUDGET_USD: budget, AI_LABELS_BUDGET_USD: '101' }, log),
+    );
+    expect(message).toContain('AI_LABELS_BUDGET_USD');
+    expect(message).not.toContain('101');
+  });
+
+  it('AI_LABELS_BUDGET_USD above a set AI_BUDGET_USD is refused naming the labels variable', () => {
+    const { log, lines } = captureLogger();
+    for (const [budget, labels] of [
+      ['42', '60'],
+      ['50', '50.01'],
+      ['0', '5'],
+    ] as const) {
+      const message = envErrorMessage(() =>
+        loadEnv({ ...BASE, AI_BUDGET_USD: budget, AI_LABELS_BUDGET_USD: labels }, log),
+      );
+      expect(message).toContain('AI_LABELS_BUDGET_USD');
+      expect(message).not.toContain(labels);
+    }
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('50.01');
+    const equal = loadEnv({ ...BASE, AI_BUDGET_USD: '60', AI_LABELS_BUDGET_USD: '60' }, log);
+    expect(equal.AI_LABELS_BUDGET_USD).toBe(60);
+    expect(equal.AI_BUDGET_USD).toBe(60);
+  });
+
+  it('AI_BUDGET_USD at the new share is accepted and above it refused', () => {
+    const { log } = captureLogger();
+    const share = AI_SHARE_USD.pipeline;
+    expect(loadEnv({ ...BASE, AI_BUDGET_USD: String(share) }, log).AI_BUDGET_USD).toBe(share);
+    expect(loadEnv({ ...BASE, AI_BUDGET_USD: '142' }, log).AI_BUDGET_USD).toBe(142);
+    for (const value of [`${String(share)}.01`, String(share + 1)]) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, AI_BUDGET_USD: value }, log));
+      expect(message).toContain('AI_BUDGET_USD');
       expect(message).not.toContain(value);
     }
   });
@@ -269,6 +334,34 @@ describe('loadEnv', () => {
     const { log } = captureLogger();
     expect(loadEnv(BASE, log).AI_LABELS_BUDGET_USD).toBeNull();
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '' }, log).AI_LABELS_BUDGET_USD).toBeNull();
+  });
+
+  it('AI_DONORS_BUDGET_USD: 50 parses and 50.01 fails', () => {
+    const { log, lines } = captureLogger();
+    expect(DONORS_BUDGET_MAX_USD).toBe(50);
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '50' }, log).AI_DONORS_BUDGET_USD).toBe(50);
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '0' }, log).AI_DONORS_BUDGET_USD).toBe(0);
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '10' }, log).AI_DONORS_BUDGET_USD).toBe(10);
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '49.99' }, log).AI_DONORS_BUDGET_USD).toBe(
+      49.99,
+    );
+    for (const value of ['50.01', '51', '100', '-1', '10.125', 'ten']) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: value }, log));
+      expect(message, value).toContain('AI_DONORS_BUDGET_USD');
+      expect(message, value).not.toContain(value);
+    }
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('50.01');
+  });
+
+  it('AI_DONORS_BUDGET_USD unset is null', () => {
+    const { log } = captureLogger();
+    expect(loadEnv(BASE, log).AI_DONORS_BUDGET_USD).toBeNull();
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '' }, log).AI_DONORS_BUDGET_USD).toBeNull();
+    // The labels sub-cap does not stand in for it, nor it for the labels sub-cap.
+    const labelsOnly = loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '5' }, log);
+    expect(labelsOnly.AI_DONORS_BUDGET_USD).toBeNull();
+    const donorsOnly = loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '10' }, log);
+    expect(donorsOnly.AI_LABELS_BUDGET_USD).toBeNull();
   });
 
   it('FEC_API_KEY of DEMO_KEY fails naming the variable and not the value', () => {
@@ -365,6 +458,28 @@ describe('loadEnv', () => {
     expect(env.GITHUB_EVENT_NAME).toBe('schedule');
     expect(env.GITHUB_RUN_ATTEMPT).toBe(2);
     expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-owner');
+  });
+
+  it('the GitHub token is GITHUB_TOKEN, else GH_TOKEN, optional and never logged', () => {
+    const { log, lines } = captureLogger();
+    const token = 'fixture-github-job-token-0123';
+    const other = 'fixture-gh-cli-token-0123';
+    expect(loadEnv(BASE, log).GITHUB_TOKEN).toBeUndefined();
+    expect(loadEnv({ ...BASE, GITHUB_TOKEN: '' }, log).GITHUB_TOKEN).toBeUndefined();
+    expect(loadEnv({ ...BASE, GITHUB_TOKEN: token }, log).GITHUB_TOKEN).toBe(token);
+    expect(loadEnv({ ...BASE, GH_TOKEN: other }, log).GITHUB_TOKEN).toBe(other);
+    expect(loadEnv({ ...BASE, GITHUB_TOKEN: token, GH_TOKEN: other }, log).GITHUB_TOKEN).toBe(
+      token,
+    );
+    const message = envErrorMessage(() =>
+      loadEnv({ ...BASE, GITHUB_TOKEN: `${token}${'x'.repeat(512)}` }, log),
+    );
+    expect(message).toContain('GITHUB_TOKEN');
+    expect(message).not.toContain(token);
+    const raw = lines.map((line) => line.raw).join('\n');
+    expect(raw).not.toContain(token);
+    expect(raw).not.toContain(other);
+    expect(missingLines(lines, 'GITHUB_TOKEN')).toEqual([]);
   });
 
   it('the owner-saves folder is optional, empty in the example, and kept when set', () => {
@@ -497,14 +612,14 @@ describe('the labels sub-cap in regular use', () => {
     expect(loadEnv(example, captureLogger().log).AI_LABELS_BUDGET_USD).toBe(5);
   });
 
-  it('a value above 30 or below 0 is refused naming the variable and not the value', () => {
+  it('a value above 100 or below 0 is refused naming the variable and not the value', () => {
     const { log, lines } = captureLogger();
-    for (const value of ['30.5', '-0.5', '-5']) {
+    for (const value of ['100.5', '-0.5', '-5']) {
       const message = envErrorMessage(() => loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: value }, log));
       expect(message).toContain('AI_LABELS_BUDGET_USD');
       expect(message).not.toContain(value);
     }
-    expect(lines.map((line) => line.raw).join('\n')).not.toContain('30.5');
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('100.5');
   });
 
   it('a label submit with the key set and AI_LABELS_BUDGET_USD unset fails at start with env.invalid', async () => {

@@ -8,7 +8,12 @@ import { eq, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { ISSUE_IDS, STATE_CODES, newId } from '@citizenrun/shared';
 import { afterAll, describe, expect, inject, it } from 'vitest';
-import { CLIENT_ERRORS_RETENTION_DAYS, mediaHashBlocklist, postMedia } from './index.ts';
+import {
+  CLIENT_ERRORS_RETENTION_DAYS,
+  feedEvents,
+  mediaHashBlocklist,
+  postMedia,
+} from './index.ts';
 import { revertBundle } from './bundle/load.ts';
 import { clearStaging } from './bundle/stage.ts';
 import { runMigrations } from './migrator.ts';
@@ -19,9 +24,15 @@ import {
   insertDataBundle,
   insertDeclaration,
   insertElection,
+  insertFeedEvent,
+  insertFeedFeature,
+  insertFeedHide,
+  insertFeedSeen,
+  insertFeedSnapshot,
   insertFieldReport,
   insertFilingTrack,
   insertForm,
+  insertIssueFamily,
   insertJurisdiction,
   insertNotification,
   insertOffice,
@@ -33,9 +44,14 @@ import {
   insertPushToken,
   insertRecordBody,
   insertResult,
+  insertModelVersion,
+  insertSuggestion,
   insertTileVersion,
   insertUser,
+  insertUserAffinity,
   loadFixture,
+  makeFeedEvent,
+  monthPartitionName,
   resetDb,
   resetStorage,
   zzBundle,
@@ -534,6 +550,14 @@ const EXPECTED_OBJECTS = {
     'copyright_strikes',
     'banned_identities',
     'ai_spend',
+    'feed_snapshots',
+    'feed_events',
+    'feed_features',
+    'feed_hides',
+    'feed_seen',
+    'user_affinities',
+    'suggestions',
+    'model_versions',
     ...FEATURE_TABLES,
   ],
   indexes: [
@@ -757,6 +781,22 @@ const EXPECTED_OBJECTS = {
     'media_hash_blocklist_dhash',
     'copyright_strikes_user',
     'ai_spend_month',
+    'feed_snapshots_pkey',
+    'feed_snapshots_user',
+    'feed_events_pkey',
+    'feed_events_user',
+    'feed_features_pkey',
+    'feed_features_user',
+    'feed_hides_pkey',
+    'feed_seen_pkey',
+    'feed_seen_shown',
+    'user_affinities_pkey',
+    'suggestions_pkey',
+    'suggestions_user_score',
+    'suggestions_target',
+    'model_versions_pkey',
+    'model_versions_name_version_key',
+    'model_versions_one_active',
   ],
   constraints: [
     'client_errors_platform_check',
@@ -923,6 +963,16 @@ const EXPECTED_OBJECTS = {
     'ai_spend_kind_check',
     'ai_spend_target_type_check',
     'ai_spend_no_user_id_check',
+    'feed_snapshots_arm_check',
+    'feed_events_event_check',
+    'feed_events_arm_check',
+    'feed_events_platform_check',
+    'feed_features_arm_check',
+    'user_affinities_kind_check',
+    'user_affinities_weight_check',
+    'suggestions_target_type_check',
+    'suggestions_reason_check',
+    'model_versions_status_check',
   ],
   // Primary keys and unique constraints, under PostgreSQL's names.
   keys: [
@@ -1050,6 +1100,15 @@ const EXPECTED_OBJECTS = {
     'copyright_strikes_pkey',
     'banned_identities_pkey',
     'ai_spend_pkey',
+    'feed_snapshots_pkey',
+    'feed_events_pkey',
+    'feed_features_pkey',
+    'feed_hides_pkey',
+    'feed_seen_pkey',
+    'user_affinities_pkey',
+    'suggestions_pkey',
+    'model_versions_pkey',
+    'model_versions_name_version_key',
   ],
   functions: [
     'os_drop_month_partitions',
@@ -1179,6 +1238,12 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   media_hash_blocklist_added_by_fkey: 'n',
   copyright_strikes_user_id_fkey: 'c',
   copyright_strikes_decided_by_fkey: 'n',
+  feed_snapshots_user_id_fkey: 'c',
+  feed_hides_user_id_fkey: 'c',
+  feed_seen_user_id_fkey: 'c',
+  user_affinities_user_id_fkey: 'c',
+  suggestions_user_id_fkey: 'c',
+  model_versions_activated_by_fkey: 'n',
 };
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -2849,6 +2914,197 @@ describe('the social and moderation tables', () => {
   });
 });
 
+describe('the feed and learning tables', () => {
+  const PARENTS = ['feed_events', 'feed_features'] as const;
+
+  async function failureOf(attempt: Promise<unknown>): Promise<unknown> {
+    return attempt.then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+  }
+
+  async function expectViolation(
+    attempt: Promise<unknown>,
+    code: string,
+    constraint: string,
+  ): Promise<void> {
+    expect(databaseError(await failureOf(attempt))).toMatchObject({ code, constraint });
+  }
+
+  // The first instant of the UTC month `offset` months from the month of `at`.
+  function monthFrom(at: Date, offset: number): Date {
+    return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + offset, 1));
+  }
+
+  async function partitionsOf(parent: string): Promise<string[]> {
+    return namesOf(sql`select c.relname as name from pg_inherits i
+      join pg_class c on c.oid = i.inhrelid
+      where i.inhparent = ${`public.${parent}`}::regclass`);
+  }
+
+  it('feed partitions exist for this month and the next', async () => {
+    const now = new Date();
+    for (const parent of PARENTS) {
+      const partitions = await partitionsOf(parent);
+      expect(partitions).toContain(monthPartitionName(parent, now));
+      expect(partitions).toContain(monthPartitionName(parent, monthFrom(now, 1)));
+    }
+  });
+
+  it('the ensure function adds what is missing', async () => {
+    const now = new Date();
+    await rows(sql`select os_ensure_month_partitions('feed_events', 2) as made`);
+    const partitions = await partitionsOf('feed_events');
+    for (const offset of [0, 1, 2]) {
+      expect(partitions).toContain(monthPartitionName('feed_events', monthFrom(now, offset)));
+    }
+    const [again] = await rows<{ made: number }>(
+      sql`select os_ensure_month_partitions('feed_events', 2) as made`,
+    );
+    expect(again?.made).toBe(0);
+  });
+
+  it('no default partition', async () => {
+    const defaults = await rows<{ name: string }>(
+      sql`select c.relname as name from pg_inherits i
+          join pg_class c on c.oid = i.inhrelid
+          where i.inhparent in ('public.feed_events'::regclass, 'public.feed_features'::regclass)
+            and pg_get_expr(c.relpartbound, c.oid) = 'DEFAULT'`,
+    );
+    expect(defaults).toEqual([]);
+    const db = getTestDb();
+    const ahead = monthFrom(new Date(), 14);
+    // "no partition of relation ... found for row" is raised with the check-violation class.
+    expect(
+      databaseError(
+        await failureOf(db.insert(feedEvents).values(makeFeedEvent({ createdAt: ahead }))),
+      ),
+    ).toMatchObject({ code: CHECK_VIOLATION });
+    const [count] = await rows<{ n: number }>(sql`select count(*)::int as n from feed_events`);
+    expect(count?.n).toBe(0);
+  });
+
+  it('rows land in their month', async () => {
+    const db = getTestDb();
+    const now = new Date();
+    const event = await insertFeedEvent(db, { createdAt: now });
+    const [stored] = await rows<{ part: string }>(
+      sql`select tableoid::regclass::text as part from feed_events
+          where id = ${event.id} and created_at = ${now.toISOString()}::timestamptz`,
+    );
+    expect(stored?.part).toBe(monthPartitionName('feed_events', now));
+  });
+
+  it('the partitioned parents are by range on created_at', async () => {
+    const found = await rows<{ name: string; strategy: string; key: string }>(
+      sql`select c.relname as name, p.partstrat::text as strategy,
+                 pg_get_partkeydef(c.oid) as key
+          from pg_partitioned_table p
+          join pg_class c on c.oid = p.partrelid
+          where c.relname in ('feed_events', 'feed_features')
+          order by c.relname`,
+    );
+    expect(found).toEqual([
+      { name: 'feed_events', strategy: 'r', key: 'RANGE (created_at)' },
+      { name: 'feed_features', strategy: 'r', key: 'RANGE (created_at)' },
+    ]);
+  });
+
+  it('cascades and set null', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db, { role: 'admin' });
+    await insertFeedSnapshot(db, { userId: user.id });
+    await insertFeedHide(db, { userId: user.id });
+    await insertFeedSeen(db, { userId: user.id });
+    await insertUserAffinity(db, { userId: user.id });
+    await insertSuggestion(db, { userId: user.id });
+    const version = await insertModelVersion(db, {
+      status: 'active',
+      activatedAt: new Date(),
+      activatedBy: user.id,
+    });
+    await db.execute(sql`delete from users where id = ${user.id}::uuid`);
+    for (const table of [
+      'feed_snapshots',
+      'feed_hides',
+      'feed_seen',
+      'user_affinities',
+      'suggestions',
+    ]) {
+      const [count] = await rows<{ n: number }>(
+        sql`select count(*)::int as n from ${sql.identifier(table)} where user_id = ${user.id}::uuid`,
+      );
+      expect({ table, n: count?.n }).toEqual({ table, n: 0 });
+    }
+    const [kept] = await rows<{ by: string | null }>(
+      sql`select activated_by as by from model_versions where id = ${version.id}::uuid`,
+    );
+    expect(kept).toEqual({ by: null });
+  });
+
+  it('weights stay within half', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await expectViolation(
+      insertUserAffinity(db, { userId: user.id, weight: 0.51 }),
+      CHECK_VIOLATION,
+      'user_affinities_weight_check',
+    );
+    await expectViolation(
+      insertUserAffinity(db, { userId: user.id, weight: -0.51 }),
+      CHECK_VIOLATION,
+      'user_affinities_weight_check',
+    );
+    const edge = await insertUserAffinity(db, { userId: user.id, weight: 0.5 });
+    expect(edge.weight).toBe(0.5);
+  });
+
+  it('one active version per name', async () => {
+    const db = getTestDb();
+    await insertModelVersion(db, { name: 'feed_engage', status: 'active' });
+    await expectViolation(
+      insertModelVersion(db, { name: 'feed_engage', status: 'active' }),
+      UNIQUE_VIOLATION,
+      'model_versions_one_active',
+    );
+    const other = await insertModelVersion(db, { name: 'feed_deep', status: 'active' });
+    expect(other.status).toBe('active');
+    const retired = await insertModelVersion(db, { name: 'feed_engage', status: 'retired' });
+    expect(retired.status).toBe('retired');
+  });
+
+  it('arm and platform are checked', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await expectViolation(
+      insertFeedSnapshot(db, { userId: user.id, arm: 'bandit' }),
+      CHECK_VIOLATION,
+      'feed_snapshots_arm_check',
+    );
+    await expectViolation(
+      insertFeedEvent(db, { userId: user.id, arm: 'bandit' }),
+      CHECK_VIOLATION,
+      'feed_events_arm_check',
+    );
+    await expectViolation(
+      insertFeedEvent(db, { userId: user.id, platform: 'tv' }),
+      CHECK_VIOLATION,
+      'feed_events_platform_check',
+    );
+    await expectViolation(
+      insertFeedEvent(db, { userId: user.id, event: 'save' }),
+      CHECK_VIOLATION,
+      'feed_events_event_check',
+    );
+    await expectViolation(
+      insertFeedFeature(db, { userId: user.id, arm: 'bandit' }),
+      CHECK_VIOLATION,
+      'feed_features_arm_check',
+    );
+  });
+});
+
 describe('the person documents migration', () => {
   async function violation(attempt: Promise<unknown>): Promise<unknown> {
     const caught = await attempt.then(
@@ -3130,6 +3386,159 @@ describe('the executive actions migration', () => {
       code: '23503',
       constraint: 'executive_actions_person_id_fkey',
     });
+  });
+});
+
+// T-executive_action_labels: the table the executive action labels migration adds, its names,
+// its checks and the cascade from its action.
+describe('the executive action labels migration', () => {
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('creates the table with its indexes, keys and checks', async () => {
+    expect(
+      await namesOf(sql`select indexname as name from pg_indexes
+        where schemaname = 'public' and tablename = 'executive_action_labels'`),
+    ).toEqual([
+      'executive_action_labels_action',
+      'executive_action_labels_issue',
+      'executive_action_labels_pkey',
+      'executive_action_labels_source_key_key',
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.executive_action_labels'::regclass and contype in ('c', 'f')`),
+    ).toEqual([
+      'executive_action_labels_executive_action_id_fkey',
+      'executive_action_labels_family_id_fkey',
+      'executive_action_labels_issue_id_fkey',
+      'executive_action_labels_method_check',
+      'executive_action_labels_quote_source_check',
+      'executive_action_labels_rubric_version_check',
+      'executive_action_labels_shape_check',
+    ]);
+    expect(
+      await namesOf(sql`select column_name as name from information_schema.columns
+        where table_schema = 'public' and table_name = 'executive_action_labels'
+          and column_name in ('yes_means', 'direction')`),
+    ).toEqual([]);
+  });
+
+  it('each check rejects a bad row, and deleting the action deletes its labels', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const family = await insertIssueFamily(db);
+    const actionId = newId();
+    await db.execute(
+      sql`insert into executive_actions (id, source_key, kind, scope, office_id, holder_conflict, title,
+                                         action_date, action_text, source_url, checked_at)
+          values (${actionId}::uuid, 'exec:US:executive_order:9100', 'executive_order', 'US',
+                  ${office.id}::uuid, false, 'Fixture order', '2025-03-14', 'Fixture words',
+                  'https://fixture.example.test/orders/', now())`,
+    );
+    type LabelValues = {
+      source_key: string;
+      executive_action_id: string;
+      issue_id: string;
+      family_id: string | null;
+      quote: string | null;
+      quote_source: string | null;
+      method: string;
+      rule_basis: string | null;
+      rubric_version: string | null;
+      model: string | null;
+    };
+    let n = 0;
+    const insert = (values: Partial<LabelValues>): Promise<unknown> => {
+      n += 1;
+      const row: LabelValues = {
+        source_key: `exec:US:executive_order:9100|${family.issueId}|${String(n)}`,
+        executive_action_id: actionId,
+        issue_id: family.issueId,
+        family_id: family.id,
+        quote: 'Fixture quote.',
+        quote_source: 'text',
+        method: 'two_pass',
+        rule_basis: null,
+        rubric_version: '2026.1',
+        model: 'fixture-model',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into executive_action_labels (id, source_key, executive_action_id, issue_id, family_id,
+                                                 quote, quote_source, method, rule_basis, rubric_version,
+                                                 model, checked_at)
+            values (${newId()}::uuid, ${row.source_key}, ${row.executive_action_id}::uuid, ${row.issue_id},
+                    ${row.family_id}::uuid, ${row.quote}, ${row.quote_source}, ${row.method},
+                    ${row.rule_basis}, ${row.rubric_version}, ${row.model}, now())`,
+      );
+    };
+    const TAG_ONLY: Partial<LabelValues> = {
+      method: 'tag_only',
+      family_id: null,
+      rubric_version: null,
+    };
+    const RULE: Partial<LabelValues> = {
+      method: 'rule',
+      family_id: null,
+      quote: null,
+      quote_source: null,
+      model: null,
+      rubric_version: null,
+      rule_basis: 'fixture-rule',
+    };
+    await insert({ source_key: 'fixture-label-1' });
+    await insert(TAG_ONLY);
+    await insert(RULE);
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from executive_action_labels`),
+    ).toEqual([{ n: 3 }]);
+    const cases: [Partial<LabelValues>, string][] = [
+      [{ source_key: 'fixture-label-1' }, 'executive_action_labels_source_key_key'],
+      [{ method: 'title_only' }, 'executive_action_labels_method_check'],
+      [{ quote_source: 'summary' }, 'executive_action_labels_quote_source_check'],
+      [{ family_id: null }, 'executive_action_labels_shape_check'],
+      [{ quote: null }, 'executive_action_labels_shape_check'],
+      [{ quote_source: 'title' }, 'executive_action_labels_shape_check'],
+      [{ rubric_version: null }, 'executive_action_labels_shape_check'],
+      [{ model: null }, 'executive_action_labels_shape_check'],
+      [{ rule_basis: 'fixture-rule' }, 'executive_action_labels_shape_check'],
+      [{ ...TAG_ONLY, family_id: family.id }, 'executive_action_labels_shape_check'],
+      [{ ...TAG_ONLY, model: null }, 'executive_action_labels_shape_check'],
+      [{ ...RULE, quote: 'Fixture quote.' }, 'executive_action_labels_shape_check'],
+      [{ ...RULE, model: 'fixture-model' }, 'executive_action_labels_shape_check'],
+      [{ ...RULE, rule_basis: null }, 'executive_action_labels_shape_check'],
+      [{ rubric_version: '2026' }, 'executive_action_labels_rubric_version_check'],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_key') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    expect(await violation(insert({ executive_action_id: newId() }))).toEqual({
+      code: '23503',
+      constraint: 'executive_action_labels_executive_action_id_fkey',
+    });
+    expect(await violation(insert({ issue_id: 'not-an-issue' }))).toEqual({
+      code: '23503',
+      constraint: 'executive_action_labels_issue_id_fkey',
+    });
+    expect(await violation(insert({ family_id: newId() }))).toEqual({
+      code: '23503',
+      constraint: 'executive_action_labels_family_id_fkey',
+    });
+    await db.execute(sql`delete from executive_actions where id = ${actionId}::uuid`);
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from executive_action_labels`),
+    ).toEqual([{ n: 0 }]);
   });
 });
 

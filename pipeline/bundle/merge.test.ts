@@ -4,6 +4,7 @@ import type { BGeometry, BOffice, BResult, BundleManifest, MeetingTime } from '@
 import { describe, expect, it } from 'vitest';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import type { Evidence } from '../lib/confidence.ts';
+import { UnknownFactFieldError } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
@@ -390,6 +391,77 @@ describe('placeholder offices', () => {
     );
     expect(out.dropped).toEqual({});
     expect(out.rows.offices[1]?.filing_fee_cents).toBe(45_000);
+  });
+});
+
+describe('body page and contact page facts (revision 21)', () => {
+  // Fixture values only: the host, the page and the link texts are made up.
+  const PAGE = 'https://fixture-county.example.test/board-of-commissioners';
+  const CONTACT = 'https://fixture-county.example.test/board-of-commissioners/contact';
+  const READ_ON = 'https://fixture-county.example.test/government';
+
+  function linkFact(field: 'body_page_url' | 'contact_url', value: string, quote: string): Fact {
+    return {
+      table: 'offices',
+      key: SLUG,
+      field,
+      value,
+      origin: 's09-local',
+      evidence: {
+        kind: 'page',
+        value,
+        source_url: READ_ON,
+        quote,
+        rule_citation: null,
+        checked_at: ago(2),
+      },
+    };
+  }
+
+  /** An office as a stage output parses it: a stage that writes neither link leaves both keys out. */
+  function stageOffice(slug: string): BOffice {
+    const written: Record<string, unknown> = { ...office(slug) };
+    delete written['body_page_url'];
+    delete written['contact_url'];
+    return BOfficeSchema.parse(written);
+  }
+
+  it('a link fact sets the link and its proof on an office whose stage wrote neither link', () => {
+    const owning = stageOffice(SLUG);
+    const other = stageOffice('zz-fixture-county-sheriff');
+    expect(Object.hasOwn(owning, 'body_page_url') || Object.hasOwn(owning, 'contact_url')).toBe(
+      false,
+    );
+    const out = mergeFacts(
+      rowsWith({ offices: [owning, other] }),
+      [
+        linkFact('body_page_url', PAGE, 'Board of Commissioners'),
+        linkFact('contact_url', CONTACT, 'Contact the Board'),
+      ],
+      ORIGINS,
+      NOW,
+    );
+    const [merged, untouched] = out.rows.offices;
+    expect(merged?.body_page_url).toBe(PAGE);
+    expect(merged?.contact_url).toBe(CONTACT);
+    expect(merged?.field_meta['body_page_url']).toEqual({
+      source_url: READ_ON,
+      quote: 'Board of Commissioners',
+      confidence: 'medium',
+      checked_at: ago(2),
+    });
+    expect(merged?.field_meta['contact_url']?.quote).toBe('Contact the Board');
+    expect(BOfficeSchema.safeParse(merged).success).toBe(true);
+    // An office with no link fact is left as its stage wrote it.
+    expect(untouched).toBe(other);
+    expect(out.conflicts).toBe(0);
+  });
+
+  it('a fact naming a column no office has still throws', () => {
+    const unknown: Fact = { ...linkFact('body_page_url', PAGE, 'Board'), field: 'body_page_link' };
+    expect(() =>
+      mergeFacts(rowsWith({ offices: [stageOffice(SLUG)] }), [unknown], ORIGINS, NOW),
+    ).toThrow(UnknownFactFieldError);
   });
 });
 

@@ -1,6 +1,8 @@
 import { z } from 'zod';
+import { DonorCategoryKindSchema } from '../bundle/money-schemas.ts';
 import { ISSUE_IDS } from '../design/issues.ts';
 import { InstantSchema, pageSchema } from './common.ts';
+import { MoneySourcesSchema } from './funding-sources.ts';
 import {
   CorrectionItemSchema,
   ReceiptLinkSchema,
@@ -168,6 +170,8 @@ export const MoneyPeriodSchema = z
     typeBreakdownRows: LinesSchema,
     registrantTotal: RenderedLineSchema.nullable(),
     individualsTotal: RenderedLineSchema.nullable(),
+    // D-946: where the money comes from in this period; null when neither giver row exists.
+    sources: MoneySourcesSchema.nullable(),
     groups: z.array(MoneyGroupSchema),
     ieNone: RenderedLineSchema.nullable(),
     noneItemUrls: z.object({
@@ -330,6 +334,8 @@ export const CommitteeDetailSchema = z
     registrant: z
       .object({ name: z.string(), issueCodes: z.array(z.string()).nullable() })
       .nullable(),
+    // D-946: the committee's own receipts by the givers' category per cycle, newest first.
+    sources: z.array(z.strictObject({ cycle: PeriodSchema, ...MoneySourcesSchema.shape })),
     stateLobbying: z.array(CommitteeStateLobbyingSchema),
     links: z.array(ReceiptLinkSchema),
     changes: z.array(CorrectionItemSchema),
@@ -393,6 +399,33 @@ export const MoneyMethodSchema = z
       )
       .nullable(),
     loaded: z.object({ version: z.string(), loadedAt: InstantSchema }).nullable(),
+    // D-946: the published donor scheme in sort order and each scope's split; null before a bundle carries it.
+    donorCategories: z
+      .object({
+        schemeVersion: z.string(),
+        categories: z.array(
+          z.object({
+            code: z.string(),
+            kind: DonorCategoryKindSchema,
+            name: z.string(),
+            basisCode: z.string(),
+            basisUrl: z.string(),
+          }),
+        ),
+        split: z.array(
+          z.object({
+            scope: MoneyScopeSchema,
+            cycle: PeriodSchema,
+            givers: z.enum(['individuals', 'committees']),
+            ruleBp: CountSchema,
+            modelBp: CountSchema,
+            reviewBp: CountSchema,
+            filedCodeBp: CountSchema,
+            notClassifiedBp: CountSchema,
+          }),
+        ),
+      })
+      .nullable(),
   })
   .meta({ id: 'MoneyMethod' });
 export type MoneyMethod = z.infer<typeof MoneyMethodSchema>;

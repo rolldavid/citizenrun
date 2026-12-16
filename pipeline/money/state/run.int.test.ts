@@ -1,7 +1,10 @@
 import {
   BDonorEntityNameSchema,
   BDonorEntitySchema,
+  BEntityTopicLinkSchema,
   BFinanceFilerLinkSchema,
+  BLabelChangeSchema,
+  BMoneyCategoryBreakdownSchema,
   BMoneyPersonCycleSchema,
   BMoneyReceiptSchema,
   BMoneyScopeSchema,
@@ -16,6 +19,7 @@ import type { RunContext, StageMeta } from '../../lib/runner.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { getTestBucket, resetStorage, testRunId } from '../../testing/setup.ts';
 import { BUILD_ENV } from '../build-testing.ts';
+import { stateFixtureTopicFiles } from '../__fixtures__/topics-state/zz-topics-state.ts';
 import type { BMoneyPersonCycle } from '../types.ts';
 import {
   fakeRepo,
@@ -25,12 +29,16 @@ import {
 } from './__fixtures__/fake/zz-fake-adapter.ts';
 import { writeFakeNicknames, writeFakeStageInputs } from './__fixtures__/fake/zz-fake-stage.ts';
 import {
+  STATE_TOPIC_MATCH_FILE,
+  STATE_TOPIC_QUEUE_FILE,
   StateLinkQueueFileSchema,
   StateRunReportSchema,
   moneyStateCommand,
   runMoneyState,
 } from './run.ts';
 import type { MoneyStateDeps } from './run.ts';
+import { StateTopicMatchReportSchema } from './topics-match.ts';
+import { StateTopicQueuesSchema } from './topics.ts';
 import type { StateAdapterEntry } from './types.ts';
 
 const NOW = '2026-06-01T12:00:00.000Z';
@@ -183,8 +191,13 @@ describe('money-state', { timeout: 60_000 }, () => {
       'money_receipts',
       'money_person_cycles',
       'money_scopes',
+      'money_category_breakdowns',
+      'entity_topic_links',
+      'label_changes',
       'queue-state-links.json',
       'report-state.json',
+      'queue-state-topics.json',
+      'report-topic-match.json',
     ]);
     expect(written?.checks).toContainEqual({
       name: 'donor_table',
@@ -323,6 +336,55 @@ describe('money-state', { timeout: 60_000 }, () => {
     expect(sha(again)).toEqual(sha(written));
   });
 
+  it('a fixture state run scans its reviewed donors by rule P and writes the topic rows, the queues and the match report', async () => {
+    const topicDeps = { ...deps(), topicFiles: () => stateFixtureTopicFiles('zz-state-run.yaml') };
+    const first = context();
+    await loadInputs(first.ctx, ['ZZ']);
+    expect((await runMoneyState(first.ctx, 'ZZ', topicDeps)).outcome).toBe('written');
+    const teachers = 'state:ZZ:fixture-teachers-union';
+    const builders = 'state:ZZ:fixture-builders-association';
+    const links = await rows('ZZ', 'entity_topic_links', BEntityTopicLinkSchema);
+    expect(links.map((l) => [l.source_key, l.status, l.basis, l.term, l.method])).toEqual([
+      [`${teachers}|schools`, 'listed', 'name', 'TEACHERS', 'term_scan'],
+    ]);
+    const changes = await rows('ZZ', 'label_changes', BLabelChangeSchema);
+    expect(changes.map((c) => [c.subject_key, c.old_value, c.reason])).toEqual([
+      [`${teachers}|schools`, null, 'owner_review'],
+    ]);
+    const queues = await json('ZZ', STATE_TOPIC_QUEUE_FILE, StateTopicQueuesSchema);
+    expect(queues.map((q) => [q.issue_id, q.state, q.counts])).toEqual([
+      ['rent-housing', 'ZZ', { queued: 1, listed: 0, rejected: 0 }],
+      ['schools', 'ZZ', { queued: 0, listed: 1, rejected: 0 }],
+      ['defund-israel', 'ZZ', { queued: 0, listed: 0, rejected: 0 }],
+    ]);
+    expect(queues[0]?.entries.map((e) => [e.entity_key, e.reason, e.matches])).toEqual([
+      [builders, 'new_hit', [{ term: 'BUILDERS', in: 'name' }]],
+    ]);
+    const match = await json('ZZ', STATE_TOPIC_MATCH_FILE, StateTopicMatchReportSchema);
+    expect(match).toMatchObject({
+      state: 'ZZ',
+      donors: 4,
+      scanned: 4,
+      issues_with_approved_block: 2,
+      matched: false,
+      checked_at: NOW,
+    });
+    expect(match.queued_by_issue['rent-housing']).toBe(1);
+    expect(match.listed_by_issue['schools']).toBe(1);
+    expect(JSON.stringify(match)).not.toContain('fixture');
+    // The run never sets the scope's topic switches: they stay as scopes.yaml has them.
+    const scopes = await rows('ZZ', 'money_scopes', BMoneyScopeSchema);
+    expect(scopes.map((s) => [s.topic_lines_live, s.topics_matched_on])).toEqual([[false, null]]);
+    // Nothing is written under reports/: the bundle copies the state's files there.
+    expect((await keys('reports/')).length).toBe(0);
+
+    // A second run reads the first one's rows: the listing is unchanged, so no change row.
+    const second = context();
+    expect((await runMoneyState(second.ctx, 'ZZ', topicDeps)).outcome).toBe('written');
+    expect(await rows('ZZ', 'label_changes', BLabelChangeSchema)).toEqual([]);
+    expect((await rows('ZZ', 'entity_topic_links', BEntityTopicLinkSchema)).length).toBe(1);
+  });
+
   it('a source_url on no official host fails source_url_host and keeps the last good output', async () => {
     const { ctx } = context();
     await loadInputs(ctx, ['ZZ']);
@@ -392,8 +454,8 @@ describe('money-state', { timeout: 60_000 }, () => {
     const zz = makeFakeEntry('ZZ', fakeAdapterData('ZZ'));
     const failing: StateAdapterEntry = {
       ...zz,
-      create() {
-        const adapter = zz.create();
+      create(classifier) {
+        const adapter = zz.create(classifier);
         return {
           ...adapter,
           filers: () => {
@@ -505,5 +567,142 @@ describe('money-state', { timeout: 60_000 }, () => {
       expect(row.type_breakdown).toBeNull();
       expect(row.total_receipts_cents).not.toBeNull();
     }
+  });
+});
+
+describe('the state run: donor categories (D-946)', () => {
+  it("writes each covered person window's breakdowns and the scope's split, with no name and no count under five", async () => {
+    const data = fakeAdapterData('ZZ');
+    // The classifier's two fields as an adapter yields them: Andrew's individuals by category with
+    // five contributors each, Beth's of two, Evan's from a source that cannot count.
+    const contributions = data.contributions.map((row) => {
+      if (row.contributorClass !== 'IND') return row;
+      if (row.filerId === 'ZZ-F-100') {
+        return row.reportId === 'R100-1'
+          ? { ...row, industryKey: 'naics-54', contributorsCapped: 5 }
+          : { ...row, industryKey: null, contributorsCapped: 5 };
+      }
+      if (row.filerId === 'ZZ-F-200')
+        return { ...row, industryKey: 'naics-54', contributorsCapped: 2 };
+      return { ...row, industryKey: 'naics-54', contributorsCapped: null };
+    });
+    const { ctx } = context();
+    await loadInputs(ctx, ['ZZ']);
+    const result = await runMoneyState(ctx, 'ZZ', deps(zzWith({}, { ...data, contributions })));
+    expect(result.outcome).toBe('written');
+    const breakdowns = await rows('ZZ', 'money_category_breakdowns', BMoneyCategoryBreakdownSchema);
+    expect(
+      breakdowns.map((b) => [
+        b.source_key,
+        b.withheld,
+        b.base_cents,
+        b.lines,
+        b.smaller_cents,
+        b.not_classified_cents,
+        b.agreement,
+      ]),
+    ).toEqual([
+      [
+        `cat|ZZ|2024|person|${ZZ_BETH}|committees`,
+        null,
+        150_000,
+        [{ code: 'ig-labor', cents: 150_000 }],
+        null,
+        0,
+        'no_second_source',
+      ],
+      [
+        `cat|ZZ|2024|person|${ZZ_BETH}|individuals`,
+        'few_contributors',
+        null,
+        [],
+        null,
+        null,
+        'no_second_source',
+      ],
+      [
+        `cat|ZZ|2026|person|${ZZ_EVAN}|individuals`,
+        'no_count',
+        null,
+        [],
+        null,
+        null,
+        'no_second_source',
+      ],
+      [
+        `cat|ZZ|2026|person|${ZZ_ANDREW}|committees`,
+        null,
+        574_999,
+        [
+          { code: 'ig-labor', cents: 99_999 },
+          { code: 'ig-business-assoc', cents: 105_000 },
+        ],
+        null,
+        370_000,
+        'no_second_source',
+      ],
+      [
+        `cat|ZZ|2026|person|${ZZ_ANDREW}|individuals`,
+        null,
+        50_000,
+        [{ code: 'naics-54', cents: 30_000 }],
+        null,
+        20_000,
+        'no_second_source',
+      ],
+    ]);
+    // Each giver kind links to the report of its latest dated row.
+    expect(
+      breakdowns.find((b) => b.source_key.endsWith(`${ZZ_ANDREW}|individuals`))?.source_url,
+    ).toBe('https://fixture.example/report/R100-2');
+    const scopes = await rows('ZZ', 'money_scopes', BMoneyScopeSchema);
+    expect(scopes[0]?.category_split).toEqual([
+      {
+        cycle: 2024,
+        givers: 'individuals',
+        rule_bp: 10_000,
+        model_bp: 0,
+        review_bp: 0,
+        filed_code_bp: 0,
+        not_classified_bp: 0,
+      },
+      {
+        cycle: 2024,
+        givers: 'committees',
+        rule_bp: 0,
+        model_bp: 0,
+        review_bp: 10_000,
+        filed_code_bp: 0,
+        not_classified_bp: 0,
+      },
+      {
+        cycle: 2026,
+        givers: 'individuals',
+        rule_bp: 6_364,
+        model_bp: 0,
+        review_bp: 0,
+        filed_code_bp: 0,
+        not_classified_bp: 3_636,
+      },
+      {
+        cycle: 2026,
+        givers: 'committees',
+        rule_bp: 0,
+        model_bp: 0,
+        review_bp: 3_565,
+        filed_code_bp: 0,
+        not_classified_bp: 6_435,
+      },
+    ]);
+    const text = JSON.stringify(breakdowns);
+    for (const name of ['FIXTURE', 'Fixture', 'Andrew']) expect(text).not.toContain(name);
+    const report = await json('ZZ', 'report-state.json', StateRunReportSchema);
+    expect(report.category_breakdowns).toEqual({
+      individuals: 1,
+      committees: 2,
+      withheld_few_contributors: 1,
+      withheld_no_count: 1,
+      below_zero: 0,
+    });
   });
 });

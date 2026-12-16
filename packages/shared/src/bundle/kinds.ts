@@ -4,6 +4,7 @@
 export * from './kinds-common.ts';
 export * from './kind-manifest.ts';
 export * from './money-schemas.ts';
+export * from './category-key.ts';
 export * from './records-schemas.ts';
 export * from './notice-contact.ts';
 export * from './record-report-export.ts';

@@ -1,0 +1,26 @@
+{
+  "state": "AK",
+  "counties": [
+    "02020",
+    "02130",
+    "02275"
+  ],
+  "captured_at": "2026-12-15T08:53:32.915Z",
+  "stage1_finished_at": "2026-12-14T04:58:44.306Z",
+  "stage2_finished_at": "2026-12-04T11:37:41.525Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 7,
+    "district_fallbacks": 3,
+    "geometry": 6,
+    "listing": 3,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state and the special districts census:141310, census:216548, census:249218 of the counties 02020, 02130, 02275.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none.",
+    "Left out the state district geometry row, over the fixture size limit alone; the special districts read no geometry of it."
+  ]
+}

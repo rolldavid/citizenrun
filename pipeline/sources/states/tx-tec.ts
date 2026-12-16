@@ -3,9 +3,11 @@
 // the state legislators' officeholder and speaker accounts and every specific-purpose committee
 // from `filers.csv`, and reads their contributions from the `contribs_##.csv` entries: an
 // organisation's row by its name as filed, an individual's row only into an in-memory total per
-// filer and contributor class. Rows the commission marks information-only are dropped. No row
-// carries a per-report link: every Texas row links to the scope's `state_site_url` (D-583). Only
-// the columns named below are ever read from a row (INV-75, INV-86).
+// filer, contributor class and category: the name and ZIP code are hashed and the employer and
+// occupation classified inside the reading function, then dropped (12b invariant 6; D-946). Rows
+// the commission marks information-only are dropped. No row carries a per-report link: every Texas
+// row links to the scope's `state_site_url` (D-583). Only the columns named below are ever read
+// from a row (INV-75, INV-86).
 import { pipeline } from 'node:stream/promises';
 import type { Readable } from 'node:stream';
 import { Transform } from 'node:stream';
@@ -17,12 +19,22 @@ import type { RunContext } from '../../lib/runner.ts';
 import { readZipSequential } from '../../lib/zip-stream.ts';
 import type { ZipEntryAction } from '../../lib/zip-stream.ts';
 import { AmountFormatError, parseCents } from '../../money/amounts.ts';
+import type { CategoryResult, ContributorHash } from '../../money/categories/classify.ts';
+import {
+  CategoryCentsTally,
+  IndividualSums,
+  countColumnReadable,
+  organisationProposal,
+  textColumnReadable,
+  unclassifiedStateClassifier,
+} from '../../money/state/rows-individuals.ts';
 import type {
   AdapterReport,
   Chamber,
   ContributorCategory,
   StateAdapterEntry,
   StateAdapterProfile,
+  StateClassifier,
   StateContributionRow,
   StateFiler,
   StateMoneyAdapter,
@@ -64,6 +76,45 @@ export const TX_CONTRIB_COLUMNS = [
   'contributorPersentTypeCd',
   'contributorNameOrganization',
 ] as const;
+/** An individual's name and ZIP code, hashed in memory to count contributors and dropped. */
+export const TX_COUNT_COLUMNS = {
+  first: 'contributorNameFirst',
+  last: 'contributorNameLast',
+  zip: 'contributorStreetPostalCode',
+} as const;
+/** An individual's employer and occupation, read for the classifier only where recorded. */
+export const TX_TEXT_COLUMNS = {
+  employer: 'contributorEmployer',
+  occupation: 'contributorOccupation',
+} as const;
+
+/** Which optional columns a read may take: the counting columns and the classifier's texts. */
+export type TxReadable = {
+  readonly count: boolean;
+  readonly employer: boolean;
+  readonly occupation: boolean;
+};
+
+/** The optional columns of a `contribs_##.csv` header the run may read, against the recorded one. */
+export function txReadable(
+  header: readonly string[],
+  recorded: readonly string[] | null,
+): TxReadable {
+  const present = new Set(header);
+  return {
+    count:
+      countColumnReadable(TX_COUNT_COLUMNS.last, present, recorded) &&
+      countColumnReadable(TX_COUNT_COLUMNS.first, present, recorded) &&
+      countColumnReadable(TX_COUNT_COLUMNS.zip, present, recorded),
+    employer: textColumnReadable(TX_TEXT_COLUMNS.employer, present, recorded),
+    occupation: textColumnReadable(TX_TEXT_COLUMNS.occupation, present, recorded),
+  };
+}
+
+/** What the row parser classifies with: the run's classifier and the columns it may read. */
+export type TxReader = { readonly classifier: StateClassifier; readonly readable: TxReadable };
+
+const NOTHING_READABLE: TxReadable = { count: false, employer: false, occupation: false };
 
 const FILER_ID = /^[0-9]{1,12}$/u;
 const REPORT_ID = /^[0-9]{1,12}$/u;
@@ -312,6 +363,9 @@ export type TxRowOutcome =
       date: string;
       amountCents: number;
       contributorClass: string;
+      category: CategoryResult;
+      contributor: ContributorHash | null;
+      counted: boolean;
     }
   | { kind: 'drop'; reason: string }
   | { kind: 'skip' };
@@ -327,15 +381,23 @@ function centsOf(text: string): number | null {
   }
 }
 
+function optional(row: Readonly<Record<string, string>>, column: string): string | null {
+  const value = (field(row, column) ?? '').trim();
+  return value === '' ? null : value;
+}
+
 /**
  * One contribution row: an unwanted filer or a date outside the window is skipped unread; an
- * information-only row is dropped; an organisation's row is named, an individual's is a total's
- * part with no name; any other class is yielded with no name, so the run reports the code.
+ * information-only row is dropped; an organisation's row is named with the classifier's proposal,
+ * an individual's is a total's part with no name: its name and ZIP code hashed and its employer and
+ * occupation classified here, then dropped; any other class is yielded with no name, so the run
+ * reports the code.
  */
 export function parseTxContribution(
   row: Readonly<Record<string, string>>,
   window: StateWindow,
   wanted: ReadonlySet<string>,
+  reader: TxReader = { classifier: unclassifiedStateClassifier(), readable: NOTHING_READABLE },
 ): TxRowOutcome {
   const filerIdText = field(row, 'filerIdent');
   if (filerIdText === undefined) {
@@ -379,7 +441,34 @@ export function parseTxContribution(
   const contributorClass = (read['contributorPersentTypeCd'] ?? '').trim();
   const category = Object.hasOwn(CLASSES, contributorClass) ? CLASSES[contributorClass] : undefined;
   if (category === 'individual') {
-    return { kind: 'individual', filerId, reportId, date, amountCents, contributorClass };
+    const { classifier, readable } = reader;
+    let contributor: ContributorHash | null = null;
+    if (readable.count) {
+      const name = [optional(row, TX_COUNT_COLUMNS.first), optional(row, TX_COUNT_COLUMNS.last)]
+        .filter((part): part is string => part !== null)
+        .join(' ');
+      contributor = name === '' ? null : classifier.hash(name, optional(row, TX_COUNT_COLUMNS.zip));
+    }
+    const result = classifier.classify(
+      {
+        kind: 'individual',
+        employer: readable.employer ? optional(row, TX_TEXT_COLUMNS.employer) : null,
+        occupation: readable.occupation ? optional(row, TX_TEXT_COLUMNS.occupation) : null,
+      },
+      contributor,
+      amountCents,
+    );
+    return {
+      kind: 'individual',
+      filerId,
+      reportId,
+      date,
+      amountCents,
+      contributorClass,
+      category: result,
+      contributor,
+      counted: readable.count,
+    };
   }
   let organisationName: string | null = null;
   if (category === 'organisation') {
@@ -388,7 +477,16 @@ export function parseTxContribution(
   }
   return {
     kind: 'named',
-    row: { filerId, reportId, date, amountCents, contributorClass, organisationName },
+    row: {
+      filerId,
+      reportId,
+      date,
+      amountCents,
+      contributorClass,
+      organisationName,
+      industryKey: organisationProposal(reader.classifier, organisationName, amountCents),
+      contributorsCapped: null,
+    },
   };
 }
 
@@ -497,7 +595,11 @@ function refusal(result: Exclude<StreamResult, { kind: 'streamed' }>): Error {
   }
 }
 
-export type TxAdapterDeps = { readonly sources?: () => Promise<readonly SourceEntry[]> };
+export type TxAdapterDeps = {
+  readonly sources?: () => Promise<readonly SourceEntry[]>;
+  /** The run's classifier pass; one that classifies nothing when absent. */
+  readonly classifier?: StateClassifier;
+};
 
 type TxTecAdapter = StateMoneyAdapter & { report(): AdapterReport };
 
@@ -506,16 +608,11 @@ type Pass = {
   readonly onEntry: (name: string, open: () => Readable) => Promise<'consume' | 'skip' | 'stop'>;
 };
 
-type IndividualTotal = {
-  cents: number;
-  rows: number;
-  lastDate: string;
-  lastReport: string;
-};
-
 /** One fresh `tx-tec` adapter: it remembers its header checks and its counts. */
 export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
   const loadRegister = deps.sources ?? (() => loadSources());
+  const classifier = deps.classifier ?? unclassifiedStateClassifier();
+  const tally = new CategoryCentsTally();
   let entry: Promise<SourceEntry | null> | null = null;
   const unrecordedLogged = new Set<string>();
   let today: string | null = null;
@@ -656,10 +753,16 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
         throw new TxTecError('window_rule_unsupported');
       }
       await checkRecorded(ctx, TX_CONTRIBS_RECORDED, TX_CONTRIB_COLUMNS);
+      const recordedColumns =
+        (await sourceEntry())?.files?.find((file) => file.name === TX_CONTRIBS_RECORDED)?.columns ??
+        null;
       const started = performance.now();
       const wanted: ReadonlySet<string> = new Set(window.filerIds);
       const named: StateContributionRow[] = [];
-      const totals = new Map<string, IndividualTotal>();
+      const sums = new IndividualSums(tally);
+      const reader: { current: TxReader } = {
+        current: { classifier, readable: NOTHING_READABLE },
+      };
       const counts: CsvCounts = { csvErrors: 0 };
       const pass: { consumed: number; rows: number; missing: string | null } = {
         consumed: 0,
@@ -675,9 +778,12 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
           pass.missing = await readEntry(
             open(),
             counts,
-            missingOf(TX_CONTRIB_COLUMNS),
+            (header) => {
+              reader.current = { classifier, readable: txReadable(header, recordedColumns) };
+              return missingOf(TX_CONTRIB_COLUMNS)(header);
+            },
             (record) => {
-              const outcome = parseTxContribution(record, window, wanted);
+              const outcome = parseTxContribution(record, window, wanted, reader.current);
               if (outcome.kind === 'skip') {
                 return;
               }
@@ -698,30 +804,19 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
                   }
                   named.push(outcome.row);
                   return;
-                case 'individual': {
-                  const key = JSON.stringify([outcome.filerId, outcome.contributorClass]);
-                  const known = totals.get(key);
-                  if (known === undefined) {
-                    totals.set(key, {
-                      cents: outcome.amountCents,
-                      rows: 1,
-                      lastDate: outcome.date,
-                      lastReport: outcome.reportId,
-                    });
-                    return;
-                  }
-                  known.cents += outcome.amountCents;
-                  known.rows += 1;
-                  if (
-                    outcome.date > known.lastDate ||
-                    (outcome.date === known.lastDate &&
-                      byteOrder(outcome.reportId, known.lastReport) > 0)
-                  ) {
-                    known.lastDate = outcome.date;
-                    known.lastReport = outcome.reportId;
-                  }
+                case 'individual':
+                  sums.add({
+                    filerId: outcome.filerId,
+                    contributorClass: outcome.contributorClass,
+                    reportId: outcome.reportId,
+                    date: outcome.date,
+                    amountCents: outcome.amountCents,
+                    category: outcome.category,
+                    classified: true,
+                    contributor: outcome.contributor,
+                    counted: outcome.counted,
+                  });
                   return;
-                }
               }
             },
           );
@@ -750,25 +845,7 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
         });
       }
       yield* named;
-      const ordered = [...totals.entries()]
-        .map(([key, total]) => {
-          const [filerId, contributorClass] = JSON.parse(key) as [string, string];
-          return { filerId, contributorClass, total };
-        })
-        .sort(
-          (a, b) =>
-            byteOrder(a.filerId, b.filerId) || byteOrder(a.contributorClass, b.contributorClass),
-        );
-      for (const { filerId, contributorClass, total } of ordered) {
-        yield {
-          filerId,
-          reportId: total.lastReport,
-          date: total.lastDate,
-          amountCents: total.cents,
-          contributorClass,
-          organisationName: null,
-        };
-      }
+      yield* sums.rows();
     },
 
     report() {
@@ -792,6 +869,7 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
           .filter(([, count]) => count > 0)
           .sort(([a], [b]) => byteOrder(a, b))
           .map(([reason, count]) => ({ reason, count })),
+        categoryCents: tally.snapshot(),
       };
     },
   };
@@ -802,5 +880,5 @@ export const txTecEntry: StateAdapterEntry = {
   id: 'tx-tec',
   state: 'TX',
   profile: txTecProfile,
-  create: () => makeTxTecAdapter(),
+  create: (classifier) => makeTxTecAdapter({ classifier }),
 };

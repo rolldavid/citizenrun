@@ -2,6 +2,7 @@ import type { PersonDetail } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import { buildPerson, fundingInline, personHasFunding } from './person.build';
+import * as personFixtures from './person.fixtures';
 import { personOfficeholder } from './person.fixtures';
 import { showsSolicitingControl } from './soliciting';
 
@@ -30,7 +31,7 @@ function build(person: PersonDetail, help: object | null) {
 }
 
 describe('entry rows when soliciting', () => {
-  it('is true exactly when help is set', () => {
+  it('showsSolicitingControl is true exactly when help is set', () => {
     for (const donate of [null, SET]) {
       for (const volunteer of [null, SET]) {
         for (const help of [null, SET]) {
@@ -40,6 +41,37 @@ describe('entry rows when soliciting', () => {
         }
       }
     }
+  });
+
+  it('the person fixtures agree', () => {
+    // The page's own states, which the screen registry lists under c-slug. The states of its Record
+    // and Funding blocks load the screens with them, so the dom suite checks them
+    // (conventions/no-donate.test.tsx, 'entry rows when soliciting').
+    const ready = Object.entries(personFixtures).flatMap(([name, vm]) =>
+      vm.status === 'ready' ? [{ name, data: vm.data }] : [],
+    );
+    expect(ready).not.toEqual([]);
+    for (const { name, data } of ready) {
+      // The page's own links, and the help the person's record sends.
+      expect(data.soliciting, name).toBe(
+        showsSolicitingControl({ links: data.links, help: data.person.help }),
+      );
+    }
+  });
+
+  it('soliciting empties both sections', () => {
+    const both: PersonDetail = {
+      ...CAROL,
+      record: { coverage: 'covered', countedVotes: 40, topicsWithCounts: 1 },
+    };
+    const built = build(both, SET);
+    expect(built.soliciting).toBe(true);
+    expect(built.record).toEqual({ href: '/c/carol-wynn/record', section: null });
+    expect(built.funding).toEqual({ href: '/c/carol-wynn/funding', section: null });
+    // Without "I'll help" both sections are read inline.
+    const inline = build(both, null);
+    expect(inline.record?.section).not.toBeNull();
+    expect(inline.funding?.section).toEqual(SECTION);
   });
 
   it('with "I\'ll help" the page shows the entry row and reads no section', () => {

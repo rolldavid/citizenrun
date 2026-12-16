@@ -1,24 +1,49 @@
 // The state funding run (PIPE-money-state): stage `s07-money-state`, one state's scope per run.
 // It refuses a state without a registered adapter, a scopes.yaml entry or a reviewed donor table
 // before it reads the bucket or makes a request (PC12B-32), then joins, windows, reads the
-// adapter, builds the six state tables, the link queue and a run report, and writes them through
-// the runner. Logs carry counts, state codes, stage ids, filer ids and person keys only.
+// adapter through one pass of the contributor classifier (D-946), builds the six state tables,
+// the person windows' category breakdowns and the scope's category split, the link queue and a
+// run report, and writes them through the runner. Logs carry counts, state codes, stage ids,
+// filer ids and person keys only.
 import { looksPersonal } from '@citizenrun/shared';
 import {
   BDonorEntityNameSchema,
   BDonorEntitySchema,
+  BEntityTopicLinkSchema,
   BFinanceFilerLinkSchema,
+  BLabelChangeSchema,
+  BMoneyCategoryBreakdownSchema,
   BMoneyPersonCycleSchema,
   BMoneyReceiptSchema,
   BMoneyScopeSchema,
 } from '@citizenrun/shared/kinds';
+import type { BMoneyCategoryBreakdown } from '@citizenrun/shared/kinds';
 import { hostAllowed } from '@citizenrun/shared/record';
 import { z } from 'zod';
+import { bucketKeys } from '../../lib/bucket.ts';
 import { loadFundingFiles } from '../../lib/data-files.ts';
+import { loadCategoryFiles } from '../../lib/data-files-categories.ts';
+import type { CategoryFiles } from '../../lib/data-files-categories.ts';
 import { repoRoot as defaultRepoRoot } from '../../lib/paths.ts';
-import { runStage } from '../../lib/runner.ts';
+import {
+  StageOutputMismatchError,
+  StageOutputMissingError,
+  readStageMeta,
+  readStageRows,
+  runStage,
+} from '../../lib/runner.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../../lib/runner.ts';
+import { openClassifier } from '../categories/classify.ts';
+import {
+  committeeCentsOf,
+  schemeIndex,
+  stateBreakdownRows,
+  stateCategorySplit,
+  stateCells,
+} from '../categories/state.ts';
+import type { CycleMethodCents } from '../categories/state.ts';
 import { writeStageRows } from '../inputs.ts';
+import type { BEntityTopicLink } from '../topics.ts';
 import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
 import { loadNicknamePairs, loadStateDonorTable, loadStatePersons } from './inputs.ts';
 import type { StateDonorTable, StatePerson } from './inputs.ts';
@@ -28,11 +53,15 @@ import {
   DonorTableConflict,
   buildStateReceipts,
   classify,
+  donorCategoryIndex,
   donorIndex,
   inStateWindow,
+  latestDatedRow,
   personTotals,
   stateDonorEntities,
+  withReviewedCategories,
 } from './rows.ts';
+import type { ClassifiedRow } from './rows.ts';
 import type { PersonTotals } from './rows.ts';
 import {
   ProfileInvalidError,
@@ -41,7 +70,16 @@ import {
   stateScopeRow,
   windowsFor,
 } from './scope.ts';
+import { StateTopicMatchReportSchema, matchReport } from './topics-match.ts';
+import {
+  StateTopicQueuesSchema,
+  loadStateTopicFiles,
+  stateTopicStep,
+  topicPages,
+} from './topics.ts';
+import type { StateTopicFiles, StateTopicQueueFile } from './topics.ts';
 import type {
+  CategoryCents,
   LinksFileEntry,
   StateAdapterEntry,
   StateContributionRow,
@@ -54,6 +92,13 @@ import type {
 export type MoneyStateDeps = {
   readonly repoRoot: string;
   readonly adapters: readonly StateAdapterEntry[];
+  /**
+   * The donor category files (D-946); the repository's data folder when absent, since the run's
+   * fixture repositories carry none.
+   */
+  readonly categoryFiles?: () => Promise<CategoryFiles>;
+  /** Rule P's topic files (PIPE-money-topics step 2b); the repository's by default. */
+  readonly topicFiles?: (repoRoot: string) => StateTopicFiles;
 };
 
 export type MoneyStateResult = {
@@ -87,15 +132,24 @@ const FILES = {
   receipts: 'money_receipts',
   personCycles: 'money_person_cycles',
   scopes: 'money_scopes',
+  breakdowns: 'money_category_breakdowns',
+  topicLinks: 'entity_topic_links',
+  labelChanges: 'label_changes',
 } as const;
 
 const QUEUE_FILE = 'queue-state-links.json';
 const REPORT_FILE = 'report-state.json';
+/** Every issue's topic queue for the state (PIPE-money-topics step 2b). */
+export const STATE_TOPIC_QUEUE_FILE = 'queue-state-topics.json';
+/** The state's topic match report (PIPE-money-topics step 8b). */
+export const STATE_TOPIC_MATCH_FILE = 'report-topic-match.json';
 
 function resolveDeps(deps: Partial<MoneyStateDeps> | undefined): MoneyStateDeps {
   return {
     repoRoot: deps?.repoRoot ?? defaultRepoRoot(),
     adapters: deps?.adapters ?? STATE_ADAPTERS,
+    categoryFiles: deps?.categoryFiles ?? (() => loadCategoryFiles()),
+    topicFiles: deps?.topicFiles ?? loadStateTopicFiles,
   };
 }
 
@@ -107,6 +161,7 @@ type Ready = {
   readonly scopeEntry: StateScopeEntry;
   readonly table: StateDonorTable & { readonly reviewedOn: string };
   readonly links: readonly LinksFileEntry[];
+  readonly topicFiles: () => StateTopicFiles;
 };
 type Refusal = { readonly reason: NonNullable<MoneyStateResult['reason']> };
 
@@ -135,6 +190,7 @@ function precondition(state: string, deps: MoneyStateDeps): Ready | Refusal {
     scopeEntry,
     table: { ...table, reviewedOn: table.reviewedOn },
     links: funding.links.filter((link) => link.scope === state),
+    topicFiles: () => (deps.topicFiles ?? loadStateTopicFiles)(deps.repoRoot),
   };
 }
 
@@ -223,6 +279,9 @@ export const StateRunReportSchema = z.strictObject({
   person_cycles: Counts,
   races_pending: Count,
   requests: Count,
+  // Rows written per giver kind and withheld kind, and windows left out; never a contributor count.
+  category_breakdowns: Counts,
+  category_unknown_codes: Count,
 });
 export type StateRunReport = z.infer<typeof StateRunReportSchema>;
 
@@ -303,6 +362,44 @@ async function collect<T>(iterable: AsyncIterable<T>): Promise<T[]> {
   return out;
 }
 
+/** The state's last complete topic rows and queues, read before this run writes; none when absent. */
+async function previousTopicOutput(
+  ctx: RunContext,
+  state: string,
+): Promise<{ links: BEntityTopicLink[]; queues: StateTopicQueueFile[] }> {
+  const listed = new Set(
+    (await readStageMeta(ctx.bucket, STAGE_ID, state))?.files.map((file) => file.name) ?? [],
+  );
+  const links: BEntityTopicLink[] = [];
+  let queues: StateTopicQueueFile[] = [];
+  try {
+    if (listed.has(FILES.topicLinks)) {
+      for await (const row of readStageRows(
+        ctx.bucket,
+        STAGE_ID,
+        state,
+        FILES.topicLinks,
+        BEntityTopicLinkSchema,
+      )) {
+        links.push(row);
+      }
+    }
+    if (listed.has(STATE_TOPIC_QUEUE_FILE)) {
+      queues =
+        (await ctx.bucket.getJson(
+          bucketKeys.stageOut(STAGE_ID, state, STATE_TOPIC_QUEUE_FILE),
+          StateTopicQueuesSchema,
+        )) ?? [];
+    }
+  } catch (error) {
+    if (error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError) {
+      return { links: [], queues: [] };
+    }
+    throw error;
+  }
+  return { links, queues };
+}
+
 // ---------------------------------------------------------------------------------------------
 // The stage
 
@@ -320,12 +417,23 @@ function stopped(checks: readonly Check[]): StageResult {
   return { files: [], checks: [...checks], datasets: {} };
 }
 
+function addCents(a: CategoryCents, b: CategoryCents, sign = 1): CategoryCents {
+  return {
+    rule: a.rule + sign * b.rule,
+    model: a.model + sign * b.model,
+    none: a.none + sign * b.none,
+  };
+}
+
+const NO_CENTS: CategoryCents = { rule: 0, model: 0, none: 0 };
+
 /** Builds and writes one state's scope; a failed blocking check writes nothing. */
 async function buildState(
   ctx: RunContext,
   state: string,
   opts: StageOptions,
   ready: Ready,
+  categoryFiles: () => Promise<CategoryFiles>,
 ): Promise<StageResult> {
   const { entry, scopeEntry, table } = ready;
   const { profile } = entry;
@@ -363,8 +471,12 @@ async function buildState(
     throw error;
   }
 
-  // Step 3: the adapter, the join, the used links and the windows.
-  const adapter = entry.create();
+  // Step 3: the adapter, through one pass of the contributor classifier (D-946), the join, the used
+  // links and the windows.
+  const donorFiles = await categoryFiles();
+  const scheme = schemeIndex(donorFiles);
+  const classifier = await openClassifier(ctx, { id: `state-${state}` }, { files: donorFiles });
+  const adapter = entry.create(classifier);
   const adapterFailed = (error: unknown): StageResult =>
     stopped([
       ...checks,
@@ -412,9 +524,17 @@ async function buildState(
   }
   const contributions: StateContributionRow[] = [];
   const spendingRows: StateSpendingRow[] = [];
+  // The individuals' cents by method each window's read added, summed per cycle (category_split).
+  const individualCents = new Map<number, CategoryCents>();
   try {
     for (const window of windows) {
+      const before = adapter.report().categoryCents;
       contributions.push(...(await collect(adapter.contributions(ctx, window))));
+      const added = addCents(adapter.report().categoryCents, before, -1);
+      individualCents.set(
+        window.cycle,
+        addCents(individualCents.get(window.cycle) ?? NO_CENTS, added),
+      );
       if (adapter.spending !== undefined) {
         spendingRows.push(...(await collect(adapter.spending(ctx, window))));
       }
@@ -423,6 +543,7 @@ async function buildState(
     return adapterFailed(error);
   }
   const adapterReport = adapter.report();
+  await classifier.finish();
 
   // Step 4: build.
   const classified = classify(contributions, profile);
@@ -456,12 +577,11 @@ async function buildState(
   const byChamber = rule === 'election_cycle_by_chamber';
   const totalsMemo = new Map<string, PersonTotals>();
   let negativeTotal = 0;
-  const totalsOf = (personKey: string, cycle: number): PersonTotals => {
-    const memoKey = JSON.stringify([personKey, cycle]);
-    const known = totalsMemo.get(memoKey);
-    if (known !== undefined) {
-      return known;
-    }
+  /** The person's linked filers of the cycle and the window that reads them. */
+  const personWindow = (
+    personKey: string,
+    cycle: number,
+  ): { filerIds: string[]; window: StateWindow | undefined } => {
     const filerIds = links
       .filter((link) => link.personKey === personKey && link.cycle === cycle)
       .map((link) => link.filerId);
@@ -470,6 +590,15 @@ async function buildState(
       (w) =>
         w.cycle === cycle && w.chamber === chamber && filerIds.some((f) => w.filerIds.includes(f)),
     );
+    return { filerIds, window };
+  };
+  const totalsOf = (personKey: string, cycle: number): PersonTotals => {
+    const memoKey = JSON.stringify([personKey, cycle]);
+    const known = totalsMemo.get(memoKey);
+    if (known !== undefined) {
+      return known;
+    }
+    const { filerIds, window } = personWindow(personKey, cycle);
     const totals =
       window === undefined ? NO_TOTALS : personTotals(filerIds, window, classified.rows);
     if (totals.totalCents === null && totals.rows > 0) {
@@ -491,6 +620,20 @@ async function buildState(
   });
   const financeLinks = stateFinanceLinks(state, links, now);
   const { entities, names } = stateDonorEntities(table, state);
+  // PIPE-money-topics steps 2b and 8b: rule P over the reviewed donors, and the match report.
+  const topicFiles = ready.topicFiles();
+  const previousTopics = await previousTopicOutput(ctx, state);
+  const rubric = { blocks: topicFiles.blocks, issueIds: topicFiles.issueIds };
+  const topics = await stateTopicStep(
+    state,
+    table.donors,
+    rubric,
+    topicFiles.decisions,
+    topicFiles.identityTerms,
+    topicPages(ctx),
+    { now, previousLinks: previousTopics.links, previousQueues: previousTopics.queues },
+  );
+  const topicMatch = matchReport(state, topics.donors, rubric, topics.queues, topics.links, now);
   const periods = new Map<
     number,
     { summaryThrough: string | null; spendingThrough: string | null }
@@ -517,10 +660,84 @@ async function buildState(
     periods.set(window.cycle, period);
   }
   const scopeRow = stateScopeRow({ state, entry: scopeEntry, personCycles, periods, now });
-  const scopes = scopeRow === null ? [] : [scopeRow];
+
+  // The category breakdowns of each covered person window and the scope's split (D-946).
+  const categorised = withReviewedCategories(classified.rows, donorCategoryIndex(table));
+  const rowsOfWindow = (filerIds: readonly string[], window: StateWindow): ClassifiedRow[] => {
+    const filers = new Set(filerIds);
+    return categorised.filter(
+      (row) => filers.has(row.filerId) && inStateWindow(window, row.filerId, row.date),
+    );
+  };
+  const receiptOf = (rows: readonly ClassifiedRow[]): string => {
+    const latest = latestDatedRow(rows);
+    return latest === null
+      ? scopeEntry.state_site_url
+      : (profile.reportUrl(latest.reportId, latest.filerId) ?? scopeEntry.state_site_url);
+  };
+  const breakdowns: BMoneyCategoryBreakdown[] = [];
+  const breakdownCounts: Record<string, number> = {
+    individuals: 0,
+    committees: 0,
+    withheld_few_contributors: 0,
+    withheld_no_count: 0,
+    below_zero: 0,
+  };
+  let unknownCodes = 0;
+  for (const personCycle of personCycles) {
+    if (personCycle.coverage !== 'covered') continue;
+    const { filerIds, window } = personWindow(personCycle.person_key, personCycle.cycle);
+    if (window === undefined) continue;
+    const rows = rowsOfWindow(filerIds, window);
+    const cells = stateCells(rows, scheme);
+    unknownCodes += cells.unknownCodes;
+    if (cells.individuals?.kind === 'negative' || cells.committees === 'negative') {
+      breakdownCounts['below_zero'] = (breakdownCounts['below_zero'] ?? 0) + 1;
+    }
+    const written = stateBreakdownRows({
+      scope: state,
+      cycle: personCycle.cycle,
+      personKey: personCycle.person_key,
+      cells,
+      schemeVersion: donorFiles.scheme.scheme_version,
+      sourceUrl: {
+        individuals: receiptOf(rows.filter((row) => row.category === 'individual')),
+        committees: receiptOf(
+          rows.filter((row) => row.category === 'organisation' || row.category === 'party_caucus'),
+        ),
+      },
+      checkedAt: now,
+    });
+    for (const row of written) {
+      const key = row.withheld === null ? row.givers : `withheld_${row.withheld}`;
+      breakdownCounts[key] = (breakdownCounts[key] ?? 0) + 1;
+    }
+    breakdowns.push(...written);
+  }
+  breakdowns.sort((a, b) =>
+    a.source_key < b.source_key ? -1 : a.source_key > b.source_key ? 1 : 0,
+  );
+  const perCycle = new Map<number, CycleMethodCents>();
+  for (const window of windows) {
+    const known = perCycle.get(window.cycle);
+    const committees = committeeCentsOf(rowsOfWindow(window.filerIds, window), scheme);
+    perCycle.set(window.cycle, {
+      cycle: window.cycle,
+      individuals: individualCents.get(window.cycle) ?? NO_CENTS,
+      committees: {
+        review: (known?.committees.review ?? 0) + committees.review,
+        none: (known?.committees.none ?? 0) + committees.none,
+      },
+    });
+  }
+  const split = stateCategorySplit([...perCycle.values()]).filter((entry) =>
+    (scopeRow?.cycles ?? []).includes(entry.cycle),
+  );
+  const scopes =
+    scopeRow === null ? [] : [{ ...scopeRow, category_split: split.length > 0 ? split : null }];
 
   // Step 5: checks.
-  const offHost = built.receipts
+  const offHost = [...built.receipts, ...breakdowns]
     .filter((row) => !hostAllowed(row.source_url, scopeEntry.official_hosts))
     .map((row) => row.source_key);
   checks.push(
@@ -535,6 +752,9 @@ async function buildState(
     { file: FILES.receipts, rows: built.receipts, schema: BMoneyReceiptSchema },
     { file: FILES.personCycles, rows: personCycles, schema: BMoneyPersonCycleSchema },
     { file: FILES.scopes, rows: scopes, schema: BMoneyScopeSchema },
+    { file: FILES.breakdowns, rows: breakdowns, schema: BMoneyCategoryBreakdownSchema },
+    { file: FILES.topicLinks, rows: topics.links, schema: BEntityTopicLinkSchema },
+    { file: FILES.labelChanges, rows: topics.changes, schema: BLabelChangeSchema },
   ] as const;
   const schemaFailures = rowSchemaFailures(rowFiles);
   checks.push(
@@ -602,6 +822,8 @@ async function buildState(
     person_cycles: countBy(personCycles, (row) => row.coverage, ['covered', 'race_pending']),
     races_pending: racesPending.length,
     requests: adapterReport.requests,
+    category_breakdowns: breakdownCounts,
+    category_unknown_codes: unknownCodes,
   };
 
   // Step 6: write, rows sorted by source_key, keys in schema order (the schema's parse).
@@ -612,6 +834,9 @@ async function buildState(
     await writeStageRows(opts.out, FILES.receipts, BMoneyReceiptSchema, built.receipts),
     await writeStageRows(opts.out, FILES.personCycles, BMoneyPersonCycleSchema, personCycles),
     await writeStageRows(opts.out, FILES.scopes, BMoneyScopeSchema, scopes),
+    await writeStageRows(opts.out, FILES.breakdowns, BMoneyCategoryBreakdownSchema, breakdowns),
+    await writeStageRows(opts.out, FILES.topicLinks, BEntityTopicLinkSchema, topics.links),
+    await writeStageRows(opts.out, FILES.labelChanges, BLabelChangeSchema, topics.changes),
   ];
   const { out } = opts;
   if (out.writeJson === undefined) {
@@ -620,7 +845,21 @@ async function buildState(
   files.push(
     await out.writeJson(QUEUE_FILE, queue, StateLinkQueueFileSchema),
     await out.writeJson(REPORT_FILE, report, StateRunReportSchema),
+    await out.writeJson(STATE_TOPIC_QUEUE_FILE, topics.queues, StateTopicQueuesSchema),
+    await out.writeJson(STATE_TOPIC_MATCH_FILE, topicMatch, StateTopicMatchReportSchema),
   );
+  ctx.log.info('money_state.topics', {
+    state,
+    hits: topics.report.hits,
+    droppedByExclusion: topics.report.droppedByExclusion,
+    skippedPersonal: topics.report.skippedPersonal,
+    withdrawnWithoutBasis: topics.report.withdrawnWithoutBasis,
+    grounded: topics.report.groundings.grounded,
+    ungrounded: topics.report.groundings.ungrounded,
+    copyMissing: topics.report.groundings.copy_missing + topics.report.groundings.copy_hash_differs,
+    links: topics.links.length,
+    matched: topicMatch.matched,
+  });
   return { files, checks, datasets: { ...adapterReport.datasets } };
 }
 
@@ -638,7 +877,14 @@ function makeStage(
       if ('reason' in ready) {
         throw new MoneyStateRefusedError(ready.reason);
       }
-      const result = await buildState(ctx, state, opts, ready);
+      const deps = depsOf();
+      const result = await buildState(
+        ctx,
+        state,
+        opts,
+        ready,
+        deps.categoryFiles ?? (() => loadCategoryFiles()),
+      );
       onResult(result);
       return result;
     },

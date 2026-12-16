@@ -1,0 +1,42 @@
+{
+  "format": "gbdt-v1",
+  "name": "fixture_tiny",
+  "version": "20270101-0000000",
+  "lightgbm_version": "4.7.0",
+  "objective": "binary sigmoid:1",
+  "sigmoid": 1,
+  "quantile_alpha": null,
+  "num_tree_per_iteration": 1,
+  "average_output": false,
+  "feature_names": ["x_num", "x_zero", "x_cat"],
+  "categories": { "x_cat": ["post", "run_against", "deadline", "results"] },
+  "trees": [
+    {
+      "split_feature": 0,
+      "decision_type": "<=",
+      "threshold": 0.5,
+      "default_left": true,
+      "missing_type": "NaN",
+      "left_child": { "leaf_value": 0.1 },
+      "right_child": {
+        "split_feature": 2,
+        "decision_type": "==",
+        "threshold": [1, 2],
+        "default_left": false,
+        "missing_type": "NaN",
+        "left_child": { "leaf_value": 0.3 },
+        "right_child": { "leaf_value": -0.2 }
+      }
+    },
+    {
+      "split_feature": 1,
+      "decision_type": "<=",
+      "threshold": 1.0,
+      "default_left": false,
+      "missing_type": "Zero",
+      "left_child": { "leaf_value": 0.05 },
+      "right_child": { "leaf_value": -0.05 }
+    },
+    { "leaf_value": 0.02 }
+  ]
+}

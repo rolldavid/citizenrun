@@ -4,14 +4,18 @@
 // the registration rules in order (count, labels, publisher, licence). An accepted layer becomes a
 // data/boundary_sources.yaml entry; every rejected candidate is listed with its rule in
 // reports/wards/<ST>.ndjson.gz. A layer is registered only by these rules, never by judgement.
+// A run may have a deadline: it starts no candidate or layer after it, and the state's journal
+// (reports/wards/<ST>.journal.json) keeps the candidates searched so far and every layer accepted,
+// so the next run goes on where this one stopped and registers the accepted layers again.
 import type { Readable } from 'node:stream';
 import { SafeUrlSchema } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { z } from 'zod';
 import { registrableDomain } from '../../crawlers/discover.ts';
+import { BucketJsonError } from '../../lib/bucket.ts';
 import { BoundarySourceSchema } from '../../lib/data-files.ts';
 import type { BoundarySource } from '../../lib/data-files.ts';
-import { encodeNdjsonGz } from '../../lib/ndjson.ts';
+import { encodeNdjsonGz, readNdjsonGz } from '../../lib/ndjson.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import type { ParsedListingRow } from '../../sources/census-gus.ts';
 import { SOCRATA_CATALOG, parseCatalogPage } from '../../sources/pay/socrata-catalog.ts';
@@ -783,8 +787,13 @@ export type WardReportRow = {
 export type WardDiscovery = {
   /** The entries to add to data/boundary_sources.yaml, sorted by `place_geoid`. */
   readonly accepted: readonly BoundarySource[];
+  /** The report of the pass: the rows of the candidates it skipped as searched, then this run's. */
   readonly report: readonly WardReportRow[];
   readonly reportKey: string;
+  /** The unit keys this run searched to the end, in search order (a candidate a daily cap or the deadline cut short is not one). */
+  readonly searched: readonly string[];
+  /** True when the deadline came before every candidate was searched. */
+  readonly stopped: boolean;
 };
 
 /** `reports/wards/<ST>.ndjson.gz`. */
@@ -793,11 +802,121 @@ export function wardReportKey(state: string): string {
   return `reports/wards/${state}.ndjson.gz`;
 }
 
+/** `reports/wards/<ST>.journal.json`. */
+export function wardJournalKey(state: string): string {
+  if (!/^[A-Z]{2}$/.test(state)) throw new RangeError('not a state code');
+  return `reports/wards/${state}.journal.json`;
+}
+
+/** The most unit keys and layers a journal holds: far more candidates than any state has. */
+const JOURNAL_MAX = 20_000;
+
+/**
+ * A state's discovery across runs. A pass searches every candidate once, over as many runs as its
+ * deadlines need; `searched` holds the unit keys the pass has searched, and `complete` that it has
+ * searched them all, so the next run starts a new pass. `accepted` keeps every layer any pass
+ * accepted: a run in a fresh checkout registers them again before it searches, so a layer found
+ * once is never lost to a register file that was not committed.
+ */
+export const WardJournalSchema = z.strictObject({
+  state: z.string().regex(/^[A-Z]{2}$/),
+  pass_started: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  complete: z.boolean(),
+  searched: z.array(z.string().min(1).max(80)).max(JOURNAL_MAX),
+  accepted: z.array(BoundarySourceSchema).max(JOURNAL_MAX),
+});
+export type WardJournal = z.infer<typeof WardJournalSchema>;
+
+/** The state's journal; null when there is none, or when it cannot be read (the next pass starts afresh). */
+export async function readWardJournal(
+  ctx: Pick<RunContext, 'bucket' | 'log'>,
+  state: string,
+): Promise<WardJournal | null> {
+  try {
+    const journal = await ctx.bucket.getJson(wardJournalKey(state), WardJournalSchema);
+    return journal?.state === state ? journal : null;
+  } catch (error) {
+    if (!(error instanceof BucketJsonError)) throw error;
+    ctx.log.warn('wards.journal_unreadable', { state });
+    return null;
+  }
+}
+
+/**
+ * The journal after a run: the pass goes on unless the last one was complete, the run's searched
+ * units are added to it, and the run's accepted layers join the kept ones (a place keeps its
+ * first layer).
+ */
+export function nextWardJournal(
+  previous: WardJournal | null,
+  run: {
+    readonly state: string;
+    readonly today: string;
+    readonly candidates: readonly Pick<WardCandidate, 'unitKey'>[];
+    readonly searched: readonly string[];
+    readonly accepted: readonly BoundarySource[];
+  },
+): WardJournal {
+  const resumed = previous !== null && !previous.complete;
+  const searched = [...new Set([...(resumed ? previous.searched : []), ...run.searched])];
+  const done = new Set(searched);
+  const accepted = [...(previous?.accepted ?? [])];
+  const places = new Set(accepted.map((entry) => entry.place_geoid));
+  for (const entry of run.accepted) {
+    if (places.has(entry.place_geoid)) continue;
+    places.add(entry.place_geoid);
+    accepted.push(entry);
+  }
+  return {
+    state: run.state,
+    pass_started: resumed ? previous.pass_started : run.today,
+    complete: run.candidates.every((candidate) => done.has(candidate.unitKey)),
+    searched,
+    accepted: accepted.sort(
+      (a, b) => byteOrder(a.place_geoid, b.place_geoid) || byteOrder(a.key, b.key),
+    ),
+  };
+}
+
+const WardReportRowSchema: z.ZodType<WardReportRow> = z.strictObject({
+  state: z.string(),
+  unit_key: z.string(),
+  kind: z.enum(['city', 'county', 'school_district']),
+  geoid: z.string().nullable(),
+  name: z.string(),
+  population: z.number(),
+  source: z.enum(['arcgis', 'socrata']).nullable(),
+  layer_url: z.string().nullable(),
+  rule: z.string(),
+  detail: z.string().nullable(),
+});
+
+/** The rows of the state's last report; none when there is no report or it cannot be read. */
+export async function readWardReport(
+  ctx: Pick<RunContext, 'bucket' | 'log'>,
+  state: string,
+): Promise<WardReportRow[]> {
+  const stored = await ctx.bucket.getStream(wardReportKey(state));
+  if (stored === null) return [];
+  const rows: WardReportRow[] = [];
+  try {
+    for await (const row of readNdjsonGz(stored.body, WardReportRowSchema)) rows.push(row);
+  } catch (error) {
+    if (!(error instanceof Error)) throw error;
+    ctx.log.warn('wards.report_unreadable', { state, error: error.name });
+    return [];
+  }
+  return rows;
+}
+
 /**
  * Searches both catalogs for each candidate, largest first, and checks each layer found by the
  * registration rules; the first layer that passes every rule is the unit's. A place that already
  * has an entry is not searched. When a catalog's daily cap is reached, the candidates after it are
  * searched in the other catalog only, and when both are capped they are listed `daily_cap`.
+ * A candidate in `skip` was searched by an earlier run of the pass: it is not searched again and
+ * its rows of `previousReport` are kept. No candidate or layer request starts once `clock()` has
+ * reached `deadline`; a candidate the deadline cuts short leaves no row and is not searched.
  */
 export async function discoverWards(
   ctx: Pick<RunContext, 'fetcher' | 'bucket' | 'log' | 'today'>,
@@ -805,6 +924,11 @@ export async function discoverWards(
     readonly state: string;
     readonly candidates: readonly WardCandidate[];
     readonly registered: readonly BoundarySource[];
+    readonly skip?: ReadonlySet<string>;
+    readonly previousReport?: readonly WardReportRow[];
+    /** Milliseconds since the epoch; null or absent for no deadline. */
+    readonly deadline?: number | null;
+    readonly clock?: () => number;
   },
 ): Promise<WardDiscovery> {
   const registeredPlaces = new Set(input.registered.map((entry) => entry.place_geoid));
@@ -812,9 +936,25 @@ export async function discoverWards(
   const orgNames = new Map<string, string | null>();
   const capped = { arcgis: false, socrata: false };
   const accepted: BoundarySource[] = [];
-  const report: WardReportRow[] = [];
+  const skip = input.skip ?? new Set<string>();
+  const report: WardReportRow[] = (input.previousReport ?? []).filter((row) =>
+    skip.has(row.unit_key),
+  );
+  const searched: string[] = [];
+  const clock = input.clock ?? Date.now;
+  const deadline = input.deadline ?? null;
+  const late = (): boolean => deadline !== null && clock() >= deadline;
+  let stopped = false;
 
   for (const city of input.candidates) {
+    if (skip.has(city.unitKey)) continue;
+    if (late()) {
+      stopped = true;
+      break;
+    }
+    const rowsBefore = report.length;
+    const acceptedBefore = accepted.length;
+    let cut = false;
     const row = (
       rule: string,
       layer: { source: 'arcgis' | 'socrata'; url: string } | null,
@@ -835,6 +975,7 @@ export async function discoverWards(
     };
     if (city.kind === 'city' && city.geoid !== null && registeredPlaces.has(city.geoid)) {
       row('registered', null);
+      searched.push(city.unitKey);
       continue;
     }
     if (capped.arcgis && capped.socrata) {
@@ -862,12 +1003,21 @@ export async function discoverWards(
       }
     }
     if (found.length === 0) {
-      if (!report.some((r) => r.unit_key === city.unitKey)) row('no_layer', null);
+      if (!report.slice(rowsBefore).some((r) => r.unit_key === city.unitKey)) {
+        row('no_layer', null);
+      }
+      if (!report.slice(rowsBefore).some((r) => r.rule === 'daily_cap')) {
+        searched.push(city.unitKey);
+      }
       continue;
     }
     let done = false;
     for (const layer of found) {
       if (done) break;
+      if (late()) {
+        cut = true;
+        break;
+      }
       try {
         const meta = await layerMeta(ctx, layer);
         if (!city.labelSets.some((set) => set.labels.length === meta.count)) {
@@ -917,6 +1067,16 @@ export async function discoverWards(
         }
       }
     }
+    if (cut) {
+      // The deadline came within the candidate: the next run searches it whole.
+      report.splice(rowsBefore);
+      for (const entry of accepted.splice(acceptedBefore)) usedKeys.delete(entry.key);
+      stopped = true;
+      break;
+    }
+    if (!report.slice(rowsBefore).some((r) => r.rule === 'daily_cap')) {
+      searched.push(city.unitKey);
+    }
   }
 
   accepted.sort((a, b) => byteOrder(a.place_geoid, b.place_geoid) || byteOrder(a.key, b.key));
@@ -925,10 +1085,13 @@ export async function discoverWards(
   ctx.log.info('wards.discovered', {
     state: input.state,
     candidates: input.candidates.length,
+    searched: searched.length,
+    skipped: input.candidates.filter((city) => skip.has(city.unitKey)).length,
     accepted: accepted.length,
     rejected: report.length,
+    stopped,
   });
-  return { accepted, report, reportKey };
+  return { accepted, report, reportKey, searched, stopped };
 }
 
 /** The owning organization's name, one portal request per organization a run. */

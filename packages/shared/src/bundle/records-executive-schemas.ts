@@ -1,6 +1,14 @@
 import { z } from 'zod';
 import { IsoDateSchema, IsoInstantSchema, SafeUrlSchema, text } from './common.ts';
-import { OfficeKeySchema, PersonKeySchema, RecordScopeSchema } from './kinds-common.ts';
+import {
+  FamilyIdSchema,
+  IssueIdSchema,
+  LabelQuoteSchema,
+  OfficeKeySchema,
+  PersonKeySchema,
+  RecordScopeSchema,
+  RubricVersionSchema,
+} from './kinds-common.ts';
 
 // B-executive_actions (T-executive_actions): one executive act of an office, with the holder on its
 // date when the officeholder rows place one there. The refinements repeat the table's checks; each
@@ -112,3 +120,96 @@ export const BExecutiveActionSchema = z
     );
   });
 export type BExecutiveAction = z.infer<typeof BExecutiveActionSchema>;
+
+// B-executive_action_labels (T-executive_action_labels): an executive action tied to an issue by
+// the two passes over an executive order's text, by the one-pass fallback, or by a published rule.
+// No field holds a direction: none reaches a bundle for an executive document (R2).
+
+/** How an executive action label was made (executive_action_labels_method_check). */
+export const EXECUTIVE_LABEL_METHODS = ['two_pass', 'tag_only', 'rule'] as const;
+export type ExecutiveLabelMethod = (typeof EXECUTIVE_LABEL_METHODS)[number];
+
+/** Where a label's quote stands (executive_action_labels_quote_source_check). */
+export const EXECUTIVE_LABEL_QUOTE_SOURCES = ['text', 'title'] as const;
+
+/** A rule entry's id (DATA-records-executive-action-issues), the `rule_basis` of a rule label. */
+export const ExecutiveRuleIdSchema = z
+  .string()
+  .max(60)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+
+/** The kinds of action whose subject a statute fixes, so a published rule ties them to an issue. */
+export const EXECUTIVE_RULE_KINDS = [
+  'agreement_287g',
+] as const satisfies readonly ExecutiveActionKind[];
+/** The kinds of action whose own text is labelled by the passes. */
+export const EXECUTIVE_DOCUMENT_KINDS = [
+  'executive_order',
+] as const satisfies readonly ExecutiveActionKind[];
+const RULE_KINDS: readonly string[] = EXECUTIVE_RULE_KINDS;
+const DOCUMENT_KINDS: readonly string[] = EXECUTIVE_DOCUMENT_KINDS;
+
+/** The kind named by an executive action key, or null when the key has no kind part. */
+function kindOfActionKey(key: string): string | null {
+  return EXECUTIVE_KEY.test(key) ? (key.split(':')[2] ?? null) : null;
+}
+
+/** One label row of `executive_action_labels/<scope>.ndjson.gz`. */
+export const BExecutiveActionLabelSchema = z
+  .strictObject({
+    source_key: z.string().max(600), // <executive action key>|<issue id>|<family id or empty>
+    action_key: z.string().max(EXECUTIVE_ACTION_KEY_MAX),
+    issue_id: IssueIdSchema,
+    family_id: FamilyIdSchema.nullable(),
+    quote: LabelQuoteSchema.nullable(),
+    quote_source: z.enum(EXECUTIVE_LABEL_QUOTE_SOURCES).nullable(),
+    method: z.enum(EXECUTIVE_LABEL_METHODS),
+    rule_basis: ExecutiveRuleIdSchema.nullable(),
+    rubric_version: RubricVersionSchema.nullable(),
+    model: text(60).nullable(),
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((l, ctx) => {
+    check(ctx, EXECUTIVE_KEY.test(l.action_key), 'executive_actions_source_key_check');
+    check(
+      ctx,
+      l.source_key === `${l.action_key}|${l.issue_id}|${l.family_id ?? ''}`,
+      'source_key must be the label key',
+    );
+    check(
+      ctx,
+      l.family_id === null || l.family_id.startsWith(`${l.issue_id}.`),
+      'family_id must be a family of issue_id',
+    );
+    check(
+      ctx,
+      (l.method === 'two_pass' &&
+        l.family_id !== null &&
+        l.quote !== null &&
+        l.quote_source === 'text' &&
+        l.rubric_version !== null &&
+        l.model !== null &&
+        l.rule_basis === null) ||
+        (l.method === 'tag_only' &&
+          l.family_id === null &&
+          l.quote !== null &&
+          l.quote_source === 'text' &&
+          l.model !== null &&
+          l.rule_basis === null) ||
+        (l.method === 'rule' &&
+          l.family_id === null &&
+          l.quote === null &&
+          l.quote_source === null &&
+          l.model === null &&
+          l.rule_basis !== null),
+      'executive_action_labels_shape_check',
+    );
+    const kind = kindOfActionKey(l.action_key);
+    check(
+      ctx,
+      kind !== null &&
+        (l.method === 'rule' ? RULE_KINDS.includes(kind) : DOCUMENT_KINDS.includes(kind)),
+      'a rule label is on a rule kind, a pass label on an executive order',
+    );
+  });
+export type BExecutiveActionLabel = z.infer<typeof BExecutiveActionLabelSchema>;

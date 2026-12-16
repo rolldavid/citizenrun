@@ -101,8 +101,12 @@ jobs:
       - uses: ./.github/actions/setup
       # The ward layers of the state's district-elected units are registered first, so base draws
       # them (PIPE-ward-boundaries); a failed search leaves the register as it was and base runs.
-      - run: pnpm run pipeline wards discover --state "${{ matrix.state }}"
+      # The search stops starting candidates after 45 minutes and its journal in the data bucket
+      # keeps where it stopped, so the next run goes on from there; the step's own limit ends a
+      # search that overruns, and base still runs.
+      - run: pnpm run pipeline wards discover --state "${{ matrix.state }}" --budget-minutes 45
         continue-on-error: true
+        timeout-minutes: 60
       - run: pnpm run pipeline base --state "${{ matrix.state }}"
 
   # A dispatch of wards searches the catalogs for each planned state and runs nothing else.
@@ -129,7 +133,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm run pipeline wards discover --state "${{ matrix.state }}"
+      # Within the job's limit; the journal carries a longer search on to the next dispatch.
+      - run: pnpm run pipeline wards discover --state "${{ matrix.state }}" --budget-minutes 100
 
   base-us:
     needs: [plan, base]
@@ -242,6 +247,10 @@ jobs:
       PIPELINE_HOST_DAILY_CAP: '0'
       STATES: ${{ inputs.states || 'all' }}
       FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
+      # GitHub's API refuses a shared runner's unauthenticated calls with 403 once the runner's
+      # address has spent its hourly limit. This one is read-only (contents: read above), and the
+      # pipeline sends it to api.github.com and raw.githubusercontent.com only.
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup

@@ -9,7 +9,7 @@ on:
         description: Build profile
         type: choice
         required: true
-        options: [development, preview, production]
+        options: [development, preview, production, closed-test]
       platform:
         description: Platform
         type: choice
@@ -41,6 +41,11 @@ jobs:
             echo "tag $GITHUB_REF_NAME does not match app version $app_version"
             exit 1
           fi
+      - name: Closed-test builds are Android only
+        if: inputs.profile == 'closed-test'
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: test "$PLATFORM" = android || { echo "closed-test builds Android only"; exit 1; }
       - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # v9.0.2
         with:
           eas-version: 27.11.0

@@ -1,8 +1,9 @@
 // Collect of the label call kinds (PIPE-ai-label "Collect"): grounding of every quote against the
 // exact text sent (D-286), the clean-or-mixed flag (PC12B-59), the max_tokens retry (PC12B-57),
 // pass B queued only after a pass A direction, and the two-pass agreement; own words; and the
-// local tags, grounded in the matter's text part only. A findings file holds ids, enums and
-// grounded quotes only; no sentence the model writes is kept (INV-72).
+// local tags, grounded in the matter's text part only; and an executive document's two passes,
+// routed to its executive labels. A findings file holds ids, enums and grounded quotes only; no
+// sentence the model writes is kept (INV-72).
 import { gunzipSync } from 'node:zlib';
 import {
   AI_MODEL,
@@ -20,14 +21,17 @@ import type { AiBatchResult, AiOutcome, AiUsage } from '@citizenrun/ai';
 import { ISSUE_IDS, IsoInstantSchema, SafeUrlSchema, SourceKeySchema } from '@citizenrun/shared';
 import { BMeasureLabelSchema, IssueIdSchema, Sha256Schema } from '@citizenrun/shared/kinds';
 import type { BMeasureLabel } from '@citizenrun/shared/kinds';
+import type { BExecutiveActionLabel } from '@citizenrun/shared';
 import { measureLabelKey } from '@citizenrun/shared/record';
 import { z } from 'zod';
 import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
 import type { TextKeys } from '../extract/grounding.ts';
+import { labelItemSubject } from '../extract/manifest.ts';
 import type { LabelManifest, LabelManifestItem } from '../extract/manifest.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { assembleExecutiveLabels } from './executive-labels.ts';
 import { Sha256 } from './label-queue-entry.ts';
 import type { LabelQueueEntry } from './label-queue-entry.ts';
 import { labelFindingsKey } from './label-queue.ts';
@@ -168,8 +172,20 @@ function count(dropped: Record<string, number>, key: string): void {
   dropped[key] = (dropped[key] ?? 0) + 1;
 }
 
+/**
+ * What collect gives for an executive document's pass: its action key, the labels its findings
+ * give so far (5.4 for an executive document), and whether pass B is still to come.
+ */
+export type ExecutiveCollected = {
+  readonly actionKey: string;
+  readonly awaitingPassB: boolean;
+  readonly labels: readonly BExecutiveActionLabel[];
+};
+
 type CollectedItem = {
   findings: LabelFindingsFile | null;
+  /** An executive document's labels; null for every other subject. */
+  executive: ExecutiveCollected | null;
   /** The `W` findings of an own-words item; null for every other kind. */
   ownWords: OwnWordsFindings | null;
   /** The `T` findings of a tag item; null for every other kind. */
@@ -194,6 +210,7 @@ export async function collectLabelItem(
   if (result.type !== 'succeeded') {
     return {
       findings: null,
+      executive: null,
       ownWords: null,
       tags: null,
       requeue: [item.entry],
@@ -207,15 +224,17 @@ export async function collectLabelItem(
   const settle = { microUsd: costMicroUsd(AI_MODEL, 'batch', outcome.usage), usage: outcome.usage };
   if (item.kind === 'own_words') {
     const ownWords = await collectOwnWords(ctx, m, item, outcome);
-    return { findings: null, ownWords, tags: null, requeue: [], settle };
+    return { findings: null, executive: null, ownWords, tags: null, requeue: [], settle };
   }
   if (item.kind === 'tag_only') {
     const tags = await collectTagOnly(ctx, m, item, outcome);
-    return { findings: null, ownWords: null, tags, requeue: [], settle };
+    return { findings: null, executive: null, ownWords: null, tags, requeue: [], settle };
   }
   const pass: LabelFindingsFile['pass'] =
     item.kind === 'label_a' ? 'LA' : item.kind === 'label_b' ? 'LB' : 'S';
   const isScreen = item.kind === 'issue_screen';
+  // An executive order's text, read by the same two passes (5.3 and 5.4 for an executive document).
+  const isDocument = !isScreen && labelItemSubject(item) === 'executive_document';
   const dropped: Record<string, number> = {};
   const usage = outcome.usage;
   const base = {
@@ -266,7 +285,10 @@ export async function collectLabelItem(
       const directed = findings.labels.some(
         (label) => label.yes_means === 'advances' || label.yes_means === 'reverses',
       );
-      if (findings.status === 'ok' && directed) {
+      // An executive document's labels stand only on pass B's confirmation of issue and family,
+      // whatever the direction, so pass B follows any grounded label of it.
+      const confirm = isDocument ? findings.labels.length > 0 : directed;
+      if (findings.status === 'ok' && confirm) {
         // Step 5: pass B only after a grounded pass A direction. Its estimate is pass A's: the
         // same fixed block and text, the instruction in place of the markup.
         requeue.push({
@@ -296,7 +318,47 @@ export async function collectLabelItem(
     );
     findings = checked;
   }
-  return { findings, ownWords: null, tags: null, requeue, settle };
+  const executive = isDocument
+    ? await collectExecutive(ctx, m, item, findings, requeue.length > 0)
+    : null;
+  return { findings, executive, ownWords: null, tags: null, requeue, settle };
+}
+
+/**
+ * The executive labels of a document pass: awaiting pass B while it is queued (or a pass is
+ * retried); otherwise the labels of its pass A findings and, after pass B, pass B's, assembled by
+ * assembleExecutiveLabels. Nothing about a direction leaves the findings (R2).
+ */
+async function collectExecutive(
+  ctx: RunContext,
+  m: LabelManifest,
+  item: LabelManifestItem,
+  findings: LabelFindingsFile | null,
+  requeued: boolean,
+): Promise<ExecutiveCollected> {
+  const actionKey = item.version_key ?? item.entry.version_key;
+  if (actionKey === null) {
+    throw new Error('an executive document item without its action key cannot be collected');
+  }
+  if (requeued || findings === null) {
+    return { actionKey, awaitingPassB: true, labels: [] };
+  }
+  const passA =
+    item.kind === 'label_a'
+      ? findings
+      : await ctx.bucket.getJson(
+          bucketKeys.labelFindings(item.text_sha256, 'LA'),
+          LabelFindingsFileSchema,
+        );
+  const passB = item.kind === 'label_b' ? findings : null;
+  const versions = item.family_versions ?? m.vocabulary.rubric_versions;
+  const labels = assembleExecutiveLabels({
+    actionKey,
+    passA,
+    passB,
+    familyVersions: new Map(Object.entries(versions)),
+  });
+  return { actionKey, awaitingPassB: false, labels };
 }
 
 type Base = Omit<

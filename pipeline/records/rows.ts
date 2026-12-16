@@ -252,6 +252,16 @@ export const DatedVersionSchema = z.strictObject({
   note: text(200).nullable(),
 });
 
+/**
+ * The most division texts one version keeps (PIPE-version-match rule 5: one unit per division,
+ * title part or cut part). The contract sets no number; the largest bill read, H.R. 2617 of the
+ * 117th Congress (divisions A to MM), splits into 42 units with the division headings of its
+ * quoted blocks, and the drafting sequence A to Z, AA to ZZ, AAA to ZZZ names 78 divisions. A
+ * version past this keeps no text and is counted, never cut short (records-congress
+ * `version_invalid`).
+ */
+export const DIVISION_TEXTS_MAX = 200;
+
 export const RecordsVersionRowSchema = z.strictObject({
   source_key: MeasureVersionKeySchema,
   measure_key: MeasureKeySchema,
@@ -273,7 +283,7 @@ export const RecordsVersionRowSchema = z.strictObject({
   text_sha256: Sha256Schema.nullable(),
   text_chars: z.int().min(1).nullable(),
   /** A larger bill's division texts. */
-  division_text_sha256: z.array(Sha256Schema).max(40),
+  division_text_sha256: z.array(Sha256Schema).max(DIVISION_TEXTS_MAX),
   /** True when the units were cut from the CRS summary (PIPE-version-match rule 5). */
   units_from_summary: z.boolean(),
   /** PIPE-version-match rule 6, set with text_basis. */
@@ -295,7 +305,7 @@ export const VersionMapRowSchema = z
     version_key: MeasureVersionKeySchema.nullable(),
     text_basis: TextBasisSchema.nullable(),
     text_sha256: Sha256Schema.nullable(),
-    division_text_sha256: z.array(Sha256Schema).max(40),
+    division_text_sha256: z.array(Sha256Schema).max(DIVISION_TEXTS_MAX),
     full_text_sha256: Sha256Schema.nullable(),
     raw_sha256: Sha256Schema.nullable(),
     reason: z.enum(['no_version', 'awaiting_text', 'text_changed']).nullable(),
@@ -325,8 +335,15 @@ export const SelectionRowSchema = z.strictObject({
       'contested_floor',
       'local_dissent',
       'local_salience',
+      'sponsorship',
+      'executive',
     ])
     .nullable(),
+  /**
+   * PIPE-records-select: the first rule that selected the measure (`vote` for rules 1 to 5, then
+   * rules 6 and 7); absent on a row written before rules 6 and 7, which reads as `vote`.
+   */
+  reason: z.enum(['vote', 'sponsorship', 'executive']).optional(),
   lopsided_only: z.boolean(),
   /** Null at ingest; records-build sets it. */
   screen: z.enum(['not_screened', 'pending', 'keyword', 'model', 'both', 'dropped']).nullable(),

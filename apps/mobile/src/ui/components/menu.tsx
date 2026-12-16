@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { JSX, RefObject } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewInstance, ViewStyle } from 'react-native';
@@ -45,24 +45,66 @@ const ROW: ViewStyle = {
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 
 /**
+ * Gives a control the focus where a layer notes what had it and hands it back: on the web, whose
+ * element has attributes. A phone's view has none, and a phone's layer hands no focus back.
+ */
+function handFocusTo(control: RefObject<HostInstance | null>): void {
+  const host = control.current;
+  if (host !== null && 'setAttribute' in host) {
+    host.focus();
+  }
+}
+
+/**
  * C-Menu: the short list of actions behind `more`. A sheet on a phone and a popover by its control
  * on a wider screen, with the same rows: an icon where the action has one, and its name. A
  * destructive action is drawn in the danger color and comes last. The menu is one stop in the Tab
  * order: Up and Down move through the rows, Home and End go to the ends, and nothing wraps.
  * Choosing a row closes the menu first and then acts, so what the action opens finds no overlay
- * still up.
+ * still up: a menu that closes after a row was chosen goes at once, without its way out. A phone
+ * cannot put a layer up beside one it is still taking down. The menu is opened from its control:
+ * the control has the focus as the menu opens and again when a chosen row has taken the menu down,
+ * so the focus comes back to it when the menu closes, and a layer the row's action opens gives the
+ * focus back to it too, never to a row that is no longer there.
  */
-export function Menu({ open, onClose, anchor, items, label, testID }: MenuProps): JSX.Element {
+export function Menu({
+  open,
+  onClose,
+  anchor,
+  items,
+  label,
+  testID,
+}: MenuProps): JSX.Element | null {
   const layout = useBreakpoint();
   const rows = useRef<(ViewInstance | null)[]>([]);
   // The row that holds the focus, and alone takes the Tab key.
   const [active, setActive] = useState(0);
   const [wasOpen, setWasOpen] = useState(open);
+  // A row was chosen since the menu opened.
+  const [chose, setChose] = useState(false);
   // A menu that opens starts at its first row.
   if (wasOpen !== open) {
     setWasOpen(open);
-    if (open) setActive(0);
+    if (open) {
+      setActive(0);
+      setChose(false);
+    }
   }
+
+  // Before the layer of the menu notes what had the focus: it gives the focus back there.
+  useLayoutEffect(() => {
+    if (open) {
+      handFocusTo(anchor);
+    }
+  }, [open, anchor]);
+  // A chosen row took the menu down, and the row had the focus. Before the layer its action opens
+  // notes what has the focus, the control has it again.
+  const gone = chose && !open;
+  useLayoutEffect(() => {
+    if (gone) {
+      handFocusTo(anchor);
+    }
+  }, [gone, anchor]);
 
   if (__DEV__) {
     if (items.length > MAX_ITEMS) {
@@ -102,6 +144,7 @@ export function Menu({ open, onClose, anchor, items, label, testID }: MenuProps)
             focusable={at === active}
             testID={`${testID}-${item.id}`}
             onPress={() => {
+              setChose(true);
               onClose();
               item.onSelect();
             }}
@@ -120,6 +163,9 @@ export function Menu({ open, onClose, anchor, items, label, testID }: MenuProps)
     </KeyGroup>
   );
 
+  if (gone) {
+    return null;
+  }
   return compact ? (
     <Sheet open={open} onClose={onClose} testID={testID}>
       {list}

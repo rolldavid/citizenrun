@@ -18,7 +18,10 @@ import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
 import { NO_FETCHER, createRunContext } from '../../lib/runner.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { getTestBucket, resetStorage, testRunId } from '../../testing/setup.ts';
+import { DONOR_PROMPT_VERSION } from '@citizenrun/ai';
+import { loadCategoryFiles } from '../../lib/data-files-categories.ts';
 import { BUILD_ENV } from '../build-testing.ts';
+import { addToCategoryCache, categoryInputHash } from '../categories/cache.ts';
 import {
   fakeAdapterData,
   fakeEntries,
@@ -138,6 +141,27 @@ describe('money-state --draft', { timeout: 60_000 }, () => {
   it('spellings merge by the draft key and organisations are listed by dollars until half is covered', async () => {
     const { ctx } = context();
     await writeFakeStageInputs(ctx, 'ZX');
+    // A grounded model answer for one spelling: the draft proposes it with the words that show it.
+    const files = await loadCategoryFiles();
+    const version = files.scheme.scheme_version;
+    await addToCategoryCache(bucket, [
+      {
+        hash: categoryInputHash(
+          version,
+          DONOR_PROMPT_VERSION,
+          'organisation',
+          'FIXTURE NURSES UNION',
+        ),
+        field: 'organisation',
+        code: 'ig-labor',
+        quote_start: 8,
+        quote_end: 20,
+        model: 'fixture-model',
+        scheme_version: version,
+        prompt_version: DONOR_PROMPT_VERSION,
+        decided_on: '2026-05-01',
+      },
+    ]);
     const out = join(scratch, 'zx');
     await runMoneyStateDraft(ctx, 'ZX', out, {
       repoRoot: fakeRepo(),
@@ -160,6 +184,8 @@ describe('money-state --draft', { timeout: 60_000 }, () => {
           { spelling: 'Fixture Builders Association, Inc.', cents: 100_000, rows: 1 },
         ],
         recipients: [{ filer_id: 'ZX-F-1', cents: 500_000, rows: 2 }],
+        category: null,
+        category_quote: null,
       },
       {
         key: 'state:ZX:fixture-nurses-union',
@@ -172,6 +198,8 @@ describe('money-state --draft', { timeout: 60_000 }, () => {
           { spelling: 'Fixture Nurses Union PAC', cents: 50_000, rows: 1 },
         ],
         recipients: [{ filer_id: 'ZX-F-1', cents: 350_000, rows: 2 }],
+        category: 'ig-labor',
+        category_quote: 'NURSES UNION',
       },
     ]);
     expect(donors['remaining']).toEqual([
@@ -198,6 +226,8 @@ describe('money-state --draft', { timeout: 60_000 }, () => {
         filers: 1,
         spellings: [{ spelling: 'FIXTURE COUNTY PARTY', cents: 70_000, rows: 1 }],
         recipients: [{ filer_id: 'ZX-F-1', cents: 70_000, rows: 1 }],
+        category: null,
+        category_quote: null,
       },
     ]);
     expect(readYaml(out, DRAFT_FILES.sponsors)['sponsors']).toEqual([

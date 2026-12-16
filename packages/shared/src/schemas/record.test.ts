@@ -949,3 +949,112 @@ describe('the executive action row (E-REC-12, E-REC-13)', () => {
     expect(ExecutiveActionsQuerySchema.safeParse({ kind: 'proclamation' }).success).toBe(false);
   });
 });
+
+describe('the issue lens (GET /v1/people/:id/issues)', () => {
+  const NOT_LIVE = {
+    status: 'not_live',
+    committees: [],
+    window: null,
+    through: null,
+    checked: null,
+    unchecked: null,
+    uncheckedCommittees: [],
+  } as const;
+  const OFFICE_ID = '00000000-0000-7000-8000-000000000001';
+  const ACTION = {
+    key: 'exec:US:agreement_287g:fixture-1',
+    kind: 'agreement_287g',
+    scope: 'US',
+    office: { id: OFFICE_ID, title: 'Fixture Sheriff' },
+    person: { id: '00000000-0000-7000-8000-000000000002', name: 'Fixture Person' },
+    holderBasis: 'term_dates',
+    holderConflict: false,
+    date: '2025-02-03',
+    actionText: 'Signed',
+    identifier: null,
+    title: 'Fixture agreement',
+    number: null,
+    agreementModel: 'task_force',
+    measure: null,
+    links: [
+      { kind: 'source', url: 'https://fixture.example.gov/d/x', host: 'fixture.example.gov' },
+    ],
+    checkedAt: '2026-12-01T12:00:00.000Z',
+  } as const;
+  const SPONSORED = {
+    measureKey: 'congress:119:hr:9001',
+    slug: 'fixture-measure',
+    identifier: 'H.R. 9001',
+    title: 'Fixture act',
+    introducedOn: '2025-01-03',
+    quote: 'Fixture quote',
+    method: 'tag_only',
+    status: 'tagged',
+  } as const;
+  const LINE = {
+    issueId: 'policing-justice',
+    topicName: 'Fixture policing',
+    officeRelevance: [{ officeId: OFFICE_ID, relevance: 3 }],
+    votes: { listed: 0, larger: 0, counted: null, familyLines: [], votesHref: null },
+    sponsored: { count: 1, latest: [SPONSORED] },
+    statement: null,
+    executive: { count: 1, latest: [{ action: ACTION, via: 'rule', quote: null }] },
+    moneyLine: NOT_LIVE,
+  } as const;
+
+  it('a lens parses, with a rule-tied action carrying no quote', () => {
+    const { PersonIssueLensSchema } = record;
+    const lens = { personId: '00000000-0000-7000-8000-000000000002', issues: [LINE] };
+    expect(PersonIssueLensSchema.parse(lens)).toEqual(lens);
+  });
+
+  it('a relevance outside 1 to 3, an unknown tie, a title-only method or a fourth item is refused', () => {
+    const { IssueLensLineSchema } = record;
+    expect(
+      IssueLensLineSchema.safeParse({
+        ...LINE,
+        officeRelevance: [{ officeId: OFFICE_ID, relevance: 4 }],
+      }).success,
+    ).toBe(false);
+    expect(
+      IssueLensLineSchema.safeParse({
+        ...LINE,
+        executive: { count: 1, latest: [{ action: ACTION, via: 'signature', quote: null }] },
+      }).success,
+    ).toBe(false);
+    expect(
+      IssueLensLineSchema.safeParse({
+        ...LINE,
+        sponsored: { count: 1, latest: [{ ...SPONSORED, method: 'title_only' }] },
+      }).success,
+    ).toBe(false);
+    expect(
+      IssueLensLineSchema.safeParse({
+        ...LINE,
+        sponsored: { count: 4, latest: [SPONSORED, SPONSORED, SPONSORED, SPONSORED] },
+      }).success,
+    ).toBe(false);
+  });
+
+  it('the line carries no direction key', () => {
+    const { IssueLensLineSchema } = record;
+    const keys = JSON.stringify(z.toJSONSchema(IssueLensLineSchema));
+    expect(keys).not.toContain('yesMeans');
+    expect(keys).not.toContain('"direction"');
+  });
+
+  it('the query takes a comma list of known issues and refuses an unknown one', () => {
+    const { PersonIssueLensQuerySchema } = record;
+    expect(PersonIssueLensQuerySchema.parse({})).toEqual({});
+    expect(PersonIssueLensQuerySchema.parse({ issueIds: 'rent-housing,climate' })).toEqual({
+      issueIds: 'rent-housing,climate',
+    });
+    expect(
+      PersonIssueLensQuerySchema.safeParse({ issueIds: 'rent-housing,unicorns' }).success,
+    ).toBe(false);
+    expect(PersonIssueLensQuerySchema.safeParse({ issueIds: '' }).success).toBe(false);
+    expect(PersonIssueLensQuerySchema.safeParse({ issueIds: 'climate,' }).success).toBe(false);
+    const twenty = Array.from({ length: 20 }, () => 'climate').join(',');
+    expect(PersonIssueLensQuerySchema.safeParse({ issueIds: twenty }).success).toBe(false);
+  });
+});

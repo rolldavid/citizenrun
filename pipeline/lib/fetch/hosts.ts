@@ -81,8 +81,12 @@ export function assertPathAllowed(host: string, pathname: string): void {
 /** A blocked host is tried again from CI once this long has passed. */
 export const BLOCKED_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
 
-/** The pipeline variables that hold a key a public API issued the project (D-981, D-1005). */
-export const API_KEY_VARIABLES = ['FEC_API_KEY', 'CORPUS_LAW_KEY'] as const;
+/**
+ * The pipeline variables that hold a key a public API issued the project (D-981, D-1005), and
+ * the GitHub Actions job token, which lifts the per-address limit of GitHub's API off a shared
+ * runner.
+ */
+export const API_KEY_VARIABLES = ['FEC_API_KEY', 'CORPUS_LAW_KEY', 'GITHUB_TOKEN'] as const;
 export type ApiKeyVariable = (typeof API_KEY_VARIABLES)[number];
 
 /**
@@ -132,12 +136,23 @@ export function keyedApiFor(host: string, rules: SourceHostRules): KeyedApiHost 
 }
 
 /**
+ * The only hosts the GitHub token goes to: GitHub's API and its raw file host. It is withheld
+ * from any other host a redirect names, codeload.github.com included, which serves a public
+ * repository's archive without it.
+ */
+export const GITHUB_TOKEN_HOSTS: readonly string[] = [
+  'api.github.com',
+  'raw.githubusercontent.com',
+];
+
+/**
  * The hosts beyond its keyed_api entry that a key is sent to on purpose: the api.data.gov key that
  * OpenFEC takes is also the key of api.congress.gov, which congress-photos reads (D-981).
  */
 export const KEY_ALSO_REGISTERED_HOSTS: Readonly<Record<ApiKeyVariable, readonly string[]>> = {
   FEC_API_KEY: ['api.congress.gov'],
   CORPUS_LAW_KEY: [],
+  GITHUB_TOKEN: GITHUB_TOKEN_HOSTS,
 };
 
 /** Every host the key in `variable` is registered for: its keyed_api hosts and the pairs above. */

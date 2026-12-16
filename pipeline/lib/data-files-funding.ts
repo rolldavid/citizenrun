@@ -584,9 +584,18 @@ export type IdentityTermsFile = z.infer<typeof IdentityTermsFileSchema>;
 
 // --- data/funding/topics/<issue id>.yaml (DATA-funding-topics) ---
 
+/** A topic decision's entity: a committee, or a state donor `state:<ST>:<slug>` (12a 1.3). */
+const TopicEntityKeySchema = z
+  .string()
+  .max(200)
+  .refine((key) => {
+    const kind = parseEntityKey(key)?.kind;
+    return kind === 'fec' || kind === 'state';
+  }, 'not an fec:<committee id> or state:<ST>:<slug> entity key');
+
 const TopicDecisionSchema = z
   .strictObject({
-    entity: FecEntityKeySchema,
+    entity: TopicEntityKeySchema,
     status: z.enum(['listed', 'rejected', 'withdrawn']),
     // `described_by` is not a basis (L-33).
     basis: z.enum(['name', 'own_statement', 'connected_org_statement']),
@@ -605,6 +614,13 @@ const TopicDecisionSchema = z
     decided_on: IsoDateSchema,
   })
   .superRefine((decision, ctx) => {
+    if (
+      decision.basis === 'connected_org_statement' &&
+      parseEntityKey(decision.entity)?.kind === 'state'
+    ) {
+      // A state donor files no Form 1, so it has no connected organisation to quote.
+      issue(ctx, ['basis'], 'a state donor has no connected_org_statement basis');
+    }
     if ((decision.term !== null) !== (decision.basis === 'name')) {
       issue(ctx, ['term'], 'term is given exactly when the basis is name');
     }
@@ -715,15 +731,58 @@ export type LdaRegistrantsFile = z.infer<typeof LdaRegistrantsFileSchema>;
 
 const DONOR_TEXT_MAX = 300;
 
-const StateDonorSchema = z.strictObject({
-  key: z
-    .string()
-    .max(200)
-    .refine((key) => parseEntityKey(key)?.kind === 'state', 'not a state:<ST>:<slug> entity key'),
-  name: z.string().min(1).max(DONOR_TEXT_MAX),
-  spellings: z.array(z.string().min(1).max(DONOR_TEXT_MAX)).min(1).max(200),
-  decided_on: IsoDateSchema,
-});
+/**
+ * A reviewed donor's category (D-946): a code of the donor scheme (T-donor_categories) of kind
+ * industry or interest group; a status is never an organisation's. Whether the scheme publishes
+ * the code is checked against the scheme file (`stateDonorCategoryProblems` of data-files.ts).
+ */
+const StateDonorCategorySchema = z
+  .string()
+  .regex(
+    /^(naics-[0-9]{2,6}(-[0-9]{2})?|ig-[a-z]+(-[a-z]+)*)$/,
+    'not an industry or interest group code',
+  );
+
+/** Upper case, marks dropped, `&` as AND, every other mark a space: how a quote is found in a name. */
+function foldWords(text: string): string {
+  return ` ${text
+    .toUpperCase()
+    .normalize('NFKD')
+    .replace(/\p{M}+/gu, '')
+    .replace(/&/g, ' AND ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()} `;
+}
+
+const StateDonorSchema = z
+  .strictObject({
+    key: z
+      .string()
+      .max(200)
+      .refine((key) => parseEntityKey(key)?.kind === 'state', 'not a state:<ST>:<slug> entity key'),
+    name: z.string().min(1).max(DONOR_TEXT_MAX),
+    spellings: z.array(z.string().min(1).max(DONOR_TEXT_MAX)).min(1).max(200),
+    decided_on: IsoDateSchema,
+    // A proposal in the draft, then the owner's review; absent: not classified.
+    category: StateDonorCategorySchema.optional(),
+    // The words of the reviewed name (or a filed spelling) that show the category.
+    category_quote: z.string().trim().min(3).max(DONOR_TEXT_MAX).optional(),
+  })
+  .superRefine((donor, ctx) => {
+    if ((donor.category === undefined) !== (donor.category_quote === undefined)) {
+      issue(ctx, ['category'], 'category and category_quote come together');
+      return;
+    }
+    if (donor.category_quote === undefined) return;
+    const quote = foldWords(donor.category_quote);
+    if (quote.trim() === '') {
+      issue(ctx, ['category_quote'], 'a quote holds a word');
+      return;
+    }
+    if (![donor.name, ...donor.spellings].some((text) => foldWords(text).includes(quote))) {
+      issue(ctx, ['category_quote'], 'the quote is not words of the name or a spelling');
+    }
+  });
 
 export const StateDonorsFileSchema = z
   .strictObject({
