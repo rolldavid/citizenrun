@@ -136,7 +136,7 @@ describe('FixtureScreen', () => {
   it('shows not found for a pair the default registry does not hold', () => {
     renderWithProviders(<FixtureScreen screen="home" fixture="nope" />);
     expect(notFound()).not.toBeNull();
-    expect(screen.queryByTestId('feed.home')).toBeNull();
+    expect(screen.queryByTestId('feed.screen')).toBeNull();
   });
 
   it('renders a known pair through defineScreen with that fixture', () => {
@@ -260,13 +260,13 @@ describe('FixtureView', () => {
 
   it('draws a Home fixture of the default registry inside the shell, with Home active', () => {
     setViewport(...EXPANDED);
-    renderWithProviders(<FixtureView screen="home" fixture="homeOfficesMine" />);
-    expect(screen.getByTestId('feed.home')).toBeTruthy();
+    renderWithProviders(<FixtureView screen="home" fixture="homeFeed" />);
+    expect(screen.getByTestId('feed.screen')).toBeTruthy();
     expect(screen.getByTestId('shell.rail-home').getAttribute('aria-current')).toBe('page');
     cleanup();
     setViewport(...COMPACT);
-    renderWithProviders(<FixtureView screen="home" fixture="homeOfficesMine" />);
-    expect(screen.getByTestId('feed.home')).toBeTruthy();
+    renderWithProviders(<FixtureView screen="home" fixture="homeFeed" />);
+    expect(screen.getByTestId('feed.screen')).toBeTruthy();
     expect(screen.queryByTestId('shell.rail')).toBeNull();
   });
 
@@ -288,7 +288,7 @@ describe('FixtureView', () => {
     renderWithProviders(<FixtureView screen="root-layout" fixture="rootSignedOut" />);
     expect(screen.getAllByTestId('shell.rail')).toHaveLength(1);
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(screen.getByTestId('feed.home')).toBeTruthy();
+    expect(screen.getByTestId('feed.screen')).toBeTruthy();
   });
 });
 

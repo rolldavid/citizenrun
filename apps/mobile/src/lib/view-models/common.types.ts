@@ -50,6 +50,16 @@ export type Paged<T> = {
   onRetryMore: () => void;
 };
 
+/** A suggested account, person or office, with its public reason (R-117); offices once they are suggested (R-077). */
+export type SuggestionEntry =
+  | {
+      kind: 'user';
+      entry: UserEntry;
+      reason: 'co_follow' | 'declared_in_district' | 'posts_in_district';
+    }
+  | { kind: 'person'; entry: PersonEntry; reason: 'candidate_in_district' | 'candidate_on_issue' }
+  | { kind: 'office'; entry: OfficeEntry; reason: 'similar_office' };
+
 export type PostEntry = {
   post: PostView; // for a repost, the original (FeedItem.original)
   href: Href; // '/p/<id>'

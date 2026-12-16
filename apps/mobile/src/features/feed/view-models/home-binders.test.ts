@@ -1,0 +1,297 @@
+import type { OfficeSummary, PostView } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+
+import {
+  fixtureFeedOffice,
+  fixtureFeedPerson,
+  fixtureFeedPost,
+  fixtureFeedUser,
+  issueSpotlightItem,
+  postItem,
+  repostItem,
+  runAgainstItem,
+} from '@/lib/optimistic-feed.fixtures';
+import { fixtureBlockFlow, fixtureReportFlow } from '@/lib/view-models/__fixtures__/social';
+
+import { createHomeBinders } from './home-binders';
+import type { HomeBinderInput } from './home-binders';
+import type { MenuTargets } from './home.build';
+
+const VIEWER_ID = '00000000-0000-4000-8000-000000000999';
+
+type Call = [string, ...unknown[]];
+
+/** An input whose every effect writes one entry into the same ordered log. */
+function recording(): { input: HomeBinderInput; log: Call[] } {
+  const log: Call[] = [];
+  const spy =
+    (name: string) =>
+    (...args: unknown[]): void => {
+      log.push([name, ...args]);
+    };
+  const input: HomeBinderInput = {
+    viewerId: VIEWER_ID,
+    toggles: {
+      toggleOfficeFollow: spy('toggleOfficeFollow'),
+      toggleOfficeBookmark: spy('toggleOfficeBookmark'),
+      toggleLike: spy('toggleLike'),
+      toggleUserFollow: spy('toggleUserFollow'),
+      markRunning: spy('markRunning'),
+    },
+    record: spy('record'),
+    open: spy('open'),
+    navigate: spy('navigate'),
+    runOffice: spy('runOffice'),
+    share: spy('share'),
+    openWhy: spy('openWhy'),
+    hide: spy('hide'),
+    report: fixtureReportFlow({ onOpen: spy('report') }),
+    block: fixtureBlockFlow({ onOpen: spy('block') }),
+    removeTag: spy('removeTag'),
+    askDelete: spy('askDelete'),
+    prompt: {
+      device: { supported: true, status: 'idle', failure: null },
+      onUseDevice: spy('useDevice'),
+    },
+  };
+  return { input, log };
+}
+
+function withViewer(
+  office: OfficeSummary,
+  viewer: Partial<OfficeSummary['viewer']>,
+): OfficeSummary {
+  return { ...office, viewer: { ...office.viewer, ...viewer } };
+}
+
+function liked(post: PostView): PostView {
+  return { ...post, viewer: { ...post.viewer, liked: true } };
+}
+
+const O1 = fixtureFeedOffice(11);
+const O2 = fixtureFeedOffice(12);
+const O3 = fixtureFeedOffice(13);
+const CAROUSEL = issueSpotlightItem(4, [O1, O2, O3]);
+const AUTHOR = fixtureFeedUser(21);
+const POST = fixtureFeedPost(31, { author: AUTHOR });
+
+describe('createHomeBinders', () => {
+  it('a follow press records one event, then toggles', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const item = runAgainstItem(2, O1);
+    binders.office(O1, item, null).actions.onToggleFollow();
+    expect(log).toEqual([
+      ['record', item, null, 'follow'],
+      ['toggleOfficeFollow', O1],
+    ]);
+    log.length = 0;
+    const following = withViewer(O1, { following: true });
+    binders.office(following, item, null).actions.onToggleFollow();
+    expect(log).toEqual([['toggleOfficeFollow', following]]);
+  });
+
+  it('a carousel office records its page key', () => {
+    const { input, log } = recording();
+    createHomeBinders(input).office(O2, CAROUSEL, O2.id).actions.onToggleBookmark();
+    expect(log).toEqual([
+      ['record', CAROUSEL, O2.id, 'bookmark'],
+      ['toggleOfficeBookmark', O2],
+    ]);
+  });
+
+  it('Run reports only from idle and hands over', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const item = runAgainstItem(2, O1);
+    const idle = binders.office(O1, item, null);
+    expect(idle.actions.runState).toBe('idle');
+    idle.actions.onRun();
+    expect(log).toEqual([
+      ['record', item, null, 'run'],
+      ['runOffice', O1, 'idle'],
+    ]);
+    log.length = 0;
+    const running = withViewer(O1, { running: true });
+    binders.office(running, item, null).actions.onRun();
+    expect(log).toEqual([['runOffice', running, 'running']]);
+  });
+
+  it('builds the office entry from the office', () => {
+    const { input } = recording();
+    const entry = createHomeBinders(input).office(
+      withViewer(O1, { bookmarked: true }),
+      runAgainstItem(0, O1),
+      null,
+    );
+    expect(entry.href).toBe(`/office/${O1.slug}`);
+    expect(entry.itemKey).toBe(`office:${O1.id}`);
+    expect(entry.actions).toMatchObject({
+      following: false,
+      bookmarked: true,
+      runUnavailable: null,
+    });
+  });
+
+  it('a like of a repost acts on the original', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const item = repostItem(5, POST, [fixtureFeedUser(22)]);
+    binders.post(POST, item).onToggleLike();
+    expect(log).toEqual([
+      ['record', item, null, 'like'],
+      ['toggleLike', POST],
+    ]);
+    log.length = 0;
+    const already = liked(POST);
+    binders.post(already, item).onToggleLike();
+    expect(log).toEqual([['toggleLike', already]]);
+  });
+
+  it('the comments control opens the item, then the post', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const item = postItem(1, POST);
+    binders.post(POST, item).onOpenComments();
+    expect(log).toEqual([
+      ['open', item, null],
+      ['navigate', `/p/${POST.id}`],
+    ]);
+    log.length = 0;
+    binders.post(POST, null).onOpenComments();
+    expect(log).toEqual([['navigate', `/p/${POST.id}`]]);
+  });
+
+  it('builds the post entry with its links', () => {
+    const { input } = recording();
+    const entry = createHomeBinders(input).post(POST, postItem(1, POST));
+    expect(entry.href).toBe(`/p/${POST.id}`);
+    expect(entry.authorHref).toBe(`/u/${AUTHOR.handle}`);
+    expect(entry.itemKey).toBe(`post:${POST.id}`);
+    expect(entry.onToggleRepost).toBeNull();
+    const claimed = { ...AUTHOR, claimedPerson: { id: AUTHOR.id, slug: 'fixture-person-9' } };
+    expect(createHomeBinders(input).post({ ...POST, author: claimed }, null).authorHref).toBe(
+      '/c/fixture-person-9',
+    );
+  });
+
+  it('menus follow their targets', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const item = postItem(1, POST);
+    const targets: MenuTargets = {
+      share: { kind: 'post', post: POST },
+      report: null,
+      block: { userId: AUTHOR.id, handle: AUTHOR.handle },
+      removeTag: { postId: POST.id },
+      delete: { postId: POST.id },
+    };
+    const menu = binders.menu(item, targets);
+    expect(menu.onReport).toBeNull();
+    expect(menu.onWhy).not.toBeNull();
+    expect(menu.onHide).not.toBeNull();
+    menu.onDelete?.();
+    menu.onShare?.();
+    menu.onBlock?.();
+    menu.onRemoveTag?.();
+    menu.onWhy?.();
+    menu.onHide?.();
+    expect(log).toEqual([
+      ['askDelete', POST.id, item.key],
+      ['share', { kind: 'post', post: POST }, item],
+      ['block', { userId: AUTHOR.id, handle: AUTHOR.handle }],
+      ['removeTag', POST.id],
+      ['openWhy', item.id],
+      ['hide', item],
+    ]);
+    log.length = 0;
+    binders.menu(item, { ...targets, report: { type: 'post', id: POST.id } }).onReport?.();
+    expect(log).toEqual([['report', { type: 'post', id: POST.id }]]);
+    const empty = binders.menu(item, {
+      share: null,
+      report: null,
+      block: null,
+      removeTag: null,
+      delete: null,
+    });
+    expect(empty).toMatchObject({
+      onShare: null,
+      onReport: null,
+      onBlock: null,
+      onRemoveTag: null,
+      onDelete: null,
+    });
+  });
+
+  it("the viewer's new post has share and delete only", () => {
+    const { input, log } = recording();
+    const own = { ...POST, viewer: { ...POST.viewer, isAuthor: true } };
+    const menu = createHomeBinders(input).post(own, null).menu;
+    expect(menu).toMatchObject({
+      onWhy: null,
+      onHide: null,
+      onReport: null,
+      onBlock: null,
+      onRemoveTag: null,
+    });
+    expect(menu.onShare).not.toBeNull();
+    expect(menu.onDelete).not.toBeNull();
+    menu.onDelete?.();
+    menu.onShare?.();
+    expect(log).toEqual([
+      ['askDelete', own.id, null],
+      ['share', { kind: 'post', post: own }, null],
+    ]);
+  });
+
+  it('a feed post menu comes from its targets', () => {
+    const { input, log } = recording();
+    const item = postItem(1, POST);
+    const menu = createHomeBinders(input).post(POST, item).menu;
+    expect(menu.onDelete).toBeNull();
+    menu.onReport?.();
+    expect(log).toEqual([['report', { type: 'post', id: POST.id }]]);
+  });
+
+  it('a carousel page reports open when it comes into view', () => {
+    const { input, log } = recording();
+    const onPageChange = createHomeBinders(input).pageChange(CAROUSEL);
+    onPageChange(2);
+    expect(log).toEqual([['record', CAROUSEL, O2.id, 'open']]);
+    log.length = 0;
+    onPageChange(0);
+    onPageChange(99);
+    expect(log).toEqual([]);
+  });
+
+  it('rows that cannot be followed', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const item = postItem(1, POST);
+    const viewer = fixtureFeedUser(999);
+    expect(viewer.id).toBe(VIEWER_ID);
+    expect(binders.user(viewer, item).onToggleFollow).toBeNull();
+    const person = fixtureFeedPerson(41);
+    expect(binders.person(person).onToggleFollow).toBeNull();
+    expect(binders.person(person).href).toBe(`/c/${person.slug}`);
+    expect(binders.person({ ...person, rosterOnly: true }).href).toBeNull();
+    const other = fixtureFeedUser(22);
+    binders.user(other, null).onToggleFollow?.();
+    expect(log).toEqual([['toggleUserFollow', other]]);
+    log.length = 0;
+    binders.user(other, item).onToggleFollow?.();
+    expect(log).toEqual([
+      ['record', item, null, 'follow'],
+      ['toggleUserFollow', other],
+    ]);
+  });
+
+  it('the prompt keeps the device and leads to the address form', () => {
+    const { input, log } = recording();
+    const prompt = createHomeBinders(input).prompt();
+    expect(prompt.device).toBe(input.prompt.device);
+    expect(prompt.addressHref).toBe('/settings/location');
+    prompt.onUseDevice();
+    expect(log).toEqual([['useDevice']]);
+  });
+});

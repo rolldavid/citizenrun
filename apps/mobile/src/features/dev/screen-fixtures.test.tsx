@@ -256,8 +256,8 @@ function suggestionRowLines(label: string): string[] {
   return at === -1 ? [label] : [label.slice(0, at), label.slice(at + 2)];
 }
 
-/** What every root layout fixture is drawn around: Home, with the offices of the viewer's districts. */
-const UNDER_ROOT_LAYOUT = { screen: 'home', fixture: 'homeOfficesMine' } as const;
+/** What every root layout fixture is drawn around: Home, with its feed. */
+const UNDER_ROOT_LAYOUT = { screen: 'home', fixture: 'homeFeed' } as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;

@@ -1,0 +1,201 @@
+import type { FeedItem, OfficeSummary } from '@citizenrun/shared';
+
+import type {
+  BlockFlow,
+  Href,
+  ItemMenu,
+  OfficeActions,
+  OfficeEntry,
+  PersonEntry,
+  PostEntry,
+  ReportFlow,
+  UserEntry,
+} from '@/lib/view-models/common.types';
+import { runStateFor } from '@/lib/view-models/run-state';
+import { userHref } from '@/lib/view-models/user-href';
+
+import type { FeedToggles } from '../data/use-feed-toggles';
+
+import { feedActionEvent, menuTargetsFor } from './home.build';
+import type { HomeBinders, ShareTarget } from './home.build';
+import type { HomeItem } from './home.types';
+
+// SCR-home: the callbacks of each item. Every effect comes in through the input, so the binders
+// stay the same objects while it is unchanged (D-178).
+
+export type HomeBinderInput = {
+  viewerId: string;
+  toggles: FeedToggles; // useFeedToggles()
+  record: (
+    item: FeedItem,
+    pageOfficeId: string | null,
+    event: 'open' | 'follow' | 'bookmark' | 'run' | 'like',
+  ) => void;
+  open: (item: FeedItem, pageOfficeId: string | null) => void; // a press on the item: its open event and feed origin (SCR-home)
+  navigate: (path: Href) => void; // the view-model's navigation function
+  runOffice: (office: OfficeSummary, runState: OfficeActions['runState']) => void; // E-RUN-01 and the run plan
+  share: (target: ShareTarget, item: FeedItem | null) => void;
+  openWhy: (itemId: string) => void;
+  hide: (item: FeedItem) => void;
+  report: ReportFlow;
+  block: BlockFlow;
+  removeTag: (postId: string) => void;
+  askDelete: (postId: string, itemKey: string | null) => void;
+  prompt: { device: Extract<HomeItem, { kind: 'prompt' }>['device']; onUseDevice: () => void };
+};
+
+const ADDRESS_HREF: Href = '/settings/location';
+
+export function createHomeBinders(input: HomeBinderInput): HomeBinders {
+  const menu: HomeBinders['menu'] = (item, targets) => {
+    const { share, report, block, removeTag } = targets;
+    const remove = targets.delete;
+    return {
+      onShare:
+        share === null
+          ? null
+          : () => {
+              input.share(share, item);
+            },
+      onWhy: () => {
+        input.openWhy(item.id);
+      },
+      onHide: () => {
+        input.hide(item);
+      },
+      onReport:
+        report === null
+          ? null
+          : () => {
+              input.report.onOpen(report);
+            },
+      onBlock:
+        block === null
+          ? null
+          : () => {
+              input.block.onOpen(block);
+            },
+      onRemoveTag:
+        removeTag === null
+          ? null
+          : () => {
+              input.removeTag(removeTag.postId);
+            },
+      onDelete:
+        remove === null
+          ? null
+          : () => {
+              input.askDelete(remove.postId, item.key);
+            },
+    };
+  };
+
+  const office: HomeBinders['office'] = (summary, item, pageOfficeId): OfficeEntry => {
+    const { runState, runUnavailable } = runStateFor(summary, true);
+    const following = summary.viewer.following;
+    const bookmarked = summary.viewer.bookmarked;
+    // One event per press, recorded before the toggle.
+    const report = (event: ReturnType<typeof feedActionEvent>): void => {
+      if (event !== null) input.record(item, pageOfficeId, event);
+    };
+    return {
+      office: summary,
+      href: `/office/${summary.slug}`,
+      itemKey: `office:${summary.id}`,
+      actions: {
+        runState,
+        runUnavailable,
+        following,
+        bookmarked,
+        onRun: () => {
+          report(feedActionEvent({ action: 'run', runState }));
+          input.runOffice(summary, runState);
+        },
+        onToggleFollow: () => {
+          report(feedActionEvent({ action: 'follow', following }));
+          input.toggles.toggleOfficeFollow(summary);
+        },
+        onToggleBookmark: () => {
+          report(feedActionEvent({ action: 'bookmark', bookmarked }));
+          input.toggles.toggleOfficeBookmark(summary);
+        },
+      },
+    };
+  };
+
+  const post: HomeBinders['post'] = (view, item): PostEntry => {
+    const path = `/p/${view.id}`;
+    const onShare = (): void => {
+      input.share({ kind: 'post', post: view }, item);
+    };
+    const ownMenu: ItemMenu = {
+      onShare,
+      onWhy: null,
+      onHide: null,
+      onReport: null,
+      onBlock: null,
+      onRemoveTag: null,
+      onDelete: () => {
+        input.askDelete(view.id, null);
+      },
+    };
+    return {
+      post: view,
+      href: path,
+      authorHref: userHref(view.author),
+      onToggleLike: () => {
+        const event = feedActionEvent({ action: 'like', liked: view.viewer.liked });
+        if (item !== null && event !== null) input.record(item, null, event);
+        // For a repost this is the original.
+        input.toggles.toggleLike(view);
+      },
+      onToggleRepost: null,
+      onOpenComments: () => {
+        // The press reports open and leaves the origin for the post page, which reports comment.
+        if (item !== null) input.open(item, null);
+        input.navigate(path);
+      },
+      onShare,
+      menu: item === null ? ownMenu : menu(item, menuTargetsFor(item, input.viewerId)),
+      itemKey: `post:${view.id}`,
+    };
+  };
+
+  const user: HomeBinders['user'] = (summary, item): UserEntry => ({
+    user: summary,
+    href: userHref(summary),
+    onToggleFollow:
+      summary.id === input.viewerId
+        ? null
+        : () => {
+            // The aside's suggestions have no origin and report nothing.
+            const event = feedActionEvent({
+              action: 'follow',
+              following: summary.viewer.following,
+            });
+            if (item !== null && event !== null) input.record(item, null, event);
+            input.toggles.toggleUserFollow(summary);
+          },
+  });
+
+  const person: HomeBinders['person'] = (summary): PersonEntry => ({
+    person: summary,
+    href: summary.rosterOnly ? null : `/c/${summary.slug}`,
+    onToggleFollow: null,
+  });
+
+  const pageChange: HomeBinders['pageChange'] = (item) => (index) => {
+    // Page 0 is the title page and reports nothing.
+    if (index < 1 || !('offices' in item)) return;
+    const page = item.offices[index - 1];
+    if (page !== undefined) input.record(item, page.id, 'open');
+  };
+
+  const prompt: HomeBinders['prompt'] = () => ({
+    device: input.prompt.device,
+    onUseDevice: input.prompt.onUseDevice,
+    addressHref: ADDRESS_HREF,
+  });
+
+  return { office, post, user, person, menu, pageChange, prompt };
+}

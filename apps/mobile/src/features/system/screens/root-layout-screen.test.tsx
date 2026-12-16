@@ -163,7 +163,7 @@ describe('RootLayoutScreenView', () => {
     sized(COMPACT);
     draw('rootSignedOut');
     expect(screen.queryByTestId('shell.rail')).toBeNull();
-    expect(screen.getByTestId('feed.home')).toBeTruthy();
+    expect(screen.getByTestId('feed.screen')).toBeTruthy();
 
     sized(MEDIUM);
     draw('rootSignedOut');
@@ -182,7 +182,7 @@ describe('RootLayoutScreenView', () => {
     // A list of cards has no heading of its own, so the page has no second title to compete.
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(0);
-    const shown = screen.getByTestId('feed.home');
+    const shown = screen.getByTestId('feed.screen');
     expect(screen.getByRole('main').contains(shown)).toBe(true);
     expect(within(shown).getByTestId('feed.list')).toBeTruthy();
     expect(within(shown).getAllByTestId('feed.office-card').length).toBeGreaterThan(0);
@@ -193,13 +193,13 @@ describe('RootLayoutScreenView', () => {
     sized(EXPANDED);
     draw('rootStarting');
     expect(screen.getByTestId('shell.rail')).toBeTruthy();
-    expect(screen.queryByTestId('feed.home')).toBeNull();
+    expect(screen.queryByTestId('feed.screen')).toBeNull();
     expect(screen.queryByTestId('system.update')).toBeNull();
     expect(screen.getByRole('main').textContent).toBe('');
 
     sized(COMPACT);
     draw('rootStarting');
-    expect(screen.queryByTestId('feed.home')).toBeNull();
+    expect(screen.queryByTestId('feed.screen')).toBeNull();
   });
 
   it('the banner it is handed stands once over the screen', () => {
@@ -253,7 +253,7 @@ describe('RootLayoutScreenView', () => {
       expect(screen.queryByTestId('shell.rail')).toBeNull();
       expect(screen.queryByTestId('shell.skip-link')).toBeNull();
       // The stack is still there, out of reach.
-      const stack = stackBox(screen.getByTestId('feed.home'));
+      const stack = stackBox(screen.getByTestId('feed.screen'));
       expect(stack.getAttribute('aria-hidden')).toBe('true');
       expect(window.getComputedStyle(stack).pointerEvents).toBe('none');
       expect(stack.contains(update)).toBe(false);
@@ -263,7 +263,7 @@ describe('RootLayoutScreenView', () => {
         update.querySelector('[role="heading"], h1'),
       ]);
       // Home's cards are drawn under it, and none of their links can be reached.
-      const hidden = screen.getByTestId('feed.home');
+      const hidden = screen.getByTestId('feed.screen');
       expect(within(hidden).getAllByTestId('feed.office-card').length).toBeGreaterThan(0);
       expect(within(hidden).queryAllByRole('link')).toHaveLength(0);
       expect(within(hidden).queryAllByRole('button')).toHaveLength(0);
@@ -278,7 +278,7 @@ describe('RootLayoutScreenView', () => {
       expect(adultsOnly.textContent).toContain('This app is for adults.');
       expect(screen.queryByTestId('shell.rail')).toBeNull();
       // Home is still there under it, out of reach of touch and of a screen reader.
-      const stack = stackBox(screen.getByTestId('feed.home'));
+      const stack = stackBox(screen.getByTestId('feed.screen'));
       expect(stack.getAttribute('aria-hidden')).toBe('true');
       expect(window.getComputedStyle(stack).pointerEvents).toBe('none');
       expect(stack.contains(adultsOnly)).toBe(false);
@@ -295,7 +295,7 @@ describe('RootLayoutScreenView', () => {
     draw('rootAgreements');
     const sheet = screen.getByTestId('system.agreements');
     expect(sheet.textContent).toContain('We updated our terms.');
-    const home = screen.getByTestId('feed.home');
+    const home = screen.getByTestId('feed.screen');
     // Home is whole under the sheet: its list of office cards, each with its reason.
     expect(within(home).getByTestId('feed.list')).toBeTruthy();
     expect(within(home).getAllByTestId('feed.office-card').length).toBeGreaterThan(0);
@@ -314,7 +314,9 @@ describe('RootLayoutScreenView', () => {
     sized(COMPACT);
     draw('rootAgreements');
     expect(screen.getByTestId('system.agreements')).toBeTruthy();
-    expect(stackBox(screen.getByTestId('feed.home')).getAttribute('aria-hidden')).not.toBe('true');
+    expect(stackBox(screen.getByTestId('feed.screen')).getAttribute('aria-hidden')).not.toBe(
+      'true',
+    );
   });
 
   it('draws what it is handed and nothing of its own choosing', () => {
@@ -499,14 +501,14 @@ describe('RootLayoutScreenView', () => {
       const active = document.activeElement;
       expect(active).not.toBe(document.body);
       expect(active?.getAttribute('role')).toBe('main');
-      expect(active?.contains(screen.getByTestId('feed.home'))).toBe(true);
+      expect(active?.contains(screen.getByTestId('feed.screen'))).toBe(true);
     }
   });
 
   it('the suspended screen keeps the keyboard on its own buttons', () => {
     sized(COMPACT);
     draw('rootSuspended');
-    expect(screen.getByTestId('feed.home').closest('[inert]')).not.toBeNull();
+    expect(screen.getByTestId('feed.screen').closest('[inert]')).not.toBeNull();
     expect(screen.getByTestId('system.suspended-continue').closest('[inert]')).toBeNull();
   });
 
@@ -521,7 +523,7 @@ describe('RootLayoutScreenView', () => {
       // Continue: the system screen leaves, the stack it covered is shown under the banner.
       view.rerender(fixtureElement('rootSuspendedBanner'));
       expect(screen.queryByTestId('system.suspended-continue'), String(at[0])).toBeNull();
-      const home = screen.getByTestId('feed.home');
+      const home = screen.getByTestId('feed.screen');
       // Home's bar holds no heading: the focus is on the box of the stack that shows it, not on
       // nothing, and the next Tab reaches Home's first control.
       const focused = document.activeElement;

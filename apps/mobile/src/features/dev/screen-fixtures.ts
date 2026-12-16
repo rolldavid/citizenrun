@@ -196,7 +196,7 @@ function RootLayoutView(props: { vm: RootViewModel }): ReactElement {
       vm.shell.suspended === null
         ? null
         : createElement(SuspendedBanner, { onAppeal: vm.suspendedScreen?.onAppeal ?? null }),
-    children: createElement(HomeScreenView, { vm: homeFixtures.homeOfficesMine }),
+    children: createElement(HomeScreenView, { vm: homeFixtures.homeFeed }),
   };
   return createElement(RootLayoutScreenView, shell);
 }

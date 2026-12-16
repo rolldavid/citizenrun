@@ -95,11 +95,6 @@ async function waitForCardSpike(page: Page): Promise<void> {
   await page.getByTestId('dev.card-spike-card').waitFor({ state: 'visible', timeout: 30000 });
 }
 
-/** The list spike has drawn its first row. */
-async function waitForListSpike(page: Page): Promise<void> {
-  await page.getByTestId('dev.list-spike-row-0').waitFor({ state: 'visible', timeout: 30000 });
-}
-
 /**
  * Taps one chip or star of the issues step that is past its limit, and waits for the footer to say
  * so, then moves the pointer to the page's top corner, so no chip is drawn under it.
@@ -3163,71 +3158,176 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: agreementsSheetAtRest,
   },
-  // Home: the offices of the viewer's districts, or of the nation. The fixture route has no tab
+  // Home: the feed, each of its states and each kind of item first. The fixture route has no tab
   // navigator, so no tab bar is drawn.
   {
-    id: 'home-home-offices-loading',
-    path: '/dev/screens/home/homeOfficesLoading',
+    id: 'home-home-loading',
+    path: '/dev/screens/home/homeLoading',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-mine',
-    path: '/dev/screens/home/homeOfficesMine',
+    id: 'home-home-feed',
+    path: '/dev/screens/home/homeFeed',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-nation',
-    path: '/dev/screens/home/homeOfficesNation',
+    id: 'home-home-no-location',
+    path: '/dev/screens/home/homeNoLocation',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-empty',
-    path: '/dev/screens/home/homeOfficesEmpty',
+    id: 'home-home-no-follows',
+    path: '/dev/screens/home/homeNoFollows',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-all-unknown',
-    path: '/dev/screens/home/homeOfficesAllUnknown',
+    id: 'home-home-confirm-districts',
+    path: '/dev/screens/home/homeConfirmDistricts',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-following',
-    path: '/dev/screens/home/homeOfficesFollowing',
+    id: 'home-home-end',
+    path: '/dev/screens/home/homeEnd',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-approximate',
-    path: '/dev/screens/home/homeOfficesApproximate',
+    id: 'home-home-loading-more',
+    path: '/dev/screens/home/homeLoadingMore',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-long-title',
-    path: '/dev/screens/home/homeOfficesLongTitle',
+    id: 'home-home-more-failed',
+    path: '/dev/screens/home/homeMoreFailed',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-loading-more',
-    path: '/dev/screens/home/homeOfficesLoadingMore',
+    id: 'home-home-offline',
+    path: '/dev/screens/home/homeOffline',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-more-failed',
-    path: '/dev/screens/home/homeOfficesMoreFailed',
+    id: 'home-home-offline-empty',
+    path: '/dev/screens/home/homeOfflineEmpty',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-error',
-    path: '/dev/screens/home/homeOfficesError',
+    id: 'home-home-error',
+    path: '/dev/screens/home/homeError',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-offline',
-    path: '/dev/screens/home/homeOfficesOffline',
+    id: 'home-home-post-states',
+    path: '/dev/screens/home/homePostStates',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-stale',
-    path: '/dev/screens/home/homeOfficesStale',
+    id: 'home-home-all-unknown',
+    path: '/dev/screens/home/homeAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-why-open',
+    path: '/dev/screens/home/homeWhyOpen',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-menu-open',
+    path: '/dev/screens/home/homeMenuOpen',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-expanded-aside',
+    path: '/dev/screens/home/homeExpandedAside',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-expanded-aside-loading',
+    path: '/dev/screens/home/homeExpandedAsideLoading',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-video',
+    path: '/dev/screens/home/homeItemVideo',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-repost',
+    path: '/dev/screens/home/homeItemRepost',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-office-share',
+    path: '/dev/screens/home/homeItemOfficeShare',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-run-against',
+    path: '/dev/screens/home/homeItemRunAgainst',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-sleeper-win',
+    path: '/dev/screens/home/homeItemSleeperWin',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-results',
+    path: '/dev/screens/home/homeItemResults',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-deadline',
+    path: '/dev/screens/home/homeItemDeadline',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-new-filing',
+    path: '/dev/screens/home/homeItemNewFiling',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-issue-spotlight',
+    path: '/dev/screens/home/homeItemIssueSpotlight',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-paid-offices',
+    path: '/dev/screens/home/homeItemPaidOffices',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-nationwide-story',
+    path: '/dev/screens/home/homeItemNationwideStory',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-suggestions',
+    path: '/dev/screens/home/homeItemSuggestions',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-new-posts',
+    path: '/dev/screens/home/homeNewPosts',
+    auth: 'none',
+    prepare: async (page) => {
+      await page.getByTestId('feed.list').hover();
+      await page.mouse.wheel(0, 1200);
+      await page.getByTestId('feed.new-posts').waitFor();
+    },
+  },
+  {
+    id: 'home-home-delete-confirm',
+    path: '/dev/screens/home/homeDeleteConfirm',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-prompt-locating',
+    path: '/dev/screens/home/homePromptLocating',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-toast-hidden',
+    path: '/dev/screens/home/homeToastHidden',
     auth: 'none',
   },
   // The office page, in the app's shell with no item lit. A sheet is captured once it is where it
@@ -5623,8 +5723,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: atFixtureTime,
   },
   {
-    id: 'home-home-offices-mine-x130',
-    path: '/dev/screens/home/homeOfficesMine?textScale=1.3',
+    id: 'home-home-feed-x130',
+    path: '/dev/screens/home/homeFeed?textScale=1.3',
     auth: 'none',
   },
   {
@@ -6153,14 +6253,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'dev-spike-card', path: '/dev/spikes/card', auth: 'none', prepare: waitForCardSpike },
-  // The spike's 1,000 rows are far more than the 60 screens one capture takes, so the design review
-  // captures twelve of them, four of each kind; the scroll test covers the whole list.
-  {
-    id: 'dev-spike-list',
-    path: '/dev/spikes/list?rows=12',
-    auth: 'none',
-    prepare: waitForListSpike,
-  },
   // The art contact sheet: every drawing the app holds, for the art review.
   { id: 'dev-art', path: '/dev/art', auth: 'none' },
   { id: 'legal-privacy', path: '/privacy', auth: 'none' },
