@@ -151,14 +151,20 @@ export const LA_DIRECT_KEY = m16StateRowKey({
   entityKey: LA_DONOR,
   channel: 'state_direct',
 });
-export const BUNDLED_KEY = moneyRowKey({
-  form: 'federal_contribution',
-  cycle: 2026,
-  recipientCommitteeId: FIXTURE_CAMPAIGN,
-  committeeId: M16_BUNDLER,
-  channel: 'bundled_3l',
-  jfcCommitteeId: null,
-});
+/**
+ * The key of the Form 3L row. A function, not a constant: the base money fixture this reads can be
+ * mid-evaluation when the testing entry loads this module, so nothing here reads it at load time.
+ */
+export function bundledKey(): string {
+  return moneyRowKey({
+    form: 'federal_contribution',
+    cycle: 2026,
+    recipientCommitteeId: FIXTURE_CAMPAIGN,
+    committeeId: M16_BUNDLER,
+    channel: 'bundled_3l',
+    jfcCommitteeId: null,
+  });
+}
 
 /** The stored report link of each state row. */
 export function m16StateRowUrls(w: Pick<M16World, 'waHost' | 'laHost'>): Record<string, string> {
@@ -365,7 +371,7 @@ export function m16MoneyRows(w: M16World): MoneyRows {
     rows.money_filers.push(filerRow(M16_BUNDLER, 2026));
     rows.money_receipts.push(
       directReceipt(M16_BUNDLER, FIXTURE_CAMPAIGN, 2026, M16_FORM3L_FILES[0], {
-        source_key: BUNDLED_KEY,
+        source_key: bundledKey(),
         channel: 'bundled_3l',
         amount_net_cents: 3_000_000,
         gross_cents: 3_000_000,

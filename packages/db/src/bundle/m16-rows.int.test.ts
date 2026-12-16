@@ -9,7 +9,7 @@ import type { Db } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import { getTestDb } from '../testing/index.ts';
 import {
-  BUNDLED_KEY,
+  bundledKey,
   LA_DIRECT_KEY,
   M16_FORM3L_FILES,
   M16_LOAD_NOW,
@@ -192,7 +192,7 @@ describe('the money bundle with state scopes, Form 3L rows, a platform total and
       sql`select source_key, source_files from money_receipts where channel = 'bundled_3l'`,
       'objects',
     );
-    expect(bundled.map((row) => row.source_key)).toEqual([BUNDLED_KEY]);
+    expect(bundled.map((row) => row.source_key)).toEqual([bundledKey()]);
     expect((bundled[0]?.source_files as unknown[]).map(Number)).toEqual([...M16_FORM3L_FILES]);
     const filings = await db.execute<{ file_number: string; form: string }>(
       sql`select file_number::text, form from money_filings where form = 'F3L' order by file_number`,

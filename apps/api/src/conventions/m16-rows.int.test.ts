@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  BUNDLED_KEY,
+  bundledKey,
   LA_AGENCY,
   LA_DIRECT_KEY,
   M16_LOAD_NOW,
@@ -188,7 +188,7 @@ describe('state, Form 3L, platform and registrant rows read back', () => {
   it('the Form 3L row reads back in the bundled group', async () => {
     const money = await moneyOf(world.personAId);
     const rows = groupRows(periodOf(money, 2026), 'bundled');
-    expect(rows.map((row) => row.key)).toEqual([BUNDLED_KEY]);
+    expect(rows.map((row) => row.key)).toEqual([bundledKey()]);
     expect(rows[0]?.line).toMatchObject({
       template: 'money.bundled',
       values: { amountCents: 3_000_000, periodFrom: '2025-01-01', periodTo: '2026-06-30' },
