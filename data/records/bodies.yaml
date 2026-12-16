@@ -251,6 +251,42 @@
   minutes_url: null
   official_hosts: [alison.legislature.state.al.us, alaleg.gov]
   sort: 540
+- key: ak-house
+  name: Alaska House of Representatives
+  tier: state
+  scope: AK
+  state: AK
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-16
+  minutes_url: null
+  official_hosts: [www.akleg.gov, akleg.gov, w3.akleg.gov]
+  sort: 550
+- key: ak-senate
+  name: Alaska State Senate
+  tier: state
+  scope: AK
+  state: AK
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-16
+  minutes_url: null
+  official_hosts: [www.akleg.gov, akleg.gov, w3.akleg.gov]
+  sort: 560
 - key: az-house
   name: Arizona House of Representatives
   tier: state
@@ -287,6 +323,42 @@
   minutes_url: null
   official_hosts: [www.azleg.gov, apps.azleg.gov]
   sort: 620
+- key: ar-house
+  name: Arkansas House of Representatives
+  tier: state
+  scope: AR
+  state: AR
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-12
+  minutes_url: null
+  official_hosts: [www.arkleg.state.ar.us, senate.arkansas.gov, www.arkansashouse.org]
+  sort: 630
+- key: ar-senate
+  name: Arkansas Senate
+  tier: state
+  scope: AR
+  state: AR
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-12
+  minutes_url: null
+  official_hosts: [www.arkleg.state.ar.us, senate.arkansas.gov, www.arkansashouse.org]
+  sort: 640
 - key: ca-house
   name: California State Assembly
   tier: state
@@ -359,6 +431,78 @@
   minutes_url: null
   official_hosts: [leg.colorado.gov]
   sort: 820
+- key: ct-house
+  name: Connecticut House of Representatives
+  tier: state
+  scope: CT
+  state: CT
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-04
+  minutes_url: null
+  official_hosts: [www.cga.ct.gov]
+  sort: 830
+- key: ct-senate
+  name: Connecticut State Senate
+  tier: state
+  scope: CT
+  state: CT
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://www.cga.ct.gov/sco/
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-04
+  minutes_url: null
+  official_hosts: [www.cga.ct.gov]
+  sort: 840
+- key: de-house
+  name: Delaware House of Representatives
+  tier: state
+  scope: DE
+  state: DE
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://legis.delaware.gov/Chambers/House/OfficeOfTheChiefClerkOfTheHouse
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-10
+  minutes_url: null
+  official_hosts: [legis.delaware.gov]
+  sort: 850
+- key: de-senate
+  name: Delaware State Senate
+  tier: state
+  scope: DE
+  state: DE
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://legis.delaware.gov/Chambers/Senate/OfficeOfTheSecretaryOfTheSenate
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-10
+  minutes_url: null
+  official_hosts: [legis.delaware.gov]
+  sort: 860
 - key: dc-legislature
   name: Council of the District of Columbia
   tier: state
@@ -377,6 +521,43 @@
   minutes_url: null
   official_hosts: [lims.dccouncil.gov, dccouncil.gov]
   sort: 910
+- key: fl-house
+  name: Florida House of Representatives
+  tier: state
+  scope: FL
+  state: FL
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://www.flhouse.gov/Sections/HouseOffices/clerk.aspx
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-03-07
+  minutes_url: null
+  official_hosts:
+    [www.flhouse.gov, flhouse.gov, www.myfloridahouse.gov, flsenate.gov, www.flsenate.gov]
+  sort: 930
+- key: fl-senate
+  name: Florida Senate
+  tier: state
+  scope: FL
+  state: FL
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://www.flsenate.gov/Offices/Secretary
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-03-07
+  minutes_url: null
+  official_hosts: [flsenate.gov, www.flsenate.gov]
+  sort: 940
 - key: ga-house
   name: Georgia House of Representatives
   tier: state
@@ -593,6 +774,80 @@
   minutes_url: null
   official_hosts: [iga.in.gov]
   sort: 1520
+- key: ks-house
+  name: Kansas House of Representatives
+  tier: state
+  scope: KS
+  state: KS
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://www.kslegislature.gov/b2025_26/house/chief-clerk/
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-09
+  minutes_url: null
+  official_hosts:
+    [www.kslegislature.gov, kslegislature.gov, www.kslegislature.org, kslegislature.org]
+  sort: 1530
+- key: ks-senate
+  name: Kansas Senate
+  tier: state
+  scope: KS
+  state: KS
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://www.kslegislature.gov/b2025_26/senate/secretary/
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-09
+  minutes_url: null
+  official_hosts:
+    [www.kslegislature.gov, kslegislature.gov, www.kslegislature.org, kslegislature.org]
+  sort: 1540
+- key: ky-house
+  name: Kentucky House of Representatives
+  tier: state
+  scope: KY
+  state: KY
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-03
+  minutes_url: null
+  official_hosts: [apps.legislature.ky.gov, legislature.ky.gov]
+  sort: 1550
+- key: ky-senate
+  name: Kentucky Senate
+  tier: state
+  scope: KY
+  state: KY
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-03
+  minutes_url: null
+  official_hosts: [apps.legislature.ky.gov, legislature.ky.gov]
+  sort: 1560
 - key: ma-house
   name: Massachusetts House of Representatives
   tier: state
@@ -701,6 +956,42 @@
   minutes_url: null
   official_hosts: [legislature.maine.gov, www.mainelegislature.org]
   sort: 1820
+- key: mi-house
+  name: Michigan House of Representatives
+  tier: state
+  scope: MI
+  state: MI
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-11
+  minutes_url: null
+  official_hosts: [legislature.mi.gov, senate.michigan.gov]
+  sort: 1830
+- key: mi-senate
+  name: Michigan Senate
+  tier: state
+  scope: MI
+  state: MI
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-11
+  minutes_url: null
+  official_hosts: [legislature.mi.gov, senate.michigan.gov]
+  sort: 1840
 - key: mn-house
   name: Minnesota House of Representatives
   tier: state
@@ -845,6 +1136,42 @@
   minutes_url: null
   official_hosts: [laws.leg.mt.gov, bills.legmt.gov, leg.mt.gov]
   sort: 2220
+- key: nd-house
+  name: North Dakota House of Representatives
+  tier: state
+  scope: ND
+  state: ND
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-03
+  minutes_url: null
+  official_hosts: [ndlegis.gov]
+  sort: 2230
+- key: nd-senate
+  name: North Dakota Senate
+  tier: state
+  scope: ND
+  state: ND
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-03
+  minutes_url: null
+  official_hosts: [ndlegis.gov]
+  sort: 2240
 - key: ne-legislature
   name: Nebraska Legislature
   tier: state
@@ -1079,6 +1406,78 @@
   minutes_url: null
   official_hosts: [www.legislature.ohio.gov, legislature.ohio.gov, search-prod.lis.state.oh.us]
   sort: 2820
+- key: ok-house
+  name: Oklahoma House of Representatives
+  tier: state
+  scope: OK
+  state: OK
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-02-06
+  minutes_url: null
+  official_hosts: [www.oklegislature.gov, www.okhouse.gov]
+  sort: 2830
+- key: ok-senate
+  name: Oklahoma State Senate
+  tier: state
+  scope: OK
+  state: OK
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-02-06
+  minutes_url: null
+  official_hosts: [www.oklegislature.gov, www.okhouse.gov]
+  sort: 2840
+- key: or-house
+  name: Oregon House of Representatives
+  tier: state
+  scope: OR
+  state: OR
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-02-01
+  minutes_url: null
+  official_hosts: [olis.oregonlegislature.gov, www.oregonlegislature.gov]
+  sort: 2850
+- key: or-senate
+  name: Oregon State Senate
+  tier: state
+  scope: OR
+  state: OR
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-02-01
+  minutes_url: null
+  official_hosts: [olis.oregonlegislature.gov, www.oregonlegislature.gov]
+  sort: 2860
 - key: pa-house
   name: Pennsylvania House of Representatives
   tier: state
@@ -1115,6 +1514,42 @@
   minutes_url: null
   official_hosts: [www.legis.state.pa.us, www.palegis.us]
   sort: 2920
+- key: ri-house
+  name: Rhode Island House of Representatives
+  tier: state
+  scope: RI
+  state: RI
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-03
+  minutes_url: null
+  official_hosts: [webserver.rilegislature.gov, status.rilegislature.gov, www.rilegislature.gov]
+  sort: 2930
+- key: ri-senate
+  name: Rhode Island Senate
+  tier: state
+  scope: RI
+  state: RI
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-03
+  minutes_url: null
+  official_hosts: [webserver.rilegislature.gov, status.rilegislature.gov, www.rilegislature.gov]
+  sort: 2940
 - key: sc-house
   name: South Carolina House of Representatives
   tier: state
@@ -1259,6 +1694,42 @@
   minutes_url: null
   official_hosts: [le.utah.gov]
   sort: 3320
+- key: vt-house
+  name: Vermont House of Representatives
+  tier: state
+  scope: VT
+  state: VT
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-04
+  minutes_url: null
+  official_hosts: [legislature.vermont.gov]
+  sort: 3330
+- key: vt-senate
+  name: Vermont Senate
+  tier: state
+  scope: VT
+  state: VT
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-04
+  minutes_url: null
+  official_hosts: [legislature.vermont.gov]
+  sort: 3340
 - key: wv-house
   name: West Virginia House of Delegates
   tier: state
@@ -1295,3 +1766,75 @@
   minutes_url: null
   official_hosts: [www.wvlegislature.gov, wvlegislature.gov]
   sort: 3420
+- key: wi-house
+  name: Wisconsin State Assembly
+  tier: state
+  scope: WI
+  state: WI
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-03
+  minutes_url: null
+  official_hosts: [docs.legis.wisconsin.gov, legis.wisconsin.gov]
+  sort: 3430
+- key: wi-senate
+  name: Wisconsin State Senate
+  tier: state
+  scope: WI
+  state: WI
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-03
+  minutes_url: null
+  official_hosts: [docs.legis.wisconsin.gov, legis.wisconsin.gov]
+  sort: 3440
+- key: wy-house
+  name: Wyoming House of Representatives
+  tier: state
+  scope: WY
+  state: WY
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-10
+  minutes_url: null
+  official_hosts: [wyoleg.gov]
+  sort: 3450
+- key: wy-senate
+  name: Wyoming Senate
+  tier: state
+  scope: WY
+  state: WY
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-10
+  minutes_url: null
+  official_hosts: [wyoleg.gov]
+  sort: 3460

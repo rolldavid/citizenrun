@@ -12,6 +12,8 @@ import {
   HOLD_FAULTS,
   captureLogs,
   fixtureEnqueue,
+  fixtureFilingRow,
+  fixtureFilingSource,
   fixtureVersion,
   getTestDb,
   getTestObject,
@@ -189,6 +191,11 @@ async function expectGateRejects(fault: GateFault): Promise<void> {
     // The shrink gates compare with 1,000 live rows: office powers, and one result per office.
     const files = zzBundle({ today: TODAY, offices: 1000, electionsPerOffice: 1, results: 1 });
     await loadFixture(db, input(0, files), { now: NOW });
+    // The prior load's results queued its filings match; these cases are about the gates, so it is
+    // settled here, or the next load would wait for it (J-bundle.load step 3).
+    await db.execute(
+      sql`update pgboss.job set state = 'completed'::pgboss.job_state where name = 'filings.match'`,
+    );
     base = input(1, files);
   } else {
     base = await photoInput(1);
@@ -1117,5 +1124,129 @@ describe('J-bundle.load: schema revisions', () => {
     );
     expect(unlabelled?.n).toBe(0);
     expect(FILE_FIRST_REVISION.field_report_resolutions).toBe(5);
+  });
+});
+
+describe('J-bundle.load: the order of loads and filing matches', () => {
+  const HOUR_MS = 3_600_000;
+
+  /** An older loaded bundle whose filings match has not run, with or without an open match job. */
+  async function pendingMatch(openJob: boolean): Promise<{ id: string; jobId: string | null }> {
+    const older = await insertDataBundle(getTestDb(), {
+      version: fixtureVersion('2027-01-14T06:00:00Z', 'full'),
+      status: 'loaded',
+      loadedAt: NOW,
+    });
+    const send = await fixtureEnqueue();
+    const jobId = openJob
+      ? await send('filings.match', { bundleId: older.id, approved: false })
+      : null;
+    return { id: older.id, jobId };
+  }
+
+  /** Writes a filings-only bundle at `at` and inserts its `loading` row, as J-filings.poll does. */
+  async function publishFilings(at: string): Promise<{ id: string; version: string }> {
+    const filingsVersion = fixtureVersion(at, 'filings');
+    await writeFixtureBundle({
+      version: filingsVersion,
+      kind: 'filings',
+      files: { filings: [fixtureFilingRow()] },
+      filingSources: [fixtureFilingSource('zz-list', 1)],
+    });
+    const id = await getTestDb().transaction((tx) =>
+      insertLoadingBundle(tx, { version: filingsVersion, kind: 'filings' }),
+    );
+    if (id === null) {
+      throw new Error('A bundle of this version already exists.');
+    }
+    return { id, version: filingsVersion };
+  }
+
+  async function resent(bundleId: string): Promise<{ startAfter: Date }[]> {
+    return (await peekQueue('bundle.load')).filter(
+      (job) => (job.data as { bundleId: string }).bundleId === bundleId,
+    );
+  }
+
+  it("a newer load waits for an older bundle's pending match", async () => {
+    await pendingMatch(true);
+    const bundleId = await publishLoading(input(0));
+    const sentAt = Date.now();
+    // The job's clock is the row's own creation time: well inside 6 hours.
+    expect((await load(bundleId, 'new', new Date(sentAt))).outcome).toBe('completed');
+    expect(await statusOf(bundleId)).toBe('loading');
+    expect(await changesOf(bundleId)).toBe(0);
+    const jobs = await resent(bundleId);
+    expect(jobs).toHaveLength(1);
+    const delayMs = (jobs[0]?.startAfter.getTime() ?? 0) - sentAt;
+    expect(delayMs).toBeGreaterThan(100_000);
+    expect(delayMs).toBeLessThan(140_000);
+    expect(await alerts('bundle_blocked')).toEqual([]);
+  });
+
+  it('after 6 hours the wait raises bundle_blocked, throttled to one', async () => {
+    await pendingMatch(true);
+    const bundleId = await publishLoading(input(0));
+    const late = new Date(Date.now() + 7 * HOUR_MS);
+    expect((await load(bundleId, 'new', late)).outcome).toBe('completed');
+    expect((await load(bundleId, 'new', late)).outcome).toBe('completed');
+    expect(await alerts('bundle_blocked')).toEqual([
+      { kind: 'bundle_blocked', values: { bundleId } },
+    ]);
+    expect(await statusOf(bundleId)).toBe('loading');
+  });
+
+  it('a dead-lettered match no longer blocks', async () => {
+    const { jobId } = await pendingMatch(true);
+    await getTestDb().execute(
+      sql`update pgboss.job set state = 'failed'::pgboss.job_state where id = ${jobId}::uuid`,
+    );
+    const bundleId = await publishLoading(input(0));
+    expect((await load(bundleId)).outcome).toBe('completed');
+    expect(await statusOf(bundleId)).toBe('loaded');
+  });
+
+  it('a bundle loaded before matches existed never blocks', async () => {
+    await pendingMatch(false);
+    const bundleId = await publishLoading(input(0));
+    expect((await load(bundleId)).outcome).toBe('completed');
+    expect(await statusOf(bundleId)).toBe('loaded');
+  });
+
+  it('a filings bundle waits for an older filings bundle still loading', async () => {
+    const older = await publishFilings('2027-01-15T07:00:00Z');
+    const newer = await publishFilings('2027-01-15T07:05:00Z');
+    expect((await load(newer.id)).outcome).toBe('completed');
+    expect(await statusOf(newer.id)).toBe('loading');
+    expect(await resent(newer.id)).toHaveLength(1);
+    // The older one is not held back by the newer one.
+    expect((await load(older.id)).outcome).toBe('completed');
+    expect(await statusOf(older.id)).toBe('loaded');
+  });
+
+  it('a filings bundle no later than the newest loaded full bundle is superseded', async () => {
+    const full = fixtureVersion('2027-01-15T07:00:00Z', 'full');
+    await insertDataBundle(getTestDb(), { version: full, status: 'loaded', loadedAt: NOW });
+    const same = await publishFilings('2027-01-15T07:00:00Z');
+    expect((await load(same.id)).outcome).toBe('completed');
+    const stored = await row(same.id);
+    expect(stored.status).toBe('rejected');
+    expect(stored.stats === null ? null : firstFailedGate(stored.stats)).toEqual({
+      name: 'superseded',
+      passed: false,
+      detail: full,
+    });
+    const later = await publishFilings('2027-01-15T07:30:00Z');
+    expect((await load(later.id)).outcome).toBe('completed');
+    expect(await statusOf(later.id)).toBe('loaded');
+  });
+
+  it('a loaded filings bundle queues its match', async () => {
+    const filings = await publishFilings('2027-01-15T07:00:00Z');
+    expect((await load(filings.id, 'approved')).outcome).toBe('completed');
+    expect(await statusOf(filings.id)).toBe('loaded');
+    expect((await peekQueue('filings.match')).map((job) => job.data)).toEqual([
+      { bundleId: filings.id, approved: true },
+    ]);
   });
 });

@@ -238,7 +238,11 @@ describe('the queue registry', () => {
       'replay.log': ['standard', 60, 1800, 120, null],
       'suggestions.build': ['stately', 600, 3600, 7200, 60],
       'affinity.decay': ['stately', 600, 3600, 3600, 60],
+      'ml.export': ['stately', 900, 3600, 10800, 60],
+      'models.poll': ['stately', 120, 1800, 900, null],
       'partitions.ensure': ['stately', 300, 3600, 300, null],
+      'filings.poll': ['singleton', 60, 900, 300, null],
+      'filings.match': ['singleton', 300, 3600, 7200, 60],
       'money.poll': ['singleton', 60, 900, 300, null],
       'money.load': ['singleton', 300, 3600, 14400, 60],
       'record-reports.export': ['stately', 300, 3600, 600, null],
@@ -659,6 +663,33 @@ describe('the queue registry', () => {
     expect(after ?? 0).toBeGreaterThan(before ?? Number.POSITIVE_INFINITY);
   });
 
+  it('the filings queues hold their work options and S-filings.poll its schedule', () => {
+    expect(QUEUE_OPTIONS['filings.poll'].work).toEqual({
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    });
+    expect(QUEUE_OPTIONS['filings.match'].work).toEqual({
+      localConcurrency: 1,
+      pollingIntervalSeconds: 5,
+    });
+    for (const name of ['filings.poll', 'filings.match'] as const) {
+      expect(QUEUE_OPTIONS[name].queue).toMatchObject({
+        retryLimit: 2,
+        retryBackoff: true,
+        deleteAfterSeconds: 86400,
+        deadLetter: 'ops.dead',
+      });
+    }
+    expect(SCHEDULE_REGISTRY.find((entry) => entry.id === 'S-filings.poll')).toEqual({
+      id: 'S-filings.poll',
+      queue: 'filings.poll',
+      cron: '*/5 * * * *',
+      data: {},
+      key: '',
+      missed: 'skip',
+    });
+  });
+
   it('every job name has a registry entry and every entry is a job name', () => {
     expect(QUEUE_REGISTRY.map((definition) => definition.name).sort()).toEqual(
       [...JOB_NAMES].sort(),
@@ -714,6 +745,9 @@ describe('the queue registry', () => {
         ['S-suggestions.build', '20 9 * * *', 'once'],
         ['S-affinity.decay', '25 10 * * *', 'once'],
         ['S-partitions.ensure', '35 6 * * *', 'once'],
+        ['S-filings.poll', '*/5 * * * *', 'skip'],
+        ['S-ml.export', '30 10 * * 0', 'once'],
+        ['S-models.poll', '7,22,37,52 * * * *', 'skip'],
         ['S-money.poll', '45 * * * *', 'skip'],
         ['S-record-reports.export', '40 5 * * *', 'once'],
         ['S-record-overrides.export', '45 5 * * *', 'once'],
@@ -1021,6 +1055,9 @@ describe('the account job queues and schedules', () => {
         'db.connections-check',
         'db.size-check',
         'field-reports.export',
+        'filings.poll',
+        'ml.export',
+        'models.poll',
         'moderate.sweep',
         'money.poll',
         'notify.deadlines',
@@ -1968,6 +2005,174 @@ describe('the feed job queues and schedules', () => {
           (FEED_QUEUES as readonly string[]).includes(entry.queue),
         ).map((entry) => entry.id),
       ).toEqual(['S-suggestions.build', 'S-affinity.decay', 'S-partitions.ensure']);
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
+  });
+});
+
+describe('the training export queue and schedule', () => {
+  it('ml.export is registered with its options and its weekly schedule', async () => {
+    const registry = QUEUE_REGISTRY.filter((definition) => definition.name === 'ml.export');
+    expect(registry).toHaveLength(1);
+
+    const boss = await startBoss();
+    await boss.deleteQueue('ml.export');
+    const workOptions = new Map<string, unknown>();
+    vi.spyOn(boss, 'work').mockImplementation((name: string, options: unknown) => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    });
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const queue = await boss.getQueue('ml.export');
+    expect({
+      policy: queue?.policy,
+      retryLimit: queue?.retryLimit,
+      retryBackoff: queue?.retryBackoff,
+      retryDelay: queue?.retryDelay,
+      retryDelayMax: queue?.retryDelayMax,
+      expireInSeconds: queue?.expireInSeconds,
+      heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+      deleteAfterSeconds: queue?.deleteAfterSeconds,
+      deadLetter: queue?.deadLetter,
+    }).toEqual({
+      policy: 'stately',
+      retryLimit: 2,
+      retryBackoff: true,
+      retryDelay: 900,
+      retryDelayMax: 3600,
+      expireInSeconds: 10800,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400,
+      deadLetter: 'ops.dead',
+    });
+    expect(workOptions.get('ml.export')).toEqual({
+      batchSize: 1,
+      includeMetadata: true,
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    });
+
+    try {
+      await registerSchedules(boss, testLogger());
+      const found = (await boss.getSchedules())
+        .filter((schedule) => schedule.name === 'ml.export')
+        .map((schedule) => ({
+          name: schedule.name,
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          timezone: schedule.timezone,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      expect(found).toEqual([
+        {
+          name: 'ml.export',
+          cron: '30 10 * * 0',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'once',
+          singletonKey: undefined,
+        },
+      ]);
+      expect(
+        SCHEDULE_REGISTRY.filter((entry) => entry.queue === 'ml.export').map((entry) => entry.id),
+      ).toEqual(['S-ml.export']);
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
+  });
+
+  it('a second ml.export send is dropped while one is queued', async () => {
+    const boss = await startBoss();
+    await boss.deleteQueue('ml.export');
+    await createQueues(boss, ['ml.export'], testLogger());
+    const enqueue = createEnqueue(boss);
+    expect(await enqueue('ml.export', {})).not.toBeNull();
+    expect(await enqueue('ml.export', {})).toBeNull();
+    expect(await peekQueue('ml.export')).toHaveLength(1);
+  });
+});
+
+describe('the model registration queue and schedule', () => {
+  it('models.poll is registered with its options and its schedule', async () => {
+    const registry = QUEUE_REGISTRY.filter((definition) => definition.name === 'models.poll');
+    expect(registry).toHaveLength(1);
+
+    const boss = await startBoss();
+    await boss.deleteQueue('models.poll');
+    const workOptions = new Map<string, unknown>();
+    vi.spyOn(boss, 'work').mockImplementation((name: string, options: unknown) => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    });
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const queue = await boss.getQueue('models.poll');
+    expect({
+      policy: queue?.policy,
+      retryLimit: queue?.retryLimit,
+      retryBackoff: queue?.retryBackoff,
+      retryDelay: queue?.retryDelay,
+      retryDelayMax: queue?.retryDelayMax,
+      expireInSeconds: queue?.expireInSeconds,
+      heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+      deleteAfterSeconds: queue?.deleteAfterSeconds,
+      deadLetter: queue?.deadLetter,
+    }).toEqual({
+      policy: 'stately',
+      retryLimit: 2,
+      retryBackoff: true,
+      retryDelay: 120,
+      retryDelayMax: 1800,
+      expireInSeconds: 900,
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400,
+      deadLetter: 'ops.dead',
+    });
+    expect(workOptions.get('models.poll')).toEqual({
+      batchSize: 1,
+      includeMetadata: true,
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    });
+
+    try {
+      await registerSchedules(boss, testLogger());
+      const found = (await boss.getSchedules())
+        .filter((schedule) => schedule.name === 'models.poll')
+        .map((schedule) => ({
+          name: schedule.name,
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          timezone: schedule.timezone,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      expect(found).toEqual([
+        {
+          name: 'models.poll',
+          cron: '7,22,37,52 * * * *',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'skip',
+          singletonKey: undefined,
+        },
+      ]);
+      expect(
+        SCHEDULE_REGISTRY.filter((entry) => entry.queue === 'models.poll').map((entry) => entry.id),
+      ).toEqual(['S-models.poll']);
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
         await boss.unschedule(entry.queue, entry.key);

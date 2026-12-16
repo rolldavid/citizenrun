@@ -2,8 +2,11 @@ import { STATE_CODES, looksPersonal } from '@citizenrun/shared';
 import {
   BDonorCategorySchema,
   BMoneyCategoryBreakdownSchema,
+  BMoneyWinBenchmarkSchema,
   BStateLobbyingRowSchema,
+  WIN_BENCHMARK_SAMPLE_FLOOR,
   categoryBreakdownKey,
+  winBenchmarkMedianCents,
 } from '@citizenrun/shared/kinds';
 import type { BMoneyCategoryBreakdown } from '@citizenrun/shared/kinds';
 import type { KindManifest, MoneyKindFileName } from '@citizenrun/shared/kinds';
@@ -55,6 +58,7 @@ export const MONEY_GATE_ORDER: readonly string[] = [
   'money_gate_13',
   'money_gate_15',
   'money_gate_16',
+  'money_gate_17',
   'personal_data',
 ];
 
@@ -927,6 +931,111 @@ export async function moneyGate16(c: MoneyGateContext): Promise<MoneyGateResult>
   };
 }
 
+/** A staged person cycle a benchmark's winner names: what money_gate_17 reads of it. */
+type WinnerCycle = { scope: string; cycle: number; coverage: string; total: string | null };
+
+/** The clause of money_gate_17 a staged win benchmark fails first, or null. */
+function benchmarkClause(data: unknown, cycles: ReadonlyMap<string, WinnerCycle>): string | null {
+  const raw = (typeof data === 'object' && data !== null ? data : {}) as {
+    sample?: unknown;
+    median_receipts_cents?: unknown;
+  };
+  if (typeof raw.sample === 'number' && raw.sample < WIN_BENCHMARK_SAMPLE_FLOOR) {
+    if (raw.median_receipts_cents !== null) {
+      return 'a median with a sample under five';
+    }
+  } else if (typeof raw.sample === 'number' && raw.median_receipts_cents === null) {
+    return 'no median with a sample of five or more';
+  }
+  const parsed = BMoneyWinBenchmarkSchema.safeParse(data);
+  if (!parsed.success) {
+    return 'row does not parse';
+  }
+  const row = parsed.data;
+  const totals: number[] = [];
+  for (const key of row.winner_person_cycles) {
+    const cycle = cycles.get(key);
+    if (cycle === undefined) {
+      return 'a winner is no staged person cycle';
+    }
+    if (
+      cycle.coverage !== 'covered' ||
+      cycle.total === null ||
+      cycle.scope !== row.scope ||
+      !row.cycles.includes(cycle.cycle)
+    ) {
+      return 'a winner is not a covered total of its scope and cycles';
+    }
+    totals.push(Number(cycle.total));
+  }
+  if (row.median_receipts_cents !== winBenchmarkMedianCents(totals)) {
+    return 'the median does not recompute';
+  }
+  return null;
+}
+
+/**
+ * money_gate_17 `win_benchmarks` (D-943): every staged win benchmark parses; its median is null
+ * exactly when its sample is under five; every winner it names is a staged person cycle, covered,
+ * with a total, in its scope and cycles; and its median equals the arithmetic of medianCents
+ * (12c 4.15) over those totals. The detail names lines and the first clause, never a key.
+ */
+export async function moneyGate17(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const named = await c.db.execute<{
+    key: string;
+    scope: string;
+    cycle: number;
+    coverage: string;
+    total: string | null;
+  }>(
+    sql`select p.source_key as key, p.data ->> 'scope' as scope, (p.data ->> 'cycle')::int as cycle,
+               p.data ->> 'coverage' as coverage, p.data ->> 'total_receipts_cents' as total
+        from ${rows(c, 'money_person_cycles')} p
+        where p.source_key in (
+          select jsonb_array_elements_text(w.data -> 'winner_person_cycles')
+          from ${rows(c, 'money_win_benchmarks')} w)`,
+    'objects',
+  );
+  const cycles = new Map<string, WinnerCycle>(
+    named.map((row) => [
+      row.key,
+      { scope: row.scope, cycle: row.cycle, coverage: row.coverage, total: row.total },
+    ]),
+  );
+  const failures: GateFailure[] = [];
+  let total = 0;
+  let first: string | null = null;
+  let after = 0;
+  for (;;) {
+    const page = await pageOf<{ data: unknown }>(c, 'money_win_benchmarks', sql`s.data`, after);
+    for (const row of page) {
+      const clause = benchmarkClause(row.data, cycles);
+      if (clause === null) {
+        continue;
+      }
+      total += 1;
+      first ??= `money_win_benchmarks:${String(row.line)} ${clause}`;
+      if (failures.length < MONEY_FAILURES_KEPT) {
+        failures.push({ file: 'money_win_benchmarks', line: row.line });
+      }
+    }
+    const last = page.at(-1);
+    if (last === undefined || page.length < MONEY_GATE_PAGE_ROWS) {
+      break;
+    }
+    after = last.line;
+  }
+  if (total === 0) {
+    return { name: 'money_gate_17', passed: true, detail: null, failures: [] };
+  }
+  return {
+    name: 'money_gate_17',
+    passed: false,
+    detail: `${failureDetail(total, failures)}; first ${first ?? ''}`.slice(0, DETAIL_MAX),
+    failures,
+  };
+}
+
 const GATES: Readonly<Record<string, (c: MoneyGateContext) => Promise<MoneyGateResult>>> = {
   money_gate_01: moneyGate01,
   money_gate_02: moneyGate02,
@@ -942,6 +1051,7 @@ const GATES: Readonly<Record<string, (c: MoneyGateContext) => Promise<MoneyGateR
   money_gate_13: moneyGate13,
   money_gate_15: moneyGate15,
   money_gate_16: moneyGate16,
+  money_gate_17: moneyGate17,
   personal_data: personalDataGate,
 };
 

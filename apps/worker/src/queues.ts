@@ -9,6 +9,8 @@ import { accountDelete } from './jobs/account/delete.ts';
 import { accountExport } from './jobs/account/export.ts';
 import { aiLedgerSyncJob } from './jobs/ai/ledger-sync.ts';
 import { fieldReportsExport } from './jobs/bundle/field-reports-export.ts';
+import { filingsMatch } from './jobs/bundle/filings-match.ts';
+import { filingsPoll } from './jobs/bundle/filings-poll.ts';
 import { bundleLoad } from './jobs/bundle/load.ts';
 import { bundlePoll } from './jobs/bundle/poll.ts';
 import { bundleRevert } from './jobs/bundle/revert.ts';
@@ -25,6 +27,8 @@ import { legalDestroyJob } from './jobs/legal/destroy.ts';
 import { legalHoldJob } from './jobs/legal/hold.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { mediaProcessVideo } from './jobs/media/process-video.ts';
+import { mlExportJob } from './jobs/ml/export.ts';
+import { modelsPollJob } from './jobs/ml/models-poll.ts';
 import { moderatePhoto } from './jobs/moderate/photo.ts';
 import { moderateRelease } from './jobs/moderate/release.ts';
 import { moderateSweep } from './jobs/moderate/sweep.ts';
@@ -105,7 +109,11 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   replayLogJob,
   suggestionsBuildJob,
   affinityDecayJob,
+  mlExportJob,
+  modelsPollJob,
   partitionsEnsureJob,
+  filingsPoll,
+  filingsMatch,
   moneyPoll,
   moneyLoad,
   recordReportsExport,
@@ -240,8 +248,8 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: '',
     missed: 'skip',
   },
-  // The 24-hour report clock and the removal requests' 48-hour and business-day clocks (T:963,
-  // D-353). The key is also the singleton key, so a queued hourly run never refuses the digest.
+  // The 24-hour report clock and the removal requests' 48-hour and business-day clocks
+  // (D-353). The key is also the singleton key, so a queued hourly run never refuses the digest.
   {
     id: 'S-reports.sla.hourly',
     queue: 'reports.sla',
@@ -294,6 +302,33 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'once',
+  },
+  // Every 5 minutes: a filings-only bundle is read within minutes of its publication (D-083).
+  {
+    id: 'S-filings.poll',
+    queue: 'filings.poll',
+    cron: '*/5 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
+  },
+  // Weekly, Sunday; the training workflow runs after it.
+  {
+    id: 'S-ml.export',
+    queue: 'ml.export',
+    cron: '30 10 * * 0',
+    data: {},
+    key: '',
+    missed: 'once',
+  },
+  // Every 15 minutes, off the quarter hours the bundle poll takes.
+  {
+    id: 'S-models.poll',
+    queue: 'models.poll',
+    cron: '7,22,37,52 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
   },
   // Hourly; a weekly money bundle is loaded within the hour of its publication.
   {

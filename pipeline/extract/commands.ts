@@ -3,7 +3,7 @@
 import { DONOR_AI_ON, DONOR_CACHE, LABEL_CACHE } from '@citizenrun/ai';
 import type { AiClient } from '@citizenrun/ai';
 import type { Command } from '../cli.ts';
-import { EnvError } from '../env.ts';
+import { EnvError, MINUTES_BUDGET_DEFAULT_USD } from '../env.ts';
 import type { PipelineEnv } from '../env.ts';
 import type { ParsedArgs } from '../lib/args.ts';
 import { loadCategoryFiles } from '../lib/data-files-categories.ts';
@@ -18,6 +18,8 @@ import { s06Extract } from '../stages/s06-extract.ts';
 import { listOpenMarkers } from './batch-files.ts';
 import { MAX_CALIBRATION_PAGES, runCalibrate } from './calibrate.ts';
 import { runCollect } from './collect.ts';
+import { runMinutesSubmit } from './minutes-submit.ts';
+import type { MinutesResolver } from './minutes-submit.ts';
 import { runSubmit } from './submit.ts';
 
 export type AiCommandDeps = { readonly aiFor: (env: PipelineEnv) => AiClient | null };
@@ -35,6 +37,14 @@ export type LabelCommandDeps = {
 };
 
 /**
+ * The minutes source of `ai-submit --kind minutes` (D-942 O-Q): the resolver giving each queued
+ * pass its body's name, meeting date and stored text, or null when no minutes source exists yet.
+ */
+export type MinutesCommandDeps = {
+  minutes: (ctx: RunContext) => Promise<MinutesResolver | null>;
+};
+
+/**
  * The donor category source of `ai-submit --kind donor` and of `ai-collect` (D-946): the switch the
  * measurement sets (DONOR_AI_ON) and the four category files.
  */
@@ -43,7 +53,10 @@ export type DonorCommandDeps = {
   readonly categoryFiles: () => Promise<CategoryFiles>;
 };
 
-type AllDeps = AiCommandDeps & Partial<LabelCommandDeps> & Partial<DonorCommandDeps>;
+type AllDeps = AiCommandDeps &
+  Partial<LabelCommandDeps> &
+  Partial<MinutesCommandDeps> &
+  Partial<DonorCommandDeps>;
 
 /** Logs `ai.skipped` once and returns true when the key is not set (D-562). */
 export function skipWithoutKey(ctx: RunContext, command: string): boolean {
@@ -107,8 +120,8 @@ function aiSetup(
   return { ai, budgetUsd };
 }
 
-const SUBMIT_USAGE = 'ai-submit [--kind pages|label|donor] [--urgent] [--dry-run]';
-const SUBMIT_KINDS: ReadonlySet<string> = new Set(['pages', 'label', 'donor']);
+const SUBMIT_USAGE = 'ai-submit [--kind pages|label|minutes|donor] [--urgent] [--dry-run]';
+const SUBMIT_KINDS: ReadonlySet<string> = new Set(['pages', 'label', 'minutes', 'donor']);
 const SUBMIT_FLAGS: ReadonlySet<string> = new Set(['kind', 'urgent']);
 /** `--urgent` takes no value: the command line hands it on as the flag `urgent` with this value. */
 const URGENT = 'urgent';
@@ -164,6 +177,35 @@ async function runLabelSubmitCommand(
     vocabulary: source.vocabulary,
     select: (sorted) => sorted.filter((entry) => !source.held.has(labelQueueKey(entry))),
     workflow: 'ai-submit',
+  });
+  return report.exitCode;
+}
+
+/**
+ * `ai-submit --kind minutes` (D-942 O-Q): the no_key skip first, before any bucket read; then the
+ * budget, the `minutes` sub-cap (AI_MINUTES_BUDGET_USD, 10 dollars when unset), the minutes
+ * source, and the submit of the queue's minutes passes.
+ */
+async function runMinutesSubmitCommand(
+  ctx: RunContext,
+  deps: AiCommandDeps & Partial<MinutesCommandDeps>,
+): Promise<number> {
+  if (skipWithoutKey(ctx, 'ai-submit --kind minutes')) {
+    return 0;
+  }
+  const setup = aiSetup(ctx, deps);
+  if (setup === 2) {
+    return 2;
+  }
+  const resolve = deps.minutes === undefined ? null : await deps.minutes(ctx);
+  if (resolve === null) {
+    ctx.log.info('minutes_submit.no_source', {});
+    return 0;
+  }
+  const report = await runMinutesSubmit(ctx, {
+    ...setup,
+    minutesBudgetUsd: ctx.env.AI_MINUTES_BUDGET_USD ?? MINUTES_BUDGET_DEFAULT_USD,
+    resolve,
   });
   return report.exitCode;
 }
@@ -229,6 +271,9 @@ export function aiCommands(deps: AllDeps): readonly Command[] {
         const urgent = urgentFlag !== undefined;
         if (kind === 'label') {
           return runLabelSubmitCommand(ctx, deps);
+        }
+        if (kind === 'minutes') {
+          return runMinutesSubmitCommand(ctx, deps);
         }
         if (kind === 'donor') {
           return runDonorSubmitCommand(ctx, deps);

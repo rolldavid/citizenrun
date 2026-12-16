@@ -1,5 +1,6 @@
 // The Legistar Web API's bodies, office records, persons and events as the readers return them,
-// and the source-neutral model every local vote reader returns (Legistar, CivicClerk, Socrata).
+// and the source-neutral model every local vote reader returns (Legistar, CivicClerk, Socrata;
+// the minutes reader keys its items through `digitsId` under `minutes`).
 // Ids are the API's integer ids written as decimal strings; dates are the date part the API
 // writes (local midnight with no zone, never converted); instants are ISO 8601 UTC.
 import { createHash } from 'node:crypto';
@@ -48,8 +49,8 @@ export type LegistarEvent = {
 
 // --- the source-neutral model of the local vote sources ---
 
-/** The reader a local item came from. */
-export type LocalSource = 'legistar' | 'civicclerk' | 'socrata';
+/** The reader a local item came from; `minutes` is a body's published minutes (D-942 O-Q). */
+export type LocalSource = 'legistar' | 'civicclerk' | 'socrata' | 'minutes';
 
 /** One decided agenda item: an action on a matter at a meeting, as the source writes it. */
 export type LocalItem = {

@@ -1,11 +1,13 @@
 import {
   accountNoticeRow,
   adminAlertRow,
+  claimPromptRow,
   commentRow,
   deadlineChangedRow,
   followRow,
   insertNotificationRows,
   likeRow,
+  newFilingRow,
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
@@ -20,6 +22,7 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
+import { readNewCandidacy } from './new-candidacy.ts';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
 import type { Recipient as SocialRecipient } from './social-recipients.ts';
 
@@ -33,6 +36,7 @@ type CommentLiveEvent = Extract<NotifyEventPayload, { event: 'comment_live' }>;
 type FollowEvent = Extract<NotifyEventPayload, { event: 'follow' }>;
 type PostLiveEvent = Extract<NotifyEventPayload, { event: 'post_live' }>;
 type ReportDecidedEvent = Extract<NotifyEventPayload, { event: 'report_decided' }>;
+type NewCandidacyEvent = Extract<NotifyEventPayload, { event: 'new_candidacy' }>;
 
 /** Why an event writes no notification; logged as `notify.event.dropped`. */
 type DropReason =
@@ -53,7 +57,9 @@ type DropReason =
   | 'not_suspended'
   | 'not_active'
   | 'not_removed'
-  | 'not_failed';
+  | 'not_failed'
+  | 'not_notifiable'
+  | 'reported';
 
 type Counts = { recipients: number; inserted: number };
 
@@ -823,6 +829,67 @@ async function adminAlert(payload: AdminAlertEvent, ctx: JobContext, now: Date):
   finish(ctx, event, { recipients: admins.length, inserted });
 }
 
+// The settings of each recipient, read when its rows are written.
+async function recipientsOf(
+  ctx: JobContext,
+  userIds: readonly string[],
+): Promise<SocialRecipient[]> {
+  if (userIds.length === 0) {
+    return [];
+  }
+  // index: users_pkey
+  const rows = await ctx.db.execute<{ id: string; notification_settings: unknown }>(
+    sql`select id, notification_settings from users
+        where id = any(${sql.param([...userIds])}::uuid[]) and status = 'active'
+        order by id`,
+    'objects',
+  );
+  return rows.map((row) => ({ userId: row.id, notificationSettings: row.notification_settings }));
+}
+
+// A new candidacy: `claim_prompt` to the declarers the prompt is for, `new_filing` to the office's
+// followers and the other declarers. No actor, no email; pushes per the
+// recipient's settings, `new_filing` debounced 60 seconds per user (PC04-27).
+async function newCandidacy(payload: NewCandidacyEvent, ctx: JobContext): Promise<void> {
+  const { event } = payload;
+  const read = await readNewCandidacy(
+    ctx.db,
+    { candidacyId: payload.candidacyId, bundleId: payload.bundleId },
+    ctx.flags,
+  );
+  if ('dropped' in read) {
+    drop(ctx, event, read.dropped);
+    return;
+  }
+  const { fanout } = read;
+  const ids = {
+    candidacyId: fanout.candidacyId,
+    officeId: fanout.officeId,
+    personId: fanout.personId,
+  };
+  const totals: Counts = { recipients: 0, inserted: 0 };
+  const lists = [
+    { userIds: fanout.claimPrompt, row: claimPromptRow(ids) },
+    { userIds: fanout.newFiling, row: newFilingRow(ids) },
+  ];
+  for (const list of lists) {
+    for (let start = 0; start < list.userIds.length; start += NOTIFY_BATCH_SIZE) {
+      const recipients = await recipientsOf(
+        ctx,
+        list.userIds.slice(start, start + NOTIFY_BATCH_SIZE),
+      );
+      const planned = recipients.map((recipient) => ({ recipient, row: list.row }));
+      totals.recipients += planned.length;
+      totals.inserted += await writePlanned(ctx, planned, NO_EMAIL);
+      await ctx.touch();
+      if (ctx.signal.aborted) {
+        throw new RetryableJobError('shutdown');
+      }
+    }
+  }
+  finish(ctx, event, totals);
+}
+
 /**
  * J-notify.event: turns one domain event into notification rows, with the push of each inserted
  * row and its email where the type has one, in the transaction that writes the row. Social rows
@@ -855,6 +922,8 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
         return postLive(payload, ctx);
       case 'report_decided':
         return reportDecided(payload, ctx);
+      case 'new_candidacy':
+        return newCandidacy(payload, ctx);
       case 'repost':
         // Reposts are not written yet.
         ctx.log.warn('notify.event.unsupported', { notifyEvent: payload.event });

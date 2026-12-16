@@ -9,11 +9,13 @@ import {
   TARGET_SCHEMAS,
   accountNoticeRow,
   adminAlertRow,
+  claimPromptRow,
   commentRow,
   deadlineChangedRow,
   deadlineReminderRow,
   followRow,
   likeRow,
+  newFilingRow,
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
@@ -507,16 +509,46 @@ describe('social notification builders', () => {
     ).toThrow();
   });
 
+  it('a new filing names the office, the candidacy and the person, unpinned', () => {
+    const ids = { candidacyId: DECLARATION, officeId: OFFICE, personId: DECLARER };
+    expect(newFilingRow(ids)).toEqual({
+      type: 'new_filing',
+      actorId: null,
+      target: { type: 'office', id: OFFICE, candidacy_id: DECLARATION, person_id: DECLARER },
+      groupKey: null,
+      dedupeKey: `new_filing:${DECLARATION}`,
+      pinned: false,
+    });
+    expect(() => newFilingRow({ ...ids, officeId: 'x' })).toThrow();
+  });
+
+  it('a claim prompt names the person, the office and the candidacy, pinned', () => {
+    const ids = { candidacyId: DECLARATION, officeId: OFFICE, personId: DECLARER };
+    const row = claimPromptRow(ids);
+    expect(row).toEqual({
+      type: 'claim_prompt',
+      actorId: null,
+      target: { type: 'person', id: DECLARER, office_id: OFFICE, candidacy_id: DECLARATION },
+      groupKey: null,
+      dedupeKey: `claim_prompt:${DECLARATION}`,
+      pinned: true,
+    });
+    expect(targetSchemaFor('claim_prompt').safeParse(row.target).success).toBe(true);
+    expect(targetSchemaFor('new_filing').safeParse(row.target).success).toBe(false);
+  });
+
   it('every stored type has one target schema', () => {
     expect(Object.keys(TARGET_SCHEMAS).sort()).toEqual(
       [
         'account_notice',
         'admin_alert',
+        'claim_prompt',
         'comment',
         'deadline_changed',
         'deadline_reminder',
         'follow',
         'like',
+        'new_filing',
         'public_declaration',
         'reply',
         'report_outcome',

@@ -8,9 +8,20 @@ import type {
   RecordsAuditsFile,
   RecordsBodyEntry,
 } from '../lib/data-files.ts';
+import type { MinutesAuditsFile } from '../lib/data-files-minutes.ts';
+import type { MinutesBody } from './minutes-index.ts';
+import { MINUTES_MOTION_RULES } from './minutes-policy.ts';
 
 type AuditRun = RecordsAuditsFile['runs'][number];
 type Stage = BRecordBody['stage'];
+
+/**
+ * A body entry as the build reads it: a `bodies.yaml` entry, or a minutes body of
+ * `minutes-bodies/<ST>.json` whose source is `minutes` (12a 1.3, D-942 O-Q).
+ */
+export type BodyEntry = Omit<RecordsBodyEntry, 'source'> & {
+  readonly source: RecordsBodyEntry['source'] | 'minutes';
+};
 
 /** One row of a body's published motion-rule table. */
 export type MotionRuleRow = NonNullable<BRecordBody['motion_rules']>[number];
@@ -57,7 +68,7 @@ export type BodyHold =
   | 'target';
 
 export type BodyRowInput = {
-  readonly entry: RecordsBodyEntry;
+  readonly entry: BodyEntry;
   readonly checks: BodyChecks;
   readonly today: string;
   readonly asOf: string | null;
@@ -131,7 +142,7 @@ export function auditState(file: RecordsAuditsFile | null): AuditState {
  * member vote is `no_vote_data` (`no_member_votes`); never stale rows.
  */
 export function bodyCoverage(
-  entry: RecordsBodyEntry,
+  entry: BodyEntry,
   adapter: {
     readonly rollCallsWithMemberVotes: number;
     readonly failure?: { readonly reason: string } | null;
@@ -196,7 +207,7 @@ function membersComplete(members: BodyChecks['members']): boolean {
 
 /** The stage: the lower of `stage_target` and what the checks allow, with every hold that applies. */
 export function bodyStage(
-  entry: RecordsBodyEntry,
+  entry: BodyEntry,
   checks: BodyChecks,
 ): { readonly stage: Stage; readonly holds: readonly BodyHold[] } {
   const holds: BodyHold[] = [];
@@ -234,8 +245,12 @@ export function bodyAsOf(voteDates: Iterable<string>): string | null {
 
 /** The `record_bodies` row of one body, validated with BRecordBodySchema. */
 export function recordBodyRow(input: BodyRowInput): BRecordBody {
+  return bodyRowAt(input, bodyStage(input.entry, input.checks).stage);
+}
+
+/** The row at a stage already decided: the dates follow the stage. */
+function bodyRowAt(input: BodyRowInput, stage: Stage): BRecordBody {
   const { entry, checks, previous } = input;
-  const { stage } = bodyStage(entry, checks);
   const listedOn = stage === 'off' ? null : (previous?.listedOn ?? input.today);
   const directedOn = stage === 'directed' ? (previous?.directedOn ?? input.today) : null;
   return BRecordBodySchema.parse({
@@ -266,4 +281,152 @@ export function recordBodyRow(input: BodyRowInput): BRecordBody {
     official_hosts: [...entry.official_hosts],
     sort: entry.sort,
   });
+}
+
+// --- minutes bodies (PIPE-records-bodies as D-942 O-Q amends it) ---
+
+/** A minutes body is listed only while its state's latest minutes draw is younger than this. */
+export const MINUTES_AUDIT_MAX_AGE_DAYS = 45;
+
+/** A minutes body is listed only with at least this many meetings assembled with every item agreed. */
+export const MINUTES_MEETINGS_MIN = 2;
+
+/** Minutes bodies sort after every `bodies.yaml` entry: this, plus the body's place in its file. */
+export const MINUTES_SORT_BASE = 50_000;
+
+const DAY_MS = 86_400_000;
+
+/** The state's latest finished minutes draw (DATA-records-minutes-audits), with its age at `today`. */
+export type MinutesAuditState =
+  | { readonly kind: 'none' }
+  | {
+      readonly kind: 'run';
+      readonly runId: string;
+      readonly drawnOn: string;
+      readonly ageDays: number;
+      readonly wrong: number;
+      readonly passed: boolean;
+    };
+
+/**
+ * The latest draw of the state's minutes audit file that has a result (`passed` or `failed`, by
+ * `drawn_on`; on a tie the later in the file); a draw still `in_progress` is not yet a result.
+ */
+export function minutesAuditState(
+  file: MinutesAuditsFile | null,
+  today: string,
+): MinutesAuditState {
+  let latest: MinutesAuditsFile['runs'][number] | null = null;
+  for (const run of file?.runs ?? []) {
+    if (run.result === 'in_progress') continue;
+    if (latest === null || run.drawn_on >= latest.drawn_on) latest = run;
+  }
+  if (latest === null) return { kind: 'none' };
+  const wrong = latest.rows.filter((row) => row.verdict === 'wrong').length;
+  return {
+    kind: 'run',
+    runId: latest.run_id,
+    drawnOn: latest.drawn_on,
+    ageDays: Math.floor(
+      (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${latest.drawn_on}T00:00:00Z`)) / DAY_MS,
+    ),
+    wrong,
+    passed: latest.result === 'passed' && wrong === 0,
+  };
+}
+
+export type MinutesBodyHold =
+  'no_votes' | 'meetings' | 'audit_missing' | 'audit_failed' | 'audit_stale' | 'members_incomplete';
+
+export type MinutesBodyChecks = {
+  readonly coverage: BodyCoverage;
+  /** Meetings assembled with every item both passes read agreed (the stage's `meetings_agreed`). */
+  readonly meetingsAgreed: number;
+  readonly audit: MinutesAuditState;
+  readonly members: { readonly complete: number; readonly total: number };
+};
+
+/**
+ * A minutes body's stage: `listed` only when its coverage is `votes`, it has at least two agreed
+ * meetings, its state's latest minutes draw passed with no wrong row and is under 45 days old,
+ * and more than half its members pass completeness; otherwise `off`. Never `directed` (L-19).
+ */
+export function minutesBodyStage(checks: MinutesBodyChecks): {
+  readonly stage: Stage;
+  readonly holds: readonly MinutesBodyHold[];
+} {
+  const holds: MinutesBodyHold[] = [];
+  if (checks.coverage.coverage !== 'votes') holds.push('no_votes');
+  if (checks.meetingsAgreed < MINUTES_MEETINGS_MIN) holds.push('meetings');
+  if (checks.audit.kind === 'none') {
+    holds.push('audit_missing');
+  } else if (!checks.audit.passed) {
+    holds.push('audit_failed');
+  } else if (checks.audit.ageDays >= MINUTES_AUDIT_MAX_AGE_DAYS) {
+    holds.push('audit_stale');
+  }
+  if (!membersComplete(checks.members)) holds.push('members_incomplete');
+  return { stage: holds.length === 0 ? 'listed' : 'off', holds };
+}
+
+/**
+ * A minutes body as a body entry: its key, name, offices, jurisdiction, index page and host from
+ * the bodies file; `source: 'minutes'`, coverage `votes` (what its output then decides), never
+ * directed, no window of its own, sorted after `bodies.yaml` by its place in the file.
+ */
+export function minutesBodyEntry(body: MinutesBody, state: string, place: number): BodyEntry {
+  return {
+    key: body.key,
+    name: Array.from(body.name).slice(0, 200).join(''),
+    tier: 'local',
+    scope: state,
+    state,
+    office_type_ids: [...body.office_type_ids],
+    jurisdiction: body.jurisdiction_key,
+    legistar_client: body.key.replace(/^legistar:/, ''),
+    source: 'minutes',
+    screen: null,
+    clerk_contact_url: null,
+    coverage: 'votes',
+    coverage_reason: null,
+    stage_target: 'listed',
+    window_from: null,
+    minutes_url: body.minutes_url,
+    official_hosts: [...body.official_hosts],
+    sort: Math.min(MINUTES_SORT_BASE + place, 100_000),
+  };
+}
+
+/** A minutes body's published rule table: the one `passage` kind, never counted (L-19). */
+export function minutesMotionRuleSummary(): { rows: MotionRuleRow[]; version: null } {
+  return {
+    rows: MINUTES_MOTION_RULES.map((row) => ({ ...row, examples: [...row.examples] })),
+    version: null,
+  };
+}
+
+/** The `record_bodies` row of a minutes body, at the stage minutesBodyStage gives. */
+export function minutesBodyRow(
+  input: Omit<BodyRowInput, 'checks' | 'motionRules' | 'composition' | 'asymmetry'> & {
+    readonly checks: MinutesBodyChecks;
+  },
+): BRecordBody {
+  const { stage } = minutesBodyStage(input.checks);
+  return bodyRowAt(
+    {
+      ...input,
+      composition: null,
+      asymmetry: null,
+      motionRules: minutesMotionRuleSummary(),
+      checks: {
+        coverage: input.checks.coverage,
+        motionRulesPass: true,
+        recall: { kind: 'none' },
+        members: input.checks.members,
+        // The owner's audit is not a minutes body's: its state's agent draw stands in (D-579).
+        audit: { status: 'none', auditedOn: null, runId: null },
+      },
+    },
+    stage,
+  );
 }

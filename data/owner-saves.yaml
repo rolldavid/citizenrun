@@ -1021,6 +1021,30 @@
     kind: none
   consumer: null
   closed: false
+- id: mi-sos-results-files
+  state: MI
+  title: 'Michigan Bureau of Elections: the official results files of each election'
+  url: https://www.michigan.gov/sos/elections/election-results-and-data
+  folder: mi
+  save_as: 'mi-sos-results-files.html'
+  also_named: []
+  name_pattern: '^mi-sos-results-files(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: ok-sos-results-exports
+  state: OK
+  title: 'Oklahoma State Election Board: the results export of each election'
+  url: https://results.okelections.us/OKER/
+  folder: ok
+  save_as: 'ok-sos-results-exports.html'
+  also_named: []
+  name_pattern: '^ok-sos-results-exports(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
 - id: il-cook-county-clerk-elections
   state: IL
   title: 'Cook County Clerk: the election calendars and candidate pages'

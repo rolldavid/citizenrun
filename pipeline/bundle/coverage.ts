@@ -45,6 +45,7 @@ import { FINANCE_ADAPTERS } from '../sources/finance-adapters.ts';
 import { isStateExportRow } from '../sources/state-results/merge.ts';
 import type { AssembledRows } from './assemble.ts';
 import type { BundleInputs, StateInputs } from './inputs.ts';
+import { isPrecinctOffice } from './merge.ts';
 
 const n = z.int().min(0);
 
@@ -807,6 +808,32 @@ export function partyCounts(
   return counts;
 }
 
+/**
+ * Stage 1's voting district counters (PIPE-precincts), reported under their own names as every
+ * other stage 1 counter is; with them the bundle's own `precinct_offices`.
+ */
+export const VTD_COUNTERS = [
+  'vtd:actual',
+  'vtd:pseudo',
+  'vtd:counties_all_actual',
+  'vtd:vest_agree',
+  'vtd:vest_differ',
+] as const;
+export const PRECINCT_OFFICES = 'precinct_offices';
+
+/**
+ * The bundle's precinct committee offices on voting districts of a state, for a state whose stage 1
+ * read voting districts or whose rows hold such offices; null for every other state.
+ */
+export function precinctOffices(
+  rows: Pick<AssembledRows, 'offices'>,
+  base: readonly { readonly name: string }[],
+): number | null {
+  const count = rows.offices.filter(isPrecinctOffice).length;
+  const read = base.some((row) => (VTD_COUNTERS as readonly string[]).includes(row.name));
+  return count > 0 || read ? count : null;
+}
+
 /** The jurisdiction kinds whose budget PIPE-budgets computes: the local units of the listing. */
 const LOCAL_KINDS: ReadonlySet<string> = new Set([
   'county',
@@ -964,6 +991,8 @@ function stateStats(
   for (const [name, value] of Object.entries(counts)) keep(reported, name, value);
   // The bundle's own party counters replace any stage count of the same name.
   Object.assign(reported, partyCounts(rows));
+  const precinct = precinctOffices(rows, input.base.coverage);
+  if (precinct !== null) reported[PRECINCT_OFFICES] = precinct;
 
   return {
     units,

@@ -163,9 +163,16 @@ describe('Illinois party family', () => {
     const before = entry(single, 'precinct-committeeperson');
     const after = entry(moved, 'precinct-committeeperson');
     const { applies_to: beforeApplies, eligibility: beforeEligibility, ...beforeRest } = before;
-    const { applies_to: afterApplies, eligibility: afterEligibility, ...afterRest } = after;
+    const {
+      applies_to: afterApplies,
+      eligibility: afterEligibility,
+      per_precinct: afterPerPrecinct,
+      ...afterRest
+    } = after;
     expect(afterRest).toEqual(beforeRest);
-    expect([beforeApplies, beforeEligibility]).toEqual([null, []]);
+    expect([beforeApplies, beforeEligibility, before.per_precinct]).toEqual([null, [], undefined]);
+    // Elected precinct by precinct (D-318's precinct seats).
+    expect(afterPerPrecinct).toBe(true);
     // 7-8(b): "except in counties having a population of 2,000,000 or over" (Cook alone).
     expect(afterApplies).toEqual({
       name_pattern: '^(?!Cook County ).*$',

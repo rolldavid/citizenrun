@@ -1,0 +1,13 @@
+{
+  "url": "https://www.elections.alaska.gov/enr/26PRIM/results/GA_ENR_Precinct_State_of_Alaska.csv",
+  "fetchedAt": "2026-12-16T02:01:54.000Z",
+  "sha256": "4afbe150f1697219bbfa3dc097e95e0e3d80becc1a7c2e40ed6db0b4edb44ce9",
+  "contentType": "text/csv",
+  "originalSha256": "7dde3df0d57b1618143214224bf550ea55e295a6e9960b938e6e92047c1be765",
+  "transformations": [
+    "kept the header and, unchanged and in file order, every row of the precincts 01-600 Ketchikan No. 1 and",
+    "01-610 Ketchikan No. 2 in the contests U.S. Senator, U.S. Representative, Governor / Lieutenant Governor, House District 1, Senate District A, BM#1 23RCF2",
+    "(106 rows); the other rows were dropped",
+    "wrote each line ending as LF in place of CRLF"
+  ]
+}

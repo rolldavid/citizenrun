@@ -4,7 +4,7 @@
 import type { RenderedLine } from './renderedLine.ts';
 
 export interface ReceiptLink {
-  label: RenderedLine | null;
+  label: RenderedLine;
   url: string;
   host: string;
 }

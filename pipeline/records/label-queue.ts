@@ -28,6 +28,7 @@ import {
   issueScreenJsonSchema,
   labelFixedBlock,
   labelReservationMicroUsd,
+  minutesCustomId,
   monthState,
   ownWordsCustomId,
   ownWordsFixedBlock,
@@ -68,8 +69,8 @@ import type { LabelManifest } from '../extract/manifest.ts';
 import { groupBatches } from '../extract/submit.ts';
 import { readRecordsRows } from './io.ts';
 import type { RecordsIngestStage } from './io.ts';
-import { LabelQueueEntrySchema, Sha256, TIER_RANK } from './label-queue-entry.ts';
-import type { LabelKind, LabelQueueEntry, TierRank } from './label-queue-entry.ts';
+import { LabelQueueEntrySchema, Sha256, TIER_RANK, isMinutesKind } from './label-queue-entry.ts';
+import type { LabelKind, LabelQueueEntry, QueueKind, TierRank } from './label-queue-entry.ts';
 import { RecordsMeasureRowSchema, RecordsVersionRowSchema } from './rows.ts';
 import type { RecordsMeasureRow } from './rows.ts';
 import {
@@ -86,10 +87,19 @@ import { appendAll } from '../lib/arrays.ts';
 export {
   LABEL_KINDS,
   LabelQueueEntrySchema,
+  MINUTES_KINDS,
+  QUEUE_KINDS,
   TIER_RANK,
   TierRankSchema,
+  isMinutesKind,
 } from './label-queue-entry.ts';
-export type { LabelKind, LabelQueueEntry, TierRank } from './label-queue-entry.ts';
+export type {
+  LabelKind,
+  LabelQueueEntry,
+  MinutesKind,
+  QueueKind,
+  TierRank,
+} from './label-queue-entry.ts';
 
 /** The body order of the queue until `bodies.yaml` gives one: Congress first, then Washington. */
 export const LABEL_BODY_ORDER: readonly string[] = [
@@ -99,12 +109,15 @@ export const LABEL_BODY_ORDER: readonly string[] = [
   'wa-senate',
 ];
 
-const KIND_ORDER: Readonly<Record<LabelKind, number>> = {
+const KIND_ORDER: Readonly<Record<QueueKind, number>> = {
   label_b: 0,
   label_a: 1,
   issue_screen: 2,
   own_words: 3,
   tag_only: 4,
+  // The two minutes passes after the tags, as one group: they are queued together (D-942 O-Q).
+  minutes_a: 5,
+  minutes_b: 5,
 };
 /** The rank of an entry whose tier is not known: after every tier. */
 const NO_TIER = 5;
@@ -212,7 +225,27 @@ function byVoteThenHash(a: LabelQueueEntry, b: LabelQueueEntry): number {
 }
 
 /**
- * 5.2's order with the body places given: the kind (pass B, pass A, the screen, own words, tags);
+ * The minutes passes' order (R4): the population of the body's jurisdiction, largest first, none
+ * last; then the newest meeting first, none last; then the hash; then pass A before pass B.
+ */
+function byMinutesOrder(a: LabelQueueEntry, b: LabelQueueEntry): number {
+  if (a.population !== b.population) {
+    if (a.population === undefined) return 1;
+    if (b.population === undefined) return -1;
+    return b.population - a.population;
+  }
+  if (a.last_vote_on !== b.last_vote_on) {
+    if (a.last_vote_on === null) return 1;
+    if (b.last_vote_on === null) return -1;
+    return byString(b.last_vote_on, a.last_vote_on);
+  }
+  const hash = byString(a.text_sha256, b.text_sha256);
+  return hash !== 0 ? hash : byString(a.kind, b.kind);
+}
+
+/**
+ * 5.2's order with the body places given: the kind (pass B, pass A, the screen, own words, tags,
+ * then the minutes passes in their own order, byMinutesOrder);
  * the tier rank; the body's place (a body with none after the placed ones of its tier by key, a
  * null body after every body of its tier); the newest roll call first, none last; the hash.
  */
@@ -228,6 +261,7 @@ function queueComparator(
   return (a, b) => {
     const kind = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
     if (kind !== 0) return kind;
+    if (isMinutesKind(a.kind)) return byMinutesOrder(a, b);
     const tier = entryTier(a, tiers) - entryTier(b, tiers);
     if (tier !== 0) return tier;
     const [groupA, atA] = rank(a.body);
@@ -269,7 +303,7 @@ export function labelQueueKey(e: Pick<LabelQueueEntry, 'kind' | 'text_sha256'>):
 
 /**
  * L + 40 hex + A or B for the label passes, S + 40 hex for a screen, W + 40 hex for own words, T +
- * 40 hex for a local tag (PC12B-53).
+ * 40 hex for a local tag (PC12B-53), M + 40 hex + A or B for the minutes passes.
  */
 export function customIdForLabel(e: Pick<LabelQueueEntry, 'kind' | 'text_sha256'>): string {
   const hex = e.text_sha256.slice(0, 40);
@@ -284,13 +318,17 @@ export function customIdForLabel(e: Pick<LabelQueueEntry, 'kind' | 'text_sha256'
       return ownWordsCustomId(e.text_sha256);
     case 'tag_only':
       return tagOnlyCustomId(e.text_sha256);
+    case 'minutes_a':
+      return minutesCustomId(e.text_sha256, 'A');
+    case 'minutes_b':
+      return minutesCustomId(e.text_sha256, 'B');
   }
 }
 
-export type FindingsPass = 'LA' | 'LB' | 'S' | 'W' | 'T';
+export type FindingsPass = 'LA' | 'LB' | 'S' | 'W' | 'T' | 'MA' | 'MB';
 
-/** The findings pass of a kind: `LA`, `LB`, `S`, `W` or `T`. */
-export function findingsPassOf(kind: LabelKind): FindingsPass {
+/** The findings pass of a kind: `LA`, `LB`, `S`, `W`, `T`, `MA` or `MB`. */
+export function findingsPassOf(kind: QueueKind): FindingsPass {
   switch (kind) {
     case 'label_a':
       return 'LA';
@@ -302,12 +340,21 @@ export function findingsPassOf(kind: LabelKind): FindingsPass {
       return 'W';
     case 'tag_only':
       return 'T';
+    case 'minutes_a':
+      return 'MA';
+    case 'minutes_b':
+      return 'MB';
   }
 }
 
-/** `labels/findings/<text_sha256>/<pass>.json`, the own-words `W` and tag `T` passes included. */
+/**
+ * `labels/findings/<text_sha256>/<pass>.json`, the own-words `W`, tag `T` and minutes `MA` and
+ * `MB` passes included.
+ */
 export function labelFindingsKey(textSha256: string, pass: FindingsPass): string {
-  if (pass !== 'W' && pass !== 'T') return bucketKeys.labelFindings(textSha256, pass);
+  if (pass === 'LA' || pass === 'LB' || pass === 'S') {
+    return bucketKeys.labelFindings(textSha256, pass);
+  }
   return `${RECORDS_PREFIXES.findings}${Sha256.parse(textSha256)}/${pass}.json`;
 }
 
@@ -405,7 +452,7 @@ export type LabelSubmitReport = {
 };
 
 type ReservedLabel = {
-  readonly entry: LabelQueueEntry;
+  readonly entry: LabelQueueEntry & { readonly kind: LabelKind };
   readonly customId: string;
   readonly microUsd: number;
   readonly bytes: number;
@@ -429,7 +476,12 @@ function sum(items: readonly ReservedLabel[]): number {
   return items.reduce((total, item) => total + item.microUsd, 0);
 }
 
-function isLabelPass(kind: LabelKind): boolean {
+/** A queue entry of a kind on the `labels` line. */
+function isLabelEntry(entry: LabelQueueEntry): entry is LabelQueueEntry & { kind: LabelKind } {
+  return !isMinutesKind(entry.kind);
+}
+
+function isLabelPass(kind: QueueKind): boolean {
   return kind === 'label_a' || kind === 'label_b';
 }
 
@@ -497,8 +549,10 @@ export async function runLabelSubmit(
   });
 
   const queue = new Map(queueEntries.map((entry) => [labelQueueKey(entry), entry]));
+  // The minutes passes are submitted on their own line by `ai-submit --kind minutes`.
   const candidates = deps
     .select([...queueEntries].sort(compareLabelQueue))
+    .filter(isLabelEntry)
     .filter((entry) => !(holdLabels && isLabelPass(entry.kind)));
   const reserved: ReservedLabel[] = [];
   const removed: string[] = [];
@@ -861,7 +915,9 @@ export function mergeLabelsQueue(
     const key = labelQueueKey(entry);
     if (merged.has(key)) continue;
     const done = hasFindings(entry.text_sha256, findingsPassOf(entry.kind));
-    if (done && (entry.kind === 'tag_only' || !relabel.has(entry.text_sha256))) continue;
+    // A tag reads the issue list and a minutes pass the minutes, never the rubric.
+    const neverRelabelled = entry.kind === 'tag_only' || isMinutesKind(entry.kind);
+    if (done && (neverRelabelled || !relabel.has(entry.text_sha256))) continue;
     merged.set(key, entry);
   }
   return [...merged.values()];
@@ -1010,6 +1066,8 @@ export async function recordsLabelSource(
   };
 
   const resolve: LabelResolver = async (entry, cache) => {
+    // A minutes pass is never a label request: `ai-submit --kind minutes` builds it.
+    if (isMinutesKind(entry.kind)) return null;
     const text = await readCachedText(ctx.bucket, entry.text_sha256);
     if (text === null) return null;
     switch (entry.kind) {

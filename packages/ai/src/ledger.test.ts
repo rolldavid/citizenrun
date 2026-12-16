@@ -321,6 +321,101 @@ describe('the labels line', () => {
   });
 });
 
+describe('the minutes line', () => {
+  const MINUTES_ID = 'M0123456789abcdef0123456789abcdef01234567A';
+
+  function minutesSession(
+    cap: number,
+    minutes: { readonly cap: number | null; readonly state: MonthState } | null,
+    labels: { readonly cap: number | null; readonly state: MonthState } = {
+      cap: 100_000,
+      state: EMPTY,
+    },
+  ): LedgerSession {
+    return new LedgerSession({
+      runId: 'fixture-run-1',
+      workflow: 'ai-submit',
+      now: NOW,
+      capMicroUsd: cap,
+      state: EMPTY,
+      labelsCapMicroUsd: labels.cap,
+      labelsState: labels.state,
+      ...(minutes === null ? {} : { minutesCapMicroUsd: minutes.cap, minutesState: minutes.state }),
+      newId: ids(),
+    });
+  }
+
+  it('a minutes reservation past the sub-cap is refused with minutes_exhausted', () => {
+    const s = minutesSession(1_000_000, {
+      cap: 1_000,
+      state: { settledMicroUsd: 600, reservedMicroUsd: 300 },
+    });
+    expect(s.reserve(MINUTES_ID, 101, 'minutes')).toEqual({
+      ok: false,
+      reason: 'minutes_exhausted',
+    });
+    expect(s.reserve(MINUTES_ID, 100, 'minutes').ok).toBe(true);
+    expect(s.reserve('M2', 1, 'minutes')).toEqual({ ok: false, reason: 'minutes_exhausted' });
+  });
+
+  it('a full minutes line leaves labels and pages reserving', () => {
+    const s = minutesSession(1_000_000, {
+      cap: 100,
+      state: { settledMicroUsd: 100, reservedMicroUsd: 0 },
+    });
+    expect(s.reserve(MINUTES_ID, 1, 'minutes')).toEqual({
+      ok: false,
+      reason: 'minutes_exhausted',
+    });
+    expect(s.reserve('L1', 500, 'labels').ok).toBe(true);
+    expect(s.reserve('a1', 500).ok).toBe(true);
+  });
+
+  it('a full labels line leaves the minutes line reserving', () => {
+    const s = minutesSession(
+      1_000_000,
+      { cap: 1_000, state: EMPTY },
+      { cap: 100, state: { settledMicroUsd: 100, reservedMicroUsd: 0 } },
+    );
+    expect(s.reserve('L1', 1, 'labels')).toEqual({ ok: false, reason: 'labels_exhausted' });
+    expect(s.reserve(MINUTES_ID, 900, 'minutes').ok).toBe(true);
+  });
+
+  it('the pipeline share is checked first and counts the minutes line', () => {
+    const s = minutesSession(1_000, { cap: 10_000, state: EMPTY });
+    expect(s.reserve(MINUTES_ID, 800, 'minutes').ok).toBe(true);
+    expect(s.reserve('a1', 201)).toEqual({ ok: false, reason: 'share_exhausted' });
+    expect(s.reserve('M2', 201, 'minutes')).toEqual({ ok: false, reason: 'share_exhausted' });
+  });
+
+  it('an absent or null minutes cap refuses every minutes reservation', () => {
+    expect(minutesSession(10_000, null).reserve(MINUTES_ID, 0, 'minutes')).toEqual({
+      ok: false,
+      reason: 'minutes_exhausted',
+    });
+    expect(
+      minutesSession(10_000, { cap: null, state: EMPTY }).reserve(MINUTES_ID, 0, 'minutes'),
+    ).toEqual({ ok: false, reason: 'minutes_exhausted' });
+  });
+
+  it('drop and settle move the minutes tally, and monthState reads the line', () => {
+    const s = minutesSession(100_000, { cap: 1_000, state: EMPTY });
+    const a = s.reserve(MINUTES_ID, 600, 'minutes');
+    const b = s.reserve('M2', 300, 'minutes');
+    if (!a.ok || !b.ok) throw new Error('expected ok');
+    s.drop([b.reservationId]);
+    s.settle(a.reservationId, { microUsd: 250, usage: USAGE });
+    // 250 settled: 750 left on the line.
+    expect(s.reserve('M3', 751, 'minutes')).toEqual({ ok: false, reason: 'minutes_exhausted' });
+    expect(s.reserve('M3', 750, 'minutes').ok).toBe(true);
+    const obj = object(s);
+    expect(obj.entries.filter((e) => e.kind === 'settle').map((e) => e.line)).toEqual(['minutes']);
+    expect(monthState([obj], 'minutes')).toEqual({ settledMicroUsd: 250, reservedMicroUsd: 750 });
+    expect(monthState([obj], 'labels')).toEqual(EMPTY);
+    expect(LedgerObjectSchema.safeParse(obj).success).toBe(true);
+  });
+});
+
 describe('the donors line', () => {
   const DONORS_ID = 'D0123456789abcdef0123456789abcdef01234567';
   const LABELS_OPEN = { cap: 100_000, state: EMPTY } as const;
@@ -344,7 +439,7 @@ describe('the donors line', () => {
   }
 
   it('donors is a ledger line', () => {
-    expect(LEDGER_LINES).toEqual(['pages', 'labels', 'donors']);
+    expect(LEDGER_LINES).toEqual(['pages', 'labels', 'donors', 'minutes']);
   });
 
   it('a donors reservation over the sub-cap is refused with donors_exhausted while pages go on', () => {

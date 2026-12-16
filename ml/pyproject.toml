@@ -1,0 +1,21 @@
+[project]
+name = "citizenrun-ml"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = [
+  "lightgbm==4.7.0",          # D-290
+  "scikit-learn>=1.9,<1.10",  # D-290: 1.9.x
+  "scipy>=1.18,<1.19",        # D-290: 1.18.x
+  "boto3>=1.44,<1.45",        # D-290: 1.44.x
+  "numpy>=2.5,<2.6",          # already required by the three above; imported directly (ML-layout)
+]
+
+[dependency-groups]
+dev = ["pytest"]              # pinned by uv.lock (D-005)
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

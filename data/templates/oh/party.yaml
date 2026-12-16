@@ -68,6 +68,12 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      # One member per election precinct (R.C. 3517.03), except in Franklin County, whose members
+      # are elected one from each township and city ward (the Board of Elections' 2024 election
+      # schedule, cited on the next entry): there one office per county and party is kept.
+      per_precinct:
+        name_pattern: '^(?!Franklin County ).*$'
+    # Elected one from each township and city ward, not by precinct: no per_precinct.
     - key: 'franklin-democratic-county-central-committee-member'
       office_type: 'party-precinct-committee'
       applies_to:

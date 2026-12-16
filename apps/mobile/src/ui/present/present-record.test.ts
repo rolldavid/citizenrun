@@ -104,6 +104,8 @@ function voteRow(over: Partial<RecordVoteRow> = {}): RecordVoteRow {
       },
       { kind: 'measure', url: 'https://clerk.example.org/bills/101', host: 'clerk.example.org' },
     ],
+    readFrom: 'structured',
+    sourceQuote: null,
     itemUrl: 'https://app.example.org/c/dana-fixture/record/fixture-topic-a?vote=101',
     ...over,
   };

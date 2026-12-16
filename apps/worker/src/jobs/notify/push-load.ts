@@ -41,6 +41,8 @@ type Parsed =
       closesOn: string;
     }
   | { type: 'deadline_changed'; id: string; officeId: string }
+  | { type: 'new_filing'; id: string; officeId: string; personId: string }
+  | { type: 'claim_prompt'; id: string; officeId: string; personId: string; candidacyId: string }
   | {
       type: 'account_notice';
       id: string;
@@ -135,6 +137,29 @@ function parseRow(row: StoredNotification): Parsed | null {
         ? { type: row.type, id: row.id, officeId: target.data.office_id }
         : null;
     }
+    case 'new_filing': {
+      const target = targetSchemaFor('new_filing').safeParse(row.target);
+      return target.success
+        ? {
+            type: 'new_filing',
+            id: row.id,
+            officeId: target.data.id,
+            personId: target.data.person_id,
+          }
+        : null;
+    }
+    case 'claim_prompt': {
+      const target = targetSchemaFor('claim_prompt').safeParse(row.target);
+      return target.success
+        ? {
+            type: 'claim_prompt',
+            id: row.id,
+            officeId: target.data.office_id,
+            personId: target.data.id,
+            candidacyId: target.data.candidacy_id,
+          }
+        : null;
+    }
     case 'account_notice': {
       const target = targetSchemaFor('account_notice').safeParse(row.target);
       return target.success && isPushedNotice(target.data.notice)
@@ -165,6 +190,18 @@ async function loadOffices(
     'objects',
   );
   return new Map(rows.map((row) => [row.id, row]));
+}
+
+// The filed people's current slugs, read when sending; index people_pkey.
+async function loadPersonSlugs(db: Db, personIds: readonly string[]): Promise<Map<string, string>> {
+  if (personIds.length === 0) {
+    return new Map();
+  }
+  const rows = await db.execute<{ id: string; slug: string }>(
+    sql`select id, slug from people where id = any(${sql.param(personIds)}::uuid[])`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.id, row.slug]));
 }
 
 async function loadHandles(db: Db, actorIds: readonly string[]): Promise<Map<string, string>> {
@@ -224,7 +261,7 @@ async function loadOpenDeclarations(
 }
 
 /**
- * The render input for rows of one recipient, newest first: at most four queries for the whole
+ * The render input for rows of one recipient, newest first: at most five queries for the whole
  * set, whatever its size and types. Rows whose target fails its schema, whose office is gone or
  * whose actor has no handle are left out; a target that fails logs `notify.push.target_invalid`
  * with the row's id. A suspension notice while the support address is not known is left out with
@@ -252,11 +289,15 @@ export async function loadPushRows(
   const suspension = parsed.some(
     (row) => row.type === 'account_notice' && row.notice === 'suspended',
   );
-  const [offices, handles, declared, suspendedReason] = await Promise.all([
+  const personIds = [
+    ...new Set(parsed.flatMap((row) => ('personId' in row ? [row.personId] : []))),
+  ];
+  const [offices, handles, declared, suspendedReason, personSlugs] = await Promise.all([
     loadOffices(db, officeIds),
     loadHandles(db, actorIds),
     loadOpenDeclarations(db, recipientId, officeIds),
     suspension ? loadSuspendedReason(db, recipientId) : Promise.resolve(null),
+    loadPersonSlugs(db, personIds),
   ]);
 
   const supportEmail = supportAddress();
@@ -290,6 +331,8 @@ export async function loadPushRows(
       case 'public_declaration':
       case 'deadline_reminder':
       case 'deadline_changed':
+      case 'new_filing':
+      case 'claim_prompt':
         break;
     }
     const office = offices.get(row.officeId);
@@ -327,6 +370,27 @@ export async function loadPushRows(
       case 'deadline_changed':
         out.push({ type: row.type, id: row.id, office, generic });
         break;
+      case 'new_filing': {
+        const personSlug = personSlugs.get(row.personId);
+        if (personSlug !== undefined) {
+          out.push({ type: row.type, id: row.id, office, personSlug, generic });
+        }
+        break;
+      }
+      case 'claim_prompt': {
+        const personSlug = personSlugs.get(row.personId);
+        if (personSlug !== undefined) {
+          out.push({
+            type: row.type,
+            id: row.id,
+            candidacyId: row.candidacyId,
+            office,
+            personSlug,
+            generic,
+          });
+        }
+        break;
+      }
     }
   }
   return out;

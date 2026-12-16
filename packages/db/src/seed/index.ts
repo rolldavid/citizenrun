@@ -51,7 +51,7 @@ export type SeedStep =
     };
 
 /** The queues the seed's steps send to, created when missing (the seed runs before the worker). */
-export const SEED_QUEUES = ['score.issues', 'score.offices'] as const;
+export const SEED_QUEUES = ['score.issues', 'score.offices', 'filings.match'] as const;
 
 /** Creates each queue of SEED_QUEUES that pg-boss does not find, with its JOB_POLICIES policy and pg-boss's other defaults (D-827). */
 export async function ensureSeedQueues(boss: PgBoss): Promise<void> {

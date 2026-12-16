@@ -34,6 +34,7 @@ import type { Fact } from '../lib/facts.ts';
 import { PARTY_LABEL_RANK, normaliseParty, partyName } from '../lib/party.ts';
 import type { PartyAliases, PrintedPartyLabel } from '../lib/party.ts';
 import type { StageId, StageMeta } from '../lib/runner.ts';
+import { stateElections } from '../stages/shared/elections-io.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
 import { appendAll } from '../lib/arrays.ts';
@@ -101,7 +102,7 @@ export type AssembledState = {
   readonly origins: OriginIndex;
   /**
    * This step's counts for the coverage stats (`holder_office_missing`, `holder_left_to_local`,
-   * `fact_row_missing`).
+   * `fact_row_missing`, `known_elections_superseded`).
    */
   readonly counts: Readonly<Record<string, number>>;
 };
@@ -264,7 +265,12 @@ function assembleState(input: StateInputs): {
   assets: AssetRow[];
 } {
   const origins: Origins = new Map();
-  const counts = { holder_office_missing: 0, holder_left_to_local: 0, fact_row_missing: 0 };
+  const counts = {
+    holder_office_missing: 0,
+    holder_left_to_local: 0,
+    fact_row_missing: 0,
+    known_elections_superseded: 0,
+  };
   const { base, known, coops, expand, deadlines, people: s09 } = input;
   const rows = emptyRows();
 
@@ -290,8 +296,11 @@ function assembleState(input: StateInputs): {
     ...record(origins, 'offices', expand.offices, 's04-expand', expand.meta),
   ];
   rows.office_powers = [...known.office_powers, ...coops.office_powers, ...expand.office_powers];
+  // Stage 2's elections of an office stage 4 dates are left out (D-940, `stateElections`).
+  const elections = stateElections(known.elections, expand.elections);
+  counts.known_elections_superseded = elections.superseded;
   rows.elections = [
-    ...record(origins, 'elections', known.elections, 's02-known', known.meta),
+    ...record(origins, 'elections', elections.known, 's02-known', known.meta),
     ...record(origins, 'elections', expand.elections, 's04-expand', expand.meta),
   ];
   rows.filing_tracks = record(

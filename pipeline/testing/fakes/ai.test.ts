@@ -10,6 +10,9 @@ import {
   buildLabelBRequest,
   buildOwnWordsRequest,
   buildTagOnlyRequest,
+  buildMinutesRequest,
+  minutesCustomId,
+  parseMinutesResult,
   ownWordsCustomId,
   SCREEN_ISSUE_LINES,
   tagOnlyCustomId,
@@ -28,6 +31,7 @@ import {
   type AiRequest,
   type ExtractionPage,
   type LabelMeasureInput,
+  type MinutesPass,
 } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
 import { LabelManifestSchema } from '../../extract/manifest.ts';
@@ -40,6 +44,8 @@ import {
 } from '../../records/label-collect.ts';
 import {
   FIXTURE_MATTER,
+  FIXTURE_MINUTES,
+  FIXTURE_MINUTES_ANSWER,
   FIXTURE_PAGE_URL,
   FixtureLabels,
   labelContext,
@@ -774,5 +780,78 @@ describe('FakeAi and tag_only', () => {
     expect((await readLabelQueue(bucket)).map((e) => [e.kind, e.text_sha256])).toEqual([
       ['tag_only', sha],
     ]);
+  });
+});
+
+describe('FakeAi and the minutes passes', () => {
+  const SHA = '9'.repeat(64);
+
+  function requestOf(pass: MinutesPass, sha: string = SHA): AiRequest {
+    return buildMinutesRequest(minutesCustomId(sha, pass), FIXTURE_MINUTES, { attempt: 1 }).request;
+  }
+
+  it('both passes scripted by text hash and pass', async () => {
+    const ai = new FakeAi({ now: () => NOW });
+    ai.scriptMinutes(SHA, 'A', {
+      kind: 'minutes',
+      output: FIXTURE_MINUTES_ANSWER,
+      usage: { inputTokens: 800, outputTokens: 210 },
+    });
+    ai.scriptMinutes(SHA, 'B', {
+      kind: 'minutes',
+      output: { ...FIXTURE_MINUTES_ANSWER, items: [] },
+    });
+    const { batchId } = await ai.createBatch([
+      { customId: minutesCustomId(SHA, 'A'), request: requestOf('A') },
+      { customId: minutesCustomId(SHA, 'B'), request: requestOf('B') },
+    ]);
+    expect(ai.requests.map((r) => [r.kind, r.key])).toEqual([
+      ['minutes_a', `M${'9'.repeat(40)}A`],
+      ['minutes_b', `M${'9'.repeat(40)}B`],
+    ]);
+    expect(JSON.stringify(ai.requests[0]?.params)).toContain('<minutes body=');
+    ai.endBatch(batchId);
+    const [a, b] = await collect(ai.batchResults(batchId));
+    if (a?.type !== 'succeeded' || b?.type !== 'succeeded') {
+      throw new Error('expected succeeded results');
+    }
+    expect(a.outcome.usage).toMatchObject({ inputTokens: 800, outputTokens: 210 });
+    expect(parseMinutesResult(a.outcome)).toEqual({ kind: 'ok', output: FIXTURE_MINUTES_ANSWER });
+    expect(parseMinutesResult(b.outcome)).toMatchObject({ kind: 'ok', output: { items: [] } });
+    expect(requestKindOf(`M${'a'.repeat(40)}A`)).toBe('minutes_a');
+    expect(requestKindOf(`M${'a'.repeat(40)}B`)).toBe('minutes_b');
+    expect(requestKindOf(`M${'a'.repeat(40)}`)).toBe('page');
+  });
+
+  it('each stop reason and batch state, for both passes', async () => {
+    const ai = new FakeAi({ now: () => NOW });
+    const cases: readonly [FakeScript, string][] = [
+      [{ kind: 'minutes', output: FIXTURE_MINUTES_ANSWER }, 'ok'],
+      [{ kind: 'refusal', usage: { outputTokens: 5 } }, 'refusal'],
+      [{ kind: 'max_tokens', usage: { outputTokens: 3000 } }, 'max_tokens'],
+      [{ kind: 'schema_error' }, 'invalid'],
+      [{ kind: 'other_stop', stopReason: 'pause_turn' }, 'invalid'],
+      [{ kind: 'errored' }, 'errored'],
+      [{ kind: 'expired' }, 'expired'],
+      [{ kind: 'canceled' }, 'canceled'],
+    ];
+    const items: { customId: string; request: AiRequest }[] = [];
+    for (const pass of ['A', 'B'] as const) {
+      for (const [index, [script]] of cases.entries()) {
+        const sha = String(index).repeat(64);
+        ai.scriptMinutes(sha, pass, script);
+        items.push({ customId: minutesCustomId(sha, pass), request: requestOf(pass, sha) });
+      }
+    }
+    const { batchId } = await ai.createBatch(items);
+    ai.endBatch(batchId);
+    const seen: string[] = [];
+    for await (const result of ai.batchResults(batchId)) {
+      seen.push(
+        result.type === 'succeeded' ? parseMinutesResult(result.outcome).kind : result.type,
+      );
+    }
+    const expected = cases.map(([, kind]) => kind);
+    expect(seen).toEqual([...expected, ...expected]);
   });
 });

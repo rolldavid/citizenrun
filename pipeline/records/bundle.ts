@@ -36,6 +36,8 @@ import { bucketKeys, recordsReportKey } from '../lib/bucket.ts';
 import { loadExecutiveActionIssuesSync } from '../lib/data-files.ts';
 import type { ExecutiveActionIssuesFile } from '../lib/data-files.ts';
 import { dataDir } from '../lib/paths.ts';
+import { appendAll } from '../lib/arrays.ts';
+import { loadSocrataVoteSets } from '../lib/data-files-minutes.ts';
 import { StageOutputMismatchError, StageOutputMissingError } from '../lib/runner.ts';
 import type { RunContext, StageResult } from '../lib/runner.ts';
 import { fairnessSigned } from './claims.ts';
@@ -95,7 +97,12 @@ import {
   readLabelsPublished,
   writeLabelsPublished,
 } from './bundle-labels.ts';
-import { copyReviewQueues, localDatasets } from './bundle-local.ts';
+import {
+  MINUTES_BODY_PREFIX,
+  copyReviewQueues,
+  localDatasets,
+  minutesBodyKeys,
+} from './bundle-local.ts';
 import {
   SCOPE_REPORT_FILES,
   copyCommitteeQueues,
@@ -687,6 +694,8 @@ async function loadInputs(
     }
     outputs.push({ ...output, scope });
   }
+  // The minutes bodies are in no `bodies.yaml`: each scope output's rows name them (D-942 O-Q).
+  appendAll(bodies, minutesBodyKeys(outputs.map((output) => output.rows.record_bodies)));
   const quotes: Loaded['quotes'] = [];
   const missing: string[] = [];
   for (const scope of scopes) {
@@ -975,7 +984,10 @@ export async function runRecordsBundle(
   ctx.log.info('records.reports_copied', { version, files: copied });
 
   // 11. The gates; the rows parse with their schemas first.
-  const localParts = localMeasureParts(loaded.inputs.bodies);
+  const localParts = [
+    ...localMeasureParts(loaded.inputs.bodies),
+    ...loaded.bodies.filter((key) => key.startsWith(MINUTES_BODY_PREFIX)),
+  ];
   const parts = rowParts(rows, merged.measureOrigin, new Set(localParts));
   const service = mergeService(loaded.service.scopes);
   const preliminary: GateResult[] = [schemaValidCheck(rows)];
@@ -1048,7 +1060,15 @@ export async function runRecordsBundle(
       localParts,
       service,
     });
-    const local = await localDatasets(ctx, loaded.inputs.bodies, rows, sources);
+    const local = await localDatasets(
+      ctx,
+      loaded.inputs.bodies,
+      rows,
+      sources,
+      loaded.inputs.socrataVoteSets === undefined
+        ? loadSocrataVoteSets(dataDir())
+        : loaded.inputs.socrataVoteSets,
+    );
     encoded.push({
       name: 'person_documents',
       part: '',
