@@ -292,20 +292,20 @@ describe('New Hampshire counties fragment', () => {
         t.petition_due,
       ]);
     };
-    // The 2026 calendar: June 3 - 12, nomination papers by September 2.
+    // The 2026 calendar: June 3 - 12, nomination papers to supervisors by August 5.
     expect(closes('primary', '2026-09-08')).toEqual([
       ['party_primary', '2026-06-03', '2026-06-12', null],
     ]);
     expect(closes('general', '2026-11-03')).toEqual([
-      ['independent', '2026-06-03', '2026-06-12', '2026-09-02'],
+      ['independent', '2026-06-03', '2026-06-12', '2026-08-05'],
     ]);
     // 2028: the first Friday in March and the Friday of the following week (RSA 655:14 from
-    // January 1, 2028); the nomination papers' day is not computed.
+    // January 1, 2028); nomination papers to supervisors on the Friday five weeks before.
     expect(closes('primary', '2028-06-13')).toEqual([
       ['party_primary', '2028-03-03', '2028-03-10', null],
     ]);
     expect(closes('general', '2028-11-07')).toEqual([
-      ['independent', '2028-03-03', '2028-03-10', null],
+      ['independent', '2028-03-03', '2028-03-10', '2028-05-12'],
     ]);
   });
 

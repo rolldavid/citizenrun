@@ -25,10 +25,3 @@ export const CALENDAR_2024: FixtureSource = {
   retrievedOn: '2026-12-15',
   sha256: 'd778b87885904f74f95994467abdeb05cc9eca60208b8612b78f531906a304e7',
 };
-
-export const CALENDAR_2026: FixtureSource = {
-  title: 'Wyoming Secretary of State, 2025-2026 Election Calendar',
-  url: 'https://sos.wyo.gov/Elections/Docs/2026/2026_Election_Calendar.pdf',
-  retrievedOn: '2026-12-15',
-  sha256: '4f9539dbe25c844ec85bce3c9555865e94571aa0ef7d1a834299638c9709a818',
-};

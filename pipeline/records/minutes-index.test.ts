@@ -147,7 +147,18 @@ describe('minutes discovery', () => {
         expect(isMinutesDeniedHost(host), host).toBe(true);
       }
     }
-    expect(MINUTES_DENY_HOSTS).toEqual(['boarddocs.com', 'civicweb.net', 'civicclerk.com']);
+    expect(MINUTES_DENY_SOURCE_IDS).toContain('municode-meetings');
+    expect(MINUTES_DENY_HOSTS).toEqual([
+      'boarddocs.com',
+      'civicweb.net',
+      'civicclerk.com',
+      'municodemeetings.com',
+      'meetings.municode.com',
+    ]);
+    expect(isMinutesDeniedHost('fixture.municodemeetings.com')).toBe(true);
+    expect(isMinutesDeniedHost('fixture.MEETINGS.municode.com.')).toBe(true);
+    expect(isMinutesDeniedHost('library.municode.com')).toBe(false);
+    expect(isMinutesDeniedHost('mccmeetingspublic.blob.core.usgovcloudapi.net')).toBe(false);
     expect(isMinutesDeniedHost('stjoseph.api.civicclerk.com')).toBe(false);
   });
 });

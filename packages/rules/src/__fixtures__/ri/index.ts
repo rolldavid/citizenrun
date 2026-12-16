@@ -2,18 +2,9 @@ import type { RuleDeclaration } from '../../testing/check-fixtures.ts';
 import type { RulesFixture, TrackKind } from '../../types.ts';
 import { RI_PARTISAN } from '../../states/ri/statewide.ts';
 import { RI_COURT_PROBATE_TRACKS } from '../../states/ri/courts.ts';
-import {
-  RI_MUNI_CITY_NONPARTISAN,
-  RI_MUNI_CITY_PARTISAN,
-  RI_MUNI_NEWPORT_NONPARTISAN,
-  RI_MUNI_NONPARTISAN_TRACKS,
-  RI_MUNI_PARTISAN_TRACKS,
-  RI_MUNI_PROVIDENCE_PARTISAN,
-  RI_MUNI_WOONSOCKET_NONPARTISAN,
-} from '../../states/ri/municipal.ts';
 import { RI_STATEWIDE_FIXTURES } from './statewide/index.ts';
 import { RI_COUNTIES_FIXTURES } from './counties/index.ts';
-import { RI_MUNICIPAL_FIXTURES } from './municipal/index.ts';
+import { RI_MUNICIPAL_FIXTURES, RI_MUNICIPAL_DECLARED_RULES } from './municipal/index.ts';
 import { RI_SCHOOLS_FIXTURES, RI_SCHOOLS_DECLARED_RULES } from './schools/index.ts';
 import { RI_SPECIAL_DISTRICTS_FIXTURES } from './special-districts/index.ts';
 import { RI_COURTS_FIXTURES } from './courts/index.ts';
@@ -55,16 +46,7 @@ function declare(trackSet: string, track: TrackKind): RuleDeclaration {
 export const RI_DECLARED_RULES: readonly RuleDeclaration[] = [
   declare(RI_PARTISAN, 'party_primary'),
   declare(RI_PARTISAN, 'independent'),
-  declare(RI_MUNI_PARTISAN_TRACKS, 'party_primary'),
-  declare(RI_MUNI_PARTISAN_TRACKS, 'independent'),
-  declare(RI_MUNI_CITY_PARTISAN, 'party_primary'),
-  declare(RI_MUNI_CITY_PARTISAN, 'independent'),
-  declare(RI_MUNI_PROVIDENCE_PARTISAN, 'party_primary'),
-  declare(RI_MUNI_PROVIDENCE_PARTISAN, 'independent'),
-  declare(RI_MUNI_NONPARTISAN_TRACKS, 'nonpartisan'),
-  declare(RI_MUNI_CITY_NONPARTISAN, 'nonpartisan'),
-  declare(RI_MUNI_NEWPORT_NONPARTISAN, 'nonpartisan'),
-  declare(RI_MUNI_WOONSOCKET_NONPARTISAN, 'nonpartisan'),
+  ...RI_MUNICIPAL_DECLARED_RULES,
   ...RI_SCHOOLS_DECLARED_RULES,
   declare(RI_COURT_PROBATE_TRACKS, 'party_primary'),
   declare(RI_COURT_PROBATE_TRACKS, 'independent'),

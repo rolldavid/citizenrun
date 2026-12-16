@@ -27,6 +27,8 @@ import { wySchoolsPart } from './wy/schools.ts';
 import { wySpecialDistrictsPart } from './wy/special-districts.ts';
 import { wyStatewidePart } from './wy/statewide.ts';
 
+import { CALENDAR_2026 } from '../__fixtures__/wy/statewide/2026-primary.fixtures.ts';
+
 const PARTS = [
   wyStatewidePart,
   wyCountiesPart,
@@ -258,6 +260,11 @@ describe('Wyoming composed rules', () => {
     // Statewide 8, counties 6, municipal 6, schools 6, special districts 4, courts 3, party 4.
     expect(families).toEqual([8, 6, 6, 6, 4, 3, 4]);
     expect(WY_FIXTURES).toHaveLength(37);
+    // Compare the source registered for text discovery with every imported source.
+    const newest = WY_FIXTURES.map((fixture) => fixture.source.retrievedOn)
+      .sort()
+      .at(-1);
+    expect(CALENDAR_2026.retrievedOn).toBe(newest);
   });
 
   it("the state's holidays move the cases the families left", async () => {

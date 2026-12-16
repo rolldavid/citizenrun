@@ -316,6 +316,14 @@ describe('Delaware counties fragment', () => {
       return tracksOf(run, election?.source_key ?? '').map((t) => [t.track, t.closes_on]);
     };
     const sheriff = ['New Castle County Sheriff', NEW_CASTLE] as const;
+    const primary = electionsOf(run, officeByTitle(NEW_CASTLE, sheriff[0]).slug).find(
+      (e) => e.kind === 'primary' && e.election_date === '2026-09-15',
+    );
+    const filing = tracksOf(run, primary?.source_key ?? '')[0]?.where_to_file;
+    expect(filing).toContain('county party chair or designee in writing');
+    expect(filing).toContain(
+      'check to the Department of Elections office in your county of residence',
+    );
     expect(closes(sheriff[1], sheriff[0], 'primary', '2026-09-15')).toEqual([
       ['party_primary', '2026-07-14'],
     ]);

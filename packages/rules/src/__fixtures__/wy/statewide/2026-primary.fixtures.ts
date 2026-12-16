@@ -3,8 +3,16 @@
 // publishes it, for the Governor, Secretary of State, State Auditor and State Treasurer, the odd-
 // numbered (group A) senators and the representatives elected in 2026.
 import type { RulesFixture } from '../../../types.ts';
-import { CALENDAR_2026 } from './calendars.ts';
 import { OFFICERS, senator, STATE_REPRESENTATIVE } from './offices.ts';
+
+// Keep the newest shared source in a fixture: the pipeline discovers retrieval dates in
+// *.fixtures.ts without importing the rules package's internal helpers.
+export const CALENDAR_2026: RulesFixture['source'] = {
+  title: 'Wyoming Secretary of State, 2025-2026 Election Calendar',
+  url: 'https://sos.wyo.gov/Elections/Docs/2026/2026_Election_Calendar.pdf',
+  retrievedOn: '2026-12-15',
+  sha256: '4f9539dbe25c844ec85bce3c9555865e94571aa0ef7d1a834299638c9709a818',
+};
 
 const CONTEST = { date: '2026-08-18', kind: 'primary', party: 'republican' } as const;
 const QUOTE =

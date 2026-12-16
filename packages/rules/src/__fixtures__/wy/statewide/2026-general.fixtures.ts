@@ -4,7 +4,7 @@
 // State, State Auditor and State Treasurer, the odd-numbered (group A) senators and the
 // representatives elected in 2026.
 import type { RulesFixture } from '../../../types.ts';
-import { CALENDAR_2026 } from './calendars.ts';
+import { CALENDAR_2026 } from './2026-primary.fixtures.ts';
 import { OFFICERS, senator, STATE_REPRESENTATIVE } from './offices.ts';
 
 const CONTEST = { date: '2026-11-03', kind: 'general', party: null } as const;

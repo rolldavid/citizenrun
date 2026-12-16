@@ -81,10 +81,21 @@ const NOTICE_WITHDRAWAL = cite(
   PRIMARIES,
   'Such notification of candidacy may be withdrawn on or before 4:30 p.m. on the first Friday after the second Tuesday in July. In the event the first Friday after the second Tuesday in July is a legal holiday, then the final day to withdraw is the next day which is not a Saturday, Sunday, or a legal holiday.',
 );
-const NOTICE_WHERE = cite(
+const WRITTEN_NOTICE = cite(
+  '15 Del. C. § 3106(a)(2)a.',
+  PRIMARIES,
+  'All candidates for county or countywide office, members of the General Assembly, or municipal office for any municipality holding its election at the time of the general election shall notify the county chair, or the county chair’s designee, in writing',
+);
+const FEE_CHECK = cite(
   '15 Del. C. § 3106(a)(2)b.',
   PRIMARIES,
   'each candidate shall tender the required filing fee, if any, by giving a check to the Department office for the county in which the candidate resides, payable to the county committee of the candidate’s political party',
+);
+
+const NOTICE_WHERE = cite(
+  '15 Del. C. § 3106(a)(2)a. and b.',
+  PRIMARIES,
+  WRITTEN_NOTICE.quote + ' … ' + FEE_CHECK.quote,
 );
 
 const UNAFFILIATED_DUE = cite(
@@ -203,7 +214,7 @@ function partyPrimaryTrack(year: number, holidays: StateHolidays): TrackOut {
     signatures: null,
     alternatives: [],
     whereToFile: computed(
-      'the Department of Elections office for the county in which the candidate resides',
+      'Notify the county party chair or designee in writing. Deliver any filing fee by check to the Department of Elections office in your county of residence, payable to your party’s county committee.',
       NOTICE_WHERE,
     ),
     withdrawalDeadline: computed(
@@ -291,14 +302,8 @@ const PRIMARY_NOMINATES = note(
     'Any candidate for party nomination to any office who receives a plurality of the votes cast in that candidate’s party’s primary election for that office shall be the nominee of that candidate’s party for such office.',
   ),
 );
-const PRIMARY_NOTICE = note(
-  cite(
-    '15 Del. C. § 3106(a)(2)a.',
-    PRIMARIES,
-    'All candidates for county or countywide office, members of the General Assembly, or municipal office for any municipality holding its election at the time of the general election shall notify the county chair, or the county chair’s designee, in writing',
-  ),
-);
-const PRIMARY_FEE = note(NOTICE_WHERE);
+const PRIMARY_NOTICE = note(WRITTEN_NOTICE);
+const PRIMARY_FEE = note(FEE_CHECK);
 const PRIMARY_FILED = note(
   cite(
     '15 Del. C. § 3106(f)',

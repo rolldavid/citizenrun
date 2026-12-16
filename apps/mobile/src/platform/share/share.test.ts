@@ -283,6 +283,36 @@ describe('phones and the office image', () => {
     expect(lib.files.has('share-o1.png')).toBe(false);
   });
 
+  it.each([
+    [0, 0],
+    [0, 1],
+    [1, 0],
+    [1, 1],
+  ] as const)(
+    'isolates overlapping downloads (finish %i first, release %i first)',
+    async (first, releaseFirst) => {
+      const share = await native('ios');
+      const finish: (() => void)[] = [];
+      lib.download = () => new Promise<void>((resolve) => finish.push(resolve));
+      const pending = [share.prepare(OFFICE), share.prepare(OFFICE)] as const;
+      expect(lib.downloads[0]?.name).not.toBe(lib.downloads[1]?.name);
+      finish[first]?.();
+      const ready = await pending[first];
+      if (releaseFirst === first) share.release(ready);
+      const other = first === 0 ? 1 : 0;
+      finish[other]?.();
+      const later = await pending[other];
+      if (releaseFirst === other) share.release(later);
+      const remaining = releaseFirst === first ? later : ready;
+      const name = lib.downloads[1 - releaseFirst]?.name;
+      expect([...lib.files]).toEqual([name]);
+      await expect(share.shareImage(remaining)).resolves.toBe('shared');
+      expect(lib.shares[0]?.uri).toBe('fixture-cache/' + String(name));
+      share.release(remaining);
+      expect(lib.files.size).toBe(0);
+    },
+  );
+
   it('a newer prepare of the same office keeps its file when an older one is released', async () => {
     const share = await native('ios');
     const older = await share.prepare(OFFICE);

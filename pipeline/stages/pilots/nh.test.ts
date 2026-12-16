@@ -394,7 +394,7 @@ describe('New Hampshire, the merged template', () => {
 
   it('filing tracks follow the rules on the state holidays', () => {
     // 2026: declarations of candidacy and of intent from Wednesday 3 June to 5 p.m. on Friday
-    // 12 June (RSA 655:14, 655:14-a, 652:20); the Governor's nomination papers to the supervisors
+    // 12 June (RSA 655:14, 655:14-a, 652:20); both offices’ nomination papers to the supervisors
     // by Wednesday 5 August (RSA 655:41, I); a county officer's papers to the Secretary of State by
     // Wednesday 2 September (RSA 655:43, I).
     const statewide = family('statewide');
@@ -412,7 +412,7 @@ describe('New Hampshire, the merged template', () => {
         '2026-11-03',
         'general',
       ).map((t) => [t[0], t[1], t[2], t[3]]),
-    ).toEqual([['independent', '2026-06-03', '2026-09-02', '2026-06-12']]);
+    ).toEqual([['independent', '2026-06-03', '2026-08-05', '2026-06-12']]);
     // 2028: the first Friday in March (3 March) to the Friday of the following week (10 March),
     // RSA 655:14 from 1 January 2028.
     expect(
@@ -424,6 +424,15 @@ describe('New Hampshire, the merged template', () => {
         'primary',
       ).map((t) => [t[0], t[1], t[3]]),
     ).toEqual([['party_primary', '2028-03-03', '2028-03-10']]);
+    expect(
+      tracksOn(
+        family('counties'),
+        HILLSBOROUGH,
+        'Hillsborough County Sheriff',
+        '2028-11-07',
+        'general',
+      ),
+    ).toEqual([['independent', '2028-03-03', '2028-05-12', '2028-03-10', '17:00']]);
     // 2027 town election: declarations from the seventh Wednesday before it (20 January) to the
     // Friday of the following week (29 January), before 5 o'clock (RSA 669:19, 671:19, 652:20).
     expect(

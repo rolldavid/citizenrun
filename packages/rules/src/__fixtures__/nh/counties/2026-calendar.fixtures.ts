@@ -7,8 +7,7 @@ import type { RulesFixture } from '../../../types.ts';
 import { CALENDAR_2026, electedYear } from './calendars.ts';
 import { COUNTY_OFFICES, SHERIFF } from './offices.ts';
 
-const DAYS =
-  'STATE PRIMARY ELECTION – September 8, 2026 GENERAL ELECTION – November 3, 2026';
+const DAYS = 'STATE PRIMARY ELECTION – September 8, 2026 GENERAL ELECTION – November 3, 2026';
 const PRIMARY =
   'June 3 - 12 Filing period for all offices for state primary election. RSA 655:14; 652:20 … June 12 5:00 p.m. – Filing a declaration of candidacy or a declaration of intent with the Secretary of State on the last day of the filing period, must be done in person. … Any candidate who wishes to withdraw must do so in writing no later than 5:00 p.m. on the last day of the filing period with the Secretary of State. RSA 655:30';
 const INDEPENDENT =
@@ -52,10 +51,14 @@ export const fixture: RulesFixture = {
           opensOn: '2026-06-03',
           closesOn: '2026-06-12',
           closesTime: '17:00',
-          petitionDue: '2026-09-02',
+          petitionDue: '2026-08-05',
+          withdrawalDeadline: '2026-09-02',
         },
       ],
-      quote: INDEPENDENT,
+      quote:
+        INDEPENDENT +
+        ' … ' +
+        'August 5 5:00 p.m. - Deadline for persons or political organizations to file nomination papers with supervisors of the checklist for certification for placement on the general election ballot.',
     },
   ]),
 };

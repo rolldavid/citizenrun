@@ -193,7 +193,7 @@ function plan(notes: Partial<Record<RunPlanTemplateStep['id'], Citation>>): RunP
 
 /** A director nominated by petition: the petition and the consent are both due at the deadline. */
 const PETITION_PLAN = plan({
-  collect_signatures: SIGNATURES,
+  // The filing track supplies the signature count and citation, including charter exceptions.
   prepare_declaration: CONSENT,
   file_paperwork: PETITION,
 });

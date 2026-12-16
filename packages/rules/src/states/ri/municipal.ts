@@ -62,6 +62,9 @@ export const RI_MUNI_NEWPORT_NONPARTISAN = 'ri_muni_newport_nonpartisan';
 /** A citywide nonpartisan office of Woonsocket: 100 signers (§ 17-14-7(f)). */
 export const RI_MUNI_WOONSOCKET_NONPARTISAN = 'ri_muni_woonsocket_nonpartisan';
 
+// A placeholder with no established council cycle or nomination method.
+export const RI_MUNI_UNRESOLVED = 'ri_muni_unresolved';
+
 export const RI_MUNI_SCHEDULES: readonly string[] = [
   RI_MUNI_PARTISAN,
   RI_MUNI_PARTISAN_2022,
@@ -69,6 +72,7 @@ export const RI_MUNI_SCHEDULES: readonly string[] = [
   RI_MUNI_NONPARTISAN,
   RI_MUNI_NONPARTISAN_2022,
   RI_MUNI_NONPARTISAN_2024,
+  RI_MUNI_UNRESOLVED,
 ];
 
 export const RI_MUNI_TRACK_SETS: readonly string[] = [
@@ -79,6 +83,7 @@ export const RI_MUNI_TRACK_SETS: readonly string[] = [
   RI_MUNI_CITY_NONPARTISAN,
   RI_MUNI_NEWPORT_NONPARTISAN,
   RI_MUNI_WOONSOCKET_NONPARTISAN,
+  RI_MUNI_UNRESOLVED,
 ];
 
 /** The office types whose run plan this part answers: those the fragment has offices of. */
@@ -306,6 +311,7 @@ const CYCLES: Readonly<Record<string, Cycle>> = {
 };
 
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
+  if (office.schedule === RI_MUNI_UNRESOLVED) return [];
   const cycle = CYCLES[office.schedule];
   if (cycle === undefined) {
     throw new RangeError(`${STATE} municipal: unknown schedule ${office.schedule}`);
@@ -384,6 +390,7 @@ function filingTracks(
   contest: ContestRef,
   holidays: StateHolidays,
 ): readonly TrackOut[] {
+  if (office.trackSet === RI_MUNI_UNRESOLVED) return [];
   const signersOf = SIGNERS[office.trackSet];
   if (signersOf === undefined) {
     throw new RangeError(`${STATE} municipal: unknown track set ${office.trackSet}`);

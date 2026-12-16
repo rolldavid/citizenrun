@@ -4,7 +4,7 @@
 // office.
 import type { RulesFixture } from '../../../types.ts';
 import { DECLARATIONS_2022, DECLARATIONS_2022_QUOTE } from './calendars.ts';
-import { NONPARTISAN_OFFICES, PARTISAN_OFFICES, partyOf } from './offices.ts';
+import { NONPARTISAN_OFFICES, partisanOffices, partyOf } from './offices.ts';
 
 const DECLARATION = { opensOn: '2022-06-27', closesOn: '2022-06-29', closesTime: '16:00' };
 
@@ -13,7 +13,7 @@ export const fixture: RulesFixture = {
   source: DECLARATIONS_2022,
   contests: [],
   cases: [
-    ...PARTISAN_OFFICES.flatMap((office, index) => [
+    ...partisanOffices(2022).flatMap((office, index) => [
       {
         id: `ri-municipal-2022-primary-declaration-${office.templateKey}`,
         office,
