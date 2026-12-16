@@ -985,6 +985,42 @@
     kind: none
   consumer: null
   closed: false
+- id: la-sos-results-workbooks
+  state: LA
+  title: 'Louisiana Secretary of State election results workbooks from 2018'
+  url: https://voterportal.sos.la.gov/static/
+  folder: la
+  save_as: 'Election Results (06-27-2026).xlsx'
+  also_named: []
+  name_pattern: '^Election Results \((?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])-20(?:1[89]|[2-9][0-9])\)\.xlsx$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: hi-election-results-media
+  state: HI
+  title: 'Hawaii Office of Elections primary and general election media files from 2024'
+  url: https://elections.hawaii.gov/election-results/
+  folder: hi
+  save_as: 'hi-media-2024-primary.txt'
+  also_named: []
+  name_pattern: '^hi-media-20(?:2[4-9]|[3-9][0-9])-(?:primary|general)\.txt$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: md-sbe-results-files
+  state: MD
+  title: 'Maryland State Board of Elections statewide precinct results for general and primary elections'
+  url: https://elections.maryland.gov/elections/archive/2022/election_data/index.html
+  folder: md
+  save_as: 'GG22_AllPrecincts.csv'
+  also_named: []
+  name_pattern: '^(?:[GP]G\d{2}_AllPrecincts|All_By_Precinct_\d{4}_General|[GP]P\d{2}_AllPrecincts(?:Democratic|Republican|Non-?Partis(?:i)?an))\.csv$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
 - id: mn-sos-results-files
   state: MN
   title: 'Minnesota Secretary of State: the election results data files'
