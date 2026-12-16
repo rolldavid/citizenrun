@@ -1,0 +1,117 @@
+[
+ {
+  "source_key": "tiger:county:56001",
+  "name": "Albany County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56003",
+  "name": "Big Horn County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56005",
+  "name": "Campbell County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56007",
+  "name": "Carbon County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56009",
+  "name": "Converse County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56011",
+  "name": "Crook County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56013",
+  "name": "Fremont County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56015",
+  "name": "Goshen County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56017",
+  "name": "Hot Springs County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56019",
+  "name": "Johnson County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56021",
+  "name": "Laramie County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56023",
+  "name": "Lincoln County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56025",
+  "name": "Natrona County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56027",
+  "name": "Niobrara County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56029",
+  "name": "Park County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56031",
+  "name": "Platte County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56033",
+  "name": "Sheridan County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56035",
+  "name": "Sublette County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56037",
+  "name": "Sweetwater County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56039",
+  "name": "Teton County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56041",
+  "name": "Uinta County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56043",
+  "name": "Washakie County",
+  "level": "county"
+ },
+ {
+  "source_key": "tiger:county:56045",
+  "name": "Weston County",
+  "level": "county"
+ }
+]
