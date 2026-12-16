@@ -1242,7 +1242,8 @@
             ],
             "properties": {
               "name": {
-                "type": "string"
+                "type": "string",
+                "minLength": 1
               },
               "issueCodes": {
                 "type": [
@@ -7294,6 +7295,12 @@
               }
             ]
           },
+          "platformTotals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RenderedLine"
+            }
+          },
           "sources": {
             "$ref": "#/components/schemas/MoneySources"
           },
@@ -7387,6 +7394,7 @@
           "typeBreakdownRows",
           "registrantTotal",
           "individualsTotal",
+          "platformTotals",
           "sources",
           "groups",
           "ieNone",
@@ -12214,7 +12222,8 @@
             "items": {
               "type": "string",
               "pattern": "^(federal|[A-Z]{2})$"
-            }
+            },
+            "minItems": 1
           },
           "coverage": {
             "$ref": "#/components/schemas/MoneyCoverage"
@@ -14230,6 +14239,16 @@
               "money.basis_own_statement",
               "money.basis_connected_org",
               "money.limits_topic",
+              "money.bundled",
+              "money.bundled_people",
+              "money.bundled_people_small",
+              "money.state_summary",
+              "money.state_row",
+              "money.state_ie_support",
+              "money.state_ie_oppose",
+              "money.link_form3l",
+              "money.link_state_report",
+              "money.platform_total",
               "record.direction_line",
               "record.all_for",
               "record.all_against",
@@ -14270,7 +14289,11 @@
               "record.under_review",
               "record.has_said",
               "record.office_pointer",
-              "record.office_pointer_no_issues"
+              "record.office_pointer_no_issues",
+              "record.documents_only",
+              "record.no_recorded_votes",
+              "record.approved_unanimous",
+              "record.prior_office"
             ]
           },
           "values": {
