@@ -142,18 +142,13 @@ describe('CommitteeTotals', () => {
     for (const state of DRAWN) {
       const fixture = ALL[state];
       const root = draw(fixture);
-      // Each table is named by its own caption. The reported totals have five columns, which
-      // leave no column the room the unknown tag needs, so their rows are blocks at every width:
-      // a list with the same name.
+      // Each table is named by its own caption.
       for (const part of PARTS) {
-        const role = fixture[part].columns.length > 4 ? 'list' : 'table';
-        const table = within(root).getByRole(role, { name: fixture[part].caption });
+        const table = within(root).getByRole('table', { name: fixture[part].caption });
         expect(table.getAttribute('data-testid'), `${state} ${part}`).toBe(
           fixture.partTestIDs[part],
         );
       }
-      expect(fixture.reported.columns, state).toHaveLength(5);
-      expect(within(root).getAllByRole('table'), state).toHaveLength(2);
       expect(within(root).getAllByRole('heading'), state).toHaveLength(1);
     }
   });
