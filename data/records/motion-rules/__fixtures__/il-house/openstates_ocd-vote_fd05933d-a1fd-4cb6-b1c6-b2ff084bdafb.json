@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-12-14 15:33:53.828461+00",
+      "2024-12-14 15:33:53.828485+00",
+      "{}",
+      "ocd-vote/fd05933d-a1fd-4cb6-b1c6-b2ff084bdafb",
+      "",
+      "Cities & Villages",
+      "{}",
+      "2023-02-21",
+      "pass",
+      "ocd-bill/049a248f-d440-4bb4-959d-3bf2bcd2f915",
+      null,
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://beta.ilga.gov/Documents/legislation/votehistory/103/house/committeevotes/10300HB1227_34785.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "48e0c828-d6dd-4d71-8128-69461d34b840",
+        "yes",
+        "11",
+        "ocd-vote/fd05933d-a1fd-4cb6-b1c6-b2ff084bdafb"
+      ],
+      [
+        "466b0d5b-7f1f-497a-a9bf-7784e1ff3214",
+        "no",
+        "5",
+        "ocd-vote/fd05933d-a1fd-4cb6-b1c6-b2ff084bdafb"
+      ],
+      [
+        "89fe7406-b691-4130-bf37-fd8903cdccdb",
+        "other",
+        "0",
+        "ocd-vote/fd05933d-a1fd-4cb6-b1c6-b2ff084bdafb"
+      ],
+      [
+        "42bb0537-bcea-4f7d-a060-8c729f8e532b",
+        "excused",
+        "0",
+        "ocd-vote/fd05933d-a1fd-4cb6-b1c6-b2ff084bdafb"
+      ],
+      [
+        "3ed69a18-d804-48cf-8833-ac635026078c",
+        "absent",
+        "0",
+        "ocd-vote/fd05933d-a1fd-4cb6-b1c6-b2ff084bdafb"
+      ],
+      [
+        "1f00fadb-8f7f-4bc2-b07e-7b5f46471e00",
+        "not voting",
+        "1",
+        "ocd-vote/fd05933d-a1fd-4cb6-b1c6-b2ff084bdafb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-18 22:10:34.107714+00",
+      "2024-12-14 15:33:40.479723+00",
+      "{}",
+      "ocd-bill/049a248f-d440-4bb4-959d-3bf2bcd2f915",
+      "HB 1227",
+      "CALUMET COMMUNITY MED DIST",
+      "{bill}",
+      "{}",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "2023-01-18",
+      "2024-04-19",
+      "Rule 19(a) / Re-referred to Rules Committee",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c9a62b9a-6f57-4642-b68c-36b1cc0233bf",
+        "Introduced",
+        "",
+        "ocd-bill/049a248f-d440-4bb4-959d-3bf2bcd2f915",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-12-14 23:54:50.404132+00",
+      "2024-12-14 23:54:50.404155+00",
+      "{}",
+      "ocd-vote/a5987b12-ecba-4e6d-a450-fff5b383d1b3",
+      "",
+      "Transportation",
+      "{}",
+      "2023-02-21",
+      "pass",
+      "ocd-bill/87900518-b5cb-47f8-b26b-837e1fe56108",
+      null,
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://beta.ilga.gov/Documents/legislation/votehistory/103/senate/committeevotes/10300SB1653_34781.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c562a98d-bc99-4605-9a59-c2b26999efc9",
+        "yes",
+        "12",
+        "ocd-vote/a5987b12-ecba-4e6d-a450-fff5b383d1b3"
+      ],
+      [
+        "289dfe31-57e2-478e-811a-99852434f101",
+        "no",
+        "6",
+        "ocd-vote/a5987b12-ecba-4e6d-a450-fff5b383d1b3"
+      ],
+      [
+        "b84649d4-ae7a-4b9b-b633-97f0678c65c4",
+        "other",
+        "0",
+        "ocd-vote/a5987b12-ecba-4e6d-a450-fff5b383d1b3"
+      ],
+      [
+        "fcfb2644-aaae-4f99-8b81-13117e328f78",
+        "excused",
+        "0",
+        "ocd-vote/a5987b12-ecba-4e6d-a450-fff5b383d1b3"
+      ],
+      [
+        "4f5590aa-8059-4f5d-827b-0efb8ef8dcb4",
+        "absent",
+        "0",
+        "ocd-vote/a5987b12-ecba-4e6d-a450-fff5b383d1b3"
+      ],
+      [
+        "e34b6a60-561e-4e94-9872-992c9af8f4fb",
+        "not voting",
+        "0",
+        "ocd-vote/a5987b12-ecba-4e6d-a450-fff5b383d1b3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-09 23:33:19.714502+00",
+      "2024-12-14 23:54:43.783663+00",
+      "{}",
+      "ocd-bill/87900518-b5cb-47f8-b26b-837e1fe56108",
+      "SB 1653",
+      "HWY CD-UNDERPASS HAZARD BAR",
+      "{bill}",
+      "{}",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "2023-02-08",
+      "2023-06-09",
+      "Public Act . . . . . . . . . 103-0099",
+      "2023-05-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "eeb49629-291e-42cd-bb7d-710ca9fb2f77",
+        "Introduced",
+        "",
+        "ocd-bill/87900518-b5cb-47f8-b26b-837e1fe56108",
+        "{}",
+        ""
+      ],
+      [
+        "44196b95-a429-4cc9-b224-b8c0b4167566",
+        "Engrossed",
+        "",
+        "ocd-bill/87900518-b5cb-47f8-b26b-837e1fe56108",
+        "{}",
+        ""
+      ],
+      [
+        "3818992a-58de-420c-8a55-73355db470cd",
+        "Enrolled",
+        "",
+        "ocd-bill/87900518-b5cb-47f8-b26b-837e1fe56108",
+        "{}",
+        ""
+      ],
+      [
+        "47540ff3-86c7-430d-b18f-e2d46b8a9758",
+        "Senate Amendment 001",
+        "",
+        "ocd-bill/87900518-b5cb-47f8-b26b-837e1fe56108",
+        "{}",
+        ""
+      ],
+      [
+        "4fb1221e-ebfc-4195-b5d9-9c47674d901e",
+        "Senate Amendment 002",
+        "",
+        "ocd-bill/87900518-b5cb-47f8-b26b-837e1fe56108",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
