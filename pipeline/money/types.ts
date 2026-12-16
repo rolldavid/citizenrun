@@ -132,6 +132,9 @@ export const CandidateSummaryRowSchema = z.strictObject({
   committeeRefundsCents: Cents.nullable(),
   individualItemisedCents: Cents.nullable(),
   individualUnitemisedCents: Cents.nullable(),
+  // D-943: Cand_Contribution and Cand_Loan; absent in an output written before they were read.
+  candidateContributionsCents: Cents.nullable().optional(),
+  candidateLoansCents: Cents.nullable().optional(),
   coverageEnd: Date_.nullable(),
 });
 export type CandidateSummaryRow = z.infer<typeof CandidateSummaryRowSchema>;

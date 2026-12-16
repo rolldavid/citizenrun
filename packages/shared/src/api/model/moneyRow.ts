@@ -5,7 +5,9 @@ import type { ElectionCode } from './electionCode.ts';
 import type { FilerStatus } from './filerStatus.ts';
 import type { MoneyChannel } from './moneyChannel.ts';
 import type { MoneyRowCommittee } from './moneyRowCommittee.ts';
+import type { MoneyRowFilerAsOf } from './moneyRowFilerAsOf.ts';
 import type { MoneyRowRecipientCommittee } from './moneyRowRecipientCommittee.ts';
+import type { MoneyRowSideLine } from './moneyRowSideLine.ts';
 import type { ReceiptLink } from './receiptLink.ts';
 import type { RecipientKind } from './recipientKind.ts';
 import type { RenderedLine } from './renderedLine.ts';
@@ -33,11 +35,11 @@ export interface MoneyRow {
   count: number | null;
   smallGroup: boolean;
   underFloor: boolean;
-  line: RenderedLine | null;
-  sideLine: RenderedLine | null;
-  notes: (RenderedLine | null)[];
+  line: RenderedLine;
+  sideLine: MoneyRowSideLine;
+  notes: RenderedLine[];
   filerStatus: FilerStatus;
-  filerAsOf: RenderedLine | null;
+  filerAsOf: MoneyRowFilerAsOf;
   /** @nullable */
   through: string | null;
   links: ReceiptLink[];

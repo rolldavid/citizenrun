@@ -28,7 +28,7 @@ import type { MoneyBulkOptions, MoneyBulkRunReport } from './bulk.ts';
 import { readStageRows } from './inputs.ts';
 import { LobbyistBundleRowSchema } from '../sources/fec/lobbyist-bundle.ts';
 import type { LobbyistBundleColumns } from '../sources/fec/lobbyist-bundle.ts';
-import { FilingLogEntrySchema, StatusCacheSchema } from './types.ts';
+import { CandidateSummaryRowSchema, FilingLogEntrySchema, StatusCacheSchema } from './types.ts';
 import type { StatusCache } from './types.ts';
 
 const BULK = 'https://www.fec.gov/files/bulk-downloads';
@@ -270,6 +270,21 @@ describe('money-bulk', () => {
       'fec-lobbyist': 10,
     });
     expect(runReport.dup_sub_id).toEqual({ '2026': 35 });
+    // The candidate's own contributions and loans travel with the candidate summary rows (D-943).
+    const summaries = [];
+    for await (const row of readStageRows(
+      run.ctx,
+      MONEY_BULK_STAGE,
+      MONEY_BULK_SCOPE,
+      'fec_candidate_summary_2026',
+      CandidateSummaryRowSchema,
+    )) {
+      summaries.push(row);
+    }
+    expect(summaries.find((row) => row.candidateId === 'H6NJ05221')).toMatchObject({
+      candidateContributionsCents: 10_100,
+      candidateLoansCents: 5_632_266,
+    });
     expect(runReport.memo_dropped).toEqual({ 'fec-oth@2026': 3 });
     expect(runReport.stale).toBe(false);
     expect(result.checks).toContainEqual({ name: 'dup_sub_id:2026', passed: true, detail: '35' });

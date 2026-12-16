@@ -95,6 +95,7 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      per_precinct: true
     # One female committee representative per election precinct (13-38-201(1)).
     - key: 'precinct-committee-female'
       office_type: 'party-precinct-committee'
@@ -158,3 +159,4 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      per_precinct: true

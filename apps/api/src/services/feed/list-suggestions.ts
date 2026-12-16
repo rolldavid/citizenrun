@@ -1,7 +1,7 @@
 import type { ListSuggestionsQuery, ListSuggestionsResponse } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { civicReadContextOf } from '../civic/loaders.ts';
+import { feedReadContextOf } from '../civic/loaders.ts';
 import { loadSuggestionTargets } from './sources.ts';
 import { buildSuggestionViews } from './suggestion-views.ts';
 
@@ -21,7 +21,7 @@ export async function listSuggestions(
     viewer.userId,
     rows,
     now,
-    civicReadContextOf(deps),
+    feedReadContextOf(deps),
   );
   return { items, nextCursor: null };
 }

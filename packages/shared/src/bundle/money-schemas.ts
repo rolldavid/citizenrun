@@ -4,11 +4,14 @@ import {
   FieldMetaMapSchema,
   IsoDateSchema,
   IsoInstantSchema,
+  LevelSchema,
   PartySchema,
+  RefIdSchema,
   STATE_LOBBYING_REVISION,
   SafeUrlSchema,
   SourceKeySchema,
   StateCodeSchema,
+  WIN_BENCHMARKS_REVISION,
   text,
 } from './common.ts';
 import {
@@ -975,6 +978,10 @@ export const BMoneyPersonCycleSchema = z
     lobbyist_pac_cents: NonNegCentsSchema.nullable(),
     individual_itemised_cents: NonNegCentsSchema.nullable(),
     individual_unitemised_cents: NonNegCentsSchema.nullable(),
+    // From WIN_BENCHMARKS_REVISION (D-943): the candidate's own contributions and loans from the
+    // campaign's own summary; null for a state scope; absent in earlier bundles, which load it as null.
+    candidate_contributions_cents: NonNegCentsSchema.nullable().optional(),
+    candidate_loans_cents: NonNegCentsSchema.nullable().optional(),
     form3l_lobbyist_count: z.int().min(5).nullable(),
     form3l_lobbyist_cents: NonNegCentsSchema.nullable(),
     platform_totals: PlatformTotalsSchema, // [] for a state scope
@@ -1025,6 +1032,13 @@ export const BMoneyPersonCycleSchema = z
     check(ctx, federal || p.candidate_ids.length === 0, 'money_person_cycles_candidate_ids_check');
     check(
       ctx,
+      federal ||
+        ((p.candidate_contributions_cents ?? null) === null &&
+          (p.candidate_loans_cents ?? null) === null),
+      'a state scope has no candidate contributions or loans',
+    );
+    check(
+      ctx,
       p.linked_committees.every((c) => 'committee_id' in c === federal),
       'linked_committees must be the committee form for federal and the filer form otherwise',
     );
@@ -1035,6 +1049,101 @@ export const BMoneyPersonCycleSchema = z
       'type_breakdown must follow the fec_kind order, each kind once',
     );
   });
+
+/** The least number of winners a win benchmark's median rests on (D-943, money_win_benchmarks_median_check). */
+export const WIN_BENCHMARK_SAMPLE_FLOOR = 5;
+
+/** The source key of a win benchmark: `<scope>|<office_type_id>|<state or US>|<newest cycle>` (T-money_win_benchmarks). */
+export function winBenchmarkKey(p: {
+  scope: string;
+  officeTypeId: string;
+  state: string | null;
+  newestCycle: number;
+}): string {
+  return `${p.scope}|${p.officeTypeId}|${p.state ?? 'US'}|${String(p.newestCycle)}`;
+}
+
+/**
+ * The median of the winners' totals in cents, or null under WIN_BENCHMARK_SAMPLE_FLOOR: the
+ * arithmetic of medianCents (12c 4.15, L-money-median), the mean of the two middle values rounded
+ * half up, with the benchmark's own floor in place of the campaigns' floor of ten.
+ */
+export function winBenchmarkMedianCents(amounts: readonly number[]): number | null {
+  for (const amount of amounts) {
+    if (!Number.isSafeInteger(amount) || amount < 0) {
+      throw new RangeError(`not a non-negative whole number of cents: ${String(amount)}`);
+    }
+  }
+  if (amounts.length < WIN_BENCHMARK_SAMPLE_FLOOR) {
+    return null;
+  }
+  const sorted = [...amounts].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  const upper = sorted[middle] ?? 0;
+  if (sorted.length % 2 === 1) {
+    return upper;
+  }
+  const lower = sorted[middle - 1] ?? 0;
+  return Math.floor((lower + upper + 1) / 2);
+}
+
+/**
+ * B-money_win_benchmarks (T-money_win_benchmarks, D-943): what winners of an office type usually
+ * raise, per state or nationally. `winner_person_cycles` names the person cycles of the bundle
+ * whose totals the median rests on, so money_gate_17 recomputes it; it is not stored.
+ */
+export const BMoneyWinBenchmarkSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // <scope>|<office_type_id>|<state or US>|<newest cycle>
+    scope: MoneyScopeSchema,
+    office_type_id: RefIdSchema,
+    state: StateCodeSchema.nullable(), // null for a national group
+    level: LevelSchema,
+    cycles: z.array(CycleSchema).min(1).max(2), // newest first
+    sample: z.int().min(0),
+    median_receipts_cents: NonNegCentsSchema.nullable(),
+    group_level: z.enum(['state', 'national']),
+    winner_person_cycles: z.array(SourceKeySchema).max(5000),
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((b, ctx) => {
+    const newest = b.cycles[0] ?? 0;
+    check(
+      ctx,
+      b.source_key ===
+        winBenchmarkKey({
+          scope: b.scope,
+          officeTypeId: b.office_type_id,
+          state: b.state,
+          newestCycle: newest,
+        }),
+      'source_key must be winBenchmarkKey of the row',
+    );
+    check(
+      ctx,
+      (b.group_level === 'national') === (b.state === null),
+      'money_win_benchmarks_group_check',
+    );
+    check(
+      ctx,
+      (b.median_receipts_cents === null) === b.sample < WIN_BENCHMARK_SAMPLE_FLOOR,
+      'money_win_benchmarks_median_check',
+    );
+    check(
+      ctx,
+      b.cycles.every((cycle, i) => i === 0 || cycle < (b.cycles[i - 1] ?? 0)),
+      'cycles must be newest first, each once',
+    );
+    check(
+      ctx,
+      b.winner_person_cycles.length === b.sample &&
+        b.winner_person_cycles.every(
+          (key, i) => i === 0 || (b.winner_person_cycles[i - 1] ?? '') < key,
+        ),
+      'winner_person_cycles must hold sample keys in byte order, each once',
+    );
+  });
+export type BMoneyWinBenchmark = z.infer<typeof BMoneyWinBenchmarkSchema>;
 
 export const BMoneyComparisonSchema = z
   .strictObject({
@@ -1371,7 +1480,8 @@ export const MONEY_ROW_SCHEMAS: { readonly [F in MoneyFileNameR7]: z.ZodType } =
 /**
  * Every file a money bundle may carry, in load order (B-kind-manifest): revision 7's files and,
  * from STATE_LOBBYING_REVISION, state_lobbying_rows after the topic lists, then, from
- * DONOR_CATEGORIES_REVISION, donor_categories and money_category_breakdowns.
+ * DONOR_CATEGORIES_REVISION, donor_categories and money_category_breakdowns, then, from
+ * WIN_BENCHMARKS_REVISION, money_win_benchmarks.
  */
 export const MONEY_KIND_FILES = [
   'entity_groups',
@@ -1390,6 +1500,7 @@ export const MONEY_KIND_FILES = [
   'state_lobbying_rows',
   'donor_categories',
   'money_category_breakdowns',
+  'money_win_benchmarks',
   'label_changes',
   'override_resolutions',
   'record_report_resolutions',
@@ -1400,6 +1511,7 @@ export const MONEY_FILE_FIRST_REVISION: Readonly<Partial<Record<MoneyKindFileNam
   state_lobbying_rows: STATE_LOBBYING_REVISION,
   donor_categories: DONOR_CATEGORIES_REVISION,
   money_category_breakdowns: DONOR_CATEGORIES_REVISION,
+  money_win_benchmarks: WIN_BENCHMARKS_REVISION,
 };
 /** The strict row schema of every money file the loader reads. */
 export const MONEY_KIND_ROW_SCHEMAS: { readonly [F in MoneyKindFileName]: z.ZodType } = {
@@ -1407,4 +1519,5 @@ export const MONEY_KIND_ROW_SCHEMAS: { readonly [F in MoneyKindFileName]: z.ZodT
   state_lobbying_rows: BStateLobbyingRowSchema,
   donor_categories: BDonorCategorySchema,
   money_category_breakdowns: BMoneyCategoryBreakdownSchema,
+  money_win_benchmarks: BMoneyWinBenchmarkSchema,
 };
