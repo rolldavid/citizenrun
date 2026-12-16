@@ -22,7 +22,8 @@ import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { goBack } from '@/lib/navigation';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
-import { ListRow } from '@/ui/components/list-row';
+import { WordSpace } from '@/ui/components/fact-row';
+import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { Menu } from '@/ui/components/menu';
 import { Notice } from '@/ui/components/notice';
 import { ProfileHeader } from '@/ui/components/profile-header';
@@ -180,16 +181,30 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
     return null;
   }
   if (soliciting) {
+    const title = t('funding:ui.entry.title');
+    const sentence = t('funding:ui.entry.subtitle');
+    // The row's sentence is the same for every person and is read in full: it wraps where the row
+    // is narrow instead of being cut, and the row says its title and its sentence as before. The
+    // word space keeps the row's text reading as its name does.
     return (
       <View style={SECTION}>
-        <ListRow
-          title={t('funding:ui.entry.title')}
-          subtitle={t('funding:ui.entry.subtitle')}
-          trailing={{ kind: 'chevron' }}
-          href={funding.href}
-          form="floating"
-          testID={PERSON_TEST_IDS.fundingEntry}
-        />
+        <RowNameContext.Provider value={`${title}. ${sentence}`}>
+          <ListRow
+            title={title}
+            subtitle={
+              <View>
+                <WordSpace />
+                <Text role="caption" tone="secondary">
+                  {sentence}
+                </Text>
+              </View>
+            }
+            trailing={{ kind: 'chevron' }}
+            href={funding.href}
+            form="floating"
+            testID={PERSON_TEST_IDS.fundingEntry}
+          />
+        </RowNameContext.Provider>
       </View>
     );
   }
