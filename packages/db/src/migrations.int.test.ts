@@ -2254,6 +2254,9 @@ describe('the run and notification tables', () => {
       'report_outcome',
       'account_notice',
       'admin_alert',
+      'new_registration',
+      'new_vote',
+      'new_money',
     ];
     for (const type of types) {
       const row = await insertNotification(db, {

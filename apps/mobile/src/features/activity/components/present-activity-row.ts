@@ -307,6 +307,9 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
     case 'repost':
     case 'help_offer':
     case 'new_filing':
+    case 'new_registration':
+    case 'new_vote':
+    case 'new_money':
     case 'claim_prompt':
     case 'claim_decision':
       return null;

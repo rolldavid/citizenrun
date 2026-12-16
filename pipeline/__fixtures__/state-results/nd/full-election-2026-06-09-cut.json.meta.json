@@ -1,0 +1,13 @@
+{
+  "url": "https://resultsnd.sos.nd.gov/#election=346",
+  "fetchedAt": "2026-12-16T07:22:00.000Z",
+  "sha256": "46578584e8dd5cd3ad6e571f4d6242868cf5a4452f7cccce63be3f245733f115",
+  "contentType": "application/json",
+  "originalSha256": "7f3a5c1a3ab29374a8bdd74b107e24af8544802bd2fbf95481d98e4140cb6b26",
+  "transformations": [
+    "the JSON the menu control \"Download Official Results of Full Election\" gives for the format JSON, pressed in a browser session",
+    "cut to the election data and 8 of its 1531 contests by name (both county parts of Mayor Enderlin, one county's commissioner district), none with named write-ins",
+    "each kept contest's county entries kept without the precinct entries inside them; the turnout data dropped",
+    "every kept value unchanged, written in the export's own compact form"
+  ]
+}

@@ -40,6 +40,12 @@ const ROWS: readonly { input: DeepLinkInput; path: string }[] = [
     path: '/office/fixture-office-1/run',
   },
   { input: { type: 'claim_decision', personSlug: PERSON }, path: '/c/fixture-person-1' },
+  {
+    input: { type: 'new_registration', personSlug: PERSON, generic: false },
+    path: '/c/fixture-person-1',
+  },
+  { input: { type: 'new_vote', personSlug: PERSON }, path: '/c/fixture-person-1/record' },
+  { input: { type: 'new_money', personSlug: PERSON }, path: '/c/fixture-person-1/funding' },
   { input: { type: 'report_outcome' }, path: '/activity' },
   { input: { type: 'admin_alert' }, path: '/admin/queue' },
   {
@@ -98,6 +104,7 @@ describe('notificationDeepLink', () => {
   it('private declarations stay generic', () => {
     const generic: DeepLinkInput[] = [
       { type: 'new_filing', personSlug: PERSON, generic: true },
+      { type: 'new_registration', personSlug: PERSON, generic: true },
       { type: 'claim_prompt', personSlug: PERSON, generic: true },
       { type: 'public_declaration', officeSlug: OFFICE, generic: true },
       { type: 'deadline_reminder', officeSlug: OFFICE, declared: true, generic: true },
@@ -106,6 +113,14 @@ describe('notificationDeepLink', () => {
     ];
     for (const input of generic) {
       expect(notificationDeepLink(input), input.type).toBe('/profile');
+    }
+  });
+
+  it('the record and money links are the person page sections', () => {
+    expect(notificationDeepLink({ type: 'new_vote', personSlug: 'a/b' })).toBe('/c/a%2Fb/record');
+    expect(notificationDeepLink({ type: 'new_money', personSlug: 'x?y' })).toBe('/c/x%3Fy/funding');
+    for (const path of ['/c/fixture-person-1/record', '/c/fixture-person-1/funding']) {
+      expect(routeClassOf(path), path).toBe('record_page');
     }
   });
 

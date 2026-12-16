@@ -593,15 +593,36 @@ async function stateBaseline(
   };
 }
 
-// The notices of the state's new candidacies whose status is not committee_registered:
-// the office's changed_at, and notify.event after 30 minutes, inside the state's transaction.
+// The statuses rule 5 may move a committee_registered candidacy to that J-notify.event tells as
+// new_filing (D-945).
+const FILED_STATUSES: readonly CandidacyStatus[] = ['filed', 'qualified', 'on_ballot', 'advanced'];
+
+// The state's notices, inside the state's transaction (steps 5.7 and 5.8 as D-945 extends them):
+// a new candidacy is told as new_candidacy, or as new_registration while it is only
+// committee_registered; an existing candidacy that rule 5 moves from committee_registered to a
+// filed status is told as new_candidacy, which its new_filing dedupe key keeps to one. Each sets
+// its office's changed_at and waits 30 minutes (R-058). Returns the new_candidacy count.
 async function enqueueNotices(
   tx: Tx,
   ctx: RunContext,
   created: ReadonlySet<string>,
   finalStatus: ReadonlyMap<string, CandidacyStatus>,
+  changes: readonly StatusChange[],
 ): Promise<number> {
-  const notify = [...created].filter((id) => finalStatus.get(id) !== 'committee_registered').sort();
+  const registered = new Set(
+    [...created].filter((id) => finalStatus.get(id) === 'committee_registered'),
+  );
+  const filed = new Set([...created].filter((id) => !registered.has(id)));
+  for (const change of changes) {
+    if (
+      !created.has(change.id) &&
+      change.from === 'committee_registered' &&
+      FILED_STATUSES.includes(change.to)
+    ) {
+      filed.add(change.id);
+    }
+  }
+  const notify = [...registered, ...filed].sort();
   if (notify.length === 0) {
     return 0;
   }
@@ -614,14 +635,18 @@ async function enqueueNotices(
     );
   }
   for (const candidacyId of notify) {
-    // The new_candidacy member of J-notify.event's payload union.
-    const event = { event: 'new_candidacy', candidacyId, bundleId: ctx.bundleId };
+    // The new_candidacy and new_registration members of J-notify.event's payload union.
+    const event = {
+      event: registered.has(candidacyId) ? 'new_registration' : 'new_candidacy',
+      candidacyId,
+      bundleId: ctx.bundleId,
+    };
     await ctx.enqueue('notify.event', event as unknown as JobPayload<'notify.event'>, {
       tx,
       startAfter: NOTICE_DELAY_SECONDS,
     });
   }
-  return notify.length;
+  return filed.size;
 }
 
 async function matchState(
@@ -693,7 +718,7 @@ async function matchState(
   if (!ctx.approved && work.createdByMatch > ceiling) {
     throw new StateRollback('hold');
   }
-  const notified = await enqueueNotices(tx, ctx, work.created, finalStatus);
+  const notified = await enqueueNotices(tx, ctx, work.created, finalStatus, changes);
   return { counts: work.counts, notified };
 }
 
