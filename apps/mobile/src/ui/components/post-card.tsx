@@ -13,6 +13,7 @@ import { Link } from './link';
 import { LinkifiedText } from './linkified-text';
 import { ListRow } from './list-row';
 import { OfficeTile } from './office-tile';
+import type { RepostHeaderProps } from './repost-header';
 import { Text } from './text';
 
 export type PostCardProps = {
@@ -28,6 +29,8 @@ export type PostCardProps = {
   media: ReactElement;
   /** The post page; null on the post page itself. */
   href: string | null;
+  /** Called when the box or the author's header link is activated, before either is followed. */
+  onOpen?: () => void;
   /** Null while the post is processing: no action row is drawn (D-642). */
   actions: Extract<ActionRowProps, { kind: 'post' }> | null;
   caption: string | null;
@@ -40,6 +43,10 @@ export type PostCardProps = {
   commentsLabel: string | null;
   /** How long ago it was posted, in words. */
   ageLabel: string;
+  /** The line over a repost, above the header. */
+  repost?: RepostHeaderProps | null;
+  /** A single reposter's note, drawn as the first meta row; a collapsed group has none (PC6A-33). */
+  note?: { handle: string; text: string } | null;
   onOpenMenu: () => void;
   itemKey: string;
   testID: string;
@@ -49,10 +56,12 @@ export type PostCardProps = {
 const AT = '@';
 /** Between two facts on one line. */
 const DOT = ' · ';
+/** The lines a sharer's note shows in the feed before the word that draws the rest (PC6A-33). */
+export const NOTE_LINES = 3;
 
 const LAST_LINE: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' };
 
-type PostCaptionProps = {
+export type PostCaptionProps = {
   handle: string;
   text: string;
   lines: number | undefined;
@@ -60,8 +69,17 @@ type PostCaptionProps = {
   testID: string;
 };
 
-/** What a person wrote under a post: their handle, then the words, with their links. */
-function PostCaption({ handle, text, lines, resetKey, testID }: PostCaptionProps): JSX.Element {
+/**
+ * What a person wrote under a post: their handle, then the words, with their links. A sharer's
+ * note under a card is drawn the same way. For the two cards alone: it is not in `@/ui`.
+ */
+export function PostCaption({
+  handle,
+  text,
+  lines,
+  resetKey,
+  testID,
+}: PostCaptionProps): JSX.Element {
   const { t } = useTranslation('common');
   return (
     <LinkifiedText
@@ -82,13 +100,15 @@ function PostCaption({ handle, text, lines, resetKey, testID }: PostCaptionProps
  * one line with the comments and the age. The header is the author: the name, then the handle and
  * what they are doing on one line; an author with no name is known by the handle alone, and nothing
  * repeats it. A double tap on the media likes and never takes a like back. A post that is not live
- * yet draws no action row. Nothing is ever drawn over the media.
+ * yet draws no action row. Nothing is ever drawn over the media. A repost has its one line above
+ * the header, and a single reposter's note is the first meta row, drawn as a caption is.
  */
 export function PostCard({
   author,
   context,
   media,
   href,
+  onOpen,
   actions,
   caption,
   captionLines,
@@ -96,6 +116,8 @@ export function PostCard({
   moreTagsLabel,
   commentsLabel,
   ageLabel,
+  repost,
+  note,
   onOpenMenu,
   itemKey,
   testID,
@@ -124,6 +146,7 @@ export function PostCard({
 
   return (
     <CardShell
+      {...(repost === undefined ? {} : { repost })}
       header={{
         leading: (
           <Avatar
@@ -141,6 +164,7 @@ export function PostCard({
       }}
       box={{ kind: 'media', media }}
       {...(href === null ? {} : { href })}
+      {...(onOpen === undefined ? {} : { onOpen })}
       {...(actions === null
         ? {}
         : {
@@ -155,6 +179,15 @@ export function PostCard({
       actions={actions === null ? null : <ActionRow {...actions} />}
       meta={
         <>
+          {note === undefined || note === null ? null : (
+            <PostCaption
+              handle={note.handle}
+              text={note.text}
+              lines={NOTE_LINES}
+              resetKey={itemKey}
+              testID={`${testID}-note`}
+            />
+          )}
           {caption === null ? null : (
             <PostCaption
               handle={author.handle}

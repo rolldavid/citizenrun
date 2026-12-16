@@ -119,6 +119,7 @@ import { CompositionLine } from '@/ui/components/composition-line';
 import { TopicMoneyLine } from '@/ui/components/topic-money-line';
 import { ReplyEditor } from '@/ui/components/reply-editor';
 import { ReplyBlock } from '@/ui/components/reply-block';
+import { RepostHeader } from '@/ui/components/repost-header';
 import { ReportSheet } from '@/ui/components/report-sheet';
 import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
@@ -324,6 +325,7 @@ import * as compositionLineFixtures from '@/ui/components/composition-line.fixtu
 import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
 import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
 import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
+import * as repostHeaderFixtures from '@/ui/components/repost-header.fixtures';
 import * as reportSheetFixtures from '@/ui/components/report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
@@ -1048,11 +1050,12 @@ type OfficeRowProps = Extract<ActionRowProps, { kind: 'office' }>;
 type PostRowProps = Extract<ActionRowProps, { kind: 'post' }>;
 
 /**
- * A post's actions liked by their own presses, so the stamp, the four shapes and the haptic can be
- * seen and felt: the count follows the like.
+ * A post's actions liked and reposted by their own presses, so the stamps, the four shapes and the
+ * haptics can be seen and felt: each count follows its control.
  */
 function useLikedActions(fixture: PostRowProps): PostRowProps {
   const [liked, setLiked] = useState(fixture.liked);
+  const [reposted, setReposted] = useState(fixture.reposted);
   return {
     ...fixture,
     liked,
@@ -1060,13 +1063,20 @@ function useLikedActions(fixture: PostRowProps): PostRowProps {
     onToggleLike: () => {
       setLiked(!liked);
     },
+    reposted,
+    repostCount: fixture.repostCount + Number(reposted) - Number(fixture.reposted),
+    onToggleRepost: () => {
+      setReposted(!reposted);
+    },
   };
 }
 
-/** One state of a post's C-ActionRow, liked by its own presses, at the width a card gives it. */
-function PostActionRowSpecimen({ fixture }: { fixture: PostRowProps }): JSX.Element {
+/**
+ * A row a card draws, at the width the product gives it: from edge to edge of the gallery's own
+ * column at compact, and as wide as the feed column from medium up.
+ */
+function CardRowFrame({ children }: { children: ReactNode }): JSX.Element {
   const layout = useBreakpoint();
-  const actions = useLikedActions(fixture);
   return (
     <View
       style={
@@ -1075,8 +1085,18 @@ function PostActionRowSpecimen({ fixture }: { fixture: PostRowProps }): JSX.Elem
           : { width: size.feedColumn }
       }
     >
-      <ActionRow {...actions} />
+      {children}
     </View>
+  );
+}
+
+/** One state of a post's C-ActionRow, liked by its own presses, at the width a card gives it. */
+function PostActionRowSpecimen({ fixture }: { fixture: PostRowProps }): JSX.Element {
+  const actions = useLikedActions(fixture);
+  return (
+    <CardRowFrame>
+      <ActionRow {...actions} />
+    </CardRowFrame>
   );
 }
 
@@ -1222,6 +1242,14 @@ function actionRowSection(): GallerySection {
       (fixture, state) => {
         if (fixture.kind === 'post') {
           return <PostActionRowSpecimen fixture={fixture} />;
+        }
+        // A title page's one button and a prompt's two hold no state of their own.
+        if (fixture.kind === 'single' || fixture.kind === 'location') {
+          return (
+            <CardRowFrame>
+              <ActionRow {...fixture} />
+            </CardRowFrame>
+          );
         }
         return state === 'stickyTight' ? (
           <TightBarSpecimen fixture={fixture} />
@@ -2287,6 +2315,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   fixtureSection<PostCardProps>('C-PostCard', 'post-card', 'full', postCardFixtures, (fixture) => (
     <PostCardSpecimen fixture={fixture} />
   )),
+  section('C-RepostHeader', 'repost-header', 'wide', RepostHeader, repostHeaderFixtures),
   // The pictures and the clip are in the web app's public folder: a phone shows the flat colors.
   fixtureSection<MediaCarouselProps>(
     'C-MediaCarousel',

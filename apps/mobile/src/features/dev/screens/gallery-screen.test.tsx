@@ -75,6 +75,7 @@ import * as partyTalliesFixtures from '@/ui/components/party-tallies.fixtures';
 import * as largerBillsFixtures from '@/ui/components/larger-bills.fixtures';
 import * as ownWordsFixtures from '@/ui/components/own-words.fixtures';
 import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
+import * as repostHeaderFixtures from '@/ui/components/repost-header.fixtures';
 import * as recordSectionFixtures from '@/ui/components/record-section.fixtures';
 import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures';
 import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
@@ -345,6 +346,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
   { id: 'C-OfficeCard', slug: 'office-card', states: Object.keys(officeCardFixtures.STATES) },
   { id: 'C-PostCard', slug: 'post-card', states: Object.keys(postCardFixtures.STATES) },
+  {
+    id: 'C-RepostHeader',
+    slug: 'repost-header',
+    states: Object.keys(repostHeaderFixtures.STATES),
+  },
   {
     id: 'C-MediaCarousel',
     slug: 'media-carousel',
@@ -751,6 +757,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-FollowButton',
       'C-OfficeCard',
       'C-PostCard',
+      'C-RepostHeader',
       'C-MediaCarousel',
       'C-VideoPlayer',
       'C-MediaGrid',

@@ -99,8 +99,13 @@ export { ProgressRing } from './progress-ring';
 export type { ProgressRingProps } from './progress-ring';
 export { ProgressCard } from './progress-card';
 export type { ProgressCardProps } from './progress-card';
-export * from './office-card';
-export * from './post-card';
+// The two cards share their meta rows and their caption with the cards built on them, by file:
+// only the cards themselves reach `@/ui`.
+export { OfficeCard } from './office-card';
+export type { OfficeCardProps } from './office-card';
+export { PostCard } from './post-card';
+export type { PostCardProps } from './post-card';
+export * from './repost-header';
 export * from './media-carousel';
 export * from './video-player';
 // C-MediaGrid's file also exports its layout rule for its own test; `@/ui` takes the grid alone.

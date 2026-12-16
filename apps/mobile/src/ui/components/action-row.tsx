@@ -1,5 +1,6 @@
 import { assertNever, formatCompact, formatNumber } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
+import { useRecyclingState } from '@shopify/flash-list';
 import { useEffect, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -50,6 +51,25 @@ export type ActionRowProps =
       testID: string;
     }
   | {
+      /** A title page, the Nationwide story: one button across the two slots, and the empty third slot. */
+      kind: 'single';
+      label: string;
+      onPress?: () => void;
+      href?: string;
+      /** The button's own id; the row round it is `<testID>-row`. */
+      testID: string;
+    }
+  | {
+      /** A prompt for the viewer's place: two buttons in the two slots, and the empty third slot. */
+      kind: 'location';
+      primaryLabel: string;
+      onPrimary: () => void;
+      secondaryLabel: string;
+      onSecondary: () => void;
+      /** The row's id; the buttons are `<testID>-primary` and `<testID>-secondary`. */
+      testID: string;
+    }
+  | {
       kind: 'post';
       liked: boolean;
       likeCount: number;
@@ -62,7 +82,7 @@ export type ActionRowProps =
       onOpenComments: () => void;
       onToggleRepost: () => void;
       onShare: () => void;
-      /** The post the row acts on: a like stamps once for each press on it. */
+      /** The post the row acts on: a like and a repost stamp once for each press on it. */
       itemKey: string;
       /** The ids a screen names for the row's parts; a part without one is `<testID>-<part>` (D-522). */
       partTestIDs?: Partial<Record<Part, string>>;
@@ -70,6 +90,8 @@ export type ActionRowProps =
     };
 
 type OfficeRowProps = Extract<ActionRowProps, { kind: 'office' }>;
+type SingleRowProps = Extract<ActionRowProps, { kind: 'single' }>;
+type LocationRowProps = Extract<ActionRowProps, { kind: 'location' }>;
 type PostRowProps = Extract<ActionRowProps, { kind: 'post' }>;
 type RowLayout = NonNullable<OfficeRowProps['layout']>;
 
@@ -356,6 +378,30 @@ function RowFrame({ testID, children }: FrameProps): JSX.Element {
   );
 }
 
+type RowGridProps = {
+  testID: string;
+  /** Slot 1; with `second` null it spans slots 1 and 2 and the gap between them. */
+  first: ReactNode;
+  second: ReactNode | null;
+  /** Slot 3, at the right edge: the bookmark, or null for the slot left empty (D-513). */
+  third: ReactNode | null;
+};
+
+/**
+ * The grid of every row under a card: two equal slots, then the fixed slot at the right edge. One
+ * layout for an office's three actions, a title page's one button and a prompt's two, so the three
+ * can never differ. The third slot is always there, as wide as a target, whatever it holds.
+ */
+function RowGrid({ testID, first, second, third }: RowGridProps): JSX.Element {
+  return (
+    <RowFrame testID={testID}>
+      <View style={SLOT}>{first}</View>
+      {second === null ? null : <View style={SLOT}>{second}</View>}
+      <View style={SLOT_FIXED}>{third}</View>
+    </RowFrame>
+  );
+}
+
 /** The office page's bar: the page's ground under a soft hairline, clear of the bottom inset. */
 function StickyFrame({ testID, children }: FrameProps): JSX.Element {
   const theme = useTheme();
@@ -404,26 +450,19 @@ function OfficeActions({
       testID={idOf('follow')}
     />
   );
-  const bookmark = (
-    <View style={SLOT_FIXED}>
-      <BookmarkControl
-        on={bookmarked}
-        onToggle={onToggleBookmark}
-        layout={layout}
-        testID={idOf('bookmark')}
-      />
-    </View>
+  const bookmarkControl = (
+    <BookmarkControl
+      on={bookmarked}
+      onToggle={onToggleBookmark}
+      layout={layout}
+      testID={idOf('bookmark')}
+    />
   );
+  const bookmark = <View style={SLOT_FIXED}>{bookmarkControl}</View>;
 
   switch (layout) {
     case 'row':
-      return (
-        <RowFrame testID={testID}>
-          <View style={SLOT}>{runControl}</View>
-          <View style={SLOT}>{follow}</View>
-          {bookmark}
-        </RowFrame>
-      );
+      return <RowGrid testID={testID} first={runControl} second={follow} third={bookmarkControl} />;
     case 'sticky':
       return (
         <StickyFrame testID={testID}>
@@ -446,6 +485,64 @@ function OfficeActions({
     default:
       return assertNever(layout);
   }
+}
+
+/**
+ * A title page's row: one primary button across the two slots, which may take two lines, and the
+ * third slot empty (D-513): a set of offices has nothing to bookmark.
+ */
+function SingleAction({ label, onPress, href, testID }: SingleRowProps): JSX.Element {
+  return (
+    <RowGrid
+      testID={`${testID}-row`}
+      first={
+        <Button
+          variant="primary"
+          label={label}
+          fullWidth={true}
+          {...(onPress === undefined ? {} : { onPress })}
+          {...(href === undefined ? {} : { href })}
+          testID={testID}
+        />
+      }
+      second={null}
+      third={null}
+    />
+  );
+}
+
+/** A prompt's row: the primary and the secondary button in the two slots, and the third slot empty. */
+function LocationActions({
+  primaryLabel,
+  onPrimary,
+  secondaryLabel,
+  onSecondary,
+  testID,
+}: LocationRowProps): JSX.Element {
+  return (
+    <RowGrid
+      testID={testID}
+      first={
+        <Button
+          variant="primary"
+          label={primaryLabel}
+          fullWidth={true}
+          onPress={onPrimary}
+          testID={`${testID}-primary`}
+        />
+      }
+      second={
+        <Button
+          variant="secondary"
+          label={secondaryLabel}
+          fullWidth={true}
+          onPress={onSecondary}
+          testID={`${testID}-secondary`}
+        />
+      }
+      third={null}
+    />
+  );
 }
 
 /** From this many on a count is drawn in its compact form. */
@@ -617,26 +714,44 @@ type RepostControlProps = {
   count: number;
   canRepost: boolean;
   onToggle: () => void;
+  /** The post the control acts on: its presses are counted for that post alone. */
+  itemKey: string;
   countTestID: string;
   testID: string;
 };
 
 /**
  * Repost: where it cannot be taken the control keeps its place, drawn disabled, so the row is the
- * same whether it can or not. Reposted, the icon stands on its brand block (PC6A-17).
+ * same whether it can or not. Reposted, the icon stands on its brand block (PC6A-17). The press
+ * that reposts stamps the block and is felt (MO-follow); the press that takes the repost back cuts
+ * to the plain icon. The stamp is keyed by presses, so a repost that arrives from data, on mount
+ * or in a recycled cell, plays nothing.
  */
 function RepostControl({
   reposted,
   count,
   canRepost,
   onToggle,
+  itemKey,
   countTestID,
   testID,
 }: RepostControlProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
+  // The presses that reposted this post. In a recycled cell another post starts with none (D-178).
+  const [reposts, setReposts] = useRecyclingState(0, [itemKey]);
+  const stamp = useStamp(reposts === 0 ? null : reposts, { scale: motion.scale.done });
   const tone = canRepost ? 'primary' : 'disabled';
   const on = canRepost && reposted;
+  const press = (): void => {
+    // The stamp and the haptic mark the commitment, never its undoing.
+    if (!reposted) {
+      // The count changes nothing a list lays out.
+      setReposts((pressed) => pressed + 1, true);
+      playHaptic('medium');
+    }
+    onToggle();
+  };
   return (
     <Pressable
       role="button"
@@ -644,14 +759,14 @@ function RepostControl({
       disabled={!canRepost}
       drawn={POST_DRAWN}
       testID={testID}
-      {...(canRepost ? { onPress: onToggle, state: { selected: reposted } } : {})}
+      {...(canRepost ? { onPress: press, state: { selected: reposted } } : {})}
     >
       <View style={POST_CONTROL}>
         <View style={ICON_BOX}>
           {on ? (
-            <View style={[REPOST_BLOCK, { backgroundColor: theme.color.brand }]}>
+            <Animated.View style={[REPOST_BLOCK, { backgroundColor: theme.color.brand }, stamp]}>
               <Icon name="repost" tone="onBrand" />
-            </View>
+            </Animated.View>
           ) : (
             <Icon name="repost" tone={tone} />
           )}
@@ -707,6 +822,7 @@ function PostActions({
           count={repostCount}
           canRepost={canRepost}
           onToggle={onToggleRepost}
+          itemKey={itemKey}
           countTestID={partTestIDs?.repostCount ?? `${testID}-repost-count`}
           testID={idOf('repost')}
         />
@@ -730,13 +846,18 @@ function PostActions({
  * brand button with its check inside a slot that keeps its size, so no neighbour ever moves; turning
  * on stamps once, and turning off cuts back. Run is always in its slot: where it cannot be taken it
  * is a disabled button that says why. A post's row holds like, comment, repost and share at the
- * left in the same grid, with their counts, and leaves the bookmark's slot empty.
+ * left in the same grid, with their counts, and leaves the bookmark's slot empty. So do a title
+ * page's one button, which spans the two slots, and a prompt's two.
  */
 export function ActionRow(props: ActionRowProps): JSX.Element {
   switch (props.kind) {
     case 'office':
       // A row handed another item starts again, so a done state it arrives with never stamps.
       return <OfficeActions key={props.itemKey} {...props} />;
+    case 'single':
+      return <SingleAction {...props} />;
+    case 'location':
+      return <LocationActions {...props} />;
     case 'post':
       return <PostActions {...props} />;
     default:
