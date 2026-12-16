@@ -32,10 +32,10 @@
       "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +319 bytes from four state results source credits (1010023 bytes), +1127 bytes from the focus, larger text and crop fixes (1011150 bytes)"
     },
     "p/[id]": {
-      "bytes": 964000,
+      "bytes": 965000,
       "date": "2026-12-16",
       "question": "O-30, server rendering for the public routes",
-      "note": "measured 2026-12-16 at 963992 bytes: +7682 bytes from the feed cache patches, the feed origin, the repost header and the share image items on the post page (D-1053, ceiling 970000)"
+      "note": "measured 2026-12-16 at 963992 bytes: +7682 bytes from the feed cache patches, the feed origin, the repost header and the share image items on the post page (D-1053, ceiling 970000); re-measured 2026-12-16: +115 bytes from the card header link's name (964107 bytes)"
     }
   },
   "baseline": {
