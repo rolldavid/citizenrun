@@ -1055,6 +1055,7 @@ describe('the account job queues and schedules', () => {
         'db.connections-check',
         'db.size-check',
         'field-reports.export',
+        'filings.poll',
         'ml.export',
         'models.poll',
         'moderate.sweep',

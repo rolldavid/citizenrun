@@ -177,9 +177,9 @@ describe('the loader on the sample bundle', () => {
     const db = getTestDb();
     const reader = diskReader(SAMPLE_MANIFEST_PATH);
     const manifest = await reader.readManifest('manifest.json');
-    // The sample's full folder stays at revision 2 until it is rebuilt from a bundle that carries
-    // filings; the loader accepts any revision up to its own (D-958).
-    expect(manifest.schema_revision).toBe(2);
+    // The sample's full folder is rebuilt from a bundle that carries filings; the loader accepts
+    // any revision up to its own (D-958).
+    expect(manifest.files.map((file) => file.name)).toContain('filings');
     expect(manifest.schema_revision).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     const bundleId = await db.transaction((tx) =>
       insertLoadingBundle(tx, { version: manifest.version, kind: 'full' }),
