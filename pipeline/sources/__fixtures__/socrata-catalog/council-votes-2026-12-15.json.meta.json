@@ -1,0 +1,13 @@
+{
+  "url": "https://api.us.socrata.com/api/catalog/v1?q=council+votes&only=datasets&limit=100&offset=0",
+  "fetchedAt": "2026-12-15T19:26:31.509Z",
+  "sha256": "a3b004e83c35ccd0bab0c131c614b7313dd8ac718ab358d6d890d06b5986a8ae",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "1497a81334948c65be6aed27b4cbc3a92d221da6bdb52bcd15eb4e60653a1c90",
+  "transformations": [
+    "kept results 0, 1, 2, 3, 5, 7, 10 of the page's 100, in their order",
+    "kept only resource name, id, attribution, type, updatedAt and the three column lists",
+    "kept only metadata domain and license; dropped owner, creator, classification and links",
+    "dropped timings and warnings; re-serialised with one-space indentation"
+  ]
+}

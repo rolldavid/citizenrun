@@ -19,15 +19,16 @@ export const LEDGER_WORKFLOWS = [
 export type LedgerWorkflow = (typeof LEDGER_WORKFLOWS)[number];
 
 /**
- * The lines of the pipeline's share: pages, the `labels` sub-cap inside it (L-15) and the `donors`
- * sub-cap inside it (D-946).
+ * The lines of the pipeline's share: pages, the `labels` sub-cap inside it (L-15), the `donors`
+ * sub-cap inside it (D-946) and the `minutes` sub-cap of the two minutes passes (D-942 O-Q).
  */
-export const LEDGER_LINES = ['pages', 'labels', 'donors'] as const;
+export const LEDGER_LINES = ['pages', 'labels', 'donors', 'minutes'] as const;
 export type LedgerLine = (typeof LEDGER_LINES)[number];
 /** The lines with a sub-cap of their own inside the pipeline's share. */
 type SubCapLine = Exclude<LedgerLine, 'pages'>;
 /** Why a reservation was refused: the pipeline's share, or the sub-cap of its line. */
-export type ReserveRefusal = 'share_exhausted' | 'labels_exhausted' | 'donors_exhausted';
+export type ReserveRefusal =
+  'share_exhausted' | 'labels_exhausted' | 'donors_exhausted' | 'minutes_exhausted';
 export type ReserveResult<R extends ReserveRefusal = ReserveRefusal> =
   | { readonly ok: true; readonly reservationId: string }
   | { readonly ok: false; readonly reason: R };
@@ -126,14 +127,15 @@ type SubCap = { readonly cap: number | null; settled: number; reserved: number }
 const EXHAUSTED: { readonly [L in SubCapLine]: ReserveRefusal } = {
   labels: 'labels_exhausted',
   donors: 'donors_exhausted',
+  minutes: 'minutes_exhausted',
 };
 
 /**
  * One run's ledger writes. The session never throws for a refusal: it returns share_exhausted (the
- * pipeline's share, every line), labels_exhausted (the `labels` sub-cap) or donors_exhausted (the
- * `donors` sub-cap) and the caller stops. A settle of a reservation made by an earlier run raises
- * the settled amount and leaves this session's reserved figure as it was, so its later checks err
- * on the side of refusing.
+ * pipeline's share, every line), labels_exhausted (the `labels` sub-cap), donors_exhausted (the
+ * `donors` sub-cap) or minutes_exhausted (the `minutes` sub-cap) and the caller stops. A settle of
+ * a reservation made by an earlier run raises the settled amount and leaves this session's
+ * reserved figure as it was, so its later checks err on the side of refusing.
  */
 export class LedgerSession {
   readonly #runId: string;
@@ -162,6 +164,10 @@ export class LedgerSession {
     readonly donorsCapMicroUsd?: number | null;
     /** The month's `donors` line state (monthState(objects, 'donors')); absent reads as empty. */
     readonly donorsState?: MonthState;
+    /** The `minutes` sub-cap; null or absent refuses every `minutes` reservation. */
+    readonly minutesCapMicroUsd?: number | null;
+    /** The month's `minutes` line state (monthState(objects, 'minutes')); absent reads as none. */
+    readonly minutesState?: MonthState;
     readonly newId: () => string;
   }) {
     this.#runId = opts.runId;
@@ -182,14 +188,20 @@ export class LedgerSession {
         settled: opts.donorsState?.settledMicroUsd ?? 0,
         reserved: opts.donorsState?.reservedMicroUsd ?? 0,
       },
+      minutes: {
+        cap: opts.minutesCapMicroUsd ?? null,
+        settled: opts.minutesState?.settledMicroUsd ?? 0,
+        reserved: opts.minutesState?.reservedMicroUsd ?? 0,
+      },
     };
   }
 
   /**
    * Refuses with share_exhausted when settled + reserved of every line + this would exceed the cap
    * (D-283, checked first); then a `labels` reservation with labels_exhausted when the line's
-   * settled + reserved + this would exceed the labels cap (L-15), and a `donors` reservation with
-   * donors_exhausted when the line's would exceed the donors cap (D-946).
+   * settled + reserved + this would exceed the labels cap (L-15), a `donors` reservation with
+   * donors_exhausted when the line's would exceed the donors cap (D-946), and a `minutes` one with
+   * minutes_exhausted against the minutes cap (D-942 O-Q).
    */
   reserve(customId: string, microUsd: number, line?: 'pages'): ReserveResult<'share_exhausted'>;
   reserve(
@@ -202,6 +214,11 @@ export class LedgerSession {
     microUsd: number,
     line: 'donors',
   ): ReserveResult<'share_exhausted' | 'donors_exhausted'>;
+  reserve(
+    customId: string,
+    microUsd: number,
+    line: 'minutes',
+  ): ReserveResult<'share_exhausted' | 'minutes_exhausted'>;
   reserve(customId: string, microUsd: number, line: LedgerLine): ReserveResult;
   reserve(customId: string, microUsd: number, line: LedgerLine = 'pages'): ReserveResult {
     assertMicroUsd(microUsd);

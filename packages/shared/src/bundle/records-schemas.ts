@@ -375,6 +375,40 @@ function inPartyOrder(tallies: readonly { party: string }[]): boolean {
   return true;
 }
 
+/** Where a roll call was read from: a structured source, or a body's published minutes (D-942 O-Q). */
+export const ROLL_CALL_READ_FROM = ['structured', 'minutes'] as const;
+export type RollCallReadFrom = (typeof ROLL_CALL_READ_FROM)[number];
+/** The length bounds of a minutes roll call's vote sentence, in characters as Postgres counts them. */
+export const ROLL_CALL_QUOTE_MIN = 20;
+export const ROLL_CALL_QUOTE_MAX = 1200;
+
+const SURROGATE_PAIR = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
+/** Characters as Postgres' char_length counts them: code points, so a surrogate pair is one. */
+function codePoints(value: string): number {
+  return value.length - (value.match(SURROGATE_PAIR)?.length ?? 0);
+}
+
+/**
+ * roll_calls_source_quote_check: a structured roll call has no quote; a minutes one has its vote
+ * sentence of 20 to 1,200 characters. A row of a revision before ROLL_CALL_SOURCE_REVISION carries
+ * neither field and reads as structured with no quote.
+ */
+export function rollCallSourceQuoteValid(row: {
+  readonly read_from?: RollCallReadFrom | undefined;
+  readonly source_quote?: string | null | undefined;
+}): boolean {
+  const readFrom = row.read_from ?? 'structured';
+  const quote = row.source_quote ?? null;
+  if (readFrom === 'structured') {
+    return quote === null;
+  }
+  return (
+    quote !== null &&
+    codePoints(quote) >= ROLL_CALL_QUOTE_MIN &&
+    codePoints(quote) <= ROLL_CALL_QUOTE_MAX
+  );
+}
+
 export const BRollCallSchema = z
   .strictObject({
     source_key: SourceKeySchema,
@@ -408,9 +442,19 @@ export const BRollCallSchema = z
       .nullable(),
     source_url: SafeUrlSchema,
     checked_at: IsoInstantSchema,
+    // D-942 O-Q: optional, so a row of an earlier revision still parses and loads as structured.
+    read_from: z.enum(ROLL_CALL_READ_FROM).optional(),
+    source_quote: z
+      .string()
+      .min(ROLL_CALL_QUOTE_MIN)
+      .max(ROLL_CALL_QUOTE_MAX)
+      .refine((q) => !q.includes('\u0000'), 'no NUL character')
+      .nullable()
+      .optional(),
   })
   .superRefine((r, ctx) => {
     check(ctx, ROLL_CALL_SOURCE_KEY.test(r.source_key), 'roll_calls_source_key_check');
+    check(ctx, rollCallSourceQuoteValid(r), 'roll_calls_source_quote_check');
     const passage = r.kind === 'passage' || r.kind === 'fast_track';
     check(
       ctx,
@@ -757,6 +801,8 @@ export const RECORDS_SERVICE_REVISION = 19;
 export const RECORDS_FILES_R25 = [...RECORDS_FILES_R19, 'executive_action_labels'] as const;
 /** The first revision of the executive action labels file; a bundle below it has none. */
 export const EXECUTIVE_LABELS_REVISION = 25;
+/** The first revision whose roll calls may carry read_from and source_quote (D-942 O-Q); no file is added. */
+export const ROLL_CALL_SOURCE_REVISION = 27;
 /** Any file a records bundle may carry and the loader stages; a file a lower revision lacks leaves its table untouched. */
 export type RecordsLoadFileName = (typeof RECORDS_FILES_R25)[number];
 /** The files the pipeline's records writer composes: every file but the executive actions and their labels, which the bundle adds itself. */

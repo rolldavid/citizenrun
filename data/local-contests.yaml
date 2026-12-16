@@ -1903,3 +1903,164 @@
   strip_words: [county school district]
   district_from: district
   title: 'Board of Education'
+
+# --- MI (clarity-enr: a county site names its county's offices alone, a township's and a village's with the unit) ---
+- state: MI
+  source: clarity-enr
+  office_pattern: '^County Commissioner (?<seat>\d{1,2})(?:st|nd|rd|th) District(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'County Commissioner'
+  note: "Read from the Oakland County site's exports of 2022 to 2026 (County Commissioner 5th District, and in a primary County Commissioner 5th District - DEM)."
+- state: MI
+  source: clarity-enr
+  office_pattern: '^County Executive(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: county-executive
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'County Executive'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Prosecuting Attorney(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Prosecuting Attorney'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Sheriff(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Clerk and Register of Deeds(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk'
+  note: "A county clerk who is also the register of deeds (Oakland County) is placed on the clerk's office."
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Treasurer(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Treasurer'
+  note: 'A county site names its county treasurer Treasurer alone; a township or city treasurer is named with the unit.'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Water Resources Commissioner(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Drain Commissioner'
+  match_title: true
+  note: "Oakland County's drain commissioner is titled Water Resources Commissioner."
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Supervisor (?<unit>[A-Z][^-]*?) Township(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: [charter township, township]
+  district_from: none
+  title: 'Supervisor'
+  match_title: true
+  note: "Read from the Oakland County site's exports (Supervisor Addison Township, Clerk Oakland Township - Rep, Trustee Oxford Township Term Ending 11/20/2028 - Dem). The township's officers share office types, so each rule needs its title."
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Clerk (?<unit>[A-Z][^-]*?) Township(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: [charter township, township]
+  district_from: none
+  title: 'Clerk'
+  match_title: true
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Treasurer (?<unit>[A-Z][^-]*?) Township(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: [charter township, township]
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Trustee (?<unit>[A-Z][^-]*?) Township(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: [charter township, township]
+  district_from: none
+  title: 'Trustee'
+  match_title: true
+- state: MI
+  source: clarity-enr
+  office_pattern: '^President Village of (?<unit>[A-Z][^-]*?)(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [village]
+  district_from: none
+  title: 'President'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Trustee Village of (?<unit>[A-Z][^-]*?)(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [village]
+  district_from: none
+  title: 'Trustee'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Council Member Village of (?<unit>[A-Z][^-]*?)(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [village]
+  district_from: none
+  title: 'Trustee'
+  note: "A village's council members are its trustees (Council Member Village of Beverly Hills)."
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Treasurer Village of (?<unit>[A-Z][^-]*?)(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: [village]
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
+
+# --- FL (enhanced-voting: a county site names its county council's seats by district) ---
+- state: FL
+  source: enhanced-voting
+  office_pattern: '^County Council Member District (?<seat>\d{1,2})$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'County Council'
+  note: "Read from the Volusia County site's 2026 general (County Council Member District 1). Its at-large seat and chair have no template office, so they have no rule."

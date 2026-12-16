@@ -51,7 +51,7 @@ export function serviceWindows(
 /** The officeholders of a body: by its office types, in its jurisdiction (local) or its state. */
 export function currentOfficesOf(
   people: PeopleFacts,
-  body: RecordsBodyEntry,
+  body: Pick<RecordsBodyEntry, 'office_type_ids' | 'state' | 'jurisdiction'>,
 ): ReadonlyMap<string, string> {
   return people.currentOffices({
     officeTypeIds: body.office_type_ids,

@@ -398,6 +398,9 @@ export const rollCalls = pgTable(
     sourceUrl: text('source_url').notNull(),
     checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    // D-942 O-Q: where the roll call was read from, and for a minutes row its grounded vote sentence.
+    readFrom: text('read_from').notNull().default('structured'),
+    sourceQuote: text('source_quote'),
   },
   (table) => [
     foreignKey({
@@ -467,6 +470,12 @@ export const rollCalls = pgTable(
     and (not_counted_reason is distinct from 'no_version' or measure_version_id is null)`,
     ),
     check('roll_calls_source_url_check', sql`source_url like 'https://%'`),
+    check('roll_calls_read_from_check', sql`read_from in ('structured', 'minutes')`),
+    check(
+      'roll_calls_source_quote_check',
+      sql`(read_from = 'structured' and source_quote is null)
+    or (read_from = 'minutes' and source_quote is not null and char_length(source_quote) between 20 and 1200)`,
+    ),
     index('roll_calls_measure').on(table.measureId, table.voteDate),
     index('roll_calls_body').on(
       table.bodyId,

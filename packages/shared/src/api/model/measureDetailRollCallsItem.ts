@@ -4,6 +4,7 @@
 import type { Contest } from './contest.ts';
 import type { MeasureDetailRollCallsItemLinksItem } from './measureDetailRollCallsItemLinksItem.ts';
 import type { MeasureDetailRollCallsItemPartyTalliesItem } from './measureDetailRollCallsItemPartyTalliesItem.ts';
+import type { MeasureDetailRollCallsItemReadFrom } from './measureDetailRollCallsItemReadFrom.ts';
 import type { MeasureDetailRollCallsItemTallies } from './measureDetailRollCallsItemTallies.ts';
 import type { NotCountedReason } from './notCountedReason.ts';
 import type { RenderedLine } from './renderedLine.ts';
@@ -28,4 +29,7 @@ export type MeasureDetailRollCallsItem = {
   notCountedReason: NotCountedReason | null;
   textChanged: boolean;
   links: MeasureDetailRollCallsItemLinksItem[];
+  readFrom: MeasureDetailRollCallsItemReadFrom;
+  /** @nullable */
+  sourceQuote: string | null;
 };

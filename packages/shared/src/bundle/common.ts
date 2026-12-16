@@ -18,10 +18,11 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  r23 the jurisdiction's government_employees_fte and government_employees_year,
  *  r24 the office_pay_years file (D-1024),
  *  r25 the records kind's executive_action_labels file (D-943),
- *  r26 the money kind's donor_categories and money_category_breakdowns files and money_scopes.category_split (D-946). */
+ *  r26 the money kind's donor_categories and money_category_breakdowns files and money_scopes.category_split (D-946),
+ *  r27 the records kind's roll call read_from and source_quote (D-942 O-Q). */
 export const STATE_LOBBYING_REVISION = 20;
 export const DONOR_CATEGORIES_REVISION = 26;
-export const BUNDLE_SCHEMA_REVISION = DONOR_CATEGORIES_REVISION;
+export const BUNDLE_SCHEMA_REVISION = 27;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 
