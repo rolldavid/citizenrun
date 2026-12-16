@@ -1,0 +1,14 @@
+# New Hampshire: courts and judicial retention (a fragment of the folder data/templates/nh/, D-950).
+# The voters elect no judge in New Hampshire. The Supreme Court's 5 justices and the Superior
+# Court's chief justice and 22 associate justices are appointed and commissioned as the
+# constitution prescribes (RSA 490:1, 491:1); the Circuit Court, with its probate, district and
+# family divisions, consists of the justices and masters appointed and commissioned by the governor
+# and council, and its vacancies are filled by appointment to it (RSA 490-F:3, 490-F:5). A judge's
+# office becomes vacant at 70 and is filled according to law (RSA 493:2), so no judge stands for
+# retention at an election. Justices of the peace are appointed by the governor with the advice and
+# consent of the executive council and commissioned for 5 years (RSA 455-A:1), and the clerks of
+# the Superior Court are appointed by its justices (RSA 499:1). The registers of probate, elected at
+# the state general election (RSA 653:1, V), are county offices of the counties family, not court
+# offices of this one. So this fragment carries no court office, county set or calendar page.
+schema_version: 1
+state: 'NH'
