@@ -9,6 +9,7 @@ import type {
   RollCallKind,
   YesMeans,
 } from '@citizenrun/shared';
+import type { RollCallReadFrom } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
@@ -411,6 +412,10 @@ export type LabelledVoteRow = {
   passed: boolean | null;
   notCountedReason: string | null;
   rollCallUrl: string;
+  /** `roll_calls.read_from`: a structured source or a body's published minutes. */
+  readFrom: RollCallReadFrom;
+  /** `roll_calls.source_quote`: the minutes' vote sentence; null for a structured roll call. */
+  sourceQuote: string | null;
   votedVersionId: string | null;
   measureId: string;
   measureKey: string;
@@ -456,6 +461,8 @@ type LabelledVoteDbRow = {
   passed: boolean | null;
   not_counted_reason: string | null;
   roll_call_url: string;
+  read_from: RollCallReadFrom;
+  source_quote: string | null;
   voted_version_id: string | null;
   measure_id: string;
   measure_key: string;
@@ -499,7 +506,8 @@ export async function personLabelledVotes(
                rc.vote_date, rc.motion_text, rc.kind, rc.yes_relation, rc.fast_track_statute,
                rc.contest, rc.yes_count, rc.no_count, rc.present_count, rc.not_voting_count,
                rc.party_tallies, rc.result, rc.passed, rc.not_counted_reason,
-               rc.source_url as roll_call_url, rc.measure_version_id as voted_version_id,
+               rc.source_url as roll_call_url, rc.read_from, rc.source_quote,
+               rc.measure_version_id as voted_version_id,
                m.id as measure_id, m.source_key as measure_key, m.slug as measure_slug,
                m.identifier, m.title, m.source_url as measure_url,
                ml.id as label_id, ml.measure_version_id as label_version_id, ml.issue_id,
@@ -539,6 +547,8 @@ export async function personLabelledVotes(
     passed: row.passed,
     notCountedReason: row.not_counted_reason,
     rollCallUrl: row.roll_call_url,
+    readFrom: row.read_from,
+    sourceQuote: row.source_quote,
     votedVersionId: row.voted_version_id,
     measureId: row.measure_id,
     measureKey: row.measure_key,

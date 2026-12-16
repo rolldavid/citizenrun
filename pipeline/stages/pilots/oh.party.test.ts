@@ -176,7 +176,11 @@ describe('Ohio party family', () => {
     expect(entry?.eligibility.filter((e) => e.citation !== STATUTE_PASS_CITATION)).toEqual([
       PARTY_MEMBER,
     ]);
-    expect({ ...entry, applies_to: null, eligibility: [] }).toEqual(was);
+    // Marked per precinct outside Franklin County, whose committees are elected by township and
+    // city ward (D-318's precinct seats).
+    expect(was?.per_precinct).toBeUndefined();
+    expect(entry?.per_precinct).toEqual({ name_pattern: '^(?!Franklin County ).*$' });
+    expect({ ...entry, applies_to: null, eligibility: [], per_precinct: undefined }).toEqual(was);
   });
 
   it('the Franklin County Democratic entry takes the four-year presidential-year schedule', () => {

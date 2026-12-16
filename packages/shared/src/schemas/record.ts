@@ -5,7 +5,6 @@ import {
   COMMITTEE_ROLES,
   COMMITTEE_SIDES,
 } from '../bundle/records-service-schemas.ts';
-import { FUNDING_TEMPLATE_IDS, RECORD_TEMPLATE_IDS } from '../record/templates.ts';
 import { ISSUE_IDS } from '../design/issues.ts';
 import {
   AGREEMENT_287G_MODELS,
@@ -18,7 +17,6 @@ import {
   CLAIM_KINDS,
   CONTESTS,
   LABEL_STATUSES,
-  MEMBER_VOTE_OPTIONS,
   NOT_COUNTED_REASONS,
   ROLL_CALL_KINDS,
   ROLL_CALL_NOT_COUNTED_REASONS,
@@ -28,6 +26,7 @@ import {
 } from '../record/vocab.ts';
 import { InstantSchema, pageSchema } from './common.ts';
 import { PersonRecordCoverageSchema } from './record-coverage.ts';
+import { MemberVoteOptionSchema, RenderedLineSchema } from './record-line.ts';
 
 // The dispute and correction shapes of the records and funding feature (REC), the line every
 // record or funding route sends, and the override value the read-time layer applies.
@@ -55,7 +54,6 @@ export const RollCallNotCountedReasonSchema = z
   .enum(ROLL_CALL_NOT_COUNTED_REASONS)
   .meta({ id: 'RollCallNotCountedReason' });
 export const NotCountedReasonSchema = z.enum(NOT_COUNTED_REASONS).meta({ id: 'NotCountedReason' });
-export const MemberVoteOptionSchema = z.enum(MEMBER_VOTE_OPTIONS).meta({ id: 'MemberVoteOption' });
 export const TextBasisSchema = z.enum(TEXT_BASES).meta({ id: 'TextBasis' });
 export const YesMeansSchema = z.enum(YES_MEANS).meta({ id: 'YesMeans' });
 export const LabelStatusSchema = z.enum(LABEL_STATUSES).meta({ id: 'LabelStatus' });
@@ -166,13 +164,9 @@ export const LabelChangeReasonSchema = z
   .meta({ id: 'LabelChangeReason' });
 export type LabelChangeReason = z.infer<typeof LabelChangeReasonSchema>;
 
-/** A line a person reads: a template id and its scalar values; the client renders it from the catalog. */
-export const RenderedLineSchema = z
-  .object({
-    template: z.enum([...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS]),
-    values: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])),
-  })
-  .meta({ id: 'RenderedLine' });
+// The rendered line and the recorded vote option are defined alone in their module so the civic
+// shapes can embed them (D-974).
+export { MemberVoteOptionSchema, RenderedLineSchema } from './record-line.ts';
 
 /** An official link built from stored ids (L-money-links), with its label and host. */
 export const ReceiptLinkSchema = z
@@ -680,6 +674,12 @@ const RecordLinksSchema = z.array(
   }),
 );
 
+/**
+ * Where a roll call was read from (`roll_calls.read_from`): a structured source or the minutes. The
+ * values are the bundle's `ROLL_CALL_READ_FROM`, written out so the app's chunks need no bundle schema.
+ */
+const ReadFromSchema = z.enum(['structured', 'minutes']);
+
 /** One roll call of a topic's receipts, with the person's vote (E-REC-02). */
 export const RecordVoteRowSchema = z
   .object({
@@ -721,6 +721,10 @@ export const RecordVoteRowSchema = z
     localLine: RenderedLineSchema.nullable(),
     underReview: z.boolean(),
     links: RecordLinksSchema,
+    readFrom: ReadFromSchema,
+    // The minutes' vote sentence as printed (`roll_calls.source_quote`); null for a structured row
+    // and while the vote or the measure is held.
+    sourceQuote: z.string().nullable(),
     itemUrl: z.string(),
   })
   .meta({ id: 'RecordVoteRow' });
@@ -787,6 +791,8 @@ export const MeasureDetailSchema = z
         notCountedReason: NotCountedReasonSchema.nullable(),
         textChanged: z.boolean(),
         links: RecordLinksSchema,
+        readFrom: ReadFromSchema,
+        sourceQuote: z.string().nullable(),
       }),
     ),
     changes: z.array(CorrectionItemSchema),

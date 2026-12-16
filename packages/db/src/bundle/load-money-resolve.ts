@@ -189,8 +189,8 @@ export async function firstFailures(
 }
 
 /**
- * The `references` check of step 3 over the staged rows: every entity, group, office, election
- * and issue a row names resolves, every person key resolves (unknown keys fail), and no two
+ * The `references` check of step 3 over the staged rows: every entity, group, office, election,
+ * office type and issue a row names resolves, every person key resolves (unknown keys fail), and no two
  * staged person cycles resolve to one person, scope and cycle.
  */
 export async function checkReferences(
@@ -232,6 +232,9 @@ export async function checkReferences(
       where (x.data ->> 'entity_key' is not null and not ${entityStaged('entity_key')})
          or (x.data ->> 'issue_id' is not null
              and not exists (select 1 from issues i where i.id = x.data ->> 'issue_id'))
+    union all
+    select 'money_win_benchmarks', x.line from ${staged(b, 'money_win_benchmarks')} x
+      where not exists (select 1 from office_types t where t.id = x.data ->> 'office_type_id')
     union all
     select 'money_person_cycles', x.line from ${staged(b, 'money_person_cycles')} x
       where (x.data ->> 'office_key' is not null

@@ -75,7 +75,9 @@ export type HeldReason =
   | 'coverage'
   | 'no_recall_run'
   | 'recall_failed'
-  | 'completeness';
+  | 'completeness'
+  | 'meetings'
+  | 'minutes_audit';
 
 /** The first hold of a body's stage, after the action table's or motion rules' own hold. */
 export function heldReason(
@@ -149,7 +151,7 @@ export type LocalBuild = {
 };
 
 /** A person key the loader can resolve: one of the full bundle's people, or a filing key. */
-function knownPerson(people: PeopleFacts, personKey: string): boolean {
+export function knownPerson(people: PeopleFacts, personKey: string): boolean {
   return people.known.has(personKey) || personKey.startsWith('filing:');
 }
 
@@ -161,7 +163,7 @@ function localBodiesOf(bodies: readonly RecordsBodyEntry[], scope: string): Reco
 }
 
 /** The three per-body checks every body carries (PIPE-records-bundle step 4). */
-function bodyCheckLines(
+export function bodyCheckLines(
   bodyKey: string,
   stage: string,
   reason: HeldReason,
@@ -600,7 +602,7 @@ const STAND_IN_BODY = 'us-house';
  * rows' keys, so the rows are built under a chamber key and re-keyed to the body, each parsed
  * again with its schema.
  */
-function localBodyMembers(bodyKey: string, input: MembersInput): BRecordBodyMember[] {
+export function localBodyMembers(bodyKey: string, input: MembersInput): BRecordBodyMember[] {
   return buildBodyMembers({ ...input, body: { ...input.body, key: STAND_IN_BODY } }).map((row) =>
     BRecordBodyMemberSchema.parse({
       ...row,
@@ -610,7 +612,7 @@ function localBodyMembers(bodyKey: string, input: MembersInput): BRecordBodyMemb
   );
 }
 
-function bodyAsOfMin(dates: readonly string[]): string | null {
+export function bodyAsOfMin(dates: readonly string[]): string | null {
   let earliest: string | null = null;
   for (const date of dates) if (earliest === null || date < earliest) earliest = date;
   return earliest;

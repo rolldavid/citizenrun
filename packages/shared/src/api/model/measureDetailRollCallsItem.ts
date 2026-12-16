@@ -4,9 +4,10 @@
 import type { Contest } from './contest.ts';
 import type { MeasureDetailRollCallsItemLinksItem } from './measureDetailRollCallsItemLinksItem.ts';
 import type { MeasureDetailRollCallsItemPartyTalliesItem } from './measureDetailRollCallsItemPartyTalliesItem.ts';
+import type { MeasureDetailRollCallsItemPlainWords } from './measureDetailRollCallsItemPlainWords.ts';
+import type { MeasureDetailRollCallsItemReadFrom } from './measureDetailRollCallsItemReadFrom.ts';
 import type { MeasureDetailRollCallsItemTallies } from './measureDetailRollCallsItemTallies.ts';
 import type { NotCountedReason } from './notCountedReason.ts';
-import type { RenderedLine } from './renderedLine.ts';
 import type { RollCallKind } from './rollCallKind.ts';
 
 export type MeasureDetailRollCallsItem = {
@@ -14,7 +15,7 @@ export type MeasureDetailRollCallsItem = {
   date: string;
   motion: string;
   kind: RollCallKind;
-  plainWords: RenderedLine | null;
+  plainWords: MeasureDetailRollCallsItemPlainWords;
   contest: Contest;
   tallies: MeasureDetailRollCallsItemTallies;
   /** @nullable */
@@ -28,4 +29,7 @@ export type MeasureDetailRollCallsItem = {
   notCountedReason: NotCountedReason | null;
   textChanged: boolean;
   links: MeasureDetailRollCallsItemLinksItem[];
+  readFrom: MeasureDetailRollCallsItemReadFrom;
+  /** @nullable */
+  sourceQuote: string | null;
 };

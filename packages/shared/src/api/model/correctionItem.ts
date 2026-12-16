@@ -12,5 +12,5 @@ export interface CorrectionItem {
   date: string;
   targetType: (typeof CorrectionItemTargetType)[keyof typeof CorrectionItemTargetType];
   subject: CorrectionItemSubject;
-  line: RenderedLine | null;
+  line: RenderedLine;
 }

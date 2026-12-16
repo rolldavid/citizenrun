@@ -401,6 +401,8 @@ function specs(c: MoneyUpsertContext): Partial<Record<MoneyKindFileName, UpsertS
         big('lobbyist_pac_cents'),
         big('individual_itemised_cents'),
         big('individual_unitemised_cents'),
+        big('candidate_contributions_cents'),
+        big('candidate_loans_cents'),
         int('form3l_lobbyist_count'),
         big('form3l_lobbyist_cents'),
         json('platform_totals'),
@@ -430,6 +432,23 @@ function specs(c: MoneyUpsertContext): Partial<Record<MoneyKindFileName, UpsertS
         instant('checked_at'),
       ],
       from: fromStaged(b, 'money_comparisons'),
+    },
+    money_win_benchmarks: {
+      table: 'money_win_benchmarks',
+      conflict: ['id'],
+      columns: [
+        ...idAndKey,
+        text('scope'),
+        text('office_type_id'),
+        text('state'),
+        text('level'),
+        intArray('cycles'),
+        int('sample'),
+        big('median_receipts_cents'),
+        text('group_level'),
+        instant('checked_at'),
+      ],
+      from: fromStaged(b, 'money_win_benchmarks'),
     },
     entity_topic_links: {
       table: 'entity_topic_links',
@@ -584,6 +603,7 @@ const DELETE_FIRST: Readonly<Partial<Record<MoneyKindFileName, SQL>>> = {
   issue_money_lists: sql`t.source_key`,
   state_lobbying_rows: sql`t.source_key`,
   money_category_breakdowns: sql`t.source_key`,
+  money_win_benchmarks: sql`t.source_key`,
 };
 
 /**
@@ -679,6 +699,7 @@ export async function applyMoneyUpsert(tx: Tx, c: MoneyUpsertContext): Promise<U
     // The breakdowns are replaced before the categories whose codes their lines name (D-946).
     'money_category_breakdowns',
     'donor_categories',
+    'money_win_benchmarks',
     'label_changes',
   ] as const satisfies readonly MoneyKindFileName[]) {
     if (!c.files.has(file)) {

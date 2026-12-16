@@ -20,6 +20,7 @@ import type { OfficeSummaryNextElection } from './officeSummaryNextElection.ts';
 import type { OfficeSummaryOpenSeat } from './officeSummaryOpenSeat.ts';
 import type { OfficeSummaryOutline } from './officeSummaryOutline.ts';
 import type { OfficeSummaryViewer } from './officeSummaryViewer.ts';
+import type { OfficeWinLine } from './officeWinLine.ts';
 import type { PayKind } from './payKind.ts';
 import type { PayMaxPeriod } from './payMaxPeriod.ts';
 import type { PayPeriod } from './payPeriod.ts';
@@ -111,6 +112,7 @@ export interface OfficeSummary {
   openSeat: OfficeSummaryOpenSeat;
   lastResult: OfficeLastResult | null;
   electoral: ElectoralSummary | null;
+  winLine: OfficeWinLine;
   fieldMeta: OfficeSummaryFieldMeta;
   /** @nullable */
   retiredAt: string | null;

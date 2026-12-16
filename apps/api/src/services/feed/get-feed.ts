@@ -5,7 +5,7 @@ import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { flagsOf } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { civicReadContextOf } from '../civic/loaders.ts';
+import { feedReadContextOf } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { buildSnapshot, loadSnapshot, newestSnapshot } from './build-snapshot.ts';
 import type { FeedDeps, FeedSnapshotRow } from './build-snapshot.ts';
@@ -133,7 +133,7 @@ export async function getFeed(
     now,
     platform,
     feedDeps: { modelCache: deps.modelCache, isFlagOn: (key) => flags.isOn(key) },
-    civic: civicReadContextOf(deps),
+    civic: feedReadContextOf(deps),
     deps,
   };
 

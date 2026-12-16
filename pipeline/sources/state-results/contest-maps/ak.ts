@@ -11,7 +11,9 @@ import type { AllowedFilingRow } from '@citizenrun/shared';
 import { resolveOffice as resolveListOffice } from '../../../filings/adapters/ak-elections/contest-map.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ParseContext } from '../../../filings/types.ts';
-import { SENATE_CLASS_FIRST } from '../../../stages/federal.ts';
+import { senateSeatOfYear } from './senate.ts';
+
+export { senateClassOfYear } from './senate.ts';
 
 const US_SENATOR = 'UNITED STATES SENATOR';
 
@@ -39,32 +41,6 @@ export function akListHeading(contestName: string): string | null {
     if (match !== null) return heading(match);
   }
   return null;
-}
-
-/** The Senate class elected in a year (each class every six years), or null for a year of none. */
-export function senateClassOfYear(year: number): 1 | 2 | 3 | null {
-  for (const senateClass of [1, 2, 3] as const) {
-    if ((((year - SENATE_CLASS_FIRST[senateClass]) % 6) + 6) % 6 === 0) return senateClass;
-  }
-  return null;
-}
-
-/** The U.S. Senator seat of the class up in the row's year, when no Senate office has an election on its date. */
-function senateSeatOfYear(row: AllowedFilingRow, parse: ParseContext): string | null {
-  const seats = parse.offices.filter(
-    (office) => office.officeTypeId === 'us-senate' && !office.placeholder,
-  );
-  const dated = parse.elections.some(
-    (election) =>
-      election.date === row.election_date &&
-      seats.some((office) => office.slug === election.officeSlug),
-  );
-  const senateClass = senateClassOfYear(Number(row.election_date.slice(0, 4)));
-  if (dated || senateClass === null) return null;
-  const title = `u.s. senator, class ${String(senateClass)}`;
-  const found = seats.filter((office) => normaliseOfficeText(office.title) === title);
-  const [only] = found;
-  return found.length === 1 && only !== undefined ? only.slug : null;
 }
 
 /** The slug of the one office a contest places; null when it places none or several fit. */

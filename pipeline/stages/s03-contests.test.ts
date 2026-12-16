@@ -326,6 +326,85 @@ describe('s03-contests', () => {
     ]);
   });
 
+  it('a county site’s contests carry its county, which tells units of one name apart', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = context(bucket);
+    // A made-up county site: one export per site of a date, its contests the county's.
+    const source: StateResultsSource = {
+      id: 'clarity-enr',
+      state: 'VA',
+      status: 'export',
+      resolver: 'inventory',
+      certifiedLabel: null,
+      severalPerDate: true,
+      parserVersion: 1,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: () =>
+        Promise.resolve([
+          {
+            contestName: 'Clerk Fixture Township',
+            jurisdictionText: 'Fixture',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General Election',
+            magnitude: 1,
+            candidates: [{ name: 'Fixture Candidate', partyText: null, votes: 3, writeIn: false }],
+            writeInTotal: 0,
+          },
+        ]),
+    };
+    const key = exportKey(source, '2024-11-05', '2026-12-01', 'fixture.zip');
+    const stored = await bucket.putBytes(key, Buffer.from('fixture'), 'application/zip');
+    await bucket.putJson(
+      `${key}.json`,
+      {
+        url: 'https://example.test/fixture.zip',
+        fetched_at: '2026-12-01T12:00:00.000Z',
+        sha256: stored.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: stored.bytes,
+      },
+      ExportSidecarSchema,
+    );
+    const unit = (key: string, kind: 'county' | 'township', name: string, county: string) => ({
+      key,
+      kind,
+      name,
+      folded: foldUnitName(name, []),
+      countyGeoids: [county],
+      active: true,
+    });
+    const rules = LocalContestRulesSchema.parse([
+      {
+        state: 'VA',
+        source: 'clarity-enr',
+        office_pattern: '^Clerk (?<unit>.+) Township$',
+        office_type_id: 'township-officer',
+        unit_kind: 'township',
+        unit_from: 'unit',
+        strip_words: ['township'],
+        district_from: 'none',
+        title: 'Clerk',
+      },
+    ]);
+    const stage = makeS03Contests({
+      ...deps(await excerpt(), { resultsSources: () => [source] }),
+      loadRules: () => Promise.resolve(rules),
+      loadUnits: () =>
+        Promise.resolve([
+          unit('census:990201', 'county', 'Fixture County', '51990'),
+          unit('census:990202', 'township', 'Fixture township', '51990'),
+          unit('census:990203', 'township', 'Fixture township', '51991'),
+        ]),
+    });
+    expect((await runStage(stage, ctx, ['VA'], { dryRun: false })).exitCode).toBe(0);
+    const rows =
+      (await loadStageRows(ctx, 's03-contests', 'VA', 'inventory', InventoryRowSchema)) ?? [];
+    expect(rows.map((row) => row.key)).toEqual(['VA|census:990202|township-officer|all']);
+  });
+
   it('history mode keeps the contests outside its window: it reads what the default run reads', async () => {
     const bucket = createMemoryBucket();
     const ctx = context(bucket);

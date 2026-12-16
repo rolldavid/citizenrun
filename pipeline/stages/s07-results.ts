@@ -1259,7 +1259,7 @@ async function statePart(
   );
   try {
     const outcome = await (deps.runStateResults ?? runStateResults)(ctx, state, {
-      parseContext: await loadParseContext(ctx, state, ctx.today),
+      parseContext: await loadParseContext(ctx, state, ctx.today, { knownOffices: true }),
       certificationByElectionKey: certification,
       inventory,
       archivedCertification: archivedCertificationOf(state, refs),
@@ -1314,7 +1314,7 @@ async function historyPart(
       )) ?? []
     ).map((row) => [row.election_key, row.date] as const),
   );
-  const parseContext = await loadParseContext(ctx, state, ctx.today);
+  const parseContext = await loadParseContext(ctx, state, ctx.today, { knownOffices: true });
   const rows = new Map<string, BResult>();
   const checks: Check[] = [];
   const datasets: Datasets = {};
