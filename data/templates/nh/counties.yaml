@@ -1,0 +1,2099 @@
+schema_version: 1
+state: 'NH'
+county_pay: 'local'
+calendar_pages: []
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+      quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+      citation: 'RSA 653:1, V'
+    offices:
+      - key: 'belknap-commissioner-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Belknap County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Belknap county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(f)'
+          label_pattern: 'District 1'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Belknap: District 1, the towns of Center Harbor and Meredith and the city of Laconia, Wards 1, 3, 4, 5, and 6; District 2, the towns of Belmont, Gilmanton, New Hampton, Sanbornton, and Tilton; District 3, the towns of Alton, Barnstead, and Gilford and the city of Laconia, Ward 2.'
+          citation: 'RSA 662:4, I'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'belknap-commissioner-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Belknap County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Belknap county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(f)'
+          label_pattern: 'District 2'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Belknap: District 1, the towns of Center Harbor and Meredith and the city of Laconia, Wards 1, 3, 4, 5, and 6; District 2, the towns of Belmont, Gilmanton, New Hampton, Sanbornton, and Tilton; District 3, the towns of Alton, Barnstead, and Gilford and the city of Laconia, Ward 2.'
+          citation: 'RSA 662:4, I'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'belknap-commissioner-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Belknap County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Belknap county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(f)'
+          label_pattern: 'District 3'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Belknap: District 1, the towns of Center Harbor and Meredith and the city of Laconia, Wards 1, 3, 4, 5, and 6; District 2, the towns of Belmont, Gilmanton, New Hampton, Sanbornton, and Tilton; District 3, the towns of Alton, Barnstead, and Gilford and the city of Laconia, Ward 2.'
+          citation: 'RSA 662:4, I'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'carroll-commissioner-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Carroll County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, District 1'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Carroll county-one county commissioner from each county commissioner district by all the voters of the county;'
+            citation: 'RSA 653:1, VI(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: "Carroll: District 1, the towns of Albany, Bartlett, Chatham, Conway, Hart's Location, Jackson, and Sandwich, and the unincorporated place of Hale's Location; District 2, the towns of Madison, Moultonborough, Ossipee, Tamworth, and Tuftonboro; District 3, the towns of Brookfield, Eaton, Effingham, Freedom, Wakefield, and Wolfeboro."
+          citation: 'RSA 662:4, II'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'carroll-commissioner-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Carroll County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, District 2'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Carroll county-one county commissioner from each county commissioner district by all the voters of the county;'
+            citation: 'RSA 653:1, VI(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: "Carroll: District 1, the towns of Albany, Bartlett, Chatham, Conway, Hart's Location, Jackson, and Sandwich, and the unincorporated place of Hale's Location; District 2, the towns of Madison, Moultonborough, Ossipee, Tamworth, and Tuftonboro; District 3, the towns of Brookfield, Eaton, Effingham, Freedom, Wakefield, and Wolfeboro."
+          citation: 'RSA 662:4, II'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'carroll-commissioner-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Carroll County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, District 3'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Carroll county-one county commissioner from each county commissioner district by all the voters of the county;'
+            citation: 'RSA 653:1, VI(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: "Carroll: District 1, the towns of Albany, Bartlett, Chatham, Conway, Hart's Location, Jackson, and Sandwich, and the unincorporated place of Hale's Location; District 2, the towns of Madison, Moultonborough, Ossipee, Tamworth, and Tuftonboro; District 3, the towns of Brookfield, Eaton, Effingham, Freedom, Wakefield, and Wolfeboro."
+          citation: 'RSA 662:4, II'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cheshire-commissioner-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cheshire County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Cheshire county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(d)'
+          label_pattern: 'District 1'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Cheshire: District 1, the towns of Chesterfield, Fitzwilliam, Hinsdale, Richmond, Swanzey, Troy, and Winchester; District 2, the towns of Marlborough and Roxbury and the city of Keene; District 3, the towns of Alstead, Dublin, Gilsum, Harrisville, Jaffrey, Marlow, Nelson, Rindge, Stoddard, Sullivan, Surry, Walpole, and Westmoreland.'
+          citation: 'RSA 662:4, III'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cheshire-commissioner-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cheshire County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Cheshire county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(d)'
+          label_pattern: 'District 2'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Cheshire: District 1, the towns of Chesterfield, Fitzwilliam, Hinsdale, Richmond, Swanzey, Troy, and Winchester; District 2, the towns of Marlborough and Roxbury and the city of Keene; District 3, the towns of Alstead, Dublin, Gilsum, Harrisville, Jaffrey, Marlow, Nelson, Rindge, Stoddard, Sullivan, Surry, Walpole, and Westmoreland.'
+          citation: 'RSA 662:4, III'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cheshire-commissioner-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cheshire County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Cheshire county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(d)'
+          label_pattern: 'District 3'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Cheshire: District 1, the towns of Chesterfield, Fitzwilliam, Hinsdale, Richmond, Swanzey, Troy, and Winchester; District 2, the towns of Marlborough and Roxbury and the city of Keene; District 3, the towns of Alstead, Dublin, Gilsum, Harrisville, Jaffrey, Marlow, Nelson, Rindge, Stoddard, Sullivan, Surry, Walpole, and Westmoreland.'
+          citation: 'RSA 662:4, III'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coos-commissioner-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Coos County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Coos county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(i)'
+          label_pattern: 'District 1'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: "Coos: District 1, the city of Berlin and the town of Milan; District 2, the unincorporated place of Kilkenny and the towns of Dalton, Jefferson, Lancaster, Northumberland, Randolph and Whitefield; District 3, the unincorporated places of Atkinson and Gilmanton Academy Grant, Bean's Grant, Bean's Purchase, Cambridge, Chandler's Purchase, Crawford's Purchase, Cutt's Grant, Dix's Grant, Dixville, Erving's Location, Green's Grant, Hadley's Purchase, Low and Burbank's Grant, Martin's Location, Odell, Pinkham's Grant, Sargent's Purchase, Second College Grant, Success, and Thompson and Meserve's Purchase, and the towns of Carroll, Clarksville, Colebrook, Columbia, Dummer, Errol, Gorham, Millsfield, Pittsburg, Shelburne, Stark, Stewartstown, Stratford, and Wentworth's Location."
+          citation: 'RSA 662:4, IV'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coos-commissioner-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Coos County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Coos county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(i)'
+          label_pattern: 'District 2'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: "Coos: District 1, the city of Berlin and the town of Milan; District 2, the unincorporated place of Kilkenny and the towns of Dalton, Jefferson, Lancaster, Northumberland, Randolph and Whitefield; District 3, the unincorporated places of Atkinson and Gilmanton Academy Grant, Bean's Grant, Bean's Purchase, Cambridge, Chandler's Purchase, Crawford's Purchase, Cutt's Grant, Dix's Grant, Dixville, Erving's Location, Green's Grant, Hadley's Purchase, Low and Burbank's Grant, Martin's Location, Odell, Pinkham's Grant, Sargent's Purchase, Second College Grant, Success, and Thompson and Meserve's Purchase, and the towns of Carroll, Clarksville, Colebrook, Columbia, Dummer, Errol, Gorham, Millsfield, Pittsburg, Shelburne, Stark, Stewartstown, Stratford, and Wentworth's Location."
+          citation: 'RSA 662:4, IV'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coos-commissioner-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Coos County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Coos county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(i)'
+          label_pattern: 'District 3'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: "Coos: District 1, the city of Berlin and the town of Milan; District 2, the unincorporated place of Kilkenny and the towns of Dalton, Jefferson, Lancaster, Northumberland, Randolph and Whitefield; District 3, the unincorporated places of Atkinson and Gilmanton Academy Grant, Bean's Grant, Bean's Purchase, Cambridge, Chandler's Purchase, Crawford's Purchase, Cutt's Grant, Dix's Grant, Dixville, Erving's Location, Green's Grant, Hadley's Purchase, Low and Burbank's Grant, Martin's Location, Odell, Pinkham's Grant, Sargent's Purchase, Second College Grant, Success, and Thompson and Meserve's Purchase, and the towns of Carroll, Clarksville, Colebrook, Columbia, Dummer, Errol, Gorham, Millsfield, Pittsburg, Shelburne, Stark, Stewartstown, Stratford, and Wentworth's Location."
+          citation: 'RSA 662:4, IV'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'grafton-commissioner-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Grafton County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Grafton county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(j)'
+          label_pattern: 'District 1'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Grafton: District 1, the towns of Enfield and Hanover and the city of Lebanon; District 2, the unincorporated place of Livermore and the towns of Bath, Benton, Bethlehem, Easton, Franconia, Haverhill, Landaff, Lincoln, Lisbon, Littleton, Lyman, Lyme, Monroe, Orford, Piermont, Sugar Hill, Thornton, Waterville Valley, and Woodstock; District 3, the towns of Alexandria, Ashland, Bridgewater, Bristol, Campton, Canaan, Dorchester, Ellsworth, Grafton, Groton, Hebron, Holderness, Orange, Plymouth, Rumney, Warren, and Wentworth.'
+          citation: 'RSA 662:4, V'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'grafton-commissioner-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Grafton County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Grafton county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(j)'
+          label_pattern: 'District 2'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Grafton: District 1, the towns of Enfield and Hanover and the city of Lebanon; District 2, the unincorporated place of Livermore and the towns of Bath, Benton, Bethlehem, Easton, Franconia, Haverhill, Landaff, Lincoln, Lisbon, Littleton, Lyman, Lyme, Monroe, Orford, Piermont, Sugar Hill, Thornton, Waterville Valley, and Woodstock; District 3, the towns of Alexandria, Ashland, Bridgewater, Bristol, Campton, Canaan, Dorchester, Ellsworth, Grafton, Groton, Hebron, Holderness, Orange, Plymouth, Rumney, Warren, and Wentworth.'
+          citation: 'RSA 662:4, V'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'grafton-commissioner-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Grafton County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Grafton county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(j)'
+          label_pattern: 'District 3'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Grafton: District 1, the towns of Enfield and Hanover and the city of Lebanon; District 2, the unincorporated place of Livermore and the towns of Bath, Benton, Bethlehem, Easton, Franconia, Haverhill, Landaff, Lincoln, Lisbon, Littleton, Lyman, Lyme, Monroe, Orford, Piermont, Sugar Hill, Thornton, Waterville Valley, and Woodstock; District 3, the towns of Alexandria, Ashland, Bridgewater, Bristol, Campton, Canaan, Dorchester, Ellsworth, Grafton, Groton, Hebron, Holderness, Orange, Plymouth, Rumney, Warren, and Wentworth.'
+          citation: 'RSA 662:4, V'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'hillsborough-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Hillsborough County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+            quote: 'Hillsborough: District 1, the towns of Bedford and New Boston and the city of Manchester; District 2, the towns of Hudson, Litchfield, and Pelham and the city of Nashua; District 3, the towns of Amherst, Antrim, Bennington, Brookline, Deering, Francestown, Goffstown, Greenfield, Greenville, Hancock, Hillsborough, Hollis, Lyndeborough, Mason, Merrimack, Milford, Mont Vernon, New Ipswich, Peterborough, Sharon, Temple, Weare, Wilton, and Windsor.'
+            citation: 'RSA 662:4, VI'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Hillsborough: District 1, the towns of Bedford and New Boston and the city of Manchester; District 2, the towns of Hudson, Litchfield, and Pelham and the city of Nashua; District 3, the towns of Amherst, Antrim, Bennington, Brookline, Deering, Francestown, Goffstown, Greenfield, Greenville, Hancock, Hillsborough, Hollis, Lyndeborough, Mason, Merrimack, Milford, Mont Vernon, New Ipswich, Peterborough, Sharon, Temple, Weare, Wilton, and Windsor.'
+          citation: 'RSA 662:4, VI'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
+          citation: 'RSA 653:1'
+        term_limit_terms: null
+        schedule: 'nh_county_biennial'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'merrimack-commissioner-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Merrimack County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Merrimack county-one county commissioner by the voters in each county commissioner district in the county;'
+            citation: 'RSA 653:1, VI(h)'
+          label_pattern: 'District 1'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Merrimack: District 1, the town of Bow and the city of Concord; District 2 the towns of Andover, Boscawen, Bradford, Canterbury, Chichester, Danbury, Hill, Loudon, New London, Newbury, Northfield, Salisbury, Sutton, Warner, Webster, and Wilmot, and the city of Franklin; District 3, the towns of Allenstown, Dunbarton, Epsom, Henniker, Hooksett, Hopkinton, Pembroke, Pittsfield.'
+          citation: 'RSA 662:4, VII'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'merrimack-commissioner-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Merrimack County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Merrimack county-one county commissioner by the voters in each county commissioner district in the county;'
+            citation: 'RSA 653:1, VI(h)'
+          label_pattern: 'District 2'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Merrimack: District 1, the town of Bow and the city of Concord; District 2 the towns of Andover, Boscawen, Bradford, Canterbury, Chichester, Danbury, Hill, Loudon, New London, Newbury, Northfield, Salisbury, Sutton, Warner, Webster, and Wilmot, and the city of Franklin; District 3, the towns of Allenstown, Dunbarton, Epsom, Henniker, Hooksett, Hopkinton, Pembroke, Pittsfield.'
+          citation: 'RSA 662:4, VII'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'merrimack-commissioner-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Merrimack County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Merrimack county-one county commissioner by the voters in each county commissioner district in the county;'
+            citation: 'RSA 653:1, VI(h)'
+          label_pattern: 'District 3'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Merrimack: District 1, the town of Bow and the city of Concord; District 2 the towns of Andover, Boscawen, Bradford, Canterbury, Chichester, Danbury, Hill, Loudon, New London, Newbury, Northfield, Salisbury, Sutton, Warner, Webster, and Wilmot, and the city of Franklin; District 3, the towns of Allenstown, Dunbarton, Epsom, Henniker, Hooksett, Hopkinton, Pembroke, Pittsfield.'
+          citation: 'RSA 662:4, VII'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'rockingham-commissioner-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Rockingham County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Rockingham county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(g)'
+          label_pattern: 'District 1'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Rockingham: District 1, the towns of Epping, Exeter, Greenland, Hampton, Hampton Falls, Kensington, New Castle, Newfields, Newington, Newmarket, North Hampton, Rye, and Stratham and the city of Portsmouth; District 2, the towns of Atkinson, Derry, Newton, Plaistow, Salem, Seabrook, South Hampton, and Windham; District 3, the towns of Auburn, Brentwood, Candia, Chester, Danville, Deerfield, East Kingston, Fremont, Hampstead, Kingston, Londonderry, Northwood, Nottingham, Raymond, and Sandown.'
+          citation: 'RSA 662:4, VIII'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'rockingham-commissioner-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Rockingham County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Rockingham county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(g)'
+          label_pattern: 'District 2'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Rockingham: District 1, the towns of Epping, Exeter, Greenland, Hampton, Hampton Falls, Kensington, New Castle, Newfields, Newington, Newmarket, North Hampton, Rye, and Stratham and the city of Portsmouth; District 2, the towns of Atkinson, Derry, Newton, Plaistow, Salem, Seabrook, South Hampton, and Windham; District 3, the towns of Auburn, Brentwood, Candia, Chester, Danville, Deerfield, East Kingston, Fremont, Hampstead, Kingston, Londonderry, Northwood, Nottingham, Raymond, and Sandown.'
+          citation: 'RSA 662:4, VIII'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'rockingham-commissioner-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Rockingham County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Rockingham county-one county commissioner by the voters in each county commissioner district;'
+            citation: 'RSA 653:1, VI(g)'
+          label_pattern: 'District 3'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Rockingham: District 1, the towns of Epping, Exeter, Greenland, Hampton, Hampton Falls, Kensington, New Castle, Newfields, Newington, Newmarket, North Hampton, Rye, and Stratham and the city of Portsmouth; District 2, the towns of Atkinson, Derry, Newton, Plaistow, Salem, Seabrook, South Hampton, and Windham; District 3, the towns of Auburn, Brentwood, Candia, Chester, Danville, Deerfield, East Kingston, Fremont, Hampstead, Kingston, Londonderry, Northwood, Nottingham, Raymond, and Sandown.'
+          citation: 'RSA 662:4, VIII'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'strafford-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Strafford County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+            quote: 'Strafford: District 1, the towns of Farmington, Middleton, Milton, New Durham, wards 1, 5, and 6, of the city of Rochester, and wards 1, 2, 3, 4, and 5 of the city of Somersworth; District 2, wards 1, 2, 3, and 4 of the city of Dover, and the towns of Durham, Lee, and Rollinsford; District 3, Barrington, wards 5 and 6 of the city of Dover, Madbury, wards 2, 3, and 4 of the city of Rochester, and the town of Strafford.'
+            citation: 'RSA 662:4, IX'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Strafford: District 1, the towns of Farmington, Middleton, Milton, New Durham, wards 1, 5, and 6, of the city of Rochester, and wards 1, 2, 3, 4, and 5 of the city of Somersworth; District 2, wards 1, 2, 3, and 4 of the city of Dover, and the towns of Durham, Lee, and Rollinsford; District 3, Barrington, wards 5 and 6 of the city of Dover, Madbury, wards 2, 3, and 4 of the city of Rochester, and the town of Strafford.'
+          citation: 'RSA 662:4, IX'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
+          citation: 'RSA 653:1'
+        term_limit_terms: null
+        schedule: 'nh_county_biennial'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sullivan-commissioner-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Sullivan County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, District 1'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Sullivan county-one county commissioner from each county commissioner district by all the voters of the county;'
+            citation: 'RSA 653:1, VI(e)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Sullivan: District 1, the town of Cornish and the city of Claremont; District 2, the towns of Croydon, Grantham, Newport, Plainfield, and Springfield; District 3, the towns of Acworth, Charlestown, Goshen, Langdon, Lempster, Sunapee, Unity, and Washington.'
+          citation: 'RSA 662:4, X'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sullivan-commissioner-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Sullivan County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, District 2'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Sullivan county-one county commissioner from each county commissioner district by all the voters of the county;'
+            citation: 'RSA 653:1, VI(e)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Sullivan: District 1, the town of Cornish and the city of Claremont; District 2, the towns of Croydon, Grantham, Newport, Plainfield, and Springfield; District 3, the towns of Acworth, Charlestown, Goshen, Langdon, Lempster, Sunapee, Unity, and Washington.'
+          citation: 'RSA 662:4, X'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sullivan-commissioner-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Sullivan County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, District 3'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'Sullivan county-one county commissioner from each county commissioner district by all the voters of the county;'
+            citation: 'RSA 653:1, VI(e)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-4.htm'
+          quote: 'Sullivan: District 1, the town of Cornish and the city of Claremont; District 2, the towns of Croydon, Grantham, Newport, Plainfield, and Springfield; District 3, the towns of Acworth, Charlestown, Goshen, Langdon, Lempster, Sunapee, Unity, and Washington.'
+          citation: 'RSA 662:4, X'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nh_county_commission'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the commissioner district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'In addition, to hold the office of county commissioner a person shall be an inhabitant who resides actually and permanently in the district from which he or she may be chosen to represent and shall cease to represent such district immediately on his or her ceasing to be qualified as aforesaid.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^(?!(Coos|Rockingham) County$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
+          citation: 'RSA 653:1'
+        term_limit_terms: null
+        schedule: 'nh_county_biennial'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'rockingham-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^Rockingham County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'provided that, at the 2022 state general election, and at each subsequent state general election, any such officer in Rockingham county shall be chosen in the county by the voters for a 4-year term;'
+          citation: 'RSA 653:1, V'
+        term_limit_terms: null
+        schedule: 'nh_county_four_year'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coos-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^Coos County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'provided that, at the 2024 state general election, and at each subsequent state general election, any such officer in Coos county shall be chosen in the county by the voters for a 4-year term;'
+          citation: 'RSA 653:1, V'
+        term_limit_terms: null
+        schedule: 'nh_county_four_year'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^(?!(Coos|Rockingham) County$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
+          citation: 'RSA 653:1'
+        term_limit_terms: null
+        schedule: 'nh_county_biennial'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'rockingham-county-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Rockingham County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'provided that, at the 2022 state general election, and at each subsequent state general election, any such officer in Rockingham county shall be chosen in the county by the voters for a 4-year term;'
+          citation: 'RSA 653:1, V'
+        term_limit_terms: null
+        schedule: 'nh_county_four_year'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coos-county-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Coos County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'provided that, at the 2024 state general election, and at each subsequent state general election, any such officer in Coos county shall be chosen in the county by the voters for a 4-year term;'
+          citation: 'RSA 653:1, V'
+        term_limit_terms: null
+        schedule: 'nh_county_four_year'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?!(Coos|Rockingham) County$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
+          citation: 'RSA 653:1'
+        term_limit_terms: null
+        schedule: 'nh_county_biennial'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'rockingham-county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^Rockingham County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'provided that, at the 2022 state general election, and at each subsequent state general election, any such officer in Rockingham county shall be chosen in the county by the voters for a 4-year term;'
+          citation: 'RSA 653:1, V'
+        term_limit_terms: null
+        schedule: 'nh_county_four_year'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coos-county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^Coos County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'provided that, at the 2024 state general election, and at each subsequent state general election, any such officer in Coos county shall be chosen in the county by the voters for a 4-year term;'
+          citation: 'RSA 653:1, V'
+        term_limit_terms: null
+        schedule: 'nh_county_four_year'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'register-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!(Coos|Rockingham) County$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
+          citation: 'RSA 653:1'
+        term_limit_terms: null
+        schedule: 'nh_county_biennial'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'rockingham-register-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Rockingham County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'provided that, at the 2022 state general election, and at each subsequent state general election, any such officer in Rockingham county shall be chosen in the county by the voters for a 4-year term;'
+          citation: 'RSA 653:1, V'
+        term_limit_terms: null
+        schedule: 'nh_county_four_year'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coos-register-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Coos County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'provided that, at the 2024 state general election, and at each subsequent state general election, any such officer in Coos county shall be chosen in the county by the voters for a 4-year term;'
+          citation: 'RSA 653:1, V'
+        term_limit_terms: null
+        schedule: 'nh_county_four_year'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'register-of-probate'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!(Coos|Rockingham) County$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
+          citation: 'RSA 653:1'
+        term_limit_terms: null
+        schedule: 'nh_county_biennial'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'rockingham-register-of-probate'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Rockingham County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'provided that, at the 2022 state general election, and at each subsequent state general election, any such officer in Rockingham county shall be chosen in the county by the voters for a 4-year term;'
+          citation: 'RSA 653:1, V'
+        term_limit_terms: null
+        schedule: 'nh_county_four_year'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coos-register-of-probate'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Coos County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+            quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+            citation: 'RSA 653:1, V'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'One sheriff, one county attorney, one county treasurer, one register of deeds, and one register of probate by the voters in each county;'
+          citation: 'RSA 653:1, V'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+          quote: 'provided that, at the 2024 state general election, and at each subsequent state general election, any such officer in Coos county shall be chosen in the county by the voters for a 4-year term;'
+          citation: 'RSA 653:1, V'
+        term_limit_terms: null
+        schedule: 'nh_county_four_year'
+        track_set: 'nh_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
+          quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
+          citation: 'RSA 652:5'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an inhabitant who resides actually and permanently in the county'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+            quote: 'To hold the office of county commissioner, sheriff, county attorney, county treasurer, register of deeds, or register of probate, a person shall be, at the time of his or her election, an inhabitant who resides actually and permanently in the county from which he or she is chosen.'
+            citation: 'RSA 655:9'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
