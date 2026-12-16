@@ -229,7 +229,12 @@ describe('Wyoming courts part', () => {
     expect(general?.dateCitation.citation).toBe('W.S. 22-2-104(a)');
     const tracks = rules.filingTracks({ office: supreme, contest: GENERAL_2026 });
     expect(
-      tracks.map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.closesOn.citation.citation]),
+      tracks.map((t) => [
+        t.track,
+        t.opensOn?.value,
+        t.closesOn.value,
+        t.closesOn.citation.citation,
+      ]),
     ).toEqual([
       ['incumbent', '2026-05-01', '2026-08-03', 'Wyo. Const. art. 5, § 4(h); W.S. 22-2-110(a)'],
     ]);
