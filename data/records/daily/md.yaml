@@ -1,0 +1,28 @@
+# DATA-records-daily (Maryland). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2026 Regular Session, the 2026 special session and the
+# 2027 Regular Session, read 2026-12-16. Own source: the General Assembly's floor actions index,
+# which lists each chamber's daily proceedings; each proceedings page links the day's roll calls,
+# one PDF per roll call with every member's vote, read 2026-12-16.
+state: MD
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:md/government'
+  sessions:
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-01-14
+      end: 2026-04-13
+    - id: '2026s1'
+      name: '2026, 1st Special Session'
+      start: 2026-08-03
+      end: 2026-08-05
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-01-13
+      end: 2027-04-12
+own_source:
+  host: mgaleg.maryland.gov
+  listing_url: 'https://mgaleg.maryland.gov/mgawebsite/FloorActions/Index/house'
+  format: pdf
+  parser: null
+  reason: "no parser yet: each chamber's floor actions index (House here, Senate at /FloorActions/Index/senate) lists the daily proceedings, and each proceedings page links that day's roll calls as one PDF each with every member's vote"
+chambers: [md-house, md-senate]
