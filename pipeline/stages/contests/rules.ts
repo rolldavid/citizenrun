@@ -79,6 +79,8 @@ export const LocalContestRuleSchema = z
     strip_words: z.array(text(60)).max(20),
     district_from: z.string().max(40).regex(GROUP_NAME),
     title: text(120),
+    /** True when a template office the rule places on must carry `title` (its title ends with it). */
+    match_title: z.boolean().optional(),
     note: text(300).optional(),
   })
   .superRefine((rule, issue) => {

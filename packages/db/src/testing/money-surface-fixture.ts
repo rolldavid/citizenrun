@@ -365,6 +365,7 @@ export async function insertMoneySurfaceFixture(db: Db): Promise<MoneySurfaceFix
 // committees; receipts, filers, comparisons, links, state lobbying rows and category breakdowns
 // name committees.
 const CLEAR_ORDER = [
+  'money_win_benchmarks',
   'money_category_breakdowns',
   'donor_categories',
   'state_lobbying_rows',

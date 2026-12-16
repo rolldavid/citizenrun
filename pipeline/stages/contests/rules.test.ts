@@ -155,6 +155,12 @@ describe('LocalContestRuleSchema', () => {
   it('an unknown field is refused', () => {
     expect(issues({ ...RULE, magnitude: 3 })).toHaveLength(1);
   });
+
+  it('match_title is true or false', () => {
+    expect(issues({ ...RULE, match_title: true })).toEqual([]);
+    expect(issues({ ...RULE, match_title: false })).toEqual([]);
+    expect(issues({ ...RULE, match_title: 'yes' })).toHaveLength(1);
+  });
 });
 
 describe('loadLocalContestRules', () => {

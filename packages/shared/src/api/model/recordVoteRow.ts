@@ -7,11 +7,12 @@ import type { NotCountedReason } from './notCountedReason.ts';
 import type { RecordVoteRowGroup } from './recordVoteRowGroup.ts';
 import type { RecordVoteRowLabel } from './recordVoteRowLabel.ts';
 import type { RecordVoteRowLinksItem } from './recordVoteRowLinksItem.ts';
+import type { RecordVoteRowLocalLine } from './recordVoteRowLocalLine.ts';
 import type { RecordVoteRowMeasure } from './recordVoteRowMeasure.ts';
 import type { RecordVoteRowPartyTalliesItem } from './recordVoteRowPartyTalliesItem.ts';
+import type { RecordVoteRowPlainWords } from './recordVoteRowPlainWords.ts';
 import type { RecordVoteRowReadFrom } from './recordVoteRowReadFrom.ts';
 import type { RecordVoteRowTallies } from './recordVoteRowTallies.ts';
-import type { RenderedLine } from './renderedLine.ts';
 import type { ReportTarget } from './reportTarget.ts';
 import type { RollCallKind } from './rollCallKind.ts';
 
@@ -24,7 +25,7 @@ export interface RecordVoteRow {
   measure: RecordVoteRowMeasure;
   motion: string;
   kind: RollCallKind;
-  plainWords: RenderedLine | null;
+  plainWords: RecordVoteRowPlainWords;
   option: MemberVoteOption | null;
   tallies: RecordVoteRowTallies;
   /** @nullable */
@@ -39,7 +40,7 @@ export interface RecordVoteRow {
   notCountedReason: NotCountedReason | null;
   group: RecordVoteRowGroup;
   textChanged: boolean;
-  localLine: RenderedLine | null;
+  localLine: RecordVoteRowLocalLine;
   underReview: boolean;
   links: RecordVoteRowLinksItem[];
   readFrom: RecordVoteRowReadFrom;

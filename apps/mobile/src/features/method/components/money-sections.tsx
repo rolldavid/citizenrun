@@ -186,8 +186,7 @@ export function MoneySections({
   };
 
   const notShown = presentLines(
-    // Every item is sent with its line; the client's own type also allows none.
-    money.notShown.flatMap((item) => (item.line === null ? [] : [item.line])),
+    money.notShown.map((item) => item.line),
     lines,
   );
 

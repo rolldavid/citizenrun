@@ -95,6 +95,7 @@ describe('the workflow facts', () => {
     ]);
     expect(holders('pipeline-results-state')).toEqual([
       'pipeline-ops.yml#results-rekey',
+      'pipeline-results.yml#browser-exports',
       'pipeline-results.yml#history',
       'pipeline-results.yml#results',
     ]);
@@ -124,6 +125,16 @@ describe('the conflict matrix', () => {
     );
     // A waiting job keeps its place: no arrival cancels it.
     expect(fact('pipeline-results.yml', 'history').jobGroup?.queue).toBe('max');
+    // The browser job that presses a state's exports holds the same group as both.
+    for (const other of ['pipeline-results.yml#history', 'pipeline-results.yml#results']) {
+      expect(
+        pair('pipeline-results-state', 'pipeline-results.yml#browser-exports', other),
+        other,
+      ).toMatchObject({ protection: 'job_group', verdict: 'serialized' });
+    }
+    expect(fact('pipeline-results.yml', 'browser-exports').jobGroup).toEqual(
+      fact('pipeline-results.yml', 'history').jobGroup,
+    );
     // The one-time rekey writes every state's exports outside the group: the dispatcher keeps it
     // apart from both.
     expect(

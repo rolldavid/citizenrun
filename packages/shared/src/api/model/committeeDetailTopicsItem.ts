@@ -9,7 +9,7 @@ export type CommitteeDetailTopicsItem = {
   issueId: string;
   topicName: string;
   basis: TopicBasis;
-  line: RenderedLine | null;
+  line: RenderedLine;
   underReview: boolean;
   itemUrl: string;
   reportTarget: ReportTarget;

@@ -4,10 +4,7 @@
 import type { RenderedLineTemplate } from './renderedLineTemplate.ts';
 import type { RenderedLineValues } from './renderedLineValues.ts';
 
-/**
- * @nullable
- */
-export type RenderedLine = {
+export interface RenderedLine {
   template: RenderedLineTemplate;
   values: RenderedLineValues;
-} | null;
+}

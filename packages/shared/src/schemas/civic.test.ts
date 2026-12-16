@@ -36,6 +36,14 @@ import {
   RunPlanSchema,
   RunPlanStepSchema,
   SearchItemSchema,
+  WIN_MONEY_HOLDERS,
+  WIN_MONEY_INDUSTRIES,
+  WIN_RECORD_LATEST,
+  WIN_RECORD_TOPICS,
+  FEC_CANDIDATES_URL,
+  OfficeWinLineSchema,
+  WinPathSchema,
+  WinResultPartSchema,
 } from './civic.ts';
 import {
   candidacyViewFusionFixture,
@@ -53,6 +61,7 @@ import {
   officeSummaryUpTo,
   officeSummaryUpToConflict,
   officeSummaryWonBy,
+  officeWinLineFull,
   partyLabelNonpartisanFixture,
   partyLabelPartyFixture,
   partyLabelUnknownFixture,
@@ -63,6 +72,9 @@ import {
   resultRetention,
   runPlanFixture,
   userSummaryFixture,
+  winLineNotKnown,
+  winPathFull,
+  winPathNotKnown,
 } from './civic.fixtures.ts';
 
 /** The dot paths of every optional or defaulted key, walking into objects, arrays and nullables; a `fieldMeta` object's own keys and the keys inside a FieldMeta object are skipped (D-988). */
@@ -887,6 +899,102 @@ describe('SearchItem', () => {
     );
     expect(SearchItemSchema.safeParse({ kind: 'member', user: userSummaryFixture }).success).toBe(
       false,
+    );
+  });
+});
+
+describe('what it takes to win', () => {
+  it('an office summary parses with every win line part known', () => {
+    const parsed = OfficeSummarySchema.parse({
+      ...officeSummaryFixture,
+      winLine: officeWinLineFull,
+    });
+    expect(parsed.winLine).toEqual(officeWinLineFull);
+  });
+
+  it('an office summary without its win line is refused', () => {
+    expect(OfficeSummarySchema.safeParse(without(officeSummaryFixture, 'winLine')).success).toBe(
+      false,
+    );
+  });
+
+  it('the all-null win line names every part not known', () => {
+    expect(OfficeWinLineSchema.parse(winLineNotKnown).notKnown).toEqual([
+      'result',
+      'votes',
+      'ballot',
+      'money',
+      'record',
+    ]);
+  });
+
+  it('a win line refuses a part outside the five in notKnown', () => {
+    expect(
+      OfficeWinLineSchema.safeParse({ ...winLineNotKnown, notKnown: ['turnout'] }).success,
+    ).toBe(false);
+  });
+
+  it('a win line result is unopposed, a margin or a retention result', () => {
+    const margin = {
+      kind: 'margin',
+      year: 2024,
+      marginVotes: 5400,
+      marginPoints: null,
+      seats: 1,
+      certified: false,
+    };
+    expect(OfficeWinLineSchema.safeParse({ ...winLineNotKnown, result: margin }).success).toBe(
+      true,
+    );
+    const retained = { kind: 'not_retained', year: 2024, yesPoints: 41.2, certified: true };
+    expect(OfficeWinLineSchema.safeParse({ ...winLineNotKnown, result: retained }).success).toBe(
+      true,
+    );
+    expect(
+      OfficeWinLineSchema.safeParse({
+        ...winLineNotKnown,
+        result: { kind: 'won', year: 2024, certified: true },
+      }).success,
+    ).toBe(false);
+  });
+
+  it('an office detail parses with every win path part known', () => {
+    const parsed = OfficeDetailSchema.parse({ ...officeDetailWithTermEnd, winPath: winPathFull });
+    expect(parsed.winPath).toEqual(winPathFull);
+    expect(WinPathSchema.parse(winPathNotKnown)).toEqual(winPathNotKnown);
+  });
+
+  it('a result part without its status is refused', () => {
+    expect(WinResultPartSchema.safeParse(without(winPathFull.result, 'status')).success).toBe(
+      false,
+    );
+    expect(
+      OfficeDetailSchema.safeParse({
+        ...officeDetailWithTermEnd,
+        winPath: { ...winPathFull, result: without(winPathFull.result, 'status') },
+      }).success,
+    ).toBe(false);
+  });
+
+  it('the position summary is null until it is written', () => {
+    const [topic] = winPathFull.record.topics;
+    expect(topic).toBeDefined();
+    const withSummary = {
+      ...winPathFull,
+      record: { ...winPathFull.record, topics: [{ ...topic, positionSummary: 'A summary.' }] },
+    };
+    expect(WinPathSchema.safeParse(withSummary).success).toBe(false);
+  });
+
+  it('every win shape sends every key', () => {
+    expect(optionalKeys(OfficeWinLineSchema)).toEqual([]);
+    expect(optionalKeys(WinPathSchema)).toEqual([]);
+  });
+
+  it('the win path limits are the contract values', () => {
+    expect(FEC_CANDIDATES_URL).toBe('https://www.fec.gov/data/candidates/');
+    expect([WIN_RECORD_TOPICS, WIN_RECORD_LATEST, WIN_MONEY_HOLDERS, WIN_MONEY_INDUSTRIES]).toEqual(
+      [3, 3, 3, 3],
     );
   });
 });
