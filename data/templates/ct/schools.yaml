@@ -1,0 +1,135 @@
+# Connecticut: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ct/).
+# Two school_district types. The towns' and cities' boards of education (the listing's dependent school
+# systems, UNIT_TYPE 2 and 3) are elected at the regular municipal election of the odd years; the general
+# statutes let each town fix its board's size and rotation (Conn. Gen. Stat. §§ 9-203, 9-205, 9-206, 9-206a),
+# so no default count exists: Hartford's board, whose charter fixes it, has its own entry, and every other
+# board takes the placeholder entry (08 section 5.6 rule 2). The regional boards of education (UNIT_TYPE 5)
+# are made of members each member town elects, in the number and at the time its regional plan and its
+# legislative body choose (§ 10-46): no entry, so each regional district gets PIPE-expand step 3's
+# placeholder. The State Board of Education, the Commissioner of Education, the superintendents, the Board
+# of Regents for Higher Education and the Board of Trustees of The University of Connecticut are appointed
+# (§§ 10-1, 10-3a, 10-157, 10a-1a, 10a-103), so the fragment has no statewide entry.
+schema_version: 1
+state: 'CT'
+government_types:
+  - key: 'school-district-town'
+    kind: 'school_district'
+    unit_type_codes:
+      - 2
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+      quote: 'In any town having a board of education of three, six, nine or twelve members established in accordance with the general statutes which has adopted biennial elections, at each such election one-third of the members of such board shall be elected for a term of six years.'
+      citation: 'Conn. Gen. Stat. § 9-206(a)'
+    offices:
+      - key: 'hartford-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Hartford School District$'
+          population_min: null
+          population_max: null
+        title: 'Hartford Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 4
+            source_url: 'https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf'
+            quote: 'Effective December 6, 2005, there shall be a Board of Education consisting of nine (9) members five (5) appointed by the Mayor and four (4) elected on the Tuesday after the first Monday in November 2005 and quadrennially thereafter.'
+            citation: 'Hartford Charter ch. IX, § 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf'
+          quote: 'Effective December 6, 2005, there shall be a Board of Education consisting of nine (9) members five (5) appointed by the Mayor and four (4) elected on the Tuesday after the first Monday in November 2005 and quadrennially thereafter.'
+          citation: 'Hartford Charter ch. IX, § 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf'
+          quote: 'Effective December 6, 2005, there shall be a Board of Education consisting of nine (9) members five (5) appointed by the Mayor and four (4) elected on the Tuesday after the first Monday in November 2005 and quadrennially thereafter.'
+          citation: 'Hartford Charter ch. IX, § 1'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ct_school_hartford'
+        track_set: 'ct_school_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+          quote: 'authorize the nomination by any political party of candidates for election as members of the board of education of such town equal to the number of members of said board to be elected at such election'
+          citation: 'Conn. Gen. Stat. § 9-204a'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_170.htm'
+            quote: 'Each local or regional board of education shall maintain good public elementary and secondary schools, implement the educational interests of the state, as defined in section 10-4a, and provide such other educational activities as in its judgment will best serve the interests of the school district'
+            citation: 'Conn. Gen. Stat. § 10-220(a)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the town'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+            quote: 'The board of education in each town shall consist of three, six, nine or twelve residents of such town, except as provided in section 9-205.'
+            citation: 'Conn. Gen. Stat. § 9-203'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'town-board-of-education'
+        office_type: 'school-board'
+        applies_to: null
+        title: 'Board of Education, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ct_school_municipal'
+        track_set: 'ct_school_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+          quote: 'authorize the nomination by any political party of candidates for election as members of the board of education of such town equal to the number of members of said board to be elected at such election'
+          citation: 'Conn. Gen. Stat. § 9-204a'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_170.htm'
+            quote: 'Each local or regional board of education shall maintain good public elementary and secondary schools, implement the educational interests of the state, as defined in section 10-4a, and provide such other educational activities as in its judgment will best serve the interests of the school district'
+            citation: 'Conn. Gen. Stat. § 10-220(a)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the town'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+            quote: 'The board of education in each town shall consist of three, six, nine or twelve residents of such town, except as provided in section 9-205.'
+            citation: 'Conn. Gen. Stat. § 9-203'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'school-district-regional'
+    kind: 'school_district'
+    unit_type_codes:
+      - 5
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_164.htm'
+      quote: 'The affairs of the regional school district shall be administered by a regional board of education, which shall consist of not fewer than five members. Each member town shall elect at least one member. The committee report shall determine the number of members of such regional board and the representation of each town.'
+      citation: 'Conn. Gen. Stat. § 10-46(a)'
+    offices: []
