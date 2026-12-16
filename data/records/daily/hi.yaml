@@ -1,0 +1,19 @@
+# DATA-records-daily (Hawaii). Sessions: the row of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2026 Regular Session, read 2026-12-15; the dump holds
+# no row for the 2027 Regular Session. Own source: the Legislature's per-measure status feeds on its
+# data host, opened 2026-12-16.
+state: HI
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:hi/government'
+  sessions:
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-01-21
+      end: 2026-05-08
+own_source:
+  host: data.capitol.hawaii.gov
+  listing_url: 'https://data.capitol.hawaii.gov/sessions/session2026/rss/'
+  format: xml
+  parser: null
+  reason: "no parser yet: one RSS status feed per measure, listed with its update time, carries each floor and committee vote the day it is taken, naming members voting no, aye with reservations or excused; the bill status pages refuse automated reads"
+chambers: [hi-house, hi-senate]
