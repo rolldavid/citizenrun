@@ -240,6 +240,8 @@ export type OfficeSummaryRow = {
   retentionNoVotes: number | null;
   retentionTotalVotes: number | null;
   retentionCertified: boolean | null;
+  /** results.retained: the outcome under the state's cited threshold (D-1049); null when not stated. */
+  retentionRetained: boolean | null;
   retentionSourceUrl: string | null;
   retentionCheckedAt: string | null;
   /** The retention result's turnout denominator, read as step 8b reads the general's. */
@@ -633,6 +635,7 @@ export async function officeSummaryRows(
           rr.no_votes as "retentionNoVotes",
           rr.total_votes as "retentionTotalVotes",
           rr.certified as "retentionCertified",
+          rr.retained as "retentionRetained",
           rr.source_url as "retentionSourceUrl",
           ${isoInstant(sql`rr.checked_at`)} as "retentionCheckedAt",
           rtr.registrations as "retentionRegistrations",
@@ -770,7 +773,7 @@ export async function officeSummaryRows(
         left join lateral (${registrationsSql(sql`lr.election_date`)}) tr on true
         left join lateral (
           select r.id, r.election_date, r.yes_votes, r.no_votes, r.total_votes, r.certified,
-                 r.source_url, r.checked_at
+                 r.retained, r.source_url, r.checked_at
           from results r
           where r.office_id = o.id and r.kind = 'retention'
           order by r.election_date desc, r.certified desc, r.id

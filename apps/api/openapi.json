@@ -11248,7 +11248,8 @@
                     "type": "string",
                     "enum": [
                       "retained",
-                      "not_retained"
+                      "not_retained",
+                      "retention"
                     ]
                   },
                   "year": {
@@ -17708,6 +17709,12 @@
               "certified": {
                 "type": "boolean"
               },
+              "retained": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
               "proof": {
                 "$ref": "#/components/schemas/WinProof"
               }
@@ -17719,6 +17726,7 @@
               "noVotes",
               "yesPoints",
               "certified",
+              "retained",
               "proof"
             ]
           },

@@ -353,8 +353,15 @@ export function winLineOf(
   let result: OfficeWinLine['result'] = null;
   let turnout: OfficeWinLine['turnout'] = null;
   if (retention !== null) {
+    // The stored outcome under the state's cited threshold, never yes against no (D-1049); with
+    // none stated, the yes share alone.
     result = {
-      kind: retention.yesVotes > retention.noVotes ? 'retained' : 'not_retained',
+      kind:
+        retention.retained === null
+          ? 'retention'
+          : retention.retained
+            ? 'retained'
+            : 'not_retained',
       year: yearOf(retention.electionDate),
       yesPoints: retention.yesPoints,
       certified: retention.certified,

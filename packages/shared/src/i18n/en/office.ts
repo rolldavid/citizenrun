@@ -427,6 +427,9 @@ export const office = {
       retainedUnofficial: 'Kept in office with {{points, percent}} yes in {{year}}, unofficial.',
       notRetained: 'Not kept in office: {{points, percent}} yes in {{year}}.',
       notRetainedUnofficial: 'Not kept in office: {{points, percent}} yes in {{year}}, unofficial.',
+      retentionShare: '{{points, percent}} yes in the {{year}} retention election.',
+      retentionShareUnofficial:
+        '{{points, percent}} yes in the {{year}} retention election, unofficial.',
       turnoutRegistered: '{{rate, percent}} of registered voters cast a ballot in this race.',
       turnoutAdults:
         'Votes in this race equalled {{rate, percent}} of adults living in the district.',
@@ -531,6 +534,7 @@ export const office = {
       wonBy_other: 'Won by {{count, number}} votes in {{year}}',
       retained: 'Kept with {{points, percent}} yes in {{year}}',
       notRetained: 'Not kept in {{year}}',
+      retentionShare: '{{points, percent}} yes in the {{year}} retention',
       turnout: '{{rate, percent}} turnout',
       votes: '{{votes}} votes to win',
       votesAbout: 'About {{votes}} votes to win',

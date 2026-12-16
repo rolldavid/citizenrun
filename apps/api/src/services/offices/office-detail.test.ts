@@ -174,6 +174,7 @@ const WIN_ROW: WinPathRow = {
   retentionNoVotes: null,
   retentionTotalVotes: null,
   retentionCertified: null,
+  retentionRetained: null,
   retentionSourceUrl: null,
   retentionCheckedAt: null,
   retentionTurnoutBasis: null,

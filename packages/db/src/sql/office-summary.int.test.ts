@@ -1173,9 +1173,24 @@ describe('officeSummaryRows win line (step 8c)', () => {
       retentionNoVotes: 28800,
       retentionTotalVotes: 90000,
       retentionCertified: true,
+      retentionRetained: true,
       retentionSourceUrl: 'https://example.test/fixture-retention',
       retentionCheckedAt: '2025-01-10T08:00:00.000Z',
     });
+    // The stored outcome as stored (D-1049): a loss above 50% yes, and none stated.
+    for (const retained of [false, null]) {
+      const judged = await insertOffice(db);
+      await insertResult(db, {
+        officeId: judged.id,
+        electionDate: '2024-11-05',
+        kind: 'retention',
+        yesVotes: 56000,
+        noVotes: 44000,
+        retained,
+        certified: true,
+      });
+      expect((await rowFor(db, judged.id)).retentionRetained).toBe(retained);
+    }
     const none = await insertOffice(db);
     await insertResult(db, { officeId: none.id, electionDate: '2024-11-05', kind: 'general' });
     expect(await rowFor(db, none.id)).toMatchObject({
@@ -1185,6 +1200,7 @@ describe('officeSummaryRows win line (step 8c)', () => {
       retentionNoVotes: null,
       retentionTotalVotes: null,
       retentionCertified: null,
+      retentionRetained: null,
       retentionSourceUrl: null,
       retentionCheckedAt: null,
       retentionTurnoutBasis: null,

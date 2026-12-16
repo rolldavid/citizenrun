@@ -14,5 +14,7 @@ export type WinResultPartRetention = {
   noVotes: number;
   yesPoints: number;
   certified: boolean;
+  /** @nullable */
+  retained: boolean | null;
   proof: WinProof;
 } | null;

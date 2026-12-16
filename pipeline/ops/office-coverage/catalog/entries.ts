@@ -1994,6 +1994,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'WinResultPart#retention.yesVotes',
       'WinResultPart#retention.noVotes',
       'WinResultPart#retention.certified',
+      'WinResultPart#retention.retained',
     ],
     {
       ...RESULT,
@@ -2002,6 +2003,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
         'results.yes_votes',
         'results.no_votes',
         'results.certified',
+        'results.retained',
       ],
       applies: 'kind_retention',
       missing: 'null_not_applicable',

@@ -35,6 +35,7 @@ export type WinPathRow = Pick<
   | 'retentionNoVotes'
   | 'retentionTotalVotes'
   | 'retentionCertified'
+  | 'retentionRetained'
   | 'retentionSourceUrl'
   | 'retentionCheckedAt'
   | 'retentionTurnoutBasis'
@@ -106,6 +107,8 @@ export function newerRetentionOf(row: WinPathRow): {
   yesPoints: number;
   totalVotes: number | null;
   certified: boolean;
+  /** The stored outcome under the state's threshold (D-1049); null when not stated, never guessed. */
+  retained: boolean | null;
 } | null {
   const date = row.retentionElectionDate;
   if (row.retentionResultId === null || date === null) {
@@ -129,6 +132,7 @@ export function newerRetentionOf(row: WinPathRow): {
     yesPoints,
     totalVotes: row.retentionTotalVotes,
     certified: row.retentionCertified ?? false,
+    retained: row.retentionRetained,
   };
 }
 
@@ -180,6 +184,7 @@ export function resultPart(input: {
           noVotes: newer.noVotes,
           yesPoints: newer.yesPoints,
           certified: newer.certified,
+          retained: newer.retained,
           proof: { sourceUrl: row.retentionSourceUrl, checkedAt: row.retentionCheckedAt },
         };
   let turnout: WinResultPart['turnout'] = null;

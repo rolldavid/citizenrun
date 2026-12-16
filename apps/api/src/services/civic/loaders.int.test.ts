@@ -2076,6 +2076,44 @@ describe('the win line', () => {
     });
   });
 
+  // D-1049: the stored outcome under the state's cited threshold, never yes against no, and the
+  // results list and the win line say the same.
+  it('a retention outcome is the stored one: a loss above 50%, a tie kept, none stated', async () => {
+    const db = testApp.deps.db;
+    const cases = [
+      // A 60% rule: 56% yes lost.
+      { yesVotes: 56000, noVotes: 44000, retained: false, kind: 'not_retained', yesPoints: 56 },
+      // An at_least 50% rule: a tie is kept.
+      { yesVotes: 40000, noVotes: 40000, retained: true, kind: 'retained', yesPoints: 50 },
+      // No outcome stated: the yes share only.
+      { yesVotes: 61200, noVotes: 28800, retained: null, kind: 'retention', yesPoints: 68 },
+    ] as const;
+    for (const each of cases) {
+      const office = await chicagoOffice();
+      const row = await insertResult(db, {
+        officeId: office.id,
+        electionDate: '2024-11-05',
+        kind: 'retention',
+        yesVotes: each.yesVotes,
+        noVotes: each.noVotes,
+        retained: each.retained,
+        certified: true,
+      });
+      const line = OfficeSummarySchema.parse(await summaryOf(office.id)).winLine;
+      expect(line.result, each.kind).toEqual({
+        kind: each.kind,
+        year: 2024,
+        yesPoints: each.yesPoints,
+        certified: true,
+      });
+      const view = (await loadResultViews(db, { ids: [row.id] })).get(row.id);
+      expect(view?.retention, each.kind).toMatchObject({
+        retained: each.retained,
+        yesPct: each.yesPoints,
+      });
+    }
+  });
+
   it('notKnown lists the null parts', async () => {
     const bare = await chicagoOffice();
     expect((await summaryOf(bare.id)).winLine).toEqual({

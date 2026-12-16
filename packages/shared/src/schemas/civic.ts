@@ -511,7 +511,8 @@ export const OfficeWinLineSchema = z
           certified: z.boolean(),
         }),
         z.object({
-          kind: z.enum(['retained', 'not_retained']),
+          /** The stored outcome under the state's threshold; `retention` when none is stated (D-1049). */
+          kind: z.enum(['retained', 'not_retained', 'retention']),
           year: z.number().int(),
           yesPoints: z.number(),
           certified: z.boolean(),
@@ -839,6 +840,8 @@ export const WinResultPartSchema = z
         noVotes: z.number().int(),
         yesPoints: z.number(),
         certified: z.boolean(),
+        /** results.retained, the outcome under the state's cited threshold; null when not stated (D-1049). */
+        retained: z.boolean().nullable(),
         proof: WinProofSchema,
       })
       .nullable(),

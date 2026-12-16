@@ -174,7 +174,14 @@ function resultClause(
   const retention = part.retention;
   if (retention !== null) {
     const vars = { points: pointsBp(retention.yesPoints), year: yearOf(retention.electionDate) };
-    if (retention.yesVotes > retention.noVotes) {
+    // The stored outcome under the state's threshold, never yes against no; with none stated, the
+    // yes share alone (D-1049).
+    if (retention.retained === null) {
+      return retention.certified
+        ? t('office:winPath.result.retentionShare', vars)
+        : t('office:winPath.result.retentionShareUnofficial', vars);
+    }
+    if (retention.retained) {
       return retention.certified
         ? t('office:winPath.result.retained', vars)
         : t('office:winPath.result.retainedUnofficial', vars);
@@ -779,6 +786,11 @@ function lineResult(result: NonNullable<OfficeWinLine['result']>, t: TFunction):
       });
     case 'not_retained':
       return t('office:winPath.line.notRetained', { year: result.year });
+    case 'retention':
+      return t('office:winPath.line.retentionShare', {
+        points: pointsBp(result.yesPoints),
+        year: result.year,
+      });
   }
 }
 

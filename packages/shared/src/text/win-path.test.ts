@@ -157,6 +157,7 @@ describe('winPathSentences result', () => {
         noVotes: 28_800,
         yesPoints: 68,
         certified: true,
+        retained: true,
         proof: PROOF,
       },
       turnout: null,
@@ -173,7 +174,29 @@ describe('winPathSentences result', () => {
     ]);
   });
 
-  it('a retention result with no more yes than no did not keep the holder, unofficial when uncertified', () => {
+  // D-1049: the stored outcome under the state's cited threshold decides, never yes against no.
+  it('a retention loss above 50% yes is not kept, unofficial when uncertified', () => {
+    // Under a 60% rule, 56% yes is a loss.
+    const path = withResult({
+      general: null,
+      retention: {
+        resultId: RESULT_ID,
+        electionDate: '2024-11-05',
+        yesVotes: 56_000,
+        noVotes: 44_000,
+        yesPoints: 56,
+        certified: false,
+        retained: false,
+        proof: PROOF,
+      },
+      turnout: null,
+    });
+    expect(winPathSentences(path, ONE_SEAT, t, LOCALE).result).toEqual([
+      'Not kept in office: 56.0% yes in 2024, unofficial.',
+    ]);
+  });
+
+  it('a tie under an at_least 50% rule is kept', () => {
     const path = withResult({
       general: null,
       retention: {
@@ -182,13 +205,34 @@ describe('winPathSentences result', () => {
         yesVotes: 40_000,
         noVotes: 40_000,
         yesPoints: 50,
-        certified: false,
+        certified: true,
+        retained: true,
         proof: PROOF,
       },
       turnout: null,
     });
     expect(winPathSentences(path, ONE_SEAT, t, LOCALE).result).toEqual([
-      'Not kept in office: 50.0% yes in 2024, unofficial.',
+      'Kept in office with 50.0% yes in 2024.',
+    ]);
+  });
+
+  it('a retention result with no stored outcome says the yes share only', () => {
+    const path = withResult({
+      general: null,
+      retention: {
+        resultId: RESULT_ID,
+        electionDate: '2024-11-05',
+        yesVotes: 61_200,
+        noVotes: 28_800,
+        yesPoints: 68,
+        certified: true,
+        retained: null,
+        proof: PROOF,
+      },
+      turnout: null,
+    });
+    expect(winPathSentences(path, ONE_SEAT, t, LOCALE).result).toEqual([
+      '68.0% yes in the 2024 retention election.',
     ]);
   });
 
@@ -682,6 +726,12 @@ describe('winLineText', () => {
       result: { kind: 'not_retained', year: 2022, yesPoints: 41.5, certified: true },
     };
     expect(winLineText(notKept, 1, t, LOCALE)).toBe('Not kept in 2022');
+    // D-1049: with no stored outcome, the yes share and nothing about the outcome.
+    const share: OfficeWinLine = {
+      ...winLineNotKnown,
+      result: { kind: 'retention', year: 2024, yesPoints: 56, certified: true },
+    };
+    expect(winLineText(share, 1, t, LOCALE)).toBe('56.0% yes in the 2024 retention');
   });
 
   it('the separator is a middle dot between spaces', () => {
@@ -840,6 +890,7 @@ describe('the win path keys', () => {
           noVotes: 2,
           yesPoints: 33.3,
           certified: true,
+          retained: false,
           proof: PROOF,
         },
       }),
@@ -848,17 +899,18 @@ describe('the win path keys', () => {
       LOCALE,
     );
     for (const certified of [true, false]) {
-      for (const yesVotes of [3, 1]) {
+      for (const retained of [true, false, null]) {
         winPathSentences(
           withResult({
             general: null,
             retention: {
               resultId: RESULT_ID,
               electionDate: '2024-11-05',
-              yesVotes,
+              yesVotes: 2,
               noVotes: 2,
               yesPoints: 50,
               certified,
+              retained,
               proof: PROOF,
             },
           }),
@@ -902,6 +954,10 @@ describe('the win path keys', () => {
       {
         ...winLineNotKnown,
         result: { kind: 'not_retained', year: 2024, yesPoints: 40, certified: true },
+      },
+      {
+        ...winLineNotKnown,
+        result: { kind: 'retention', year: 2024, yesPoints: 56, certified: true },
       },
     ];
     for (const line of lines) {

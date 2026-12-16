@@ -38,6 +38,7 @@ const ROW: WinPathRow = {
   retentionNoVotes: null,
   retentionTotalVotes: null,
   retentionCertified: null,
+  retentionRetained: null,
   retentionSourceUrl: null,
   retentionCheckedAt: null,
   retentionTurnoutBasis: null,
@@ -331,6 +332,7 @@ describe('resultPart', () => {
       retentionNoVotes: 28800,
       retentionTotalVotes: 90000,
       retentionCertified: true,
+      retentionRetained: true,
       retentionSourceUrl: 'https://example.test/fixture-retention',
       retentionCheckedAt: CHECKED,
       retentionTurnoutBasis: 'adults',
@@ -349,10 +351,18 @@ describe('resultPart', () => {
         noVotes: 28800,
         yesPoints: 68,
         certified: true,
+        retained: true,
         proof: { sourceUrl: 'https://example.test/fixture-retention', checkedAt: CHECKED },
       },
       turnout: { ballots: 90000, base: 200000, baseKind: 'adults', rateBp: 4500 },
     });
+    // D-1049: the part carries the stored outcome as stored, a loss above 50% and none stated alike.
+    for (const retained of [false, null]) {
+      expect(
+        resultPart({ summary: summary(), row: { ...row, retentionRetained: retained } }).retention
+          ?.retained,
+      ).toBe(retained);
+    }
     // An older retention result leaves the general in place.
     const older = { ...row, retentionElectionDate: '2022-11-08' };
     const withGeneral = resultPart({

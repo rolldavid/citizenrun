@@ -1062,6 +1062,7 @@
     "OfficeDetail.winPath.result.retention~.proof.checkedAt~ string proof.win-path",
     "OfficeDetail.winPath.result.retention~.proof.sourceUrl~ string proof.win-path",
     "OfficeDetail.winPath.result.retention~.resultId string win.result",
+    "OfficeDetail.winPath.result.retention~.retained~ boolean win.result",
     "OfficeDetail.winPath.result.retention~.yesPoints number win.result-derived",
     "OfficeDetail.winPath.result.retention~.yesVotes number win.result",
     "OfficeDetail.winPath.result.status enum win.status",

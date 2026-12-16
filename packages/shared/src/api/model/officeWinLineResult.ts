@@ -18,7 +18,7 @@ export type OfficeWinLineResult =
       certified: boolean;
     }
   | {
-      kind: 'retained' | 'not_retained';
+      kind: 'retained' | 'not_retained' | 'retention';
       year: number;
       yesPoints: number;
       certified: boolean;
