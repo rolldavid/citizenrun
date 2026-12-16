@@ -387,6 +387,44 @@ describe('inventoryOfficeSlug', () => {
     expect(inventoryOfficeSlug('ZZ|census:900010|city-council|all', [atLarge, second])).toBeNull();
   });
 
+  it('several offices of one unit, type and seat are told apart by the rule’s title', () => {
+    const clerk = office({
+      slug: 'zz-fixture-township-clerk',
+      identity: 'census:900010|township-clerk|x',
+      office_type_id: 'township-officer',
+      title: 'Fixture township Clerk',
+    });
+    const treasurer = office({
+      slug: 'zz-fixture-township-treasurer',
+      identity: 'census:900010|township-treasurer|x',
+      office_type_id: 'township-officer',
+      title: 'Fixture township Treasurer',
+    });
+    const key = 'ZZ|census:900010|township-officer|all';
+    expect(inventoryOfficeSlug(key, [clerk, treasurer])).toBeNull();
+    expect(
+      inventoryOfficeSlug(key, [clerk, treasurer], { text: 'Treasurer', required: false }),
+    ).toBe('zz-fixture-township-treasurer');
+    // A title neither ends with, or one that several end with, tells none apart.
+    expect(
+      inventoryOfficeSlug(key, [clerk, treasurer], { text: 'Supervisor', required: false }),
+    ).toBeNull();
+    expect(
+      inventoryOfficeSlug(key, [clerk, { ...treasurer, title: 'Fixture township Deputy Clerk' }], {
+        text: 'Clerk',
+        required: false,
+      }),
+    ).toBeNull();
+    // The one office is the office, unless the rule requires its title and it has another.
+    expect(inventoryOfficeSlug(key, [clerk], { text: 'Trustee', required: false })).toBe(
+      'zz-fixture-township-clerk',
+    );
+    expect(inventoryOfficeSlug(key, [clerk], { text: 'Trustee', required: true })).toBeNull();
+    expect(inventoryOfficeSlug(key, [clerk], { text: 'Clerk', required: true })).toBe(
+      'zz-fixture-township-clerk',
+    );
+  });
+
   it('a placeholder is never the office', () => {
     const placeholder = office({
       slug: 'zz-fixtureville',

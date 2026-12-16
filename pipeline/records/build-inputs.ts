@@ -4,6 +4,8 @@
 import type { BMeasureSponsor, BMemberVote } from '@citizenrun/shared/kinds';
 import type { z } from 'zod';
 import { loadIssues } from '../lib/data-files.ts';
+import { loadMinutesAudits } from '../lib/data-files-minutes.ts';
+import type { MinutesAuditsFile } from '../lib/data-files-minutes.ts';
 import { loadRecordsFiles, loadRubricFiles } from '../lib/data-files-records.ts';
 import type {
   LabelOverrideEntry,
@@ -49,6 +51,11 @@ export type RecordsBuildInputs = {
   readonly labelOverrides: readonly LabelOverrideEntry[];
   /** The issue ids of `data/issues.yaml`, in its `sort` order. */
   readonly issueIds: readonly string[];
+  /**
+   * The states' minutes audit draws (`data/records/audits/minutes-<ST>.yaml`); read from
+   * `fixtureRoot`'s data folder when absent.
+   */
+  readonly minutesAudits?: ReadonlyMap<string, MinutesAuditsFile>;
 };
 
 /** The repository's own files under `data/`. */
@@ -65,6 +72,7 @@ export async function loadRecordsBuildInputs(): Promise<RecordsBuildInputs> {
     fairness: files.fairness ?? [],
     labelOverrides: files.labelOverrides ?? [],
     issueIds: [...issues].sort((a, b) => a.sort - b.sort).map((issue) => issue.id),
+    minutesAudits: loadMinutesAudits(dataDir()),
   };
 }
 

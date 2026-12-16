@@ -75,6 +75,8 @@ function rollCall(over: Partial<RollCall> = {}): RollCall {
         host: 'clerk.example.org',
       },
     ],
+    readFrom: 'structured',
+    sourceQuote: null,
     ...over,
   };
 }

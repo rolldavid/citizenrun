@@ -1,0 +1,1041 @@
+// Stage `s13-records-minutes` (PIPE-records-minutes, D-942 O-Q): for each minutes body of a state,
+// a conditional request for its index page; on a change, each new minutes document in the window
+// is fetched and its text extracted (HTML, or a PDF with a text layer; scans are skipped, V6) and
+// stored; each new text unit's two passes are queued; then every unit whose two findings exist is
+// assembled under V1 to V9 into the body's measures, roll calls read from the minutes and member
+// votes linked by rule P1. A body whose index failed three checks running, or whose host refused,
+// is failed (`adapter_failed`) and writes no rows. `_meta.json` is written last; the index state and
+// the queue only after it. Logs carry counts, body keys and states only.
+import { createHash } from 'node:crypto';
+import { posix } from 'node:path';
+import { Readable } from 'node:stream';
+import { BundleManifestSchema, BundlePointerSchema, IsoDateSchema } from '@citizenrun/shared';
+import type { BundleManifest } from '@citizenrun/shared';
+import { z } from 'zod';
+import { extractHtmlText } from '../crawlers/text-html.ts';
+import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
+import { storeText, textSha256 } from '../crawlers/text-store.ts';
+import { readMinutesFindings } from '../extract/minutes-collect.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { loadRecordsFiles } from '../lib/data-files-records.ts';
+import type { LoadedRecordsFiles } from '../lib/data-files-records.ts';
+import { readNdjsonGz } from '../lib/ndjson.ts';
+import { repoRoot } from '../lib/paths.ts';
+import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
+import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
+import { loadStageRows } from '../stages/shared/stage-io.ts';
+import type { TagJob } from './label-queue.ts';
+import { assembleMinutes } from './minutes-assemble.ts';
+import {
+  classifyIndexLinks,
+  discoverMinutesBodies,
+  htmlOf,
+  newIndexRow,
+  pageLinks,
+  readMinutesBodies,
+  readMinutesIndex,
+  refusalOf,
+  writeMinutesIndex,
+} from './minutes-index.ts';
+import type {
+  DiscoveryResult,
+  MinutesBody,
+  MinutesDocument,
+  MinutesIndexRow,
+  MinutesUnit,
+} from './minutes-index.ts';
+import type { MinutesHolder } from './minutes-people.ts';
+import {
+  MINUTES_BODY_OFFICE_TYPES,
+  MINUTES_DISCOVERY_MAX_UNITS,
+  MINUTES_DISCOVERY_STALE_DAYS,
+  MINUTES_DOCUMENTS_PER_RUN,
+  MINUTES_FAILED_CHECKS_MAX,
+  MINUTES_WINDOW_MONTHS,
+} from './minutes-policy.ts';
+import { cachedText, enqueueMinutes } from './minutes-queue.ts';
+import type { MinutesUnitJob } from './minutes-queue.ts';
+import {
+  MinutesPersonLinkRowSchema,
+  MinutesRollCallRowSchema,
+  buildMinutesBodyRows,
+} from './minutes-rows.ts';
+import type {
+  MinutesBodyRows,
+  MinutesPersonLinkRow,
+  MinutesRollCallRow,
+  MinutesUnitItems,
+} from './minutes-rows.ts';
+import { monthsBefore, ocrSuspect } from './minutes-validity.ts';
+import { readPeopleFacts } from './own-words-people.ts';
+import type { PeopleFacts } from './own-words-people.ts';
+import {
+  BodyKeySchema,
+  PersonMatchProposalRowSchema,
+  RecordsMeasureRowSchema,
+  RecordsMemberVoteRowSchema,
+  RecordsVersionRowSchema,
+  SelectionRowSchema,
+} from './rows.ts';
+import type { PersonMatchProposalRow, RecordsMeasureRow } from './rows.ts';
+import type { MemberVoteRow } from './local-people.ts';
+import type { SelectionRow, VersionRow } from './types.ts';
+
+export const MINUTES_STAGE = 's13-records-minutes';
+
+/** The output's files, in the order they are written. */
+export const MINUTES_FILES = {
+  rollCalls: 'roll_calls',
+  memberVotes: 'member_votes',
+  measures: 'measures',
+  versions: 'measure_versions',
+  selection: 'selection',
+  bodyStatus: 'body_status',
+  personLinks: 'person_links',
+  personMatches: 'person_matches',
+} as const;
+
+const REPORT_FILE = 'report.json';
+const COUNT_KEY = /^[a-z0-9_]+$/;
+
+/** One body's status: PIPE-records-bodies reads `status`, `reason` and `meetings_agreed`. */
+export const MinutesBodyStatusRowSchema = z
+  .strictObject({
+    body_key: BodyKeySchema,
+    status: z.enum(['ok', 'failed']),
+    reason: z.enum(['adapter_failed']).nullable(),
+    /** Why it failed: the host refused the fetcher, or three daily checks failed running. */
+    cause: z.enum(['refused', 'failed_checks']).nullable(),
+    index_url: z.string().max(2000),
+    last_checked_on: IsoDateSchema.nullable(),
+    last_ok_on: IsoDateSchema.nullable(),
+    failures: z.int().min(0),
+    last_agenda_on: IsoDateSchema.nullable(),
+    documents: z.int().min(0),
+    /** Meetings whose every unit was assembled with every item both passes read agreed, and one item kept or more. */
+    meetings_agreed: z.int().min(0),
+    /** Text units still waiting for one of their two findings. */
+    units_pending: z.int().min(0),
+    counts: z.record(z.string().regex(COUNT_KEY), z.int().min(0)),
+  })
+  .refine((row) => (row.status === 'ok') === (row.reason === null && row.cause === null), {
+    path: ['reason'],
+    message: 'an ok status has no reason and a failed one has one',
+  });
+export type MinutesBodyStatusRow = z.infer<typeof MinutesBodyStatusRowSchema>;
+
+/** `report.json`: the state's counts and the hosts of the links written. */
+export const MinutesReportSchema = z.strictObject({
+  stage: z.literal(MINUTES_STAGE),
+  scope: z.string().regex(/^[A-Z]{2}$/),
+  run_id: z.string().max(80),
+  counts: z.record(z.string().regex(COUNT_KEY), z.int().min(0)),
+  dropped: z.record(z.string().regex(COUNT_KEY), z.int().min(0)),
+  source_hosts: z
+    .array(
+      z
+        .string()
+        .max(253)
+        .regex(/^[a-z0-9.-]+$/),
+    )
+    .max(50),
+});
+export type MinutesReport = z.infer<typeof MinutesReportSchema>;
+
+/** One state's minutes output, as the stage wrote it. */
+export type MinutesOutput = {
+  readonly state: string;
+  readonly finishedAt: string;
+  readonly rollCalls: readonly MinutesRollCallRow[];
+  readonly memberVotes: readonly MemberVoteRow[];
+  readonly measures: readonly RecordsMeasureRow[];
+  readonly versions: readonly VersionRow[];
+  readonly selection: readonly SelectionRow[];
+  readonly bodyStatus: readonly MinutesBodyStatusRow[];
+  readonly personLinks: readonly MinutesPersonLinkRow[];
+  readonly personMatches: readonly PersonMatchProposalRow[];
+};
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function bump(counts: Record<string, number>, key: string, by = 1): void {
+  counts[key] = (counts[key] ?? 0) + by;
+}
+
+function addCounts(into: Record<string, number>, from: Readonly<Record<string, number>>): void {
+  for (const [key, value] of Object.entries(from)) bump(into, key, value);
+}
+
+function addDays(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+// --- inputs: the state's governments and the full bundle's offices ---
+
+const JurisdictionRowSchema = z.looseObject({
+  source_key: z.string(),
+  kind: z.string(),
+  name: z.string(),
+  population: z.int().nullable().optional(),
+  website: z.string().nullable().optional(),
+});
+type JurisdictionRow = z.infer<typeof JurisdictionRowSchema>;
+
+const UNIT_KINDS: ReadonlySet<string> = new Set([
+  'county',
+  'city',
+  'township',
+  'school_district',
+  'special_district',
+]);
+
+/** The state's governments from stage 1's `jurisdictions`, by key; empty when it has no output. */
+async function readJurisdictions(
+  ctx: RunContext,
+  state: string,
+): Promise<Map<string, JurisdictionRow>> {
+  const rows = await loadStageRows(ctx, 's01-base', state, 'jurisdictions', JurisdictionRowSchema);
+  return new Map((rows ?? []).map((row) => [row.source_key, row]));
+}
+
+const OfficeSeatsRowSchema = z.looseObject({
+  source_key: z.string().min(1),
+  office_type_id: z.string().min(1),
+  jurisdiction_key: z.string().min(1),
+  seats: z.int().min(0).nullable().optional(),
+});
+type OfficeSeatsRow = z.infer<typeof OfficeSeatsRowSchema>;
+
+/** The full bundle's offices with their seats; empty when no full bundle is published or a file differs. */
+async function readOfficeSeats(ctx: RunContext): Promise<readonly OfficeSeatsRow[]> {
+  const pointer = await ctx.bucket.readIndexFile(bucketKeys.pointer('full'), BundlePointerSchema);
+  if (pointer === null) return [];
+  const manifest: BundleManifest | null = await ctx.bucket.getJson(
+    pointer.manifest,
+    BundleManifestSchema,
+  );
+  if (manifest === null) return [];
+  const rows: OfficeSeatsRow[] = [];
+  for (const entry of manifest.files.filter((file) => file.name === 'offices')) {
+    const key = posix.normalize(posix.join(`bundles/${manifest.version}`, entry.path));
+    if (!key.startsWith('bundles/') || key.split('/').includes('..')) return [];
+    const bytes = await ctx.bucket.getBytes(key);
+    if (bytes === null || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
+      return [];
+    }
+    for await (const row of readNdjsonGz(
+      Readable.from([Buffer.from(bytes)]),
+      OfficeSeatsRowSchema,
+    )) {
+      rows.push(row);
+    }
+  }
+  return rows;
+}
+
+/** V7's seats of a body: its offices' seats summed; null when none of them states its seats. */
+function bodySeats(offices: readonly OfficeSeatsRow[], body: MinutesBody): number | null {
+  const types = new Set(body.office_type_ids);
+  let total: number | null = null;
+  for (const office of offices) {
+    if (office.jurisdiction_key !== body.jurisdiction_key || !types.has(office.office_type_id))
+      continue;
+    if (office.seats === null || office.seats === undefined) continue;
+    total = (total ?? 0) + office.seats;
+  }
+  return total;
+}
+
+/** The current holders of a body's offices, with their names and the day their holding began. */
+function bodyHolders(people: PeopleFacts, body: MinutesBody, state: string): MinutesHolder[] {
+  const holders = people.currentOffices({
+    officeTypeIds: body.office_type_ids,
+    state,
+    jurisdiction: body.jurisdiction_key,
+  });
+  return [...holders.entries()]
+    .map(([person, office]) => ({
+      person,
+      office,
+      name: people.nameOf(person),
+      lastName: people.lastNameOf(person),
+      since: people.currentSince(person, office),
+    }))
+    .sort((a, b) => byteOrder(a.person, b.person));
+}
+
+/**
+ * The units discovery may crawl in a state (step 2): its governments with a validated website and
+ * a current holder of a governing-body office type, and no listed Legistar client, Socrata set or
+ * CivicClerk tenant (any local body of `bodies.yaml` in that jurisdiction), largest first.
+ */
+export async function minutesUnits(
+  ctx: RunContext,
+  state: string,
+  files: LoadedRecordsFiles,
+  people: PeopleFacts,
+): Promise<MinutesUnit[]> {
+  const listed = new Set(
+    (files.bodies ?? [])
+      .filter((body) => body.tier === 'local' && body.jurisdiction !== null)
+      .map((body) => body.jurisdiction ?? ''),
+  );
+  const units: MinutesUnit[] = [];
+  for (const row of (await readJurisdictions(ctx, state)).values()) {
+    const website = row.website ?? null;
+    if (!UNIT_KINDS.has(row.kind) || website === null || listed.has(row.source_key)) continue;
+    const officeTypeIds = MINUTES_BODY_OFFICE_TYPES.filter(
+      (type) =>
+        people.currentOffices({ officeTypeIds: [type], state, jurisdiction: row.source_key }).size >
+        0,
+    );
+    if (officeTypeIds.length === 0) continue;
+    units.push({
+      key: row.source_key,
+      name: row.name,
+      population: row.population ?? null,
+      website,
+      officeTypeIds,
+    });
+  }
+  return units.sort(
+    (a, b) => (b.population ?? -1) - (a.population ?? -1) || byteOrder(a.key, b.key),
+  );
+}
+
+// --- the daily check of one body (step 3) ---
+
+/** PIPE-text-extract rule 6: a unit's text stays under 55,000 estimated tokens with its fixed block. */
+export const MINUTES_UNIT_MAX_CHARS = 130_000;
+
+/** A text cut at page or line breaks into units of at most `max` characters. */
+export function minutesUnitTexts(text: string, max: number = MINUTES_UNIT_MAX_CHARS): string[] {
+  if (text.length <= max) return [text];
+  const units: string[] = [];
+  let current = '';
+  for (const piece of text.split(/(?<=[\f\n])/u)) {
+    let rest = piece;
+    while (rest.length > max) {
+      if (current !== '') {
+        units.push(current);
+        current = '';
+      }
+      units.push(rest.slice(0, max));
+      rest = rest.slice(max);
+    }
+    if (current.length + rest.length > max) {
+      units.push(current);
+      current = '';
+    }
+    current += rest;
+  }
+  if (current !== '') units.push(current);
+  return units;
+}
+
+const PDF_TYPE = /^application\/pdf\b/i;
+
+/** One document's record after its fetch; null when the fetch failed and the document is tried again. */
+async function readDocument(
+  ctx: RunContext,
+  state: string,
+  link: { readonly url: string; readonly date: string },
+  counts: Record<string, number>,
+): Promise<{ document: MinutesDocument; texts: string[] } | 'refused' | null> {
+  const result = await ctx.fetcher.fetch({ url: link.url, class: 'crawl', state });
+  if (result.kind !== 'ok') {
+    if (refusalOf(result) !== null) return 'refused';
+    bump(counts, 'document_failed');
+    return null;
+  }
+  const base = { url: link.url, date: link.date, fetched_on: ctx.today };
+  const bytes = await ctx.bucket.getBytes(result.cacheKey);
+  if (bytes === null) {
+    bump(counts, 'document_failed');
+    return null;
+  }
+  let text: string;
+  const isPdf =
+    (result.contentType !== null && PDF_TYPE.test(result.contentType.trim())) ||
+    Buffer.from(bytes.slice(0, 5)).toString('latin1') === '%PDF-';
+  if (isPdf) {
+    try {
+      const pdf = await extractPdfText(bytes);
+      if (!pdf.hasTextLayer) {
+        bump(counts, 'scanned');
+        return { document: { ...base, status: 'scanned', text_sha256: [] }, texts: [] };
+      }
+      text = pdf.text.normalize('NFC');
+    } catch (error) {
+      if (!(error instanceof PdfUnreadable)) throw error;
+      bump(counts, 'unreadable');
+      return { document: { ...base, status: 'unreadable', text_sha256: [] }, texts: [] };
+    }
+  } else {
+    const html = await htmlOf(ctx, result);
+    if (html === null) {
+      bump(counts, 'unreadable');
+      return { document: { ...base, status: 'unreadable', text_sha256: [] }, texts: [] };
+    }
+    text = extractHtmlText(html);
+  }
+  if (ocrSuspect(text)) {
+    bump(counts, 'ocr_suspect');
+    return { document: { ...base, status: 'ocr_suspect', text_sha256: [] }, texts: [] };
+  }
+  const units = minutesUnitTexts(text);
+  bump(counts, 'documents_fetched');
+  return {
+    document: { ...base, status: 'text', text_sha256: units.map((unit) => textSha256(unit)) },
+    texts: units,
+  };
+}
+
+type BodyCheck = {
+  readonly row: MinutesIndexRow;
+  /** New text units with their texts, to store and queue. */
+  readonly units: readonly { readonly text: string; readonly date: string }[];
+  readonly counts: Readonly<Record<string, number>>;
+  readonly checked: 'unchanged' | 'changed' | 'failed' | 'refused' | 'deferred';
+};
+
+/**
+ * Step 3 for one body: a conditional request for its index; unchanged (304, or the same text
+ * hash) ends the check. Changed: the documents it newly links in the window are fetched, newest
+ * first, at most MINUTES_DOCUMENTS_PER_RUN; an agenda link only refreshes `last_agenda_on`.
+ */
+export async function checkMinutesBody(
+  ctx: RunContext,
+  state: string,
+  body: MinutesBody,
+  previous: MinutesIndexRow | undefined,
+): Promise<BodyCheck> {
+  const counts: Record<string, number> = {};
+  const base: MinutesIndexRow = previous ?? newIndexRow(body);
+  const row: MinutesIndexRow = { ...base, index_url: body.minutes_url, last_checked_on: ctx.today };
+  const conditional =
+    previous !== undefined && previous.index_url === body.minutes_url
+      ? { etag: previous.etag, lastModified: previous.last_modified }
+      : undefined;
+  const result = await ctx.fetcher.fetch({
+    url: body.minutes_url,
+    class: 'crawl',
+    state,
+    ...(conditional === undefined ? {} : { conditional }),
+  });
+  if (result.kind === 'not_modified') {
+    return {
+      row: { ...row, failures: 0, refused: null, last_ok_on: ctx.today },
+      units: [],
+      counts,
+      checked: 'unchanged',
+    };
+  }
+  const refused = refusalOf(result);
+  if (refused !== null) {
+    bump(counts, 'index_refused');
+    return { row: { ...row, refused }, units: [], counts, checked: 'refused' };
+  }
+  if (result.kind === 'disallowed') {
+    // Deferred by the policy (the day's count, a wait asked for): not a failed check.
+    bump(counts, 'index_deferred');
+    return { row: base, units: [], counts, checked: 'deferred' };
+  }
+  const html = await htmlOf(ctx, result);
+  if (html === null) {
+    bump(counts, 'index_failed');
+    return { row: { ...row, failures: row.failures + 1 }, units: [], counts, checked: 'failed' };
+  }
+  const ok: MinutesIndexRow = {
+    ...row,
+    failures: 0,
+    refused: null,
+    last_ok_on: ctx.today,
+    etag: result.kind === 'ok' ? result.etag : row.etag,
+    last_modified: result.kind === 'ok' ? result.lastModified : row.last_modified,
+  };
+  const pageText = extractHtmlText(html);
+  const pageSha = textSha256(pageText);
+  if (pageSha === previous?.text_sha256) {
+    return { row: ok, units: [], counts, checked: 'unchanged' };
+  }
+  const links = classifyIndexLinks(pageLinks(html, body.minutes_url), body.minutes_url, {
+    from: monthsBefore(ctx.today, MINUTES_WINDOW_MONTHS),
+    today: ctx.today,
+  });
+  bump(counts, 'forbidden_platform', links.forbiddenPlatform);
+  bump(counts, 'off_site_document', links.offSite);
+  const seen = new Set(ok.documents.map((document) => document.url));
+  const documents = [...ok.documents];
+  const units: { text: string; date: string }[] = [];
+  let complete = true;
+  let fetched = 0;
+  for (const link of links.documents) {
+    if (seen.has(link.url)) continue;
+    if (fetched >= MINUTES_DOCUMENTS_PER_RUN) {
+      complete = false;
+      break;
+    }
+    fetched += 1;
+    const read = await readDocument(ctx, state, link, counts);
+    if (read === 'refused') {
+      complete = false;
+      bump(counts, 'document_refused');
+      break;
+    }
+    if (read === null) {
+      complete = false;
+      continue;
+    }
+    documents.push(read.document);
+    for (const text of read.texts) units.push({ text, date: link.date });
+  }
+  const lastAgenda =
+    links.lastAgendaOn !== null &&
+    (ok.last_agenda_on === null || links.lastAgendaOn > ok.last_agenda_on)
+      ? links.lastAgendaOn
+      : ok.last_agenda_on;
+  return {
+    row: {
+      ...ok,
+      // An unfinished pass keeps the old hash, so the next run reads the page's links again.
+      text_sha256: complete ? pageSha : (previous?.text_sha256 ?? null),
+      last_agenda_on: lastAgenda,
+      documents: documents.sort((a, b) => byteOrder(b.date, a.date) || byteOrder(a.url, b.url)),
+    },
+    units,
+    counts,
+    checked: 'changed',
+  };
+}
+
+// --- assembly of one body (steps 5 to 7) ---
+
+type BodyResult = {
+  readonly body: MinutesBody;
+  readonly status: MinutesBodyStatusRow;
+  readonly rows: MinutesBodyRows | null;
+  readonly dropped: Readonly<Record<string, number>>;
+};
+
+const NO_ROWS_COUNTS = Object.freeze({});
+
+async function assembleBody(
+  ctx: RunContext,
+  body: MinutesBody,
+  row: MinutesIndexRow,
+  inputs: {
+    readonly state: string;
+    readonly files: LoadedRecordsFiles;
+    readonly people: () => Promise<PeopleFacts>;
+    readonly offices: () => Promise<readonly OfficeSeatsRow[]>;
+  },
+  counts: Record<string, number>,
+): Promise<{
+  rows: MinutesBodyRows | null;
+  dropped: Record<string, number>;
+  agreed: number;
+  pending: number;
+}> {
+  const dropped: Record<string, number> = {};
+  const windowFrom = monthsBefore(ctx.today, MINUTES_WINDOW_MONTHS);
+  const seen = new Set<string>();
+  const units: MinutesUnitItems[] = [];
+  let agreed = 0;
+  let pending = 0;
+  const seats = bodySeats(await inputs.offices(), body);
+  for (const document of row.documents) {
+    if (document.status !== 'text' || document.date < windowFrom) continue;
+    let all = document.text_sha256.length > 0;
+    let kept = 0;
+    for (const sha of document.text_sha256) {
+      if (seen.has(sha)) continue;
+      seen.add(sha);
+      const a = await readMinutesFindings(ctx.bucket, sha, 'MA');
+      const b = await readMinutesFindings(ctx.bucket, sha, 'MB');
+      if (a === null || b === null) {
+        pending += 1;
+        all = false;
+        continue;
+      }
+      if (a.output === null || b.output === null) {
+        bump(counts, 'findings_without_answer');
+        all = false;
+        continue;
+      }
+      const text = await cachedText(ctx.bucket, sha);
+      if (text === null) {
+        bump(counts, 'text_cache_missing');
+        all = false;
+        continue;
+      }
+      const assembled = assembleMinutes(text, a.output, b.output, {
+        documentDate: document.date,
+        today: ctx.today,
+        windowFrom,
+        seats,
+      });
+      addCounts(dropped, assembled.dropped);
+      addCounts(counts, assembled.counts);
+      if (!assembled.agreed) all = false;
+      kept += assembled.items.length;
+      if (assembled.items.length > 0) {
+        units.push({ textSha256: sha, documentUrl: document.url, items: assembled.items });
+      }
+    }
+    if (all && kept > 0) agreed += 1;
+  }
+  if (units.length === 0) return { rows: null, dropped, agreed, pending };
+  const people = await inputs.people();
+  const rows = buildMinutesBodyRows({
+    bodyKey: body.key,
+    scope: inputs.state,
+    units,
+    holders: bodyHolders(people, body, inputs.state),
+    aliases: inputs.files.aliases.get(inputs.state) ?? null,
+    salience: inputs.files.localSalience ?? [],
+    checkedAt: ctx.now.toISOString(),
+    today: ctx.today,
+  });
+  return { rows, dropped, agreed, pending };
+}
+
+// --- the run ---
+
+export type MinutesRunOptions = {
+  readonly states: readonly string[] | 'all';
+  /** Tests only: the records files; the repository's by default. */
+  readonly files?: LoadedRecordsFiles;
+};
+
+type StateWork = {
+  readonly state: string;
+  readonly bodies: readonly BodyResult[];
+  readonly index: readonly MinutesIndexRow[];
+  readonly jobs: readonly MinutesUnitJob[];
+  readonly counts: Readonly<Record<string, number>>;
+  readonly dropped: Readonly<Record<string, number>>;
+};
+
+function statusRow(
+  body: MinutesBody,
+  row: MinutesIndexRow,
+  failed: 'refused' | 'failed_checks' | null,
+  facts: { documents: number; agreed: number; pending: number },
+  counts: Readonly<Record<string, number>>,
+): MinutesBodyStatusRow {
+  return MinutesBodyStatusRowSchema.parse({
+    body_key: body.key,
+    status: failed === null ? 'ok' : 'failed',
+    reason: failed === null ? null : 'adapter_failed',
+    cause: failed,
+    index_url: body.minutes_url,
+    last_checked_on: row.last_checked_on,
+    last_ok_on: row.last_ok_on,
+    failures: row.failures,
+    last_agenda_on: row.last_agenda_on,
+    documents: facts.documents,
+    meetings_agreed: facts.agreed,
+    units_pending: facts.pending,
+    counts,
+  });
+}
+
+/** Steps 3 to 8 for one state's bodies: check, fetch, store, assemble; nothing written yet but texts. */
+async function runState(
+  ctx: RunContext,
+  state: string,
+  bodies: readonly MinutesBody[],
+  inputs: {
+    readonly files: LoadedRecordsFiles;
+    readonly people: () => Promise<PeopleFacts>;
+    readonly offices: () => Promise<readonly OfficeSeatsRow[]>;
+  },
+): Promise<StateWork> {
+  const previous = await readMinutesIndex(ctx.bucket, state);
+  const jurisdictions = await readJurisdictions(ctx, state);
+  const counts: Record<string, number> = {};
+  const dropped: Record<string, number> = {};
+  const results: BodyResult[] = [];
+  const index: MinutesIndexRow[] = [];
+  const jobs: MinutesUnitJob[] = [];
+  for (const body of bodies) {
+    const check = await checkMinutesBody(ctx, state, body, previous.get(body.key));
+    addCounts(counts, check.counts);
+    bump(counts, `index_${check.checked}`);
+    index.push(check.row);
+    const population = jurisdictions.get(body.jurisdiction_key)?.population ?? null;
+    for (const unit of check.units) {
+      const sha = await storeText(ctx.bucket, unit.text);
+      jobs.push({
+        textSha256: sha,
+        textChars: unit.text.length,
+        bodyKey: body.key,
+        bodyName: body.name,
+        meetingDate: unit.date,
+        population,
+      });
+    }
+    const failed =
+      check.row.refused !== null
+        ? 'refused'
+        : check.row.failures >= MINUTES_FAILED_CHECKS_MAX
+          ? 'failed_checks'
+          : null;
+    const documents = check.row.documents.filter((document) => document.status === 'text').length;
+    if (failed !== null) {
+      // A failed body's rows are not carried (step 8).
+      results.push({
+        body,
+        status: statusRow(
+          body,
+          check.row,
+          failed,
+          { documents, agreed: 0, pending: 0 },
+          check.counts,
+        ),
+        rows: null,
+        dropped: NO_ROWS_COUNTS,
+      });
+      continue;
+    }
+    const bodyCounts: Record<string, number> = { ...check.counts };
+    const assembled = await assembleBody(ctx, body, check.row, { state, ...inputs }, bodyCounts);
+    addCounts(dropped, assembled.dropped);
+    if (assembled.rows !== null) {
+      addCounts(bodyCounts, assembled.rows.counts);
+      for (const text of assembled.rows.texts) await storeText(ctx.bucket, text);
+    }
+    results.push({
+      body,
+      status: statusRow(
+        body,
+        check.row,
+        null,
+        { documents, agreed: assembled.agreed, pending: assembled.pending },
+        bodyCounts,
+      ),
+      rows: assembled.rows,
+      dropped: assembled.dropped,
+    });
+  }
+  return { state, bodies: results, index, jobs, counts, dropped };
+}
+
+function hostsOf(work: StateWork): string[] {
+  const hosts = new Set<string>();
+  for (const entry of work.bodies) {
+    for (const row of entry.rows?.rollCalls ?? [])
+      hosts.add(new URL(row.source_url).hostname.toLowerCase());
+  }
+  return [...hosts].sort(byteOrder).slice(0, 50);
+}
+
+function minutesModule(results: ReadonlyMap<string, StateWork>): StageModule {
+  return {
+    id: MINUTES_STAGE,
+    milestone: 16,
+    // A body's failure is not a failed check: the state's output is written with that body failed.
+    blockingChecks: [],
+    states: () => Promise.resolve([...results.keys()]),
+    async run(ctx, state, opts): Promise<StageResult> {
+      const work = results.get(state);
+      if (work === undefined) return { files: [], checks: [], datasets: {}, skipped: true };
+      const all = <T>(pick: (rows: MinutesBodyRows) => readonly T[]): T[] =>
+        work.bodies.flatMap((entry) => (entry.rows === null ? [] : [...pick(entry.rows)]));
+      const write = async <T>(name: string, schema: z.ZodType<T>, rows: readonly T[]) =>
+        opts.out.writeRows(
+          name,
+          rows.map((row) => schema.parse(row) as Readonly<Record<string, unknown>>),
+        );
+      const f = MINUTES_FILES;
+      const files = [
+        await write(
+          f.rollCalls,
+          MinutesRollCallRowSchema,
+          sortBy(
+            all((r) => r.rollCalls),
+            (r) => r.source_key,
+          ),
+        ),
+        await write(
+          f.memberVotes,
+          RecordsMemberVoteRowSchema,
+          sortBy(
+            all((r) => r.memberVotes),
+            (r) => r.source_key,
+          ),
+        ),
+        await write(
+          f.measures,
+          RecordsMeasureRowSchema,
+          sortBy(
+            all((r) => r.measures),
+            (r) => r.source_key,
+          ),
+        ),
+        await write(
+          f.versions,
+          RecordsVersionRowSchema,
+          sortBy(
+            all((r) => r.versions),
+            (r) => r.source_key,
+          ),
+        ),
+        await write(
+          f.selection,
+          SelectionRowSchema,
+          sortBy(
+            all((r) => r.selection),
+            (r) => `${r.body_key}\u0000${r.measure_key}`,
+          ),
+        ),
+        await write(
+          f.bodyStatus,
+          MinutesBodyStatusRowSchema,
+          sortBy(
+            work.bodies.map((entry) => entry.status),
+            (r) => r.body_key,
+          ),
+        ),
+        await write(
+          f.personLinks,
+          MinutesPersonLinkRowSchema,
+          sortBy(
+            all((r) => r.personLinks),
+            (r) => `${r.body_key}\u0000${r.source_name}`,
+          ),
+        ),
+        await write(
+          f.personMatches,
+          PersonMatchProposalRowSchema,
+          sortBy(
+            all((r) => r.personMatches),
+            (r) => `${r.body_key}\u0000${r.source_name}`,
+          ),
+        ),
+      ];
+      const counts: Record<string, number> = { ...work.counts };
+      bump(counts, 'bodies', work.bodies.length);
+      bump(
+        counts,
+        'failed',
+        work.bodies.filter((entry) => entry.status.status === 'failed').length,
+      );
+      bump(counts, 'units_queued', work.jobs.length);
+      for (const entry of work.bodies) addCounts(counts, entry.rows?.counts ?? {});
+      if (opts.out.writeJson === undefined)
+        throw new Error('the stage writer cannot write a JSON file');
+      await opts.out.writeJson(
+        REPORT_FILE,
+        {
+          stage: MINUTES_STAGE,
+          scope: state,
+          run_id: ctx.runId.slice(0, 80),
+          counts,
+          dropped: { ...work.dropped },
+          source_hosts: hostsOf(work),
+        },
+        MinutesReportSchema,
+      );
+      ctx.log.info('stage.done', {
+        stage: MINUTES_STAGE,
+        state,
+        bodies: counts['bodies'] ?? 0,
+        failed: counts['failed'] ?? 0,
+        roll_calls: counts['roll_calls'] ?? 0,
+        member_votes: counts['member_votes'] ?? 0,
+        units_queued: work.jobs.length,
+      });
+      return { files, checks: [], datasets: {} };
+    },
+    async afterCommit(ctx, state) {
+      const work = results.get(state);
+      if (work === undefined) return;
+      await writeMinutesIndex(ctx.bucket, state, work.index);
+      const queued = await enqueueMinutes(ctx.bucket, work.jobs, ctx.now);
+      ctx.log.info('minutes.queued', {
+        state,
+        added: queued.added,
+        skippedDone: queued.skippedDone,
+      });
+    },
+  };
+}
+
+function sortBy<T>(rows: T[], key: (row: T) => string): T[] {
+  return rows.sort((a, b) => byteOrder(key(a), key(b)));
+}
+
+/** The states with a minutes bodies file, in code order. */
+export async function minutesStates(ctx: RunContext): Promise<string[]> {
+  const out: string[] = [];
+  for (const state of PIPELINE_STATES) {
+    if ((await readMinutesBodies(ctx.bucket, state.code)) !== null) out.push(state.code);
+  }
+  return out;
+}
+
+/**
+ * `records-minutes --state <ST[,ST...]|all>` (steps 3 to 8): `all` is every state with a minutes
+ * bodies file; a state named with none has nothing to do and is skipped. The people facts and the
+ * offices are read only when some text is assembled. Each state's output is written with
+ * `_meta.json` last; its index state and its queued passes after.
+ */
+export async function runRecordsMinutes(
+  ctx: RunContext,
+  opts: MinutesRunOptions,
+): Promise<StageResult> {
+  const files = opts.files ?? loadRecordsFiles(repoRoot());
+  const states = opts.states === 'all' ? await minutesStates(ctx) : [...new Set(opts.states)];
+  let people: Promise<PeopleFacts> | null = null;
+  let offices: Promise<readonly OfficeSeatsRow[]> | null = null;
+  const inputs = {
+    files,
+    people: () => (people ??= readPeopleFacts(ctx)),
+    offices: () => (offices ??= readOfficeSeats(ctx)),
+  };
+  const results = new Map<string, StateWork>();
+  for (const state of states) {
+    const file = await readMinutesBodies(ctx.bucket, state);
+    if (file === null) {
+      ctx.log.info('minutes.no_bodies', { state });
+      continue;
+    }
+    results.set(state, await runState(ctx, state, file.bodies, inputs));
+  }
+  if (results.size === 0) {
+    return { files: [], checks: [], datasets: {} };
+  }
+  const { summaries } = await runStage(minutesModule(results), ctx, [...results.keys()], {
+    dryRun: ctx.bucket.dryRun,
+  });
+  return {
+    files: summaries.flatMap((summary) => summary.files),
+    checks: summaries.map((summary) => ({
+      name: `minutes_output:${summary.state}`,
+      passed: summary.status !== 'failed',
+      detail: summary.status,
+    })),
+    datasets: {},
+  };
+}
+
+export type MinutesDiscoveryOptions = {
+  readonly states: readonly string[] | 'all';
+  readonly maxUnits?: number;
+  /** Tests only: the records files; the repository's by default. */
+  readonly files?: LoadedRecordsFiles;
+};
+
+/**
+ * `records-minutes --discover --state <...> [--max-units <n>]` (step 2): the states whose pass is
+ * under way or whose last pass completed more than 30 days ago (or never), the oldest first, each
+ * continuing its pass with what is left of `maxUnits`. A state whose last pass is newer is left.
+ */
+export async function runMinutesDiscovery(
+  ctx: RunContext,
+  opts: MinutesDiscoveryOptions,
+): Promise<DiscoveryResult[]> {
+  const files = opts.files ?? loadRecordsFiles(repoRoot());
+  const named =
+    opts.states === 'all' ? PIPELINE_STATES.map((state) => state.code) : [...new Set(opts.states)];
+  const stale = addDays(ctx.today, -MINUTES_DISCOVERY_STALE_DAYS);
+  const due: { state: string; since: string }[] = [];
+  for (const state of named) {
+    const file = await readMinutesBodies(ctx.bucket, state);
+    if (file === null || file.pass !== null) {
+      due.push({ state, since: file?.pass?.started_on ?? '' });
+      continue;
+    }
+    if (file.completed_on === null || file.completed_on <= stale) {
+      due.push({ state, since: file.completed_on ?? '' });
+    }
+  }
+  due.sort((a, b) => byteOrder(a.since, b.since) || byteOrder(a.state, b.state));
+  let left = opts.maxUnits ?? MINUTES_DISCOVERY_MAX_UNITS;
+  const out: DiscoveryResult[] = [];
+  if (due.length === 0 || left <= 0) return out;
+  const people = await readPeopleFacts(ctx);
+  for (const { state } of due) {
+    if (left <= 0) break;
+    const units = await minutesUnits(ctx, state, files, people);
+    const result = await discoverMinutesBodies(ctx, state, left, units);
+    left -= result.crawled;
+    out.push(result);
+  }
+  return out;
+}
+
+// --- reading the output (records-build) ---
+
+async function rowsOf<T>(
+  ctx: RunContext,
+  state: string,
+  file: string,
+  schema: z.ZodType<T>,
+): Promise<T[]> {
+  const out: T[] = [];
+  for await (const row of readStageRows(ctx.bucket, MINUTES_STAGE, state, file, schema))
+    out.push(row);
+  return out;
+}
+
+/** The newest complete minutes output of `state`; null when there is none. */
+export async function readMinutesOutput(
+  ctx: RunContext,
+  state: string,
+): Promise<MinutesOutput | null> {
+  const meta = await readStageMeta(ctx.bucket, MINUTES_STAGE, state);
+  if (meta === null) return null;
+  const f = MINUTES_FILES;
+  return {
+    state,
+    finishedAt: meta.finished_at,
+    rollCalls: await rowsOf(ctx, state, f.rollCalls, MinutesRollCallRowSchema),
+    memberVotes: await rowsOf(ctx, state, f.memberVotes, RecordsMemberVoteRowSchema),
+    measures: await rowsOf(ctx, state, f.measures, RecordsMeasureRowSchema),
+    versions: await rowsOf(ctx, state, f.versions, RecordsVersionRowSchema),
+    selection: await rowsOf(ctx, state, f.selection, SelectionRowSchema),
+    bodyStatus: await rowsOf(ctx, state, f.bodyStatus, MinutesBodyStatusRowSchema),
+    personLinks: await rowsOf(ctx, state, f.personLinks, MinutesPersonLinkRowSchema),
+    personMatches: await rowsOf(ctx, state, f.personMatches, PersonMatchProposalRowSchema),
+  };
+}
+
+/**
+ * The tag jobs of one minutes body (each selected item's version with its tag document), for the
+ * `tag_only` entries records-build queues as it does for tier 3.
+ */
+export function minutesTagJobs(output: MinutesOutput, bodyKey: string): TagJob[] {
+  const selected = new Set(
+    output.selection
+      .filter((row) => row.body_key === bodyKey && row.selected)
+      .map((row) => row.measure_key),
+  );
+  const lastVote = new Map<string, string>();
+  for (const row of output.rollCalls) {
+    if (row.body_key !== bodyKey || row.version_key === null) continue;
+    const had = lastVote.get(row.version_key);
+    if (had === undefined || row.vote_date > had) lastVote.set(row.version_key, row.vote_date);
+  }
+  return output.versions
+    .filter(
+      (row) =>
+        row.measure_key.startsWith(`${bodyKey}:`) &&
+        selected.has(row.measure_key) &&
+        row.text_sha256 !== null &&
+        row.text_chars !== null,
+    )
+    .map((row) => ({
+      body: bodyKey,
+      versionKey: row.source_key,
+      textSha256: row.text_sha256 ?? '',
+      textChars: row.text_chars ?? 0,
+      lastVoteOn: lastVote.get(row.source_key) ?? null,
+    }))
+    .sort((a, b) => byteOrder(a.versionKey, b.versionKey));
+}
