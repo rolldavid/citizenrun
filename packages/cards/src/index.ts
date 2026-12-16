@@ -116,3 +116,4 @@ export {
   altTextSentences as confirmDistrictsAltTextSentences,
 } from './model/confirm-districts.ts';
 export { isEligiblePhoto } from './model/photo.ts';
+export { PREVIEW_TEMPLATE_VERSION } from './version.ts';
