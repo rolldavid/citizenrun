@@ -4,12 +4,11 @@ import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import { useFocusOnMount } from '@/ui/focus';
-import { radius, size, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
-import { Icon } from './icon';
+import { EvidenceButton } from './evidence-button';
 import { PartyTallies } from './party-tallies';
 import type { PartyTalliesProps } from './party-tallies';
-import { Pressable } from './pressable';
 import { Tag } from './tag';
 import { Text } from './text';
 import { UnderReview } from './under-review';
@@ -53,20 +52,6 @@ const UNDER: ViewStyle = { marginTop: space.x1 };
 const APART: ViewStyle = { marginTop: space.x2 };
 // A group that takes focus from code is no control, so it draws no ring of its own.
 const FOCUS_TARGET: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
-// The room the receipt row's fill and its focus ring keep at each side of its words. The row
-// reaches that far out of the column, so its words stay on the column's edge.
-const SIDE = space.x2;
-const REACH: ViewStyle = { marginTop: space.x1, marginHorizontal: -SIDE };
-// The whole receipt row is the target, at least as high as the smallest one.
-const RECEIPT: ViewStyle = {
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: space.x2,
-  minHeight: size.target,
-  paddingVertical: space.x2,
-  paddingHorizontal: SIDE,
-};
-const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 
 /** The most lines a measure's identifier and title take; the whole text stays its spoken name. */
 const MEASURE_LINES = 3;
@@ -215,28 +200,7 @@ export function VoteRow({
           <UnderReview text={underReview} testID={`${testID}-under-review`} />
         </View>
       ) : null}
-      {receipt === null ? null : (
-        <View style={REACH}>
-          <Pressable
-            role="button"
-            label={receipt.accessibilityLabel}
-            onPress={receipt.onPress}
-            feedback="moveAndFill"
-            hover="fill"
-            radius={radius.small}
-            testID={`${testID}-receipt`}
-          >
-            <View style={RECEIPT}>
-              <View style={WORDS}>
-                <Text role="meta" tone="secondary">
-                  {receipt.label}
-                </Text>
-              </View>
-              <Icon name="chevronRight" size="small" tone="secondary" />
-            </View>
-          </Pressable>
-        </View>
-      )}
+      {receipt === null ? null : <EvidenceButton receipt={receipt} testID={`${testID}-receipt`} />}
     </View>
   );
 }

@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { gaRules } from '@citizenrun/rules/states/ga';
 import { gaSchoolsPart } from '@citizenrun/rules/states/ga/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -19,7 +20,7 @@ import { templateOfficeEntries } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
-import type { PilotRun } from './harness.ts';
+import type { PilotRun, PilotUnits } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ga', 'schools.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ga', 'schools');
@@ -285,6 +286,208 @@ describe('GA school and education boards', () => {
         ['independent', '2026-03-02', '2026-03-06', '12:00', '2026-07-14'],
       ],
       ['2026-12-01', 'general_runoff', null],
+    ]);
+  });
+});
+
+// The statute pass (D-942): the merged template with the registered module, over the wave's saved
+// units (Gwinnett and the state) and the statute pass's own (the Fulton and DeKalb county school
+// systems and the state). Every expected value is written by hand from the Constitution's
+// paragraphs and the two 2024 local Acts the fragment cites.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ga');
+const STATUTE_FIXTURE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'ga',
+  'statute',
+  'schools',
+);
+const CONSTITUTION =
+  'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0';
+const SB531 = 'https://gov.georgia.gov/document/2024-signed-legislation/sb-531/download';
+const HB1480 = 'https://gov.georgia.gov/document/2024-signed-legislation/hb-1480/download';
+
+type PowerRow = readonly [string, number, string | null, string | null];
+
+/** Every board of education: Art. VIII, Sec. V, Para. II and Sec. VI, Para. I(a). */
+const BOARD_POWERS: readonly PowerRow[] = [
+  [
+    'property-tax-levy',
+    2,
+    CONSTITUTION,
+    'The board of education of each school system shall annually certify to its fiscal authority or authorities a school tax not greater than 20 mills per dollar for the support and maintenance of education.',
+  ],
+  [
+    'school-governance',
+    3,
+    CONSTITUTION,
+    'Each school system shall be under the management and control of a board of education, the members of which shall be elected as provided by law.',
+  ],
+];
+
+/** The State School Superintendent: Art. VIII, Sec. III, Para. I. */
+const SUPERINTENDENT_POWERS: readonly PowerRow[] = [
+  [
+    'state-education-policy',
+    2,
+    CONSTITUTION,
+    'There shall be a State School Superintendent, who shall be the executive officer of the State Board of Education, elected at the same time and in the same manner and for the same term as that of the Governor.',
+  ],
+];
+
+function byPowerId(a: PowerRow, b: PowerRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+describe('Georgia statute pass, school', () => {
+  let wave: PilotRun;
+  let statute: PilotRun;
+
+  beforeAll(async () => {
+    const units: PilotUnits = await loadPilotUnits(FIXTURE);
+    wave = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: gaRules,
+      units,
+      today: TODAY,
+      now: NOW,
+    });
+    statute = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: gaRules,
+      units: await loadPilotUnits(STATUTE_FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 240_000);
+
+  function office(of: PilotRun, title: string) {
+    const found = of.expand.offices.filter((o) => o.title === title);
+    const [first] = found;
+    if (first === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return first;
+  }
+
+  function entry(key: string) {
+    const found = templateOfficeEntries(wave.template.template).find(
+      (e) => e.entry.key === key,
+    )?.entry;
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(of: PilotRun, slug: string): PowerRow[] {
+    return of.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote])
+      .sort(byPowerId);
+  }
+
+  it('statute powers carry their quotes', () => {
+    const boards: readonly (readonly [PilotRun, string, string])[] = [
+      [
+        wave,
+        'gwinnett-county-board-of-education',
+        'Gwinnett County Board of Education Member, District 2',
+      ],
+      [
+        statute,
+        'dekalb-county-board-of-education',
+        'DeKalb County Board of Education Member, District 4',
+      ],
+      [
+        statute,
+        'fulton-county-board-of-education',
+        'Fulton County Board of Education Member, District 7',
+      ],
+    ];
+    for (const [run, key, title] of boards) {
+      expect(
+        entry(key)
+          .powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.quote])
+          .sort(byPowerId),
+        key,
+      ).toEqual(BOARD_POWERS);
+      expect(powerRows(run, office(run, title).slug), title).toEqual(BOARD_POWERS);
+    }
+    expect(entry('state-school-superintendent').powers.map((p) => p.citation)).toEqual([
+      'Ga. Const. Art. VIII, Sec. III, Para. I',
+    ]);
+    expect(powerRows(wave, office(wave, 'State School Superintendent').slug)).toEqual(
+      SUPERINTENDENT_POWERS,
+    );
+  });
+
+  it('a unit placeholder takes none of the statute powers', () => {
+    // Cobb County's system has no Act read: step 3's placeholder office, with no power rows.
+    expect(powerRows(wave, office(wave, 'Cobb County School District').slug)).toEqual([]);
+  });
+
+  it('board members reside in the school system', () => {
+    for (const key of [
+      'gwinnett-county-board-of-education',
+      'dekalb-county-board-of-education',
+      'fulton-county-board-of-education',
+    ]) {
+      expect(
+        entry(key).eligibility.map((e) => [e.kind, e.value, e.source_url, e.citation]),
+        key,
+      ).toEqual([
+        [
+          'residency',
+          'resident of the territory of the school system',
+          CONSTITUTION,
+          'Ga. Const. Art. VIII, Sec. V, Para. II',
+        ],
+      ]);
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // DeKalb (SB 531, 2024): $25,000.00 a year for the chairperson and each member. Fulton (HB 1480,
+    // 2024): $24,900.00 a year for each member and the president. Gwinnett's board fixes its own
+    // members' pay. No general statute caps any of the three, so no maximum is written.
+    const paid: readonly (readonly [string, number, string, string])[] = [
+      [
+        'DeKalb County Board of Education Member, District 1',
+        2500000,
+        SB531,
+        'dekalb-county-board-of-education',
+      ],
+      [
+        'Fulton County Board of Education Member, District 3',
+        2490000,
+        HB1480,
+        'fulton-county-board-of-education',
+      ],
+    ];
+    for (const [title, cents, url, key] of paid) {
+      const pay = entry(key).pay;
+      expect(
+        pay !== null && 'kind' in pay
+          ? [pay.kind, pay.amount_cents, pay.period, pay.source_url]
+          : pay,
+        key,
+      ).toEqual(['salary', cents, 'year', url]);
+      const o = office(statute, title);
+      expect(
+        [o.pay_kind, o.pay_amount_cents, o.pay_period, o.pay_max_cents, o.pay_max_period],
+        title,
+      ).toEqual(['salary', cents, 'year', null, null]);
+    }
+    expect(entry('gwinnett-county-board-of-education').pay).toEqual({ local: true });
+    const gwinnett = office(wave, 'Gwinnett County Board of Education Member, District 1');
+    expect([gwinnett.pay_kind, gwinnett.pay_amount_cents, gwinnett.pay_max_cents]).toEqual([
+      null,
+      null,
+      null,
     ]);
   });
 });

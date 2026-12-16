@@ -1,0 +1,531 @@
+# Kansas: special districts (PIPE-template-schema; a fragment of the folder data/templates/ks/).
+# Blocks in D-321's order: fire, water (each statutory water-district kind), hospital, soil and
+# water conservation, then every other kind, largest unit count first. Three kinds are elected by
+# the qualified electors of the district with a body the statute fixes: Water District No. 1 of
+# Johnson County, conservation districts and cemetery districts. Watershed districts are elected by
+# the district's qualified voters, but each district's petition sets the size of its board, so each
+# gets the placeholder office (no entry). Every other kind written here is elected by its members,
+# landowners or water right holders, or appointed, so its block is `elected: false` with the
+# section that says so. Kinds with no block (each falls to the placeholder office, PIPE-expand): drainage
+# districts (several acts with different electorates, which the listing does not tell apart),
+# hospital districts (each district chooses one of four methods of selecting its board, K.S.A.
+# 80-2508), improvement districts (an owner-petitioned district's directors are appointed until it
+# has 100 qualified electors, K.S.A. 19-2757) and library districts (each act sets its own board).
+schema_version: 1
+state: 'KS'
+calendar_pages:
+  - url: 'https://www.jocoelection.org/archive'
+    scope: 'special_district'
+    notes: 'Johnson County Election Office elections archive: each election page lists the Water District No. 1 of Johnson County positions on the ballot and the filing deadline.'
+special_districts:
+  # Fire: a fire benefit district near a city is governed by the township board or the township
+  # trustees (K.S.A. 80-1507). County fire districts are governed by the board of county
+  # commissioners or a board it appoints (K.S.A. 19-3601, 19-3612a, 19-3614) and township fire
+  # districts by the township board (K.S.A. 80-1514); the listing holds none of either.
+  - key: 'fire-benefit-district'
+    enabling_statute:
+      value: 'Benefit districts for fire-fighting service adjacent to or near cities'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch80/080_015_0007.html'
+      quote: 'Whenever fifty-one percent of the resident property owners of any territory adjacent to, or within a radius of seven miles of a city shall petition for the creation of a benefit district for the purposes of this act, it shall be the duty of the township boards of the townships in which said benefit district is located to organize such benefit district'
+      citation: 'K.S.A. 80-1507'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch80/080_015_0007.html'
+      quote: 'If said benefit district is located entirely within one township, the township board, and where said benefit district is located in two or more townships, the township trustees of said townships shall constitute the board of directors of said benefit district'
+      citation: 'K.S.A. 80-1507'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - '\bfire benefit district\b'
+    offices: []
+  # Water: Water District No. 1 of Johnson County, a water district under K.S.A. 19-3501 et seq.,
+  # whose seven board members are elected by the district's qualified electors in November of
+  # odd-numbered years, positions 1, 2, 6 and 7 in one election and 3, 4 and 5 in the next
+  # (K.S.A. 19-3505). Each stagger group is the statute's: 1991 and every fourth year for four
+  # seats, 1993 and every fourth year for three.
+  - key: 'johnson-county-water-district'
+    enabling_statute:
+      value: 'Water districts organized under K.S.A. 19-3501 et seq. in Miami, Franklin, Johnson and Wyandotte counties'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_035_0002.html'
+      quote: 'One or more water districts, for the purpose of this act, may be organized, created and established in the manner hereinafter provided in any territory located in Miami, Franklin, Johnson and Wyandotte counties.'
+      citation: 'K.S.A. 19-3502'
+    elected:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_035_0007.html'
+      quote: '(e) Qualified electors of any election precinct, the entirety of which is within the water district, shall be entitled to vote in such precinct and a separate list of their names need not be furnished.'
+      citation: 'K.S.A. 19-3507(e)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '^water district no\. 1 of johnson county$'
+    offices:
+      - key: 'johnson-county-water-district-board'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board Member'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_035_0005.html'
+            quote: '(b) From and after April 30, 1991, the governing body of the water district shall be composed of seven members.'
+            citation: 'K.S.A. 19-3505(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_035_0005.html'
+          quote: '(b) From and after April 30, 1991, the governing body of the water district shall be composed of seven members.'
+          citation: 'K.S.A. 19-3505(b)'
+        # K.S.A. 19-3505(b): "At the election held in 1991, positions numbered 1, 2, 6 and 7 shall be
+        # elected to four-year terms. At the election in 1993, positions numbered 3, 4 and 5 shall be
+        # elected to four-year terms."
+        stagger:
+          - group: 'A'
+            seats: 4
+            every: 4
+            first: 1991
+          - group: 'B'
+            seats: 3
+            every: 4
+            first: 1993
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_035_0005.html'
+          quote: "Members shall hold office from the second Monday in January following such member's election until four years thereafter and until a successor is elected and qualified."
+          citation: 'K.S.A. 19-3505(c)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_035_0005.html'
+          quote: "Members shall hold office from the second Monday in January following such member's election until four years thereafter and until a successor is elected and qualified."
+          citation: 'K.S.A. 19-3505(c)'
+        retention: null
+        schedule: 'ks_district_water_one'
+        track_set: 'ks_district_water_one'
+        partisan:
+          value: false
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_035_0005.html'
+          quote: 'All elections shall be nonpartisan and shall be called and conducted by the county election officer.'
+          citation: 'K.S.A. 19-3505(c)'
+        powers: []
+        # "Each member of the board shall receive a monthly salary in an amount determined by the
+        # board" (K.S.A. 19-3505(e)): set by the body.
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector in the water district'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_035_0005.html'
+            quote: 'The members of the board shall be qualified electors in the water district.'
+            citation: 'K.S.A. 19-3505(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Rural water districts: directors elected at the annual meeting of participating members, one
+  # vote each (a member electorate, so no public office).
+  - key: 'rural-water-district'
+    enabling_statute:
+      value: 'Rural water districts organized under K.S.A. 82a-612 et seq.'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch82a/082a_006_0012.html'
+      quote: '(a) "District" means a rural water district organized pursuant to this act;'
+      citation: 'K.S.A. 82a-612(a)'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch82a/082a_006_0026.html'
+      quote: 'For the purpose of election of board members and for such other purposes as the bylaws may prescribe, annual meetings of participating members shall be held by each district between January 1 and April 1 of each year following the year of incorporation of such district.'
+      citation: 'K.S.A. 82a-626(b)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+      name_patterns:
+        - '\brural water dis'
+    offices: []
+  # Public wholesale water supply districts: members appointed by the participating public agencies.
+  - key: 'public-wholesale-water-supply-district'
+    enabling_statute:
+      value: 'Public wholesale water supply districts under K.S.A. 19-3545 to 19-3556'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_035_0049.html'
+      quote: 'Upon the approval of the attorney general and filing with the secretary of state, the secretary of state shall declare the district organized and give it the corporate name of Public Wholesale Water Supply District Number ___.'
+      citation: 'K.S.A. 19-3549'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_035_0050.html'
+      quote: 'The governing body of the district shall consist of: (a) At least one and not more than two members appointed by each participating public agency'
+      citation: 'K.S.A. 19-3550'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '\bwholesale water supply district\b'
+    offices: []
+  # Water assurance districts: an organization of eligible water right holders, governed by
+  # representatives of the district members.
+  - key: 'water-assurance-district'
+    enabling_statute:
+      value: 'Water assurance districts under the water assurance program act'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch82a/082a_013_0031.html'
+      quote: '(c) "water assurance district" means an organization of eligible water right holders;'
+      citation: 'K.S.A. 82a-1331(c)'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch82a/082a_013_0040.html'
+      quote: 'The board shall be composed of not less than three nor more than nine representatives of the district members.'
+      citation: 'K.S.A. 82a-1340'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '\bwater assurance district\b'
+    offices: []
+  # Groundwater management districts: directors elected by eligible voters, who are owners of 40
+  # or more contiguous acres or users of an acre-foot or more of groundwater a year.
+  - key: 'groundwater-management-district'
+    enabling_statute:
+      value: 'Groundwater management districts under K.S.A. 82a-1020 et seq.'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch82a/082a_010_0020.html'
+      quote: 'It is, therefore, declared that in the public interest it is necessary and advisable to permit the establishment of groundwater management districts.'
+      citation: 'K.S.A. 82a-1020'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch82a/082a_010_0021.html'
+      quote: '(A) Is a landowner that owns, of record, any land, or any interest in land, comprising 40 or more contiguous acres located within the boundaries of the district and not within the corporate limits of any municipality; or'
+      citation: 'K.S.A. 82a-1021(a)(5)'
+    classifier:
+      function_names:
+        - '64 - IRRIGATION'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+      name_patterns:
+        - '\bgroundwater management district\b'
+    offices: []
+  # Irrigation districts: directors elected by the qualified owners of irrigable land.
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'Irrigation districts under K.S.A. 42-701 et seq.'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch42/042_007_0001.html'
+      quote: 'Irrigation districts may be formed in order to cooperate with the United States under the federal reclamation laws, heretofore or hereafter enacted'
+      citation: 'K.S.A. 42-701(a)'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch42/042_007_0006.html'
+      quote: '(g) (1) Until such time as assessments are made in the district pursuant to K.S.A. 42-715, and amendments thereto, those persons entitled to vote shall be "qualified owners of land" within the irrigation district, as such term is defined in K.S.A. 42-701, and amendments thereto, and who are otherwise qualified electors.'
+      citation: 'K.S.A. 42-706(g)'
+    classifier:
+      function_names:
+        - '64 - IRRIGATION'
+      name_patterns:
+        - '\birrigation district\b'
+    offices: []
+  # Watershed districts: directors elected by ballot at the annual meeting by the qualified voters,
+  # who are the district's qualified electors and nonresident owners of its land (K.S.A.
+  # 24-1202(j), 24-1211). The board is an odd number from three to 15 that each district's petition
+  # specifies (K.S.A. 24-1210), and each district's annual meeting falls on its own date, so no entry
+  # is written: every unit gets the placeholder office (PIPE-expand).
+  - key: 'watershed-district'
+    enabling_statute:
+      value: 'Watershed districts under the watershed district act'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch24/024_012_0001.html'
+      quote: 'This act shall be known as the watershed district act.'
+      citation: 'K.S.A. 24-1201'
+    elected:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch24/024_012_0011.html'
+      quote: 'Elections shall be by ballot. Qualified voters in attendance shall be entitled to vote at any such meeting.'
+      citation: 'K.S.A. 24-1211'
+    classifier:
+      function_names:
+        - '63 - FLOOD CONTROL'
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '51 - DRAINAGE'
+      name_patterns:
+        - '\bwatershed\b'
+    offices: []
+  # D-321: hospital districts next. No block: a hospital district's board is elected at the annual
+  # meeting, appointed by the political subdivisions, or elected at a November election, as each
+  # district chooses (K.S.A. 80-2508), so its units fall to the placeholder office (PIPE-expand).
+  # Then soil and water conservation: conservation districts, five supervisors elected by
+  # secret ballot of the qualified electors present at the annual meeting in January or February,
+  # on the date the supervisors set (K.S.A. 2-1907).
+  - key: 'conservation-district'
+    enabling_statute:
+      value: 'Conservation districts under the conservation districts law'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch02/002_019_0003.html'
+      quote: '(1) "District" or "conservation district" means a governmental subdivision of this state, and a public body corporate and politic, organized in accordance with the provisions of this act, for the purposes, with the powers, and subject to the restrictions hereinafter set forth.'
+      citation: 'K.S.A. 2-1903(1)'
+    elected:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch02/002_019_0007.html'
+      quote: 'At such meeting the supervisors shall make full and due report of their activities and financial affairs since the last annual meeting and shall conduct an election by secret ballot of all of the qualified electors of the district there present for the election of supervisors whose terms have expired.'
+      citation: 'K.S.A. 2-1907'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+      name_patterns:
+        - '\bconservation district\b'
+    offices:
+      - key: 'conservation-district-supervisors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Supervisor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch02/002_019_0007.html'
+            quote: 'The governing body of the district shall consist of five supervisors who are qualified electors residing within the district.'
+            citation: 'K.S.A. 2-1907'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch02/002_019_0007.html'
+          quote: 'The governing body of the district shall consist of five supervisors who are qualified electors residing within the district.'
+          citation: 'K.S.A. 2-1907'
+        # Three-year terms elected in turn (two, two and one), in years each district's first board
+        # set; no source read ties a seat to a year, and the schedule gives no contest.
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch02/002_019_0007.html'
+          quote: 'Successors to such persons shall be elected for terms of three years.'
+          citation: 'K.S.A. 2-1907'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ks_district_conservation_meeting'
+        track_set: 'ks_district_meeting'
+        # A secret ballot at the annual meeting; no section read says whether a party is named.
+        partisan: null
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch02/002_019_0007.html'
+          quote: 'A supervisor shall receive no compensation for services, but may be entitled to expenses, including traveling expenses, necessarily incurred in the discharge of duties.'
+          citation: 'K.S.A. 2-1907'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector residing within the district'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch02/002_019_0007.html'
+            quote: 'The governing body of the district shall consist of five supervisors who are qualified electors residing within the district.'
+            citation: 'K.S.A. 2-1907'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Then every other kind, largest unit count first.
+  # Cemetery districts (675 units): five directors elected by the qualified electors at the annual
+  # meeting, on the date the electors fixed at the meeting before (K.S.A. 17-1331, 17-1333,
+  # 17-1337). A cemetery district a city joins with townships is governed by the township trustees
+  # and the mayor (K.S.A. 17-1344); the listing does not tell the two apart, so such a district takes
+  # this entry as a local exception.
+  - key: 'cemetery-district'
+    enabling_statute:
+      value: 'Cemetery districts established under K.S.A. 17-1330 et seq.'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch17/017_013_0030.html'
+      quote: 'the board of county commissioners at its next regular meeting shall examine the petition, and upon finding that the petition is sufficient and in due form, shall enter an order in their proceedings establishing the cemetery district.'
+      citation: 'K.S.A. 17-1330(a)'
+    elected:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch17/017_013_0033.html'
+      quote: 'A majority of the electors present at said annual cemetery district meeting shall have authority to select a name for said cemetery district association; elect directors as provided for in K.S.A. 17-1331, who shall hold office as provided in K.S.A. 17-1333a'
+      citation: 'K.S.A. 17-1333'
+    classifier:
+      function_names:
+        - '02 - CEMETERIES'
+      name_patterns: []
+    offices:
+      - key: 'cemetery-district-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch17/017_013_0037.html'
+            quote: 'Such cemetery district shall be governed by a board of five directors.'
+            citation: 'K.S.A. 17-1337'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch17/017_013_0037.html'
+          quote: 'Such cemetery district shall be governed by a board of five directors.'
+          citation: 'K.S.A. 17-1337'
+        # Four-year terms elected in turn from the first annual meeting after 1973 (K.S.A. 17-1333a);
+        # each district's years are its own, and the schedule gives no contest.
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch17/017_013_0037.html'
+          quote: 'Thereafter, upon the expiration of the term of a director, a successor shall be elected for a term of four years.'
+          citation: 'K.S.A. 17-1337'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ks_district_cemetery_meeting'
+        track_set: 'ks_district_meeting'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in a county of the district or within 25 miles of its boundaries'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch17/017_013_0037.html'
+            quote: 'Directors shall reside either (1) in the county or counties in which such cemetery district is located or (2) within 25 miles of the cemetery district boundaries.'
+            citation: 'K.S.A. 17-1337'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Housing authorities (164 units): five commissioners appointed by the mayor or the board of
+  # county commissioners.
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'Municipal housing authorities under the municipal housing law'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch17/017_023_0041.html'
+      quote: 'Upon receiving the notice, the mayor or board of county commissioners shall appoint five (5) persons as commissioners of the authority created for said municipality.'
+      citation: 'K.S.A. 17-2341'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch17/017_023_0041.html'
+      quote: 'Upon receiving the notice, the mayor or board of county commissioners shall appoint five (5) persons as commissioners of the authority created for said municipality.'
+      citation: 'K.S.A. 17-2341'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - '\bhousing authority\b'
+    offices: []
+  # Regional systems of cooperating libraries (7 units): representatives selected by the
+  # participating library boards and appointed by the county commissioners.
+  - key: 'regional-library-system'
+    enabling_statute:
+      value: 'Regional systems of cooperating libraries'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_025_0047.html'
+      quote: 'The purpose of this act is for the state in cooperation with local libraries to provide adequate library services to all citizens of the state through the regional systems of cooperating libraries herein provided'
+      citation: 'K.S.A. 75-2547'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_025_0050.html'
+      quote: '(a) The system board shall consist of one or more representatives selected by each of the boards participating in the regional system, and one or more representatives appointed by the board of county commissioners of each county that is a part of the regional system'
+      citation: 'K.S.A. 75-2550(a)'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns:
+        - '\blibrar(y|ies) system\b'
+    offices: []
+  # Riverfront authorities (2 units): six members appointed by the mayor and the county commission.
+  - key: 'riverfront-authority'
+    enabling_statute:
+      value: 'Topeka/Shawnee County and Fort Scott/Bourbon County riverfront authorities'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_056_0011.html'
+      quote: '(a) The governing and administrative body of the authority shall be a board consisting of six members, to be known as the riverfront board.'
+      citation: 'K.S.A. 12-5611(a)'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_056_0011.html'
+      quote: '(c) Members of the board shall be appointed as follows: Three shall be appointed by the mayor with the approval of the council and three shall be appointed by the commission.'
+      citation: 'K.S.A. 12-5611(c)'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - '\briverfront authority\b'
+    offices: []
+  # Industrial districts (1 unit): directors elected by the owners and lessees of real estate in the
+  # district, one vote for each $10,000 of assessed valuation (a property electorate).
+  - key: 'industrial-district'
+    enabling_statute:
+      value: 'Industrial districts incorporated by the board of county commissioners'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_038_0001.html'
+      quote: 'the board of county commissioners of any county shall have the power, upon a proper petition being presented for that purpose, to incorporate, organize and enlarge industrial districts within such county in the manner provided by this act.'
+      citation: 'K.S.A. 19-3801'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_038_0014.html'
+      quote: 'each owner, corporate or otherwise, of real estate in the district, and each lessee, corporate or otherwise, of real estate in the district shall at such election be entitled to one vote for each ten thousand dollars of assessed valuation'
+      citation: 'K.S.A. 19-3814'
+    classifier:
+      function_names:
+        - '96 - FIRE PROTECTION AND WATER SUPPLY'
+      name_patterns:
+        - '\bindustrial district\b'
+    offices: []
+  # Municipal energy agencies (1 unit by name): directors selected as the creating agreement
+  # specifies, a majority from or chosen by the member cities' governing bodies.
+  - key: 'municipal-energy-agency'
+    enabling_statute:
+      value: 'Municipal energy agencies created by two or more cities'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_008_0085.html'
+      quote: 'any two or more cities may create a municipal energy agency for the purpose of planning, studying and developing supply, transmission and distribution facilities and programs'
+      citation: 'K.S.A. 12-885'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_008_0091.html'
+      quote: 'The directors shall be selected as specified in the agreement creating the agency, except that the method of selection shall require that a majority of the board of directors be members of the governing bodies of the member cities or be directly selected by and subject to removal at will by the members of such governing bodies.'
+      citation: 'K.S.A. 12-891'
+    classifier:
+      function_names:
+        - '92 - ELECTRIC POWER UTILITY'
+      name_patterns:
+        - '\bmunicipal energy agency\b'
+    offices: []
+  # Airport authorities (1 unit): directors appointed by the city, or by the county and the city.
+  - key: 'airport-authority'
+    enabling_statute:
+      value: 'Public airport authorities of certain cities and counties'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch27/027_003_0029.html'
+      quote: '(c) "authority" means a public airport authority created pursuant to this act;'
+      citation: 'K.S.A. 27-329(c)'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch27/027_003_0030.html'
+      quote: 'The board of directors of an authority shall be appointed within twenty (20) days after the adoption of the provisions of this act, and shall consist of two members appointed by the governing body of the county, who shall be residents of the county residing outside the corporate limits of the city, and three members appointed by the mayor with the approval of the governing body of the city who shall be residents of the city.'
+      citation: 'K.S.A. 27-330(b)'
+    classifier:
+      function_names:
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bairport authority\b'
+    offices: []
+  # The Horsethief reservoir benefit district (1 unit): an appointed governing board.
+  - key: 'horsethief-reservoir-benefit-district'
+    enabling_statute:
+      value: 'The Horsethief reservoir benefit district of Finney, Ford, Gray and Hodgeman counties'
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch82a/082a_022_0002.html'
+      quote: '(c) "district" means the horsethief reservoir benefit district created pursuant to this act, the boundaries of which shall include all property located within the boundaries of Finney, Ford, Gray and Hodgeman counties;'
+      citation: 'K.S.A. 82a-2202(c)'
+    elected:
+      value: false
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch82a/082a_022_0004.html'
+      quote: '(1) Four members to be appointed one each by the board of county commissioners of the four counties in the district;'
+      citation: 'K.S.A. 82a-2204(a)(1)'
+    classifier:
+      function_names:
+        - '61 - PARKS AND RECREATION'
+      name_patterns:
+        - '\bhorsethief reservoir\b'
+    offices: []

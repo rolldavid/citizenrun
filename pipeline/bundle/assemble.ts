@@ -34,6 +34,7 @@ import type { Fact } from '../lib/facts.ts';
 import { PARTY_LABEL_RANK, normaliseParty, partyName } from '../lib/party.ts';
 import type { PartyAliases, PrintedPartyLabel } from '../lib/party.ts';
 import type { StageId, StageMeta } from '../lib/runner.ts';
+import { stateElections } from '../stages/shared/elections-io.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
 import { appendAll } from '../lib/arrays.ts';
@@ -99,7 +100,10 @@ export type AssembledState = {
   /** The facts whose rows exist in the state's rows. */
   readonly facts: readonly Fact[];
   readonly origins: OriginIndex;
-  /** This step's counts for the coverage stats (`holder_office_missing`, `fact_row_missing`). */
+  /**
+   * This step's counts for the coverage stats (`holder_office_missing`, `holder_left_to_local`,
+   * `fact_row_missing`, `known_elections_superseded`).
+   */
   readonly counts: Readonly<Record<string, number>>;
 };
 
@@ -261,7 +265,12 @@ function assembleState(input: StateInputs): {
   assets: AssetRow[];
 } {
   const origins: Origins = new Map();
-  const counts = { holder_office_missing: 0, fact_row_missing: 0 };
+  const counts = {
+    holder_office_missing: 0,
+    holder_left_to_local: 0,
+    fact_row_missing: 0,
+    known_elections_superseded: 0,
+  };
   const { base, known, coops, expand, deadlines, people: s09 } = input;
   const rows = emptyRows();
 
@@ -287,8 +296,11 @@ function assembleState(input: StateInputs): {
     ...record(origins, 'offices', expand.offices, 's04-expand', expand.meta),
   ];
   rows.office_powers = [...known.office_powers, ...coops.office_powers, ...expand.office_powers];
+  // Stage 2's elections of an office stage 4 dates are left out (D-940, `stateElections`).
+  const elections = stateElections(known.elections, expand.elections);
+  counts.known_elections_superseded = elections.superseded;
   rows.elections = [
-    ...record(origins, 'elections', known.elections, 's02-known', known.meta),
+    ...record(origins, 'elections', elections.known, 's02-known', known.meta),
     ...record(origins, 'elections', expand.elections, 's04-expand', expand.meta),
   ];
   rows.filing_tracks = record(
@@ -344,11 +356,17 @@ function assembleState(input: StateInputs): {
   );
 
   // Stage 9b's local holders beside stage 9's (PIPE-local-bodies): a holder of an office in the
-  // bundle, and the person it names; a person key another stage already wrote keeps that row.
+  // bundle, and the person it names; a person key another stage already wrote keeps that row. A
+  // holder key another stage also wrote is stage 9b's, which merged it with its other sources (B4):
+  // stage 9 leaves such a holder to stage 9b only when its output is newer than stage 9b's.
   const local = input.local;
   if (local !== undefined) {
     const localHolders = local.officeholders.filter((holder) => officeKeys.has(holder.office_key));
     counts.holder_office_missing += local.officeholders.length - localHolders.length;
+    const localKeys = new Set(localHolders.map((holder) => holder.source_key));
+    const before = rows.officeholders.length;
+    rows.officeholders = rows.officeholders.filter((holder) => !localKeys.has(holder.source_key));
+    counts.holder_left_to_local = before - rows.officeholders.length;
     const written = new Set(rows.people.map((person) => person.source_key));
     const named = new Set(localHolders.map((holder) => holder.person_key));
     const localPeople = local.people.filter(
@@ -414,12 +432,14 @@ function assembleState(input: StateInputs): {
   const facts: Fact[] = [];
   // Stage 6's office facts reach the merge as ordinary facts (PIPE-confidence ranks them).
   // Stage 7's cash facts on officeholders and stage 11's lean facts on districts likewise, and
-  // stage 8's list facts on offices and officeholders (D-325).
+  // stage 8's list facts on offices and officeholders (D-325), and stage 7's party electorates
+  // on party committee offices (R-037).
   for (const fact of [
     ...coops.facts,
     ...deadlines.facts,
     ...(input.extractFacts ?? []),
     ...(input.money?.facts ?? []),
+    ...(input.registration?.facts ?? []),
     ...(input.lean?.facts ?? []),
     ...(input.filings?.facts ?? []),
     ...(input.local?.facts ?? []),

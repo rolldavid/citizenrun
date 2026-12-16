@@ -1,0 +1,12 @@
+{
+  "url": "https://files.hawaii.gov/elections/files/results/2018/primary/media.txt",
+  "fetchedAt": "2026-12-14T15:30:00.000Z",
+  "sha256": "7f1c2e05cb95759d27278e138520fa8bd49d761ac5a83d85b6ac95ab3d124c1b",
+  "contentType": "text/plain; charset=UTF-8",
+  "originalSha256": "d9543846b98c6a41af29a896dcab82bbc4f2ba20d7144f4a0b8680f6710ec279",
+  "transformations": [
+    "kept the header line and every row of two contests, unchanged and in file order",
+    "contest 2 (U.S. Senator - D) and contest 135 (Mayor, County of Kauai)",
+    "CRLF line ends converted to LF, as the repository stores text files with LF"
+  ]
+}

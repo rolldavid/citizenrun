@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 14:18:11.157936+00",
+      "2024-10-04 16:42:33.180211+00",
+      "{}",
+      "ocd-vote/76f3704a-990f-42a2-adc0-6815cabd4e08",
+      "",
+      "PASSAGE TO BE ENGROSSED",
+      "{passage}",
+      "2023-03-30",
+      "pass",
+      "ocd-bill/000d4edc-5bc4-483d-a3ad-a2800633ff3f",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280085774&chamber=House&serialnumber=22"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fca1d6e7-2073-4ae4-9084-69332785a663",
+        "yes",
+        "79",
+        "ocd-vote/76f3704a-990f-42a2-adc0-6815cabd4e08"
+      ],
+      [
+        "7748dace-2d83-42c3-8ab0-d62b979fd739",
+        "no",
+        "61",
+        "ocd-vote/76f3704a-990f-42a2-adc0-6815cabd4e08"
+      ],
+      [
+        "ace747c1-dceb-4e63-b239-95096a4a1e24",
+        "other",
+        "10",
+        "ocd-vote/76f3704a-990f-42a2-adc0-6815cabd4e08"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-02 01:25:38.325629+00",
+      "2023-08-17 18:01:23.357281+00",
+      "{\"ld_number\": \"LD 424\"}",
+      "ocd-bill/000d4edc-5bc4-483d-a3ad-a2800633ff3f",
+      "LD 424",
+      "An Act Making Certain Appropriations And Allocations And Changing Certain Provisions Of The Law Necessary To The Proper Operations Of State Government",
+      "{bill}",
+      "{\"BIENNIAL BUDGET\",FY22-23,\"GENERAL FUND\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-02-02",
+      "2023-03-31",
+      "Signed by Governor",
+      "2023-03-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b465ac0c-7c0a-49ac-a9b3-69dabc02f2bd",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/000d4edc-5bc4-483d-a3ad-a2800633ff3f",
+        "{}",
+        ""
+      ],
+      [
+        "2fb90d14-b71f-4c20-9e44-d0b91bfea648",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/000d4edc-5bc4-483d-a3ad-a2800633ff3f",
+        "{}",
+        ""
+      ],
+      [
+        "2c579c8a-480b-41ad-9bde-3db3061a2eeb",
+        "Final Disposition",
+        "",
+        "ocd-bill/000d4edc-5bc4-483d-a3ad-a2800633ff3f",
+        "{}",
+        ""
+      ],
+      [
+        "91350e26-d92e-43fb-b1e1-f6de8e7d6606",
+        "Chaptered Law",
+        "",
+        "ocd-bill/000d4edc-5bc4-483d-a3ad-a2800633ff3f",
+        "{}",
+        ""
+      ],
+      [
+        "c1cf227d-d281-43bf-b052-51ce26460e1f",
+        "Status In Committee",
+        "",
+        "ocd-bill/000d4edc-5bc4-483d-a3ad-a2800633ff3f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

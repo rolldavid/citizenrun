@@ -12,6 +12,12 @@ import { readDelimited } from '../lib/csv.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { CONGRESS_DATASET, LEGISLATORS_FILE, loadLegislators } from '../sources/congress.ts';
+import {
+  CONGRESS_TERMS_DATASET,
+  LEGISLATORS_HISTORICAL_FILE,
+  parsePastCongress,
+} from '../sources/congress-terms.ts';
+import type { PastCongressMember } from '../sources/congress-terms.ts';
 import { DatasetFileMissingError } from '../sources/dataset.ts';
 
 const PersonRowSchema = z.looseObject({ source_key: SourceKeySchema });
@@ -86,20 +92,29 @@ export async function loadPublishedPeopleKeys(
 
 const DATASET_EDITION = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$/;
 
-/** The text of the newest stored edition of the legislators file; downloads today's when none is stored. */
-async function newestLegislatorsText(ctx: RunContext): Promise<string> {
-  const prefix = bucketKeys.datasetPrefix(CONGRESS_DATASET);
+/** The newest stored edition of a dataset whose folder holds `file`; null when none does. */
+async function newestEdition(
+  ctx: RunContext,
+  dataset: string,
+  file: string,
+): Promise<string | null> {
+  const prefix = bucketKeys.datasetPrefix(dataset);
   const editions: string[] = [];
   for await (const info of ctx.bucket.list(prefix)) {
     const rest = info.key.slice(prefix.length).split('/');
-    const [edition = '', file = ''] = rest;
-    if (rest.length === 2 && file === LEGISLATORS_FILE && DATASET_EDITION.test(edition)) {
+    const [edition = '', name = ''] = rest;
+    if (rest.length === 2 && name === file && DATASET_EDITION.test(edition)) {
       editions.push(edition);
     }
   }
   editions.sort();
-  const newest = editions.at(-1);
-  if (newest === undefined) {
+  return editions.at(-1) ?? null;
+}
+
+/** The text of the newest stored edition of the legislators file; downloads today's when none is stored. */
+async function newestLegislatorsText(ctx: RunContext): Promise<string> {
+  const newest = await newestEdition(ctx, CONGRESS_DATASET, LEGISLATORS_FILE);
+  if (newest === null) {
     return (await loadLegislators(ctx)).text;
   }
   const key = bucketKeys.dataset(CONGRESS_DATASET, newest, LEGISLATORS_FILE);
@@ -114,18 +129,64 @@ const BIOGUIDE = /^[A-Z]\d{6}$/;
 const LIS = /^S\d{3}$/;
 const ICPSR = /^[1-9]\d{0,7}$/;
 
+export type LegislatorIds = {
+  bioguideByLis: ReadonlyMap<string, string>;
+  bioguideByIcpsr: ReadonlyMap<number, string>;
+};
+
+/**
+ * The newest stored edition of `legislators-historical.yaml`, which the people stage downloads
+ * (D-1024); null when none is stored. It is never downloaded here.
+ */
+async function newestPastLegislatorsText(ctx: RunContext): Promise<string | null> {
+  const newest = await newestEdition(ctx, CONGRESS_TERMS_DATASET, LEGISLATORS_HISTORICAL_FILE);
+  if (newest === null) return null;
+  const bytes = await ctx.bucket.getBytes(
+    bucketKeys.dataset(CONGRESS_TERMS_DATASET, newest, LEGISLATORS_HISTORICAL_FILE),
+  );
+  return bytes === null ? null : new TextDecoder('utf-8').decode(bytes);
+}
+
 /**
  * The Senate's `lis_member_id` and Voteview's `icpsr` to bioguide ids, from the newest edition of
  * the `congress-legislators` dataset. Its reader does not expose either column, so they are read
  * here; a file without `bioguide_id`, `lis_id` or `icpsr_id` fails naming the column. A row with an
  * empty or malformed id gives no entry for that id.
+ *
+ * The past members of `legislators-historical.yaml` whose terms reach 2017-01-03 add their LIS and
+ * ICPSR ids, so a former senator's vote maps (D-1024); the current file wins where both name an id.
+ * When no edition of that file is stored, or it does not parse, one
+ * `records.past_legislators_missing` line is written and the current ids alone are returned.
  */
-export async function loadLegislatorIds(ctx: RunContext): Promise<{
-  bioguideByLis: ReadonlyMap<string, string>;
-  bioguideByIcpsr: ReadonlyMap<number, string>;
-}> {
-  const textValue = await newestLegislatorsText(ctx);
-  return parseLegislatorIds(textValue);
+export async function loadLegislatorIds(ctx: RunContext): Promise<LegislatorIds> {
+  const current = await parseLegislatorIds(await newestLegislatorsText(ctx));
+  const pastText = await newestPastLegislatorsText(ctx);
+  if (pastText === null) {
+    ctx.log.warn('records.past_legislators_missing', { reason: 'no_edition' });
+    return current;
+  }
+  const past = parsePastCongress(pastText);
+  if (!past.ok) {
+    ctx.log.warn('records.past_legislators_missing', { reason: 'unreadable' });
+    return current;
+  }
+  return withPastIds(current, past.members);
+}
+
+/** The current ids with the past members' LIS and ICPSR ids added where the current file has none. */
+export function withPastIds(
+  current: LegislatorIds,
+  past: readonly PastCongressMember[],
+): LegislatorIds {
+  const bioguideByLis = new Map<string, string>();
+  const bioguideByIcpsr = new Map<number, string>();
+  for (const member of past) {
+    if (member.ids.lis !== null) bioguideByLis.set(member.ids.lis, member.bioguide);
+    if (member.ids.icpsr !== null) bioguideByIcpsr.set(member.ids.icpsr, member.bioguide);
+  }
+  for (const [lis, bioguide] of current.bioguideByLis) bioguideByLis.set(lis, bioguide);
+  for (const [icpsr, bioguide] of current.bioguideByIcpsr) bioguideByIcpsr.set(icpsr, bioguide);
+  return { bioguideByLis, bioguideByIcpsr };
 }
 
 /** The two id maps of one legislators file's text (see loadLegislatorIds). */

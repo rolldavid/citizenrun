@@ -10,6 +10,7 @@ import { fixtureOffice, runStateRulesSuite } from '../../testing/check-fixtures.
 import type { RuleDeclaration } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { OfficeRef, TrackKind } from '../../types.ts';
+import { idRules } from '../id.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   FIRST_SERVED_DATE,
@@ -378,5 +379,71 @@ describe('Idaho courts part', () => {
         contest: { date: '2024-05-21', kind: 'primary', party: null },
       }),
     ).toBeNull();
+  });
+});
+
+describe('Idaho statute pass, court rules', () => {
+  // The registered module (Idaho's holidays of 73-108) on the court offices, checked against the
+  // Secretary of State's calendars the fixtures record.
+  const fixtureCase = (id: string) => {
+    const found = ID_COURTS_FIXTURES.flatMap((f) => f.cases).find((c) => c.id === id);
+    if (found === undefined) {
+      throw new Error(`no fixture case ${id}`);
+    }
+    return found;
+  };
+
+  it('retention contests are retention', () => {
+    // A magistrate whose derived cycle anchors 2026 (the 2026 calendar's magistrate filing window).
+    const outs = idRules.contests({ office: magistrate, year: 2026 });
+    expect(outs.map((c) => [c.date, c.kind, c.party, c.electsOutright])).toEqual([
+      ['2026-11-03', 'retention', null, false],
+    ]);
+    const tracks = idRules.filingTracks({
+      office: magistrate,
+      contest: { date: '2026-11-03', kind: 'retention', party: null },
+    });
+    expect(
+      tracks.map((t) => ({
+        track: t.track,
+        opensOn: t.opensOn?.value,
+        closesOn: t.closesOn.value,
+        closesTime: t.closesTime?.value,
+      })),
+    ).toEqual(fixtureCase('id-2026-magistrate-filing').expect);
+    // The magistrate files the declaration to succeed himself with the county clerk (1-2220).
+    expect(tracks[0]?.whereToFile?.citation.citation).toBe('Idaho Code § 1-2220');
+  });
+
+  it('no retention without an anchored year', () => {
+    // No source anchors a magistrate's year but the office's own cycle (D-923): without it, none.
+    for (let year = 2022; year <= 2040; year++) {
+      expect(idRules.contests({ office: magistrateNoCycle, year }), String(year)).toEqual([]);
+    }
+    // With its cycle, the years between its four-year terms have none either.
+    expect(idRules.contests({ office: magistrate, year: 2028 })).toEqual([]);
+  });
+
+  it('judicial contests follow their cycle', () => {
+    // 34-616(1): district judges at the primary of 1974 and every fourth year after.
+    expect(idRules.contests({ office: district, year: 2026 }).map((c) => c.kind)).toEqual([
+      'primary',
+      'general',
+    ]);
+    expect(idRules.contests({ office: district, year: 2028 })).toEqual([]);
+    expect(
+      idRules
+        .filingTracks({
+          office: district,
+          contest: { date: '2026-05-19', kind: 'primary', party: null },
+        })
+        .map((t) => [t.track, t.opensOn?.value, t.closesOn.value]),
+    ).toEqual(
+      fixtureCase('id-2026-district-judge-filing').expect.map((e) => [
+        e.track,
+        e.opensOn,
+        e.closesOn,
+      ]),
+    );
   });
 });

@@ -1,0 +1,10 @@
+--
+-- Fixture: synthetic rows in the restored-table form. Not real data.
+--
+
+COPY public.opencivicdata_billsource (id, bill_id, url) FROM stdin;
+1	ocd-bill/00000000-0000-4000-8000-0000000000b2	https://legislature.example/zz/bills/hb20
+2	ocd-bill/00000000-0000-4000-8000-0000000000b3	https://legislature.example/zz/bills/sb3
+3	ocd-bill/00000000-0000-4000-8000-0000000000b4	https://legislature.example/zz/bills/hb40
+4	ocd-bill/00000000-0000-4000-8000-0000000000b1	https://legislature.example/zz/bills/hb1
+\.

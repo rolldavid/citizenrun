@@ -1,0 +1,11 @@
+{
+  "url": "https://www.ri.gov/election/results/2018/statewide_primary/data/ripri2018l.zip",
+  "fetchedAt": "2026-12-14T16:02:00.000Z",
+  "sha256": "3bb87395016ececbe4e7b1b227babdca668db309942cf5a5147f514c092c33bf",
+  "contentType": "application/zip",
+  "originalSha256": "ad03f3002fd649103386f15b29e3d9ccaffc7f63d51efbfd693625cb3759b60a",
+  "transformations": [
+    "rewrote the zip with two of its three entries, each with its own date: ripri2018l.asc and an emptied __MACOSX entry",
+    "ripri2018l.asc keeps, unchanged and in file order, every line of contests 0442, 0444 and 0445; the __MACOSX folder entry was dropped"
+  ]
+}

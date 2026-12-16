@@ -1,0 +1,21 @@
+{
+  "state": "WV",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2022,2024],
+  "groups": 1002,
+  "years": {"2022":{"groups":625,"placed":109},"2024":{"groups":377,"placed":113}},
+  "unplaced": {"ballot":{"no_rule":284},"local":{"no_rule":351},"state":{"no_rule":144},"court_district":{"no_rule":1}},
+  "families": [
+    {"source":"medsl","year":2022,"kind":"general","office_text":"ASSESSOR","district_text":null,"jurisdiction_text":"GRANT","county_fips":"54023","class":"local","groups":57,"key":"WV|census:136370|county-assessor|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"CIRCUIT CLERK","district_text":null,"jurisdiction_text":"BARBOUR","county_fips":"54001","class":"local","groups":55,"key":"WV|census:176927|county-row-other|all"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"PROSECUTING ATTORNEY","district_text":null,"jurisdiction_text":"LINCOLN","county_fips":"54043","class":"local","groups":55,"key":"WV|census:225528|district-attorney|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY COMMISSIONER","district_text":null,"jurisdiction_text":"BARBOUR","county_fips":"54001","class":"local","groups":52,"key":"WV|census:176927|county-commission|all"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"NONPARTISAN BOARD OF EDUCATION","district_text":null,"jurisdiction_text":"MINGO","county_fips":"54059","class":"local","groups":3,"key":"WV|census:115017|school-board|all"}
+  ],
+  "units": [
+    {"key":"census:115017","kind":"school_district","name":"Mingo County School District","county_geoids":["54059"],"active":true},
+    {"key":"census:136370","kind":"county","name":"Grant County","county_geoids":["54023"],"active":true},
+    {"key":"census:176927","kind":"county","name":"Barbour County","county_geoids":["54001"],"active":true},
+    {"key":"census:225528","kind":"county","name":"Lincoln County","county_geoids":["54043"],"active":true}
+  ]
+}

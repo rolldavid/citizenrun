@@ -1,4 +1,6 @@
+import { districtMapModel } from '@/lib/view-models/district-map';
 import type {
+  MapMeta,
   OfficeCandidateView,
   Issue,
   OfficeDetail,
@@ -14,6 +16,7 @@ import type { FieldReportState } from '../data/use-field-report';
 import type { OfficeReadyData, OfficeSocialKey } from './office.types';
 
 export type OfficeBuildInput = {
+  meta?: MapMeta | null;
   office: OfficeDetail;
   issues: readonly Issue[];
   signedIn: boolean;
@@ -34,7 +37,7 @@ export type OfficeBuildInput = {
     onSelectIssue: (issueId: string) => void;
     onOpenSource: (url: string) => void;
     onRefresh: () => void;
-    onOpenMap: (office: OfficeDetail) => void; // MAP-mini-map: opens Explore's map on the office's district
+    onOpenMap: (slug: string) => void; // MAP-mini-map: opens Explore's map on the office's district
   };
 };
 
@@ -107,15 +110,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
       holder,
       entry: personEntry(holder.person),
     })),
-    // MAP-mini-map: an office with no outline has no district to open the map on.
-    mapRow: {
-      onOpen:
-        office.outline !== null
-          ? () => {
-              callbacks.onOpenMap(office);
-            }
-          : null,
-    },
+    where: districtMapModel(office, input.meta ?? null, callbacks.onOpenMap),
     fieldReport: input.signedIn
       ? {
           status: fieldReport.status,

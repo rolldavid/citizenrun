@@ -254,6 +254,7 @@ const REFERENCES: readonly Reference[] = [
     nullable: false,
   },
   { file: 'committee_memberships', field: 'person_key', target: 'people', nullable: false },
+  { file: 'office_pay_years', field: 'office_key', target: 'offices', nullable: false },
   // A resolution names an office of this bundle (PIPE-loader-field-reports).
   { file: 'field_report_resolutions', field: 'office_key', target: 'offices', nullable: false },
 ];

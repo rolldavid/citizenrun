@@ -94,18 +94,43 @@ export function nextReachability(
 /** Gathered links of one subject, kind and URL, the first by T-campaign_links source order kept. */
 export type MergedLink = GatheredLink & { readonly secondSourceUrl: string | null };
 
-/** Pure: one link per (subject, kind, URL); the first source kind in T-campaign_links order wins (stable within a kind). */
+/**
+ * A URL without its query and fragment: the links of one subject and kind that differ only there
+ * (a donate page's amount buttons, a tracking parameter) are one link.
+ */
+export function linkKey(url: string): string {
+  const parsed = new URL(url);
+  parsed.search = '';
+  parsed.hash = '';
+  return parsed.href;
+}
+
+/**
+ * Pure: one link per (subject, kind, URL without its query). The first source kind in
+ * T-campaign_links order wins; within a kind a URL with no query comes before one with a query,
+ * and otherwise the first gathered is kept.
+ */
 export function mergeLinks(links: readonly GatheredLink[]): MergedLink[] {
   const ordered = links
-    .map((link, index) => ({ link, index }))
+    .map((link, index) => {
+      const parsed = new URL(link.url);
+      return {
+        link,
+        key: linkKey(link.url),
+        bare: parsed.search === '' && parsed.hash === '',
+        index,
+      };
+    })
     .sort(
       (a, b) =>
         SOURCE_KIND_ORDER.indexOf(a.link.sourceKind) -
-          SOURCE_KIND_ORDER.indexOf(b.link.sourceKind) || a.index - b.index,
+          SOURCE_KIND_ORDER.indexOf(b.link.sourceKind) ||
+        Number(b.bare) - Number(a.bare) ||
+        a.index - b.index,
     );
   const out = new Map<string, MergedLink>();
-  for (const { link } of ordered) {
-    const id = `${link.subjectKey}\n${link.kind}\n${link.url}`;
+  for (const { link, key } of ordered) {
+    const id = `${link.subjectKey}\n${link.kind}\n${key}`;
     const kept = out.get(id);
     if (kept === undefined) {
       out.set(id, { ...link, secondSourceUrl: null });

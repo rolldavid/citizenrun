@@ -1,0 +1,11 @@
+{
+  "url": "https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/NVQYMG",
+  "fetchedAt": "2026-12-14T15:00:54.000Z",
+  "sha256": "50c8544645b2fd2e094a2d88bc6106835f61359c87cdd483a83d6f3262551540",
+  "contentType": "application/json",
+  "originalSha256": "cfd19967752d936492f7c8c71cc7b234ea168992399688d68fc3659e5847f636",
+  "transformations": [
+    "the Dataverse dataset metadata of the 2018 by-state release",
+    "kept status, the dataset and version guestbookId, releaseTime, versionNumber, versionMinorNumber and each file's id, filename, originalFileName and md5"
+  ]
+}

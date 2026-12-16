@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 00:12:18.835048+00",
+      "2026-10-27 00:12:18.83507+00",
+      "{}",
+      "ocd-vote/b42e859e-2958-487a-a8d7-b6d6e2a140bb",
+      "134",
+      "Adoption of the amendment previously recommended by the committee on ways and means substituting a new draft with the same title (senate, no. 2945), and pending the main question on ordering the bill to a third reading, mr. tarr moved to amend the pending new draft by striking, in line 16, “175,000 miles” and by inserting in place thereof the following:- “150,000 miles”. after remarks, the amendment was rejected. the ways and means amendment was then adopted. the bill (senate, no. 2945) was then ordered to a third reading and read a third time. the question on passing the bill to be engrossed",
+      "{passage}",
+      "2026-02-12",
+      "pass",
+      "ocd-bill/7a979912-7d61-4ab0-bc82-486d9a05616a",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "259c86c2-e146-49fd-8d89-9b9a4baf4388",
+        "yes",
+        "38",
+        "ocd-vote/b42e859e-2958-487a-a8d7-b6d6e2a140bb"
+      ],
+      [
+        "96139829-3308-4552-99b3-29ee275a23f1",
+        "no",
+        "0",
+        "ocd-vote/b42e859e-2958-487a-a8d7-b6d6e2a140bb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-06 00:01:33.545185+00",
+      "2026-03-17 23:47:41.296019+00",
+      "{}",
+      "ocd-bill/7a979912-7d61-4ab0-bc82-486d9a05616a",
+      "S 2945",
+      "An Act modernizing protections for consumers in automobile transactions",
+      "{bill}",
+      "{}",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2026-02-05",
+      "2026-02-17",
+      "Read; and referred to the committee on House Ways and Means",
+      "2026-02-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f84a53df-13a3-47a8-b1ed-8661dbadbb08",
+        "Bill Text",
+        "",
+        "ocd-bill/7a979912-7d61-4ab0-bc82-486d9a05616a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

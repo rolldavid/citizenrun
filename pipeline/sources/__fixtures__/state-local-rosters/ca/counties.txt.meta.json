@@ -1,0 +1,12 @@
+{
+  "url": "https://admin.cdn.sos.ca.gov/ca-roster/2026/counties.pdf",
+  "fetchedAt": "2026-12-14T15:02:00.000Z",
+  "sha256": "a4470d4a7f4e8a77a2a610ec234361720c0f4a98ddf4328db27031dc54af4236",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "d948e80bc0a2a60819328c2ed909e72faf2fb58d9ca074ca75ce500535731ff8",
+  "transformations": [
+    "the PDF text layer as unpdf extracts it, pages joined with a form feed",
+    "cut to the Alameda and Alpine entries and the start of Amador",
+    "email addresses replaced with office@example.test and phone numbers with 555 numbers"
+  ]
+}

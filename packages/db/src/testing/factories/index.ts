@@ -138,8 +138,33 @@ export {
   tileVersionOf,
 } from './bundles.ts';
 export type { BundleChangeOverrides } from './bundles.ts';
-export { insertSearchLogRow, makeSearchLogRow } from './feed.ts';
-export type { SearchLogRowOverrides } from './feed.ts';
+export {
+  ensureMonthPartition,
+  insertFeedEvent,
+  insertFeedFeature,
+  insertFeedHide,
+  insertFeedSeen,
+  insertFeedSnapshot,
+  insertModelVersion,
+  insertSearchLogRow,
+  insertSuggestion,
+  insertUserAffinity,
+  makeFeedEvent,
+  makeFeedFeature,
+  makeFeedHide,
+  makeFeedSeen,
+  makeFeedSnapshot,
+  makeModelVersion,
+  makeSearchLogRow,
+  makeSuggestion,
+  makeUserAffinity,
+} from './feed.ts';
+export type {
+  FeedEventOverrides,
+  FeedFeatureOverrides,
+  FeedSnapshotOverrides,
+  SearchLogRowOverrides,
+} from './feed.ts';
 export {
   insertAdminAction,
   insertBookmark,

@@ -354,3 +354,171 @@ describe('Idaho, the merged template', () => {
     }
   });
 });
+
+// The statute pass (D-942, D-950) on the merged folder: one value each family wrote in its fragment,
+// read on the merged expansion over that family's saved units. Every expected value is written by
+// hand from the fragments and the cited sections.
+describe('Idaho statute pass, merged', () => {
+  const LAW = 'https://legislature.idaho.gov/statutesrules';
+  const FIRST_MONDAY_NEXT_JANUARY = {
+    month: 1,
+    day: null,
+    nth_weekday: { n: 1, weekday: 'mon' },
+    year_offset: 1,
+  };
+
+  type PowerRow = [string, number, string | null];
+
+  /** The office's power rows as `[power, relevance, source]`, by power id. */
+  function powersOf(run: PilotRun, slug: string): PowerRow[] {
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url])
+      .sort(byFirst);
+  }
+
+  function quoteOf(run: PilotRun, slug: string, power: string): string | null | undefined {
+    return run.expand.officePowers.find((p) => p.office_key === slug && p.power_id === power)
+      ?.quote;
+  }
+
+  /** The template output's entry of that key, wherever the fragment put it. */
+  function entryOf(run: PilotRun, key: string) {
+    const { template } = run.template;
+    return [
+      ...template.government_types.flatMap((g) => g.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((b) => b.offices),
+    ].find((e) => e.key === key);
+  }
+
+  it("statewide: the Governor's powers", () => {
+    // Const. art. IV, sec. 10 and art. IX, sec. 7; 33-102(1), 59-1304(1), 61-201, 47-314(1),
+    // 41-202(2): the veto, the land board seat, and the appointments of the boards that decide.
+    const run = capture('statewide');
+    const governor = officeByTitle(run, STATE, 'Governor of Idaho');
+    expect(powersOf(run, governor.slug)).toEqual([
+      ['insurance-rate-review', 1, `${LAW}/idstat/Title41/T41CH2/SECT41-202/`],
+      ['oil-gas-permits', 1, `${LAW}/idstat/Title47/T47CH3/SECT47-314/`],
+      ['pension-investment', 1, `${LAW}/idstat/Title59/T59CH13/SECT59-1304/`],
+      ['state-education-policy', 1, `${LAW}/idstat/Title33/T33CH1/SECT33-102/`],
+      ['state-land-leasing', 2, `${LAW}/idconst/ArtIX/Sect7/`],
+      ['state-legislation', 2, `${LAW}/idconst/ArtIV/Sect10/`],
+      ['utility-rates', 1, `${LAW}/idstat/Title61/T61CH2/SECT61-201/`],
+    ]);
+    expect(quoteOf(run, governor.slug, 'utility-rates')).toBe(
+      'The commission shall be comprised of three (3) members appointed by the governor, with the approval of the senate.',
+    );
+  });
+
+  it("counties: Ada County's sheriff and prosecuting attorney", () => {
+    // 31-2202(6) and 31-2604(2).
+    const run = capture('counties');
+    const sheriff = officeByTitle(run, ADA_COUNTY, 'Ada County Sheriff');
+    expect(powersOf(run, sheriff.slug)).toEqual([
+      ['jail-and-patrol', 3, `${LAW}/idstat/Title31/T31CH22/SECT31-2202/`],
+    ]);
+    expect(quoteOf(run, sheriff.slug, 'jail-and-patrol')).toBe(
+      'Take charge of and keep the county jail and the prisoners therein.',
+    );
+    const prosecutor = officeByTitle(run, ADA_COUNTY, 'Ada County Prosecuting Attorney');
+    expect(powersOf(run, prosecutor.slug)).toEqual([
+      ['charging-decisions', 3, `${LAW}/idstat/Title31/T31CH26/SECT31-2604/`],
+    ]);
+  });
+
+  it("municipal: Eagle's mayor, and no rows on the council's placeholder", () => {
+    // 50-611: the mayor's veto of an ordinance (zoning and the appropriation are ordinances).
+    const run = capture('municipal');
+    const mayor = officeByTitle(run, EAGLE, 'Eagle city Mayor');
+    expect(powersOf(run, mayor.slug)).toEqual([
+      ['police-jail-budget', 2, `${LAW}/idstat/Title50/T50CH6/SECT50-611/`],
+      ['zoning-land-use', 2, `${LAW}/idstat/Title50/T50CH6/SECT50-611/`],
+    ]);
+    const council = officeByTitle(run, EAGLE, 'Eagle city Council');
+    expect(powersOf(run, council.slug)).toEqual([]);
+  });
+
+  it("schools: a Melba trustee's powers, term start and pay", () => {
+    // 33-801, 33-802, 33-1271(1); the term from noon on January 1 (33-501(1)); no compensation
+    // (33-507(1)).
+    const run = capture('schools');
+    const trustee = officeByTitle(
+      run,
+      MELBA_SCHOOLS,
+      'Melba Joint School District 136 Board of Trustees, Zone 1',
+    );
+    expect(powersOf(run, trustee.slug)).toEqual([
+      ['property-tax-levy', 2, `${LAW}/idstat/Title33/T33CH8/SECT33-802/`],
+      ['public-employee-bargaining', 2, `${LAW}/idstat/Title33/T33CH12/SECT33-1271/`],
+      ['school-governance', 3, `${LAW}/idstat/Title33/T33CH8/SECT33-801/`],
+    ]);
+    expect([
+      trustee.pay_kind,
+      trustee.pay_amount_cents,
+      trustee.pay_period,
+      trustee.pay_max_cents,
+    ]).toEqual(['none', 0, 'year', null]);
+    const entry = entryOf(run, 'school-board');
+    expect([entry?.term_start?.value, entry?.term_start?.citation]).toEqual([
+      { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      'Idaho Code § 33-501(1)',
+    ]);
+  });
+
+  it("special districts: a fire protection district's commissioners", () => {
+    // 31-1417(3) and (7); the term from the second Monday of January (31-1409(1)).
+    const run = capture('special-districts');
+    const board = officeByTitle(
+      run,
+      WHITNEY_FIRE,
+      'Whitney Fire Protection District Board of Commissioners',
+    );
+    const section = `${LAW}/idstat/Title31/T31CH14/SECT31-1417/`;
+    expect(powersOf(run, board.slug)).toEqual([
+      ['property-tax-levy', 3, section],
+      ['public-employee-bargaining', 3, section],
+    ]);
+    expect(quoteOf(run, board.slug, 'public-employee-bargaining')).toBe(
+      '(7) To set compensation and benefit levels for employees, commissioners, contractors and agents.',
+    );
+    const entry = entryOf(run, 'fire-protection-district-commissioners');
+    expect([entry?.term_start?.value, entry?.term_start?.citation]).toEqual([
+      { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },
+      'Idaho Code § 31-1409(1)',
+    ]);
+  });
+
+  it("courts: the Fourth District's judges", () => {
+    // Const. art. V, sec. 20 and 6-305; the term from the first Monday in January (1-702).
+    const run = capture('courts');
+    const judges = officeByTitle(run, STATE, 'Idaho District Judge, Fourth Judicial District');
+    expect(powersOf(run, judges.slug)).toEqual([
+      ['bail-and-sentencing', 3, `${LAW}/idconst/ArtV/Sect20/`],
+      ['housing-court', 2, `${LAW}/idstat/Title6/T6CH3/SECT6-305/`],
+    ]);
+    const entry = entryOf(run, 'district-judge-4');
+    expect([entry?.term_start?.value, entry?.term_start?.citation]).toEqual([
+      FIRST_MONDAY_NEXT_JANUARY,
+      'Idaho Code § 1-702',
+    ]);
+  });
+
+  it("party: a precinct committeeman's term start is not known yet", () => {
+    // 34-624(1) starts the term on the eighth day after the primary, which no term-start rule
+    // states in every year: the fragment writes none.
+    const run = capture('party');
+    const [entry] = run.template.template.party_committee.offices;
+    expect([entry?.office_type, entry?.term_start]).toEqual(['party-precinct-committee', null]);
+    const office = officeByTitle(
+      run,
+      'party:ID:16061:democratic',
+      'Lewis County Democratic Party Precinct Committeeman',
+    );
+    // The party committee is outside the pass (Q4 item 1): its type's defaults, with no quote.
+    expect(powersOf(run, office.slug)).toEqual([
+      ['party-nominations', 3, null],
+      ['poll-worker-appointments', 2, null],
+    ]);
+  });
+});

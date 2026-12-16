@@ -984,6 +984,37 @@ describe('J-media.process for a post photo', () => {
     expect((await uploadRow(fixture.upload.id)).objectDeletedAt).not.toBeNull();
   });
 
+  it('a post deleted while its photo is processed loses the late derivatives', async () => {
+    const clock = new FakeClock();
+    const fixture = await postPhoto(clock, await solidJpeg(1000, 700));
+    const deleted = {
+      scope: 'post' as const,
+      postId: fixture.post.id,
+      uploadIds: [fixture.upload.id],
+    };
+    // E-POST-03 lands while the photo is screened, and its cleanup runs before the job writes.
+    const classifier = new (class extends FakeClassifier {
+      override async score(
+        images: readonly Uint8Array[],
+        signal?: AbortSignal,
+      ): ReturnType<FakeClassifier['score']> {
+        await getTestDb().delete(posts).where(eq(posts.id, fixture.post.id));
+        expect((await runJob(uploadsCleanup, deleted, { clock })).outcome).toBe('completed');
+        return super.score(images, signal);
+      }
+    })();
+
+    expect((await run(fixture, { clock, classifier })).outcome).toBe('completed');
+
+    expect(classifier.calls).toHaveLength(1);
+    expect(await queuedFor('uploads.cleanup', fixture.post.id)).toEqual([deleted]);
+    const cleanup = await runJob(uploadsCleanup, deleted, { clock });
+    expect(cleanup.outcome).toBe('completed');
+    expect(await derivatives(fixture)).toEqual([]);
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect(events('media.done')).toEqual([]);
+  });
+
   it('a live transition for a suspended author is refused', async () => {
     const clock = new FakeClock();
     const fixture = await postPhoto(clock, await solidJpeg(800, 600), {

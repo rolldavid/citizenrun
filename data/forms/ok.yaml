@@ -1,0 +1,201 @@
+# Oklahoma's official candidate forms (PIPE-forms, D-334): the State Election Board's candidate
+# filing packets, each holding the office's Declaration of Candidacy with its instructions, the
+# Board's petition supporting a candidate filed in lieu of the filing fee, its withdrawal form for
+# state and federal candidates, and the Ethics Commission's committee registration forms for county,
+# municipal and school candidates. The packets have form fields, but each is a twenty-page file of
+# over four megabytes whose fill took over a second in a local run, too slow for the fill test, so
+# each stays link only; the one-page petition has its field map. A state candidate registers the
+# committee in the Ethics Commission's online system, which publishes no form for it; the Commission
+# marks its local registration forms as reference copies, filings being made in the same system.
+- id: ok-us-senator-us-representative-packet
+  kind: declaration
+  title: 2026 United States Senator and United States Representative Candidate Filing Packet
+  office_types:
+    - us-senate
+    - us-house
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-us-senator-us-rep-filing-packet.pdf
+  field_map: null
+- id: ok-labor-commissioner-packet
+  kind: declaration
+  title: 2026 Labor Commissioner Candidate Filing Packet
+  office_types:
+    - labor-commissioner
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-labor-commissioner-filing-packet.pdf
+  field_map: null
+- id: ok-state-senator-packet
+  kind: declaration
+  title: 2026 State Senator Candidate Filing Packet
+  office_types:
+    - state-senate
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-state-senator-filing-packet.pdf
+  field_map: null
+- id: ok-state-representative-packet
+  kind: declaration
+  title: 2026 State Representative Candidate Filing Packet
+  office_types:
+    - state-house
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-state-representative-filing-packet.pdf
+  field_map: null
+- id: ok-district-attorney-packet
+  kind: declaration
+  title: 2026 District Attorney Candidate Filing Packet
+  office_types:
+    - district-attorney
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf
+  field_map: null
+- id: ok-district-judge-packet
+  kind: declaration
+  title: 2026 District Judge Candidate Filing Packet
+  office_types:
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-judge-filing-packet.pdf
+  field_map: null
+- id: ok-associate-district-judge-packet
+  kind: declaration
+  title: 2026 Associate District Judge Candidate Filing Packet
+  office_types:
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-associate-district-judge-filing-packet.pdf
+  field_map: null
+- id: ok-county-sheriff-packet
+  kind: declaration
+  title: 2026 County Sheriff Candidate Filing Packet
+  office_types:
+    - sheriff
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-county-sheriff-filing-packet.pdf
+  field_map: null
+- id: ok-county-clerk-court-clerk-packet
+  kind: declaration
+  title: 2026 County Clerk or Court Clerk Candidate Filing Packet
+  office_types:
+    - county-clerk
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-county-officers-filing-packet.pdf
+  field_map: null
+- id: ok-board-of-education-packet
+  kind: declaration
+  title: 2027 Board of Education Candidate Filing Packet
+  office_types:
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2027-candidate-filing-archives/2027-board-education-candidate-filing-packet.pdf
+  field_map: null
+- id: ok-municipal-packet
+  kind: declaration
+  title: 2027 Municipal Candidate Filing Information and Filing Packet
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2027-candidate-filing-packets/2027-municipal-candiate-filing-packet.pdf
+  field_map: null
+- id: ok-charter-municipal-packet
+  kind: declaration
+  title: Municipal Candidate Filing Information and Filing Packet (Charter Municipality)
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/charter-municipality-filing-packet.pdf
+  field_map: null
+- id: ok-candidate-petition
+  kind: petition
+  title: 2026 State of Oklahoma Candidate Filing Petition (Federal, State, or Legislative Office)
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-education-board
+    - labor-commissioner
+    - insurance-commissioner
+    - utility-commission
+    - state-senate
+    - state-house
+    - district-attorney
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2026-candidate-filing-archives/2026-petition-info/2026-fed-state-leg-candidate-petition.pdf
+  field_map: data/forms/ok/ok-candidate-petition.fieldmap.yaml
+- id: ok-candidate-withdrawal
+  kind: other
+  title: State and Federal Candidate Withdrawal Form
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-education-board
+    - labor-commissioner
+    - insurance-commissioner
+    - utility-commission
+    - state-senate
+    - state-house
+    - district-attorney
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/forms/withdrawal-of-candidate-form.pdf
+  field_map: null
+- id: ok-county-candidate-registration
+  kind: finance_registration
+  title: County Candidate Committee Statement of Organization (reference copy; filed in the Guardian System)
+  office_types:
+    - county-commission
+    - sheriff
+    - county-clerk
+    - county-row-other
+    - county-treasurer
+    - county-assessor
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/ethics/documents/campaigns/local-campaigns/county/reporting-forms/COUNTY%20Committee%20Registration%20v2026.1.pdf
+  field_map: null
+- id: ok-municipal-candidate-registration
+  kind: finance_registration
+  title: Municipal Candidate Committee Statement of Organization (reference copy; filed in the Guardian System)
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/ethics/documents/campaigns/local-campaigns/municipal/Municipal%20Candidate%20Registration%20v2026.1.pdf
+  field_map: null
+- id: ok-school-candidate-registration
+  kind: finance_registration
+  title: School and Technology Center District Candidate Committee Statement of Organization (reference copy; filed in the Guardian System)
+  office_types:
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/ethics/documents/campaigns/local-campaigns/school-district-campaigns/School%20Candidate%20Registration%20v2026.1.pdf
+  field_map: null

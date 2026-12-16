@@ -1,0 +1,10 @@
+{
+  "url": "https://data.wa.gov/api/views/67cp-h962.json",
+  "fetchedAt": "2026-12-14T06:14:24.455Z",
+  "sha256": "8ea80dd16e5748e5f5ead7a26d4963288ef7da79b48cff955b0df2f7d130ac15",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "eac17688cd864a9e9edad6f95fcdde79f8aef61816fc152e7e1ebcad22ebf391",
+  "transformations": [
+    "cut to the fieldName of every entry of columns; every other key of the metadata removed"
+  ]
+}

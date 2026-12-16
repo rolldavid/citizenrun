@@ -1,0 +1,61 @@
+[
+ {
+  "MatterStatusId": 33,
+  "MatterStatusGuid": "0B6F1E3A-1111-4C2D-9E10-000000000033",
+  "MatterStatusLastModifiedUtc": "2014-05-27T22:02:38.02",
+  "MatterStatusRowVersion": "AAAAAAAAB9E=",
+  "MatterStatusName": "In Committee",
+  "MatterStatusSort": 1,
+  "MatterStatusActiveFlag": 1,
+  "MatterStatusDescription": null
+ },
+ {
+  "MatterStatusId": 35,
+  "MatterStatusGuid": "0B6F1E3A-1111-4C2D-9E10-000000000035",
+  "MatterStatusLastModifiedUtc": "2014-05-27T22:02:38.02",
+  "MatterStatusRowVersion": "AAAAAAAAB9F=",
+  "MatterStatusName": "Passed",
+  "MatterStatusSort": 2,
+  "MatterStatusActiveFlag": 1,
+  "MatterStatusDescription": null
+ },
+ {
+  "MatterStatusId": 41,
+  "MatterStatusGuid": "0B6F1E3A-1111-4C2D-9E10-000000000041",
+  "MatterStatusLastModifiedUtc": "2019-02-11T17:40:00.5",
+  "MatterStatusRowVersion": "AAAAAAAAB+A=",
+  "MatterStatusName": "Vetoed",
+  "MatterStatusSort": 3,
+  "MatterStatusActiveFlag": 1,
+  "MatterStatusDescription": "Fixture text 1"
+ },
+ {
+  "MatterStatusId": 42,
+  "MatterStatusGuid": "0B6F1E3A-1111-4C2D-9E10-000000000042",
+  "MatterStatusLastModifiedUtc": "2019-02-11T17:40:00.5",
+  "MatterStatusRowVersion": "AAAAAAAAB+E=",
+  "MatterStatusName": "Veto Sustained",
+  "MatterStatusSort": 4,
+  "MatterStatusActiveFlag": 0,
+  "MatterStatusDescription": null
+ },
+ {
+  "MatterStatusId": 43,
+  "MatterStatusGuid": "0B6F1E3A-1111-4C2D-9E10-000000000043",
+  "MatterStatusLastModifiedUtc": "2019-02-11T17:40:00.5",
+  "MatterStatusRowVersion": "AAAAAAAAB+I=",
+  "MatterStatusName": "Veto Overridden",
+  "MatterStatusSort": 5,
+  "MatterStatusDescription": null
+ },
+ {
+  "MatterStatusId": 44,
+  "MatterStatusGuid": "0B6F1E3A-1111-4C2D-9E10-000000000044",
+  "MatterStatusLastModifiedUtc": "2019-02-11T17:40:00.5",
+  "MatterStatusRowVersion": "AAAAAAAAB+M=",
+  "MatterStatusName": "   ",
+  "MatterStatusSort": 6,
+  "MatterStatusActiveFlag": 1,
+  "MatterStatusDescription": null
+ }
+]

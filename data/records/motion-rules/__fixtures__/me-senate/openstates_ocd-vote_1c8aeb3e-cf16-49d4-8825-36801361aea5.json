@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-13 22:22:52.452079+00",
+      "2024-03-13 22:22:52.452105+00",
+      "{}",
+      "ocd-vote/1c8aeb3e-cf16-49d4-8825-36801361aea5",
+      "",
+      "RECONSIDER",
+      "{passage}",
+      "2024-03-13",
+      "fail",
+      "ocd-bill/f2b357c7-ad46-4fad-abaa-4ccd290176d6",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280088560&chamber=Senate&serialnumber=588"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9cd52095-0217-4f8c-97b6-08f51fafa1aa",
+        "yes",
+        "11",
+        "ocd-vote/1c8aeb3e-cf16-49d4-8825-36801361aea5"
+      ],
+      [
+        "371f58ad-6711-4524-adaf-8e5a3c92e66c",
+        "no",
+        "24",
+        "ocd-vote/1c8aeb3e-cf16-49d4-8825-36801361aea5"
+      ],
+      [
+        "5f5d6500-7241-4246-b6ff-abf3d3183a61",
+        "other",
+        "0",
+        "ocd-vote/1c8aeb3e-cf16-49d4-8825-36801361aea5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-07 22:30:53.786554+00",
+      "2024-10-03 01:19:21.160129+00",
+      "{\"ld_number\": \"LD 1578\"}",
+      "ocd-bill/f2b357c7-ad46-4fad-abaa-4ccd290176d6",
+      "LD 1578",
+      "An Act To Adopt An Interstate Compact To Elect The President Of The United States By National Popular Vote",
+      "{bill}",
+      "{ELECTIONS,\"POPULAR VOTE\",PRESIDENTIAL}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-04-11",
+      "2024-04-03",
+      "Roll Call Ordered Roll Call Number 655 Yeas 18 - Nays 12 - Excused 5 - Absent 0 PREVAILED",
+      "2024-04-03",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "469116d7-f0d5-48a9-afd6-c29bf1c04e71",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/f2b357c7-ad46-4fad-abaa-4ccd290176d6",
+        "{}",
+        ""
+      ],
+      [
+        "1b76a1b1-b95f-482b-8302-401d5ca92c9e",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/f2b357c7-ad46-4fad-abaa-4ccd290176d6",
+        "{}",
+        ""
+      ],
+      [
+        "945c65a1-5f4e-4a0a-afba-3c6355572481",
+        "Final Disposition",
+        "",
+        "ocd-bill/f2b357c7-ad46-4fad-abaa-4ccd290176d6",
+        "{}",
+        ""
+      ],
+      [
+        "4f8d01a5-288a-4da3-ad7d-2ea43a03e5dc",
+        "Status In Committee",
+        "",
+        "ocd-bill/f2b357c7-ad46-4fad-abaa-4ccd290176d6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

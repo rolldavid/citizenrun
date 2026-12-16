@@ -1,0 +1,144 @@
+import type { Db, Tx } from '@citizenrun/db';
+import { personAttendance, personCommitteeSeats, recordBodies } from '@citizenrun/db/records';
+import type { AttendanceReadRow, CommitteeSeatReadRow } from '@citizenrun/db/records';
+import type {
+  AttendancePeriod,
+  CommitteeSeatView,
+  Logger,
+  PersonService,
+} from '@citizenrun/shared';
+import { parseCommitteeKey, recordShownForScope } from '@citizenrun/shared/record';
+import type { RecordContext } from '@citizenrun/shared/record';
+import { resolvePerson } from '../people/resolve-person.ts';
+import { recordScopeOf } from './record-scope.ts';
+
+// A person's committee seats and attendance (`GET /v1/people/:id/service`), behind the Record
+// section's switches: committees of the scopes of the person's current seats' bodies, attendance
+// of those bodies whose coverage is `votes`. Data only (counts, dates, enums, names as written);
+// writes nothing and keeps nothing between requests (INV-87).
+
+/**
+ * The page of each data/sources.yaml source that lists committee seats, as its `url` gives it. The
+ * Senate's membership file is one per committee and is built from the committee's code.
+ */
+export const SEAT_SOURCE_URLS: Readonly<Record<string, string>> = Object.freeze({
+  'congress-committees':
+    'https://unitedstates.github.io/congress-legislators/committees-current.yaml',
+  'congress-committee-membership':
+    'https://unitedstates.github.io/congress-legislators/committee-membership-current.yaml',
+  'house-clerk-members': 'https://clerk.house.gov/xml/lists/MemberData.xml',
+  'openstates-people': 'https://github.com/openstates/people',
+});
+
+const SENATE_MEMBERSHIP_SOURCE = 'senate-committee-membership';
+
+/** The link of one source of a seat, or null when the source id has none. */
+export function seatSourceUrl(sourceId: string, committeeKey: string): string | null {
+  if (sourceId === SENATE_MEMBERSHIP_SOURCE) {
+    const parsed = parseCommitteeKey(committeeKey);
+    if (parsed?.source !== 'congress') {
+      return null;
+    }
+    const code = parsed.parentThomasId ?? parsed.thomasId;
+    return `https://www.senate.gov/general/committee_membership/committee_memberships_${code}.xml`;
+  }
+  return SEAT_SOURCE_URLS[sourceId] ?? null;
+}
+
+function seatOf(row: CommitteeSeatReadRow, log: Logger): CommitteeSeatView {
+  const sources: CommitteeSeatView['sources'] = [];
+  for (const sourceId of row.sources) {
+    const url = seatSourceUrl(sourceId, row.committeeKey);
+    if (url === null) {
+      // A source with no known link is left out rather than given one it does not have.
+      log.warn('record.seat_source_unknown', { sourceId });
+      continue;
+    }
+    sources.push({ sourceId, url });
+  }
+  return {
+    committeeKey: row.committeeKey,
+    scope: row.scope,
+    chamber: row.chamber,
+    name: row.name,
+    parent: row.parent,
+    role: row.role,
+    roleAsWritten: row.roleAsWritten,
+    side: row.side,
+    rank: row.rank,
+    url: row.url,
+    sources,
+    conflict: row.conflict,
+    checkedAt: row.checkedAt.toISOString(),
+  };
+}
+
+function periodOf(row: AttendanceReadRow): AttendancePeriod['period'] {
+  switch (row.periodKind) {
+    case 'congress':
+      return { kind: 'congress', congress: Number(row.periodKey.slice(1)) };
+    case 'session':
+      return { kind: 'session', session: row.periodKey.slice(1) };
+    case 'term':
+      return { kind: 'term' };
+  }
+}
+
+function attendanceOf(row: AttendanceReadRow): AttendancePeriod {
+  return {
+    bodyKey: row.bodyKey,
+    bodyName: row.bodyName,
+    period: periodOf(row),
+    from: row.periodFrom,
+    to: row.periodTo,
+    rollCallsHeld: row.rollCallsHeld,
+    recorded: row.recorded,
+    present: row.present,
+    missed: row.missed,
+    excused: row.excused,
+    complete: row.complete,
+    sourceUrl: row.sourceUrl,
+    asOf: row.asOf,
+  };
+}
+
+/**
+ * The person's committee seats and attendance, or `not_found` when the person does not resolve
+ * (L-person-resolve: unknown or roster-only), has no record scope, or `recordShownForScope` is
+ * false for it. A candidate with no current seat gets two empty lists.
+ */
+export async function getPersonService(
+  tx: Db | Tx,
+  ctx: RecordContext & { log: Logger },
+  personId: string,
+): Promise<PersonService | 'not_found'> {
+  // The switch first: while it is off nothing is read and the answer is the unknown id's.
+  if (!ctx.switches.recordsOn) {
+    return 'not_found';
+  }
+  const person = await resolvePerson(tx, personId);
+  if (person === null) {
+    return 'not_found';
+  }
+  const scope = await recordScopeOf(tx, person.id);
+  if (scope === null || !recordShownForScope(ctx, scope.scope)) {
+    return 'not_found';
+  }
+  // Current seats only: an earlier office's body gives neither committees nor attendance.
+  const bodies = scope.via === 'seat' ? await recordBodies(tx, { ids: scope.bodyIds }) : [];
+  const seats = await personCommitteeSeats(tx, person.id, [
+    ...new Set(bodies.map((body) => body.scope)),
+  ]);
+  // Attendance needs no label, so a body shown `off` for want of labels still shows it; a scope
+  // whose lists rule is off shows none (`recordShownForScope` holds every case `bodyStageShown`
+  // would let through).
+  const attendanceBodyIds = bodies
+    .filter((body) => body.coverage === 'votes' && recordShownForScope(ctx, body.scope))
+    .map((body) => body.id);
+  const rows = await personAttendance(tx, person.id, attendanceBodyIds);
+  return {
+    personId: person.id,
+    committees: seats.map((row) => seatOf(row, ctx.log)),
+    attendance: rows.map(attendanceOf),
+  };
+}

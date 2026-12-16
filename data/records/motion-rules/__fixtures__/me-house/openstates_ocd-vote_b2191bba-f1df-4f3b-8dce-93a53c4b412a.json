@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-01-21 18:17:00.918223+00",
+      "2026-10-17 07:24:54.257314+00",
+      "{}",
+      "ocd-vote/b2191bba-f1df-4f3b-8dce-93a53c4b412a",
+      "H-RC 2",
+      "RULE COMM",
+      "{passage}",
+      "2025-01-21",
+      "pass",
+      "ocd-bill/040e1abd-c6cd-4119-984c-a06a1b1f3f4a",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280095827&chamber=House&serialnumber=2"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "59b41ba7-9f56-466b-b4f7-1991f9e58fac",
+        "yes",
+        "72",
+        "ocd-vote/b2191bba-f1df-4f3b-8dce-93a53c4b412a"
+      ],
+      [
+        "f26d699f-bc4c-4e0d-b5d4-8d7c10b3d4a0",
+        "no",
+        "66",
+        "ocd-vote/b2191bba-f1df-4f3b-8dce-93a53c4b412a"
+      ],
+      [
+        "5476079f-fb91-4b7d-a4ef-f0835aef9a21",
+        "other",
+        "12",
+        "ocd-vote/b2191bba-f1df-4f3b-8dce-93a53c4b412a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-14 16:35:12.536535+00",
+      "2026-05-09 06:51:19.084151+00",
+      "{}",
+      "ocd-bill/040e1abd-c6cd-4119-984c-a06a1b1f3f4a",
+      "HP 130",
+      "Joint Order, To Amend Joint Rule 208 To Eliminate All But Certain Concept Drafts",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-01-21",
+      "2025-06-25",
+      "Died in Possession of the Committee Upon Conclusion of the 132nd Legislature and PLACED IN THE LEGISLATIVE FILES (DEAD).",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "135bb6eb-bf74-4758-9d53-f69d11cdcc7b",
+        "LD 0 HP 130",
+        "",
+        "ocd-bill/040e1abd-c6cd-4119-984c-a06a1b1f3f4a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

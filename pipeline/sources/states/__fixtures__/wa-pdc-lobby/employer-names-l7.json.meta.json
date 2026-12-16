@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/biux-xiwe.json?$select=employer_nid,employer_name,year&$where=employer_nid%20in%20(16215,%2048830)&$order=id&$limit=1000&$offset=0",
+  "fetchedAt": "2026-12-14T05:20:47.116Z",
+  "sha256": "ee927736e0705b093efed5a6cf9ba1e1d5e38b25bfcfbdf5825610d80199b187",
+  "contentType": "application/json;charset=utf-8"
+}

@@ -1,0 +1,238 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-hillsborough-soe-tampa-2027|2027-03-02|mayor, tampa|Aaron Jeffrey Pickern",
+      "election_kind": "general",
+      "row": {
+        "name": "Aaron Jeffrey Pickern",
+        "first_name": "Aaron",
+        "middle_name": "Jeffrey",
+        "last_name": "Pickern",
+        "suffix": null,
+        "office_text": "Mayor, Tampa",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-hillsborough-soe-tampa-2027|2027-03-02|mayor, tampa|Alan Jared Henderson",
+      "election_kind": "general",
+      "row": {
+        "name": "Alan Jared Henderson",
+        "first_name": "Alan",
+        "middle_name": "Jared",
+        "last_name": "Henderson",
+        "suffix": null,
+        "office_text": "Mayor, Tampa",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-hillsborough-soe-tampa-2027|2027-03-02|mayor, tampa|Andrew Weitzman",
+      "election_kind": "general",
+      "row": {
+        "name": "Andrew Weitzman",
+        "first_name": "Andrew",
+        "middle_name": null,
+        "last_name": "Weitzman",
+        "suffix": null,
+        "office_text": "Mayor, Tampa",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-hillsborough-soe-tampa-2027|2027-03-02|mayor, tampa|Bill Carlson",
+      "election_kind": "general",
+      "row": {
+        "name": "Bill Carlson",
+        "first_name": "Bill",
+        "middle_name": null,
+        "last_name": "Carlson",
+        "suffix": null,
+        "office_text": "Mayor, Tampa",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-hillsborough-soe-tampa-2027|2027-03-02|mayor, tampa|Bob Buckhorn",
+      "election_kind": "general",
+      "row": {
+        "name": "Bob Buckhorn",
+        "first_name": "Bob",
+        "middle_name": null,
+        "last_name": "Buckhorn",
+        "suffix": null,
+        "office_text": "Mayor, Tampa",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-hillsborough-soe-tampa-2027|2027-03-02|tampa city council, dist. 1|Alan Clendenin",
+      "election_kind": "general",
+      "row": {
+        "name": "Alan Clendenin",
+        "first_name": "Alan",
+        "middle_name": null,
+        "last_name": "Clendenin",
+        "suffix": null,
+        "office_text": "Tampa City Council, Dist. 1",
+        "district_text": "1",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-hillsborough-soe-tampa-2027|2027-03-02|tampa city council, dist. 2|Guido Maniscalco",
+      "election_kind": "general",
+      "row": {
+        "name": "Guido Maniscalco",
+        "first_name": "Guido",
+        "middle_name": null,
+        "last_name": "Maniscalco",
+        "suffix": null,
+        "office_text": "Tampa City Council, Dist. 2",
+        "district_text": "2",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-hillsborough-soe-tampa-2027|2027-03-02|tampa city council, dist. 3|Belinda Gail Quarterman Noah",
+      "election_kind": "general",
+      "row": {
+        "name": "Belinda Gail Quarterman Noah",
+        "first_name": "Belinda",
+        "middle_name": "Gail Quarterman",
+        "last_name": "Noah",
+        "suffix": null,
+        "office_text": "Tampa City Council, Dist. 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-hillsborough-soe-tampa-2027|2027-03-02|tampa city council, dist. 4|Jamie Adair",
+      "election_kind": "general",
+      "row": {
+        "name": "Jamie Adair",
+        "first_name": "Jamie",
+        "middle_name": null,
+        "last_name": "Adair",
+        "suffix": null,
+        "office_text": "Tampa City Council, Dist. 4",
+        "district_text": "4",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-hillsborough-soe-tampa-2027|2027-03-02|tampa city council, dist. 5|Ant \"Prince of Mars\" Lopez",
+      "election_kind": "general",
+      "row": {
+        "name": "Ant \"Prince of Mars\" Lopez",
+        "first_name": "Ant",
+        "middle_name": null,
+        "last_name": "Lopez",
+        "suffix": null,
+        "office_text": "Tampa City Council, Dist. 5",
+        "district_text": "5",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-hillsborough-soe-tampa-2027|2027-03-02|tampa city council, dist. 6|Grant Casillas",
+      "election_kind": "general",
+      "row": {
+        "name": "Grant Casillas",
+        "first_name": "Grant",
+        "middle_name": null,
+        "last_name": "Casillas",
+        "suffix": null,
+        "office_text": "Tampa City Council, Dist. 6",
+        "district_text": "6",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-hillsborough-soe-tampa-2027|2027-03-02|tampa city council, dist. 7|Alan Cohn",
+      "election_kind": "general",
+      "row": {
+        "name": "Alan Cohn",
+        "first_name": "Alan",
+        "middle_name": null,
+        "last_name": "Cohn",
+        "suffix": null,
+        "office_text": "Tampa City Council, Dist. 7",
+        "district_text": "7",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [],
+  "statusLabels": [
+    "Filed",
+    "Withdrawn"
+  ]
+}

@@ -9,6 +9,7 @@ import {
   exportRows,
   fixtureRows,
   fundingFiles,
+  ndjsonGz,
   passRows,
   writeStageOutput,
 } from '../money/bundle-testing.ts';
@@ -24,8 +25,13 @@ import {
 } from '../sources/fec-raw/__fixtures__/zz-build-filing.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
-import { checkReport, citedFiling, officialValueOf } from './check.ts';
-import { overrideResolution, reportResolution } from './resolutions.ts';
+import { checkReport, citedFiling, isStateTarget, officialValueOf } from './check.ts';
+import {
+  DisputeChecksSchema,
+  overrideResolution,
+  reportResolution,
+  runDisputeLoop,
+} from './resolutions.ts';
 
 const NOW = '2026-12-04T12:00:00.000Z';
 const FACTS = fixtureRows('pass', 'filing_facts').map((row) => FilingFactSchema.parse(row));
@@ -444,5 +450,96 @@ describe('overrideResolution', () => {
       ],
     });
     expect(overrideResolution(override(104), files).source).toBe('repository');
+  });
+});
+
+describe('state targets', () => {
+  const ZZ_PERSON = 'openstates:ocd-person/zz-fixture-0001';
+  const stateReport = (n: number, targetType: string, targetKey: string): RecordReportExportRow =>
+    RecordReportExportRowSchema.parse({
+      ...report(1),
+      report_id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+      target_type: targetType,
+      target_key: targetKey,
+      source_url: 'https://fixture.example/report/R100-3',
+    });
+  const STATE_REPORTS = [
+    stateReport(
+      901,
+      'money_row',
+      'ZZ:2026:ZZ-F-100:state:ZZ:fixture-builders-association:state_direct',
+    ),
+    stateReport(902, 'finance_link', `${ZZ_PERSON}|ZZ:ZZ-F-100|2026`),
+    stateReport(903, 'funding_none', `${ZZ_PERSON}|ZZ|2026|no_committee_money`),
+  ];
+
+  it('a money_row report on a state key, a finance_link report on a state link and a funding_none report on a state scope are counted state_target_unchecked and never fetched', async () => {
+    const bucket = createMemoryBucket();
+    const { ctx, requests } = await context(bucket, {
+      posted: new Map([[1000001, FILING_1000001]]),
+    });
+    await bucket.putBytes(
+      'record-reports/2026-12-02/export-1.ndjson.gz',
+      ndjsonGz([...STATE_REPORTS, report(1)]),
+      'application/gzip',
+    );
+    const outcome = await runDisputeLoop(ctx, build(), null, FILES);
+    expect(outcome.counts['state_target_unchecked']).toBe(3);
+    // Only the federal report is checked and resolved, as before.
+    expect(outcome.reportResolutions.map((r) => r.report_id)).toEqual([report(1).report_id]);
+    expect(outcome.reportResolutions[0]).toMatchObject({ source_check: 'source_differs' });
+    expect(outcome.counts['checked']).toBe(1);
+    expect(requests().filter((url) => url.includes('fixture.example'))).toEqual([]);
+    expect(requests().filter((url) => !url.endsWith('/robots.txt'))).toEqual([
+      'https://docquery.fec.gov/dcdev/posted/1000001.fec',
+    ]);
+    const kept = await bucket.getJson(
+      'pipeline-state/funding/dispute-checks.json',
+      DisputeChecksSchema,
+    );
+    expect(Object.keys(kept ?? {})).toEqual([report(1).report_id]);
+  });
+
+  it('isStateTarget tells state targets from federal ones, and checkReport fetches nothing for one', async () => {
+    expect(STATE_REPORTS.map(isStateTarget)).toEqual([true, true, true]);
+    expect([report(1), report(3), report(4)].map(isStateTarget)).toEqual([false, false, false]);
+    const bucket = createMemoryBucket();
+    const { ctx, requests } = await context(bucket);
+    for (const stateTarget of STATE_REPORTS) {
+      const check = await checkReport(ctx, stateTarget, build(), null, FILES);
+      expect(check.sourceCheck).toBe('not_supported');
+    }
+    expect(requests()).toEqual([]);
+  });
+
+  it('a finance_link override on a state link resolves repository through a links.yaml no_link entry of its scope and state filer', () => {
+    const stateOverride = RecordOverrideExportRowSchema.parse({
+      ...override(102),
+      target_key: `${ZZ_PERSON}|ZZ:ZZ-F-100|2026`,
+    });
+    const entry = {
+      person: ZZ_PERSON,
+      scope: 'ZZ',
+      decision: 'no_link' as const,
+      cycle: 2026,
+      fec_candidate_id: null,
+      fec_committee_id: null,
+      state_filer_id: 'ZZ-F-100',
+      link_kind: 'campaign' as const,
+      decided_on: '2026-12-02',
+    };
+    expect(overrideResolution(stateOverride, fundingFiles({ links: [entry] })).source).toBe(
+      'repository',
+    );
+    expect(
+      overrideResolution(stateOverride, fundingFiles({ links: [{ ...entry, scope: 'LA' }] }))
+        .source,
+    ).toBe('bucket');
+    expect(
+      overrideResolution(
+        stateOverride,
+        fundingFiles({ links: [{ ...entry, state_filer_id: 'ZZ-F-200' }] }),
+      ).source,
+    ).toBe('bucket');
   });
 });

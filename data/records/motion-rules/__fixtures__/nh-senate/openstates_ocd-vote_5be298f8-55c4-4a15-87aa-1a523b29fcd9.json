@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-28 02:14:23.48381+00",
+      "2025-12-05 10:13:34.27641+00",
+      "{}",
+      "ocd-vote/5be298f8-55c4-4a15-87aa-1a523b29fcd9",
+      "",
+      "Suspension of all Rules Necessary",
+      "{passage}",
+      "2025-06-26T00:00:00-04:00",
+      "pass",
+      "ocd-bill/bb21d277-2b4f-4d66-a7c4-26c87739a5e6",
+      null,
+      "646c1839-7bde-4c66-8204-e281b45a42e0",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2025S108"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0210f4b1-f387-4499-aad0-20f79351ba6d",
+        "yes",
+        "24",
+        "ocd-vote/5be298f8-55c4-4a15-87aa-1a523b29fcd9"
+      ],
+      [
+        "974dbd32-56c7-431a-9f8e-f237efe28e11",
+        "no",
+        "0",
+        "ocd-vote/5be298f8-55c4-4a15-87aa-1a523b29fcd9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-09 04:02:11.234759+00",
+      "2025-12-03 03:09:43.987706+00",
+      "{\"_code\": \"3116\"}",
+      "ocd-bill/bb21d277-2b4f-4d66-a7c4-26c87739a5e6",
+      "HB 282",
+      "increasing the maximum benefits for first responders critically injured in the line of duty, relative to the determination of education adequacy grants and calculation of certain group II benefits within the retirement system.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "646c1839-7bde-4c66-8204-e281b45a42e0",
+      "2025-01-07",
+      "2025-07-08",
+      "Without Objection, the Clerk is authorized to make technical and administrative corrections which are necessary to reflect the intent of the Senate, MA; 06/26/2025;  SJ 17",
+      "2025-06-26",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "95cedcef-389d-4a8a-a476-3591deaa4e22",
+        "Amendment #2025-2898s",
+        "",
+        "ocd-bill/bb21d277-2b4f-4d66-a7c4-26c87739a5e6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

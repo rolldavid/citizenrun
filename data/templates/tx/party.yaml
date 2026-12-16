@@ -1,0 +1,122 @@
+schema_version: 1
+state: TX
+party_committee:
+  selection:
+    value: primary_ballot
+    source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
+    quote: a precinct chair from each county election precinct, elected at the general primary by majority vote of the qualified voters of the precinct who vote in the primary on that office
+    citation: Tex. Elec. Code § 171.022(a)(2)
+  unit: precinct
+  seats_rule:
+    value: one precinct chair per county election precinct per party
+    source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
+    quote: a precinct chair from each county election precinct
+    citation: Tex. Elec. Code § 171.022(a)(2)
+  term_years:
+    value: 2
+    source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
+    quote: Each committee member serves for a term of two years beginning the 20th day after runoff primary election day.
+    citation: Tex. Elec. Code § 171.022(c)
+  parties:
+    - democratic
+    - republican
+  offices:
+    - key: precinct-chair
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Precinct Chair'
+      seats:
+        arrangement: at_large
+        count:
+          value: 1
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
+          quote: a precinct chair from each county election precinct
+          citation: Tex. Elec. Code § 171.022(a)(2)
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
+        quote: Each committee member serves for a term of two years beginning the 20th day after runoff primary election day.
+        citation: Tex. Elec. Code § 171.022(c)
+      term_limit_terms: null
+      schedule: tx_party_primary
+      track_set: tx_party_office
+      partisan:
+        value: true
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
+        quote: elected at the general primary by majority vote of the qualified voters of the precinct who vote in the primary on that office
+        citation: Tex. Elec. Code § 171.022(a)(2)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: residency
+          value: 'resides in the election precinct'
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
+          quote: '(a) To be eligible to be a candidate for or to serve as a precinct chair, a person must reside in the election precinct in addition to satisfying the other applicable eligibility requirements.'
+          citation: 'Tex. Elec. Code § 171.023(a)'
+        - kind: registered_voter
+          value: 'qualified voter of the county'
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.161.htm
+          quote: '(2) if the office is a county or precinct chair of a political party, be a qualified voter of the county.'
+          citation: 'Tex. Elec. Code § 161.005(a)(2)'
+      job_restrictions:
+        - kind: outside_employment_ban
+          value: 'may not be a candidate for, or hold, an elective office of the federal, state or county government'
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.161.htm
+          quote: '(1) except as provided by Subsection (c), not be a candidate for nomination or election to, or be the holder of, an elective office of the federal, state, or county government; and'
+          citation: 'Tex. Elec. Code § 161.005(a)(1)'
+      district: null
+      wikidata_position: null
+      roster_url: null
+    - key: county-chair
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} County Chair'
+      seats:
+        arrangement: at_large
+        count:
+          value: 1
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
+          quote: a county chair, who is the presiding officer, elected at the general primary election by majority vote of the qualified voters of the county who vote in the primary on that office
+          citation: Tex. Elec. Code § 171.022(a)(1)
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
+        quote: Each committee member serves for a term of two years beginning the 20th day after runoff primary election day.
+        citation: Tex. Elec. Code § 171.022(c)
+      term_limit_terms: null
+      schedule: tx_party_primary
+      track_set: tx_party_office
+      partisan:
+        value: true
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
+        quote: a county chair, who is the presiding officer, elected at the general primary election by majority vote of the qualified voters of the county who vote in the primary on that office
+        citation: Tex. Elec. Code § 171.022(a)(1)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: registered_voter
+          value: 'qualified voter of the county'
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.161.htm
+          quote: '(2) if the office is a county or precinct chair of a political party, be a qualified voter of the county.'
+          citation: 'Tex. Elec. Code § 161.005(a)(2)'
+      job_restrictions:
+        - kind: outside_employment_ban
+          value: 'may not be a candidate for, or hold, an elective office of the federal, state or county government'
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.161.htm
+          quote: '(1) except as provided by Subsection (c), not be a candidate for nomination or election to, or be the holder of, an elective office of the federal, state, or county government; and'
+          citation: 'Tex. Elec. Code § 161.005(a)(1)'
+      district: null
+      wikidata_position: null
+      roster_url: null

@@ -149,7 +149,7 @@ async function seed(bucket: DataBucket, withTemplate: boolean): Promise<void> {
     stage1.listing,
   );
   const bytes = Buffer.from(JSON.stringify(TALLIES), 'utf8');
-  const key = exportKey(ZZ_SOURCE.id, ELECTION, '2024-11-07', 'zz-detail.xml');
+  const key = exportKey(ZZ_SOURCE, ELECTION, '2024-11-07', 'zz-detail.xml');
   await bucket.putBytes(key, new Uint8Array(bytes), 'application/xml');
   await bucket.putJson(
     `${key}.json`,

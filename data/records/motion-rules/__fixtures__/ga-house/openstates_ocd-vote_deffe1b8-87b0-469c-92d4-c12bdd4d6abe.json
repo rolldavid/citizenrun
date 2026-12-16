@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-04 09:42:46.29029+00",
+      "2026-11-19 10:02:28.209607+00",
+      "{}",
+      "ocd-vote/deffe1b8-87b0-469c-92d4-c12bdd4d6abe",
+      "House Vote #590 - 2025-2026 Regular Session",
+      "ADOPT",
+      "{passage}",
+      "2026-03-03",
+      "fail",
+      "ocd-bill/9ed6377d-1e25-436b-9629-94bfad3892ae",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "HR 1114 in 2025_26#2026-03-03#House Vote #590 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fed5d65d-5eda-4f50-90db-246313827c09",
+        "yes",
+        "99",
+        "ocd-vote/deffe1b8-87b0-469c-92d4-c12bdd4d6abe"
+      ],
+      [
+        "a3e784ee-163a-4b40-8299-85ed196abe76",
+        "no",
+        "73",
+        "ocd-vote/deffe1b8-87b0-469c-92d4-c12bdd4d6abe"
+      ],
+      [
+        "3754a884-5853-4606-8544-93d2e758a866",
+        "other",
+        "5",
+        "ocd-vote/deffe1b8-87b0-469c-92d4-c12bdd4d6abe"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-29 07:42:52.471783+00",
+      "2026-11-19 08:44:20.750864+00",
+      "{\"guid\": 72527}",
+      "ocd-bill/9ed6377d-1e25-436b-9629-94bfad3892ae",
+      "HR 1114",
+      "Homeowner's Incentive Adjustment clause; remove cap on benefits - CA",
+      "{resolution}",
+      "{PROPERTY}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2026-01-28",
+      "2026-03-04",
+      "House Reconsidered",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d2882aa0-714d-4f88-9b7d-d3f545950bc1",
+        "LC 33 9898S/rcs",
+        "",
+        "ocd-bill/9ed6377d-1e25-436b-9629-94bfad3892ae",
+        "{\"_version_id\": 8, \"_internal_document_id\": 244703}",
+        ""
+      ],
+      [
+        "33d03d88-da40-4304-8a2b-9adf7aaf63d7",
+        "LC 33 9893S/hs",
+        "",
+        "ocd-bill/9ed6377d-1e25-436b-9629-94bfad3892ae",
+        "{\"_version_id\": 6, \"_internal_document_id\": 244578}",
+        ""
+      ],
+      [
+        "62446399-9c41-48f2-97f7-b1fee54498c4",
+        "LC 47 4103S/hs",
+        "",
+        "ocd-bill/9ed6377d-1e25-436b-9629-94bfad3892ae",
+        "{\"_version_id\": 4, \"_internal_document_id\": 243934}",
+        ""
+      ],
+      [
+        "c1d9e5d2-f761-4f7a-9530-21eda8719b87",
+        "LC 47 3924/a",
+        "",
+        "ocd-bill/9ed6377d-1e25-436b-9629-94bfad3892ae",
+        "{\"_version_id\": 2, \"_internal_document_id\": 240611}",
+        ""
+      ]
+    ]
+  }
+}

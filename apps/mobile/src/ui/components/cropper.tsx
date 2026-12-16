@@ -92,7 +92,8 @@ function isRatio(value: string): value is CropRatio {
  * moves the photo under the frame and a pinch scales it, and the photo never leaves the frame. The
  * arrow keys move it and plus and minus zoom it; a screen reader gets the same two zoom steps as
  * actions. The crop is reported in the photo's own pixels, once at the start and after each
- * change. Nothing is drawn on the photo, nothing rotates, and the ratio is one of the two.
+ * change. A stage that changes size keeps the photo's crop. Nothing is drawn on the photo, nothing
+ * rotates, and the ratio is one of the two.
  */
 export function Cropper({
   image,
@@ -127,6 +128,8 @@ export function Cropper({
   const view = useRef<CropView>(CENTERED);
   // What the view was last worked out for: a new photo starts again, a new frame only clamps.
   const startedFor = useRef<string | null>(null);
+  // How wide the stage was when the view was last placed: the offsets are points of that stage.
+  const placedAt = useRef(0);
   const latest = useRef({ onChange, initialCrop });
   useEffect(() => {
     latest.current = { onChange, initialCrop };
@@ -156,6 +159,7 @@ export function Cropper({
     if (!ready) return;
     if (startedFor.current !== uri) {
       startedFor.current = uri;
+      placedAt.current = stageWidth;
       const earlier: CropRectPx | null = latest.current.initialCrop;
       place(
         earlier === null
@@ -164,9 +168,20 @@ export function Cropper({
       );
       return;
     }
-    // The frame changed under the same photo: the zoom is kept and the view is brought inside.
-    place(clampView(view.current, source, frame));
-  }, [ready, uri, source, frame, place]);
+    // The frame changed under the same photo: the zoom is kept and the view is brought inside. A
+    // stage of another width draws the photo at another size, so the offsets take the new measure
+    // and the photo keeps its place under the frame: the crop is the one it had.
+    const grown = stageWidth / placedAt.current;
+    placedAt.current = stageWidth;
+    const held = view.current;
+    place(
+      clampView(
+        { zoom: held.zoom, offsetX: held.offsetX * grown, offsetY: held.offsetY * grown },
+        source,
+        frame,
+      ),
+    );
+  }, [ready, uri, source, frame, stageWidth, place]);
 
   const pan = usePanGesture({
     enabled: ready,

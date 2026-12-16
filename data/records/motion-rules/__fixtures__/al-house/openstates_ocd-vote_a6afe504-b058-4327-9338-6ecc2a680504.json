@@ -1,0 +1,232 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:34:39.315291+00",
+      "2026-10-30 23:34:39.315307+00",
+      "{}",
+      "ocd-vote/a6afe504-b058-4327-9338-6ecc2a680504",
+      "",
+      "Ensler motion to Table - Lost Roll Call 1274",
+      "{}",
+      "2026-04-08",
+      "fail",
+      "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "0",
+      "SB361#lower#1274"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1ce253cd-e4ea-4fc1-8fd8-c94972697fe0",
+        "yes",
+        "48",
+        "ocd-vote/a6afe504-b058-4327-9338-6ecc2a680504"
+      ],
+      [
+        "bb47850d-afb0-477a-ae26-5c814866660b",
+        "no",
+        "50",
+        "ocd-vote/a6afe504-b058-4327-9338-6ecc2a680504"
+      ],
+      [
+        "20a0ed93-96bd-47b7-8025-640b53ce1bb5",
+        "abstain",
+        "1",
+        "ocd-vote/a6afe504-b058-4327-9338-6ecc2a680504"
+      ],
+      [
+        "e726ec89-c810-43d8-a370-2796570415ba",
+        "not voting",
+        "6",
+        "ocd-vote/a6afe504-b058-4327-9338-6ecc2a680504"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-10 22:28:28.405938+00",
+      "2026-10-23 22:35:00.155101+00",
+      "{\"AL_BILL_ID\": \"26284925\"}",
+      "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+      "SB 361",
+      "Dogs; tethering and confinement requirements provided; persons and activities exempted; criminal penalties for, animal control officer enforcement of, violations established",
+      "{bill}",
+      "{Animals}",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-03-10T04:00:00+00:00",
+      "2026-04-13T04:00:00+00:00",
+      "Enacted",
+      "2026-04-08T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4dd3ad7d-3c16-4229-84b5-595d09d44ff6",
+        "Introduced",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "6b939f7a-c251-4552-a4b1-0358a23bfd9f",
+        "Enrolled",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "07cd94d4-2668-48a1-9429-daec847c34e4",
+        "Motion to Adopt - Adopted Roll Call 1279",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "4cc3618c-8986-41f5-9a6f-b116578ffe0f",
+        "Ellis motion to Table - Adopted Roll Call 1278",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "f20dd587-07ed-4587-a0b2-25d68c8ae449",
+        "Ensler motion to Table - Adopted Roll Call 1276",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "4241cbec-7531-42c6-8410-66f24e64dbf3",
+        "Motion to Adopt - Adopted Roll Call 1275",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "9f68290a-b073-439b-9452-3013b7958878",
+        "Rehm 1st Amendment Offered",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "f31c2c7d-498b-45ef-9700-6f17827517ef",
+        "Motion to Adopt - Adopted Roll Call 1273",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "4f554fc9-8da9-4e8d-a537-2dd565e4f6a9",
+        "Motion to Adopt - Adopted Roll Call 1272",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "b54050be-a654-4ce5-9d32-b9694db13009",
+        "Ensler motion to Table - Adopted Roll Call 1271",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "79399f69-2460-4e56-9ab9-68209a8dcea4",
+        "Rigsby 1st Amendment Offered",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "8d0d6ccd-d187-4651-8cf7-dc2428518a94",
+        "Motion to Adopt - Adopted Roll Call 1270",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "6aea174c-b2dc-400a-95c0-7ced1d3f79e7",
+        "Motion to Adopt - Adopted Roll Call 1268",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ],
+      [
+        "65ae063f-f95e-459b-9ec8-3fbf72ef9337",
+        "Motion to Adopt - Adopted Roll Call 1267",
+        "",
+        "ocd-bill/cb2ba43e-1925-4b62-b903-7b66e5608bad",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

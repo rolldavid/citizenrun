@@ -6,6 +6,7 @@ import type { ViewStyle } from 'react-native';
 import { GroupCard } from '@/ui/components/group-card';
 import { Meter } from '@/ui/components/meter';
 import { MeterInputs } from '@/ui/components/meter-inputs';
+import { Disclosure } from '@/ui/components/disclosure';
 import { Rule } from '@/ui/components/rule';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
@@ -135,26 +136,35 @@ export function OfficeEffort({
       </View>
       {effort.assumptions.length === 0 ? null : (
         <View style={UNDER}>
-          <GroupCard>
-            <View style={LEAD}>
-              <Text role="caption" tone="secondary">
-                {t('office:effort.assumptionsLead')}
-              </Text>
-            </View>
-            {effort.assumptions.map((assumption, index) => (
-              <Fragment key={assumption.key}>
-                {index === 0 ? null : <Rule variant="soft" />}
-                <View style={ASSUMPTION}>
-                  <Text
-                    role="body"
-                    testID={`${OFFICE_TEST_IDS.effortAssumption}-${assumption.key}`}
-                  >
-                    {assumption.text}
-                  </Text>
-                </View>
-              </Fragment>
-            ))}
-          </GroupCard>
+          <Disclosure
+            icon="clock"
+            testID="office.estimate-details"
+            labels={{
+              open: t('office:effort.showEstimate'),
+              close: t('office:effort.hideEstimate'),
+            }}
+          >
+            <GroupCard>
+              <View style={LEAD}>
+                <Text role="caption" tone="secondary">
+                  {t('office:effort.assumptionsLead')}
+                </Text>
+              </View>
+              {effort.assumptions.map((assumption, index) => (
+                <Fragment key={assumption.key}>
+                  {index === 0 ? null : <Rule variant="soft" />}
+                  <View style={ASSUMPTION}>
+                    <Text
+                      role="body"
+                      testID={`${OFFICE_TEST_IDS.effortAssumption}-${assumption.key}`}
+                    >
+                      {assumption.text}
+                    </Text>
+                  </View>
+                </Fragment>
+              ))}
+            </GroupCard>
+          </Disclosure>
         </View>
       )}
     </View>

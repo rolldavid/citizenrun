@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -8,13 +9,21 @@ import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { FetchRequest, FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import { NO_FETCHER, readStageMeta, runStage } from '../lib/runner.ts';
+import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
+import { loadSocrataPayroll } from '../pay/data-files.ts';
 import type { StatutePayEntry } from '../pay/data-files.ts';
+import type { PayRegister } from '../pay/register.ts';
+import { PAY_FILES, PayRegisterRowSchema } from '../pay/schema.ts';
 import type { StatutePayRow } from '../pay/schema.ts';
+import type { ParsedListingRow } from '../sources/census-gus.ts';
+import { writeDatasetRows } from '../sources/dataset.ts';
+import { SOCRATA_PAYROLL_ENTRIES, payrollUrl } from '../sources/pay/socrata-payroll.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { officePay } from './expand/pay.ts';
 import { groundStatutes, makeS03Pay } from './s03-pay.ts';
+import { loadStageRows } from './shared/stage-io.ts';
 
 const URL = 'https://example.test/zz/pay-code';
 const QUOTE = 'Fixture text: the office of sheriff is a full-time office.';
@@ -298,5 +307,226 @@ describe('the pay stage', () => {
         null,
       ),
     ).toBe(2);
+  });
+});
+
+describe('the payroll datasets of data/pay/socrata-payroll.yaml', () => {
+  const CAMBRIDGE = 'socrata-pay-datacambridgemagov-ixg8-tyau';
+  const DATA = join(import.meta.dirname, '..', '..', 'data');
+  const ANSWER = join(
+    import.meta.dirname,
+    '..',
+    'sources',
+    'pay',
+    '__fixtures__',
+    'socrata-payroll',
+    'cambridge-ixg8-tyau-2027.json',
+  );
+  let temp: string | null = null;
+  afterEach(async () => {
+    if (temp !== null) await rm(temp, { recursive: true, force: true });
+    temp = null;
+  });
+
+  /** A listing row of a fixture unit holding the Cambridge dataset's PID6. */
+  const unit: ParsedListingRow = {
+    tab: 'General Purpose',
+    pid6: '166448',
+    unit_name: 'FIXTURE CITY',
+    unit_type: '2 - MUNICIPAL',
+    title: null,
+    city: null,
+    state: 'MA',
+    zip: null,
+    web_address: null,
+    political_code_description: null,
+    population: null,
+    population_source_year: null,
+    fips_state: '25',
+    fips_county: '001',
+    fips_place: null,
+    county_area_name: null,
+    active: true,
+    function_name: null,
+    school_enrollment: null,
+    enrollment_year: null,
+    school_level_description: null,
+    parent_pid6: null,
+    parent_unit_name: null,
+  };
+
+  /** A fetcher whose `download` answers one URL with the fixture answer. */
+  function downloadFetcher(bucket: DataBucket, url: string, body: string): Fetcher {
+    const fail = (): never => {
+      throw new Error('only download is used');
+    };
+    return {
+      fetch: fail,
+      stream: fail,
+      async download(req, key): Promise<FetchResult> {
+        if (req.url !== url) return { kind: 'error', status: null, reason: 'network' };
+        const bytes = new TextEncoder().encode(body);
+        await bucket.putBytes(key, bytes, 'application/json');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'application/json;charset=utf-8',
+          etag: '"fixture"',
+          lastModified: null,
+          sha256: createHash('sha256').update(bytes).digest('hex'),
+          bytes: bytes.byteLength,
+          cacheKey: key,
+        };
+      },
+    };
+  }
+
+  /** A base load of MA naming a listing edition that holds the fixture unit. */
+  async function seedListing(ctx: RunContext): Promise<void> {
+    const base: StageModule = {
+      id: 's01-base',
+      milestone: 2,
+      blockingChecks: [],
+      states: () => Promise.resolve(['MA']),
+      run: (): Promise<StageResult> =>
+        Promise.resolve({
+          files: [],
+          checks: [],
+          datasets: {
+            'census-gus': {
+              edition: '2026',
+              downloaded_on: '2026-11-01',
+              source_url: 'https://example.test/listing.zip',
+            },
+          },
+        }),
+    };
+    expect((await runStage(base, ctx, ['MA'], { dryRun: false })).exitCode).toBe(0);
+    await writeDatasetRows(
+      ctx,
+      { dataset: 'census-gus', edition: '2026', file: 'parsed.ndjson.gz' },
+      [unit],
+    );
+  }
+
+  /** A data folder holding the office types and, when asked, the payroll datasets file. */
+  async function dataFolder(withPayroll: boolean): Promise<string> {
+    temp = await mkdtemp(join(tmpdir(), 'pay-socrata-'));
+    await copyFile(join(DATA, 'office-types.yaml'), join(temp, 'office-types.yaml'));
+    if (withPayroll) {
+      await mkdir(join(temp, 'pay'));
+      await copyFile(
+        join(DATA, 'pay', 'socrata-payroll.yaml'),
+        join(temp, 'pay', 'socrata-payroll.yaml'),
+      );
+    }
+    return temp;
+  }
+
+  /** The Cambridge dataset's register as the repository wires it. */
+  function cambridgeRegister(): PayRegister {
+    const entry = SOCRATA_PAYROLL_ENTRIES.find((row) => row.register.id === CAMBRIDGE);
+    if (entry === undefined) throw new Error('the Cambridge dataset is not wired');
+    return entry.register;
+  }
+
+  /** The same register without the title map it carries: only its id, states, fetch and rows. */
+  function withoutOwnMap(register: PayRegister): PayRegister {
+    return {
+      id: register.id,
+      states: register.states,
+      fetch: (ctx) => register.fetch(ctx),
+      rows: (ctx, state, units) => register.rows(ctx, state, units),
+    };
+  }
+
+  /** Runs the pay stage for MA over `register` and gives its counters and register rows. */
+  async function runCambridge(register: PayRegister, dataDir: string) {
+    const bucket = createMemoryBucket();
+    const dataset = (await loadSocrataPayroll(DATA)).datasets.find((row) => row.id === CAMBRIDGE);
+    if (dataset === undefined) throw new Error('the Cambridge dataset is not listed');
+    const fetcher = downloadFetcher(bucket, payrollUrl(dataset), await readFile(ANSWER, 'utf8'));
+    const ctx = fixtureContext({ bucket, fetcher, now: DAY_1, runId: 'pay-socrata' });
+    await seedListing(ctx);
+    const module = makeS03Pay({
+      registers: [{ register, sourceIds: [CAMBRIDGE] }],
+      statutesDir: join(dataDir, 'no-statutes'),
+      dataDir,
+      sources: () =>
+        Promise.resolve([
+          { id: CAMBRIDGE, forbidden: false, adapter: undefined, link_only: undefined },
+        ]),
+    });
+    expect((await module.fetchRegisters(ctx))[CAMBRIDGE]?.edition).toBe('2027');
+    expect((await runStage(module, ctx, ['MA'], { dryRun: false })).exitCode).toBe(0);
+    const rows =
+      (await loadStageRows(ctx, 's03-pay', 'MA', PAY_FILES.register, PayRegisterRowSchema)) ?? [];
+    return {
+      counts: module.countsOf('MA'),
+      rows: rows.map((row) => [
+        row.register,
+        row.jurisdiction_key,
+        row.office_type_id,
+        row.rows_reported,
+        row.pay,
+      ]),
+    };
+  }
+
+  // Cambridge's eight councillors agree on one rate: one city-council row.
+  const JOINED = [
+    [
+      CAMBRIDGE,
+      'census:166448',
+      'city-council',
+      8,
+      { kind: 'salary', amount_cents: 10_273_700, period: 'year' },
+    ],
+  ];
+
+  it('no payroll dataset has a title map file: its listed positions are its title map', async () => {
+    const listed = (await loadSocrataPayroll(DATA)).datasets.map((row) => row.id);
+    expect(listed).toContain(CAMBRIDGE);
+    for (const id of listed) {
+      expect(existsSync(join(DATA, 'pay', 'title-maps', `${id}.yaml`))).toBe(false);
+    }
+  });
+
+  it('joins the payroll rows by the positions the file lists, with no title map file', async () => {
+    const { counts, rows } = await runCambridge(cambridgeRegister(), await dataFolder(false));
+    expect(counts).toMatchObject({
+      [`register_rows:${CAMBRIDGE}`]: 1,
+      [`positions_unmapped:${CAMBRIDGE}`]: 0,
+      [`units_unmatched:${CAMBRIDGE}`]: 0,
+      [`register_failed:${CAMBRIDGE}`]: 0,
+    });
+    expect(rows).toEqual(JOINED);
+  });
+
+  it("a dataset register without its own map is mapped by the file's positions", async () => {
+    const { counts, rows } = await runCambridge(
+      withoutOwnMap(cambridgeRegister()),
+      await dataFolder(true),
+    );
+    expect(counts).toMatchObject({
+      [`register_rows:${CAMBRIDGE}`]: 1,
+      [`positions_unmapped:${CAMBRIDGE}`]: 0,
+      [`register_failed:${CAMBRIDGE}`]: 0,
+    });
+    expect(rows).toEqual(JOINED);
+  });
+
+  it('without the file or a title map file the same rows join nothing', async () => {
+    const { counts, rows } = await runCambridge(
+      withoutOwnMap(cambridgeRegister()),
+      await dataFolder(false),
+    );
+    expect(counts).toMatchObject({
+      [`register_rows:${CAMBRIDGE}`]: 0,
+      [`positions_unmapped:${CAMBRIDGE}`]: 8,
+      [`register_failed:${CAMBRIDGE}`]: 0,
+    });
+    expect(rows).toEqual([]);
   });
 });

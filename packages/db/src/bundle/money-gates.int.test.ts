@@ -21,8 +21,11 @@ import {
   FIXTURE_CONDUIT,
   FIXTURE_GIVER,
   FIXTURE_CHECKED_AT,
+  FIXTURE_PLATFORM,
+  FIXTURE_STATE,
   MONEY_FIRST_REVISION,
   MONEY_GATE_CASES,
+  STATE_BREAKING_VARIANTS,
   baseMoneyRows,
   buildMoneyFixture,
   campaignLink,
@@ -32,7 +35,14 @@ import {
   earmarkedReceipt,
   filerRow,
   personCycle,
+  platformMoneyRows,
+  platformPersonCycle,
+  platformTotalOfFour,
+  platformTotalOfGiver,
   replaceRow,
+  stateDonorKey,
+  stateMoneyRows,
+  stateOptions,
   topicBundle,
   topicChecks,
   topicLink,
@@ -57,8 +67,10 @@ import {
   IDENTITY_NOT_CARRIED,
   moneyGate04,
   moneyGate05,
+  moneyGate01,
   moneyGate06,
   moneyGate07,
+  moneyGate09,
   moneyGate10,
   MONEY_GATE_ORDER,
 } from './money-gates.ts';
@@ -778,6 +790,230 @@ describe('loadMoneyBundle gates', () => {
     ]);
   });
 });
+
+describe('state rows', () => {
+  it('the state variant loads with every gate passing', async () => {
+    const { bundleId, result } = await load({
+      rows: stateMoneyRows(world),
+      options: stateOptions(),
+    });
+    expect(firstFailedGate(result)).toBeNull();
+    expect(result.status).toBe('loaded');
+    expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
+    expect(await stagedCount(db, bundleId)).toBe(0);
+    const [live] = await db.execute<{ rows: number; filers: number; filings: number }>(
+      sql`select
+            (select count(*)::int from money_receipts
+             where scope = ${FIXTURE_STATE} and source_files is null and filer_status = 'complete') as rows,
+            (select count(*)::int from money_filers f join donor_entities e on e.id = f.entity_id
+             where e.source_key = ${stateDonorKey(FIXTURE_STATE)}) as filers,
+            (select count(*)::int from money_filings) as filings`,
+      'objects',
+    );
+    // Both state rows, no filer row of the state donor, and only the federal rows' three filings.
+    expect(live).toEqual({ rows: 2, filers: 0, filings: 3 });
+  });
+
+  it('the LA variant, linked by name match, loads with every gate passing', async () => {
+    const { result } = await load({
+      rows: stateMoneyRows(world, { scope: 'LA' }),
+      options: stateOptions('LA'),
+    });
+    expect(firstFailedGate(result)).toBeNull();
+    expect(result.status).toBe('loaded');
+  });
+
+  it('a state row with source_files set fails money_gate_01', async () => {
+    // The row schema refuses it first, so a bundle carrying it stops at schema_valid; the gate is
+    // proved on the rows staged directly.
+    const variant = STATE_BREAKING_VARIANTS.sourceFilesSet;
+    const detail = await expectRejected(
+      { rows: variant.build(world), options: stateOptions() },
+      'schema_valid',
+    );
+    expect(detail).toMatch(/^1 failing rows: money_receipts:\d+$/);
+    const bundleId = newId();
+    await stageRows(db, bundleId, variant.build(world));
+    try {
+      const failing = await moneyGate01(gateContext(db, bundleId));
+      expect(failing.passed).toBe(false);
+      expect(failing.failures).toHaveLength(1);
+      await stageRows(db, bundleId, stateMoneyRows(world));
+      expect((await moneyGate01(gateContext(db, bundleId))).passed).toBe(true);
+    } finally {
+      await unstage(db, bundleId);
+    }
+  });
+
+  it('a state row whose state filer has no staged link of its cycle fails money_gate_01', async () => {
+    await expectRejected(
+      { rows: STATE_BREAKING_VARIANTS.noLinkOfCycle.build(world), options: stateOptions() },
+      'money_gate_01',
+    );
+  });
+
+  it("a state row whose source_url host is not in its scope's official_hosts fails money_gate_01", async () => {
+    const detail = await expectRejected(
+      { rows: STATE_BREAKING_VARIANTS.offHost.build(world), options: stateOptions() },
+      'money_gate_01',
+    );
+    expect(detail).not.toContain('elsewhere');
+  });
+
+  it('a name_match link (the LA variant) whose row has matched_by_name false fails money_gate_01, and a state_rule link whose LA row has it true fails too', async () => {
+    await expectRejected(
+      {
+        rows: STATE_BREAKING_VARIANTS.nameMatchNotFlagged.build(world),
+        options: stateOptions('LA'),
+      },
+      'money_gate_01',
+    );
+    await expectRejected(
+      { rows: STATE_BREAKING_VARIANTS.stateRuleFlagged.build(world), options: stateOptions('LA') },
+      'money_gate_01',
+    );
+  });
+
+  it('a state row with filer_status partial fails money_gate_02', async () => {
+    await expectRejected(
+      { rows: STATE_BREAKING_VARIANTS.partialStatus.build(world), options: stateOptions() },
+      'money_gate_02',
+    );
+  });
+
+  it('a direct row with no staged filer still fails money_gate_01', async () => {
+    const rows = stateMoneyRows(world);
+    rows.money_filers = rows.money_filers.filter(
+      (row) => row.source_key !== filerKey(fec(FIXTURE_GIVER), 2026),
+    );
+    const detail = await expectRejected({ rows, options: stateOptions() }, 'money_gate_01');
+    expect(detail).toBe('1 failing rows: money_receipts:1');
+  });
+});
+
+describe('platform totals', () => {
+  const amountsOf = (detail: string | null): void => {
+    expect(detail).not.toContain('250000');
+    expect(detail).not.toContain('250,000');
+    expect(detail).not.toContain('2,500');
+  };
+
+  it('a federal person cycle with one platform total of six contributions on a staged platform loads with every gate passing', async () => {
+    const { result } = await load({ rows: platformMoneyRows(world) });
+    expect(firstFailedGate(result)).toBeNull();
+    expect(result.status).toBe('loaded');
+    const [row] = await db.execute<{ totals: unknown }>(
+      sql`select platform_totals as totals from money_person_cycles
+          where person_id = ${world.personAId}::uuid and cycle = 2026`,
+      'objects',
+    );
+    expect(row?.totals).toEqual([
+      { entity_key: fec(FIXTURE_PLATFORM), amount_cents: 250_000, contribution_count: 6 },
+    ]);
+  });
+
+  it('a platform total resting on four contributions fails money_gate_07', async () => {
+    const bundleId = newId();
+    const bad = platformPersonCycle(world, platformTotalOfFour());
+    try {
+      await stageRows(db, bundleId, { money_person_cycles: [bad] });
+      const failing = await moneyGate07(gateContext(db, bundleId));
+      expect(failing.passed).toBe(false);
+      expect(failing.failures).toEqual([{ file: 'money_person_cycles', line: 1 }]);
+      expect(failing.detail).toBe(
+        `1 failing rows: money_person_cycles:1 [${String(bad.source_key)} ${fec(FIXTURE_PLATFORM)}]`,
+      );
+      amountsOf(failing.detail);
+      await stageRows(db, bundleId, { money_person_cycles: [platformPersonCycle(world)] });
+      expect(await moneyGate07(gateContext(db, bundleId))).toEqual({
+        name: 'money_gate_07',
+        passed: true,
+        detail: null,
+        failures: [],
+      });
+    } finally {
+      await unstage(db, bundleId);
+    }
+    const detail = await expectRejected(
+      { rows: platformMoneyRows(world, platformTotalOfFour()) },
+      'schema_valid',
+    );
+    expect(detail).toMatch(/^1 failing rows: money_person_cycles:\d+$/);
+  });
+
+  it('a platform total whose entity is not a platform fails money_gate_09', async () => {
+    const rows = platformMoneyRows(world, platformTotalOfGiver());
+    const cycleKey = String(platformPersonCycle(world).source_key);
+    const line = rows.money_person_cycles.findIndex((row) => row.source_key === cycleKey) + 1;
+    const detail = await expectRejected({ rows }, 'money_gate_09');
+    expect(detail).toBe(
+      `1 failing rows: money_person_cycles:${String(line)} [${cycleKey} ${fec(FIXTURE_GIVER)}]`,
+    );
+    amountsOf(detail);
+  });
+
+  it('a platform total whose entity is not staged at all fails money_gate_09', async () => {
+    const bundleId = newId();
+    try {
+      await stageRows(db, bundleId, {
+        money_person_cycles: [platformPersonCycle(world)],
+        donor_entities: [],
+      });
+      const failing = await moneyGate09(gateContext(db, bundleId));
+      expect(failing.passed).toBe(false);
+      expect(failing.failures).toEqual([{ file: 'money_person_cycles', line: 1 }]);
+    } finally {
+      await unstage(db, bundleId);
+    }
+  });
+
+  it('a receipt whose entity is a platform still fails money_gate_09', async () => {
+    const detail = await expectRejected(
+      {
+        rows: withChange(world, (rows) => {
+          replaceRow(rows, 'donor_entities', fec(FIXTURE_GIVER), (row) => ({
+            ...row,
+            is_platform: true,
+            platform_basis: 'recipient_count',
+          }));
+        }),
+      },
+      'money_gate_09',
+    );
+    expect(detail).toBe('2 failing rows: money_receipts:1, money_receipts:2');
+  });
+});
+
+/** A gate context over the rows staged under `bundleId`. */
+function gateContext(database: Db, bundleId: string): MoneyGateContext {
+  return {
+    db: database,
+    bundleId,
+    manifest: buildMoneyFixture({}).manifest,
+    now: MONEY_LOAD_NOW,
+    persons: new Map(),
+  };
+}
+
+/** Stages every file of `rows` under `bundleId` straight into staging, replacing what it held. */
+async function stageRows(database: Db, bundleId: string, rows: MoneyFixtureRows): Promise<void> {
+  await unstage(database, bundleId);
+  for (const [file, fileRows] of Object.entries(rows)) {
+    for (const [index, row] of fileRows.entries()) {
+      await database.execute(
+        sql`insert into staging.money_records_rows (bundle_id, kind, file, part, line, id, source_key, data)
+            values (${bundleId}::uuid, 'money', ${file}, '', ${index + 1}, null, ${String(row.source_key)},
+                    ${JSON.stringify(row)}::jsonb)`,
+      );
+    }
+  }
+}
+
+async function unstage(database: Db, bundleId: string): Promise<void> {
+  await database.execute(
+    sql`delete from staging.money_records_rows where bundle_id = ${bundleId}::uuid`,
+  );
+}
 
 describe('gate rules the row schemas also enforce, on rows staged directly', () => {
   const bundleId = newId();

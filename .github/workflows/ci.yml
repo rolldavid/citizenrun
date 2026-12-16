@@ -5,6 +5,19 @@ on:
   push:
     branches: [main, staging, production]
   workflow_dispatch:
+    inputs:
+      full:
+        description: Run every job whatever the branch changes (D-1039)
+        type: boolean
+        default: false
+      split:
+        description: Run unit and integration in shards; false runs the unsplit fallback (D-1038)
+        type: boolean
+        default: true
+      parity:
+        description: Run the shards and the unsplit suites side by side and compare every test (D-1038)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,14 +28,62 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  static:
+  # What this run has to do (D-1038, D-1039, D-1041): the scope of a branch's change, whether it
+  # changes a server or image input, the test mode, and for a push of main, staging or production
+  # an earlier green full run of the same commit whose verdict stands. It reads the job token,
+  # with read permissions only, for that lookup.
+  plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      scope: ${{ steps.plan.outputs.scope }}
+      images: ${{ steps.plan.outputs.images }}
+      mode: ${{ steps.plan.outputs.mode }}
+      reuse: ${{ steps.plan.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          API_URL: ${{ github.api_url }}
+          GH_TOKEN: ${{ github.token }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          INPUT_FULL: ${{ inputs.full }}
+          INPUT_SPLIT: ${{ inputs.split }}
+          INPUT_PARITY: ${{ inputs.parity }}
+        run: node scripts/ci-timing/plan.ts
+
+  static:
+    needs: plan
+    if: needs.plan.outputs.reuse == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm lint
-      - run: pnpm typecheck
+      # The type-check cache (D-1038): tsc keys every file by its text, so a restored cache only
+      # saves time.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/tsc-cache
+          key: tsc-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            tsc-${{ hashFiles('pnpm-lock.yaml') }}-
+      - run: pnpm exec tsx scripts/ci-timing/typecheck.ts --cache "$RUNNER_TEMP/tsc-cache"
       - run: pnpm check:gen
       - run: pnpm check:db
       - run: pnpm check:i18n
@@ -30,15 +91,134 @@ jobs:
       - run: pnpm --filter @citizenrun/mobile run doctor
       - run: pnpm exec tsx scripts/check-workflows.ts
 
-  unit:
+  # The unit suite (with dom) in four shards balanced by measured file time, each with its own
+  # runner; `unit` below is the one verdict over them (D-1038). `unit-full` is the unsplit
+  # fallback, run by a dispatch with split=false, and beside the shards with parity=true.
+  unit-shard:
+    name: unit-shard-${{ matrix.shard }}
+    needs: plan
+    if: needs.plan.outputs.reuse == '' && needs.plan.outputs.mode != 'unsplit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          CI_TIMING_OUT: ${{ runner.temp }}/ci-timing
+          CI_TIMING_SUITE: unit
+          SHARD: ${{ matrix.shard }}
+        run: pnpm test --config scripts/ci-timing/vitest.shard.config.ts --shard="$SHARD/4" --passWithNoTests
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-timing-unit-${{ matrix.shard }}
+          path: ${{ runner.temp }}/ci-timing
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: ignore
+
+  unit-full:
+    needs: plan
+    if: needs.plan.outputs.reuse == '' && needs.plan.outputs.mode != 'split'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm test
+      - env:
+          CI_TIMING_OUT: ${{ runner.temp }}/ci-timing
+          CI_TIMING_SUITE: unit
+        run: pnpm test --config scripts/ci-timing/vitest.shard.config.ts
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-timing-unit-full
+          path: ${{ runner.temp }}/ci-timing
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: ignore
 
-  integration:
+  unit:
+    needs: [plan, unit-shard, unit-full]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/ci-timing
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - if: needs.plan.outputs.reuse == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ci-timing-unit-*
+          path: ${{ runner.temp }}/ci-timing
+          merge-multiple: true
+      - env:
+          MODE: ${{ needs.plan.outputs.mode }}
+          REUSE_RUN: ${{ needs.plan.outputs.reuse }}
+          SHARDS_RESULT: ${{ needs.unit-shard.result }}
+          FULL_RESULT: ${{ needs.unit-full.result }}
+        run: node scripts/ci-timing/aggregate.ts --suite unit --count 4 --dir "$RUNNER_TEMP/ci-timing"
+
+  # The integration suite in three shards, each job with its own PostGIS and object store
+  # services, so every shard has an isolated database server and buckets (D-1038).
+  integration-shard:
+    name: integration-shard-${{ matrix.shard }}
+    needs: plan
+    if: needs.plan.outputs.reuse == '' && needs.plan.outputs.mode != 'unsplit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    services:
+      postgres:
+        image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
+        env: { POSTGRES_DB: citizenrun, POSTGRES_USER: citizenrun, POSTGRES_PASSWORD: citizenrun }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U citizenrun -d citizenrun" --health-interval 10s
+          --health-timeout 5s --health-retries 10 --shm-size 512m
+      seaweedfs:
+        image: chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
+        command: server -dir=/data -ip.bind=0.0.0.0 -s3 -s3.port=8333 -volume.max=0 -master.volumeSizeLimitMB=128
+        env: { AWS_ACCESS_KEY_ID: osdev, AWS_SECRET_ACCESS_KEY: osdev-secret-key }
+        ports: ['8333:8333']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The integration projects' parallel files open more connections than the default 100.
+      - uses: ./.github/actions/postgres-connections
+        with:
+          container: ${{ job.services.postgres.id }}
+      - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+      - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
+      - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - env:
+          CI_TIMING_OUT: ${{ runner.temp }}/ci-timing
+          CI_TIMING_SUITE: integration
+          SHARD: ${{ matrix.shard }}
+        run: pnpm test:integration --config scripts/ci-timing/vitest.shard.config.ts --shard="$SHARD/3" --passWithNoTests
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-timing-integration-${{ matrix.shard }}
+          path: ${{ runner.temp }}/ci-timing
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: ignore
+
+  integration-full:
+    needs: plan
+    if: needs.plan.outputs.reuse == '' && needs.plan.outputs.mode != 'split'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     services:
@@ -64,9 +244,48 @@ jobs:
       - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
       - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
-      - run: pnpm test:integration
+      - env:
+          CI_TIMING_OUT: ${{ runner.temp }}/ci-timing
+          CI_TIMING_SUITE: integration
+        run: pnpm test:integration --config scripts/ci-timing/vitest.shard.config.ts
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-timing-integration-full
+          path: ${{ runner.temp }}/ci-timing
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: ignore
 
+  integration:
+    needs: [plan, integration-shard, integration-full]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/ci-timing
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - if: needs.plan.outputs.reuse == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ci-timing-integration-*
+          path: ${{ runner.temp }}/ci-timing
+          merge-multiple: true
+      - env:
+          MODE: ${{ needs.plan.outputs.mode }}
+          REUSE_RUN: ${{ needs.plan.outputs.reuse }}
+          SHARDS_RESULT: ${{ needs.integration-shard.result }}
+          FULL_RESULT: ${{ needs.integration-full.result }}
+        run: node scripts/ci-timing/aggregate.ts --suite integration --count 3 --dir "$RUNNER_TEMP/ci-timing"
+
+  # web and e2e reach only the app; a branch change outside it skips them (D-1039).
   web:
+    needs: plan
+    if: needs.plan.outputs.reuse == '' && needs.plan.outputs.scope == 'full'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -91,7 +310,11 @@ jobs:
           path: apps/mobile/dist
           retention-days: 3
 
+  # The server images run only when a branch changes a server or image input (D-1041 item 2);
+  # main, staging, production and scheduled runs always build them.
   images:
+    needs: plan
+    if: needs.plan.outputs.reuse == '' && needs.plan.outputs.images == 'run'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     services:
@@ -214,7 +437,8 @@ jobs:
         run: pnpm test:media --no-build
 
   e2e:
-    needs: web
+    needs: [plan, web]
+    if: needs.plan.outputs.reuse == '' && needs.plan.outputs.scope == 'full'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     container: mcr.microsoft.com/playwright:v1.65.1-noble
@@ -253,10 +477,18 @@ jobs:
           path: apps/worker/models/*.onnx
           key: classifier-${{ hashFiles('apps/worker/models/models.json') }}
       - run: node scripts/fetch-models.ts
-      - run: pnpm e2e:web
+      # A run whose only failures are screenshot comparisons warns and passes (D-1039, D-924);
+      # the next step decides from Playwright's report.
+      - id: suite
+        continue-on-error: true
+        run: pnpm e2e:web
       - if: always()
         run: pnpm exec tsx scripts/flake-report.ts --report apps/mobile/test-results/results.json
-      - if: failure()
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.suite.outcome }}
+        run: node scripts/ci-timing/e2e-verdict.ts --outcome "$OUTCOME" --report apps/mobile/test-results/results.json
+      - if: failure() || steps.suite.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-results
@@ -310,3 +542,21 @@ jobs:
           fi
           echo "range $range"
           ./.gitleaks-bin/gitleaks git --redact --no-banner --config .gitleaks.toml --log-opts="$range"
+
+  # The one verdict over every required job (D-1038, D-1039, D-1041): each passed, or was skipped
+  # by the plan's scope or images output or by an earlier green run of this commit.
+  verdict:
+    needs: [plan, static, unit, integration, web, images, e2e, audit, secrets]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/ci-timing
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: node scripts/ci-timing/verdict.ts

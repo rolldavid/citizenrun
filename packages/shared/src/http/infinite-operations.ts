@@ -3,6 +3,7 @@
  * answers `{ items, nextCursor }`. Orval gives each of them an infinite-query hook.
  */
 export const INFINITE_OPERATIONS: readonly string[] = [
+  'getFeed',
   'getTopicMoneyList',
   'listComments',
   'listCorrections',
@@ -13,8 +14,10 @@ export const INFINITE_OPERATIONS: readonly string[] = [
   'listNotifications',
   'listOfficeCandidates',
   'listOfficeDeclarations',
+  'listOfficeExecutiveActions',
   'listOfficePosts',
   'listOffices',
+  'listPersonExecutiveActions',
   'listPersonMoneyRows',
   'listPersonPosts',
   'listPersonQuotes',

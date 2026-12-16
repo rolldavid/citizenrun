@@ -9,7 +9,10 @@ import {
   WikidataStateFipsError,
   localHoldersQuery,
   localHoldersUrl,
+  localPastHoldersQuery,
+  localPastHoldersUrl,
   parseLocalHolders,
+  parseLocalPastHolders,
   wikidataLocalHolders,
 } from './wikidata-local.ts';
 import type { LocalPositionHolder } from './wikidata-local.ts';
@@ -56,6 +59,48 @@ function answer(rows: readonly Fields[]): unknown {
   };
 }
 
+type PastFields = {
+  st?: string;
+  person: string;
+  label: string;
+  start?: string;
+  startPrecision?: string;
+  end?: string;
+  refUrl?: string;
+  statedIn?: string;
+};
+
+/** A made-up answer to the past holdings query: Fixtureville's mayor position (Q999000101). */
+function pastAnswer(rows: readonly PastFields[]): unknown {
+  const time = (value: string) => ({ type: 'literal', value });
+  return {
+    head: { vars: [] },
+    results: {
+      bindings: rows.map((row) => ({
+        unit: { type: 'uri', value: `${ENTITY}Q999000001` },
+        kind: { type: 'literal', value: 'place' },
+        code: { type: 'literal', value: '5399001' },
+        position: { type: 'uri', value: `${ENTITY}Q999000101` },
+        role: { type: 'literal', value: 'mayor' },
+        ...(row.st === undefined
+          ? {}
+          : { st: { type: 'uri', value: `${ENTITY}statement/${row.st}` } }),
+        person: { type: 'uri', value: `${ENTITY}${row.person}` },
+        personLabel: { type: 'literal', value: row.label },
+        ...(row.start === undefined
+          ? {}
+          : {
+              start: time(row.start),
+              startPrecision: time(row.startPrecision ?? '11'),
+            }),
+        ...(row.end === undefined ? {} : { end: time(row.end), endPrecision: time('11') }),
+        ...(row.refUrl === undefined ? {} : { refUrl: { type: 'uri', value: row.refUrl } }),
+        ...(row.statedIn === undefined ? {} : { statedIn: { type: 'uri', value: row.statedIn } }),
+      })),
+    },
+  };
+}
+
 // Washington (53), read 2026-12-06. Twelve bindings: Spokane's position names two current holders
 // (one with no English label), so neither is kept; Snohomish County's and one city's sole holder
 // have no English label; Bellevue's start is given to the month only.
@@ -68,6 +113,8 @@ const WA_HOLDERS: readonly LocalPositionHolder[] = [
     personQid: 'Q111972824',
     label: 'Lynne Robinson',
     start: null,
+    end: null,
+    reference: null,
     photoFile: null,
   },
   {
@@ -78,6 +125,8 @@ const WA_HOLDERS: readonly LocalPositionHolder[] = [
     personQid: 'Q115027281',
     label: 'Margaret Harto',
     start: null,
+    end: null,
+    reference: null,
     photoFile: null,
   },
   {
@@ -88,6 +137,8 @@ const WA_HOLDERS: readonly LocalPositionHolder[] = [
     personQid: 'Q112136800',
     label: 'Cassie Franklin',
     start: '2018-01-01',
+    end: null,
+    reference: null,
     photoFile: null,
   },
   {
@@ -98,6 +149,8 @@ const WA_HOLDERS: readonly LocalPositionHolder[] = [
     personQid: 'Q126166214',
     label: 'Kelli Curtis',
     start: null,
+    end: null,
+    reference: null,
     photoFile: null,
   },
   {
@@ -108,6 +161,8 @@ const WA_HOLDERS: readonly LocalPositionHolder[] = [
     personQid: 'Q135647405',
     label: 'Ryan Mello',
     start: '2025-01-01',
+    end: null,
+    reference: null,
     photoFile: null,
   },
   {
@@ -118,6 +173,8 @@ const WA_HOLDERS: readonly LocalPositionHolder[] = [
     personQid: 'Q135927619',
     label: 'Katie Wilson',
     start: '2026-01-01',
+    end: null,
+    reference: null,
     photoFile: 'Katie Wilson Seattle mayoral candidate (cropped).jpg',
   },
   {
@@ -128,6 +185,8 @@ const WA_HOLDERS: readonly LocalPositionHolder[] = [
     personQid: 'Q127603458',
     label: 'Thomas McLeod',
     start: '2024-01-01',
+    end: null,
+    reference: null,
     photoFile: null,
   },
   {
@@ -138,6 +197,8 @@ const WA_HOLDERS: readonly LocalPositionHolder[] = [
     personQid: 'Q16213603',
     label: 'Tim Leavitt',
     start: null,
+    end: null,
+    reference: null,
     photoFile: 'Tim Leavitt 2009.jpg',
   },
 ];
@@ -154,7 +215,9 @@ describe('wikidataLocalHolders', () => {
     const holders = await wikidataLocalHolders(s09Context(bucket, fetcher), '53');
     expect(holders).toEqual([...WA_HOLDERS].sort((a, b) => (a.unitFips < b.unitFips ? -1 : 1)));
     expect(holders).toHaveLength(8);
-    expect(fetcher.requests).toHaveLength(1);
+    // The current holders' query, then the past holdings' query (whose answer here is the same
+    // saved one, with no ended statement in it, so it adds no one).
+    expect(fetcher.requests).toHaveLength(2);
     const req = fetcher.requests[0]?.req;
     expect(req?.class).toBe('api');
     expect(req?.headers).toEqual({ Accept: 'application/sparql-results+json' });
@@ -162,6 +225,200 @@ describe('wikidataLocalHolders', () => {
     const url = new URL(req?.url ?? '');
     expect(url.origin + url.pathname).toBe('https://query.wikidata.org/sparql');
     expect(url.searchParams.get('query')).toBe(localHoldersQuery('53'));
+    const past = fetcher.requests[1]?.req;
+    expect(past?.class).toBe('api');
+    expect(past?.headers).toEqual({ Accept: 'application/sparql-results+json' });
+    expect(past?.url).toBe(localPastHoldersUrl('53'));
+    expect(new URL(past?.url ?? '').searchParams.get('query')).toBe(localPastHoldersQuery('53'));
+  });
+
+  it('the past query reads statements ended since 2017 with their start, end and reference', () => {
+    const query = localPastHoldersQuery('53');
+    expect(query).toContain('?st pqv:P582 ?endValue');
+    expect(query).toContain('FILTER(?end >= "2017-01-01T00:00:00Z"^^xsd:dateTime)');
+    expect(query).toContain('OPTIONAL { ?st pqv:P580 ?startValue');
+    expect(query).toContain('pr:P854 ?refUrl');
+    expect(query).toContain('pr:P248 ?statedIn');
+    expect(query).toContain('FILTER(?rank != wikibase:DeprecatedRank)');
+    // a past holder who has died since is still a past holder
+    expect(query).not.toContain('P570');
+    expect(query).not.toContain('FILTER NOT EXISTS');
+    expect(query).toContain('FILTER(REGEX(?code, "^53[0-9]{5}$"))');
+    expect(query).toContain('?position wdt:P279* wd:Q30185 .');
+    expect(() => localPastHoldersQuery('5')).toThrow(WikidataStateFipsError);
+  });
+
+  it('a mayor whose statement ended in 2019 is a past holder; one with no start, or a coarse start, is none', () => {
+    const holders = parseLocalPastHolders(
+      pastAnswer([
+        // two references multiply the rows of one statement
+        {
+          st: 'Q999000201-AAAA',
+          person: 'Q999000201',
+          label: 'Fixture Member 1',
+          start: '2014-01-06T00:00:00Z',
+          end: '2019-01-07T00:00:00Z',
+          refUrl: 'https://www.example.gov/fixture-mayors',
+        },
+        {
+          st: 'Q999000201-AAAA',
+          person: 'Q999000201',
+          label: 'Fixture Member 1',
+          start: '2014-01-06T00:00:00Z',
+          end: '2019-01-07T00:00:00Z',
+          statedIn: `${ENTITY}Q999000900`,
+        },
+        // the successor, whose statement also ended: several past holders of one position stay
+        {
+          st: 'Q999000202-BBBB',
+          person: 'Q999000202',
+          label: 'Fixture Member 2',
+          start: '2019-01-07T00:00:00Z',
+          end: '2023-01-02T00:00:00Z',
+          statedIn: `${ENTITY}Q999000900`,
+        },
+        // no start: never invented
+        {
+          st: 'Q999000203-CCCC',
+          person: 'Q999000203',
+          label: 'Fixture Member 3',
+          end: '2020-06-30T00:00:00Z',
+        },
+        // a start given to the year only
+        {
+          st: 'Q999000204-DDDD',
+          person: 'Q999000204',
+          label: 'Fixture Member 4',
+          start: '2016-01-01T00:00:00Z',
+          startPrecision: '9',
+          end: '2020-06-30T00:00:00Z',
+        },
+        // an end before the floor, an end before its start, and no English label
+        {
+          st: 'Q999000205-EEEE',
+          person: 'Q999000205',
+          label: 'Fixture Member 5',
+          start: '2012-01-02T00:00:00Z',
+          end: '2016-12-31T00:00:00Z',
+        },
+        {
+          st: 'Q999000206-FFFF',
+          person: 'Q999000206',
+          label: 'Fixture Member 6',
+          start: '2021-01-02T00:00:00Z',
+          end: '2020-12-31T00:00:00Z',
+        },
+        {
+          st: 'Q999000207-GGGG',
+          person: 'Q999000207',
+          label: 'Q999000207',
+          start: '2018-01-02T00:00:00Z',
+          end: '2020-12-31T00:00:00Z',
+        },
+        // a binding with no statement node names no statement
+        {
+          person: 'Q999000208',
+          label: 'Fixture Member 8',
+          start: '2018-01-02T00:00:00Z',
+          end: '2020-12-31T00:00:00Z',
+        },
+      ]),
+    );
+    expect(holders).toEqual([
+      {
+        unitFips: '5399001',
+        unitKind: 'place',
+        positionQid: 'Q999000101',
+        role: 'mayor',
+        personQid: 'Q999000201',
+        label: 'Fixture Member 1',
+        start: '2014-01-06',
+        end: '2019-01-07',
+        reference: 'https://www.example.gov/fixture-mayors',
+        photoFile: null,
+      },
+      {
+        unitFips: '5399001',
+        unitKind: 'place',
+        positionQid: 'Q999000101',
+        role: 'mayor',
+        personQid: 'Q999000202',
+        label: 'Fixture Member 2',
+        start: '2019-01-07',
+        end: '2023-01-02',
+        reference: 'https://www.wikidata.org/wiki/Q999000900',
+        photoFile: null,
+      },
+    ]);
+    // The current parser reads none of them: each has an end time.
+    expect(
+      parseLocalHolders(
+        pastAnswer([
+          {
+            st: 'Q1-A',
+            person: 'Q999000201',
+            label: 'Fixture Member 1',
+            start: '2014-01-06T00:00:00Z',
+            end: '2019-01-07T00:00:00Z',
+          },
+        ]),
+      ),
+    ).toEqual([]);
+  });
+
+  it('a statement given two different ends gives no past holder', () => {
+    const holders = parseLocalPastHolders(
+      pastAnswer([
+        {
+          st: 'Q999000201-AAAA',
+          person: 'Q999000201',
+          label: 'Fixture Member 1',
+          start: '2014-01-06T00:00:00Z',
+          end: '2019-01-07T00:00:00Z',
+        },
+        {
+          st: 'Q999000201-AAAA',
+          person: 'Q999000201',
+          label: 'Fixture Member 1',
+          start: '2014-01-06T00:00:00Z',
+          end: '2019-02-07T00:00:00Z',
+        },
+      ]),
+    );
+    expect(holders).toEqual([]);
+  });
+
+  it('the past holders follow the current ones, and a failed past query fails the read', async () => {
+    const bucket = createMemoryBucket();
+    const current = answer([
+      { code: '5399002', position: 'Q999000102', person: 'Q999000209', label: 'Fixture Member 9' },
+    ]);
+    const past = pastAnswer([
+      {
+        st: 'Q999000201-AAAA',
+        person: 'Q999000201',
+        label: 'Fixture Member 1',
+        start: '2014-01-06T00:00:00Z',
+        end: '2019-01-07T00:00:00Z',
+      },
+    ]);
+    const fetcher = scriptFetcher(bucket, (req) => ({
+      body: JSON.stringify(req.url === localPastHoldersUrl('53') ? past : current),
+      contentType: 'application/sparql-results+json',
+    }));
+    const holders = await wikidataLocalHolders(s09Context(bucket, fetcher), '53');
+    expect(holders.map((holder) => [holder.personQid, holder.start, holder.end])).toEqual([
+      ['Q999000209', null, null],
+      ['Q999000201', '2014-01-06', '2019-01-07'],
+    ]);
+    const refusedPast = scriptFetcher(bucket, (req) =>
+      req.url === localPastHoldersUrl('53')
+        ? { kind: 'disallowed', reason: 'blocked_host' }
+        : { body: JSON.stringify(current), contentType: 'application/sparql-results+json' },
+    );
+    await expect(wikidataLocalHolders(s09Context(bucket, refusedPast), '53')).rejects.toMatchObject(
+      { constructor: WikidataQueryError, reason: 'blocked_host' },
+    );
   });
 
   it('a holder with an end time is absent', async () => {
@@ -175,6 +432,8 @@ describe('wikidataLocalHolders', () => {
         personQid: 'Q999000202',
         label: 'Fixture Member 2',
         start: '2022-01-03',
+        end: null,
+        reference: null,
         photoFile: null,
       },
     ]);
@@ -277,6 +536,8 @@ describe('wikidataLocalHolders', () => {
         personQid: 'Q999000201',
         label: 'Fixture Member 1',
         start: null,
+        end: null,
+        reference: null,
         photoFile: 'A second file.jpg',
       },
       {
@@ -287,6 +548,8 @@ describe('wikidataLocalHolders', () => {
         personQid: 'Q999000202',
         label: 'Fixture Member 2',
         start: null,
+        end: null,
+        reference: null,
         photoFile: null,
       },
     ]);

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
-import { copyStage1Checks, integrityCheck, personalDataCheck } from './checks.ts';
+import {
+  copyStage1Checks,
+  failureCounts,
+  integrityCheck,
+  manifestCheck,
+  personalDataCheck,
+} from './checks.ts';
 import type { BundleInputs } from './inputs.ts';
 import {
   alias,
@@ -82,6 +88,7 @@ describe('personalDataCheck', () => {
     expect(check.detail).toContain('people:bioguide:Z000001');
     expect(check.detail).toContain('person_aliases:bioguide:Z000002|Fixture 919-555-0100');
     expect(check.detail).toMatch(/^matches=2 /);
+    expect(check.failures).toEqual({ people: 1, person_aliases: 1 });
   });
 
   it('scans nested strings, the photo record among them', () => {
@@ -114,10 +121,9 @@ describe('personalDataCheck', () => {
 
 describe('integrityCheck', () => {
   it('passes a bundle whose keys resolve', () => {
-    expect(integrityCheck(sound(), shapes())).toMatchObject({
-      name: 'referential_integrity',
-      passed: true,
-    });
+    const check = integrityCheck(sound(), shapes());
+    expect(check).toMatchObject({ name: 'referential_integrity', passed: true });
+    expect(check.failures).toBeUndefined();
   });
 
   it.each<[string, (rows: AssembledRows) => void]>([
@@ -370,6 +376,7 @@ describe('district registrations', () => {
     expect(result.detail).toBe(
       'district_registrations.district_key=1 (tiger:county:99001|2024-11-05|eavs)',
     );
+    expect(result.failures).toEqual({ 'district_registrations.district_key': 1 });
   });
 
   it('a registration key twice fails integrity', () => {
@@ -378,5 +385,38 @@ describe('district registrations', () => {
       district_registrations: [registration('tiger:state:99'), registration('tiger:state:99')],
     };
     expect(integrityCheck(rows, shapes()).detail).toContain('duplicate.district_registrations=1');
+  });
+});
+
+describe('failureCounts', () => {
+  it('gives each failed check its count and kinds, and no key or value', () => {
+    const rows = rowsWith({
+      ...sound(),
+      people: [
+        person('bioguide:Z000001', { name: 'Fixture PO Box 12' }),
+        person('bioguide:Z000001'),
+      ],
+    });
+    const results = [personalDataCheck(rows), integrityCheck(rows, shapes())];
+    const counts = failureCounts(
+      ['template_valid:ZZ', 'personal_data', 'referential_integrity'],
+      [...results, { name: 'slug_unique', passed: true, detail: 'collisions=0' }],
+    );
+    expect(counts).toEqual([
+      { check: 'template_valid:ZZ', count: null, kinds: {} },
+      { check: 'personal_data', count: 1, kinds: { people: 1 } },
+      { check: 'referential_integrity', count: 1, kinds: { 'duplicate.people': 1 } },
+    ]);
+    const text = JSON.stringify(counts);
+    expect(text).not.toContain('Z000001');
+    expect(text).not.toContain('PO Box');
+  });
+
+  it('a passing check keeps the manifest form', () => {
+    expect(manifestCheck({ ...personalDataCheck(sound()), failures: { people: 0 } })).toEqual({
+      name: 'personal_data',
+      passed: true,
+      detail: 'matches=0',
+    });
   });
 });

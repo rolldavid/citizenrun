@@ -1,0 +1,11 @@
+{
+  "url": "https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip",
+  "fetchedAt": "2026-12-14T16:57:00.000Z",
+  "sha256": "834fc00fb4b8db1dcac1fd05d75747f4e0dd7cdf6203dd9a2bd65b4da7905a0a",
+  "contentType": "application/zip",
+  "originalSha256": "4ecca55fc235018aeb2385debd375e6fa7aaa553c5bd67786add08d850efcc96",
+  "transformations": [
+    "rewrote the zip with two of its 67 county workbooks, 2024-General-Autauga.xls and 2024-General-Lowndes.xls,",
+    "each unchanged and with its own date; the other counties' workbooks were dropped"
+  ]
+}

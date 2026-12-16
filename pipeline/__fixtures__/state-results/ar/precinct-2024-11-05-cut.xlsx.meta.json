@@ -1,0 +1,11 @@
+{
+  "url": "https://www.sos.arkansas.gov/uploads/elections/2024_General_Election_and_Nonpartisan_Judicial_Runoff_Election_Precinct_Level_Results.xlsx",
+  "fetchedAt": "2026-12-15T01:57:22.000Z",
+  "sha256": "9ac6049f79e5fc992b871f020d42dbd227b8e074972c43b52f629d9c627cb827",
+  "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "originalSha256": "6509c03c4e32717d41e7ad561f813bcc702cf72b2a0b80c12e74cdee6b7dee94",
+  "transformations": [
+    "first sheet cut to 4125 of its 69355 rows: the rows of 6 contests (Circuit Clerk and Justice of the Peace District 3 in a few counties only); the header row and every kept row's cells unchanged",
+    "written again as a one-sheet workbook"
+  ]
+}

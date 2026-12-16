@@ -10,11 +10,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nvRules } from '@citizenrun/rules/states/nv';
 import { nvSpecialDistrictsPart } from '@citizenrun/rules/states/nv/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { SidecarSchema } from '../../testing/saved-sample.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
@@ -319,6 +321,177 @@ describe('Nevada special districts', () => {
       for (const office of officesOf(run, `census:${pid6}`)) {
         expect(office.seats_up_next, pid6).toBeNull();
       }
+    }
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/nv), expanded with the
+// registered Nevada module over this family's saved units. Every expected value is written by hand
+// from the fragment's cited sections of the Nevada Revised Statutes (NRS 318 and 548).
+const MERGED = join(repoRoot(), 'data', 'templates', 'nv');
+const NRS = 'https://www.leg.state.nv.us/NRS/';
+const GID_WATER = 'census:204915'; // Sun Valley General Improvement District
+const GID_OTHER = 'census:152097'; // Kingsbury General Improvement District
+const CONSERVATION = 'census:130724'; // Washoe-Storey Conservation District
+const FIRE_PLACEHOLDER = 'census:152096'; // Tahoe Douglas Fire Protection District
+
+type PowerRow = [string, number, string | null, string | null];
+
+/** The expansion's row order is not the template's; compare by power id. */
+function byPowerId(a: PowerRow, b: PowerRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+const GID_LEVY: PowerRow = [
+  'property-tax-levy',
+  3,
+  'To levy and collect taxes, the board shall determine, in each year, the amount of money necessary to be raised by taxation, taking into consideration other sources of revenue of the district, and shall fix a rate of levy',
+  `${NRS}NRS-318.html#NRS318Sec230`,
+];
+const GID_STAFF: PowerRow = [
+  'public-employee-bargaining',
+  3,
+  'The board shall have the power to prescribe the duties of officers, agents, employees and servants, and fix their compensation.',
+  `${NRS}NRS-318.html#NRS318Sec185`,
+];
+
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  [GID_WATER]: [
+    [
+      'water-supply-rates',
+      3,
+      'The board may fix, and from time to time increase or decrease, electric energy, cemetery, swimming pool, other recreational facilities, television, FM radio, sewer, water, storm drainage, flood control, snow removal, lighting, garbage or refuse rates, tolls or charges other than special assessments',
+      `${NRS}NRS-318.html#NRS318Sec197`,
+    ],
+    GID_LEVY,
+    GID_STAFF,
+  ],
+  [GID_OTHER]: [GID_LEVY, GID_STAFF],
+  [CONSERVATION]: [
+    [
+      'soil-water-conservation',
+      3,
+      'a district and the supervisors thereof shall have the power: 1. To develop comprehensive plans for the conservation of renewable natural resources within the district',
+      `${NRS}NRS-548.html#NRS548Sec375`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      'The supervisors may employ a secretary, technical experts, and such other officers, agents and employees, permanent and temporary, as they may require, and shall determine their qualifications, duties and compensation.',
+      `${NRS}NRS-548.html#NRS548Sec315`,
+    ],
+  ],
+};
+
+describe('Nevada statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nvRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function onlyOffice(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey);
+    expect(found, jurisdictionKey).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office for ${jurisdictionKey}`);
+    }
+    return office;
+  }
+
+  function powersOf(jurisdictionKey: string): PowerRow[] {
+    const office = onlyOffice(jurisdictionKey);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPowerId);
+  }
+
+  function entryOf(blockKey: string) {
+    const block = merged.template.template.special_districts.find((b) => b.key === blockKey);
+    const [entry] = block?.offices ?? [];
+    if (entry === undefined) {
+      throw new Error(`no office entry in ${blockKey}`);
+    }
+    return entry;
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const [key, expected] of Object.entries(STATUTE_POWERS)) {
+      expect(powersOf(key), key).toEqual([...expected].sort(byPowerId));
+    }
+  });
+
+  it('a placeholder district office takes no powers', () => {
+    // special-district-other has no national default, and the placeholder of a district no block
+    // classifies takes none of the fragment's entries.
+    expect(powersOf(FIRE_PLACEHOLDER)).toEqual([]);
+    expect(onlyOffice(FIRE_PLACEHOLDER).placeholder).toBe(true);
+  });
+
+  it('terms start as the law says', () => {
+    // NRS 318.090(6): a trustee's 4-year term ends on the first Monday in January after the general
+    // election that elects the successor; NRS 548.290(2): supervisors take office on the first
+    // Monday in January after their election.
+    const firstMondayOfJanuaryNextYear = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    expect(entryOf('general-improvement-district-water').term_start).toEqual({
+      value: firstMondayOfJanuaryNextYear,
+      source_url: `${NRS}NRS-318.html#NRS318Sec090`,
+      quote:
+        'Each term of office of 4 years terminates on the first Monday in January next following the general election at which a successor in office is elected, as provided in NRS 318.083 or 318.095.',
+      citation: 'NRS 318.090(6)',
+    });
+    expect(entryOf('general-improvement-district').term_start?.value).toEqual(
+      firstMondayOfJanuaryNextYear,
+    );
+    const conservation = entryOf('conservation-district').term_start;
+    expect(conservation).toEqual({
+      value: firstMondayOfJanuaryNextYear,
+      source_url: `${NRS}NRS-548.html#NRS548Sec290`,
+      quote:
+        'Elected supervisors shall take office on the 1st Monday in January following their election.',
+      citation: 'NRS 548.290(2)',
+    });
+    if (conservation !== null) {
+      // Elected in November 2026, the term begins Monday 4 January 2027; in 2028, Monday 1 January 2029.
+      expect(termStartDate(conservation.value, 2026)).toBe('2027-01-04');
+      expect(termStartDate(conservation.value, 2028)).toBe('2029-01-01');
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // NRS 548.310: conservation supervisors receive no compensation. NRS 318.085(6), (7): trustees
+    // are paid only as a majority of the board votes, within a yearly maximum ($6,000, or $14,500
+    // for a district granted the powers of 318.140, 318.142 and 318.144), so the body sets the pay
+    // and, with no source naming each district's powers, no maximum reaches an office (D-317).
+    expect(entryOf('general-improvement-district-water').pay).toEqual({ local: true });
+    expect(entryOf('general-improvement-district').pay).toEqual({ local: true });
+    const payColumns = (key: string) => {
+      const office = onlyOffice(key);
+      return [
+        office.pay_kind,
+        office.pay_amount_cents,
+        office.pay_period,
+        office.pay_annual_cents,
+        office.pay_max_cents,
+        office.pay_max_period,
+      ];
+    };
+    expect(payColumns(CONSERVATION)).toEqual(['none', 0, 'year', 0, null, null]);
+    for (const key of [GID_WATER, GID_OTHER, FIRE_PLACEHOLDER]) {
+      expect(payColumns(key), key).toEqual([null, null, null, null, null, null]);
     }
   });
 });

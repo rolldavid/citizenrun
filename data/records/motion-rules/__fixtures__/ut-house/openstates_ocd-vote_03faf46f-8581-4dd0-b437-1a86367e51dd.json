@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-23 11:02:14.508465+00",
+      "2024-12-11 21:32:44.00742+00",
+      "{}",
+      "ocd-vote/03faf46f-8581-4dd0-b437-1a86367e51dd",
+      "14",
+      "circled",
+      "{passage}",
+      "2024-02-16",
+      "pass",
+      "ocd-bill/13d7dda9-7f6a-46be-b99d-14ba1a183cc5",
+      null,
+      "10f5dc78-4162-4655-b579-17fce723051c",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "efccba05-8160-4b5e-b048-a1eeb9b7f093",
+        "yes",
+        "37",
+        "ocd-vote/03faf46f-8581-4dd0-b437-1a86367e51dd"
+      ],
+      [
+        "c227593f-9f70-4a28-8ae6-e2076fd55849",
+        "no",
+        "24",
+        "ocd-vote/03faf46f-8581-4dd0-b437-1a86367e51dd"
+      ],
+      [
+        "b469cb4e-4091-49d3-8f42-531bafedc513",
+        "other",
+        "14",
+        "ocd-vote/03faf46f-8581-4dd0-b437-1a86367e51dd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-12 23:05:10.022835+00",
+      "2024-03-21 18:14:38.727546+00",
+      "{}",
+      "ocd-bill/13d7dda9-7f6a-46be-b99d-14ba1a183cc5",
+      "HB 272",
+      "H.B. 272 Child Custody Proceedings Amendments",
+      "{bill}",
+      "{\"Child Welfare\",Crimes,\"Domestic Violence\",\"Health and Human Services\",\"Judicial Operations\"}",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "10f5dc78-4162-4655-b579-17fce723051c",
+      "2024-01-12",
+      "2024-03-20",
+      "Governor Signed",
+      "2024-03-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7c26071f-9178-4763-84d4-720e01d2e127",
+        "Introduced",
+        "",
+        "ocd-bill/13d7dda9-7f6a-46be-b99d-14ba1a183cc5",
+        "{}",
+        ""
+      ],
+      [
+        "9fe5227d-4397-4073-996c-4357db02bba0",
+        "Enrolled",
+        "",
+        "ocd-bill/13d7dda9-7f6a-46be-b99d-14ba1a183cc5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

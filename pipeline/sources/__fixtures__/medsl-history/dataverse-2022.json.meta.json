@@ -1,0 +1,11 @@
+{
+  "url": "https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/UYQIEP",
+  "fetchedAt": "2026-12-14T15:00:54.000Z",
+  "sha256": "3fd37bf70914df98a4663a5ef661456e160e948339efe785e5114772fdff23c9",
+  "contentType": "application/json",
+  "originalSha256": "e475405031ce9af2c535bd31dbb5a9d98acc14311544b4515d56102543022be7",
+  "transformations": [
+    "the Dataverse dataset metadata of the 2022 by-state release",
+    "kept status, the dataset and version guestbookId, releaseTime, versionNumber, versionMinorNumber and each file's id, filename, originalFileName and md5"
+  ]
+}

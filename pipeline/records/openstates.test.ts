@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -6,11 +7,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { z } from 'zod';
 import { bucketKeys, recordsStateKey, selectionKey, versionMapKey } from '../lib/bucket.ts';
 import type * as DataFilesModule from '../lib/data-files.ts';
-import type { RecordsBodyEntry } from '../lib/data-files.ts';
+import type { RecordsAliasesFile, RecordsBodyEntry } from '../lib/data-files.ts';
 import { makeFetcher, removeStateDirs } from '../lib/fetch/test-fakes.ts';
 import { runStage } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { dumpUrl } from '../sources/openstates-dump/range.ts';
+import { openRestoredTables } from '../sources/openstates-dump/source.ts';
 import { decodeCopyField } from '../sources/openstates-dump/tables.ts';
 import type { DumpTableName } from '../sources/openstates-dump/tables.ts';
 import { rangeHandler } from '../sources/openstates-dump/testing-dump.ts';
@@ -18,7 +20,13 @@ import { captureLogger } from '../testing/capture-log.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { readPreviousReport, readRecordsRows } from './io.ts';
-import { createRecordsOpenstatesStage, datedVersions } from './openstates.ts';
+import {
+  createRecordsOpenstatesStage,
+  datedVersions,
+  ingestStateVotes,
+  normaliseVoterName,
+  readStateDumpRows,
+} from './openstates.ts';
 import { sha256Of } from './openstates-build.ts';
 import {
   FIXTURE_BODIES,
@@ -29,6 +37,7 @@ import {
   writeRestoredTables,
 } from './openstates.fixtures.ts';
 import type { Excerpt } from './openstates.fixtures.ts';
+import { publishFixtureFullBundle } from './own-words.fixtures.ts';
 import {
   DumpCursorSchema,
   RecordsMeasureRowSchema,
@@ -128,6 +137,8 @@ type RunOptions = {
   method?: RecordsMethod;
   restore?: boolean;
   dump?: Uint8Array;
+  /** Writes to the home bucket before the run (a published full bundle). */
+  prepare?: (bucket: MemoryBucket) => Promise<void>;
 };
 
 async function run(opts: RunOptions = {}) {
@@ -136,6 +147,7 @@ async function run(opts: RunOptions = {}) {
   const { log, lines } = captureLogger();
   const dump = opts.dump ?? excerptDump(excerpts);
   const made = await makeFetcher({ handler: rangeHandler({ [dumpUrl('2026-11')]: dump }), log });
+  await opts.prepare?.(made.bucket as MemoryBucket);
   const ctx = fixtureContext({ bucket: made.bucket, fetcher: made.fetcher, now: NOW, log });
   let restore: { dir: string; month: string } | null = null;
   if (opts.restore === true) {
@@ -356,8 +368,116 @@ function rawTextOf(excerpts: Excerpts, bill: string): string {
   return (decodeCopyField(field(texts, line, 'raw_text')) ?? '').normalize('NFC');
 }
 
+/**
+ * Adds a line made from `like` with `changes` set, by column name (a change made by the test,
+ * never saved).
+ */
+function addLike(excerpt: Excerpt, like: string, changes: Readonly<Record<string, string>>): void {
+  const columns =
+    /\(([^)]*)\)/
+      .exec(excerpt.copyStmt)?.[1]
+      ?.split(',')
+      .map((c) => c.trim().replace(/^"|"$/g, '')) ?? [];
+  const fields = like.split('\t');
+  for (const [column, value] of Object.entries(changes)) {
+    const at = columns.indexOf(column);
+    if (at === -1) throw new Error(`no column ${column}`);
+    fields[at] = value;
+  }
+  excerpt.lines.push(fields.join('\t'));
+}
+
+/** A current NC House member of the own-words fixture full bundle, and a person who is none. */
+const NC_MEMBER = 'ocd-person/00000000-0000-4000-8000-000000000004';
+const NOT_MEMBER = 'ocd-person/00000000-0000-4000-8000-0000000000ff';
+const SPONSORED_BILL = 'ocd-bill/00000000-0000-4000-8000-0000000000c1';
+const OTHER_BILL = 'ocd-bill/00000000-0000-4000-8000-0000000000c2';
+
+/** Two made-up NC bills with no vote event: one a current member sponsored, one another person. */
+function addUnvotedBills(excerpts: Excerpts): void {
+  const bills = excerptOf(excerpts, 'opencivicdata_bill');
+  const sponsorships = excerptOf(excerpts, 'opencivicdata_billsponsorship');
+  const texts = excerptOf(excerpts, 'opencivicdata_searchablebill');
+  const bill = bills.lines.find(has(bills, 'id', HB562)) ?? '';
+  const sponsorship = sponsorships.lines[0] ?? '';
+  const text = texts.lines.find(has(texts, 'bill_id', HB562)) ?? '';
+  for (const [n, id, person] of [
+    [1, SPONSORED_BILL, NC_MEMBER],
+    [2, OTHER_BILL, NOT_MEMBER],
+  ] as const) {
+    addLike(bills, bill, {
+      id,
+      identifier: `HB 900${String(n)}`,
+      title: `Fixture Unvoted Act ${String(n)}`,
+      first_action_date: '2026-02-02',
+    });
+    addLike(sponsorships, sponsorship, {
+      id: `00000000-0000-4000-8000-0000000000d${String(n)}`,
+      bill_id: id,
+      primary: 't',
+      person_id: person,
+      entity_type: 'person',
+    });
+    addLike(texts, text, {
+      id: String(900_000 + n),
+      bill_id: id,
+      raw_text: `A fixture text of unvoted bill ${String(n)}.`,
+    });
+  }
+}
+
 // Each first case to read a shared run makes it: a whole stage run over every table.
 describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 }, () => {
+  it('sponsors read for unvoted measures; texts only for selected ones (rules 6 and 7)', async () => {
+    const { ctx, bucket } = await run({
+      method: selecting(HB562),
+      mutate: addUnvotedBills,
+      prepare: publishFixtureFullBundle,
+    });
+    const measures = await rows(ctx, 'NC', 'measures', RecordsMeasureRowSchema);
+    expect(measures.map((row) => row.source_key)).toContain(`openstates:${SPONSORED_BILL}`);
+    expect(measures.map((row) => row.source_key)).not.toContain(`openstates:${OTHER_BILL}`);
+    const sponsors = await rows(ctx, 'NC', 'measure_sponsors', RecordsSponsorRowSchema);
+    expect(
+      sponsors
+        .filter((row) => row.measure_key === `openstates:${SPONSORED_BILL}`)
+        .map((row) => [row.person_key, row.role]),
+    ).toEqual([[`openstates:${NC_MEMBER}`, 'primary']]);
+    expect(sponsors.some((row) => row.measure_key === `openstates:${OTHER_BILL}`)).toBe(false);
+    // The texts read are the selected bills' only.
+    const cached = bucket.keys().filter((key) => key.startsWith('cache/text/'));
+    expect(cached).toContain(bucketKeys.textCache(sha256Of('A fixture text of unvoted bill 1.')));
+    expect(cached).not.toContain(
+      bucketKeys.textCache(sha256Of('A fixture text of unvoted bill 2.')),
+    );
+    const versions = await rows(ctx, 'NC', 'measure_versions', RecordsVersionRowSchema);
+    expect(versions.map((row) => row.measure_key).sort()).toEqual(
+      [`openstates:${HB562}`, `openstates:${SPONSORED_BILL}`].sort(),
+    );
+    const selection = await rows(ctx, 'NC', 'selection', SelectionRowSchema);
+    expect(selection.find((row) => row.measure_key === `openstates:${SPONSORED_BILL}`)).toEqual({
+      body_key: 'nc-house',
+      measure_key: `openstates:${SPONSORED_BILL}`,
+      selected: true,
+      basis: 'sponsorship',
+      reason: 'sponsorship',
+      lopsided_only: false,
+      screen: null,
+    });
+    const counts = (await report(ctx, 'NC')).counts;
+    expect(counts['selected_sponsorship']).toBe(1);
+    expect(counts['measures_unvoted']).toBe(1);
+    expect(counts['selected_texts']).toBe(2);
+  });
+
+  it('with no published full bundle the unvoted bills are read and none is kept', async () => {
+    const { ctx, lines } = await run({ method: selecting(HB562), mutate: addUnvotedBills });
+    const measures = await rows(ctx, 'NC', 'measures', RecordsMeasureRowSchema);
+    expect(measures.map((row) => row.source_key)).not.toContain(`openstates:${SPONSORED_BILL}`);
+    expect((await report(ctx, 'NC')).counts['current_members_unknown']).toBe(1);
+    expect(JSON.stringify(lines)).toContain('records.current_members_unknown');
+  });
+
   it('writes both states, the state files after _meta.json, and the cursor', async () => {
     const { ctx, result, bucket } = await plain();
     expect(result.exitCode).toBe(0);
@@ -818,6 +938,425 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
 
   it('logs and outputs hold no voter name', async () => {
     const { lines, bucket, excerpts } = await plain();
+    const votes = excerptOf(excerpts, 'opencivicdata_personvote');
+    const names = new Set(
+      votes.lines
+        .map((l) => decodeCopyField(field(votes, l, 'voter_name')) ?? '')
+        .filter((name) => name.length >= 4 && !['Present', 'Absent'].includes(name)),
+    );
+    expect(names.size).toBeGreaterThan(100);
+    const outputs: string[] = [];
+    for (const key of bucket
+      .keys()
+      .filter((k) => k.startsWith('stage-out/') || k.startsWith('pipeline-state/'))) {
+      outputs.push(await textOf(bucket, key));
+    }
+    const logText = lines.map((line) => line.raw).join('\n');
+    for (const name of names) {
+      for (const text of [...outputs, logText]) {
+        expect(text.includes(`"${name}"`)).toBe(false);
+      }
+    }
+  });
+});
+
+// --- The alias step (PIPE-records-openstates step 4) ---
+
+const NC_SENATE_2 = 'ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed'; // nc-senate, 2026-07-29
+// Three NC Senate voters linked by id on both NC Senate events, and one other NC Senate member.
+const PERSON_X = 'ocd-person/1ba98521-ee10-414a-9cf0-8b389ad02ffe';
+const PERSON_Z = 'ocd-person/da2ebbae-4f50-4a95-927d-359ed2a9a42b';
+const PERSON_LINKED = 'ocd-person/75860d99-3e31-4c38-b511-734f76477c9b';
+const PERSON_OTHER = 'ocd-person/a370c6f1-338d-49c3-a0b4-41e885dc0d80';
+/** PERSON_X's NC Senate membership: from 2023-01-01, no end. */
+const MEMBERSHIP_X = 'ocd-membership/be182c43-20a7-493c-aa0a-84719fc9f460';
+/** A Texas House member whose membership (from 2020-01-11, no end) holds 2025-06-02. */
+const TX_HOUSE_MEMBER = 'ocd-person/5ff88048-ebd8-4ac3-af9c-d02e1305ef37';
+
+/** The `voter_name` of `person`'s row on `event`, decoded. */
+function voterName(excerpts: Excerpts, event: string, person: string): string {
+  const votes = excerptOf(excerpts, 'opencivicdata_personvote');
+  const line =
+    votes.lines.find(
+      (l) => field(votes, l, 'vote_event_id') === event && field(votes, l, 'voter_id') === person,
+    ) ?? '';
+  return decodeCopyField(field(votes, line, 'voter_name')) ?? '';
+}
+
+/**
+ * Test changes: PERSON_X's row on NC_SENATE_1 loses its voter id and its name is written with
+ * a second word after two spaces; PERSON_Z's row on NC_SENATE_2 loses its voter id.
+ */
+function unlinkTwo(excerpts: Excerpts): void {
+  const votes = excerptOf(excerpts, 'opencivicdata_personvote');
+  const rowOf = (event: string, person: string) => (l: string) =>
+    field(votes, l, 'vote_event_id') === event && field(votes, l, 'voter_id') === person;
+  const x = rowOf(NC_SENATE_1, PERSON_X);
+  setField(votes, x, 'voter_name', `${voterName(excerpts, NC_SENATE_1, PERSON_X)}  Fixture`);
+  setField(votes, x, 'voter_id', '\\N');
+  setField(votes, rowOf(NC_SENATE_2, PERSON_Z), 'voter_id', '\\N');
+}
+
+/** PERSON_X's alias as the owner would write it: one space, padded; it matches the changed row. */
+const aliasOfX = (excerpts: Excerpts) => ({
+  source_name: ` ${voterName(excerpts, NC_SENATE_1, PERSON_X)} Fixture `,
+  person: `openstates:${PERSON_X}`,
+});
+
+type AliasRunOptions = {
+  /** The alias files, from the excerpts as saved (before `mutate`). */
+  aliases: (excerpts: Excerpts) => ReadonlyMap<string, RecordsAliasesFile>;
+  mutate?: (excerpts: Excerpts) => void;
+};
+
+/** A whole stage run, as `run` makes it, with alias files and HB 562 selected. */
+async function aliasRun(opts: AliasRunOptions) {
+  const excerpts = clone(await readExcerpts());
+  const aliases = opts.aliases(excerpts);
+  opts.mutate?.(excerpts);
+  const { log, lines } = captureLogger();
+  const made = await makeFetcher({
+    handler: rangeHandler({ [dumpUrl('2026-11')]: excerptDump(excerpts) }),
+    log,
+  });
+  const ctx = fixtureContext({ bucket: made.bucket, fetcher: made.fetcher, now: NOW, log });
+  const stage = createRecordsOpenstatesStage(selecting(HB562), { states: ['NC', 'TX'], aliases });
+  const result = await runStage(stage, ctx, ['NC', 'TX'], { dryRun: false });
+  return { excerpts, ctx, result, lines, bucket: made.bucket as MemoryBucket };
+}
+
+/** The two rows unlinked, no alias file. */
+const unlinked = once(() => aliasRun({ aliases: () => new Map(), mutate: unlinkTwo }));
+/**
+ * The two rows unlinked, with alias files: NC holds PERSON_X's alias, PERSON_Z's name in upper
+ * case, and PERSON_LINKED's name given to PERSON_OTHER; TX holds the option word `Present` given to
+ * a serving Texas House member.
+ */
+const aliased = once(() =>
+  aliasRun({
+    aliases: (excerpts) =>
+      new Map([
+        [
+          'NC',
+          [
+            aliasOfX(excerpts),
+            {
+              source_name: voterName(excerpts, NC_SENATE_2, PERSON_Z).toUpperCase(),
+              person: `openstates:${PERSON_Z}`,
+            },
+            {
+              source_name: voterName(excerpts, NC_SENATE_1, PERSON_LINKED),
+              person: `openstates:${PERSON_OTHER}`,
+            },
+          ],
+        ],
+        ['TX', [{ source_name: 'Present', person: `openstates:${TX_HOUSE_MEMBER}` }]],
+      ]),
+    mutate: unlinkTwo,
+  }),
+);
+/** As `aliased` for PERSON_X alone, with PERSON_X's NC Senate membership ended the day before the vote. */
+const outside = once(() =>
+  aliasRun({
+    aliases: (excerpts) => new Map([['NC', [aliasOfX(excerpts)]]]),
+    mutate: (excerpts) => {
+      unlinkTwo(excerpts);
+      const memberships = excerptOf(excerpts, 'opencivicdata_membership');
+      setField(memberships, has(memberships, 'id', MEMBERSHIP_X), 'end_date', '2026-07-28');
+    },
+  }),
+);
+/** The excerpts as saved, with an NC alias file whose one name no row carries. */
+const noMatch = once(() =>
+  aliasRun({
+    aliases: () =>
+      new Map([['NC', [{ source_name: 'Fixture Nobody', person: `openstates:${PERSON_X}` }]]]),
+  }),
+);
+
+const personsOf = async (ctx: RunContext, state: string, event: string) =>
+  (await memberVotesOf(ctx, state, event)).map((v) => v.person_key).sort();
+
+function must<T>(value: T | undefined): T {
+  if (value === undefined) throw new Error('missing');
+  return value;
+}
+
+/** One state's rows read from the excerpts as saved, as the intake reads them. */
+async function stateRows(state: string, collectNames: boolean) {
+  const dir = mkdtempSync(join(tmpdir(), 'records-restore-'));
+  await writeRestoredTables(await readExcerpts(), dir);
+  const bodies = FIXTURE_BODIES.filter((body) => body.state === state);
+  const read = await readStateDumpRows(await openRestoredTables(dir), [{ state, bodies }], {
+    log: captureLogger().log,
+    aliases: new Map(),
+    collectNames,
+  });
+  return { bodies, rows: must(read.rows.get(state)) };
+}
+
+describe('the alias step over the 2026-11 excerpts', { timeout: 120_000 }, () => {
+  it("an alias links an unlinked row inside the person's chamber service", async () => {
+    const before = await unlinked();
+    const after = await aliased();
+    const x = `openstates:${PERSON_X}`;
+    expect(await personsOf(before.ctx, 'NC', NC_SENATE_1)).not.toContain(x);
+    expect(await personsOf(after.ctx, 'NC', NC_SENATE_1)).toContain(x);
+    // One more linked row: the event's member votes are again those of the excerpts as saved.
+    expect(await memberVotesOf(after.ctx, 'NC', NC_SENATE_1)).toEqual(
+      await memberVotesOf((await plain()).ctx, 'NC', NC_SENATE_1),
+    );
+    expect((await memberVotesOf(after.ctx, 'NC', NC_SENATE_1)).length).toBe(
+      (await memberVotesOf(before.ctx, 'NC', NC_SENATE_1)).length + 1,
+    );
+    const a = await report(after.ctx, 'NC');
+    const b = await report(before.ctx, 'NC');
+    expect(a.counts['alias_rows']).toBe(1);
+    expect(b.counts['alias_rows']).toBe(0);
+    expect(a.counts['linked_rows']).toBe((b.counts['linked_rows'] ?? 0) + 1);
+    expect(a.counts['unlinked_rows']).toBe((b.counts['unlinked_rows'] ?? 0) - 1);
+    expect(a.counts['member_votes']).toBe((b.counts['member_votes'] ?? 0) + 1);
+  });
+
+  it("an alias outside the person's chamber service links nothing and is counted", async () => {
+    const before = await unlinked();
+    const { ctx } = await outside();
+    expect(await personsOf(ctx, 'NC', NC_SENATE_1)).not.toContain(`openstates:${PERSON_X}`);
+    expect(await memberVotesOf(ctx, 'NC', NC_SENATE_1)).toEqual(
+      await memberVotesOf(before.ctx, 'NC', NC_SENATE_1),
+    );
+    const found = await report(ctx, 'NC');
+    expect(found.counts['alias_rows']).toBe(0);
+    expect(found.counts['alias_rows_outside_service']).toBe(1);
+    expect(found.counts['unlinked_rows']).toBe(
+      (await report(before.ctx, 'NC')).counts['unlinked_rows'],
+    );
+  });
+
+  it('an option word is an artefact even when an alias names it', async () => {
+    const { ctx } = await aliased();
+    const tx = await report(ctx, 'TX');
+    expect(tx.counts['artefact_rows']).toBe(2);
+    expect(tx.counts['alias_rows']).toBe(0);
+    expect(tx.counts['alias_rows_outside_service']).toBe(0);
+    expect(await memberVotesOf(ctx, 'TX', TX_ARTEFACTS)).toEqual(
+      await memberVotesOf((await plain()).ctx, 'TX', TX_ARTEFACTS),
+    );
+  });
+
+  it('a row with a voter id is never re-linked by an alias', async () => {
+    const { ctx } = await aliased();
+    const linked = `openstates:${PERSON_LINKED}`;
+    for (const event of [NC_SENATE_1, NC_SENATE_2]) {
+      const votes = await memberVotesOf(ctx, 'NC', event);
+      expect(votes.filter((v) => v.person_key === linked)).toHaveLength(1);
+      expect(votes.filter((v) => v.person_key === `openstates:${PERSON_OTHER}`)).toHaveLength(1);
+    }
+    // PERSON_X's row is the only one the NC aliases link.
+    expect((await report(ctx, 'NC')).counts['alias_rows']).toBe(1);
+    // The same with every voter name held (the intake's read), so the alias's name is at hand.
+    const { bodies, rows: ncRows } = await stateRows('NC', true);
+    const ingest = (aliases: RecordsAliasesFile | null) =>
+      ingestStateVotes({
+        state: 'NC',
+        bodies,
+        rows: ncRows,
+        aliases,
+        method: stubRecordsMethod(),
+        collectNames: true,
+        checkedAt: NOW.toISOString(),
+      });
+    const saved = await readExcerpts();
+    const withAlias = ingest([
+      {
+        source_name: voterName(saved, NC_SENATE_1, PERSON_LINKED),
+        person: `openstates:${PERSON_OTHER}`,
+      },
+    ]);
+    expect(withAlias.memberVotes).toEqual(ingest(null).memberVotes);
+    expect(withAlias.counts['alias_rows']).toBe(0);
+    expect(withAlias.counts['alias_rows_outside_service']).toBe(0);
+  });
+
+  it('an alias-linked row counts as linked for party tallies', async () => {
+    // With PERSON_X's row unlinked, NC_SENATE_1 has one unlinked row and no party tallies.
+    expect((await rollCallOf((await unlinked()).ctx, 'NC', NC_SENATE_1))?.party_tallies).toBeNull();
+    const tallies = (await rollCallOf((await aliased()).ctx, 'NC', NC_SENATE_1))?.party_tallies;
+    expect(tallies).not.toBeNull();
+    expect(tallies).toEqual(
+      (await rollCallOf((await plain()).ctx, 'NC', NC_SENATE_1))?.party_tallies,
+    );
+    // By hand: the excerpt's 50 rows of the event, every one a linked member's.
+    const sum = (tallies ?? []).reduce((n, t) => n + t.yes + t.no + t.other, 0);
+    expect(sum).toBe(50);
+  });
+
+  it('names match after trimming and collapsing spaces, not across case', async () => {
+    expect(normaliseVoterName('  Fixture \t  Name  ')).toBe('Fixture Name');
+    expect(normaliseVoterName('Fixture Rémy')).toBe('Fixture Rémy');
+    expect(normaliseVoterName('FIXTURE')).toBe('FIXTURE');
+    const { ctx } = await aliased();
+    // PERSON_X's row (two spaces in the dump, padded in the alias) is linked.
+    expect(await personsOf(ctx, 'NC', NC_SENATE_1)).toContain(`openstates:${PERSON_X}`);
+    // PERSON_Z's alias is the name in upper case: no link, and not counted outside service.
+    expect(await personsOf(ctx, 'NC', NC_SENATE_2)).not.toContain(`openstates:${PERSON_Z}`);
+    const nc = await report(ctx, 'NC');
+    expect(nc.counts['alias_rows']).toBe(1);
+    expect(nc.counts['alias_rows_outside_service']).toBe(0);
+    expect(nc.counts['unlinked_rows']).toBe(5);
+  });
+
+  it('the report gives link_rate by id and link_rate_with_aliases', async () => {
+    // NC: four events of 118, 118, 50 and 50 rows; four rows unlinked in the excerpt and two more
+    // unlinked by the test; one of those two linked again by alias.
+    const nc = await report((await aliased()).ctx, 'NC');
+    expect(nc.counts['member_rows']).toBe(336);
+    expect(nc.rates['link_rate']).toBeCloseTo(330 / 336, 12);
+    expect(nc.rates['link_rate_with_aliases']).toBeCloseTo(331 / 336, 12);
+    const none = await report((await unlinked()).ctx, 'NC');
+    expect(none.rates['link_rate']).toBeCloseTo(330 / 336, 12);
+    expect(none.rates['link_rate_with_aliases']).toBe(none.rates['link_rate']);
+    // TX: 152, 150 and 30 rows, twelve with no voter id (two of them artefacts); no alias link.
+    const tx = await report((await aliased()).ctx, 'TX');
+    expect(tx.rates['link_rate']).toBeCloseTo(320 / 332, 12);
+    expect(tx.rates['link_rate_with_aliases']).toBe(tx.rates['link_rate']);
+    // As saved, with no alias file, the three keys are written.
+    const saved = await report((await plain()).ctx, 'NC');
+    expect(saved.counts['alias_rows']).toBe(0);
+    expect(saved.counts['alias_rows_outside_service']).toBe(0);
+    expect(saved.rates['link_rate_with_aliases']).toBe(saved.rates['link_rate']);
+  });
+
+  it('with no alias file the outputs equal those of a run with an alias file that matches no row', async () => {
+    const a = (await plain()).bucket;
+    const b = (await noMatch()).bucket;
+    // The robots cache and each `_meta.json` carry the wall clock; `_meta.json`'s file list is compared.
+    const written = (bucket: MemoryBucket) =>
+      bucket
+        .keys()
+        .filter((key) => !key.startsWith('cache/robots/'))
+        .sort();
+    expect(written(b)).toEqual(written(a));
+    const sha = async (bucket: MemoryBucket, key: string): Promise<string> =>
+      createHash('sha256')
+        .update((await bucket.getBytes(key)) ?? new Uint8Array())
+        .digest('hex');
+    let compared = 0;
+    for (const key of written(a)) {
+      if (key.endsWith('_meta.json')) {
+        const files = async (bucket: MemoryBucket) =>
+          (JSON.parse(await textOf(bucket, key)) as { files: unknown }).files;
+        expect(await files(b)).toEqual(await files(a));
+      } else {
+        expect(await sha(b, key)).toBe(await sha(a, key));
+      }
+      compared += 1;
+    }
+    expect(compared).toBeGreaterThan(10);
+  });
+
+  it('ingestStateVotes gives the rows the stage writes', async () => {
+    const { ctx } = await plain();
+    const { bodies, rows: ncRows } = await stateRows('NC', false);
+    const method = selecting(HB562);
+    const votes = ingestStateVotes({
+      state: 'NC',
+      bodies,
+      rows: ncRows,
+      aliases: null,
+      method,
+      collectNames: false,
+      checkedAt: NOW.toISOString(),
+    });
+    const bySource = <T extends { source_key: string }>(list: T[]) =>
+      list.sort((a, b) => (a.source_key < b.source_key ? -1 : a.source_key > b.source_key ? 1 : 0));
+    expect(bySource(votes.memberVotes.map((v) => RecordsMemberVoteRowSchema.parse(v)))).toEqual(
+      bySource(await rows(ctx, 'NC', 'member_votes', RecordsMemberVoteRowSchema)),
+    );
+    const memberKey = (m: { body_key: string; person_key: string }) =>
+      `${m.body_key}|${m.person_key}`;
+    expect(
+      votes.members
+        .map((m) => RecordsMemberServiceRowSchema.parse(m))
+        .sort((a, b) => (memberKey(a) < memberKey(b) ? -1 : 1)),
+    ).toEqual(await rows(ctx, 'NC', 'members', RecordsMemberServiceRowSchema));
+    // The roll calls, tied and decided as the stage does, through the roll-call schema.
+    const versions = await rows(ctx, 'NC', 'measure_versions', RecordsVersionRowSchema);
+    const decided = bodies.flatMap((body) => {
+      const classified = votes.rollCalls.get(body.key) ?? [];
+      const versionMap = method.tieVersions({
+        bodyKey: body.key,
+        tier: 'state',
+        rollCalls: classified,
+        versions,
+        today: ctx.today,
+      });
+      return method.decide({ bodyKey: body.key, rollCalls: classified, versionMap });
+    });
+    const order = (r: { vote_date: string; source_key: string }) =>
+      `${r.vote_date}|${r.source_key}`;
+    expect(
+      decided
+        .map((r) => RecordsRollCallRowSchema.parse(r))
+        .sort((a, b) => (order(a) < order(b) ? -1 : 1)),
+    ).toEqual(await rollCallsOf(ctx, 'NC'));
+    expect(votes.counts['member_rows']).toBe((await report(ctx, 'NC')).counts['member_rows']);
+    expect(votes.rates).toEqual((await report(ctx, 'NC')).rates);
+  });
+
+  it('byBody splits the counts per chamber and per option word', async () => {
+    const { bodies, rows: txRows } = await stateRows('TX', false);
+    const input = {
+      state: 'TX',
+      bodies,
+      rows: txRows,
+      aliases: null,
+      method: stubRecordsMethod(),
+      collectNames: false,
+      checkedAt: NOW.toISOString(),
+    };
+    const votes = ingestStateVotes(input);
+    // By hand from the excerpt: tx-house's two events hold 152 and 150 rows, seven and four with
+    // no voter id, of which `Present` and `Absent` (on the first) are artefacts; tx-senate's one
+    // event holds 30 rows, one with no voter id.
+    expect(Object.fromEntries(votes.byBody)).toEqual({
+      'tx-house': {
+        rows: 302,
+        linkedIds: 291,
+        linkedAliases: 0,
+        artefactRows: 2,
+        unlinkedRows: 9,
+        aliasRowsOutsideService: 0,
+        artefactsByWord: { present: 1, absent: 1 },
+      },
+      'tx-senate': {
+        rows: 30,
+        linkedIds: 29,
+        linkedAliases: 0,
+        artefactRows: 0,
+        unlinkedRows: 1,
+        aliasRowsOutsideService: 0,
+        artefactsByWord: {},
+      },
+    });
+    expect(votes.names).toEqual({ unlinked: [], linked: [] });
+    // With names collected (the intake's call): every unlinked row and every id-linked row.
+    const named = ingestStateVotes({
+      ...input,
+      rows: (await stateRows('TX', true)).rows,
+      collectNames: true,
+    });
+    expect(Object.fromEntries(named.byBody)).toEqual(Object.fromEntries(votes.byBody));
+    expect(named.names.unlinked).toHaveLength(10);
+    expect(named.names.linked).toHaveLength(320);
+    expect(named.names.unlinked.filter((n) => n.bodyKey === 'tx-senate')).toHaveLength(1);
+    expect(named.names.linked.every((n) => n.person.startsWith('openstates:ocd-person/'))).toBe(
+      true,
+    );
+  });
+
+  it('logs and outputs hold no voter name with an alias file present', async () => {
+    const { lines, bucket, excerpts } = await aliased();
     const votes = excerptOf(excerpts, 'opencivicdata_personvote');
     const names = new Set(
       votes.lines

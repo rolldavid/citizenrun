@@ -498,3 +498,223 @@ describe('Missouri, the merged template', () => {
     }
   });
 });
+
+// The statute pass (D-942, D-950) on the merged folder: one value each family wrote in its fragment,
+// read on the merged expansion over that family's saved units. Every expected value is written by
+// hand from the fragments and the cited sections.
+describe('Missouri statute pass, merged', () => {
+  const RSMO = 'https://revisor.mo.gov/main/OneSection.aspx?section=';
+  const JANUARY_FIRST_AFTER = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+  type PowerRow = [string, number, string | null];
+
+  /** The office's power rows as `[power, relevance, source]`, by power id. */
+  function powersOf(run: PilotRun, slug: string): PowerRow[] {
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url])
+      .sort(byFirst);
+  }
+
+  function quoteOf(run: PilotRun, slug: string, power: string): string | null | undefined {
+    return run.expand.officePowers.find((p) => p.office_key === slug && p.power_id === power)
+      ?.quote;
+  }
+
+  /** The template output's entry of that key, wherever the fragment put it. */
+  function entryOf(run: PilotRun, key: string) {
+    const { template } = run.template;
+    const found = [
+      ...template.government_types.flatMap((g) => g.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((b) => b.offices),
+    ].filter((e) => e.key === key);
+    expect(found, key).toHaveLength(1);
+    return found[0];
+  }
+
+  it("statewide: the Governor's powers and term start", () => {
+    // Mo. Const. art. III, sec. 31 (the veto) and art. IX, sec. 2(a); RSMo 169.020.2 and 386.050
+    // (the appointments of the boards that decide); the term from the second Monday in January
+    // next after the election (RSMo 26.015).
+    const run = capture('statewide');
+    const governor = officeByTitle(run, STATE, 'Governor of Missouri');
+    expect(powersOf(run, governor.slug)).toEqual([
+      ['pension-investment', 1, `${RSMO}169.020`],
+      [
+        'state-education-policy',
+        1,
+        'https://revisor.mo.gov/main/OneSection.aspx?section=IX%20%20%20%202(a)&bid=31883&constit=y',
+      ],
+      [
+        'state-legislation',
+        2,
+        'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%2031&bid=31771&constit=y',
+      ],
+      ['utility-rates', 1, `${RSMO}386.050`],
+    ]);
+    expect(quoteOf(run, governor.slug, 'utility-rates')).toBe(
+      'The commission shall consist of five members who shall be appointed by the governor, with the advice and consent of the senate,',
+    );
+    const entry = entryOf(run, 'governor');
+    expect([entry?.term_start?.value, entry?.term_start?.citation]).toEqual([
+      { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },
+      'RSMo 26.015',
+    ]);
+  });
+
+  it("counties: Adair County's sheriff and assessor", () => {
+    // RSMo 221.020 and 137.115.1; the assessor enters on the first day of September next after the
+    // election (RSMo 53.010.1), the sheriff on the first day of January (RSMo 57.010.1).
+    const run = capture('counties');
+    const sheriff = officeByTitle(run, ADAIR, 'Adair County Sheriff');
+    expect(powersOf(run, sheriff.slug)).toEqual([['jail-and-patrol', 3, `${RSMO}221.020`]]);
+    expect(quoteOf(run, sheriff.slug, 'jail-and-patrol')).toMatch(
+      /^the sheriff of each county in this state shall have the custody, rule, keeping and charge of the jail within his county/,
+    );
+    const assessor = officeByTitle(run, ADAIR, 'Adair County Assessor');
+    expect(powersOf(run, assessor.slug)).toEqual([['property-assessment', 3, `${RSMO}137.115`]]);
+    expect([
+      entryOf(run, 'assessor')?.term_start?.value,
+      entryOf(run, 'assessor')?.term_start?.citation,
+    ]).toEqual([{ month: 9, day: 1, nth_weekday: null, year_offset: 1 }, 'RSMo 53.010.1']);
+    expect([
+      entryOf(run, 'sheriff')?.term_start?.value,
+      entryOf(run, 'sheriff')?.term_start?.citation,
+    ]).toEqual([JANUARY_FIRST_AFTER, 'RSMo 57.010.1']);
+  });
+
+  it("municipal: a village's trustees and a township's trustee", () => {
+    // RSMo 89.020.1, 80.090(8), (27) and (34), 80.240, 80.470 and 91.450 for the village board;
+    // 65.290 and 65.470 for the township trustee; no power id fits the clerk's duties (65.410).
+    const run = capture('municipal');
+    const trustees = officeByTitle(run, PLATO, 'Plato village Board of Trustees');
+    expect(powersOf(run, trustees.slug)).toEqual([
+      ['local-transport-funding', 3, `${RSMO}80.090`],
+      ['police-jail-budget', 3, `${RSMO}80.090`],
+      ['property-tax-levy', 3, `${RSMO}80.090`],
+      ['public-employee-bargaining', 3, `${RSMO}80.240`],
+      ['public-health-programs', 2, `${RSMO}80.470`],
+      ['public-power-governance', 2, `${RSMO}91.450`],
+      ['zoning-land-use', 3, `${RSMO}89.020`],
+    ]);
+    expect(quoteOf(run, trustees.slug, 'property-tax-levy')).toBe(
+      'To levy and collect taxes upon property and the licenses herein provided for;',
+    );
+    const trustee = officeByTitle(run, CASS_TOWNSHIP, 'Cass township Trustee and Treasurer');
+    expect(powersOf(run, trustee.slug)).toEqual([
+      ['local-transport-funding', 3, `${RSMO}65.290`],
+      ['property-tax-levy', 3, `${RSMO}65.290`],
+      ['public-fund-investment', 2, `${RSMO}65.470`],
+    ]);
+    const clerk = officeByTitle(run, CASS_TOWNSHIP, 'Cass township Clerk');
+    expect(powersOf(run, clerk.slug)).toEqual([]);
+  });
+
+  it("schools: a seven-director board's powers and the St. Louis board's pay", () => {
+    // RSMo 171.011, 164.011.1, 168.201, 99.820.2(1) and 165.051; the metropolitan board serves
+    // without compensation (RSMo 162.581.3).
+    const run = capture('schools');
+    const board = officeByTitle(
+      run,
+      LEES_SUMMIT,
+      "Lee's Summit R-VII School District Board of Education",
+    );
+    expect(powersOf(run, board.slug)).toEqual([
+      ['property-tax-levy', 2, `${RSMO}164.011`],
+      ['public-employee-bargaining', 2, `${RSMO}168.201`],
+      ['public-fund-investment', 3, `${RSMO}165.051`],
+      ['school-governance', 3, `${RSMO}171.011`],
+      ['school-tax-abatements', 1, `${RSMO}99.820`],
+    ]);
+    const stLouis = officeByTitle(
+      run,
+      'census:180485',
+      'St. Louis City School District Board of Education Subdistrict 1',
+    );
+    expect([
+      stLouis.pay_kind,
+      stLouis.pay_amount_cents,
+      stLouis.pay_period,
+      stLouis.pay_max_cents,
+    ]).toEqual(['none', 0, 'year', null]);
+  });
+
+  it("special districts: a water supply district's directors", () => {
+    // RSMo 247.110.1, 247.120.1 and 247.080.2; the term from the first Tuesday in April of the
+    // election year (RSMo 247.060.4).
+    const run = capture('special-districts');
+    const board = officeByTitle(
+      run,
+      CLAY_WATER_8,
+      'Clay County Public Water Supply District 8 Board of Directors',
+    );
+    expect(powersOf(run, board.slug)).toEqual([
+      ['property-tax-levy', 2, `${RSMO}247.120`],
+      ['public-employee-bargaining', 3, `${RSMO}247.080`],
+      ['water-supply-rates', 3, `${RSMO}247.110`],
+    ]);
+    const entry = entryOf(run, 'public-water-supply-district-directors');
+    expect([entry?.term_start?.value, entry?.term_start?.citation]).toEqual([
+      { month: 4, day: null, nth_weekday: { n: 1, weekday: 'tue' }, year_offset: 0 },
+      'RSMo 247.060.4',
+    ]);
+  });
+
+  it("courts: a circuit judge's and an associate circuit judge's powers", () => {
+    // Mo. Const. art. V, sec. 14(a) and RSMo 534.060 for a circuit judge; RSMo 544.455.1 and 534.060
+    // for an associate circuit judge; a plan circuit's term after retention from January 1 (Mo.
+    // Const. art. V, sec. 25(c)(1)).
+    const run = capture('courts');
+    const constitution =
+      'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y';
+    const circuit = officeByTitle(run, STATE, 'Circuit Judge, Circuit 5, Division 2');
+    expect(powersOf(run, circuit.slug)).toEqual([
+      ['bail-and-sentencing', 3, constitution],
+      ['housing-court', 2, `${RSMO}534.060`],
+    ]);
+    const associate = officeByTitle(run, ANDREW, 'Associate Circuit Judge, Andrew County');
+    expect(powersOf(run, associate.slug)).toEqual([
+      ['bail-and-sentencing', 2, `${RSMO}544.455`],
+      ['housing-court', 3, `${RSMO}534.060`],
+    ]);
+    expect(quoteOf(run, associate.slug, 'housing-court')).toBe(
+      'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.',
+    );
+    const entry = entryOf(run, 'circuit-6-judge-retention');
+    expect([entry?.term_start?.value, entry?.term_start?.citation]).toEqual([
+      JANUARY_FIRST_AFTER,
+      'Mo. Const. art. V, sec. 25(c)(1)',
+    ]);
+  });
+
+  it("party: a county committee seat's registered-voter row", () => {
+    // RSMo 115.607.1: a registered voter of the county and the committee district for one year;
+    // RSMo 115.609 fixes no day a term begins.
+    const run = capture('party');
+    const office = officeByTitle(
+      run,
+      'party:MO:29201:democratic',
+      'Scott County Democratic Party Committeeman or Committeewoman',
+    );
+    expect(
+      (office.eligibility ?? [])
+        .filter((e) => e.source_url === `${RSMO}115.607`)
+        .map((e) => [e.kind, e.value]),
+    ).toEqual([
+      [
+        'residency',
+        'a registered voter and resident of the county and of the committee district for one year before the election',
+      ],
+      [
+        'registered_voter',
+        'a registered voter of the county and of the committee district for one year before the election',
+      ],
+    ]);
+    const entries = run.template.template.party_committee.offices;
+    expect(entries.map((e) => [e.key, e.term_start])).toEqual([
+      ['st-louis-committee-member', null],
+      ['county-committee-member', null],
+    ]);
+  });
+});

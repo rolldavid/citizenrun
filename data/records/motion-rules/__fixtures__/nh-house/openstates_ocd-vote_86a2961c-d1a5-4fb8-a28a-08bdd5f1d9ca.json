@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-15 02:03:51.934518+00",
+      "2023-12-07 08:10:27.205909+00",
+      "{}",
+      "ocd-vote/86a2961c-d1a5-4fb8-a28a-08bdd5f1d9ca",
+      "",
+      "OTPA",
+      "{passage}",
+      "2023-02-14T11:02:14-05:00",
+      "fail",
+      "ocd-bill/80788f5b-859a-4811-8071-0c0818b146a4",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H10"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3197af66-33c3-4fa1-9d9a-cad5e03fce93",
+        "yes",
+        "179",
+        "ocd-vote/86a2961c-d1a5-4fb8-a28a-08bdd5f1d9ca"
+      ],
+      [
+        "5c89d742-efec-40fc-bcc9-4b5677ca24a7",
+        "no",
+        "186",
+        "ocd-vote/86a2961c-d1a5-4fb8-a28a-08bdd5f1d9ca"
+      ],
+      [
+        "1c879088-0cbc-4354-b20f-6ae728151279",
+        "other",
+        "31",
+        "ocd-vote/86a2961c-d1a5-4fb8-a28a-08bdd5f1d9ca"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-10 04:03:00.676094+00",
+      "2023-11-27 06:08:31.102654+00",
+      "{\"_code\": \"3041\"}",
+      "ocd-bill/80788f5b-859a-4811-8071-0c0818b146a4",
+      "HB 246",
+      "relative to uses of moneys in the renewable energy fund.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-09",
+      "2023-10-27",
+      "Died on Table, Session ended 10/26/2023  HJ 18",
+      "2023-02-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "393c2b61-f4ab-440e-b3bf-86ba621929d4",
+        "Amendment #2023-0288h",
+        "",
+        "ocd-bill/80788f5b-859a-4811-8071-0c0818b146a4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

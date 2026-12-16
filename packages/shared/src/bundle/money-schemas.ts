@@ -1,11 +1,14 @@
 import { z } from 'zod';
 import {
+  DONOR_CATEGORIES_REVISION,
   FieldMetaMapSchema,
   IsoDateSchema,
   IsoInstantSchema,
   PartySchema,
+  STATE_LOBBYING_REVISION,
   SafeUrlSchema,
   SourceKeySchema,
+  StateCodeSchema,
   text,
 } from './common.ts';
 import {
@@ -301,6 +304,35 @@ export const RuleMSchema = z.strictObject({
   excluded: z.array(z.enum(['party', 'candidate', 'leadership_pac', 'platform'])).max(4),
 });
 
+/** The givers of a category breakdown (T-money_category_breakdowns). */
+export const CategoryGiversSchema = z.enum(['individuals', 'committees']);
+const BASIS_POINTS = z.int().min(0).max(10_000);
+
+/**
+ * money_scopes.category_split (D-946): per cycle and giver kind, the shares of the scope's base the
+ * rules, the model, an owner review and a filed code classified, and the share not classified, in
+ * basis points (L-rounding); scope-wide only, never per person.
+ */
+export const CategorySplitSchema = z
+  .array(
+    z.strictObject({
+      cycle: WindowYearSchema,
+      givers: CategoryGiversSchema,
+      rule_bp: BASIS_POINTS,
+      model_bp: BASIS_POINTS,
+      review_bp: BASIS_POINTS,
+      filed_code_bp: BASIS_POINTS,
+      not_classified_bp: BASIS_POINTS,
+    }),
+  )
+  .max(20)
+  .refine(
+    (entries) =>
+      new Set(entries.map((e) => `${String(e.cycle)}|${e.givers}`)).size === entries.length,
+    'one entry per cycle and giver kind',
+  );
+export type CategorySplit = z.infer<typeof CategorySplitSchema>;
+
 export const BMoneyScopeSchema = z
   .strictObject({
     source_key: MoneyScopeSchema,
@@ -331,7 +363,13 @@ export const BMoneyScopeSchema = z
     totals_as_filed: z.boolean(), // D-415 row 5; false for federal
     state_site_url: SafeUrlSchema.nullable(), // D-415 row 5; null for federal, set for every state scope
     checked_at: IsoInstantSchema,
+    // From DONOR_CATEGORIES_REVISION; absent in earlier bundles, which load it as null.
+    category_split: CategorySplitSchema.nullable().optional(),
   })
+  .refine(
+    (s) => (s.category_split ?? []).every((entry) => s.cycles.includes(entry.cycle)),
+    'category_split names only cycles of the scope',
+  )
   .refine(
     (s) =>
       s.periods.length === s.cycles.length && s.periods.every((p, i) => p.cycle === s.cycles[i]),
@@ -784,8 +822,9 @@ export const BMoneyReceiptSchema = z
             r.gross_cents !== null &&
             r.voids_cents !== null &&
             r.refunds_cents !== null &&
-            r.source_files !== null &&
-            r.source_files.length > 0,
+            (r.channel === 'state_direct' || r.channel === 'state_ie'
+              ? r.source_files === null
+              : r.source_files !== null && r.source_files.length > 0),
       'money_receipts_small_group_check',
     );
     check(
@@ -1119,6 +1158,158 @@ export const BIssueMoneyListSchema = z
     check(ctx, l.source_key === l.issue_id, 'issue_money_lists_key_check');
   });
 
+/** `lobby:<ST>:<dataset id>:<record id>` (state_lobbying_rows_source_key_check). */
+export const StateLobbyingKeySchema = z
+  .string()
+  .regex(/^lobby:[A-Z]{2}:[a-z0-9-]+:[A-Za-z0-9._-]{1,80}$/);
+
+/**
+ * A state lobbying record, money-side only (D-942): an employer's year, or an official's
+ * employment or benefit. The employer is named only from a reviewed entry; no field holds a
+ * lobbyist's, a firm's or an employee's name (INV-75).
+ */
+export const BStateLobbyingRowSchema = z
+  .strictObject({
+    source_key: StateLobbyingKeySchema,
+    scope: StateCodeSchema,
+    kind: z.enum(['employer_year', 'official_employment', 'official_benefit']),
+    year: z.int().min(2000).max(2100),
+    period_from: IsoDateSchema.nullable(),
+    period_to: IsoDateSchema.nullable(),
+    employer_display_name: text(300),
+    employer_names_as_filed: z.array(text(200)).min(1).max(20),
+    entity_key: EntityKeySchema.nullable(),
+    person_key: PersonKeySchema.nullable(),
+    official_role_text: text(200).nullable(),
+    compensation_cents: NonNegCentsSchema.nullable(),
+    expenses_cents: NonNegCentsSchema.nullable(),
+    amount_cents: NonNegCentsSchema.nullable(),
+    amount_text: text(300).nullable(),
+    benefit_kind: z.enum(['employment', 'entertainment', 'gift', 'travel', 'other']).nullable(),
+    cross_check: z.enum(['agrees', 'conflict', 'single_source']),
+    cross_check_cents: NonNegCentsSchema.nullable(),
+    source_url: SafeUrlSchema,
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((r, ctx) => {
+    const employerYear = r.kind === 'employer_year';
+    check(ctx, employerYear === (r.person_key === null), 'state_lobbying_rows_person_check');
+    check(
+      ctx,
+      (employerYear &&
+        r.benefit_kind === null &&
+        r.official_role_text === null &&
+        r.amount_cents === null &&
+        r.amount_text === null) ||
+        (!employerYear && r.benefit_kind !== null),
+      'state_lobbying_rows_benefit_check',
+    );
+    check(
+      ctx,
+      (r.cross_check === 'single_source' && r.cross_check_cents === null) ||
+        (r.cross_check !== 'single_source' && r.cross_check_cents !== null && employerYear),
+      'state_lobbying_rows_cross_check',
+    );
+    check(ctx, r.source_url.startsWith('https://'), 'state_lobbying_rows_source_url_check');
+  });
+export type BStateLobbyingRow = z.infer<typeof BStateLobbyingRowSchema>;
+
+/** A donor category code (donor_categories_code_check). */
+export const DonorCategoryCodeSchema = z
+  .string()
+  .regex(/^(naics-[0-9]{2,6}(-[0-9]{2})?|ig-[a-z]+(-[a-z]+)*|st-[a-z]+(-[a-z]+)*)$/);
+export const DonorCategoryKindSchema = z.enum(['industry', 'interest_group', 'status']);
+/** The donor scheme's version, as its data file states it. */
+export const SchemeVersionSchema = z
+  .string()
+  .min(1)
+  .max(40)
+  .regex(/^[0-9A-Za-z._-]+$/);
+
+/** One category of the published donor scheme (T-donor_categories; D-946): keyed by `code`, no source_key. */
+export const BDonorCategorySchema = z.strictObject({
+  code: DonorCategoryCodeSchema,
+  kind: DonorCategoryKindSchema,
+  name: text(200),
+  sort: z.int().min(0).max(1_000_000),
+  basis_source: z
+    .string()
+    .max(80)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), // a data/sources.yaml id
+  basis_code: text(80),
+  basis_url: SafeUrlSchema,
+  scheme_version: SchemeVersionSchema,
+});
+export type BDonorCategory = z.infer<typeof BDonorCategorySchema>;
+
+/** One line of a breakdown: a published category and its cents (12a section 4). */
+export const CategoryLineSchema = z.strictObject({
+  code: DonorCategoryCodeSchema,
+  cents: NonNegCentsSchema,
+});
+
+/**
+ * A person's or a committee's receipts by the givers' category (T-money_category_breakdowns;
+ * D-946): `person_key` or `entity_key` in place of the ids. No field holds an individual's name,
+ * employer, occupation, transaction, date or count (F2, INV-75); `lines` is in the scheme's
+ * `sort` order (F5, INV-73), which money_gate_16 checks with the key and the arithmetic.
+ */
+export const BMoneyCategoryBreakdownSchema = z
+  .strictObject({
+    source_key: SourceKeySchema,
+    scope: MoneyScopeSchema,
+    cycle: WindowYearSchema,
+    subject_kind: z.enum(['person', 'committee']),
+    person_key: PersonKeySchema.nullable(),
+    entity_key: EntityKeySchema.nullable(),
+    givers: CategoryGiversSchema,
+    withheld: z.enum(['few_contributors', 'no_count']).nullable(),
+    base_cents: NonNegCentsSchema.nullable(),
+    lines: z.array(CategoryLineSchema).max(64),
+    smaller_cents: NonNegCentsSchema.nullable(),
+    smaller_includes_not_classified: z.boolean(),
+    not_classified_cents: NonNegCentsSchema.nullable(),
+    agreement: z.enum(['agrees', 'conflict', 'no_second_source']),
+    second_source_cents: NonNegCentsSchema.nullable(),
+    scheme_version: SchemeVersionSchema,
+    source_url: SafeUrlSchema,
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((r, ctx) => {
+    check(
+      ctx,
+      (r.subject_kind === 'person' && r.person_key !== null && r.entity_key === null) ||
+        (r.subject_kind === 'committee' && r.entity_key !== null && r.person_key === null),
+      'money_category_breakdowns_subject_check',
+    );
+    check(
+      ctx,
+      (r.withheld === null && r.base_cents !== null) ||
+        (r.withheld !== null &&
+          r.givers === 'individuals' &&
+          r.base_cents === null &&
+          r.lines.length === 0 &&
+          r.smaller_cents === null &&
+          r.not_classified_cents === null &&
+          !r.smaller_includes_not_classified),
+      'money_category_breakdowns_withheld_check',
+    );
+    check(
+      ctx,
+      !r.smaller_includes_not_classified ||
+        (r.smaller_cents !== null && r.not_classified_cents === null),
+      'money_category_breakdowns_smaller_check',
+    );
+    check(
+      ctx,
+      (r.agreement === 'no_second_source' && r.second_source_cents === null) ||
+        (r.agreement !== 'no_second_source' && r.second_source_cents !== null),
+      'money_category_breakdowns_agreement_check',
+    );
+    check(ctx, r.source_url.startsWith('https://'), 'money_category_breakdowns_source_url_check');
+  });
+export type BMoneyCategoryBreakdown = z.infer<typeof BMoneyCategoryBreakdownSchema>;
+
 /** The files of a revision 6 money bundle, in load order (B-kind-manifest). */
 export const MONEY_FILES_R6 = [
   'entity_groups',
@@ -1175,4 +1366,45 @@ export const MONEY_ROW_SCHEMAS: { readonly [F in MoneyFileNameR7]: z.ZodType } =
   label_changes: BLabelChangeSchema,
   override_resolutions: BOverrideResolutionSchema,
   record_report_resolutions: BRecordReportResolutionSchema,
+};
+
+/**
+ * Every file a money bundle may carry, in load order (B-kind-manifest): revision 7's files and,
+ * from STATE_LOBBYING_REVISION, state_lobbying_rows after the topic lists, then, from
+ * DONOR_CATEGORIES_REVISION, donor_categories and money_category_breakdowns.
+ */
+export const MONEY_KIND_FILES = [
+  'entity_groups',
+  'donor_entities',
+  'donor_entity_names',
+  'entity_links',
+  'money_scopes',
+  'money_filers',
+  'money_filings',
+  'finance_filer_links',
+  'money_receipts',
+  'money_person_cycles',
+  'money_comparisons',
+  'entity_topic_links',
+  'issue_money_lists',
+  'state_lobbying_rows',
+  'donor_categories',
+  'money_category_breakdowns',
+  'label_changes',
+  'override_resolutions',
+  'record_report_resolutions',
+] as const;
+export type MoneyKindFileName = (typeof MONEY_KIND_FILES)[number];
+/** The schema revision a money file first appears in, for each file later than the topic revision. */
+export const MONEY_FILE_FIRST_REVISION: Readonly<Partial<Record<MoneyKindFileName, number>>> = {
+  state_lobbying_rows: STATE_LOBBYING_REVISION,
+  donor_categories: DONOR_CATEGORIES_REVISION,
+  money_category_breakdowns: DONOR_CATEGORIES_REVISION,
+};
+/** The strict row schema of every money file the loader reads. */
+export const MONEY_KIND_ROW_SCHEMAS: { readonly [F in MoneyKindFileName]: z.ZodType } = {
+  ...MONEY_ROW_SCHEMAS,
+  state_lobbying_rows: BStateLobbyingRowSchema,
+  donor_categories: BDonorCategorySchema,
+  money_category_breakdowns: BMoneyCategoryBreakdownSchema,
 };

@@ -35,4 +35,20 @@ describe('the office hero', () => {
         'Held by Dana Okafor since 2021.',
     );
   });
+
+  it('the hero takes it', () => {
+    const model = buildOfficeHeroModel(
+      OFFICE_HERO_FIXTURES.runFor,
+      t,
+      FIXTURE_CTX,
+      NO_PHOTO_OPTIONS,
+    );
+    expect(model.kicker).toEqual({ issueId: 'property-taxes', label: 'Run for County Treasurer' });
+    expect(model).toEqual(modelOf(RUN_AGAINST_FIXTURES.runForNoHolder).top);
+    expect(model.holder).toBeNull();
+    // The kicker is not in the alt text: with no holder the hero says the title alone, as before.
+    expect(heroAltText(OFFICE_HERO_FIXTURES.runFor, t, FIXTURE_CTX)).toBe(
+      'County Treasurer, Fixture Wren County, ZZ.',
+    );
+  });
 });

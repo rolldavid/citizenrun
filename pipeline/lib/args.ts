@@ -39,7 +39,7 @@ function parseStates(value: string): readonly string[] | 'all' {
 }
 
 /**
- * Reads `pnpm pipeline <command> [flags]`. The words before the first flag form the command;
+ * Reads `pnpm run pipeline <command> [flags]`. The words before the first flag form the command;
  * `--state` (or `--states`) takes `all` or a comma list of upper-case codes of the 50 states, DC
  * and `US`; `--dry-run` takes no value; every other flag is `--name value` or `--name=value`.
  */

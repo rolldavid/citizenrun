@@ -9,10 +9,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { moRules } from '@citizenrun/rules/states/mo';
 import { moMunicipalPart } from '@citizenrun/rules/states/mo/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -336,5 +337,236 @@ describe('Missouri municipal family', () => {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
+  });
+});
+
+// The statute pass (D-942): the City of St. Louis's offices carry the powers its charter gives them
+// (the mayor's veto, the Board of Estimate and Apportionment's budget and tax-rate ordinances, the
+// aldermen's cuts to them) and the zoning and abatement powers the statutes give a city's
+// legislative body; the village trustees carry chapter 80's powers; the township directors (the
+// trustee and the two board members) levy the township's taxes and road money. Run on the merged
+// template with the registered module, over this family's saved units. Expected values are written
+// by hand from the fragment and its cited sections.
+type PowerRow = [power: string, relevance: number];
+
+const REVISOR = 'https://revisor.mo.gov/main/OneSection.aspx?section=';
+const CHARTER =
+  'https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf';
+const MERGED = join(repoRoot(), 'data', 'templates', 'mo');
+
+// The mayor, comptroller and president sit on the Board of Estimate and Apportionment (art. XVI).
+const ESTIMATE_BOARD: readonly PowerRow[] = [
+  ['police-jail-budget', 2],
+  ['property-tax-levy', 2],
+];
+const ALDERPERSON: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['tax-abatements', 3],
+  ['police-jail-budget', 2],
+  ['property-tax-levy', 2],
+];
+const VILLAGE_TRUSTEES: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 3],
+  ['police-jail-budget', 3],
+  ['local-transport-funding', 3],
+  ['public-employee-bargaining', 3],
+  ['public-health-programs', 2],
+  ['public-power-governance', 2],
+];
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  'st-louis-mayor': [['zoning-land-use', 2], ...ESTIMATE_BOARD],
+  'st-louis-comptroller': ESTIMATE_BOARD,
+  'st-louis-board-president': [['zoning-land-use', 3], ['tax-abatements', 3], ...ESTIMATE_BOARD],
+  ...Object.fromEntries(WARDS.map((n) => [`st-louis-alderperson-ward-${String(n)}`, ALDERPERSON])),
+  ...Object.fromEntries(
+    [1, 2, 3, 4].map((n) => [`village-board-of-trustees-${String(n)}`, VILLAGE_TRUSTEES]),
+  ),
+  // 65.290: the board of directors is the trustee and the two members of the township board.
+  'township-trustee': [
+    ['property-tax-levy', 3],
+    ['local-transport-funding', 3],
+    ['public-fund-investment', 2],
+  ],
+  'township-board': [
+    ['property-tax-levy', 3],
+    ['local-transport-funding', 3],
+    ['zoning-land-use', 2],
+  ],
+};
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+describe('Missouri statute pass, municipal', () => {
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: moRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    template = merged.template.template;
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = template.government_types.flatMap((t) => t.offices).filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(key);
+    return only;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(title);
+    return only;
+  }
+
+  /** An office's power rows by power id, as the expansion writes them. */
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  /** The rows the entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const own = new Set(
+      fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key)),
+    );
+    const found: Record<string, PowerRow[]> = {};
+    for (const type of template.government_types) {
+      for (const o of type.offices) {
+        if (!own.has(o.key) || o.powers.length === 0) continue;
+        found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+        for (const p of o.powers) {
+          expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.source_url.startsWith(REVISOR) || p.source_url === CHARTER, p.source_url).toBe(
+            true,
+          );
+        }
+      }
+    }
+    expect(found).toEqual(STATUTE_POWERS);
+    // A placeholder office gets no power rows (PIPE-expand), so the bodies each city sets carry
+    // none.
+    for (const key of ['city-mayor-1', 'city-council-1', 'city-elected-officers-1']) {
+      expect(entry(key).powers, key).toEqual([]);
+    }
+
+    // The expanded offices carry the entry's quoted rows in place of the national defaults.
+    const cases: [string, string, string][] = [
+      [ST_LOUIS, 'St. Louis Mayor', 'st-louis-mayor'],
+      [ST_LOUIS, 'St. Louis Comptroller', 'st-louis-comptroller'],
+      [ST_LOUIS, 'St. Louis President of the Board of Aldermen', 'st-louis-board-president'],
+      ...WARDS.map((n): [string, string, string] => [
+        ST_LOUIS,
+        wardTitle(n),
+        `st-louis-alderperson-ward-${String(n)}`,
+      ]),
+      [PLATO, 'Plato village Board of Trustees', 'village-board-of-trustees-3'],
+      [CASS, 'Cass township Trustee and Treasurer', 'township-trustee'],
+      [CASS, 'Cass township Board Members', 'township-board'],
+    ];
+    for (const [jurisdiction, title, key] of cases) {
+      expect(powerRows(jurisdiction, title), title).toEqual(entryRows(key));
+      expect(
+        powerRows(jurisdiction, title).map(([power, relevance]) => [power, relevance]),
+        title,
+      ).toEqual(byPower([...(STATUTE_POWERS[key] ?? [])]));
+    }
+    // The quotes the expansion carries are the law's own words.
+    expect(
+      powerRows(PLATO, 'Plato village Board of Trustees').find(
+        ([power]) => power === 'property-tax-levy',
+      ),
+    ).toEqual([
+      'property-tax-levy',
+      3,
+      'To levy and collect taxes upon property and the licenses herein provided for;',
+      `${REVISOR}80.090`,
+    ]);
+    expect(
+      powerRows(CASS, 'Cass township Trustee and Treasurer').find(
+        ([power]) => power === 'public-fund-investment',
+      ),
+    ).toEqual([
+      'public-fund-investment',
+      2,
+      'The township trustee and ex officio treasurer of each township shall receive and pay over all moneys raised therein for defraying township expenses;',
+      `${REVISOR}65.470`,
+    ]);
+    expect(
+      powerRows(ST_LOUIS, 'St. Louis Mayor').find(([power]) => power === 'zoning-land-use'),
+    ).toEqual([
+      'zoning-land-use',
+      2,
+      'If he returns it to said board, with his disapproval endorsed thereon, within said twenty days and before said board shall have finally adjourned, said board shall reconsider it.',
+      CHARTER,
+    ]);
+    // A placeholder office has no rows.
+    for (const title of [
+      'Houston city Mayor',
+      'Houston city Council or Board of Aldermen',
+      'Houston city Elected Officers',
+    ]) {
+      expect(powerRows(HOUSTON, title), title).toEqual([]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The township clerk keeps the township's records (65.410, 65.420), a duty no power id names,
+    // so the entry has no powers; its type has no national default, so the office has no rows.
+    expect(entry('township-clerk').powers).toEqual([]);
+    expect(powerRows(CASS, 'Cass township Clerk')).toEqual([]);
+  });
+
+  it('elected superintendents, regents and township officers: the township officers', () => {
+    for (const key of ['township-trustee', 'township-clerk']) {
+      const e = entry(key);
+      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
+        'township-officer',
+        'mo_muni_township',
+        'mo_muni_nonpartisan',
+        null,
+      ]);
+    }
+    expect(
+      officesOf(merged, CASS)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => [o.title, o.seats, o.placeholder])
+        .sort(),
+    ).toEqual([
+      ['Cass township Clerk', 1, false],
+      ['Cass township Trustee and Treasurer', 1, false],
+    ]);
+    // 65.230 caps the officers' pay per meeting without saying who sets it within the cap, so the
+    // fragment stores no amount (the cap is a statute pay file entry, never pay).
+    for (const key of ['township-trustee', 'township-clerk', 'township-board']) {
+      expect([entry(key).pay, entry(key).pay_range], key).toEqual([null, null]);
+    }
+    for (const title of ['Cass township Clerk', 'Cass township Trustee and Treasurer']) {
+      const o = mergedOffice(CASS, title);
+      expect([o.pay_kind, o.pay_amount_cents], title).toEqual([null, null]);
+    }
   });
 });

@@ -1,10 +1,18 @@
 import { users } from '@citizenrun/db';
-import { idAt, insertPost, insertUpload, insertUser } from '@citizenrun/db/testing';
+import {
+  idAt,
+  insertFeedSnapshot,
+  insertPost,
+  insertUpload,
+  insertUser,
+} from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
   KillSwitchesSchema,
   LEGAL_VERSIONS,
   ModerateTextPayloadSchema,
+  SET_LOCATION_ITEM_KEY,
+  newId,
 } from '@citizenrun/shared';
 import type { ErrorCode, KillSwitches } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
@@ -329,6 +337,90 @@ describe('the kill switches', () => {
         });
       }
     }
+  });
+
+  it('logging switches', async () => {
+    const testApp = await createTestApp();
+    const { db, clock } = testApp.deps;
+    // The feed's logged rows go to monthly partitions with no default one.
+    await db.execute(sql`select os_ensure_month_partitions('feed_events', 2)`);
+    await db.execute(sql`select os_ensure_month_partitions('feed_features', 2)`);
+    const admin = await insertUser(db, { role: 'admin' });
+    const viewer = await member(testApp);
+    // A feature-logging snapshot whose one item every viewer without districts is served.
+    const item = {
+      key: SET_LOCATION_ITEM_KEY,
+      type: 'set_location',
+      reason: 'district',
+      reason_ref: null,
+      explore: false,
+      issue_id: null,
+      office_type_id: null,
+      ref: {},
+      score: 1,
+      features: { term_r: 0.5 },
+    };
+    const snapshot = await insertFeedSnapshot(db, {
+      userId: viewer.id,
+      logFeatures: true,
+      items: [item],
+    });
+    const rowsOf = async (table: 'feed_features' | 'feed_events'): Promise<number> => {
+      const [row] = await db.execute<{ n: number }>(
+        sql`select count(*)::int as n from ${sql.identifier(table)}
+            where user_id = ${viewer.id}::uuid`,
+        'objects',
+      );
+      return row?.n ?? 0;
+    };
+    const readPage = async (): Promise<void> => {
+      const response = await testApp.request.get('/v1/feed', {
+        auth: viewer.auth,
+        client: IOS,
+        ip: freshIp(),
+      });
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain(snapshot.id);
+    };
+    const sendBatch = async (): Promise<void> => {
+      const response = await testApp.request.post('/v1/feed/events', {
+        auth: viewer.auth,
+        client: IOS,
+        ip: freshIp(),
+        body: {
+          sessionId: newId(),
+          events: [
+            { snapshotId: snapshot.id, position: 0, itemKey: SET_LOCATION_ITEM_KEY, event: 'open' },
+          ],
+        },
+      });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ accepted: 1, dropped: 0 });
+    };
+    // The admin toggle's statement of E-ADM-39, for a logging switch.
+    const toggle = async (key: 'feed_features_on' | 'feed_events_on', enabled: boolean) => {
+      await db.execute(
+        sql`update app_flags set enabled = ${enabled}, updated_by = ${admin.id}::uuid,
+                updated_at = now()
+            where key = ${key}`,
+      );
+    };
+
+    await toggle('feed_features_on', false);
+    await toggle('feed_events_on', false);
+    clock.advance(FLAG_CACHE_MS);
+    await readPage();
+    expect(await rowsOf('feed_features')).toBe(0);
+    await sendBatch();
+    expect(await rowsOf('feed_events')).toBe(0);
+
+    await toggle('feed_features_on', true);
+    await toggle('feed_events_on', true);
+    clock.advance(FLAG_CACHE_MS);
+    await readPage();
+    expect(await rowsOf('feed_features')).toBe(1);
+    await sendBatch();
+    expect(await rowsOf('feed_events')).toBe(1);
   });
 
   it('cache', async () => {

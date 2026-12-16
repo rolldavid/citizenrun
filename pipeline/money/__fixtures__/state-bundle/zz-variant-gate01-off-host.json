@@ -1,0 +1,9 @@
+{
+  "gate": "money_gate_01",
+  "state": "ZZ",
+  "file": "money_receipts",
+  "row": "ZZ:2026:ZZ-F-100:state:ZZ:fixture-builders-association:state_direct",
+  "set": {
+    "source_url": "https://elsewhere.example/report/R100-3"
+  }
+}

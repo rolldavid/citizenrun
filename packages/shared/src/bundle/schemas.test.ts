@@ -13,6 +13,7 @@ import {
   BGeometrySchema,
   BGivenNameAliasSchema,
   BJurisdictionSchema,
+  BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -24,7 +25,21 @@ import {
   BSearchSynonymSchema,
   BZipCentroidSchema,
 } from './schemas.ts';
-import { BUNDLE_SCHEMA_REVISION, FieldMetaRowSchema, LOADER_SCHEMA_REVISION } from './common.ts';
+import {
+  BUNDLE_SCHEMA_REVISION,
+  DONOR_CATEGORIES_REVISION,
+  FieldMetaRowSchema,
+  LOADER_SCHEMA_REVISION,
+} from './common.ts';
+import { categoryBreakdownKey } from './category-key.ts';
+import {
+  BDonorCategorySchema,
+  BMoneyCategoryBreakdownSchema,
+  BMoneyScopeSchema,
+  MONEY_FILE_FIRST_REVISION,
+  MONEY_KIND_FILES,
+  MONEY_KIND_ROW_SCHEMAS,
+} from './money-schemas.ts';
 import { FILE_FIRST_REVISION, filesOfRevision } from './manifest.ts';
 
 type FileKind = keyof typeof ROW_FIXTURES;
@@ -515,6 +530,15 @@ describe('bundle row schemas', () => {
     expect(holder.field_meta).toEqual({});
   });
 
+  it('an election carries whether it elects outright, and a row of an earlier revision parses with null', () => {
+    expect(passes('elections', rowWith('elections', ['elects_outright'], true))).toBe(true);
+    expect(passes('elections', rowWith('elections', ['elects_outright'], null))).toBe(true);
+    expect(passes('elections', rowWith('elections', ['elects_outright'], 'yes'))).toBe(false);
+    const earlier: Record<string, unknown> = { ...ROW_FIXTURES.elections };
+    delete earlier.elects_outright;
+    expect(BElectionSchema.parse(earlier).elects_outright).toBeNull();
+  });
+
   it('a retention result with yes, no and retained parses', () => {
     const row = BResultSchema.parse(RETENTION_RESULT_FIXTURE);
     expect(row).toMatchObject({ kind: 'retention', yes_votes: 640, no_votes: 360, retained: true });
@@ -573,9 +597,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 17 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(17);
-    expect(LOADER_SCHEMA_REVISION).toBe(17);
+  it('the schema revision is 26 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(26);
+    expect(LOADER_SCHEMA_REVISION).toBe(26);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {
@@ -645,6 +669,125 @@ describe('bundle row schemas', () => {
     expect(parsed.pay_max_annual_cents).toBeNull();
   });
 
+  describe('the body page and contact page of an office', () => {
+    // Fixture values only: the host and the link texts are made up.
+    const pageProof = {
+      source_url: 'https://fixture-county.example.test/government',
+      quote: 'Board of Supervisors',
+      confidence: 'medium',
+      checked_at: '2026-12-14T03:00:00.000Z',
+    };
+    const contactProof = { ...pageProof, quote: 'Contact the Board' };
+    const linked = {
+      ...ROW_FIXTURES.offices,
+      body_page_url: 'https://fixture-county.example.test/board-of-supervisors',
+      contact_url: 'https://fixture-county.example.test/board-of-supervisors/contact',
+      field_meta: {
+        ...ROW_FIXTURES.offices.field_meta,
+        body_page_url: pageProof,
+        contact_url: contactProof,
+      },
+    };
+
+    it('both links with their proof parse as given', () => {
+      const parsed = BOfficeSchema.parse(linked);
+      expect(parsed.body_page_url).toBe(linked.body_page_url);
+      expect(parsed.contact_url).toBe(linked.contact_url);
+      expect(parsed.field_meta.body_page_url).toEqual(pageProof);
+      expect(parsed.field_meta.contact_url).toEqual(contactProof);
+      // Either link alone, or both null with no proof, parses too.
+      const base = ROW_FIXTURES.offices.field_meta;
+      expect(
+        passes('offices', {
+          ...linked,
+          contact_url: null,
+          field_meta: { ...base, body_page_url: pageProof },
+        }),
+      ).toBe(true);
+      expect(
+        passes('offices', {
+          ...linked,
+          body_page_url: null,
+          field_meta: { ...base, contact_url: contactProof },
+        }),
+      ).toBe(true);
+      expect(
+        passes('offices', {
+          ...linked,
+          body_page_url: null,
+          contact_url: null,
+          field_meta: ROW_FIXTURES.offices.field_meta,
+        }),
+      ).toBe(true);
+    });
+
+    it('an office of an earlier revision parses with neither link', () => {
+      const earlier: Record<string, unknown> = { ...ROW_FIXTURES.offices };
+      expect('body_page_url' in earlier || 'contact_url' in earlier).toBe(false);
+      const parsed = BOfficeSchema.parse(earlier);
+      expect(parsed.body_page_url ?? null).toBeNull();
+      expect(parsed.contact_url ?? null).toBeNull();
+    });
+
+    it('a link is https on a safe host', () => {
+      for (const column of ['body_page_url', 'contact_url'] as const) {
+        for (const bad of [
+          'http://fixture-county.example.test/board',
+          'ftp://fixture-county.example.test/board',
+          'mailto:clerk@fixture-county.example.test',
+          'tel:+15555550100',
+          'https://localhost/board',
+          'https://10.0.0.1/board',
+          'fixture-county.example.test/board',
+          `https://fixture-county.example.test/${'a'.repeat(2100)}`,
+        ]) {
+          expect(passes('offices', { ...linked, [column]: bad }), `${column} ${bad}`).toBe(false);
+        }
+      }
+    });
+
+    it("a link never holds a person's email address", () => {
+      for (const column of ['body_page_url', 'contact_url'] as const) {
+        for (const bad of [
+          'https://fixture-county.example.test/contact?to=clerk@fixture-county.example.test',
+          'https://fixture-county.example.test/contact/clerk%40fixture-county.example.test',
+          'https://clerk@fixture-county.example.test/contact',
+        ]) {
+          expect(passes('offices', { ...linked, [column]: bad }), `${column} ${bad}`).toBe(false);
+        }
+      }
+    });
+
+    it('a link needs its page URL and link text, and a null link no proof', () => {
+      for (const column of ['body_page_url', 'contact_url'] as const) {
+        const rest = Object.fromEntries(
+          Object.entries(linked.field_meta).filter(([key]) => key !== column),
+        );
+        expect(passes('offices', { ...linked, field_meta: rest }), `${column} unproved`).toBe(
+          false,
+        );
+        const low = { ...pageProof, confidence: 'low' };
+        expect(
+          passes('offices', {
+            ...linked,
+            field_meta: { ...linked.field_meta, [column]: { ...low, quote: null } },
+          }),
+          `${column} with no link text`,
+        ).toBe(false);
+        expect(
+          passes('offices', {
+            ...linked,
+            field_meta: { ...linked.field_meta, [column]: { ...low, source_url: null } },
+          }),
+          `${column} with no page URL`,
+        ).toBe(false);
+        expect(passes('offices', { ...linked, [column]: null }), `${column} null with proof`).toBe(
+          false,
+        );
+      }
+    });
+  });
+
   it('a registration row counts no more active than registered voters', () => {
     expect(
       passes('district_registrations', rowWith('district_registrations', ['active'], 9000)),
@@ -712,6 +855,88 @@ describe('bundle row schemas', () => {
     expect(
       passes('district_registrations', rowWith('district_registrations', ['checked_at'], null)),
     ).toBe(false);
+  });
+
+  describe('B-office_pay_years', () => {
+    const payYear = {
+      source_key: 'fixture-office|2018|year',
+      office_key: 'fixture-office',
+      year: 2018,
+      period: 'year',
+      amount_cents: 1_250_000,
+      basis: 'register',
+      source_url: 'https://example.test/fixture-pay-register',
+      quote: 'Fixture Office 2018 12,500.00',
+      checked_at: '2026-11-16T03:00:00.000Z',
+    };
+    const parses = (change: Record<string, unknown>): boolean =>
+      BOfficePayYearSchema.safeParse({ ...payYear, ...change }).success;
+
+    it('a year of pay parses with its source and quote', () => {
+      expect(BOfficePayYearSchema.parse(payYear)).toEqual(payYear);
+      for (const period of ['year', 'month', 'meeting', 'day']) {
+        expect(parses({ period, source_key: `fixture-office|2018|${period}` }), period).toBe(true);
+      }
+      expect(parses({ basis: 'statute' })).toBe(true);
+      // A real zero: the source states the office is unpaid that year.
+      expect(parses({ amount_cents: 0 })).toBe(true);
+    });
+
+    it('refuses a negative or fractional amount', () => {
+      expect(parses({ amount_cents: -1 })).toBe(false);
+      expect(parses({ amount_cents: -1_250_000 })).toBe(false);
+      expect(parses({ amount_cents: 10.5 })).toBe(false);
+      expect(parses({ amount_cents: null })).toBe(false);
+    });
+
+    it('refuses a year outside 2000 to 2100', () => {
+      for (const year of [2000, 2100]) {
+        expect(
+          parses({ year, source_key: `fixture-office|${String(year)}|year` }),
+          String(year),
+        ).toBe(true);
+      }
+      for (const year of [1999, 2101, 18, 2018.5]) {
+        expect(
+          parses({ year, source_key: `fixture-office|${String(year)}|year` }),
+          String(year),
+        ).toBe(false);
+      }
+      expect(parses({ year: '2018' })).toBe(false);
+    });
+
+    it('keys the row by office, year and period', () => {
+      expect(parses({ source_key: 'fixture-office|2019|year' })).toBe(false);
+      expect(parses({ source_key: 'fixture-office|2018|month' })).toBe(false);
+      expect(parses({ source_key: 'other-office|2018|year' })).toBe(false);
+      expect(parses({ office_key: 'Fixture Office' })).toBe(false);
+    });
+
+    it('needs an https source, a quote and a check time, and names only the stated periods and bases', () => {
+      expect(parses({ source_url: 'http://example.test/fixture-pay-register' })).toBe(false);
+      expect(parses({ source_url: null })).toBe(false);
+      expect(parses({ quote: null })).toBe(false);
+      expect(parses({ quote: '' })).toBe(false);
+      expect(parses({ quote: 'x'.repeat(2001) })).toBe(false);
+      expect(parses({ checked_at: null })).toBe(false);
+      expect(parses({ period: 'week', source_key: 'fixture-office|2018|week' })).toBe(false);
+      expect(parses({ basis: 'estimate' })).toBe(false);
+      expect(parses({ pay_kind: 'salary' })).toBe(false);
+    });
+
+    it('the pay years file first appears in revision 24', () => {
+      expect(FILE_FIRST_REVISION.office_pay_years).toBe(24);
+      expect(filesOfRevision(24)).toContain('office_pay_years');
+      expect(filesOfRevision(23)).not.toContain('office_pay_years');
+    });
+
+    it('carries no personal contact data in the fixture', () => {
+      const strings: { key: string; value: string }[] = [];
+      stringsOf(payYear, '', strings);
+      for (const { key, value } of strings) {
+        expect(looksPersonal(value), `${key}: ${value}`).toBe(false);
+      }
+    });
   });
 
   it('the registrations file first appears in revision 11', () => {
@@ -807,5 +1032,240 @@ describe('bundle row schemas', () => {
     }
     // where_to_file names an election office, whose public address may appear, so it is not scanned.
     expect(looksPersonal(ROW_FIXTURES.filing_tracks.where_to_file ?? '')).toBe(true);
+  });
+});
+
+describe('the donor category rows (D-946)', () => {
+  const category = {
+    code: 'naics-5411',
+    kind: 'industry',
+    name: 'Legal services',
+    sort: 210,
+    basis_source: 'census-naics-2022',
+    basis_code: '5411',
+    basis_url: 'https://www.census.gov/naics/',
+    scheme_version: '2026-12',
+  };
+  const breakdown = {
+    source_key: categoryBreakdownKey(
+      'federal',
+      2026,
+      'person',
+      'zz-fixture-person-1',
+      'individuals',
+    ),
+    scope: 'federal',
+    cycle: 2026,
+    subject_kind: 'person',
+    person_key: 'zz-fixture-person-1',
+    entity_key: null,
+    givers: 'individuals',
+    withheld: null,
+    base_cents: 1_250,
+    lines: [{ code: 'naics-5411', cents: 900 }],
+    smaller_cents: 350,
+    smaller_includes_not_classified: false,
+    not_classified_cents: 0,
+    agreement: 'no_second_source',
+    second_source_cents: null,
+    scheme_version: '2026-12',
+    source_url: 'https://www.fec.gov/data/receipts/individual-contributions/',
+    checked_at: '2026-12-01T10:00:00.000Z',
+  };
+  const withheld = {
+    ...breakdown,
+    withheld: 'few_contributors',
+    base_cents: null,
+    lines: [],
+    smaller_cents: null,
+    not_classified_cents: null,
+  };
+  const committee = {
+    ...breakdown,
+    source_key: categoryBreakdownKey('federal', 2026, 'committee', 'fec:C99999901', 'committees'),
+    subject_kind: 'committee',
+    person_key: null,
+    entity_key: 'fec:C99999901',
+    givers: 'committees',
+    lines: [{ code: 'ig-labor', cents: 900 }],
+    agreement: 'agrees',
+    second_source_cents: 1_250,
+  };
+  const issues = (schema: z.ZodType, row: unknown): string[] => {
+    const result = schema.safeParse(row);
+    return result.success ? [] : result.error.issues.map((issue) => issue.message);
+  };
+
+  it('the two schemas parse their fixtures', () => {
+    expect(issues(BDonorCategorySchema, category)).toEqual([]);
+    expect(
+      issues(BDonorCategorySchema, {
+        ...category,
+        code: 'ig-business-assoc',
+        kind: 'interest_group',
+      }),
+    ).toEqual([]);
+    expect(
+      issues(BDonorCategorySchema, { ...category, code: 'naics-31-33', basis_code: '31-33' }),
+    ).toEqual([]);
+    expect(issues(BMoneyCategoryBreakdownSchema, breakdown)).toEqual([]);
+    expect(issues(BMoneyCategoryBreakdownSchema, withheld)).toEqual([]);
+    expect(issues(BMoneyCategoryBreakdownSchema, committee)).toEqual([]);
+    expect(
+      issues(BMoneyCategoryBreakdownSchema, {
+        ...breakdown,
+        smaller_includes_not_classified: true,
+        not_classified_cents: null,
+      }),
+    ).toEqual([]);
+  });
+
+  it('an unknown key is refused', () => {
+    expect(BDonorCategorySchema.safeParse({ ...category, extra: 1 }).success).toBe(false);
+    expect(BMoneyCategoryBreakdownSchema.safeParse({ ...breakdown, extra: 1 }).success).toBe(false);
+    expect(BMoneyCategoryBreakdownSchema.safeParse({ ...breakdown, employer: 'X' }).success).toBe(
+      false,
+    );
+    expect(
+      BMoneyCategoryBreakdownSchema.safeParse({
+        ...breakdown,
+        lines: [{ code: 'naics-5411', cents: 900, count: 5 }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('lines of 65 are refused and 64 pass', () => {
+    const line = { code: 'naics-5411', cents: 1 };
+    expect(
+      BMoneyCategoryBreakdownSchema.safeParse({
+        ...breakdown,
+        lines: Array.from({ length: 64 }, () => line),
+      }).success,
+    ).toBe(true);
+    expect(
+      BMoneyCategoryBreakdownSchema.safeParse({
+        ...breakdown,
+        lines: Array.from({ length: 65 }, () => line),
+      }).success,
+    ).toBe(false);
+  });
+
+  it('a code that fails the pattern is refused', () => {
+    for (const code of ['naics-1', 'naics-5411-333', 'NAICS-11', 'ig-', 'st-Retired', 'other']) {
+      expect(BDonorCategorySchema.safeParse({ ...category, code }).success, code).toBe(false);
+      expect(
+        BMoneyCategoryBreakdownSchema.safeParse({ ...breakdown, lines: [{ code, cents: 1 }] })
+          .success,
+        code,
+      ).toBe(false);
+    }
+    expect(BDonorCategorySchema.safeParse({ ...category, kind: 'sector' }).success).toBe(false);
+    expect(
+      BDonorCategorySchema.safeParse({ ...category, basis_url: 'http://www.census.gov/' }).success,
+    ).toBe(false);
+  });
+
+  it('every row-only check of the table is refined', () => {
+    expect(
+      issues(BMoneyCategoryBreakdownSchema, { ...breakdown, entity_key: 'fec:C99999901' }),
+    ).toEqual(['money_category_breakdowns_subject_check']);
+    expect(issues(BMoneyCategoryBreakdownSchema, { ...withheld, givers: 'committees' })).toEqual([
+      'money_category_breakdowns_withheld_check',
+    ]);
+    expect(
+      issues(BMoneyCategoryBreakdownSchema, {
+        ...withheld,
+        lines: [{ code: 'naics-11', cents: 1 }],
+      }),
+    ).toEqual(['money_category_breakdowns_withheld_check']);
+    expect(issues(BMoneyCategoryBreakdownSchema, { ...breakdown, base_cents: null })).toEqual([
+      'money_category_breakdowns_withheld_check',
+    ]);
+    expect(
+      issues(BMoneyCategoryBreakdownSchema, {
+        ...breakdown,
+        smaller_includes_not_classified: true,
+      }),
+    ).toEqual(['money_category_breakdowns_smaller_check']);
+    expect(issues(BMoneyCategoryBreakdownSchema, { ...breakdown, agreement: 'agrees' })).toEqual([
+      'money_category_breakdowns_agreement_check',
+    ]);
+    expect(
+      issues(BMoneyCategoryBreakdownSchema, { ...breakdown, second_source_cents: 1_250 }),
+    ).toEqual(['money_category_breakdowns_agreement_check']);
+    expect(BMoneyCategoryBreakdownSchema.safeParse({ ...breakdown, base_cents: -1 }).success).toBe(
+      false,
+    );
+    expect(BMoneyCategoryBreakdownSchema.safeParse({ ...breakdown, cycle: 1975 }).success).toBe(
+      false,
+    );
+    expect(BMoneyCategoryBreakdownSchema.safeParse({ ...breakdown, scope: 'zz' }).success).toBe(
+      false,
+    );
+  });
+
+  it('a scope may carry its category split from revision 26', () => {
+    const split = {
+      cycle: 2026,
+      givers: 'individuals',
+      rule_bp: 6_000,
+      model_bp: 1_000,
+      review_bp: 0,
+      filed_code_bp: 0,
+      not_classified_bp: 3_000,
+    };
+    const scope = {
+      source_key: 'federal',
+      scope: 'federal',
+      topic_lines_live: false,
+      topics_matched_on: null,
+      cycles: [2024, 2026],
+      current_cycle: 2026,
+      through: null,
+      periods: [
+        { cycle: 2024, summary_through: null, spending_through: null },
+        { cycle: 2026, summary_through: null, spending_through: null },
+      ],
+      window_rule: 'fec_period',
+      rule_m: {
+        direct_cents: 1,
+        independent_cents: 1,
+        earmarked_cents: 1,
+        window: 'current_or_previous_cycle',
+        kept_for: 'cycle_and_next',
+        excluded: [],
+      },
+      official_hosts: null,
+      totals_as_filed: false,
+      state_site_url: null,
+      checked_at: '2026-12-01T10:00:00.000Z',
+    };
+    expect(issues(BMoneyScopeSchema, scope)).toEqual([]);
+    expect(issues(BMoneyScopeSchema, { ...scope, category_split: null })).toEqual([]);
+    expect(issues(BMoneyScopeSchema, { ...scope, category_split: [split] })).toEqual([]);
+    expect(issues(BMoneyScopeSchema, { ...scope, category_split: [split, split] })).toEqual([
+      'one entry per cycle and giver kind',
+    ]);
+    expect(
+      issues(BMoneyScopeSchema, { ...scope, category_split: [{ ...split, cycle: 2022 }] }),
+    ).toEqual(['category_split names only cycles of the scope']);
+    expect(
+      BMoneyScopeSchema.safeParse({ ...scope, category_split: [{ ...split, rule_bp: 10_001 }] })
+        .success,
+    ).toBe(false);
+    expect(
+      BMoneyScopeSchema.safeParse({ ...scope, category_split: [{ ...split, person: 'x' }] })
+        .success,
+    ).toBe(false);
+  });
+
+  it('the two files are money files from revision 26', () => {
+    expect(MONEY_FILE_FIRST_REVISION.donor_categories).toBe(DONOR_CATEGORIES_REVISION);
+    expect(MONEY_FILE_FIRST_REVISION.money_category_breakdowns).toBe(DONOR_CATEGORIES_REVISION);
+    expect(DONOR_CATEGORIES_REVISION).toBe(BUNDLE_SCHEMA_REVISION);
+    const files: readonly string[] = MONEY_KIND_FILES;
+    expect(files.indexOf('donor_categories')).toBe(files.indexOf('state_lobbying_rows') + 1);
+    expect(files.indexOf('money_category_breakdowns')).toBe(files.indexOf('donor_categories') + 1);
+    expect(MONEY_KIND_ROW_SCHEMAS.money_category_breakdowns).toBe(BMoneyCategoryBreakdownSchema);
   });
 });

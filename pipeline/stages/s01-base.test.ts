@@ -16,12 +16,26 @@ import { storedZip } from '../lib/zip.fixtures.ts';
 import { listZip, openZipEntry, toTempFile } from '../lib/zip.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { readB01001 } from '../sources/acs.ts';
-import { LISTING_FILE, LISTING_URL, readListing } from '../sources/census-gus.ts';
+import {
+  LISTING_FILE,
+  LISTING_URL,
+  readListing,
+  writeParsedListing,
+} from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
+import { DOTGOV_HEADER, DOTGOV_URL } from '../sources/dotgov.ts';
+import { CCD_LEA, CCD_LEA_HEADER } from '../sources/nces-edge.ts';
+import { WIKIDATA_SPARQL } from '../sources/wikidata.ts';
 import { s01Sample, scriptedRun } from '../sources/dataset.fixtures.ts';
-import { SCHOOL_FINANCE_2022, SUMMARY_2022, UNIT_FILES } from '../sources/gov-finance.ts';
-import type { GovFinanceInputs } from '../sources/gov-finance.ts';
+import {
+  SCHOOL_FINANCE_2022,
+  SUMMARY_2022,
+  UNIT_FILES,
+  readItemLines,
+  sumUnitFile,
+} from '../sources/gov-finance.ts';
+import type { GovFinanceInputs, ReadUnitFile } from '../sources/gov-finance.ts';
 import {
   SCHOOL_FINANCE_DATASET,
   SCHOOL_FINANCE_EDITION,
@@ -56,8 +70,18 @@ import {
   unitKind,
 } from './base/listing.ts';
 import type { UnitCounts } from './base/listing.ts';
-import { acsIndex, acsPopulation } from './base/population.ts';
-import { BudgetRefreshError, runState, s01Base, withBudget } from './s01-base.ts';
+import { acsIndex, acsPopulation, blockSumPopulation } from './base/population.ts';
+import type { RegistryDistrict } from './base/registry-boundaries.ts';
+import {
+  BudgetRefreshError,
+  STATE_GOVERNMENT_BUDGET_COUNTER,
+  WebsiteRefreshError,
+  runState,
+  s01Base,
+  stateGovernmentBudget,
+  withBudget,
+  withRegistryDistricts,
+} from './s01-base.ts';
 
 const LISTING_SAMPLE = 'census-gus/govt-units-2026-first50.xlsx';
 const SCHOOL_SAMPLE = 'school-finance/elsec24t-first50.xlsx';
@@ -389,6 +413,72 @@ describe('stage 1: joins, populations, districts and zones', () => {
       outline_bbox: [0, 0, 10, 10],
       geom_hash: fallbackGeomHash(['tiger:county:99001']),
     });
+  });
+
+  it('a matched registry district is exact and has no fallback', () => {
+    // Made-up ZZ units: two special districts in county 99001; a registry layer drew the first.
+    const unit = (pid6: string): ApproxUnit => ({
+      pid6,
+      tab: 'Special District',
+      fips_state: '99',
+      fips_county: '001',
+      parent_pid6: null,
+      kind: 'special_district',
+      name: `Fixture water district ${pid6}`,
+    });
+    const { approx } = planApproxDistricts({
+      units: [unit('990020'), unit('990060')],
+      exactByPid6: new Map(),
+      countyGeoids: new Set(['99001']),
+    });
+    const drawnKey = 'county_approx:census:990020';
+    const geometry: GeometryRow = {
+      source_key: drawnKey,
+      lookup_wkb: 'ab',
+      display_wkb: 'cd',
+      label_point: [-80.5, 35.5],
+      outline_svg: 'M0 0L1000 0L1000 1000Z',
+      outline_bbox: [0, 0, 10, 10],
+      geom_hash: 'f'.repeat(64),
+    };
+    const drawn: RegistryDistrict = {
+      key: drawnKey,
+      pid6: '990020',
+      jurisdictionKey: 'census:990020',
+      name: 'Fixture water district 990020',
+      layer: 'Fixture registry layer',
+      publisher: 'Fixture State Department of Local Affairs',
+      geometry,
+      lookupWkbHex: 'ab',
+      display: [],
+    };
+    const plUrl = 'https://www2.census.gov/fixture/pl94171.zip';
+    const sums = new Map([[drawnKey, { p1: 1234, p3: 987, blocks: 7 }]]);
+    const result = withRegistryDistricts(approx, [drawn], (key) => {
+      const sum = sums.get(key);
+      return sum === undefined ? null : blockSumPopulation(sum, plUrl, CHECKED_AT);
+    });
+    // The drawn district is exact under its own key, with the block-sum population.
+    expect(result.districts).toHaveLength(1);
+    expect(result.districts[0]).toMatchObject({
+      source_key: drawnKey,
+      jurisdiction_key: 'census:990020',
+      level: 'special',
+      geometry_quality: 'exact',
+      geom_hash: 'f'.repeat(64),
+      population: 1234,
+      population_18: 987,
+    });
+    expect(result.districts[0]?.field_meta['population']).toMatchObject({
+      source_url: plUrl,
+      population_source: 'pl94171-block-sum',
+    });
+    expect(result.geometry).toEqual([geometry]);
+    // It leaves the stand-ins, so no county_approx row and no fallback row is written for it.
+    expect(result.approx.map((district) => district.key)).toEqual(['county_approx:census:990060']);
+    expect(result.approx.map(fallbackRow).map((row) => row.district_key)).not.toContain(drawnKey);
+    // With no registry layer, every stand-in stays.
+    expect(withRegistryDistricts(approx, [], () => null).approx).toEqual(approx);
   });
 
   it('a municipality or township whose TIGER feature is missing stands in through its county', () => {
@@ -849,7 +939,7 @@ describe('stage 1: base --refresh budgets', () => {
     expect(after?.files.map((file) => [file.name, file.rows])).toEqual([
       ['jurisdictions', 5],
       ['districts', 2],
-      ['coverage', 13],
+      ['coverage', 14],
     ]);
     expect(before?.files.map((file) => file.name)).toEqual([
       'jurisdictions',
@@ -901,7 +991,12 @@ describe('stage 1: base --refresh budgets', () => {
       field_meta: { population: POPULATION_META },
     });
     expect(byKey.get('census:101829')?.field_meta).not.toHaveProperty('budget_cents');
-    expect(byKey.get('state:DE')).toEqual(beforeRows.find((row) => row.source_key === 'state:DE'));
+    // The state government (type 0, ID 100000227523): E27 42,682 + M21 2,309 + M27 60.
+    expect(byKey.get('state:DE')).toMatchObject(computed('227523', 45_051));
+    expect(Object.keys(byKey.get('state:DE')?.field_meta ?? {})).toEqual([
+      'population',
+      'budget_cents',
+    ]);
 
     const coverage = await rowsOfStage(bucket, 'coverage', CoverageRowSchema);
     const counters = new Map(coverage.map((row) => [row.name, row.value]));
@@ -911,6 +1006,7 @@ describe('stage 1: base --refresh budgets', () => {
     expect(counters.get('finance_state_failed')).toBe(0);
     expect(counters.get('finance_state_diff_permille')).toBe(0);
     expect(counters.get('finance_no_expenditure_items')).toBe(1);
+    expect(counters.get(STATE_GOVERNMENT_BUDGET_COUNTER)).toBe(1);
 
     expect(after?.checks.map((check) => [check.name, check.passed])).toEqual([
       ['listing_header', true],
@@ -956,5 +1052,473 @@ describe('stage 1: base --refresh budgets', () => {
     const set = withBudget(unbudgeted, { cents: 7, year: 2024, meta: OLD_META });
     expect(set).toMatchObject({ budget_cents: 7, budget_year: 2024 });
     expect(Object.keys(set.field_meta)).toEqual(['population', 'budget_cents']);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// The state government's budget
+
+/** One 32-character unit file line: ID, item code, amount in thousands, year and a flag. */
+const unitLine = (id: string, item: string, thousands: number, year: number): string =>
+  `${id}${item}${String(thousands).padStart(12)}${String(year)}R`;
+
+/** A made-up unit file of the given year, summed through the reader as a real one is. */
+async function unitFileOf(year: number, lines: readonly string[]): Promise<ReadUnitFile> {
+  const spec = UNIT_FILES.find((file) => file.year === year);
+  if (spec === undefined) throw new Error(`no unit file of ${String(year)}`);
+  const sums = await sumUnitFile(readItemLines(Readable.from([`${lines.join('\r\n')}\r\n`])), null);
+  return { spec, sums, checkedAt: '2026-11-26T00:00:00.000Z' };
+}
+
+const financeOf = (
+  unitFiles: readonly ReadUnitFile[],
+  unknownCodes: readonly string[] = [],
+): GovFinanceInputs => ({
+  unitFiles,
+  unknownCodes,
+  aggregate: null,
+  summary: null,
+  school2022: null,
+  used: [],
+});
+
+// Made-up ZZ governments under FIPS 99: the state government (type 0) and a county (type 1).
+const ZZ_STATE = '990000700001';
+const ZZ_COUNTY = '991001100002';
+const STATE_BUDGET_NOW = new Date('2026-12-06T12:00:00.000Z');
+
+describe('stage 1: the state government budget', () => {
+  it('state:ZZ receives budget_cents and budget_year from type 0 rows', async () => {
+    const finance = financeOf([
+      // The newest file's state government states no expenditure: the 2023 file is read.
+      await unitFileOf(2024, [unitLine(ZZ_STATE, 'T01', 800, 2024)]),
+      await unitFileOf(2023, [
+        unitLine(ZZ_STATE, 'E27', 1_000, 2023),
+        unitLine(ZZ_STATE, 'M21', 250, 2023),
+        unitLine(ZZ_STATE, 'T01', 9_999, 2023),
+        unitLine(ZZ_COUNTY, 'E27', 5, 2023),
+      ]),
+      await unitFileOf(2022, [unitLine(ZZ_STATE, 'E27', 777, 2022)]),
+    ]);
+    const budget = stateGovernmentBudget(finance, '99', STATE_BUDGET_NOW);
+    const census2023 = UNIT_FILES.find((file) => file.year === 2023);
+    expect(budget).toMatchObject({
+      cents: 125_000_000,
+      year: 2023,
+      meta: {
+        source_url: census2023?.url,
+        quote: 'PID6 700001: total expenditure 1250 (2023)',
+        confidence: 'medium',
+        checked_at: '2026-11-26T00:00:00.000Z',
+        rule_citation: TOTAL_EXPENDITURE_CITATION,
+      },
+    });
+    const row = withBudget(
+      stateJurisdictionRow({
+        state: 'ZZ',
+        name: 'Zed',
+        population: null,
+        register: timezoneRegister([]),
+        label: null,
+        checkedAt: CHECKED_AT,
+      }),
+      budget,
+    );
+    expect(BJurisdictionSchema.parse(row)).toMatchObject({
+      source_key: 'state:ZZ',
+      kind: 'state',
+      census_id: null,
+      budget_cents: 125_000_000,
+      budget_year: 2023,
+      field_meta: { budget_cents: { quote: 'PID6 700001: total expenditure 1250 (2023)' } },
+    });
+  });
+
+  it('no budget when a code is unclassified, the state government is missing, doubled or negative', async () => {
+    const one = await unitFileOf(2022, [unitLine(ZZ_STATE, 'E27', 10, 2022)]);
+    expect(stateGovernmentBudget(financeOf([one]), '99', STATE_BUDGET_NOW)).not.toBeNull();
+    // Any unclassified item code writes no computed figure anywhere.
+    expect(stateGovernmentBudget(financeOf([one], ['ZZZ']), '99', STATE_BUDGET_NOW)).toBeNull();
+    // Another state's government is not this one's; no file at all gives nothing.
+    expect(stateGovernmentBudget(financeOf([one]), '10', STATE_BUDGET_NOW)).toBeNull();
+    expect(stateGovernmentBudget(financeOf([]), '99', STATE_BUDGET_NOW)).toBeNull();
+    // Only a county states expenditure.
+    const countyOnly = await unitFileOf(2022, [unitLine(ZZ_COUNTY, 'E27', 10, 2022)]);
+    expect(stateGovernmentBudget(financeOf([countyOnly]), '99', STATE_BUDGET_NOW)).toBeNull();
+    // Two type 0 governments in one state: which one is the state is not known.
+    const doubled = await unitFileOf(2022, [
+      unitLine(ZZ_STATE, 'E27', 10, 2022),
+      unitLine('990000700002', 'E27', 20, 2022),
+    ]);
+    expect(stateGovernmentBudget(financeOf([doubled]), '99', STATE_BUDGET_NOW)).toBeNull();
+    // A net negative total (recoveries beyond spending) is no budget, and no older file stands in.
+    const negative = await unitFileOf(2023, [unitLine(ZZ_STATE, 'E27', -10, 2023)]);
+    expect(stateGovernmentBudget(financeOf([negative, one]), '99', STATE_BUDGET_NOW)).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Websites: step 10's listed addresses and discovery, and base --part websites
+
+const WEBSITES_NOW = new Date('2026-12-01T04:13:00.000Z');
+const ALPHA_ADDRESS = 'www.fixture-alpha.example.test';
+const HTML_TYPE = 'text/html; charset=utf-8';
+
+function listingRow(
+  pid6: string,
+  name: string,
+  webAddress: string | null,
+  fipsState = '10',
+): ParsedListingRow {
+  return {
+    tab: 'General Purpose',
+    pid6,
+    unit_name: name,
+    unit_type: '2 - MUNICIPAL',
+    title: null,
+    city: null,
+    state: fipsState === '10' ? 'DE' : 'DC',
+    zip: null,
+    web_address: webAddress,
+    political_code_description: null,
+    population: 10,
+    population_source_year: 2024,
+    fips_state: fipsState,
+    fips_county: '001',
+    fips_place: null,
+    county_area_name: null,
+    active: true,
+    function_name: null,
+    school_enrollment: null,
+    enrollment_year: null,
+    school_level_description: null,
+    parent_pid6: null,
+    parent_unit_name: null,
+  };
+}
+
+function siteUnit(pid6: string, kind: BJurisdiction['kind'], name: string): BJurisdiction {
+  return BJurisdictionSchema.parse({
+    source_key: `census:${pid6}`,
+    kind,
+    name,
+    state: 'DE',
+    census_id: pid6,
+    parent_key: null,
+    population: 10,
+    website: null,
+    timezone: 'America/New_York',
+    budget_cents: null,
+    budget_year: null,
+    census_active: true,
+    label_lng: null,
+    label_lat: null,
+    field_meta: {
+      population: POPULATION_META,
+      timezone: { ...POPULATION_META, quote: 'zone' },
+    },
+  });
+}
+
+function districtRow(key: string, jurisdictionKey: string, quality = 'exact') {
+  return {
+    source_key: key,
+    jurisdiction_key: jurisdictionKey,
+    name: key,
+    level: 'local',
+    geometry_quality: quality,
+    geom_hash: 'a'.repeat(64),
+    population: 10,
+    population_18: 8,
+    lean: null,
+    lean_basis: null,
+    field_meta: {},
+  };
+}
+
+/**
+ * A Delaware stage 1 output of three fixture units, the listing they come from, and a fetcher that
+ * answers the registry, Wikidata and the sites.
+ */
+async function websitesSetup() {
+  const registry = [
+    DOTGOV_HEADER.join(','),
+    'FIXTUREALPHAZZ.GOV,City,Town of Fixture Alpha,,Alpha,DE,fixture@example.test',
+    'FIXTUREBRAVOZZ.GOV,City,City of Fixture Bravo,,Bravo,DE,fixture@example.test',
+    '',
+  ].join('\n');
+  const sparql = JSON.stringify({
+    head: { vars: [] },
+    results: {
+      bindings: [
+        {
+          item: { type: 'uri', value: 'http://www.wikidata.org/entity/Q999200011' },
+          fips: { type: 'literal', value: '1000001' },
+          site: { type: 'uri', value: 'https://alpha-elsewhere.example.test/' },
+        },
+      ],
+    },
+  });
+  const pages: Record<string, string> = {
+    [`https://${ALPHA_ADDRESS}/`]: '<title>Fixture Alpha, Delaware</title>',
+    'https://fixturealphazz.gov/': '<title>Fixture Alpha</title>',
+    'https://alpha-elsewhere.example.test/': '<title>Fixture Alpha</title>',
+    'https://fixturebravozz.gov/': '<title>Welcome to Fixture Bravo, DE</title>',
+  };
+  const run = scriptedRun((url) => {
+    if (url === DOTGOV_URL) return { kind: 'body', contentType: 'text/csv', body: registry };
+    if (url.startsWith(WIKIDATA_SPARQL)) {
+      return { kind: 'body', contentType: 'application/sparql-results+json', body: sparql };
+    }
+    const page = pages[url];
+    return page === undefined ? undefined : { kind: 'body', contentType: HTML_TYPE, body: page };
+  }, WEBSITES_NOW);
+  await writeParsedListing(run.ctx, [
+    listingRow('990001', 'CITY OF FIXTURE ALPHA', ALPHA_ADDRESS),
+    listingRow('990002', 'CITY OF FIXTURE BRAVO', null),
+    listingRow('990003', 'FIXTURE DITCH', null),
+    listingRow('990009', 'CITY OF FIXTURE BRAVO', null, '11'),
+  ]);
+  const previous: StageModule = {
+    id: 's01-base',
+    milestone: 2,
+    blockingChecks: [],
+    states: () => Promise.resolve(['DE']),
+    async run(_ctx, _state, opts) {
+      const files = [
+        await opts.out.writeRows('jurisdictions', [
+          siteUnit('990001', 'city', 'Fixture Alpha city'),
+          siteUnit('990002', 'city', 'Fixture Bravo city'),
+          siteUnit('990003', 'special_district', 'Fixture Ditch'),
+          jurisdiction(null, 'state', null),
+        ]),
+        await opts.out.writeRows('districts', [
+          districtRow('county_approx:census:990003', 'census:990003', 'county_approx'),
+          districtRow('tiger:county:10001', 'state:DE'),
+          districtRow('tiger:place:1000001', 'census:990001'),
+          districtRow('tiger:place:1000002', 'census:990002'),
+        ]),
+        await opts.out.writeRows('district_fallbacks', [
+          {
+            source_key: 'county_approx:census:990003|tiger:county:10001',
+            district_key: 'county_approx:census:990003',
+            via_district_key: 'tiger:county:10001',
+          },
+        ]),
+        await opts.out.writeRows('coverage', [
+          { name: 'units:city', value: 2 },
+          { name: 'units_website_valid', value: 0 },
+          { name: 'units_with_website', value: 9 },
+          { name: 'website_invalid', value: 9 },
+        ]),
+      ];
+      return {
+        files,
+        checks: [{ name: 'listing_header', passed: true, detail: 'four tabs' }],
+        datasets: {
+          'census-gus': {
+            edition: '2026',
+            downloaded_on: '2026-11-26',
+            source_url: LISTING_URL,
+          },
+        },
+      };
+    },
+  };
+  expect((await runStage(previous, run.ctx, ['DE'], { dryRun: false })).exitCode).toBe(0);
+  return run;
+}
+
+describe('stage 1: websites', () => {
+  it('a listed address is never replaced by a discovered one', async () => {
+    const { bucket, ctx, fetcher } = await websitesSetup();
+    const result = await runStage(s01Base, ctx, ['DE'], { dryRun: false, part: 'websites' });
+    expect(result.exitCode).toBe(0);
+    const rows = new Map(
+      (await rowsOfStage(bucket, 'jurisdictions', BJurisdictionSchema)).map((row) => [
+        row.source_key,
+        row,
+      ]),
+    );
+    const checkedAt = WEBSITES_NOW.toISOString();
+    // The registry and Wikidata both name a site for Fixture Alpha, which lists its own address.
+    expect(rows.get('census:990001')?.website).toBe(`https://${ALPHA_ADDRESS}/`);
+    expect(rows.get('census:990001')?.field_meta['website']).toEqual({
+      source_url: LISTING_URL,
+      quote: `PID6 990001: WEB_ADDRESS ${ALPHA_ADDRESS}`,
+      confidence: 'medium',
+      checked_at: checkedAt,
+    });
+    const asked = fetcher.requests.map((request) => request.url);
+    expect(asked).not.toContain('https://fixturealphazz.gov/');
+    expect(asked).not.toContain('https://alpha-elsewhere.example.test/');
+    // Fixture Bravo lists none: the registry names its site, kept after its home page named it.
+    expect(rows.get('census:990002')?.website).toBe('https://fixturebravozz.gov/');
+    expect(rows.get('census:990002')?.field_meta['website']).toEqual({
+      source_url: DOTGOV_URL,
+      quote: 'fixturebravozz.gov | City of Fixture Bravo | DE',
+      confidence: 'medium',
+      checked_at: checkedAt,
+    });
+    // The site's home page was requested once: the name check read the validation's body.
+    expect(asked.filter((url) => url === 'https://fixturebravozz.gov/')).toHaveLength(1);
+    expect(rows.get('census:990003')?.website).toBeNull();
+    const counters = new Map(
+      (await rowsOfStage(bucket, 'coverage', CoverageRowSchema)).map((row) => [
+        row.name,
+        row.value,
+      ]),
+    );
+    expect(Object.fromEntries(counters)).toEqual({
+      'units:city': 2,
+      units_with_website: 1,
+      units_website_from_nces: 0,
+      units_website_valid: 1,
+      website_invalid: 0,
+      website_unchecked: 0,
+      'website_discovered:dotgov': 1,
+      'website_discovered:wikidata': 0,
+      website_discovery_unconfirmed: 0,
+    });
+  });
+
+  it('part websites keeps the other files', async () => {
+    const { bucket, ctx } = await websitesSetup();
+    const before = await readStageMeta(bucket, 's01-base', 'DE');
+    const beforeRows = await rowsOfStage(bucket, 'jurisdictions', BJurisdictionSchema);
+    const run = await runStage(s01Base, ctx, ['DE'], { dryRun: false, part: 'websites' });
+    expect(run.exitCode).toBe(0);
+    const after = await readStageMeta(bucket, 's01-base', 'DE');
+    expect(after?.files.map((file) => file.name)).toEqual(before?.files.map((file) => file.name));
+    for (const name of ['districts', 'district_fallbacks']) {
+      const sha = (meta: typeof after) => meta?.files.find((file) => file.name === name)?.sha256;
+      expect(sha(after), name).toBe(sha(before));
+    }
+    // Only the website and its proof change; the proof takes its place after population.
+    const rows = await rowsOfStage(bucket, 'jurisdictions', BJurisdictionSchema);
+    const strip = (row: BJurisdiction) => {
+      const fieldMeta = { ...row.field_meta };
+      delete fieldMeta['website'];
+      return { ...row, website: null, field_meta: fieldMeta };
+    };
+    expect(rows.map(strip)).toEqual(beforeRows.map(strip));
+    expect(Object.keys(rows.find((row) => row.census_id === '990002')?.field_meta ?? {})).toEqual([
+      'population',
+      'website',
+      'timezone',
+    ]);
+    expect(rows.find((row) => row.source_key === 'state:DE')).toEqual(
+      beforeRows.find((row) => row.source_key === 'state:DE'),
+    );
+    expect(after?.checks).toEqual(before?.checks);
+    expect(Object.keys(after?.datasets ?? {}).sort()).toEqual(['census-gus', 'dotgov-domains']);
+    expect(after?.datasets['dotgov-domains']).toMatchObject({
+      edition: '2026-12-01',
+      source_url: DOTGOV_URL,
+    });
+  });
+
+  it('a school unit the listing gives no address takes its NCES directory website, never a discovered one', async () => {
+    const schoolAddress = 'www.fixture-schools.example.test';
+    const cells: Partial<Record<(typeof CCD_LEA_HEADER)[number], string>> = {
+      SCHOOL_YEAR: '2024-2025',
+      FIPST: '10',
+      ST: 'DE',
+      LEA_NAME: 'Fixture Unified School District',
+      LEAID: '1000004',
+      WEBSITE: schoolAddress,
+      UPDATED_STATUS: '1',
+      LEA_TYPE: '1',
+      CHARTER_LEA: 'NOTCHR',
+    };
+    const directory = storedZip([
+      {
+        name: CCD_LEA.entry,
+        data: Buffer.from(
+          `${CCD_LEA_HEADER.join(',')}\r\n${CCD_LEA_HEADER.map((name) => cells[name] ?? '').join(',')}\r\n`,
+        ),
+      },
+    ]);
+    const registry = [
+      DOTGOV_HEADER.join(','),
+      'FIXTURESCHOOLSZZ.GOV,School District,Fixture Unified School District,,Alpha,DE,fixture@example.test',
+      '',
+    ].join('\n');
+    const { bucket, ctx, fetcher } = scriptedRun((url) => {
+      if (url === CCD_LEA.url) {
+        return { kind: 'body', contentType: 'application/x-zip-compressed', body: directory };
+      }
+      if (url === DOTGOV_URL) return { kind: 'body', contentType: 'text/csv', body: registry };
+      if (url === `https://${schoolAddress}/` || url === 'https://fixtureschoolszz.gov/') {
+        return { kind: 'body', contentType: HTML_TYPE, body: '<title>Fixture Unified</title>' };
+      }
+      return undefined;
+    }, WEBSITES_NOW);
+    await writeParsedListing(ctx, [listingRow('990004', 'FIXTURE UNIFIED SCHOOL DISTRICT', null)]);
+    const previous: StageModule = {
+      id: 's01-base',
+      milestone: 2,
+      blockingChecks: [],
+      states: () => Promise.resolve(['DE']),
+      async run(_ctx, _state, opts) {
+        const files = [
+          await opts.out.writeRows('jurisdictions', [
+            siteUnit('990004', 'school_district', 'Fixture Unified School District'),
+          ]),
+          await opts.out.writeRows('districts', [
+            districtRow('tiger:unsd:1000004', 'census:990004'),
+          ]),
+          await opts.out.writeRows('coverage', [{ name: 'units:school_district', value: 1 }]),
+        ];
+        return { files, checks: [], datasets: {} };
+      },
+    };
+    expect((await runStage(previous, ctx, ['DE'], { dryRun: false })).exitCode).toBe(0);
+
+    const result = await runStage(s01Base, ctx, ['DE'], { dryRun: false, part: 'websites' });
+    expect(result.exitCode).toBe(0);
+    const [row] = await rowsOfStage(bucket, 'jurisdictions', BJurisdictionSchema);
+    expect(row?.website).toBe(`https://${schoolAddress}/`);
+    expect(row?.field_meta['website']).toEqual({
+      source_url: CCD_LEA.url,
+      quote: `LEAID 1000004: WEBSITE ${schoolAddress}`,
+      confidence: 'medium',
+      checked_at: WEBSITES_NOW.toISOString(),
+    });
+    const asked = fetcher.requests.map((request) => request.url);
+    expect(asked).not.toContain(DOTGOV_URL);
+    expect(asked).not.toContain('https://fixtureschoolszz.gov/');
+    expect(asked.some((url) => url.startsWith(WIKIDATA_SPARQL))).toBe(false);
+    const counters = Object.fromEntries(
+      (await rowsOfStage(bucket, 'coverage', CoverageRowSchema)).map((c) => [c.name, c.value]),
+    );
+    expect(counters).toMatchObject({
+      units_with_website: 1,
+      units_website_from_nces: 1,
+      units_website_valid: 1,
+      'website_discovered:dotgov': 0,
+      'website_discovered:wikidata': 0,
+    });
+    const meta = await readStageMeta(bucket, 's01-base', 'DE');
+    expect(meta?.datasets[CCD_LEA.dataset]).toMatchObject({
+      edition: CCD_LEA.edition,
+      source_url: CCD_LEA.url,
+    });
+  });
+
+  it('a state with no stage 1 output, and the nation, fail without writing', async () => {
+    const { bucket, ctx } = scriptedRun(() => undefined, WEBSITES_NOW);
+    const out: StageOutput = {
+      writeRows() {
+        throw new Error('a refresh with nothing to refresh writes nothing');
+      },
+    };
+    await expect(
+      s01Base.run(ctx, 'DE', { dryRun: false, out, part: 'websites' }),
+    ).rejects.toBeInstanceOf(WebsiteRefreshError);
+    await expect(
+      s01Base.run(ctx, 'US', { dryRun: false, out, part: 'websites' }),
+    ).rejects.toBeInstanceOf(WebsiteRefreshError);
+    expect(await readStageMeta(bucket, 's01-base', 'DE')).toBeNull();
   });
 });

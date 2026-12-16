@@ -1,0 +1,202 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-17 00:07:04.655087+00",
+      "2026-06-17 00:07:04.655115+00",
+      "{}",
+      "ocd-vote/8d39a664-63b8-4f7f-9427-630fc8c2fa20",
+      "88-S",
+      "Senate/ passed 3rd reading",
+      "{passage}",
+      "2026-01-26T18:48:41+00:00",
+      "pass",
+      "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d0815e61-afb9-4f78-b917-59033fffad76",
+        "yes",
+        "21",
+        "ocd-vote/8d39a664-63b8-4f7f-9427-630fc8c2fa20"
+      ],
+      [
+        "c67dba66-b7a0-4a5d-8c7d-c7d09914b48c",
+        "no",
+        "8",
+        "ocd-vote/8d39a664-63b8-4f7f-9427-630fc8c2fa20"
+      ],
+      [
+        "ab73e521-30fd-449d-bcb8-a97f1cb73ef7",
+        "other",
+        "0",
+        "ocd-vote/8d39a664-63b8-4f7f-9427-630fc8c2fa20"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-14 19:11:55.648579+00",
+      "2026-11-26 16:22:52.416967+00",
+      "{}",
+      "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+      "SB 134",
+      "Court Amendments",
+      "{bill}",
+      "{Courts,Judges,\"Judicial Administration\",\"Judicial Operations\"}",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2026-01-14T17:33:30+00:00",
+      "2026-02-01T06:30:15+00:00",
+      "Governor Signed",
+      "2026-01-30T18:46:32+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"78A-3-101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-4-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-1-103\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-3-101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-4-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-1-103\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-3-101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-4-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-10a-202\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-1-103\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-3-101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-4-102\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-10a-202\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0619561e-7d7c-4a99-9a4e-ec35b09757c4",
+        "Introduced",
+        "",
+        "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+        "{}",
+        ""
+      ],
+      [
+        "90859812-4560-4c41-aca5-e988fa708d44",
+        "Amended 1/23/2026 13:01:953",
+        "",
+        "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+        "{}",
+        ""
+      ],
+      [
+        "23d100a1-db02-460d-8364-22171b477e14",
+        "Amended Excerpts 1/23/2026 13:01:953",
+        "",
+        "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+        "{}",
+        ""
+      ],
+      [
+        "8a28b249-0455-431a-90b9-8bf4e4d10dc8",
+        "Comparison to Original Bill",
+        "",
+        "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+        "{}",
+        ""
+      ],
+      [
+        "058280b3-b6ce-4092-baa2-822469ece97f",
+        "Senate Amendment 1",
+        "",
+        "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+        "{}",
+        ""
+      ],
+      [
+        "f51cb1cf-4165-4ea5-9a03-e6ca0579ee5d",
+        "Substitute #1",
+        "",
+        "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+        "{}",
+        ""
+      ],
+      [
+        "8e7fa59d-bc7c-4f47-b0cb-0e8af0e78e43",
+        "Enrolled",
+        "",
+        "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+        "{}",
+        ""
+      ],
+      [
+        "356f4ee1-b945-4f52-b73f-9a013a168e38",
+        "Comparison to Sub #1",
+        "",
+        "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+        "{}",
+        ""
+      ],
+      [
+        "f827e384-5360-42cf-8734-172fc6511ffa",
+        "Substitute #2",
+        "",
+        "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+        "{}",
+        ""
+      ],
+      [
+        "a71f93f6-582a-48af-8d8f-6fe6c93fa6f2",
+        "Comparison to Sub #2",
+        "",
+        "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+        "{}",
+        ""
+      ],
+      [
+        "0bd5c38f-b9e4-4076-a500-51a557366393",
+        "Substitute #3",
+        "",
+        "ocd-bill/de764b43-0229-413b-9dea-fd6203973e6c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,7 +1,105 @@
 import { describe, expect, it } from 'vitest';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { s09Context, saved, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
-import { WikidataQidError, WikidataQueryError, currentHolders, holdersQuery } from './wikidata.ts';
+import { BOfficeholderSchema, BPersonSchema } from '@citizenrun/shared';
+import {
+  WikidataQidError,
+  WikidataQueryError,
+  currentHolders,
+  holdersQuery,
+  parsePastHoldings,
+  pastHolderRows,
+  pastHoldings,
+  pastHoldingsQuery,
+  statementReference,
+} from './wikidata.ts';
+
+const ENTITY = 'http://www.wikidata.org/entity/';
+const GOVERNOR = 'Q999000100'; // a made-up governor position
+const CHECKED = '2026-12-14T03:00:00.000Z';
+
+type PastFields = {
+  st?: string;
+  person: string;
+  label: string;
+  start?: string;
+  startPrecision?: string;
+  end?: string;
+  endPrecision?: string;
+  article?: string;
+  refUrl?: string;
+  statedIn?: string;
+};
+
+/** A made-up answer to `pastHoldingsQuery`. */
+function pastAnswer(rows: readonly PastFields[]): unknown {
+  const literal = (value: string) => ({ type: 'literal', value });
+  return {
+    head: { vars: [] },
+    results: {
+      bindings: rows.map((row) => ({
+        ...(row.st === undefined
+          ? {}
+          : { st: { type: 'uri', value: `${ENTITY}statement/${row.st}` } }),
+        person: { type: 'uri', value: `${ENTITY}${row.person}` },
+        personLabel: literal(row.label),
+        ...(row.article === undefined ? {} : { article: { type: 'uri', value: row.article } }),
+        ...(row.start === undefined
+          ? {}
+          : { start: literal(row.start), startPrecision: literal(row.startPrecision ?? '11') }),
+        ...(row.end === undefined
+          ? {}
+          : { end: literal(row.end), endPrecision: literal(row.endPrecision ?? '11') }),
+        ...(row.refUrl === undefined ? {} : { refUrl: { type: 'uri', value: row.refUrl } }),
+        ...(row.statedIn === undefined ? {} : { statedIn: { type: 'uri', value: row.statedIn } }),
+      })),
+    },
+  };
+}
+
+const GOVERNORS = pastAnswer([
+  {
+    st: 'Q999000201-AAAA',
+    person: 'Q999000201',
+    label: 'Fixture Governor One',
+    article: 'https://en.wikipedia.org/wiki/Fixture_Governor_One',
+    start: '2015-01-05T00:00:00Z',
+    end: '2019-01-07T00:00:00Z',
+    refUrl: 'https://www.example.gov/fixture-governors',
+  },
+  {
+    st: 'Q999000201-AAAA',
+    person: 'Q999000201',
+    label: 'Fixture Governor One',
+    start: '2015-01-05T00:00:00Z',
+    end: '2019-01-07T00:00:00Z',
+    statedIn: `${ENTITY}Q999000900`,
+  },
+  // no start date: never invented
+  {
+    st: 'Q999000202-BBBB',
+    person: 'Q999000202',
+    label: 'Fixture Governor Two',
+    end: '2019-01-07T00:00:00Z',
+  },
+  // the end only to the month
+  {
+    st: 'Q999000203-CCCC',
+    person: 'Q999000203',
+    label: 'Fixture Governor Three',
+    start: '2017-01-09T00:00:00Z',
+    end: '2021-01-01T00:00:00Z',
+    endPrecision: '10',
+  },
+  // a holding that ends after today is not past yet
+  {
+    st: 'Q999000204-DDDD',
+    person: 'Q999000204',
+    label: 'Fixture Governor Four',
+    start: '2023-01-02T00:00:00Z',
+    end: '2027-01-04T00:00:00Z',
+  },
+]);
 
 describe('currentHolders', () => {
   it('the saved response gives the holders', async () => {
@@ -53,5 +151,144 @@ describe('currentHolders', () => {
       constructor: WikidataQueryError,
       reason: 'blocked_host',
     });
+  });
+});
+
+describe('pastHoldings', () => {
+  it('a governor whose statement ends in 2019 gives a row with until; one with no start date gives none', () => {
+    const holdings = parsePastHoldings(GOVERNORS, GOVERNOR);
+    expect(holdings).toEqual([
+      {
+        statement: 'Q999000201-AAAA',
+        positionQid: GOVERNOR,
+        personQid: 'Q999000201',
+        label: 'Fixture Governor One',
+        enwikiTitle: 'Fixture Governor One',
+        start: '2015-01-05',
+        end: '2019-01-07',
+        reference: 'https://www.example.gov/fixture-governors',
+      },
+      expect.objectContaining({ personQid: 'Q999000204', end: '2027-01-04' }),
+    ]);
+    const rows = pastHolderRows({
+      officeKey: 'zz-governor',
+      holdings,
+      today: '2026-12-14',
+      checkedAt: CHECKED,
+    });
+    expect(rows.officeholders).toHaveLength(1);
+    const [row] = rows.officeholders;
+    expect(row).toMatchObject({
+      source_key: 'zz-governor|wikidata:Q999000201|2015-01-05',
+      office_key: 'zz-governor',
+      person_key: 'wikidata:Q999000201',
+      since: '2015-01-05',
+      until: '2019-01-07',
+      term_end: null,
+    });
+    // The row cites the item and the statement's own reference.
+    const quote =
+      'Q999000201 Fixture Governor One: position held Q999000100, start time 2015-01-05, ' +
+      'end time 2019-01-07, reference https://www.example.gov/fixture-governors';
+    expect(row?.field_meta.person).toEqual({
+      source_url: 'https://www.wikidata.org/wiki/Q999000201',
+      quote,
+      confidence: 'medium',
+      checked_at: CHECKED,
+    });
+    expect(row?.field_meta.since).toEqual(row?.field_meta.person);
+    expect(BOfficeholderSchema.parse(row)).toEqual(row);
+    expect(
+      rows.people.map((person) => [person.source_key, person.first_name, person.last_name]),
+    ).toEqual([['wikidata:Q999000201', 'Fixture', 'One']]);
+    for (const person of rows.people) expect(BPersonSchema.parse(person)).toEqual(person);
+    expect(rows.people[0]?.origin.datasets).toEqual(['wikidata']);
+  });
+
+  it('the past query reads ended statements since 2017 with their start and references', async () => {
+    const query = pastHoldingsQuery('Q4115189');
+    expect(query).toContain('?st ps:P39 wd:Q4115189 .');
+    expect(query).toContain('?st pqv:P582 ?endValue');
+    expect(query).toContain('FILTER(?end >= "2017-01-01T00:00:00Z"^^xsd:dateTime)');
+    expect(query).toContain('OPTIONAL { ?st pqv:P580 ?startValue');
+    expect(query).toContain('pr:P854 ?refUrl');
+    expect(query).not.toContain('FILTER NOT EXISTS');
+
+    const bucket = createMemoryBucket();
+    const fetcher = scriptFetcher(bucket, () => ({
+      body: JSON.stringify(GOVERNORS),
+      contentType: 'application/sparql-results+json',
+    }));
+    const holdings = await pastHoldings(s09Context(bucket, fetcher), GOVERNOR);
+    expect(holdings.map((holding) => holding.personQid)).toEqual(['Q999000201', 'Q999000204']);
+    const url = new URL(fetcher.requests[0]?.req.url ?? '');
+    expect(url.origin + url.pathname).toBe('https://query.wikidata.org/sparql');
+    expect(url.searchParams.get('query')).toBe(pastHoldingsQuery(GOVERNOR));
+    expect(fetcher.requests[0]?.req.class).toBe('api');
+    await expect(pastHoldings(s09Context(bucket, fetcher), 'Q1 } .')).rejects.toBeInstanceOf(
+      WikidataQidError,
+    );
+    expect(fetcher.requests).toHaveLength(1);
+  });
+
+  it('an end before 2017, an end before the start, two starts and a bare label give no holding', () => {
+    const holdings = parsePastHoldings(
+      pastAnswer([
+        {
+          st: 'Q999000205-EEEE',
+          person: 'Q999000205',
+          label: 'Fixture Governor Five',
+          start: '2011-01-03T00:00:00Z',
+          end: '2016-12-31T00:00:00Z',
+        },
+        {
+          st: 'Q999000206-FFFF',
+          person: 'Q999000206',
+          label: 'Fixture Governor Six',
+          start: '2020-01-03T00:00:00Z',
+          end: '2019-12-31T00:00:00Z',
+        },
+        {
+          st: 'Q999000207-GGGG',
+          person: 'Q999000207',
+          label: 'Fixture Governor Seven',
+          start: '2015-01-05T00:00:00Z',
+          end: '2019-01-07T00:00:00Z',
+        },
+        {
+          st: 'Q999000207-GGGG',
+          person: 'Q999000207',
+          label: 'Fixture Governor Seven',
+          start: '2015-01-06T00:00:00Z',
+          end: '2019-01-07T00:00:00Z',
+        },
+        {
+          st: 'Q999000208-HHHH',
+          person: 'Q999000208',
+          label: 'Q999000208',
+          start: '2015-01-05T00:00:00Z',
+          end: '2019-01-07T00:00:00Z',
+        },
+      ]),
+      GOVERNOR,
+    );
+    expect(holdings).toEqual([]);
+    expect(() => parsePastHoldings({ results: {} }, GOVERNOR)).toThrow(WikidataQueryError);
+  });
+
+  it("a statement's reference is its URL, else its stated-in item, else none", () => {
+    expect(
+      statementReference(
+        ['https://b.example.gov/x', 'ftp://a.example.gov/y', 'https://a.example.gov/z'],
+        [`${ENTITY}Q5`],
+      ),
+    ).toBe('https://a.example.gov/z');
+    expect(
+      statementReference(
+        [`https://example.gov/${'x'.repeat(600)}`],
+        [`${ENTITY}Q7`, `${ENTITY}Q5`],
+      ),
+    ).toBe('https://www.wikidata.org/wiki/Q5');
+    expect(statementReference([], [])).toBeNull();
   });
 });

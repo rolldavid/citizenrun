@@ -1,0 +1,14 @@
+{
+  "url": "https://results.saccounty.gov/results/public/api/elections/sacramento-county-ca/2022-General/data",
+  "fetchedAt": "2026-12-14T22:05:13.000Z",
+  "sha256": "9075d89f435bca6c09259bb83a47b148ce082db9e89b72eeea0906556e24265c",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "99f4b6faf8c3cee463f867d24cbd7db8421a98eccedec371c3a7165fbeb2c9e8",
+  "transformations": [
+    "kept 4 of the 100 ballotItems, each unchanged but for its reportingStatus, which is dropped",
+    "emptied precincts, voterTurnout",
+    "kept the jurisdiction's id, name, shortName and dropped its other fields",
+    "kept the election's id, name, dateText, isOfficialResults, electionDate, isPrimary, asOf, publishDate and dropped its other fields",
+    "checked against this fetch of the original: every kept value equals the original's"
+  ]
+}

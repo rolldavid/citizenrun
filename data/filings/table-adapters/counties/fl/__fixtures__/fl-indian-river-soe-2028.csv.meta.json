@@ -1,0 +1,13 @@
+{
+  "url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=indianriver&election=19",
+  "fetchedAt": "2026-12-14T20:03:46.000Z",
+  "sha256": "d5081eed126105ecdc96f1808959b2580603324fd86f11906c5e1f70a8a29b27",
+  "contentType": "application/vnd.ms-excel",
+  "originalSha256": "6f1db677c09b53fe19d246de46634a3824b371b55ac2eed4aaef757b1863068b",
+  "transformations": [
+    "columns Address1, City, State and Zip overwritten with 123 Fixture St, Testville, ZZ and 00000 in every kept row; Address2 emptied",
+    "column email overwritten with fixture@example.test in every kept row",
+    "columns phone1 and phone2 overwritten with 555-0100 where the list gave a value, left empty where it gave none",
+    "fields quoted only where needed, and CRLF line ends converted to LF"
+  ]
+}

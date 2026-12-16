@@ -1,3 +1,4 @@
+import { useContext } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -6,6 +7,8 @@ import { size, space } from '@/ui/tokens';
 
 import { Button } from './button';
 import { CompositionLine } from './composition-line';
+import { GroupCard } from './group-card';
+import { ProfileDetails, ProfileDisclosure } from './profile-details';
 import { RecordCoverage } from './record-coverage';
 import type { RecordCoverageProps } from './record-coverage';
 import { RecordFooters } from './record-footers';
@@ -72,7 +75,8 @@ const SELECT: ViewStyle = { alignSelf: 'stretch', maxWidth: size.rightColumn };
  * counted; the coverage line of a record that cannot be shown in full; each body with its as-of
  * line, its summary and what its counted votes are made of; the topics in the order sent, each
  * after a rule; the owner's list of other topics; and the fixed footers. One column, nothing
- * sticky and nothing folded. No topic is reordered, colored or grouped by how its counts fall, and
+ * sticky. A combined profile can open the supporting votes under the summary.
+ * No topic is reordered, colored or grouped by how its counts fall, and
  * the section carries no score and no party label for the person.
  */
 export function RecordSection({
@@ -87,6 +91,47 @@ export function RecordSection({
   headingLevel,
   testID,
 }: RecordSectionProps): JSX.Element {
+  const profile = useContext(ProfileDetails);
+  const [first] = bodies;
+  const preview =
+    profile !== null &&
+    bodies.length === 1 &&
+    first !== undefined &&
+    first.summary !== null &&
+    topics.length > 0 &&
+    ownerReply === null &&
+    footers.note === null;
+  const detail = (
+    <>
+      {preview && first.summary ? (
+        <View style={LINES}>
+          {first.summary.topics.map((line, index) => (
+            <Text key={index} role="body" selectable={true}>
+              {line}
+            </Text>
+          ))}
+          {first.summary.more === null ? null : (
+            <Text role="caption" tone="secondary">
+              {first.summary.more}
+            </Text>
+          )}
+        </View>
+      ) : null}
+      {preview && first.composition !== null && first.composition.length > 0 ? (
+        <View style={BODY_PART}>
+          <CompositionLine lines={first.composition} testID={partTestIDs.composition} />
+        </View>
+      ) : null}
+      {topics.map((topic) => (
+        <View key={topic.testID} style={TOPIC}>
+          <Rule variant="soft" />
+          <View style={UNDER_RULE}>
+            <RecordTopic {...topic} />
+          </View>
+        </View>
+      ))}
+    </>
+  );
   return (
     <View role="region" aria-label={title} style={SECTION} testID={testID}>
       <SectionHeader
@@ -107,44 +152,64 @@ export function RecordSection({
           <RecordCoverage {...coverage} />
         </View>
       )}
-      {bodies.map((body, at) => (
-        <View key={body.id} style={at === 0 && coverage === null ? AFTER_HEADER : BLOCK}>
-          {body.name === null ? null : <Text role="bodyStrong">{body.name}</Text>}
-          {body.lines.length === 0 ? null : (
-            <View style={LINES}>
-              {body.lines.map((line, index) => (
-                <Text
-                  key={index}
-                  role="caption"
-                  tone="secondary"
-                  selectable={true}
-                  {...(at === 0 && index === 0 ? { testID: partTestIDs.asOf } : {})}
-                >
-                  {line}
-                </Text>
-              ))}
-            </View>
-          )}
-          {body.summary === null ? null : (
-            <View style={BODY_PART}>
-              <RecordSummary {...body.summary} />
-            </View>
-          )}
-          {body.composition === null || body.composition.length === 0 ? null : (
-            <View style={BODY_PART}>
-              <CompositionLine lines={body.composition} testID={partTestIDs.composition} />
-            </View>
-          )}
-        </View>
-      ))}
-      {topics.map((topic) => (
-        <View key={topic.testID} style={TOPIC}>
-          <Rule variant="soft" />
-          <View style={UNDER_RULE}>
-            <RecordTopic {...topic} />
+      {bodies.map((body, at) =>
+        body.name === null &&
+        body.lines.length === 0 &&
+        body.summary === null &&
+        !body.composition?.length ? null : (
+          <View key={body.id} style={at === 0 && coverage === null ? AFTER_HEADER : BLOCK}>
+            <GroupCard>
+              {body.name === null ? null : <Text role="bodyStrong">{body.name}</Text>}
+              {body.lines.length === 0 ? null : (
+                <View style={LINES}>
+                  {body.lines.map((line, index) => (
+                    <Text
+                      key={index}
+                      role="caption"
+                      tone="secondary"
+                      selectable={true}
+                      {...(at === 0 && index === 0 ? { testID: partTestIDs.asOf } : {})}
+                    >
+                      {line}
+                    </Text>
+                  ))}
+                </View>
+              )}
+              {body.summary === null ? null : (
+                <View style={BODY_PART}>
+                  {preview ? (
+                    <Text role="bodyStrong" selectable={true}>
+                      {body.summary.lead}
+                    </Text>
+                  ) : (
+                    <RecordSummary {...body.summary} />
+                  )}
+                </View>
+              )}
+              {preview || body.composition === null || body.composition.length === 0 ? null : (
+                <View style={BODY_PART}>
+                  <Rule variant="soft" />
+                  <View style={BODY_PART}>
+                    <CompositionLine lines={body.composition} testID={partTestIDs.composition} />
+                  </View>
+                </View>
+              )}
+            </GroupCard>
           </View>
+        ),
+      )}
+      {preview ? (
+        <View style={BODY_PART}>
+          <ProfileDisclosure kind="record">
+            {detail}
+            <View style={AFTER_TOPICS}>
+              <RecordFooters {...footers} testID={partTestIDs.footers} />
+            </View>
+          </ProfileDisclosure>
         </View>
-      ))}
+      ) : (
+        detail
+      )}
       {ownerReply === null ? null : (
         <View style={AFTER_TOPICS}>
           <View style={SELECT}>
@@ -159,9 +224,11 @@ export function RecordSection({
           </View>
         </View>
       )}
-      <View style={AFTER_TOPICS}>
-        <RecordFooters {...footers} testID={partTestIDs.footers} />
-      </View>
+      {preview ? null : (
+        <View style={AFTER_TOPICS}>
+          <RecordFooters {...footers} testID={partTestIDs.footers} />
+        </View>
+      )}
     </View>
   );
 }

@@ -1,12 +1,18 @@
+import { EventEmitter } from 'node:events';
 import { gunzipSync } from 'node:zlib';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { captureLogger } from '../testing/capture-log.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { Readable } from 'node:stream';
 import {
+  BACKFILL_LIMIT_MS,
   RAW_RUN_REPORT,
+  RawBackfillEntrySchema,
+  RawProgressSchema,
   RawRunReportSchema,
   contiguousRun,
   rawChecksFile,
@@ -14,9 +20,10 @@ import {
   readRawForCommittees,
   rowsFromReads,
   selectLatestAmendments,
+  stopOnSigterm,
   writesOneRowPerContribution,
 } from './raw.ts';
-import type { RawRead } from './raw.ts';
+import type { RawRead, RawReadInputs } from './raw.ts';
 import type { BuiltRow } from './raw-testing.ts';
 import {
   AIPAC_2026,
@@ -736,6 +743,285 @@ describe('rowsFromReads on the fixture reads', () => {
         amount_net_cents: 600_000,
       }),
     ]);
+  });
+});
+
+describe('the backfill time limit, the stop request and the journal (rule 13)', () => {
+  const C1 = 'C99999911';
+  const C2 = 'C99999912';
+  const C3 = 'C99999913';
+  const C4 = 'C99999914';
+  const FILE_OF = new Map([
+    [C1, 101],
+    [C2, 102],
+    [C3, 103],
+    [C4, 104],
+  ]);
+
+  /** A made-up filing of `committee` for January 2025 with one $1,000.00 contribution. */
+  function january(committee: string): Uint8Array {
+    return builtFiling({
+      committee,
+      from: '20250101',
+      through: '20250131',
+      line23: '1000.00',
+      rows: [{ amount: '1000.00', date: '20250115' }],
+    });
+  }
+
+  const posted = new Map([...FILE_OF].map(([committee, n]) => [n, january(committee)] as const));
+
+  function backfillInputs(...ids: string[]): RawReadInputs {
+    return rawInputs({
+      selection: ids.map((committeeId) => ({
+        committeeId,
+        cycle: 2026,
+        basis: ['line23_gap'],
+        topicListed: false,
+      })),
+      bulkFileNumbers: new Map(ids.map((id) => [id, [FILE_OF.get(id) ?? 0]] as const)),
+    });
+  }
+
+  /** OpenFEC's filing list: one F3XN per committee, filed in February 2025. */
+  function openFec(url: URL) {
+    if (url.hostname !== 'api.open.fec.gov') {
+      return null;
+    }
+    const n = FILE_OF.get(url.searchParams.get('committee_id') ?? '');
+    return {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        pagination: { pages: 1 },
+        results: n === undefined ? [] : [{ file_number: n, form_type: 'F3XN' }],
+      }),
+    };
+  }
+
+  const listing = (committee: string) =>
+    `https://api.open.fec.gov/v1/filings/?committee_id=${committee}&cycle=2026&form_type=F3X&per_page=100&page=1`;
+  const postedUrl = (n: number) => `https://docquery.fec.gov/dcdev/posted/${String(n)}.fec`;
+  const fecRequests = (urls: readonly string[]) =>
+    urls.filter((url) => url.includes('api.open.fec.gov') || url.includes('/dcdev/posted/'));
+
+  async function progressOf(bucket: MemoryBucket) {
+    return bucket.getJson(bucketKeys.fundingStateKey('raw-progress.json'), RawProgressSchema);
+  }
+
+  const journalKeys = (bucket: MemoryBucket) =>
+    bucket.keys().filter((key) => key.startsWith(bucketKeys.rawBackfillPrefix()));
+  const rawKeys = (bucket: MemoryBucket) =>
+    bucket.keys().filter((key) => key.startsWith(bucketKeys.rawFecFilingsPrefix()));
+
+  it('past its time limit a backfill asks OpenFEC and docquery for nothing more, then writes its output and place', async () => {
+    const bucket = createMemoryBucket();
+    const { ctx, requests, events } = await rawContext(bucket, posted, {
+      other: openFec,
+      fecApiKey: 'fixture-key',
+    });
+    const fetched = () => requests().filter((url) => url.includes('/dcdev/posted/')).length;
+    // The limit passes once the second posted file is in, with two committees still to list.
+    await readRawForCommittees(ctx, backfillInputs(C1, C2, C3, C4), {
+      committee: null,
+      backfill: true,
+      elapsedMs: () => (fetched() >= 2 ? BACKFILL_LIMIT_MS + 1 : 1_000),
+    });
+    expect(fecRequests(requests())).toEqual([
+      listing(C1),
+      postedUrl(101),
+      listing(C2),
+      postedUrl(102),
+    ]);
+    const report = await reportOf(bucket);
+    expect(report).toMatchObject({
+      mode: 'backfill',
+      stopped: 'time_limit',
+      filing_list: { [C1]: 'api', [C2]: 'api' },
+    });
+    expect(report?.counts).toMatchObject({ reconciled: 2, not_reached: 2, filings_fetched: 2 });
+    expect((await rowsOf(bucket, 2026)).map((row) => row.committee_id)).toEqual([C1, C2]);
+    expect((await progressOf(bucket))?.cycles['2026']).toEqual({
+      done: [C1, C2],
+      pending: [C3, C4],
+    });
+    expect(events().find((event) => event.event === 'money.raw_done')).toMatchObject({
+      stopped: 'time_limit',
+      notReached: 2,
+    });
+    expect(journalKeys(bucket)).toEqual([]);
+    expect(rawKeys(bucket)).toEqual([]);
+  });
+
+  it('a backfill stopped from outside keeps each committee it read, and the next run takes them without a request', async () => {
+    const bucket = createMemoryBucket();
+    // The process dies while the third committee is in flight: nothing after it runs.
+    const dying: DataBucket = {
+      ...bucket,
+      getBytes(key) {
+        if (key === bucketKeys.rawFecFiling(C3, 103)) {
+          return Promise.reject(new Error('killed'));
+        }
+        return bucket.getBytes(key);
+      },
+    };
+    const first = await rawContext(dying, posted, { runId: 'run-one' });
+    await expect(
+      readRawForCommittees(first.ctx, backfillInputs(C1, C2, C3), {
+        committee: null,
+        backfill: true,
+        elapsedMs: () => 1_000,
+      }),
+    ).rejects.toThrow('killed');
+    expect(fecRequests(first.requests())).toEqual([postedUrl(101), postedUrl(102)]);
+    // No output and no place were written, but each committee read is in the journal with its
+    // raw object kept.
+    expect(await progressOf(bucket)).toBeNull();
+    expect(await rowsOf(bucket, 2026)).toEqual([]);
+    expect(journalKeys(bucket)).toEqual([
+      bucketKeys.rawBackfillEntry(C1),
+      bucketKeys.rawBackfillEntry(C2),
+    ]);
+    const entry = await bucket.getJson(bucketKeys.rawBackfillEntry(C1), RawBackfillEntrySchema);
+    expect(entry).toMatchObject({
+      committee_id: C1,
+      run_id: 'run-one',
+      filing_list: 'bulk_and_log',
+      file_numbers: [101],
+      cycles: [{ cycle: 2026, outcome: 'reconciled' }],
+    });
+    expect(entry?.cycles[0]?.rows).toHaveLength(1);
+    expect(rawKeys(bucket)).toEqual([
+      bucketKeys.rawFecFiling(C1, 101),
+      bucketKeys.rawFecFiling(C2, 102),
+    ]);
+
+    const second = await rawContext(bucket, posted, { runId: 'run-two' });
+    await readRawForCommittees(second.ctx, backfillInputs(C1, C2, C3), {
+      committee: null,
+      backfill: true,
+      elapsedMs: () => 1_000,
+    });
+    // The two committees come from the journal; only the third is fetched.
+    expect(fecRequests(second.requests())).toEqual([postedUrl(103)]);
+    expect((await rowsOf(bucket, 2026)).map((row) => row.committee_id)).toEqual([C1, C2, C3]);
+    expect((await checksOf(bucket, 2026)).map((line) => line.outcome)).toEqual([
+      'reconciled',
+      'reconciled',
+      'reconciled',
+    ]);
+    expect((await progressOf(bucket))?.cycles['2026']).toEqual({
+      done: [C1, C2, C3],
+      pending: [],
+    });
+    const report = await reportOf(bucket);
+    expect(report?.stopped).toBeNull();
+    expect(report?.counts).toMatchObject({ reconciled: 3, filings_fetched: 1, not_reached: 0 });
+    expect(second.events().find((event) => event.event === 'money.raw_done')).toMatchObject({
+      resumed: 2,
+      stopped: null,
+    });
+    // The output holds them now, so their entries and every raw object are gone.
+    expect(journalKeys(bucket)).toEqual([]);
+    expect(rawKeys(bucket)).toEqual([]);
+  });
+
+  it('a stop request ends a backfill as its time limit does: no more requests, and its output and place are written', async () => {
+    const bucket = createMemoryBucket();
+    const { ctx, requests } = await rawContext(bucket, posted);
+    const stop = new AbortController();
+    const fetched = () => requests().filter((url) => url.includes('/dcdev/posted/')).length;
+    await readRawForCommittees(ctx, backfillInputs(C1, C2, C3), {
+      committee: null,
+      backfill: true,
+      // The request arrives once the first posted file is in.
+      elapsedMs: () => {
+        if (fetched() >= 1) stop.abort();
+        return 1_000;
+      },
+      signal: stop.signal,
+    });
+    expect(fecRequests(requests())).toEqual([postedUrl(101)]);
+    expect((await reportOf(bucket))?.stopped).toBe('time_limit');
+    const progress = await progressOf(bucket);
+    expect(progress?.cycles['2026']).toEqual({ done: [C1], pending: [C2, C3] });
+    expect(progress?.sessions.map((session) => session.reason)).toEqual(['time_limit']);
+    expect(journalKeys(bucket)).toEqual([]);
+  });
+
+  it('a journal entry of a committee whose rows are already in the output is dropped with its raw object', async () => {
+    const bucket = createMemoryBucket();
+    const first = await rawContext(bucket, posted, { runId: 'run-one' });
+    await readRawForCommittees(first.ctx, backfillInputs(C1), {
+      committee: null,
+      backfill: true,
+      elapsedMs: () => 1_000,
+    });
+    // An entry left behind as by a run stopped after its output, and the object it read.
+    const entry = {
+      version: 1 as const,
+      run_id: 'run-one',
+      read_at: RAW_NOW,
+      committee_id: C1,
+      filing_list: 'bulk_and_log' as const,
+      cycles: [],
+      file_numbers: [101],
+      raw_unfetched: [],
+      faults: [],
+      gaps: [],
+      unreconciled: [],
+    };
+    await bucket.putJson(bucketKeys.rawBackfillEntry(C1), entry, RawBackfillEntrySchema);
+    await bucket.putBytes(bucketKeys.rawFecFiling(C1, 101), january(C1), 'text/plain');
+    const second = await rawContext(bucket, posted, { runId: 'run-two' });
+    await readRawForCommittees(second.ctx, backfillInputs(C1, C2), {
+      committee: null,
+      backfill: true,
+      elapsedMs: () => 1_000,
+    });
+    expect(fecRequests(second.requests())).toEqual([postedUrl(102)]);
+    expect((await rowsOf(bucket, 2026)).map((row) => row.committee_id)).toEqual([C1, C2]);
+    expect(journalKeys(bucket)).toEqual([]);
+    expect(rawKeys(bucket)).toEqual([]);
+  });
+});
+
+describe('stopOnSigterm', () => {
+  it('turns the first SIGTERM into the stop request, and ends a process still running at the grace deadline', () => {
+    vi.useFakeTimers();
+    try {
+      const target = new EventEmitter();
+      const exit = vi.fn<(code: number) => void>();
+      const { log, lines } = captureLogger();
+      const term = stopOnSigterm(log, { graceMs: 1_000, exit, target });
+      expect(term.signal.aborted).toBe(false);
+      target.emit('SIGTERM');
+      target.emit('SIGTERM');
+      expect(term.signal.aborted).toBe(true);
+      expect(lines.filter((line) => line.parsed.event === 'money.raw_stop_requested')).toHaveLength(
+        1,
+      );
+      vi.advanceTimersByTime(999);
+      expect(exit).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(exit).toHaveBeenCalledTimes(1);
+      expect(exit).toHaveBeenCalledWith(143);
+      term.dispose();
+      expect(target.listenerCount('SIGTERM')).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('with no SIGTERM nothing is stopped and dispose removes the listener', () => {
+    const target = new EventEmitter();
+    const exit = vi.fn<(code: number) => void>();
+    const term = stopOnSigterm(captureLogger().log, { exit, target });
+    expect(target.listenerCount('SIGTERM')).toBe(1);
+    term.dispose();
+    expect(target.listenerCount('SIGTERM')).toBe(0);
+    expect(term.signal.aborted).toBe(false);
+    expect(exit).not.toHaveBeenCalled();
   });
 });
 

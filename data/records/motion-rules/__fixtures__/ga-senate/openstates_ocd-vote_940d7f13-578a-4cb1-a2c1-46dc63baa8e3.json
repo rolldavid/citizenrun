@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 22:10:24.914572+00",
+      "2025-01-14 15:54:18.884694+00",
+      "{}",
+      "ocd-vote/940d7f13-578a-4cb1-a2c1-46dc63baa8e3",
+      "",
+      "Senate Vote #3 - 2023-2024 Regular Session",
+      "{passage}",
+      "2023-01-09",
+      "pass",
+      "ocd-bill/e6944dc7-a478-42c1-baa6-f069167abfb6",
+      null,
+      "318e6fca-8dce-4f81-b3f2-31ae52340c38",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "SR 3 in 2023_24#2023-01-09#Senate Vote #3 - 2023-2024 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "161fc1c6-11d8-465d-9df1-5a13b2b63647",
+        "yes",
+        "28",
+        "ocd-vote/940d7f13-578a-4cb1-a2c1-46dc63baa8e3"
+      ],
+      [
+        "e603a7b0-6885-464f-a2c8-b2165d417499",
+        "no",
+        "23",
+        "ocd-vote/940d7f13-578a-4cb1-a2c1-46dc63baa8e3"
+      ],
+      [
+        "c5c3ae0a-f6ef-427f-afe4-afb83ef55719",
+        "other",
+        "5",
+        "ocd-vote/940d7f13-578a-4cb1-a2c1-46dc63baa8e3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-10 09:02:57.215477+00",
+      "2023-05-23 07:11:24.377788+00",
+      "{\"guid\": 63481}",
+      "ocd-bill/e6944dc7-a478-42c1-baa6-f069167abfb6",
+      "SR 3",
+      "Senate Rules; adopt",
+      "{resolution}",
+      "{}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "318e6fca-8dce-4f81-b3f2-31ae52340c38",
+      "2023-01-06",
+      "2023-01-11",
+      "Senate Reconsidered Passed/Adopted",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5d48a7cb-be72-4d1e-a2d6-3e2eec5774a7",
+        "Adopted Senate",
+        "",
+        "ocd-bill/e6944dc7-a478-42c1-baa6-f069167abfb6",
+        "{\"_version_id\": 3, \"_internal_document_id\": 212426}",
+        ""
+      ],
+      [
+        "677594cf-1e6c-459d-a78a-591bb045756a",
+        "As introduced LC 28 0545",
+        "",
+        "ocd-bill/e6944dc7-a478-42c1-baa6-f069167abfb6",
+        "{\"_version_id\": 2, \"_internal_document_id\": 212380}",
+        ""
+      ]
+    ]
+  }
+}

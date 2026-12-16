@@ -1,0 +1,18 @@
+--
+-- PostgreSQL database dump
+--
+
+SET client_encoding = 'UTF8';
+
+COPY public.opencivicdata_person (created_at, id, email, name, given_name, family_name, capitol_address, primary_party, gender) FROM stdin;
+2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000001	fixture@example.test	Fixture Member One	One	Fixture	123 Fixture St		
+2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000002	fixture@example.test	Fixture Member Two	Two	Fixture	123 Fixture St		
+2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000003	fixture@example.test	Fixture Member Three	\N	\N	123 Fixture St		
+2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000004	fixture@example.test	Fixture Member Four	\N	\N	123 Fixture St		
+2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000005	fixture@example.test	Fixture Member Five	\N	\N	123 Fixture St		
+2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000006	fixture@example.test	Fixture Member Six	\N	\N	123 Fixture St		
+2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000007	fixture@example.test	Fixture Member Seven	\N	\N	123 Fixture St		
+2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000008	fixture@example.test	Fixture Member Eight	\N	\N	123 Fixture St		
+2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000009	fixture@example.test	Fixture Member Nine	\N	\N	123 Fixture St		
+\.
+

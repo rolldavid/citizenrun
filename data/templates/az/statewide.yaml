@@ -54,7 +54,42 @@ statewide:
       source_url: 'https://www.azleg.gov/const/7/10.htm'
       quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
       citation: 'Ariz. Const. art. 7, sec. 10'
-    powers: []
+    powers:
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/ars/16/00452.htm'
+        quote: 'Before its issuance, the manual shall be approved by the governor and the attorney general.'
+        citation: 'A.R.S. 16-452(B)'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://www.azleg.gov/ars/20/00141.htm'
+        quote: 'The governor shall appoint a director of the department of insurance and financial institutions pursuant to section 38-211.'
+        citation: 'A.R.S. 20-141(A)'
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://www.azleg.gov/ars/23/00101.htm'
+        quote: 'The commission shall be composed of five members appointed by the governor pursuant to section 38-211.'
+        citation: 'A.R.S. 23-101(B)'
+      - power: 'oil-gas-permits'
+        relevance: 1
+        source_url: 'https://www.azleg.gov/ars/27/00514.htm'
+        quote: 'The commission shall consist of the state land commissioner ex officio who shall have no vote, and five members to be appointed by the governor, not more than three of whom shall be of the same political party.'
+        citation: 'A.R.S. 27-514(B)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://www.azleg.gov/ars/38/00713.htm'
+        quote: 'The ASRS board is established consisting of the following nine members appointed by the governor pursuant to section 38-211:'
+        citation: 'A.R.S. 38-713(A)'
+      - power: 'state-land-leasing'
+        relevance: 1
+        source_url: 'https://www.azleg.gov/ars/37/00131.htm'
+        quote: 'The commissioner shall be appointed by the governor pursuant to section 38-211 and shall serve at the pleasure of the governor.'
+        citation: 'A.R.S. 37-131(B)'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/const/5/7.htm'
+        quote: 'If he approve, he shall sign it, and it shall become a law as provided in this constitution. But if he disapprove, he shall return it, with his objections, to the house in which it originated, which shall enter the objections at large on the journal.'
+        citation: 'Ariz. Const. art. 5, sec. 7'
     pay: null
     pay_range: null
     benefits: null
@@ -201,7 +236,17 @@ statewide:
       source_url: 'https://www.azleg.gov/const/7/10.htm'
       quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
       citation: 'Ariz. Const. art. 7, sec. 10'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/ars/16/00142.htm'
+        quote: "The secretary of state or the secretary's designee is: 1. The chief state election officer who is responsible for coordination of state responsibilities under the national voter registration act of 1993"
+        citation: 'A.R.S. 16-142(A)(1)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/ars/16/00452.htm'
+        quote: 'After consultation with each county board of supervisors or other officer in charge of elections, the secretary of state shall prescribe rules to achieve and maintain the maximum degree of correctness, impartiality, uniformity and efficiency on the procedures for early voting and voting, and of producing, distributing, collecting, counting, tabulating and storing ballots.'
+        citation: 'A.R.S. 16-452(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -272,7 +317,12 @@ statewide:
       source_url: 'https://www.azleg.gov/const/7/10.htm'
       quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
       citation: 'Ariz. Const. art. 7, sec. 10'
-    powers: []
+    powers:
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/ars/16/01021.htm'
+        quote: 'In any election for state office, members of the legislature, justices of the supreme court, judges of the court of appeals or statewide initiative or referendum the attorney general may enforce the provisions of this title through civil and criminal actions.'
+        citation: 'A.R.S. 16-1021'
     pay: null
     pay_range: null
     benefits: null
@@ -343,7 +393,12 @@ statewide:
       source_url: 'https://www.azleg.gov/const/7/10.htm'
       quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
       citation: 'Ariz. Const. art. 7, sec. 10'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://www.azleg.gov/ars/35/00313.htm'
+        quote: 'The state treasurer shall invest and reinvest trust and treasury monies in any of the following items:'
+        citation: 'A.R.S. 35-313(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -483,7 +538,22 @@ statewide:
       source_url: 'https://www.azleg.gov/const/7/10.htm'
       quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
       citation: 'Ariz. Const. art. 7, sec. 10'
-    powers: []
+    powers:
+      - power: 'large-load-contracts'
+        relevance: 3
+        source_url: 'https://www.azleg.gov/ars/40/00203.htm'
+        quote: 'When the commission finds that the rates, fares, tolls, rentals, charges or classifications, or any of them, demanded or collected by any public service corporation for any service, product or commodity, or in connection therewith, or that the rules, regulations, practices or contracts, are unjust, discriminatory or preferential, illegal or insufficient, the commission shall determine and prescribe them by order, as provided in this title.'
+        citation: 'A.R.S. 40-203'
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://www.azleg.gov/const/15/3.htm'
+        quote: 'The corporation commission shall have full power to, and shall, prescribe just and reasonable classifications to be used and just and reasonable rates and charges to be made and collected, by public service corporations within the state for service rendered therein'
+        citation: 'Ariz. Const. art. 15, sec. 3'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://www.azleg.gov/ars/40/00360-07.htm'
+        quote: 'No utility may construct a plant or transmission line within this state until it has received a certificate of environmental compatibility from the committee with respect to the proposed site, affirmed and approved by an order of the commission'
+        citation: 'A.R.S. 40-360.07(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -541,7 +611,17 @@ legislature:
         source_url: 'https://www.azleg.gov/const/4/2.p2.htm'
         quote: 'No person shall be a member of the Legislature unless he shall be a citizen of the United States at the time of his election, nor unless he shall be at least twenty-five years of age, and shall have been a resident of Arizona at least three years and of the county from which he is elected at least one year before his election.'
         citation: 'Ariz. Const. art. 4, pt. 2, sec. 2'
-    job_restrictions: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold a public office of profit or trust under the United States or Arizona, except in the state militia, as notary public, justice of the peace, United States commissioner or fourth-class postmaster'
+        source_url: 'https://www.azleg.gov/const/4/4.p2.htm'
+        quote: 'No person holding any public office of profit or trust under the authority of the United States, or of this state, shall be a member of the legislature; Provided, that appointments in the state militia and the offices of notary public, justice of the peace, United States commissioner, and postmaster of the fourth class, shall not work disqualification for membership within the meaning of this section.'
+        citation: 'Ariz. Const. art. 4, pt. 2, sec. 4'
+      - kind: 'outside_employment_ban'
+        value: 'during the term, may not hold another office or other employment of Arizona or of a county, city or town, except school trustee or public school teacher'
+        source_url: 'https://www.azleg.gov/const/4/5.p2.htm'
+        quote: 'No member of the legislature, during the term for which he shall have been elected or appointed shall be eligible to hold any other office or be otherwise employed by the state of Arizona or, any county or incorporated city or town thereof. This prohibition shall not extend to the office of school trustee, nor to employment as a teacher or instructor in the public school system.'
+        citation: 'Ariz. Const. art. 4, pt. 2, sec. 5'
   - office_type: 'state-house'
     title: 'Arizona State Representative, District {label}'
     seats_per_district:
@@ -592,7 +672,17 @@ legislature:
         source_url: 'https://www.azleg.gov/const/4/2.p2.htm'
         quote: 'No person shall be a member of the Legislature unless he shall be a citizen of the United States at the time of his election, nor unless he shall be at least twenty-five years of age, and shall have been a resident of Arizona at least three years and of the county from which he is elected at least one year before his election.'
         citation: 'Ariz. Const. art. 4, pt. 2, sec. 2'
-    job_restrictions: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold a public office of profit or trust under the United States or Arizona, except in the state militia, as notary public, justice of the peace, United States commissioner or fourth-class postmaster'
+        source_url: 'https://www.azleg.gov/const/4/4.p2.htm'
+        quote: 'No person holding any public office of profit or trust under the authority of the United States, or of this state, shall be a member of the legislature; Provided, that appointments in the state militia and the offices of notary public, justice of the peace, United States commissioner, and postmaster of the fourth class, shall not work disqualification for membership within the meaning of this section.'
+        citation: 'Ariz. Const. art. 4, pt. 2, sec. 4'
+      - kind: 'outside_employment_ban'
+        value: 'during the term, may not hold another office or other employment of Arizona or of a county, city or town, except school trustee or public school teacher'
+        source_url: 'https://www.azleg.gov/const/4/5.p2.htm'
+        quote: 'No member of the legislature, during the term for which he shall have been elected or appointed shall be eligible to hold any other office or be otherwise employed by the state of Arizona or, any county or incorporated city or town thereof. This prohibition shall not extend to the office of school trustee, nor to employment as a teacher or instructor in the public school system.'
+        citation: 'Ariz. Const. art. 4, pt. 2, sec. 5'
 federal:
   us_house:
     partisan:

@@ -26,6 +26,10 @@ describe('the funding keys', () => {
     expect(bucketKeys.filingHeaderKey(1000001)).toBe(
       'pipeline-state/funding/filing-headers/1000001.json',
     );
+    expect(bucketKeys.rawBackfillEntry('C00000001')).toBe(
+      'pipeline-state/funding/raw-backfill/C00000001.json',
+    );
+    expect(bucketKeys.rawBackfillPrefix()).toBe('pipeline-state/funding/raw-backfill/');
     expect(bucketKeys.fundingReportKey('20261204T120000Z-money', 'queues/links.json')).toBe(
       'reports/funding/20261204T120000Z-money/queues/links.json',
     );
@@ -45,6 +49,7 @@ describe('the funding keys', () => {
 
   it('a malformed committee id throws', () => {
     expect(() => bucketKeys.rawFecFiling('C0000001', 1)).toThrow(BucketKeyError);
+    expect(() => bucketKeys.rawBackfillEntry('../C00000001')).toThrow(BucketKeyError);
     expect(() => bucketKeys.txnKey(2026, 'C00000001', 'c00000002')).toThrow(RangeError);
     expect(() => bucketKeys.txnKey(2026, '../C0000001', 'C00000002')).toThrow(RangeError);
   });

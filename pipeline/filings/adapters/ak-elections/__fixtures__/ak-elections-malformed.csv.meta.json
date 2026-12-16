@@ -1,0 +1,12 @@
+{
+  "url": "https://www.elections.alaska.gov/candidates/?election=26genr",
+  "fetchedAt": "2026-12-15T20:24:27.086Z",
+  "sha256": "1090fca106e871e10f80cde6a8b99d051d847a60e35b973277a60c6cb0ac6850",
+  "contentType": "text/csv",
+  "originalSha256": "c964ca6bbd31f03ac37de244fe69dff5638005333c94c5e988651981e08c00c1",
+  "transformations": [
+    "kept data rows 1, 3, 4, 5, 9, 11, 12, 14, 18, 21, 42, 44, 56, 61, 74, 77, 89, 102, 121, 142 of 198, in file order, under the header",
+    "the header Election Date renamed to Date",
+    "line ends written as LF (the repository stores text with LF)"
+  ]
+}

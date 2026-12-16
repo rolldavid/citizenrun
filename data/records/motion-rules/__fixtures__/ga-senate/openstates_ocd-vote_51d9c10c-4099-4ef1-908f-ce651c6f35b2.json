@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-21 08:13:56.284823+00",
+      "2026-10-29 20:29:24.234403+00",
+      "{}",
+      "ocd-vote/51d9c10c-4099-4ef1-908f-ce651c6f35b2",
+      "Senate Vote #11 - 2026 Special Session",
+      "MOTION TO ADJOURN",
+      "{}",
+      "2026-06-20",
+      "fail",
+      "ocd-bill/97970dc0-a1b6-4640-9fd6-833e4b9cad21",
+      null,
+      "5f2a395b-dc91-4367-93af-189093cd8af4",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "SB 3 in 2026_ss#2026-06-20#Senate Vote #11 - 2026 Special Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "84e1cf36-cd62-46dc-bf3a-966028b64970",
+        "yes",
+        "18",
+        "ocd-vote/51d9c10c-4099-4ef1-908f-ce651c6f35b2"
+      ],
+      [
+        "646cb047-a534-4ad7-9ae5-5353ecf4531d",
+        "no",
+        "33",
+        "ocd-vote/51d9c10c-4099-4ef1-908f-ce651c6f35b2"
+      ],
+      [
+        "d7f76e08-6bab-4996-ab92-4e328924e29a",
+        "other",
+        "4",
+        "ocd-vote/51d9c10c-4099-4ef1-908f-ce651c6f35b2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-06-18 17:19:20.200857+00",
+      "2026-10-30 16:55:54.339743+00",
+      "{\"guid\": 74767}",
+      "ocd-bill/97970dc0-a1b6-4640-9fd6-833e4b9cad21",
+      "SB 3",
+      "Election Equipment Specifications and Standards Committee; establish",
+      "{bill}",
+      "{ELECTIONS}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "5f2a395b-dc91-4367-93af-189093cd8af4",
+      "2026-06-17",
+      "2026-06-25",
+      "Effective Date",
+      "2026-06-23",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 1EX\", \"effective\": null, \"publication\": \"Acts of Georgia, 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "03385676-2a4c-4e1f-9ca7-c1f1bee611d0",
+        "SB 3EX/AP*",
+        "",
+        "ocd-bill/97970dc0-a1b6-4640-9fd6-833e4b9cad21",
+        "{\"_version_id\": 15, \"_internal_document_id\": 249745}",
+        ""
+      ],
+      [
+        "34a835e9-b2da-4737-9610-deb195ea2147",
+        "LC 47 4417S/hss",
+        "",
+        "ocd-bill/97970dc0-a1b6-4640-9fd6-833e4b9cad21",
+        "{\"_version_id\": 13, \"_internal_document_id\": 249740}",
+        ""
+      ],
+      [
+        "31c4c575-2387-4064-9da3-8c5b5c7fd0eb",
+        "Sen Floor Amend 1 AM 47 0224",
+        "",
+        "ocd-bill/97970dc0-a1b6-4640-9fd6-833e4b9cad21",
+        "{\"_version_id\": 11, \"_internal_document_id\": 249743}",
+        ""
+      ],
+      [
+        "fcfaa935-9d98-498e-a41a-9de3ad63486a",
+        "Sen Floor Amend 1A AM 47 0225",
+        "",
+        "ocd-bill/97970dc0-a1b6-4640-9fd6-833e4b9cad21",
+        "{\"_version_id\": 9, \"_internal_document_id\": 249744}",
+        ""
+      ],
+      [
+        "c0c030cd-919e-4714-b37c-f0455d2205e8",
+        "As Passed Senate",
+        "",
+        "ocd-bill/97970dc0-a1b6-4640-9fd6-833e4b9cad21",
+        "{\"_version_id\": 7, \"_internal_document_id\": 249626}",
+        ""
+      ],
+      [
+        "9914df44-f30a-4bac-9f14-b7d9781aa78e",
+        "As introduced LC 47 4392",
+        "",
+        "ocd-bill/97970dc0-a1b6-4640-9fd6-833e4b9cad21",
+        "{\"_version_id\": 6, \"_internal_document_id\": 249257}",
+        ""
+      ],
+      [
+        "7bae9c27-16e2-47f8-8ca8-bbf6b3f7fb9c",
+        "Floor Amend 2 AM 47 0221",
+        "",
+        "ocd-bill/97970dc0-a1b6-4640-9fd6-833e4b9cad21",
+        "{\"_version_id\": 4, \"_internal_document_id\": 249622}",
+        ""
+      ],
+      [
+        "e90072a3-b504-46cb-adfc-2d05beadb7b5",
+        "Floor Amend 1 AM 47 0219",
+        "",
+        "ocd-bill/97970dc0-a1b6-4640-9fd6-833e4b9cad21",
+        "{\"_version_id\": 2, \"_internal_document_id\": 249620}",
+        ""
+      ]
+    ]
+  }
+}

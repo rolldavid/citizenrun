@@ -26,6 +26,14 @@ import {
   parseNationUnion,
 } from './geometry.ts';
 import type { LayerFeature, LayerId, MultiPolygonCoords } from './geometry.ts';
+import {
+  NOTCH_RING,
+  SLIVER_RING,
+  SPLIT_PARTS,
+  roundedToSevenPlaces,
+  roundingLayer,
+  sliverLayer,
+} from './geometry.fixtures.ts';
 import { nationPopulation, nationRows } from '../s01-base.ts';
 import type { PopulationPart } from '../s01-base.ts';
 
@@ -49,6 +57,54 @@ function square(lng: number, lat: number, side: number): [number, number][] {
     [lng, lat + side],
     [lng, lat],
   ];
+}
+
+type Point = readonly [number, number];
+
+/** Which side of the line a to b the point c lies on: 1, -1, or 0 on the line. */
+function side(a: Point, b: Point, c: Point): number {
+  return Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+}
+
+/** Whether c, on the line through a and b, lies within the segment's box. */
+function within(a: Point, b: Point, c: Point): boolean {
+  return (
+    Math.min(a[0], b[0]) <= c[0] &&
+    c[0] <= Math.max(a[0], b[0]) &&
+    Math.min(a[1], b[1]) <= c[1] &&
+    c[1] <= Math.max(a[1], b[1])
+  );
+}
+
+function segmentsMeet(p: Point, q: Point, r: Point, s: Point): boolean {
+  const [d1, d2, d3, d4] = [side(p, q, r), side(p, q, s), side(r, s, p), side(r, s, q)];
+  if (d1 * d2 < 0 && d3 * d4 < 0) return true;
+  return (
+    (d1 === 0 && within(p, q, r)) ||
+    (d2 === 0 && within(p, q, s)) ||
+    (d3 === 0 && within(r, s, p)) ||
+    (d4 === 0 && within(r, s, q))
+  );
+}
+
+/** The pairs of segments of one ring that cross or touch, other than neighbours at their shared vertex. */
+function crossings(coords: MultiPolygonCoords): number {
+  let count = 0;
+  for (const ring of coords.flat()) {
+    const segments = ring.slice(1).map((end, i): [Point, Point] => [ring[i] ?? end, end]);
+    for (const [i, [p, q]] of segments.entries()) {
+      for (const [j, [r, s]] of segments.entries()) {
+        const neighbours = j === i + 1 || (i === 0 && j === segments.length - 1);
+        if (j > i && !neighbours && segmentsMeet(p, q, r, s)) count += 1;
+      }
+    }
+  }
+  return count;
+}
+
+/** Whether a coordinate lies on the seven-place grid. */
+function onGrid(value: number): boolean {
+  return Math.round(value * 1e7) / 1e7 === value;
 }
 
 function feature(geoid: string, coords: MultiPolygonCoords): LayerFeature {
@@ -235,6 +291,74 @@ describe('geometry', () => {
     ]);
     expect([...result.rows.keys()]).toEqual(['tiger:county:99004']);
     expect(result.display.get('tiger:county:99003')).toBeNull();
+  });
+
+  it('rounding a cleaned layer never makes a sliver narrower than the rounding step cross itself', async () => {
+    // The fixture is valid, and rounding alone makes it cross itself.
+    expect(crossings([[SLIVER_RING]])).toBe(0);
+    expect(crossings(roundedToSevenPlaces([[SLIVER_RING]]))).toBeGreaterThan(0);
+
+    const read = await readGeoJsonLayer(sliverLayer(), {
+      layer: 'ward',
+      fields: { id: 'GEOID', name: 'NAMELSAD' },
+    });
+    expect(read.invalid).toEqual([]);
+    expect(read.features.map((f) => f.geoid)).toEqual(['99009']);
+    const coords = read.features[0]?.coords ?? [];
+    expect(structureProblem(coords)).toBeNull();
+    expect(crossings(coords)).toBe(0);
+
+    // The layer is rounded as it is read and cleaned on the grid: every vertex written lies on it.
+    const vertices = coords.flat(2);
+    expect(vertices.filter(([lng, lat]) => !onGrid(lng) || !onGrid(lat))).toEqual([]);
+    expect(vertices).toContainEqual([-0.7818806, 0.2620942]);
+    expect(vertices).toContainEqual([-0.6, 0.35]);
+  });
+
+  it('rounding never leaves a notch narrower than the rounding step as a spike of zero width', async () => {
+    // The fixture is valid, and rounding alone sends the notch's two sides onto one grid point.
+    expect(crossings([[NOTCH_RING]])).toBe(0);
+    const rounded = roundedToSevenPlaces([[NOTCH_RING]])[0]?.[0] ?? [];
+    expect(rounded[4]).toEqual([-0.78, 0.3]);
+    expect(rounded[6]).toEqual([-0.78, 0.3]);
+    expect(crossings([[rounded]])).toBeGreaterThan(0);
+
+    const read = await readGeoJsonLayer(roundingLayer(), {
+      layer: 'ward',
+      fields: { id: 'GEOID', name: 'NAMELSAD' },
+    });
+    expect(read.invalid).toEqual([]);
+    const notch = read.features.find((f) => f.geoid === '99011')?.coords ?? [];
+    expect(structureProblem(notch)).toBeNull();
+    expect(crossings(notch)).toBe(0);
+    // No vertex is visited twice: the spike's tip and its base are gone, the rest of the ring stays.
+    const ring = notch[0]?.[0] ?? [];
+    const keys = ring.slice(1).map(([lng, lat]) => `${String(lng)} ${String(lat)}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(ring).not.toContainEqual([-0.7799999, 0.2999999]);
+    expect(ring).toContainEqual([-0.78, 0.35]);
+    expect(ring).toContainEqual([-0.6, 0.2]);
+  });
+
+  it('rounding never leaves two parts of a feature sharing an edge', async () => {
+    // The fixture's parts lie apart, and rounding alone moves their facing edges onto one line.
+    const parts = roundedToSevenPlaces(SPLIT_PARTS);
+    expect(SPLIT_PARTS.flat(2).filter(([lng]) => lng === -0.65)).toHaveLength(2);
+    expect(parts.flat(2).filter(([lng]) => lng === -0.65)).toHaveLength(5);
+
+    const read = await readGeoJsonLayer(roundingLayer(), {
+      layer: 'ward',
+      fields: { id: 'GEOID', name: 'NAMELSAD' },
+    });
+    const split = read.features.find((f) => f.geoid === '99012')?.coords ?? [];
+    expect(structureProblem(split)).toBeNull();
+    expect(crossings(split)).toBe(0);
+    // Cleaned on the grid, the two parts that meet are one polygon with one ring.
+    expect(split).toHaveLength(1);
+    expect(split[0]).toHaveLength(1);
+    const xs = (split[0]?.[0] ?? []).map(([lng]) => lng);
+    expect(Math.min(...xs)).toBe(-0.7);
+    expect(Math.max(...xs)).toBe(-0.6);
   });
 
   it('a feature outside the mask keeps an unclipped display geometry', async () => {

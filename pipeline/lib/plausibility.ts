@@ -1,5 +1,6 @@
 // PIPE-plausibility (P8-45): a value that fails is dropped and reported; it never becomes a stand-in.
 // Every check is pure: it reads no clock, and `today` is an argument.
+import { looksPersonal } from '@citizenrun/shared';
 import type { ConflictRow } from './conflicts.ts';
 
 export type PlausibilityFailure = { check: string; detail: string };
@@ -28,6 +29,16 @@ export const HOURS_MAX = 80;
 export const FEE_MIN_CENTS = 0;
 /** Highest fee: $100,000. // PIPE-plausibility */
 export const FEE_MAX_CENTS = 10_000_000;
+/** Fewest vacant seats a page may state. // PIPE-plausibility */
+export const VACANT_SEATS_MIN = 1;
+/** Shortest candidate name. // PIPE-plausibility */
+export const CANDIDATE_NAME_MIN = 3;
+/** Longest candidate name. // PIPE-plausibility */
+export const CANDIDATE_NAME_MAX = 120;
+/** Fewest words of a candidate name. // PIPE-plausibility */
+export const CANDIDATE_NAME_WORDS = 2;
+/** The check a candidate name fails when it matches a personal-data pattern (10.1, D-084). */
+export const PERSONAL_DATA_CHECK = 'personal_data';
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -111,20 +122,29 @@ export function checkDateInRange(date: string, today: string): PlausibilityFailu
  * An election date may lie up to max(5, the office's term_years + 1) calendar years after `today`,
  * so a next election one full term away stays in; the earliest bound is the 5-year rule. A
  * fractional term is rounded up to whole years. // PIPE-plausibility
+ *
+ * A past election that has a certified result (`certifiedResult`) is kept whatever its age: it has
+ * no earliest bound, and the latest bound is unchanged (D-1024).
  */
 export function checkElectionDateInRange(
   date: string,
   today: string,
   termYears: number | null,
+  certifiedResult = false,
 ): PlausibilityFailure | null {
   const after =
     termYears === null || !Number.isFinite(termYears)
       ? DATE_RANGE_YEARS
       : Math.max(DATE_RANGE_YEARS, Math.ceil(termYears) + 1);
-  return dateWithin(date, today, after);
+  return dateWithin(date, today, after, !certifiedResult);
 }
 
-function dateWithin(date: string, today: string, yearsAfter: number): PlausibilityFailure | null {
+function dateWithin(
+  date: string,
+  today: string,
+  yearsAfter: number,
+  earliestBound = true,
+): PlausibilityFailure | null {
   const base = parseIsoDate(today);
   if (base === null) {
     throw new TypeError('today is not a calendar date');
@@ -134,6 +154,9 @@ function dateWithin(date: string, today: string, yearsAfter: number): Plausibili
   }
   const earliest = shiftYears(base, -DATE_RANGE_YEARS);
   const latest = shiftYears(base, yearsAfter);
+  if (!earliestBound && date <= latest) {
+    return null;
+  }
   if (date < earliest || date > latest) {
     return fail('date_in_range', `${date} is outside ${earliest} to ${latest}`);
   }
@@ -354,6 +377,44 @@ export function checkFee(cents: number): PlausibilityFailure | null {
     return fail(
       'fee',
       `fee ${String(cents)} cents is outside ${String(FEE_MIN_CENTS)} to ${String(FEE_MAX_CENTS)}`,
+    );
+  }
+  return null;
+}
+
+/** `vacant_seats` from 1 to the office's `seats`; with no seat count known, at least 1. */
+export function checkVacantSeats(vacant: number, seats: number | null): PlausibilityFailure | null {
+  const max = seats ?? Number.MAX_SAFE_INTEGER;
+  if (!Number.isInteger(vacant) || outside(vacant, VACANT_SEATS_MIN, max)) {
+    return fail(
+      'vacant_seats',
+      seats === null
+        ? `vacant_seats ${String(vacant)} is below ${String(VACANT_SEATS_MIN)}`
+        : `vacant_seats ${String(vacant)} is outside ${String(VACANT_SEATS_MIN)} to ${String(seats)}`,
+    );
+  }
+  return null;
+}
+
+/**
+ * `candidate_name` from 3 to 120 characters and at least two words; a name that matches a 10.1
+ * personal-data pattern fails `personal_data` (D-084). The detail never holds the name.
+ */
+export function checkCandidateName(name: string): PlausibilityFailure | null {
+  if (looksPersonal(name)) {
+    return fail(PERSONAL_DATA_CHECK, 'the name matches a personal-data pattern');
+  }
+  if (name.length < CANDIDATE_NAME_MIN || name.length > CANDIDATE_NAME_MAX) {
+    return fail(
+      'candidate_name',
+      `a name of ${String(name.length)} characters is outside ${String(CANDIDATE_NAME_MIN)} to ${String(CANDIDATE_NAME_MAX)}`,
+    );
+  }
+  const words = name.split(/\s+/u).filter((word) => /\p{L}/u.test(word));
+  if (words.length < CANDIDATE_NAME_WORDS) {
+    return fail(
+      'candidate_name',
+      `a name of ${String(words.length)} words has fewer than ${String(CANDIDATE_NAME_WORDS)}`,
     );
   }
   return null;

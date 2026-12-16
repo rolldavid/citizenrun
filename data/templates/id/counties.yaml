@@ -58,7 +58,62 @@ government_types:
           source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
           quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
           citation: 'Idaho Code § 34-704(3)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH65/SECT67-6511/'
+            quote: 'Each governing board shall, by ordinance adopted, amended, or repealed in accordance with the notice and hearing procedures provided under section 67-6509, Idaho Code, establish within its jurisdiction one (1) or more zones or zoning districts where appropriate.'
+            citation: 'Idaho Code § 67-6511(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title39/T39CH41/SECT39-4116/'
+            quote: 'Except as provided in this subsection, local governments may amend by ordinance the adopted codes or provisions of referenced codes to reflect local concerns, provided such amendments establish at least an equivalent level of protection to that of the adopted building code.'
+            citation: 'Idaho Code § 39-4116(4)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH6/SECT63-602NN/'
+            quote: 'Provided that there is a plant investment that meets all tax incentive criteria as defined in subsection (2) of this section, the board of county commissioners may exempt all or a part of the change from the base value attributable directly to the plant investment.'
+            citation: 'Idaho Code § 63-602NN(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH16/SECT31-1605/'
+            quote: 'Upon the conclusion of such hearing, the county commissioners shall fix and determine the amount of the budget, which in no event shall be greater than the amount of the tentative budget or include an amount to be raised from property taxes greater than the amount advertised, and by resolution adopt the budget and enter said resolution on the official minutes of the board.'
+            citation: 'Idaho Code § 31-1605'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH16/SECT31-1605/'
+            quote: 'the board of county commissioners shall fix the levies for the ensuing fiscal year necessary to raise the amount of expenditures as determined by the adopted budget'
+            citation: 'Idaho Code § 31-1605'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH8/SECT31-816/'
+            quote: '31-816. Fixing of salaries. To fix the compensation of all county officers and employees, and provide for the payment of the same.'
+            citation: 'Idaho Code § 31-816'
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH8/SECT31-862/'
+            quote: 'The board of county commissioners is hereby authorized to levy a special tax not to exceed four hundredths per cent (.04%) of market value for assessment purposes of all taxable property in the county, above the statutory limitation, to be expended solely and exclusively for preventive health services by county or district boards of health.'
+            citation: 'Idaho Code § 31-862'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH8/SECT31-805/'
+            quote: 'The board shall lay out, maintain, control and manage public roads, turnpikes, ferries and bridges within the county, and levy such tax therefor as authorized by law'
+            citation: 'Idaho Code § 31-805'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH5/SECT63-501/'
+            quote: 'The county commissioners of each county shall convene as a board of equalization at least once in every month of the year up to the fourth Monday of June for the purpose of equalizing the assessments of property on the property roll'
+            citation: 'Idaho Code § 63-501(1)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH8/SECT31-804/'
+            quote: 'The board of county commissioners must establish, abolish and change election precincts and canvass all election returns.'
+            citation: 'Idaho Code § 31-804(1)'
+          - power: 'public-hospital-governance'
+            relevance: 1
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH36/SECT31-3603/'
+            quote: 'The board of county commissioners shall, within thirty (30) days after the adoption of the order creating such board, appoint an odd number, not less than five (5) nor more than fifteen (15) persons, as members of such hospital board and shall make such appointments a matter of record in the minutes of the board.'
+            citation: 'Idaho Code § 31-3603(1)'
         pay:
           local: true
         pay_range: null
@@ -122,7 +177,17 @@ government_types:
           source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
           quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
           citation: 'Idaho Code § 34-704(3)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH3/SECT34-305/'
+            quote: 'The county clerk is the chief elections officer of his county and it is his responsibility to obtain and maintain uniformity in the application, operation and interpretation of the election laws.'
+            citation: 'Idaho Code § 34-305'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH3/SECT34-303/'
+            quote: 'The county clerk shall appoint two (2) or more election judges, one (1) of whom shall be designated chief judge, and the number of clerks deemed necessary by him for each polling place.'
+            citation: 'Idaho Code § 34-303(1)'
         pay:
           local: true
         pay_range: null
@@ -181,7 +246,12 @@ government_types:
           source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
           quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
           citation: 'Idaho Code § 34-704(3)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH22/SECT31-2202/'
+            quote: 'Take charge of and keep the county jail and the prisoners therein.'
+            citation: 'Idaho Code § 31-2202(6)'
         pay:
           local: true
         pay_range: null
@@ -240,7 +310,12 @@ government_types:
           source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
           quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
           citation: 'Idaho Code § 34-704(3)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH21/SECT31-2127/'
+            quote: 'The county treasurer is authorized and empowered to invest surplus or idle funds pursuant to section 57-127, Idaho Code, in investments permitted by section 67-1210, Idaho Code.'
+            citation: 'Idaho Code § 31-2127'
         pay:
           local: true
         pay_range: null
@@ -299,7 +374,12 @@ government_types:
           source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
           quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
           citation: 'Idaho Code § 34-704(3)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH3/SECT63-314/'
+            quote: 'It shall be the duty of the county assessor of each county in the state to conduct and carry out a continuing program of valuation of all taxable properties under his jurisdiction pursuant to such rules as the state tax commission may prescribe, to the end that all parcels of property under the assessor’s jurisdiction are assessed at current market value.'
+            citation: 'Idaho Code § 63-314(1)'
         pay:
           local: true
         pay_range: null
@@ -417,7 +497,12 @@ government_types:
           source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
           quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
           citation: 'Idaho Code § 34-704(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH26/SECT31-2604/'
+            quote: 'To prosecute all felony criminal actions, irrespective of whom the arresting officer is'
+            citation: 'Idaho Code § 31-2604(2)'
         pay:
           local: true
         pay_range: null

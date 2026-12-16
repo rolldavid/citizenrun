@@ -1,0 +1,98 @@
+# Alaska: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Title 15 of the Alaska Statutes puts no party office on a public ballot. The section that once
+# provided for the "Election of party committeemen and committeewomen" (AS 15.25.135) was repealed
+# in 1963, and the primary "does not serve to determine the nominee of a political party or
+# political group" (AS 15.25.010). The code names a party's precinct committee, its party district
+# committee, its state party central committee and its state chairperson only as bodies a party may
+# have: a precinct committee acts "where an organized precinct committee exists" (AS 15.10.170(a)),
+# a district or state committee may nominate election board members (AS 15.10.120(b)), and a party
+# is recognized on submitting its bylaws (AS 15.80.008(a)(2)). No section says how a committee's
+# members are chosen, how many there are or how long they serve: party organization is each party's
+# own (D-318), so the selection is `none` and expansion creates no party office (PIPE-expand step 6).
+# The two entries below are the ones the schema needs; neither becomes an office.
+schema_version: 1
+state: 'AK'
+party_committee:
+  selection:
+    value: 'none'
+    source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.10.010&secEnd=15.10.220'
+    quote: 'The precinct party committee, where an organized precinct committee exists, or the party district committee where no organized precinct committee exists, or the state party chairperson where neither a precinct nor a party district committee exists, may appoint one or more persons as watchers in each precinct and counting center for any election.'
+    citation: 'AS 15.10.170(a)'
+  unit: 'precinct'
+  seats_rule:
+    value: "a precinct committee where a party has organized one, and a party district committee for a region larger than a precinct; the code sets no number of members, and each party's bylaws govern them"
+    source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.80.005&secEnd=15.80.020'
+    quote: 'submits bylaws to the director and the United States Department of Justice as required of political parties in AS 15.25.014; and'
+    citation: 'AS 15.80.008(a)(2)'
+  # No section of Title 15 states a term for a precinct committee member or a party district
+  # committee member.
+  term_years: null
+  # The three parties the Division of Elections' Political Parties page lists under "The following
+  # parties are currently recognized political parties in Alaska:" (Alaska Democratic Party, Alaska
+  # Libertarian Party, Alaska Republican Party).
+  parties:
+    - 'democratic'
+    - 'libertarian'
+    - 'republican'
+  offices:
+    # The number of members is the party's to set: no count is written.
+    - key: 'precinct-party-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'ak_party_committee'
+      track_set: 'ak_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.10.010&secEnd=15.10.220'
+        quote: 'A state party chairperson, a precinct party committee, a party district committee, or a candidate may not have more than one watcher on duty at a time in any precinct or counting center.'
+        citation: 'AS 15.10.170(a)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    - key: 'party-district-committee-member'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} District Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'ak_party_committee'
+      track_set: 'ak_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.80.005&secEnd=15.80.020'
+        quote: 'means the political party committee that performs the executive function for a region representing an area larger than a precinct and smaller than the state;'
+        citation: 'AS 15.80.010(25)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

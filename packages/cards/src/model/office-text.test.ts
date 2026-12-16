@@ -6,15 +6,19 @@ import {
 } from '../__fixtures__/office.fixtures.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
 import { dataOf, officeWith, t } from '../regions/testing/support.ts';
+import { canDraw } from '../text/fold.ts';
 import {
   electionLineText,
   holderModel,
   kickerModel,
+  kickerOfficeText,
   leadIssueId,
   levelLabel,
   officeTitleText,
   placeAltText,
   placeText,
+  runForApplies,
+  runForKicker,
 } from './office-text.ts';
 
 beforeAll(() => {
@@ -139,5 +143,64 @@ describe('office text', () => {
       line2: 'current holder',
     });
     expect(holderModel(dataOf(officeWith({ featuredOfficeholder: null })), t)).toBeNull();
+  });
+});
+
+describe('the run for kicker', () => {
+  it('run for applies', () => {
+    expect(runForApplies(RUN_AGAINST_FIXTURES.runForNoHolder)).toBe(true);
+    expect(runForApplies(RUN_AGAINST_FIXTURES.allUnknown)).toBe(true);
+    // A holder shown keeps the issue's kicker, and so does an open seat with no holder.
+    expect(runForApplies(RUN_AGAINST_FIXTURES.known)).toBe(false);
+    expect(runForApplies(RUN_AGAINST_FIXTURES.openSeatKeepsIssueKicker)).toBe(false);
+    // The person the canvas features decides, whoever the office itself names.
+    expect(runForApplies({ ...RUN_AGAINST_FIXTURES.known, featuredPerson: null })).toBe(true);
+  });
+
+  it("the kicker's office text", () => {
+    expect(kickerOfficeText(RUN_AGAINST_FIXTURES.runForNoHolder.office, t)).toBe(
+      'County Treasurer',
+    );
+    expect(kickerOfficeText(RUN_AGAINST_FIXTURES.runForLongTitle.office, t)).toBe(
+      'Fixture Regional Water and Sanitation District Board Members',
+    );
+    // A title the label face cannot draw gives way to the office type's short name, never folded.
+    expect(kickerOfficeText(RUN_AGAINST_FIXTURES.runForTitleNotDrawable.office, t)).toBe(
+      t('cards:officeType.countyTreasurer'),
+    );
+    expect(t('cards:officeType.countyTreasurer')).toBe('County Treasurer');
+    expect(
+      kickerOfficeText(officeWith({ title: NOT_DRAWABLE, officeTypeId: 'fixture-office-type' }), t),
+    ).toBe('County office');
+
+    // The capitals are what is drawn, so they are what is checked: the micro sign is in the face
+    // and its capital is not.
+    const micro = 'Fixture µ Board';
+    expect(canDraw(micro, 'label')).toBe(true);
+    expect(canDraw(micro.toLocaleUpperCase('en-US'), 'label')).toBe(false);
+    expect(kickerOfficeText(officeWith({ title: micro }), t)).toBe('County Treasurer');
+  });
+
+  it('run for kicker', () => {
+    expect(runForKicker(RUN_AGAINST_FIXTURES.runForNoHolder, t)).toEqual({
+      issueId: 'property-taxes',
+      label: 'Run for County Treasurer',
+    });
+    expect(runForKicker(RUN_AGAINST_FIXTURES.runForNoIssue, t)).toEqual({
+      issueId: null,
+      label: 'Run for County Treasurer',
+    });
+    expect(runForKicker(RUN_AGAINST_FIXTURES.runForTitleNotDrawable, t)).toEqual({
+      issueId: 'property-taxes',
+      label: 'Run for County Treasurer',
+    });
+    expect(runForKicker(RUN_AGAINST_FIXTURES.known, t)).toBeNull();
+    expect(runForKicker(RUN_AGAINST_FIXTURES.openSeatKeepsIssueKicker, t)).toBeNull();
+  });
+
+  it('no escaping', () => {
+    expect(runForKicker(RUN_AGAINST_FIXTURES.runForAmpersand, t)?.label).toBe(
+      'Run for Fixture Soil & Water District Supervisor',
+    );
   });
 });

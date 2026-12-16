@@ -1,0 +1,16 @@
+{
+  "state": "HI",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2022,2024],
+  "groups": 142,
+  "years": {"2022":{"groups":106,"placed":4},"2024":{"groups":36,"placed":4}},
+  "unplaced": {"local":{"no_rule":49,"unit_not_found":4},"state":{"no_rule":42},"ballot":{"no_rule":39}},
+  "families": [
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNCILMEMBER","district_text":"002","jurisdiction_text":"HAWAII","county_fips":"15001","class":"local","groups":5,"key":"HI|census:184856|county-commission|002"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"MAYOR","district_text":null,"jurisdiction_text":"MAUI","county_fips":"15009","class":"local","groups":3,"key":"HI|census:189877|county-executive|all"}
+  ],
+  "units": [
+    {"key":"census:184856","kind":"county","name":"Hawaii County","county_geoids":["15001"],"active":true},
+    {"key":"census:189877","kind":"county","name":"Maui County","county_geoids":["15009"],"active":true}
+  ]
+}

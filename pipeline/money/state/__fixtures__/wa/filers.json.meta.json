@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/kv7h-kjye.json?%24select=committee_id%2Cfiler_id%2Cfiler_name%2Coffice%2Clegislative_district%2Celection_year%2Ccount%28id%29+AS+row_count&%24where=type%3D%27Candidate%27+AND+office+in%28%27STATE+REPRESENTATIVE%27%2C%27STATE+SENATOR%27%29+AND+election_year+%3E%3D+2020+AND+legislative_district+in%28%2709%27%2C%2720%27%29&%24group=committee_id%2Cfiler_id%2Cfiler_name%2Coffice%2Clegislative_district%2Celection_year&%24order=committee_id%2Cfiler_name&%24limit=20",
+  "fetchedAt": "2026-12-14T06:14:24.455Z",
+  "sha256": "df765ea1f57beaabf2b88581a49dd9dbf28c7770d1866299c83d63bff4ce3043",
+  "contentType": "application/json;charset=utf-8"
+}

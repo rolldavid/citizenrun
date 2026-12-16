@@ -60,6 +60,7 @@ const ALL_STRING_FILES: ReadonlySet<StagedFile> = new Set([
   'campaign_links',
   'legislative_committees',
   'committee_memberships',
+  'office_pay_years', // a register's quote is scanned whole (D-084)
 ]);
 
 /** True when any string in `value`, at any depth, matches a personal-data pattern. */

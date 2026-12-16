@@ -1,0 +1,42 @@
+[
+  {
+    "source_key": "openstates:ocd-person/la-fixture-0001",
+    "slug": "fran-fixture-00000011",
+    "name": "Fran Fixture",
+    "first_name": "Fran",
+    "middle_name": null,
+    "last_name": "Fixture",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": false,
+    "origin": {
+      "created_by": "bundle",
+      "key": "openstates:ocd-person/la-fixture-0001",
+      "datasets": [
+        "openstates"
+      ]
+    }
+  },
+  {
+    "source_key": "openstates:ocd-person/la-fixture-0002",
+    "slug": "gus-fixtureton-00000012",
+    "name": "Gus Fixtureton",
+    "first_name": "Gus",
+    "middle_name": null,
+    "last_name": "Fixtureton",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": false,
+    "origin": {
+      "created_by": "bundle",
+      "key": "openstates:ocd-person/la-fixture-0002",
+      "datasets": [
+        "openstates"
+      ]
+    }
+  }
+]

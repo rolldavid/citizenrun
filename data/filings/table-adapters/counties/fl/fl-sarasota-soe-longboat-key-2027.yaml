@@ -1,0 +1,42 @@
+# Sarasota County Supervisor of Elections: candidates for the Town of Longboat Key in the 3/9/2027 election, as the county's VoterFocus
+# campaign finance site exports them (CSV). Contact columns are listed and never mapped.
+source: fl-sarasota-soe-longboat-key-2027
+state: FL
+jurisdiction_key: 'census:124263'
+url: https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=sarasota&election=154
+format: csv
+conditional: false
+header:
+  - Name
+  - Address1
+  - Address2
+  - City
+  - State
+  - Zip
+  - email
+  - phone1
+  - phone2
+  - party
+  - office
+  - status
+columns:
+  name: Name
+  party: party
+  office: office
+  status: status
+name_format: first_last
+status_map:
+  'Prefiled': filed
+  'Filed': filed
+  'Qualified': qualified
+  'Unopposed': qualified
+  'Runoff': advanced
+  'Withdrawn': withdrawn
+  'Redesignated': withdrawn
+  'Did not Qualify': disqualified
+contest_rules:
+  - id: city-council
+    office_text: '^longboat key town commissioner, dist\. (?<district>\d+)$'
+    office_key: city-council
+    case: { office_text: 'Longboat Key Town Commissioner, Dist. 2', office_key: city-council }
+election: { from: fixed, date: '2027-03-09', kind: general }

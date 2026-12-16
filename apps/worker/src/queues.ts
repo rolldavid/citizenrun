@@ -17,11 +17,16 @@ import { dataOpsDigest } from './jobs/data-ops/digest.ts';
 import { dataOpsIngest } from './jobs/data-ops/ingest.ts';
 import { dataOpsSaveCopy } from './jobs/data-ops/save-copy.ts';
 import { uploadsCleanup } from './jobs/cleanup/uploads-cleanup.ts';
+import { partitionsEnsureJob } from './jobs/db/partitions-ensure.ts';
 import { dbSizeCheck } from './jobs/db/size-check.ts';
+import { affinityDecayJob } from './jobs/feed/affinity-decay.ts';
+import { suggestionsBuildJob } from './jobs/feed/suggestions-build.ts';
 import { legalDestroyJob } from './jobs/legal/destroy.ts';
 import { legalHoldJob } from './jobs/legal/hold.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { mediaProcessVideo } from './jobs/media/process-video.ts';
+import { mlExportJob } from './jobs/ml/export.ts';
+import { modelsPollJob } from './jobs/ml/models-poll.ts';
 import { moderatePhoto } from './jobs/moderate/photo.ts';
 import { moderateRelease } from './jobs/moderate/release.ts';
 import { moderateSweep } from './jobs/moderate/sweep.ts';
@@ -100,6 +105,11 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   reportsSla,
   aiLedgerSyncJob,
   replayLogJob,
+  suggestionsBuildJob,
+  affinityDecayJob,
+  mlExportJob,
+  modelsPollJob,
+  partitionsEnsureJob,
   moneyPoll,
   moneyLoad,
   recordReportsExport,
@@ -258,6 +268,51 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     id: 'S-ai.ledger-sync',
     queue: 'ai.ledger-sync',
     cron: '20 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
+  },
+  // Nightly (D-238).
+  {
+    id: 'S-suggestions.build',
+    queue: 'suggestions.build',
+    cron: '20 9 * * *',
+    data: {},
+    key: '',
+    missed: 'once',
+  },
+  // Daily: weights lose 2% a day.
+  {
+    id: 'S-affinity.decay',
+    queue: 'affinity.decay',
+    cron: '25 10 * * *',
+    data: {},
+    key: '',
+    missed: 'once',
+  },
+  // Daily, so next month's partitions exist well before the month turns (D-237).
+  {
+    id: 'S-partitions.ensure',
+    queue: 'partitions.ensure',
+    cron: '35 6 * * *',
+    data: {},
+    key: '',
+    missed: 'once',
+  },
+  // Weekly, Sunday; the training workflow runs after it.
+  {
+    id: 'S-ml.export',
+    queue: 'ml.export',
+    cron: '30 10 * * 0',
+    data: {},
+    key: '',
+    missed: 'once',
+  },
+  // Every 15 minutes, off the quarter hours the bundle poll takes.
+  {
+    id: 'S-models.poll',
+    queue: 'models.poll',
+    cron: '7,22,37,52 * * * *',
     data: {},
     key: '',
     missed: 'skip',

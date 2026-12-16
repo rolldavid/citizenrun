@@ -1,0 +1,10 @@
+{
+  "url": "https://www.elections.alaska.gov/election-results/e/?id=24prim",
+  "fetchedAt": "2026-12-14T17:01:00.000Z",
+  "sha256": "85b4e4f62aa10df591c7a42c37f97f09651bddd9369e231b585f2d1634b1f594",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "5b94caa35a6ffc167a3e093c21fba65dff35c35e22a9259281c7e5f627403967",
+  "transformations": [
+    "kept the title and, unchanged and in page order, 2 links to the summary reports and the precinct results; every other element of the page was dropped"
+  ]
+}

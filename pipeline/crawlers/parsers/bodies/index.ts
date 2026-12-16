@@ -1,0 +1,115 @@
+// The code reading of one governing-body page (T:1031, code first): its member list by the page
+// family parsers and its sentences by the meeting, pay, hours and benefit readers, every value
+// grounded against the page's main text, the exact text the AI would be sent (PIPE-grounding). A
+// page whose registered purpose code read goes to no model; any other page is extracted by stage 6.
+import { extractHtmlText } from '../../text-html.ts';
+import { groundFinding, textKeys } from '../../../extract/grounding.ts';
+import type { CanonicalValue } from '../../../extract/canonical.ts';
+import type { GoverningBodyRole } from '../../../crawl/registry-schema.ts';
+import { readMembers } from './members.ts';
+import type { BodyMember, MemberFamily } from './members.ts';
+import { readSentences } from './sentences.ts';
+import type { FindingTarget, SentenceField } from './sentences.ts';
+
+export type { BodyMember, MemberFamily, MemberRole } from './members.ts';
+export {
+  AT_LARGE_LABEL,
+  MEMBER_FAMILIES,
+  memberName,
+  roleOfTitle,
+  seatKey,
+  seatLabelOf,
+} from './members.ts';
+export type { FindingTarget, SentenceField } from './sentences.ts';
+export { termFromText, writtenDate } from './terms.ts';
+
+/** A grounded value a page's sentence states, in its canonical form (PIPE-grounding step 6). */
+export type BodyFinding = {
+  readonly field: SentenceField;
+  readonly value: CanonicalValue;
+  readonly quote: string;
+  readonly target: FindingTarget;
+  /** Findings of one stated pay share a group. */
+  readonly group: number | null;
+};
+
+export type BodyPageRead = {
+  readonly url: string;
+  readonly role: GoverningBodyRole;
+  readonly family: MemberFamily | null;
+  readonly members: readonly BodyMember[];
+  readonly findings: readonly BodyFinding[];
+  /** Entries and sentences not read, by reason. */
+  readonly counts: Readonly<Record<string, number>>;
+};
+
+/**
+ * Reads one HTML page registered for a body in `role`. A finding whose quote is not in the page's
+ * main text, or whose value its quote does not state, is dropped (PIPE-grounding), and with it the
+ * other findings of the same stated pay.
+ */
+export function readBodyPage(page: {
+  readonly url: string;
+  readonly html: string;
+  readonly role: GoverningBodyRole;
+  readonly today: string;
+}): BodyPageRead {
+  const text = extractHtmlText(page.html);
+  const keys = textKeys(text);
+  const counts: Record<string, number> = {};
+  const bump = (name: string, by = 1) => {
+    if (by > 0) counts[name] = (counts[name] ?? 0) + by;
+  };
+  const list = readMembers(page.html, page.url, keys);
+  for (const [reason, n] of Object.entries(list.skipped)) bump(`member_${reason}`, n);
+  if (list.tooMany) bump('member_list_too_long');
+  const sentences = readSentences(text, {
+    compensationPage: page.role === 'compensation',
+    today: page.today,
+  });
+  for (const [reason, n] of Object.entries(sentences.skipped)) bump(reason, n);
+  const kept: BodyFinding[] = [];
+  const failedGroups = new Set<number>();
+  for (const reading of sentences.readings) {
+    const grounded = groundFinding(reading.field, reading.value, reading.quote, keys);
+    if (!grounded.kept) {
+      bump(`${reading.field}_${grounded.reason}`);
+      if (reading.group !== null) failedGroups.add(reading.group);
+      continue;
+    }
+    kept.push({
+      field: reading.field,
+      value: grounded.value,
+      quote: reading.quote,
+      target: reading.target,
+      group: reading.group,
+    });
+  }
+  return {
+    url: page.url,
+    role: page.role,
+    family: list.family,
+    members: list.members,
+    findings: kept.filter((f) => f.group === null || !failedGroups.has(f.group)),
+    counts,
+  };
+}
+
+/**
+ * True when code read what the page is registered for: a member list on a members page, the
+ * meeting times on a meetings page, stated pay on a compensation page, anything on the body's home
+ * or contact page. Such a page is not sent to a model.
+ */
+export function readByCode(read: BodyPageRead): boolean {
+  switch (read.role) {
+    case 'members':
+      return read.members.length > 0;
+    case 'meetings':
+      return read.findings.some((f) => f.field === 'meeting_times');
+    case 'compensation':
+      return read.findings.some((f) => f.field === 'pay_amount');
+    case 'home':
+    case 'contact':
+      return read.members.length > 0 || read.findings.length > 0;
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "url": "https://data.wa.gov/api/views/kv7h-kjye.json",
+  "fetchedAt": "2026-12-14T06:14:24.455Z",
+  "sha256": "6cd4d877b3f41e4a64ff0c53c96b9d34d631fb081d40fae431136a863d68f9f1",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "f543f90574e560c50a3dc0a01103e26a8be280049fd0c94a8febdb0804ecb0db",
+  "transformations": [
+    "cut to the fieldName of every entry of columns; every other key of the metadata removed"
+  ]
+}

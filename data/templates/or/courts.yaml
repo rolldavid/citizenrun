@@ -1,0 +1,1990 @@
+# Oregon's courts family (D-950): the Supreme Court, the Court of Appeals and the Tax Court, elected
+# statewide, and the circuit courts of the 27 judicial districts of ORS 3.012 on their county unions. Every
+# judge is elected on the nonpartisan ballot to a six-year term, at the May primary where a candidate
+# wins a majority and otherwise between the two highest at the November general (ORS 249.088).
+schema_version: 1
+state: 'OR'
+statewide:
+  - key: 'supreme-court-justice'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Justice of the Oregon Supreme Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors002.html'
+        quote: 'The Supreme Court shall consist of seven judges.'
+        citation: 'ORS 2.010'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors002.html'
+        quote: '(1) The judges of the Supreme Court shall be citizens of the United States, and shall have resided in this state at least three years next preceding their election or appointment.'
+        citation: 'ORS 2.020(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before the election or appointment'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors002.html'
+        quote: '(1) The judges of the Supreme Court shall be citizens of the United States, and shall have resided in this state at least three years next preceding their election or appointment.'
+        citation: 'ORS 2.020(1)'
+      - kind: 'other'
+        value: 'admitted to practice in the Supreme Court of Oregon at the time of the election'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors002.html'
+        quote: '(2) All persons elected judges of the Supreme Court must, at time of their election, have been admitted to practice in the Supreme Court of Oregon.'
+        citation: 'ORS 2.020(2)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q123706389'
+    roster_url: 'https://www.courts.oregon.gov/courts/appellate/supreme/pages/justices.aspx'
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors254.html'
+      quote: 'Except as provided in ORS 254.650, at the general election officers of the state and subdivisions of the state, members of Congress and electors of President and Vice President of the United States as are to be elected in that year shall be elected.'
+      citation: 'ORS 254.056(1)'
+  - key: 'court-of-appeals-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge of the Oregon Court of Appeals'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 13
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors002.html'
+        quote: '(1) The Court of Appeals shall consist of 13 judges.'
+        citation: 'ORS 2.540(1)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors002.html'
+      quote: '(3) Each judge of the Court of Appeals shall hold office for a term of six years and until a successor is elected and qualified.'
+      citation: 'ORS 2.540(3)'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'an elector of the county of residence'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors002.html'
+        quote: '(2) A judge of the Court of Appeals shall be an elector of the county of the residence of the judge and be admitted to the practice of law in this state.'
+        citation: 'ORS 2.540(2)'
+      - kind: 'other'
+        value: 'admitted to the practice of law in Oregon'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors002.html'
+        quote: '(2) A judge of the Court of Appeals shall be an elector of the county of the residence of the judge and be admitted to the practice of law in this state.'
+        citation: 'ORS 2.540(2)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.courts.oregon.gov/courts/appellate/coa/pages/judges.aspx'
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors254.html'
+      quote: 'Except as provided in ORS 254.650, at the general election officers of the state and subdivisions of the state, members of Congress and electors of President and Vice President of the United States as are to be elected in that year shall be elected.'
+      citation: 'ORS 254.056(1)'
+  - key: 'tax-court-judge'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Oregon Tax Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors305.html'
+        quote: '(1) The judge of the tax court shall be elected by the electors of the state for a term of six years, in the manner provided in ORS chapter 249.'
+        citation: 'ORS 305.452(1)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors305.html'
+      quote: '(1) The judge of the tax court shall be elected by the electors of the state for a term of six years, in the manner provided in ORS chapter 249.'
+      citation: 'ORS 305.452(1)'
+    term_limit_terms: null
+    schedule: 'or_court_position'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors305.html'
+        quote: '(1) The judge of the tax court shall be a citizen of the United States and a resident of this state, and shall have been admitted to practice in the Supreme Court of Oregon and have been engaged in this state for at least three years preceding the election or appointment of the judge of the tax court, either in active practice, governmental or private, as an attorney and counselor at law or in the discharge of the duties of a judicial or quasi-judicial office.'
+        citation: 'ORS 305.455(1)'
+      - kind: 'residency'
+        value: 'a resident of Oregon'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors305.html'
+        quote: '(1) The judge of the tax court shall be a citizen of the United States and a resident of this state, and shall have been admitted to practice in the Supreme Court of Oregon and have been engaged in this state for at least three years preceding the election or appointment of the judge of the tax court, either in active practice, governmental or private, as an attorney and counselor at law or in the discharge of the duties of a judicial or quasi-judicial office.'
+        citation: 'ORS 305.455(1)'
+      - kind: 'other'
+        value: 'admitted to practice in the Supreme Court of Oregon and engaged in law practice or judicial office in Oregon for at least three years before the election or appointment'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors305.html'
+        quote: '(1) The judge of the tax court shall be a citizen of the United States and a resident of this state, and shall have been admitted to practice in the Supreme Court of Oregon and have been engaged in this state for at least three years preceding the election or appointment of the judge of the tax court, either in active practice, governmental or private, as an attorney and counselor at law or in the discharge of the duties of a judicial or quasi-judicial office.'
+        citation: 'ORS 305.455(1)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://sos.oregon.gov/blue-book/government/pages/tax.aspx'
+  - key: 'circuit-judge-1'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, First Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 11
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(a) The first judicial district consists of Jackson County and has 11 judges.'
+        citation: 'ORS 3.012(1)(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-1' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-2'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Second Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 17
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(b) The second judicial district consists of Lane County and has 17 judges.'
+        citation: 'ORS 3.012(1)(b)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-2' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-3'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Third Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 15
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(c) The third judicial district consists of Marion County and has 15 judges.'
+        citation: 'ORS 3.012(1)(c)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-3' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-4'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Fourth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 38
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(d) The fourth judicial district consists of Multnomah County and has 38 judges.'
+        citation: 'ORS 3.012(1)(d)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-4' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-5'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Fifth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 13
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(e) The fifth judicial district consists of Clackamas County and has 13 judges.'
+        citation: 'ORS 3.012(1)(e)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-5' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-6'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Sixth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(f) The sixth judicial district consists of the counties of Morrow and Umatilla and has five judges.'
+        citation: 'ORS 3.012(1)(f)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-6' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-7'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Seventh Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(g) The seventh judicial district consists of the counties of Gilliam, Hood River, Sherman, Wasco and Wheeler and has four judges.'
+        citation: 'ORS 3.012(1)(g)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'two judges reside or have principal offices in Wasco, Sherman, Gilliam or Wheeler County and two in Hood River, Sherman, Gilliam or Wheeler County, for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(3) In the seventh judicial district, two of the judges of the circuit court shall be residents of or have principal offices in Wasco County, Sherman County, Gilliam County or Wheeler County and two shall be residents of or have principal offices in Hood River County, Sherman County, Gilliam County or Wheeler County.'
+        citation: 'ORS 3.041(3)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-7' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-8'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Eighth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(h) The eighth judicial district consists of Baker County and has one judge.'
+        citation: 'ORS 3.012(1)(h)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_position'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-8' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'circuit-judge-9'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Ninth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(i) The ninth judicial district consists of Malheur County and has two judges.'
+        citation: 'ORS 3.012(1)(i)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-9' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-10'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Tenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(j) The tenth judicial district consists of the counties of Union and Wallowa and has two judges.'
+        citation: 'ORS 3.012(1)(j)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-10' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-11'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Eleventh Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 9
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(k) The eleventh judicial district consists of Deschutes County and has nine judges.'
+        citation: 'ORS 3.012(1)(k)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-11' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-12'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Twelfth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(L) The twelfth judicial district consists of Polk County and has three judges.'
+        citation: 'ORS 3.012(1)(L)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-12' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-13'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Thirteenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(m) The thirteenth judicial district consists of Klamath County and has five judges.'
+        citation: 'ORS 3.012(1)(m)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-13' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-14'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Fourteenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(n) The fourteenth judicial district consists of Josephine County and has five judges.'
+        citation: 'ORS 3.012(1)(n)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-14' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-15'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Fifteenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(o) The fifteenth judicial district consists of the counties of Coos and Curry and has six judges.'
+        citation: 'ORS 3.012(1)(o)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'four judges reside or have principal offices in Coos County and two in Curry County, for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(4) In the fifteenth judicial district, four of the judges of the circuit court shall be residents of or have principal offices in Coos County and two shall be residents of or have principal offices in Curry County.'
+        citation: 'ORS 3.041(4)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-15' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-16'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Sixteenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(p) The sixteenth judicial district consists of Douglas County and has six judges.'
+        citation: 'ORS 3.012(1)(p)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-16' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-17'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Seventeenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(q) The seventeenth judicial district consists of Lincoln County and has three judges.'
+        citation: 'ORS 3.012(1)(q)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-17' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-18'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Eighteenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(r) The eighteenth judicial district consists of Clatsop County and has three judges.'
+        citation: 'ORS 3.012(1)(r)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-18' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-19'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Nineteenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(s) The nineteenth judicial district consists of Columbia County and has three judges.'
+        citation: 'ORS 3.012(1)(s)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-19' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-20'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Twentieth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 16
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(t) The twentieth judicial district consists of Washington County and has 16 judges.'
+        citation: 'ORS 3.012(1)(t)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-20' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-21'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Twenty-First Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(u) The twenty-first judicial district consists of Benton County and has three judges.'
+        citation: 'ORS 3.012(1)(u)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-21' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-22'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Twenty-Second Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(v) The twenty-second judicial district consists of the counties of Crook and Jefferson and has three judges.'
+        citation: 'ORS 3.012(1)(v)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-22' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-23'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Twenty-Third Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(w) The twenty-third judicial district consists of Linn County and has five judges.'
+        citation: 'ORS 3.012(1)(w)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-23' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-24'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Twenty-Fourth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(x) The twenty-fourth judicial district consists of the counties of Grant and Harney and has one judge.'
+        citation: 'ORS 3.012(1)(x)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_position'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-24' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'circuit-judge-25'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Twenty-Fifth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(y) The twenty-fifth judicial district consists of Yamhill County and has four judges.'
+        citation: 'ORS 3.012(1)(y)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-25' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+  - key: 'circuit-judge-26'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Twenty-Sixth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(z) The twenty-sixth judicial district consists of Lake County and has one judge.'
+        citation: 'ORS 3.012(1)(z)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_position'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-26' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'circuit-judge-27'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Twenty-Seventh Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(aa) The twenty-seventh judicial district consists of Tillamook County and has two judges.'
+        citation: 'ORS 3.012(1)(aa)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+      quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
+      citation: 'Or. Const. art. VII (Amended), sec. 1'
+    term_limit_terms: null
+    schedule: 'or_court_judicial'
+    track_set: 'or_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+      quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+      citation: 'ORS 249.002(7)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(1) Each judge of the circuit court shall be a citizen of the United States and a resident of this state.'
+        citation: 'ORS 3.041(1)'
+      - kind: 'residency'
+        value: 'resident of Oregon for at least three years before appointment or candidacy'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(5) The residence within this state required by subsection (1) of this section shall have been maintained for at least three years, and the residence or principal office required by subsections (2) to (4) of this section shall have been maintained for at least one year, immediately prior to appointment or becoming a candidate for election to the office of circuit court judge.'
+        citation: 'ORS 3.041(5)'
+      - kind: 'residency'
+        value: 'resident of or principal office in the judicial district or an adjacent one for at least one year'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: '(2) Except as provided in subsections (3) and (4) of this section, each judge of the circuit court shall be a resident of or have principal office in the judicial district for which the judge is elected or appointed or in a judicial district adjacent to the judicial district for which the judge is elected or appointed.'
+        citation: 'ORS 3.041(2)'
+      - kind: 'other'
+        value: 'a licensee of the Oregon State Bar'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+        quote: 'No person is eligible to the office of judge of the circuit court unless the person is a licensee of the Oregon State Bar.'
+        citation: 'ORS 3.050'
+    job_restrictions: []
+    district: { county_union: 'court-district-27' }
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+      quote: 'Each circuit judge shall hold office for the term for which the circuit judge was elected; and at the general election or, if applicable, at the election specified in ORS 249.088 next prior to the expiration of the term of office there shall be elected a circuit judge to succeed the circuit judge.'
+      citation: 'ORS 3.030'
+county_sets:
+  - id: 'court-district-1'
+    name: 'First Judicial District'
+    counties: ['41029']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(a) The first judicial district consists of Jackson County and has 11 judges.'
+    citation: 'ORS 3.012(1)(a)'
+  - id: 'court-district-2'
+    name: 'Second Judicial District'
+    counties: ['41039']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(b) The second judicial district consists of Lane County and has 17 judges.'
+    citation: 'ORS 3.012(1)(b)'
+  - id: 'court-district-3'
+    name: 'Third Judicial District'
+    counties: ['41047']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(c) The third judicial district consists of Marion County and has 15 judges.'
+    citation: 'ORS 3.012(1)(c)'
+  - id: 'court-district-4'
+    name: 'Fourth Judicial District'
+    counties: ['41051']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(d) The fourth judicial district consists of Multnomah County and has 38 judges.'
+    citation: 'ORS 3.012(1)(d)'
+  - id: 'court-district-5'
+    name: 'Fifth Judicial District'
+    counties: ['41005']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(e) The fifth judicial district consists of Clackamas County and has 13 judges.'
+    citation: 'ORS 3.012(1)(e)'
+  - id: 'court-district-6'
+    name: 'Sixth Judicial District'
+    counties: ['41049', '41059']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(f) The sixth judicial district consists of the counties of Morrow and Umatilla and has five judges.'
+    citation: 'ORS 3.012(1)(f)'
+  - id: 'court-district-7'
+    name: 'Seventh Judicial District'
+    counties: ['41021', '41027', '41055', '41065', '41069']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(g) The seventh judicial district consists of the counties of Gilliam, Hood River, Sherman, Wasco and Wheeler and has four judges.'
+    citation: 'ORS 3.012(1)(g)'
+  - id: 'court-district-8'
+    name: 'Eighth Judicial District'
+    counties: ['41001']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(h) The eighth judicial district consists of Baker County and has one judge.'
+    citation: 'ORS 3.012(1)(h)'
+  - id: 'court-district-9'
+    name: 'Ninth Judicial District'
+    counties: ['41045']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(i) The ninth judicial district consists of Malheur County and has two judges.'
+    citation: 'ORS 3.012(1)(i)'
+  - id: 'court-district-10'
+    name: 'Tenth Judicial District'
+    counties: ['41061', '41063']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(j) The tenth judicial district consists of the counties of Union and Wallowa and has two judges.'
+    citation: 'ORS 3.012(1)(j)'
+  - id: 'court-district-11'
+    name: 'Eleventh Judicial District'
+    counties: ['41017']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(k) The eleventh judicial district consists of Deschutes County and has nine judges.'
+    citation: 'ORS 3.012(1)(k)'
+  - id: 'court-district-12'
+    name: 'Twelfth Judicial District'
+    counties: ['41053']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(L) The twelfth judicial district consists of Polk County and has three judges.'
+    citation: 'ORS 3.012(1)(L)'
+  - id: 'court-district-13'
+    name: 'Thirteenth Judicial District'
+    counties: ['41035']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(m) The thirteenth judicial district consists of Klamath County and has five judges.'
+    citation: 'ORS 3.012(1)(m)'
+  - id: 'court-district-14'
+    name: 'Fourteenth Judicial District'
+    counties: ['41033']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(n) The fourteenth judicial district consists of Josephine County and has five judges.'
+    citation: 'ORS 3.012(1)(n)'
+  - id: 'court-district-15'
+    name: 'Fifteenth Judicial District'
+    counties: ['41011', '41015']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(o) The fifteenth judicial district consists of the counties of Coos and Curry and has six judges.'
+    citation: 'ORS 3.012(1)(o)'
+  - id: 'court-district-16'
+    name: 'Sixteenth Judicial District'
+    counties: ['41019']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(p) The sixteenth judicial district consists of Douglas County and has six judges.'
+    citation: 'ORS 3.012(1)(p)'
+  - id: 'court-district-17'
+    name: 'Seventeenth Judicial District'
+    counties: ['41041']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(q) The seventeenth judicial district consists of Lincoln County and has three judges.'
+    citation: 'ORS 3.012(1)(q)'
+  - id: 'court-district-18'
+    name: 'Eighteenth Judicial District'
+    counties: ['41007']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(r) The eighteenth judicial district consists of Clatsop County and has three judges.'
+    citation: 'ORS 3.012(1)(r)'
+  - id: 'court-district-19'
+    name: 'Nineteenth Judicial District'
+    counties: ['41009']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(s) The nineteenth judicial district consists of Columbia County and has three judges.'
+    citation: 'ORS 3.012(1)(s)'
+  - id: 'court-district-20'
+    name: 'Twentieth Judicial District'
+    counties: ['41067']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(t) The twentieth judicial district consists of Washington County and has 16 judges.'
+    citation: 'ORS 3.012(1)(t)'
+  - id: 'court-district-21'
+    name: 'Twenty-First Judicial District'
+    counties: ['41003']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(u) The twenty-first judicial district consists of Benton County and has three judges.'
+    citation: 'ORS 3.012(1)(u)'
+  - id: 'court-district-22'
+    name: 'Twenty-Second Judicial District'
+    counties: ['41013', '41031']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(v) The twenty-second judicial district consists of the counties of Crook and Jefferson and has three judges.'
+    citation: 'ORS 3.012(1)(v)'
+  - id: 'court-district-23'
+    name: 'Twenty-Third Judicial District'
+    counties: ['41043']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(w) The twenty-third judicial district consists of Linn County and has five judges.'
+    citation: 'ORS 3.012(1)(w)'
+  - id: 'court-district-24'
+    name: 'Twenty-Fourth Judicial District'
+    counties: ['41023', '41025']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(x) The twenty-fourth judicial district consists of the counties of Grant and Harney and has one judge.'
+    citation: 'ORS 3.012(1)(x)'
+  - id: 'court-district-25'
+    name: 'Twenty-Fifth Judicial District'
+    counties: ['41071']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(y) The twenty-fifth judicial district consists of Yamhill County and has four judges.'
+    citation: 'ORS 3.012(1)(y)'
+  - id: 'court-district-26'
+    name: 'Twenty-Sixth Judicial District'
+    counties: ['41037']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(z) The twenty-sixth judicial district consists of Lake County and has one judge.'
+    citation: 'ORS 3.012(1)(z)'
+  - id: 'court-district-27'
+    name: 'Twenty-Seventh Judicial District'
+    counties: ['41057']
+    source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
+    quote: '(aa) The twenty-seventh judicial district consists of Tillamook County and has two judges.'
+    citation: 'ORS 3.012(1)(aa)'

@@ -7,14 +7,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nmRules } from '@citizenrun/rules/states/nm';
 import { nmHolidays } from '@citizenrun/rules/states/nm/holidays';
 import { nmStatewidePart } from '@citizenrun/rules/states/nm/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -277,5 +282,199 @@ describe('NM statewide family', () => {
       ['independent', '2026-06-25', '17:00'],
       ['write_in', '2026-06-25', '17:00'],
     ]);
+  });
+});
+
+describe('New Mexico statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'nm');
+  const CONST = 'https://nmonesource.com/nmos/c/en/5916/1/document.do';
+  const NMSA = (id: number) =>
+    `https://nmonesource.com/nmos/nmsa-unanno/en/${String(id)}/1/document.do`;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: nmRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function slugOf(title: string): string {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return only.slug;
+  }
+
+  function powerRows(title: string): (readonly [string, number, string | null, string | null])[] {
+    const slug = slugOf(title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const);
+  }
+
+  /** An entry's powers as rows, in the expansion's order (by power id). */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('NMSA 1978, § 10-11-132');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The veto (Const. art. IV, sec. 22(A)); the appointment of the public regulation commission
+    // (art. XI, sec. 1(B)), of two of the educational retirement board's members (22-11-3(B)(6))
+    // and of the secretary of workforce solutions (9-26-5(A)); the chair of the state investment
+    // council, which acts by majority vote (6-8-2(B)).
+    expect(powerRows('Governor of New Mexico').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['labor-law-enforcement', 1, NMSA(18509)],
+      ['pension-investment', 1, NMSA(18522)],
+      ['public-fund-investment', 2, NMSA(18506)],
+      ['state-legislation', 2, CONST],
+      ['utility-rates', 1, CONST],
+    ]);
+    // The president of the senate votes only when the senate is equally divided (art. V, sec. 8).
+    expect(powerRows('Lieutenant Governor of New Mexico').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['state-legislation', 1, CONST],
+    ]);
+    // The Secretary supervises the elections the county clerks conduct (1-2-2(A)), makes the
+    // Election Code's rules (1-2-1(B)(2)) and sits on the PERA board (10-11-130(B)(1)).
+    expect(powerRows('New Mexico Secretary of State').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['election-administration', 2, NMSA(18502)],
+      ['election-rules-enforcement', 3, NMSA(18502)],
+      ['pension-investment', 2, NMSA(18510)],
+    ]);
+    // One of three who may sue under the Healthy Workplaces Act (50-17-10(B)).
+    expect(powerRows('New Mexico Attorney General').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['labor-law-enforcement', 2, NMSA(18553)],
+    ]);
+    // Invests idle state money with the state board of finance's consent (6-10-10(I)) and sits on
+    // the PERA board (10-11-130(B)(2)).
+    expect(powerRows('New Mexico State Treasurer').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['pension-investment', 2, NMSA(18510)],
+      ['public-fund-investment', 2, NMSA(18506)],
+    ]);
+    // Issues the state's oil and gas leases (19-10-1), names one of the oil conservation
+    // commission's three members (70-2-4) and sits on the state investment council (6-8-2(A)).
+    expect(
+      powerRows('New Mexico Commissioner of Public Lands').map((r) => [r[0], r[1], r[2]]),
+    ).toEqual([
+      ['oil-gas-permits', 1, NMSA(18573)],
+      ['public-fund-investment', 2, NMSA(18506)],
+      ['state-land-leasing', 3, NMSA(18519)],
+    ]);
+    // The retirement board invests the funds (10-11-132).
+    for (const [title] of TRUSTEES) {
+      expect(
+        powerRows(title).map((r) => [r[0], r[1], r[2]]),
+        title,
+      ).toEqual([['pension-investment', 3, NMSA(18510)]]);
+    }
+    // Each row carries its entry's quote and source.
+    for (const [title, key] of [
+      ['Governor of New Mexico', 'governor'],
+      ['Lieutenant Governor of New Mexico', 'lieutenant-governor'],
+      ['New Mexico Secretary of State', 'secretary-of-state'],
+      ['New Mexico Attorney General', 'attorney-general'],
+      ['New Mexico State Treasurer', 'state-treasurer'],
+      ['New Mexico Commissioner of Public Lands', 'commissioner-of-public-lands'],
+      ['New Mexico PERA Retirement Board, Retired Member', 'pera-board-retired-members'],
+    ] as const) {
+      expect(powerRows(title), key).toEqual(asRows(entry(key).powers));
+    }
+    expect(
+      powerRows('New Mexico Commissioner of Public Lands').find(
+        (r) => r[0] === 'state-land-leasing',
+      )?.[3],
+    ).toBe(
+      'The commissioner of public lands hereinafter referred to as the "commissioner" is hereby authorized to execute and issue in the name of the state of New Mexico, as lessor, leases for the exploration, development and production of oil and natural gas, from any lands belonging to the state of New Mexico, or held in trust by the state under grants from the United States of America,',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No section read gives the State Auditor a power an id names, and its type
+    // (statewide-executive-other) has no national default, so the office has no power rows.
+    expect(entry('state-auditor').powers).toEqual([]);
+    const auditor = slugOf('New Mexico State Auditor');
+    expect(merged.expand.officePowers.filter((p) => p.office_key === auditor)).toEqual([]);
+    // The chambers keep their national defaults: the constitution gives them no power an id
+    // names beyond lawmaking.
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Const. art. IV, sec. 3(A) (age, residence in the district, no other office of trust or
+    // profit) and art. VII, sec. 2(A) (a citizen, a legal resident of the state, a qualified
+    // elector).
+    const rest = [
+      [
+        'residency',
+        'resident of the district; a member who removes his residence from it is deemed to have resigned',
+      ],
+      ['residency', 'legal resident of New Mexico'],
+      ['registered_voter', 'qualified elector of New Mexico'],
+      [
+        'outside_employment_ban',
+        'may not hold an office of trust or profit with the state, a county or the national government, except notary public and unsalaried militia officer',
+      ],
+      ['other', 'United States citizen'],
+    ];
+    for (const [type, age] of [
+      ['state-senate', '25'],
+      ['state-house', '21'],
+    ] as const) {
+      expect(
+        chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+        ]),
+        type,
+      ).toEqual([['min_age', age], ...rest]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Const. art. V, sec. 1: the seven executive officers' terms begin "on the first day of
+    // January next after their election", so the 2026 winners take office on 1 January 2027.
+    for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'secretary-of-state',
+      'attorney-general',
+      'state-auditor',
+      'state-treasurer',
+      'commissioner-of-public-lands',
+    ]) {
+      const rule = entry(key).term_start;
+      expect(rule?.value, key).toEqual({ month: 1, day: 1, nth_weekday: null, year_offset: 1 });
+      expect(rule?.citation, key).toBe('N.M. Const. art. V, sec. 1');
+      expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-01');
+    }
+    // Art. IV, sec. 4 states the legislators' terms and election day and no start, and
+    // § 10-11-130(D) states when some PERA terms expire, not when any begins: no rule is written
+    // for either.
+    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    expect(
+      merged.template.template.statewide
+        .filter((e) => e.office_type === 'pension-board')
+        .map((e) => e.term_start),
+    ).toEqual([null, null, null]);
   });
 });

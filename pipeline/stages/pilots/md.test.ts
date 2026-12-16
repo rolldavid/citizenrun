@@ -590,3 +590,162 @@ describe('Maryland, the merged template', () => {
     }
   });
 });
+
+// The statute pass (D-942, D-950) on the merged folder: one value each family wrote in its fragment,
+// read on the merged expansion over that family's saved units. Every expected value is written by
+// hand from the fragments and the cited sections.
+describe('Maryland statute pass, merged', () => {
+  const STATUTE = (article: string, section: string) =>
+    `https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=${article}&section=${section}&enactments=false`;
+  const FREDERICK_CHARTER =
+    'https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf';
+  const CHAPTER_66 =
+    'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf';
+
+  type PowerRow = [string, number, string | null];
+
+  /** The office's power rows as `[power, relevance, source]`, by power id. */
+  function powersOf(run: PilotRun, slug: string): PowerRow[] {
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url])
+      .sort(byFirst);
+  }
+
+  /** The entry's list as written, by power id. */
+  function listed(list: PowerRow[]): PowerRow[] {
+    return [...list].sort(byFirst);
+  }
+
+  function quoteOf(run: PilotRun, slug: string, power: string): string | null | undefined {
+    return run.expand.officePowers.find((p) => p.office_key === slug && p.power_id === power)
+      ?.quote;
+  }
+
+  it("statewide: the Governor's powers", () => {
+    // Art. II, § 17(a); Public Utilities § 2-102(a); Insurance § 2-103(a)(1); Education
+    // § 2-202(a); State Personnel and Pensions § 21-104(b)(3).
+    const run = capture('statewide');
+    const governor = officeByTitle(run, STATE, 'Governor of Maryland');
+    expect(powersOf(run, governor.slug)).toEqual(
+      listed([
+        ['state-legislation', 2, STATUTE('c2', '17')],
+        ['utility-rates', 1, STATUTE('gpu', '2-102')],
+        ['insurance-rate-review', 1, STATUTE('gin', '2-103')],
+        ['state-education-policy', 1, STATUTE('ged', '2-202')],
+        ['pension-investment', 1, STATUTE('gsp', '21-104')],
+      ]),
+    );
+    expect(quoteOf(run, governor.slug, 'utility-rates')).toBe(
+      '(a) The Commission consists of five commissioners, appointed by the Governor with the advice and consent of the Senate.',
+    );
+  });
+
+  it("counties: the Montgomery council's seven powers, zoning as the regional district's", () => {
+    // Land Use § 22-104(a) (the district council); Public Safety § 12-504(a)(1); Correctional
+    // Services § 11-102(a); Health-General § 3-201(a); Tax-Property § 6-302(a); Education
+    // § 5-102(b)(1); Local Government § 17-101(c)(1)(i).
+    const run = capture('counties');
+    const council = officeByTitle(run, MONTGOMERY, 'Montgomery County Council, At Large');
+    expect(powersOf(run, council.slug)).toEqual(
+      listed([
+        ['zoning-land-use', 3, STATUTE('glu', '22-104')],
+        ['building-energy-codes', 2, STATUTE('gps', '12-504')],
+        ['police-jail-budget', 2, STATUTE('gcs', '11-102')],
+        ['public-health-programs', 2, STATUTE('ghg', '3-201')],
+        ['property-tax-levy', 3, STATUTE('gtp', '6-302')],
+        ['school-governance', 1, STATUTE('ged', '5-102')],
+        ['public-fund-investment', 2, STATUTE('glg', '17-101')],
+      ]),
+    );
+  });
+
+  it("municipal: the Frederick Board of Aldermen's charter powers", () => {
+    // Charter Art. XIV, § 4; Art. VII, §§ 11(c), 10(c), 3(a); Art. VIII, § 11.
+    const run = capture('municipal/main');
+    const aldermen = officeByTitle(run, FREDERICK, 'Frederick city Board of Aldermen');
+    expect(powersOf(run, aldermen.slug)).toEqual(
+      listed([
+        ['zoning-land-use', 3, FREDERICK_CHARTER],
+        ['property-tax-levy', 3, FREDERICK_CHARTER],
+        ['tax-abatements', 3, FREDERICK_CHARTER],
+        ['police-jail-budget', 2, FREDERICK_CHARTER],
+        ['public-employee-bargaining', 2, FREDERICK_CHARTER],
+      ]),
+    );
+    expect(quoteOf(run, aldermen.slug, 'zoning-land-use')).toBe(
+      'The Board of Aldermen may divide the City into districts and zones in accordance with the Land Use Article of the Annotated Code of Maryland.',
+    );
+  });
+
+  it("schools: a Baltimore County member's powers and statutory pay", () => {
+    // Education §§ 4-108(3), 6-406(c)(1)(i); § 3-2B-06(a)(1)(i) as in effect from 1 July 2026:
+    // $16,500 a year for a member who is not the chair.
+    const run = capture('schools');
+    const member = officeByTitle(
+      run,
+      BALTIMORE_COUNTY_SCHOOLS,
+      'Baltimore County Public Schools Board of Education, District 1',
+    );
+    expect(powersOf(run, member.slug)).toEqual(
+      listed([
+        ['school-governance', 3, STATUTE('ged', '4-108')],
+        ['public-employee-bargaining', 2, STATUTE('ged', '6-406')],
+      ]),
+    );
+    expect([member.pay_kind, member.pay_amount_cents, member.pay_max_cents]).toEqual([
+      'salary',
+      1_650_000,
+      null,
+    ]);
+  });
+
+  it("special districts: the Friendship Heights Village Council's powers", () => {
+    // Montgomery County Code §§ 66-2, 66-9(b), 66-7, 66-4(d), 66-12.
+    const run = capture('special-districts');
+    const council = officeByTitle(run, FRIENDSHIP_HEIGHTS, 'Friendship Heights Village Council');
+    expect(powersOf(run, council.slug)).toEqual(
+      listed([
+        ['property-tax-levy', 2, CHAPTER_66],
+        ['local-transport-funding', 2, CHAPTER_66],
+        ['building-energy-codes', 2, CHAPTER_66],
+        ['poll-worker-appointments', 3, CHAPTER_66],
+        ['public-fund-investment', 3, CHAPTER_66],
+      ]),
+    );
+  });
+
+  it("courts: a county's circuit court powers", () => {
+    // Courts and Judicial Proceedings § 1-501; Real Property § 8-401(i)(1).
+    const run = capture('courts');
+    const judges = officeByTitle(run, CARROLL, 'Judge of the Circuit Court for Carroll County');
+    expect(powersOf(run, judges.slug)).toEqual(
+      listed([
+        ['bail-and-sentencing', 3, STATUTE('gcj', '1-501')],
+        ['housing-court', 2, STATUTE('grp', '8-401')],
+      ]),
+    );
+    expect(quoteOf(run, judges.slug, 'bail-and-sentencing')).toBe(
+      'Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county',
+    );
+  });
+
+  it("party: a central committee member's Election Law qualifications", () => {
+    // Election Law § 5-202 (a registered voter at an address meeting the office's residence
+    // requirement) in place of the constitution's common row, and § 5-201 (the party's bylaws).
+    const run = capture('party');
+    const member = officeByTitle(
+      run,
+      'party:MD:24013:republican',
+      'Carroll County Republican Party Central Committee Member',
+    );
+    expect(
+      (member.eligibility ?? [])
+        .filter((e) => e.kind === 'registered_voter' || e.kind === 'other')
+        .map((e) => [e.kind, e.source_url]),
+    ).toEqual([
+      ['registered_voter', STATUTE('gel', '5-202')],
+      ['other', STATUTE('gel', '5-201')],
+    ]);
+  });
+});

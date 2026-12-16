@@ -1,0 +1,33 @@
+form_id: or-sel-116
+sha256: 767f60aee76f9c246f5afc1ea9abdba4f15c7886bfe28098a57a24a7d5b2507b
+flatten: true
+rows_per_sheet: 10
+# The petition ID the elections official assigns. The district box is left for the candidate: it shares its
+# field ("District or Position Number") with the presiding officer box. The county box is left too.
+never_fill:
+  - Petition ID
+fields:
+  - {
+      pdf_name: Candidate Name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Assembly Information, candidate name.',
+    }
+  - {
+      pdf_name: Office,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Assembly Information, office.',
+    }
+  - {
+      pdf_name: Election,
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: 'Assembly Information, the election.',
+    }

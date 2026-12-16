@@ -7,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { nmRules } from '@citizenrun/rules/states/nm';
 import { nmSchoolsPart } from '@citizenrun/rules/states/nm/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -348,5 +353,255 @@ describe('NM school and education boards', () => {
     expect(placeholder?.partisan).toBeNull();
     expect(placeholder?.district_key).toBe('county_approx:census:131190');
     expect(electionsOf(run, placeholder?.slug ?? '')).toEqual([]);
+  });
+});
+
+describe('New Mexico statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same saved units of Bernalillo, Doña Ana, San Juan and Santa Fe counties.
+  const MERGED = join(repoRoot(), 'data', 'templates', 'nm');
+  const CHAPTER_21 = 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do';
+  const CHAPTER_22 = 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do';
+  const CHAPTER_1 = 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do';
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nmRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'nm'));
+    entries = new Map(
+      [...template.government_types.flatMap((g) => g.offices), ...template.statewide].map((o) => [
+        o.key,
+        o,
+      ]),
+    );
+  }, 240_000);
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return found;
+  }
+
+  /** The expansion keeps rows in source-key order; the cases compare them by power id. */
+  function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+    return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  function listed(key: string) {
+    return (entries.get(key)?.powers ?? [])
+      .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  const SCHOOL_BOARD_KEYS = [
+    'local-school-board-1',
+    'local-school-board-2',
+    'local-school-board-districts-1',
+    'local-school-board-districts-2',
+    'albuquerque-board-of-education',
+  ];
+
+  it('statute powers carry their quotes', () => {
+    // 22-5-4(B), (C): the board hires the superintendent, fixes the superintendent's salary and
+    // approves the district's budget; 22-26-3(A): it puts a capital improvements tax to the voters.
+    for (const key of SCHOOL_BOARD_KEYS) {
+      expect(
+        entries.get(key)?.powers.map((p) => [p.power, p.relevance, p.citation]),
+        key,
+      ).toEqual([
+        ['school-governance', 3, 'NMSA 1978, § 22-5-4(B), (C)'],
+        ['property-tax-levy', 2, 'NMSA 1978, § 22-26-3(A)'],
+        ['public-employee-bargaining', 2, 'NMSA 1978, § 22-5-4(B)'],
+      ]);
+      expect(entries.get(key)?.powers.every((p) => p.source_url === CHAPTER_22)).toBe(true);
+    }
+    expect(listed('local-school-board-2').map((p) => p[2])).toEqual([
+      'A local school board may adopt a resolution to submit to the qualified electors of the school district the question of whether a property tax at a rate not to exceed the rate specified in the resolution should be imposed upon the net taxable value of property allocated to the school district under the Property Tax Code [Chapter 7, Articles 35 to 38 NMSA 1978] for the purpose of capital improvements to public schools in the school district.',
+      "B. employ a local superintendent for the school district and fix the superintendent's salary;",
+      "B. employ a local superintendent for the school district and fix the superintendent's salary; C. review and approve the annual school district budget;",
+    ]);
+    // An at-large board, a board of five districts and Albuquerque's board of seven carry their
+    // entry's rows. No section of Chapter 22 lets a board approve or refuse a tax abatement, so the
+    // type's default school-tax-abatements is not carried (A3).
+    for (const [title, key] of [
+      ['Hatch Valley Municipal Schools Board of Education', 'local-school-board-2'],
+      [
+        'Las Cruces Public Schools Board of Education, District 1',
+        'local-school-board-districts-2',
+      ],
+      [
+        'Albuquerque Public Schools Board of Education, District 7',
+        'albuquerque-board-of-education',
+      ],
+    ] as const) {
+      expect(powersOf(title), title).toEqual(listed(key));
+      expect(
+        powersOf(title).map((p) => p[0]),
+        title,
+      ).toEqual(['property-tax-levy', 'public-employee-bargaining', 'school-governance']);
+    }
+    // The community college board type has no national default: 21-13-10(A) and 21-2A-5(A) give
+    // the rows of a Community College Act board.
+    const levy = [
+      'property-tax-levy',
+      2,
+      'In each college district, the board may call an election within the college district for the purpose of authorizing that board to levy taxes on all taxable property within the district to be used for current operations, maintenance and capital improvements of the college district.',
+      CHAPTER_21,
+    ];
+    expect(powersOf('San Juan College Board, District 2')).toEqual([
+      levy,
+      [
+        'school-governance',
+        3,
+        'It is the duty of the community college board to determine financial and educational policies of the community college. The community college board shall provide for the management of the community college and execution of these policies by selecting a competent president for the community college',
+        CHAPTER_21,
+      ],
+    ]);
+    for (const key of ['new-mexico-junior-college-board', 'luna-community-college-board']) {
+      expect(listed(key), key).toEqual(listed('san-juan-college-board'));
+    }
+    // Central New Mexico Community College is a technical and vocational institute (21-16-6(A)(1)),
+    // to which the College District Tax Act applies too (21-2A-4).
+    expect(listed('central-new-mexico-community-college-board')).toEqual([
+      levy,
+      [
+        'school-governance',
+        3,
+        '(1) determine the financial and educational policies of the technical and vocational institute and provide for the execution of these policies by selecting a competent president for the institute',
+        CHAPTER_21,
+      ],
+    ]);
+    // A college with no district count read keeps its placeholder, which carries no powers.
+    const placeholder = mergedOffice('Santa Fe Community College');
+    expect(placeholder.placeholder).toBe(true);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === placeholder.slug)).toEqual([]);
+    // The Public Education Commission works with the department on the five-year strategic plan
+    // (22-2-2.2(A)): the state-education-board default, now quoted.
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+      expect(listed(`public-education-commission-district-${String(n)}`)).toEqual([
+        [
+          'state-education-policy',
+          2,
+          'The commission shall work with the department to develop the five-year strategic plan for public elementary and secondary education in the state.',
+          CHAPTER_22,
+        ],
+      ]);
+    }
+    expect(powersOf('Public Education Commission, District 2')).toEqual(
+      listed('public-education-commission-district-2'),
+    );
+  });
+
+  it('terms start as the law says', () => {
+    // 1-22-18: a term won at a regular local election begins on January 1 following it.
+    const local = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    for (const key of [...SCHOOL_BOARD_KEYS, 'san-juan-college-board']) {
+      const entry = entries.get(key);
+      expect(entry?.term_start?.value, key).toEqual(local);
+      expect(entry?.term_start?.citation, key).toBe('NMSA 1978, § 1-22-18');
+      expect(entry?.term_start?.source_url, key).toBe(CHAPTER_1);
+    }
+    const board = merged.template.template.government_types
+      .flatMap((g) => g.offices)
+      .find((o) => o.key === 'local-school-board-2');
+    expect(board?.term_start?.value).toEqual(local);
+    if (board?.term_start) {
+      expect(termStartDate(board.term_start.value, 2025)).toBe('2026-01-01');
+      expect(termStartDate(board.term_start.value, 2027)).toBe('2028-01-01');
+    }
+    // 22-3B-3(B): commissioners' terms commence on January 1 next succeeding their election.
+    const pec = merged.template.template.statewide.find(
+      (o) => o.key === 'public-education-commission-district-2',
+    );
+    expect(pec?.term_start?.citation).toBe('NMSA 1978, § 22-3B-3(B)');
+    if (pec?.term_start) {
+      expect(termStartDate(pec.term_start.value, 2026)).toBe('2027-01-01');
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 22-5-5(A): "The members of a local school board shall serve without compensation."
+    for (const title of [
+      'Hatch Valley Municipal Schools Board of Education',
+      'Las Cruces Public Schools Board of Education, District 1',
+      'Albuquerque Public Schools Board of Education, District 7',
+    ]) {
+      const office = mergedOffice(title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        title,
+      ).toEqual(['none', 0, 'year', null, null]);
+    }
+    for (const key of SCHOOL_BOARD_KEYS) {
+      expect(entries.get(key)?.pay, key).toMatchObject({
+        kind: 'none',
+        source_url: CHAPTER_22,
+        citation: 'NMSA 1978, § 22-5-5(A)',
+      });
+    }
+    // 9-24-9(B): per diem and mileage, "but shall receive no other perquisite, compensation or
+    // allowance".
+    const pec = mergedOffice('Public Education Commission, District 2');
+    expect([pec.pay_kind, pec.pay_amount_cents, pec.pay_max_cents]).toEqual(['none', 0, null]);
+    // 21-13-13 gives a college board member travel expenses only, and no section read states a
+    // salary, a "no compensation" rule or a maximum: no pay and no ceiling.
+    const college = mergedOffice('San Juan College Board, District 2');
+    expect([
+      college.pay_kind,
+      college.pay_amount_cents,
+      college.pay_max_cents,
+      college.pay_max_period,
+    ]).toEqual([null, null, null, null]);
+    for (const key of [
+      'central-new-mexico-community-college-board',
+      'new-mexico-junior-college-board',
+      'san-juan-college-board',
+      'luna-community-college-board',
+    ]) {
+      expect(entries.get(key)?.pay, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The secretary of public education is appointed by the governor (9-24-5(A)), a local
+    // superintendent is employed by the board (22-5-4(B)), and the universities' regents are
+    // appointed by the governor (21-3-4): no superintendent or regent is elected.
+    for (const type of ['school-superintendent', 'university-regent']) {
+      expect(merged.expand.offices.filter((o) => o.office_type_id === type)).toEqual([]);
+      expect([...entries.values()].filter((o) => o.office_type === type)).toEqual([]);
+    }
+    expect(
+      merged.expand.offices
+        .filter((o) => o.office_type_id === 'state-education-board')
+        .map((o) => o.title)
+        .sort(),
+    ).toEqual(
+      [1, 10, 2, 3, 4, 5, 6, 7, 8, 9].map(
+        (n) => `Public Education Commission, District ${String(n)}`,
+      ),
+    );
   });
 });

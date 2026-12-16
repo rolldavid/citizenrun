@@ -1,0 +1,23 @@
+{
+  "state": "AR",
+  "counties": [
+    "05083"
+  ],
+  "captured_at": "2026-12-10T05:50:50.026Z",
+  "stage1_finished_at": "2026-12-06T18:17:45.315Z",
+  "stage2_finished_at": "2026-12-04T11:37:44.149Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 3,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 2,
+    "known_refs": 141
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 2 school district units chosen by PID6 in the counties 05083.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

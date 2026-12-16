@@ -1,0 +1,1016 @@
+// Stage `s13-records-local` (PIPE-records-legistar steps 2 to 5): every listed local client of the
+// states asked, inside one request budget per run and one process for every state; a cumulative
+// snapshot of what each source published in the body's window; and per state the body's roll
+// calls, linked member votes (through the state's alias table only), service rows, measures,
+// versions with their tag documents, the selection, a person-match queue and a status row per body.
+// A failing client turns its body `failed` with no derived rows (PC12B-52), never stale rows; the
+// client state is written last. Logs carry counts, body keys and client slugs only.
+import { gunzipSync } from 'node:zlib';
+import { storeText } from '../crawlers/text-store.ts';
+import { RECORDS_PREFIXES, bucketKeys, versionMapPrefix } from '../lib/bucket.ts';
+import { aliasNameKey, loadRecordsFiles } from '../lib/data-files-records.ts';
+import type {
+  LoadedRecordsFiles,
+  RecordsBodyEntry,
+  RecordsFiles,
+} from '../lib/data-files-records.ts';
+import { repoRoot } from '../lib/paths.ts';
+import { readStageMeta, runStage } from '../lib/runner.ts';
+import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { CIVICCLERK_TENANTS, civicclerkHost } from '../sources/civicclerk.ts';
+import { LEGISTAR_HOST } from '../sources/legistar.ts';
+import { localOption } from '../sources/legistar-model.ts';
+import { SOCRATA_SETS } from '../sources/socrata-votes.ts';
+import { readRecordsRows, writeIngestReport, writeRecordsRows, writeRecordsState } from './io.ts';
+import type { TagJob } from './label-queue.ts';
+import { LOCAL_REFRESH_MAX_DAYS, LOCAL_RUN_REQUEST_BUDGET } from './local-constants.ts';
+import {
+  EMPTY_SNAPSHOT,
+  fetchSelectedTexts,
+  runClientBackfill,
+  runClientHead,
+  withRequestBudget,
+} from './local-client.ts';
+import type {
+  ClientInput,
+  ClientRun,
+  ClientSnapshot,
+  ClientState,
+  HostBudget,
+  LegistarClientEntry,
+} from './local-client.ts';
+import { linkLocalVotes, proposeLocalMatches } from './local-people.ts';
+import type { MemberVoteRow } from './local-people.ts';
+import { buildLocalBodyRows } from './local-rows.ts';
+import { readClientsState, writeClientsState } from './local-state.ts';
+import type { LegistarClientsState } from './local-state.ts';
+import { readPeopleFacts } from './own-words-people.ts';
+import type { PeopleFacts } from './own-words-people.ts';
+import { reviewedPriorOffice } from './prior-office.ts';
+import {
+  LocalBodyStatusRowSchema,
+  LocalSourceItemRowSchema,
+  LocalSourceMatterRowSchema,
+  LocalSourceVoteRowSchema,
+  PersonMatchProposalRowSchema,
+  RECORDS_INGEST_FILES,
+  RecordsMeasureRowSchema,
+  RecordsMemberServiceRowSchema,
+  RecordsMemberVoteRowSchema,
+  RecordsRollCallRowSchema,
+  RecordsVersionRowSchema,
+  SelectionRowSchema,
+  VersionMapRowSchema,
+  localItemIdOf,
+  localMatterIdOf,
+  localRollCallKey,
+} from './rows.ts';
+import type {
+  LocalBodyStatusRow,
+  LocalSourceItemRow,
+  LocalSourceMatterRow,
+  LocalSourceVoteRow,
+  PersonMatchProposalRow,
+  RecordsIngestReport,
+  RecordsMeasureRow,
+  RecordsMemberServiceRow,
+} from './rows.ts';
+import type { RollCallRow, SelectionRow, VersionMapRow, VersionRow } from './types.ts';
+
+export const LOCAL_STAGE = 's13-records-local';
+
+/** One state's local output, as the stage wrote it (the snapshot files are read apart). */
+export type LocalOutput = {
+  readonly state: string;
+  readonly finishedAt: string;
+  readonly rollCalls: readonly RollCallRow[];
+  readonly memberVotes: readonly MemberVoteRow[];
+  readonly service: readonly RecordsMemberServiceRow[];
+  readonly measures: readonly RecordsMeasureRow[];
+  readonly versions: readonly VersionRow[];
+  readonly selection: readonly SelectionRow[];
+  readonly bodyStatus: readonly LocalBodyStatusRow[];
+  readonly personMatches: readonly PersonMatchProposalRow[];
+};
+
+/** A named state with no local body in `bodies.yaml` (`records.unknown_scope`, exit 2). */
+export class LocalScopeError extends Error {
+  override readonly name = 'LocalScopeError';
+  readonly code = 'records.unknown_scope';
+
+  constructor() {
+    super('records.unknown_scope');
+  }
+}
+
+export type LocalRunOptions = {
+  readonly states: readonly string[] | 'all';
+  /** Tests only: the run's request budget per host; the command line never sets it. */
+  readonly requestBudget?: number;
+  /** Tests only: the records files; the repository's by default. */
+  readonly files?: LoadedRecordsFiles;
+};
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function bump(counts: Record<string, number>, key: string, by = 1): void {
+  counts[key] = (counts[key] ?? 0) + by;
+}
+
+function addCounts(into: Record<string, number>, from: Readonly<Record<string, number>>): void {
+  for (const [key, value] of Object.entries(from)) bump(into, key, value);
+}
+
+function addDays(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** The local bodies of `bodies.yaml` in `sort` order. */
+function localBodies(files: RecordsFiles): RecordsBodyEntry[] {
+  return (files.bodies ?? [])
+    .filter((body) => body.tier === 'local' && body.state !== null)
+    .sort((a, b) => a.sort - b.sort || byteOrder(a.key, b.key));
+}
+
+/** The distinct states of the local bodies, in body `sort` order (`records-local --plan`). */
+export function localPlanStates(files: RecordsFiles): string[] {
+  const states: string[] = [];
+  for (const body of localBodies(files)) {
+    if (body.state !== null && !states.includes(body.state)) states.push(body.state);
+  }
+  return states;
+}
+
+// --- the state objects of a local body ---
+// `versionMapKey` and `selectionKey` take a chamber key only, and a records state key holds
+// neither `:` nor `_`, so a local body's objects are named `legistar-<client>` (the body key with
+// `:` as `-`; a client slug is kebab-case, so the name is one body's only).
+
+function bodyObjectName(bodyKey: string): string {
+  return bodyKey.replace(/^legistar:/, 'legistar-');
+}
+
+/** `pipeline-state/records/version-map/legistar-<client>.ndjson.gz`. */
+export function localVersionMapKey(bodyKey: string): string {
+  return `${versionMapPrefix()}${bodyObjectName(bodyKey)}.ndjson.gz`;
+}
+
+/** `pipeline-state/records/selection/legistar-<client>.ndjson.gz`. */
+export function localSelectionKey(bodyKey: string): string {
+  return `${RECORDS_PREFIXES.state}selection/${bodyObjectName(bodyKey)}.ndjson.gz`;
+}
+
+// --- the previous output ---
+
+type Previous = {
+  readonly output: LocalOutput | null;
+  readonly items: readonly LocalSourceItemRow[];
+  readonly votes: readonly LocalSourceVoteRow[];
+  readonly matters: readonly LocalSourceMatterRow[];
+};
+
+async function rowsOf<T>(
+  ctx: RunContext,
+  state: string,
+  file: (typeof RECORDS_INGEST_FILES)[keyof typeof RECORDS_INGEST_FILES],
+  schema: Parameters<typeof readRecordsRows<T>>[4],
+): Promise<T[]> {
+  const out: T[] = [];
+  for await (const row of readRecordsRows(ctx, LOCAL_STAGE, state, file, schema)) out.push(row);
+  return out;
+}
+
+async function readPrevious(ctx: RunContext, state: string): Promise<Previous> {
+  const meta = await readStageMeta(ctx.bucket, LOCAL_STAGE, state);
+  if (meta === null) {
+    return { output: null, items: [], votes: [], matters: [] };
+  }
+  const f = RECORDS_INGEST_FILES;
+  const output: LocalOutput = {
+    state,
+    finishedAt: meta.finished_at,
+    rollCalls: await rowsOf(ctx, state, f.rollCalls, RecordsRollCallRowSchema),
+    memberVotes: await rowsOf(ctx, state, f.memberVotes, RecordsMemberVoteRowSchema),
+    service: await rowsOf(ctx, state, f.members, RecordsMemberServiceRowSchema),
+    measures: await rowsOf(ctx, state, f.measures, RecordsMeasureRowSchema),
+    versions: await rowsOf(ctx, state, f.versions, RecordsVersionRowSchema),
+    selection: await rowsOf(ctx, state, f.selection, SelectionRowSchema),
+    bodyStatus: await rowsOf(ctx, state, f.bodyStatus, LocalBodyStatusRowSchema),
+    personMatches: await rowsOf(ctx, state, f.personMatches, PersonMatchProposalRowSchema),
+  };
+  return {
+    output,
+    items: await rowsOf(ctx, state, f.sourceItems, LocalSourceItemRowSchema),
+    votes: await rowsOf(ctx, state, f.sourceVotes, LocalSourceVoteRowSchema),
+    matters: await rowsOf(ctx, state, f.sourceMatters, LocalSourceMatterRowSchema),
+  };
+}
+
+/** The newest complete local output of `state`; null when there is none. */
+export async function readLocalOutput(ctx: RunContext, state: string): Promise<LocalOutput | null> {
+  return (await readPrevious(ctx, state)).output;
+}
+
+// --- one body's rows ---
+
+type BodyRows = {
+  readonly rollCalls: readonly RollCallRow[];
+  readonly memberVotes: readonly MemberVoteRow[];
+  readonly service: readonly RecordsMemberServiceRow[];
+  readonly measures: readonly RecordsMeasureRow[];
+  readonly versions: readonly VersionRow[];
+  readonly selection: readonly SelectionRow[];
+  readonly personMatches: readonly PersonMatchProposalRow[];
+};
+
+const NO_ROWS: BodyRows = Object.freeze({
+  rollCalls: [],
+  memberVotes: [],
+  service: [],
+  measures: [],
+  versions: [],
+  selection: [],
+  personMatches: [],
+});
+
+/** A previous output's rows of one body, unchanged. */
+function previousRows(output: LocalOutput | null, bodyKey: string): BodyRows {
+  if (output === null) return NO_ROWS;
+  const prefix = `${bodyKey}:`;
+  return {
+    rollCalls: output.rollCalls.filter((row) => row.body_key === bodyKey),
+    memberVotes: output.memberVotes.filter((row) => row.roll_call_key.startsWith(prefix)),
+    service: output.service.filter((row) => row.body_key === bodyKey),
+    measures: output.measures.filter((row) => row.body_key === bodyKey),
+    versions: output.versions.filter((row) => row.measure_key.startsWith(prefix)),
+    selection: output.selection.filter((row) => row.body_key === bodyKey),
+    personMatches: output.personMatches.filter((row) => row.body_key === bodyKey),
+  };
+}
+
+/** A previous output's snapshot of one client. */
+function previousSnapshot(previous: Previous | undefined, client: string): ClientSnapshot {
+  if (previous === undefined) return EMPTY_SNAPSHOT;
+  const items = previous.items.filter((row) => row.client === client);
+  const votes = previous.votes.filter((row) => row.client === client);
+  const matters = previous.matters.filter((row) => row.client === client);
+  return items.length === 0 && votes.length === 0 && matters.length === 0
+    ? EMPTY_SNAPSHOT
+    : { items, votes, matters };
+}
+
+type BodyResult = {
+  readonly body: RecordsBodyEntry;
+  readonly status: LocalBodyStatusRow;
+  readonly rows: BodyRows;
+  readonly snapshot: ClientSnapshot;
+  /** The body's version map and selection to write after the output; null to leave them as they are. */
+  readonly stateObjects: {
+    readonly versionMap: readonly VersionMapRow[];
+    readonly selection: readonly SelectionRow[];
+  } | null;
+  /** The client's state entry to write; null when the client was not run. */
+  readonly clientState: ClientState | null;
+  readonly counts: Readonly<Record<string, number>>;
+};
+
+function statusRow(
+  body: RecordsBodyEntry,
+  client: string,
+  state: ClientState | null,
+  status:
+    | { readonly status: 'ok' }
+    | { readonly status: 'failed'; readonly reason: NonNullable<LocalBodyStatusRow['reason']> },
+  counts: Readonly<Record<string, number>>,
+  unknownValues: readonly string[],
+): LocalBodyStatusRow {
+  return LocalBodyStatusRowSchema.parse({
+    body_key: body.key,
+    client,
+    source: body.source,
+    status: status.status,
+    reason: status.status === 'ok' ? null : status.reason,
+    main_body_id: state?.main_body_id ?? null,
+    last_event_on: state?.last_event_on ?? null,
+    processed_on: state?.processed_on ?? null,
+    backfill_before: state?.backfill_before ?? null,
+    backfill_done: state?.backfill_done ?? false,
+    counts,
+    unknown_values: [...unknownValues],
+  });
+}
+
+/** Reads each matter text of the snapshot from the text cache, by its SHA-256. */
+async function cachedTexts(
+  ctx: RunContext,
+  snapshot: ClientSnapshot,
+  counts: Record<string, number>,
+): Promise<Map<string, string>> {
+  const texts = new Map<string, string>();
+  for (const matter of snapshot.matters) {
+    const sha = matter.full_text_sha256;
+    if (sha === null || texts.has(sha)) continue;
+    const bytes = await ctx.bucket.getBytes(bucketKeys.textCache(sha));
+    if (bytes === null) {
+      bump(counts, 'text_cache_missing');
+      continue;
+    }
+    texts.set(sha, gunzipSync(bytes).toString('utf8'));
+  }
+  return texts;
+}
+
+/** Service rows keyed by person: each linked name's rows re-keyed, one span per person. */
+function serviceByPerson(
+  bodyKey: string,
+  service: readonly RecordsMemberServiceRow[],
+  linkedNames: ReadonlyMap<string, string>,
+): RecordsMemberServiceRow[] {
+  const byPerson = new Map<string, RecordsMemberServiceRow>();
+  for (const row of service) {
+    const person = linkedNames.get(row.person_key);
+    if (person === undefined) continue;
+    const had = byPerson.get(person);
+    if (had === undefined) {
+      byPerson.set(person, { ...row, body_key: bodyKey, person_key: person });
+      continue;
+    }
+    const last =
+      had.last_day === null || row.last_day === null
+        ? null
+        : had.last_day > row.last_day
+          ? had.last_day
+          : row.last_day;
+    byPerson.set(person, {
+      ...had,
+      first_day: row.first_day < had.first_day ? row.first_day : had.first_day,
+      last_day: last,
+    });
+  }
+  return [...byPerson.values()]
+    .map((row) => RecordsMemberServiceRowSchema.parse(row))
+    .sort((a, b) => byteOrder(a.person_key, b.person_key));
+}
+
+/** Step 5: the derived rows of a body whose head pass completed in this run. */
+async function deriveBody(
+  ctx: RunContext,
+  files: LoadedRecordsFiles,
+  people: PeopleFacts,
+  body: RecordsBodyEntry,
+  client: LegistarClientEntry,
+  run: ClientRun,
+): Promise<BodyResult> {
+  const counts: Record<string, number> = {};
+  addCounts(counts, run.counts);
+  // (a) the matter texts from the text cache
+  const texts = await cachedTexts(ctx, run.snapshot, counts);
+  // (b) the derived rows
+  const rows = buildLocalBodyRows({
+    body,
+    client,
+    snapshot: run.snapshot,
+    salience: files.localSalience ?? [],
+    officeRecords: run.officeRecords,
+    texts,
+    checkedAt: ctx.now.toISOString(),
+  });
+  addCounts(counts, rows.counts);
+  // (c) each tag document to the text cache, before the output's `_meta.json`
+  for (const doc of rows.tagDocuments) {
+    await storeText(ctx.bucket, doc.text);
+  }
+  // (d) who the body allows: its current holders and its reviewed earlier-office persons
+  const holders = people.currentOffices({
+    officeTypeIds: body.office_type_ids,
+    state: body.state,
+    jurisdiction: body.jurisdiction,
+  });
+  const allowed = new Set(holders.keys());
+  for (const link of reviewedPriorOffice(files.priorOffice)) {
+    if (link.body === body.key) allowed.add(link.person);
+  }
+  // (e) member votes through the state's alias table only
+  const slug = client.client;
+  const kept = new Set(rows.rollCalls.map((row) => row.source_key));
+  const rollCallKeyOf = (itemId: string): string | null => {
+    const key = localRollCallKey(slug, itemId);
+    return kept.has(key) ? key : null;
+  };
+  const aliases = body.state === null ? null : (files.aliases.get(body.state) ?? null);
+  const linked = linkLocalVotes({
+    bodyKey: body.key,
+    votes: run.snapshot.votes,
+    rollCallKeyOf,
+    aliases,
+    allowed,
+  });
+  addCounts(counts, linked.counts);
+  // (f) service re-keyed from source name to person
+  const service = serviceByPerson(body.key, rows.service, linked.linkedNames);
+  // (g) the person-match queue of every unlinked name
+  const unlinked = new Map<string, { personId: string | null; votes: number }>();
+  for (const vote of run.snapshot.votes) {
+    if (rollCallKeyOf(vote.item_id) === null || localOption(vote.value) === null) continue;
+    const name = aliasNameKey(vote.person_name);
+    if (linked.linkedNames.has(name)) continue;
+    const had = unlinked.get(name) ?? { personId: null, votes: 0 };
+    unlinked.set(name, { personId: had.personId ?? vote.person_id, votes: had.votes + 1 });
+  }
+  const serviceOf = new Map(rows.service.map((row) => [row.person_key, row]));
+  const personMatches = proposeLocalMatches({
+    bodyKey: body.key,
+    unlinked: [...unlinked.entries()].map(([name, entry]) => {
+      const span = serviceOf.get(name);
+      return {
+        name,
+        personId: entry.personId,
+        votes: entry.votes,
+        service: { from: span?.first_day ?? null, to: span?.last_day ?? null },
+      };
+    }),
+    holders: [...holders.entries()].map(([person, office]) => ({
+      person,
+      office,
+      name: people.nameOf(person),
+    })),
+  });
+  return {
+    body,
+    status: statusRow(body, slug, run.state, { status: 'ok' }, counts, rows.unknownValues),
+    rows: {
+      rollCalls: rows.rollCalls,
+      memberVotes: linked.memberVotes,
+      service,
+      measures: rows.measures,
+      versions: rows.versions,
+      selection: rows.selection,
+      personMatches,
+    },
+    snapshot: run.snapshot,
+    stateObjects: { versionMap: rows.versionMap, selection: rows.selection },
+    clientState: run.state,
+    counts,
+  };
+}
+
+// --- the run ---
+
+type Work = {
+  readonly body: RecordsBodyEntry;
+  readonly client: LegistarClientEntry | null;
+  readonly input: ClientInput | null;
+  run: ClientRun | null;
+};
+
+/** The host each client's reader requests, for the run's requests per host. */
+function hostOf(body: RecordsBodyEntry, slug: string): string | null {
+  switch (body.source) {
+    case 'legistar':
+      return LEGISTAR_HOST;
+    case 'civicclerk': {
+      const tenant = Object.hasOwn(CIVICCLERK_TENANTS, slug) ? CIVICCLERK_TENANTS[slug] : undefined;
+      return tenant === undefined ? null : civicclerkHost(tenant);
+    }
+    case 'socrata': {
+      const set = Object.hasOwn(SOCRATA_SETS, slug) ? SOCRATA_SETS[slug] : undefined;
+      return set === undefined ? null : new URL(set.resourceUrl).host;
+    }
+    case 'voteview':
+    case 'openstates':
+    case 'none':
+      return null;
+  }
+}
+
+/** The matters to read texts for: those the body's rows select on the current snapshot, newest vote first. */
+function selectedMatters(
+  ctx: RunContext,
+  files: LoadedRecordsFiles,
+  work: Work,
+  run: ClientRun,
+): { matterId: string; version: string | null }[] {
+  if (work.client === null) return [];
+  const rows = buildLocalBodyRows({
+    body: work.body,
+    client: work.client,
+    snapshot: run.snapshot,
+    salience: files.localSalience ?? [],
+    officeRecords: run.officeRecords,
+    texts: new Map(),
+    checkedAt: ctx.now.toISOString(),
+  });
+  const selected = new Set(
+    rows.selection.filter((row) => row.selected).map((row) => row.measure_key),
+  );
+  const versionOf = new Map(run.snapshot.items.map((item) => [item.item_id, item.matter_version]));
+  const seen = new Set<string>();
+  const out: { matterId: string; version: string | null }[] = [];
+  const newestFirst = [...rows.rollCalls].sort(
+    (a, b) => byteOrder(b.vote_date, a.vote_date) || byteOrder(b.source_key, a.source_key),
+  );
+  for (const rollCall of newestFirst) {
+    if (rollCall.measure_key === null || !selected.has(rollCall.measure_key)) continue;
+    const matterId = localMatterIdOf(rollCall.measure_key);
+    const itemId = localItemIdOf(rollCall.source_key);
+    if (matterId === null || itemId === null) continue;
+    const version = versionOf.get(itemId) ?? null;
+    const key = `${matterId}\u0000${version ?? ''}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ matterId, version });
+  }
+  return out;
+}
+
+/** Step 4 and 5: one body's result from its run, or from the previous output when it is kept. */
+async function bodyResult(
+  ctx: RunContext,
+  files: LoadedRecordsFiles,
+  people: PeopleFacts,
+  previous: Previous | undefined,
+  work: Work,
+): Promise<BodyResult> {
+  const { body } = work;
+  const slug = body.legistar_client ?? '';
+  const prior = previousRows(previous?.output ?? null, body.key);
+  if (body.coverage !== 'votes') {
+    // Not fetched; PIPE-records-bodies keeps its coverage.
+    return {
+      body,
+      status: statusRow(body, slug, null, { status: 'ok' }, {}, []),
+      rows: NO_ROWS,
+      snapshot: previousSnapshot(previous, slug),
+      stateObjects: null,
+      clientState: null,
+      counts: {},
+    };
+  }
+  const run = work.run;
+  if (work.client === null || run === null) {
+    const counts = { client_missing: 1 };
+    return {
+      body,
+      status: statusRow(
+        body,
+        slug,
+        null,
+        { status: 'failed', reason: 'adapter_error' },
+        counts,
+        [],
+      ),
+      rows: NO_ROWS,
+      snapshot: previousSnapshot(previous, slug),
+      stateObjects: { versionMap: [], selection: [] },
+      clientState: null,
+      counts,
+    };
+  }
+  const failed = (reason: NonNullable<LocalBodyStatusRow['reason']>): BodyResult => ({
+    body,
+    status: statusRow(body, slug, run.state, { status: 'failed', reason }, run.counts, []),
+    rows: NO_ROWS,
+    // The snapshot stays in the output, so a recovered client needs no new backfill.
+    snapshot: run.snapshot,
+    stateObjects: { versionMap: [], selection: [] },
+    clientState: run.state,
+    counts: run.counts,
+  });
+  if (run.status === 'failed') {
+    return failed(run.reason ?? 'adapter_error');
+  }
+  if (!run.headCompleted) {
+    const processed = run.state.processed_on;
+    if (processed === null || processed < addDays(ctx.today, -LOCAL_REFRESH_MAX_DAYS)) {
+      return failed('not_refreshed');
+    }
+    // Refreshed recently enough: the previous status and rows are kept unchanged.
+    const kept = previous?.output?.bodyStatus.find((row) => row.body_key === body.key);
+    return {
+      body,
+      status: kept ?? statusRow(body, slug, run.state, { status: 'ok' }, run.counts, []),
+      rows: prior,
+      snapshot: run.snapshot,
+      stateObjects: null,
+      clientState: run.state,
+      counts: run.counts,
+    };
+  }
+  return deriveBody(ctx, files, people, body, work.client, run);
+}
+
+function sortBy<T>(rows: T[], key: (row: T) => string): T[] {
+  return rows.sort((a, b) => byteOrder(key(a), key(b)));
+}
+
+type StateResult = {
+  readonly state: string;
+  readonly bodies: readonly BodyResult[];
+};
+
+/** The stage's `stage.done` counts of one state. */
+function stateCounts(result: StateResult): Record<string, number> {
+  const counts: Record<string, number> = {
+    clients: 0,
+    ok: 0,
+    failed: 0,
+    items: 0,
+    roll_calls: 0,
+    selected: 0,
+    texts_fetched: 0,
+    names_linked: 0,
+    names_unlinked: 0,
+  };
+  for (const entry of result.bodies) {
+    if (entry.body.coverage === 'votes') bump(counts, 'clients');
+    bump(counts, entry.status.status === 'ok' ? 'ok' : 'failed');
+    bump(counts, 'items', entry.snapshot.items.length);
+    bump(counts, 'roll_calls', entry.rows.rollCalls.length);
+    bump(counts, 'selected', entry.rows.selection.filter((row) => row.selected).length);
+    bump(counts, 'texts_fetched', entry.counts['texts_fetched'] ?? 0);
+    bump(counts, 'names_linked', entry.counts['names_linked'] ?? 0);
+    bump(counts, 'names_unlinked', entry.counts['names_unlinked'] ?? 0);
+  }
+  return counts;
+}
+
+/** Hosts of the source links written, for the report. */
+function sourceHosts(result: StateResult): string[] {
+  const hosts = new Set<string>();
+  const add = (url: string | null): void => {
+    if (url !== null) hosts.add(new URL(url).hostname.toLowerCase());
+  };
+  for (const entry of result.bodies) {
+    for (const row of entry.rows.rollCalls) add(row.source_url);
+    for (const row of entry.rows.measures) add(row.source_url);
+    for (const row of entry.rows.versions) add(row.source_url);
+  }
+  return [...hosts].sort(byteOrder).slice(0, 50);
+}
+
+/** The files of one state's output, in the order they are written. */
+const WRITTEN_FILES = [
+  RECORDS_INGEST_FILES.sourceItems,
+  RECORDS_INGEST_FILES.sourceVotes,
+  RECORDS_INGEST_FILES.sourceMatters,
+  RECORDS_INGEST_FILES.rollCalls,
+  RECORDS_INGEST_FILES.memberVotes,
+  RECORDS_INGEST_FILES.members,
+  RECORDS_INGEST_FILES.measures,
+  RECORDS_INGEST_FILES.versions,
+  RECORDS_INGEST_FILES.selection,
+  RECORDS_INGEST_FILES.bodyStatus,
+  RECORDS_INGEST_FILES.personMatches,
+] as const;
+
+/** Writes one state's files (step 6), `_meta.json` by the runner last. */
+function localModule(
+  results: ReadonlyMap<string, StateResult>,
+  run: { readonly budgetExhausted: 0 | 1; readonly requests: Readonly<Record<string, number>> },
+): StageModule {
+  return {
+    id: LOCAL_STAGE,
+    milestone: 16,
+    // A client's failure is not a failed check: the state's output is written with that body
+    // failed, so no last good output carries stale rows (PIPE-records-legistar step 5).
+    blockingChecks: [],
+    states: () => Promise.resolve([...results.keys()]),
+    async run(ctx, state, opts): Promise<StageResult> {
+      const result = results.get(state);
+      if (result === undefined) {
+        return { files: [], checks: [], datasets: {}, skipped: true };
+      }
+      const all = <T>(pick: (entry: BodyResult) => readonly T[]): T[] =>
+        result.bodies.flatMap((entry) => [...pick(entry)]);
+      const f = RECORDS_INGEST_FILES;
+      const out = opts.out;
+      const files = [
+        await writeRecordsRows(
+          out,
+          f.sourceItems,
+          LocalSourceItemRowSchema,
+          sortBy(
+            all((e) => e.snapshot.items),
+            (r) => `${r.client}\u0000${r.event_date}\u0000${r.item_id.padStart(15, '0')}`,
+          ),
+        ),
+        await writeRecordsRows(
+          out,
+          f.sourceVotes,
+          LocalSourceVoteRowSchema,
+          sortBy(
+            all((e) => e.snapshot.votes),
+            (r) =>
+              `${r.client}\u0000${r.item_id.padStart(15, '0')}\u0000${r.person_name}\u0000${r.person_id ?? ''}`,
+          ),
+        ),
+        await writeRecordsRows(
+          out,
+          f.sourceMatters,
+          LocalSourceMatterRowSchema,
+          sortBy(
+            all((e) => e.snapshot.matters),
+            (r) => `${r.client}\u0000${r.matter_id.padStart(15, '0')}\u0000${r.version ?? ''}`,
+          ),
+        ),
+        await writeRecordsRows(
+          out,
+          f.rollCalls,
+          RecordsRollCallRowSchema,
+          sortBy(
+            all((e) => e.rows.rollCalls),
+            (r) => r.source_key,
+          ),
+        ),
+        await writeRecordsRows(
+          out,
+          f.memberVotes,
+          RecordsMemberVoteRowSchema,
+          sortBy(
+            all((e) => e.rows.memberVotes),
+            (r) => r.source_key,
+          ),
+        ),
+        await writeRecordsRows(
+          out,
+          f.members,
+          RecordsMemberServiceRowSchema,
+          sortBy(
+            all((e) => e.rows.service),
+            (r) => `${r.body_key}\u0000${r.person_key}`,
+          ),
+        ),
+        await writeRecordsRows(
+          out,
+          f.measures,
+          RecordsMeasureRowSchema,
+          sortBy(
+            all((e) => e.rows.measures),
+            (r) => r.source_key,
+          ),
+        ),
+        await writeRecordsRows(
+          out,
+          f.versions,
+          RecordsVersionRowSchema,
+          sortBy(
+            all((e) => e.rows.versions),
+            (r) => r.source_key,
+          ),
+        ),
+        await writeRecordsRows(
+          out,
+          f.selection,
+          SelectionRowSchema,
+          sortBy(
+            all((e) => e.rows.selection),
+            (r) => `${r.body_key}\u0000${r.measure_key}`,
+          ),
+        ),
+        await writeRecordsRows(
+          out,
+          f.bodyStatus,
+          LocalBodyStatusRowSchema,
+          sortBy(
+            result.bodies.map((e) => e.status),
+            (r) => r.body_key,
+          ),
+        ),
+        await writeRecordsRows(
+          out,
+          f.personMatches,
+          PersonMatchProposalRowSchema,
+          sortBy(
+            all((e) => e.rows.personMatches),
+            (r) => `${r.body_key}\u0000${r.source_name}`,
+          ),
+        ),
+      ];
+      const counts = stateCounts(result);
+      const linked = counts['names_linked'] ?? 0;
+      const unlinked = counts['names_unlinked'] ?? 0;
+      const report: RecordsIngestReport = {
+        stage: LOCAL_STAGE,
+        scope: state,
+        run_id: ctx.runId.slice(0, 80),
+        transport: 'fetch',
+        counts: { ...counts, budget_exhausted: run.budgetExhausted },
+        rates: linked + unlinked === 0 ? {} : { names_linked_share: linked / (linked + unlinked) },
+        source_hosts: sourceHosts(result),
+        fallbacks: [],
+        senate_lis: null,
+      };
+      await writeIngestReport(out, report);
+      ctx.log.info('stage.done', {
+        stage: LOCAL_STAGE,
+        state,
+        ...counts,
+        requests: run.requests,
+        budget_exhausted: run.budgetExhausted,
+      });
+      return {
+        files: files.map((file, i) => ({
+          name: WRITTEN_FILES[i] ?? '',
+          rows: file.rows,
+          sha256: file.sha256,
+        })),
+        checks: [],
+        datasets: {},
+      };
+    },
+    async afterCommit(ctx, state) {
+      const result = results.get(state);
+      if (result === undefined) return;
+      for (const entry of result.bodies) {
+        if (entry.stateObjects === null) continue;
+        await writeRecordsState(
+          ctx,
+          localVersionMapKey(entry.body.key),
+          entry.stateObjects.versionMap,
+          VersionMapRowSchema,
+        );
+        await writeRecordsState(
+          ctx,
+          localSelectionKey(entry.body.key),
+          entry.stateObjects.selection,
+          SelectionRowSchema,
+        );
+      }
+    },
+  };
+}
+
+/**
+ * Stage `s13-records-local` for `opts.states` (`all`: every state with a local body): inputs, the
+ * bodies in `sort` order, every client's head pass, then the backfills, then the selected matters'
+ * texts inside one request budget per host; each body's status and derived rows; per state the
+ * output (`_meta.json` last), then its version maps and selections; last the client state, for
+ * the clients of the states whose output was committed. Throws LocalScopeError for a named state
+ * with no local body, the people reader's FullBundleMissingError with no published full bundle,
+ * and DataFileError for an invalid data file, each before any request. A state whose output fails
+ * to write keeps its last good output and fails its check.
+ */
+export async function runRecordsLocal(
+  ctx: RunContext,
+  opts: LocalRunOptions,
+): Promise<StageResult> {
+  // 1. Inputs.
+  const files = opts.files ?? loadRecordsFiles(repoRoot());
+  const planStates = localPlanStates(files);
+  const states = opts.states === 'all' ? planStates : [...new Set(opts.states)];
+  if (states.some((state) => !planStates.includes(state))) {
+    throw new LocalScopeError();
+  }
+  const people = await readPeopleFacts(ctx);
+  const clientsState = await readClientsState(ctx);
+  const previous = new Map<string, Previous>();
+  for (const state of states) previous.set(state, await readPrevious(ctx, state));
+
+  // 2. Bodies, in sort order.
+  const clientOf = new Map((files.legistarClients ?? []).map((entry) => [entry.client, entry]));
+  const works: Work[] = localBodies(files)
+    .filter((body) => body.state !== null && states.includes(body.state))
+    .map((body) => {
+      const slug = body.legistar_client ?? '';
+      const client = body.coverage === 'votes' ? (clientOf.get(slug) ?? null) : null;
+      const input: ClientInput | null =
+        client === null
+          ? null
+          : {
+              client,
+              body,
+              previous: previousSnapshot(previous.get(body.state ?? ''), slug),
+              state: clientsState.clients[slug] ?? null,
+            };
+      return { body, client, input, run: null };
+    });
+
+  // 3. Fetch: head passes, then backfills, then texts, inside one budget for the run.
+  const perHost = opts.requestBudget ?? LOCAL_RUN_REQUEST_BUDGET;
+  const budgeted = withRequestBudget(ctx, perHost);
+  for (const work of works) {
+    if (work.input !== null) work.run = await runClientHead(budgeted.ctx, work.input);
+  }
+  const backfillOrder = works
+    .filter((work) => work.input !== null && work.run?.headCompleted === true)
+    .sort((a, b) => {
+      const ab = a.run?.state.backfill_before ?? null;
+      const bb = b.run?.state.backfill_before ?? null;
+      if (ab === null && bb !== null) return -1;
+      if (ab !== null && bb === null) return 1;
+      return byteOrder(bb ?? '', ab ?? '') || a.body.sort - b.body.sort;
+    });
+  for (const work of backfillOrder) {
+    if (work.input !== null && work.run !== null) {
+      work.run = await runClientBackfill(budgeted.ctx, work.input, work.run);
+    }
+  }
+  for (const work of works) {
+    const run = work.run;
+    if (work.input === null || run === null || !run.headCompleted || run.status !== 'ok') continue;
+    const matters = selectedMatters(ctx, files, work, run);
+    if (matters.length > 0) {
+      work.run = await fetchSelectedTexts(budgeted.ctx, work.input, run, matters);
+    }
+  }
+  const budgetExhausted: 0 | 1 = works.some(
+    (work) => (work.run?.counts['budget_exhausted'] ?? 0) > 0,
+  )
+    ? 1
+    : 0;
+  const requests = requestsByHost(works, budgeted.budget, perHost);
+
+  // 4 and 5. Status and derived rows, per state in body order.
+  const results = new Map<string, StateResult>();
+  for (const state of states) {
+    const bodies: BodyResult[] = [];
+    for (const work of works.filter((entry) => entry.body.state === state)) {
+      bodies.push(await bodyResult(ctx, files, people, previous.get(state), work));
+    }
+    results.set(state, { state, bodies });
+  }
+
+  // 6. Write each state's output, then its version maps and selections; last the client state.
+  const { summaries } = await runStage(
+    localModule(results, { budgetExhausted, requests }),
+    ctx,
+    states,
+    {
+      dryRun: ctx.bucket.dryRun,
+    },
+  );
+  const committed = new Set(
+    summaries.filter((summary) => summary.status === 'done').map((summary) => summary.state),
+  );
+  if (committed.size > 0) {
+    const next: LegistarClientsState = { version: 1, clients: { ...clientsState.clients } };
+    for (const state of committed) {
+      for (const entry of results.get(state)?.bodies ?? []) {
+        const slug = entry.body.legistar_client;
+        if (slug !== null && entry.clientState !== null) next.clients[slug] = entry.clientState;
+      }
+    }
+    await writeClientsState(ctx, next);
+  }
+  return {
+    files: summaries.flatMap((summary) => summary.files),
+    checks: summaries.map((summary) => ({
+      name: `local_output:${summary.state}`,
+      passed: summary.status !== 'failed',
+      detail: summary.status,
+    })),
+    datasets: {},
+  };
+}
+
+/** The run's requests to each host its clients use: the budget less what remains. */
+function requestsByHost(
+  works: readonly Work[],
+  budget: HostBudget,
+  perHost: number,
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const work of works) {
+    if (work.input === null) continue;
+    const host = hostOf(work.body, work.input.client.client);
+    if (host !== null) out[host] = perHost - budget.remaining(host);
+  }
+  return out;
+}
+
+/**
+ * The tag jobs of one body of an output: each version of a selected measure whose tag document is
+ * set, with the latest vote date of a roll call tied to it, sorted by version key.
+ */
+export function localTagJobs(output: LocalOutput, bodyKey: string): TagJob[] {
+  const prefix = `${bodyKey}:`;
+  const selected = new Set(
+    output.selection
+      .filter((row) => row.body_key === bodyKey && row.selected)
+      .map((row) => row.measure_key),
+  );
+  const lastVote = new Map<string, string>();
+  for (const row of output.rollCalls) {
+    if (row.body_key !== bodyKey || row.version_key === null) continue;
+    const had = lastVote.get(row.version_key);
+    if (had === undefined || row.vote_date > had) lastVote.set(row.version_key, row.vote_date);
+  }
+  return output.versions
+    .filter(
+      (row) =>
+        row.measure_key.startsWith(prefix) &&
+        selected.has(row.measure_key) &&
+        row.text_sha256 !== null &&
+        row.text_chars !== null,
+    )
+    .map((row) => ({
+      body: bodyKey,
+      versionKey: row.source_key,
+      textSha256: row.text_sha256 ?? '',
+      textChars: row.text_chars ?? 0,
+      lastVoteOn: lastVote.get(row.source_key) ?? null,
+    }))
+    .sort((a, b) => byteOrder(a.versionKey, b.versionKey));
+}

@@ -1,0 +1,9 @@
+{
+  "gate": "money_gate_12",
+  "state": "ZZ",
+  "file": "finance_filer_links",
+  "row": "openstates:ocd-person/zz-fixture-0002|ZZ:ZZ-F-200|2024",
+  "set": {
+    "person_key": "openstates:ocd-person/zz-fixture-0009"
+  }
+}

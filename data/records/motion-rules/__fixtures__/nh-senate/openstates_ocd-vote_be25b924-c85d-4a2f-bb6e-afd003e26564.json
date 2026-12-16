@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-23 04:13:28.264084+00",
+      "2024-12-13 08:19:29.859722+00",
+      "{}",
+      "ocd-vote/be25b924-c85d-4a2f-bb6e-afd003e26564",
+      "",
+      "Refer to Interim Study",
+      "{passage}",
+      "2024-02-21T00:00:00-05:00",
+      "pass",
+      "ocd-bill/12e73617-fcd5-4118-8944-24a9f30da8ab",
+      null,
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2024S19"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6b0ec0e5-5eb5-46e5-8a8a-88a90d2e9693",
+        "yes",
+        "14",
+        "ocd-vote/be25b924-c85d-4a2f-bb6e-afd003e26564"
+      ],
+      [
+        "14350257-6bd2-43e2-a7af-04b0d10071f4",
+        "no",
+        "10",
+        "ocd-vote/be25b924-c85d-4a2f-bb6e-afd003e26564"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-15 04:06:37.185578+00",
+      "2024-12-04 06:11:02.711564+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/12e73617-fcd5-4118-8944-24a9f30da8ab",
+      "SB 552",
+      "relative to lapse of funds from the education trust fund.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "2023-12-14",
+      "2024-02-21",
+      "Refer to Interim Study, RC 14Y-10N, MA; 02/21/2024;  SJ 5",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "33daa959-9100-4e40-93d0-b6335831a317",
+        "latest version",
+        "",
+        "ocd-bill/12e73617-fcd5-4118-8944-24a9f30da8ab",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

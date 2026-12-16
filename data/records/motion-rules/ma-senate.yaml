@@ -1,0 +1,36 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: ma-senate
+version: '2026.1'
+rules:
+  - id: ma-senate-question-on-adoption-of-the-amendment
+    match: { question_pattern: '^.*\bthe question on adoption of the amendment$' }
+    kind: amendment
+  - id: ma-senate-adoption-of-the-amendment
+    match: { question_pattern: '^Adoption of the amendment(?: \d+)?$' }
+    kind: amendment
+  - id: ma-senate-question-on-suspension-of-the-rules
+    match: { question_pattern: '^.*\bthe question on suspension of the rules$' }
+    kind: procedure
+  - id: ma-senate-ruling-of-the-chair
+    match: { question_pattern: '^Whether the ruling of the chair would stand$' }
+    kind: procedure
+  - id: ma-senate-acceptance-of-a-report-as-amended
+    match: { question_pattern: '^Acceptance of the report,? as amended,?$' }
+    kind: procedure
+  - id: ma-senate-question-on-passing-to-be-engrossed
+    match: { question_pattern: '^.*\bthe question on passing the bill to be engrossed$' }
+    kind: passage
+  - id: ma-senate-passing-to-be-engrossed
+    match: { question_pattern: '^Passing the bill to be engrossed,?$' }
+    kind: passage
+  - id: ma-senate-passing-to-be-enacted
+    match: { question_pattern: '^Passing (?:it|the bill) to be enacted$' }
+    kind: passage
+  - id: ma-senate-acceptance-of-conference-report
+    match: { question_pattern: '^Acceptance of the report of the committee of conference$' }
+    kind: passage
+  - id: ma-senate-adoption-of-the-resolutions
+    match: { question_pattern: '^Adoption of the resolutions$' }
+    kind: passage
+default: unknown

@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-03 12:39:25.823623+00",
+      "2023-03-03 12:39:25.823638+00",
+      "{}",
+      "ocd-vote/a82f76ea-f6ba-4ff7-89b4-ad6f450df585",
+      "52",
+      "House Conference Committee - Final Passage",
+      "{passage}",
+      "2023-03-02",
+      "pass",
+      "ocd-bill/b63e26f9-b3a0-4d1f-ad68-bdfad23b9e94",
+      null,
+      "ac859f40-840f-4d9e-a27e-56b652fa14c0",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f8023fa2-5d4d-4d65-a8f6-c2921f429013",
+        "yes",
+        "57",
+        "ocd-vote/a82f76ea-f6ba-4ff7-89b4-ad6f450df585"
+      ],
+      [
+        "a500c45d-17a0-44dc-9b27-b1da295a5f5b",
+        "no",
+        "15",
+        "ocd-vote/a82f76ea-f6ba-4ff7-89b4-ad6f450df585"
+      ],
+      [
+        "83c3a82d-20f0-461d-9365-89c410b4b7f1",
+        "other",
+        "3",
+        "ocd-vote/a82f76ea-f6ba-4ff7-89b4-ad6f450df585"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-09 11:34:31.336687+00",
+      "2023-04-10 20:44:36.117552+00",
+      "{}",
+      "ocd-bill/b63e26f9-b3a0-4d1f-ad68-bdfad23b9e94",
+      "HB 425",
+      "H.B. 425 Energy Security Amendments",
+      "{bill}",
+      "{\"Attorney General\",Electricity,Energy,\"Government Operations (State Issues)\",\"Public Utilities\",\"Public Utilities and Technology\"}",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "ac859f40-840f-4d9e-a27e-56b652fa14c0",
+      "2023-02-08",
+      "2023-03-14",
+      "Governor Signed",
+      "2023-03-03",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "106f0f6f-8de3-466f-8407-739bf282a47a",
+        "Introduced",
+        "",
+        "ocd-bill/b63e26f9-b3a0-4d1f-ad68-bdfad23b9e94",
+        "{}",
+        ""
+      ],
+      [
+        "42c4a847-c687-4025-9f2a-69ec9a3e4a4b",
+        "Amended",
+        "",
+        "ocd-bill/b63e26f9-b3a0-4d1f-ad68-bdfad23b9e94",
+        "{}",
+        ""
+      ],
+      [
+        "dbc0b868-691f-4d70-9673-d4ff37cffe02",
+        "Enrolled",
+        "",
+        "ocd-bill/b63e26f9-b3a0-4d1f-ad68-bdfad23b9e94",
+        "{}",
+        ""
+      ],
+      [
+        "573dde47-b929-4622-9386-4adddd0163ff",
+        "Conference Committee Report 1",
+        "",
+        "ocd-bill/b63e26f9-b3a0-4d1f-ad68-bdfad23b9e94",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

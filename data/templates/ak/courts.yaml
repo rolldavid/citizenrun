@@ -1,0 +1,173 @@
+schema_version: 1
+state: 'AK'
+statewide:
+  - key: 'supreme-court-justice'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Justice of the Alaska Supreme Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.010&secEnd=22.05.200'
+        quote: 'The supreme court is a court of record and consists of five justices including the chief justice.'
+        citation: 'AS 22.05.020(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.35.010&secEnd=15.35.140'
+      quote: 'If approved, the justice shall thereafter be subject to approval or rejection in a like manner every tenth year.'
+      citation: 'AS 15.35.030'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.010&secEnd=22.05.200'
+        quote: 'The office of a supreme court justice, including the office of chief justice, becomes vacant 90 days after the election at which the justice is rejected by a majority of those voting on the question or for which the justice fails to file a declaration of candidacy.'
+        citation: 'AS 22.05.080(b)'
+      comparison: 'at_least'
+    schedule: 'ak_court_retention'
+    track_set: 'ak_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.15.010&secEnd=15.15.070'
+      quote: 'A nonpartisan ballot shall be designed for each judicial district in which a justice or judge is seeking retention in office.'
+      citation: 'AS 15.15.030(10)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States and of the state'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.010&secEnd=22.05.200'
+        quote: 'A justice of the supreme court shall be a citizen of the United States and of the state, a resident of the state for five years immediately preceding appointment, have been engaged for not less than eight years immediately preceding appointment in the active practice of law, and at the time of appointment be licensed to practice law in the state.'
+        citation: 'AS 22.05.070'
+      - kind: 'residency'
+        value: 'a resident of the state for five years immediately preceding appointment'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.010&secEnd=22.05.200'
+        quote: 'A justice of the supreme court shall be a citizen of the United States and of the state, a resident of the state for five years immediately preceding appointment, have been engaged for not less than eight years immediately preceding appointment in the active practice of law, and at the time of appointment be licensed to practice law in the state.'
+        citation: 'AS 22.05.070'
+      - kind: 'other'
+        value: 'engaged in the active practice of law for at least eight years immediately preceding appointment'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.010&secEnd=22.05.200'
+        quote: 'A justice of the supreme court shall be a citizen of the United States and of the state, a resident of the state for five years immediately preceding appointment, have been engaged for not less than eight years immediately preceding appointment in the active practice of law, and at the time of appointment be licensed to practice law in the state.'
+        citation: 'AS 22.05.070'
+      - kind: 'other'
+        value: 'licensed to practice law in the state at the time of appointment'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.010&secEnd=22.05.200'
+        quote: 'A justice of the supreme court shall be a citizen of the United States and of the state, a resident of the state for five years immediately preceding appointment, have been engaged for not less than eight years immediately preceding appointment in the active practice of law, and at the time of appointment be licensed to practice law in the state.'
+        citation: 'AS 22.05.070'
+      - kind: 'other'
+        value: 'appointed by the governor from two or more persons the judicial council nominates'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.010&secEnd=22.05.200'
+        quote: 'The governor shall fill a vacancy or appoint a successor to fill an impending vacancy in the office of supreme court justice within 45 days after receiving nominations from the judicial council, by appointing one of two or more persons nominated by the judicial council for each actual or impending vacancy.'
+        citation: 'AS 22.05.080(a)'
+      - kind: 'other'
+        value: 'a justice seeking retention files a declaration of candidacy for retention with the director no later than August 1 before the general election'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.35.010&secEnd=15.35.140'
+        quote: 'Each justice seeking retention in office shall file with the director a declaration of candidacy for retention no later than August 1 before the general election at which approval or rejection is requisite.'
+        citation: 'AS 15.35.040'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold office in a political party, or hold any other office or position of profit under the United States, the state or its political subdivisions'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.010&secEnd=22.05.200'
+        quote: 'A supreme court justice while holding office may not practice law, nor engage in the conduct of any other profession, vocation, or business for profit or compensation, which conduct would interfere with the performance of the judicial duties of the justice, nor may a justice hold office in a political party, or hold any other office or position of profit under the United States, the state, or its political subdivisions.'
+        citation: 'AS 22.05.130'
+      - kind: 'resign_to_run'
+        value: 'forfeits the judicial position on filing for another elective public office, other than delegate to a constitutional convention'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.010&secEnd=22.05.200'
+        quote: 'A supreme court justice filing for another elective public office other than delegate to a constitutional convention of this state or the United States forfeits the judicial position.'
+        citation: 'AS 22.05.130'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://courts.alaska.gov/judges/index.htm'
+  - key: 'court-of-appeals-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge of the Alaska Court of Appeals'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100'
+        quote: 'There is established the court of appeals, consisting of four judges.'
+        citation: 'AS 22.07.010'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.35.010&secEnd=15.35.140'
+      quote: 'If approved, the judge is thereafter subject to approval or rejection in a like manner every eighth year.'
+      citation: 'AS 15.35.053'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100'
+        quote: 'The office of a judge of the court of appeals becomes vacant 90 days after the election at which the judge is rejected by a majority of those voting on the question or for which the judge fails to file a declaration of candidacy.'
+        citation: 'AS 22.07.070(b)'
+      comparison: 'at_least'
+    schedule: 'ak_court_retention'
+    track_set: 'ak_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.15.010&secEnd=15.15.070'
+      quote: 'A nonpartisan ballot shall be designed for each judicial district in which a justice or judge is seeking retention in office.'
+      citation: 'AS 15.15.030(10)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen of the United States and of the state'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100'
+        quote: 'A judge of the court of appeals shall be a citizen of the United States and of the state, a resident of the state for five years immediately preceding appointment, have been engaged for not less than eight years immediately preceding appointment in the active practice of law, and at the time of appointment be licensed to practice law in the state.'
+        citation: 'AS 22.07.040'
+      - kind: 'residency'
+        value: 'a resident of the state for five years immediately preceding appointment'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100'
+        quote: 'A judge of the court of appeals shall be a citizen of the United States and of the state, a resident of the state for five years immediately preceding appointment, have been engaged for not less than eight years immediately preceding appointment in the active practice of law, and at the time of appointment be licensed to practice law in the state.'
+        citation: 'AS 22.07.040'
+      - kind: 'other'
+        value: 'engaged in the active practice of law for at least eight years immediately preceding appointment'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100'
+        quote: 'A judge of the court of appeals shall be a citizen of the United States and of the state, a resident of the state for five years immediately preceding appointment, have been engaged for not less than eight years immediately preceding appointment in the active practice of law, and at the time of appointment be licensed to practice law in the state.'
+        citation: 'AS 22.07.040'
+      - kind: 'other'
+        value: 'licensed to practice law in the state at the time of appointment'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100'
+        quote: 'A judge of the court of appeals shall be a citizen of the United States and of the state, a resident of the state for five years immediately preceding appointment, have been engaged for not less than eight years immediately preceding appointment in the active practice of law, and at the time of appointment be licensed to practice law in the state.'
+        citation: 'AS 22.07.040'
+      - kind: 'other'
+        value: 'appointed by the governor from two or more persons the judicial council nominates'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100'
+        quote: 'The governor shall fill a vacancy or appoint a successor to fill an impending vacancy in the office of judge of the court of appeals within 45 days after receiving nominations from the judicial council, by appointing one of two or more persons nominated by the council for each actual or impending vacancy.'
+        citation: 'AS 22.07.070(a)'
+      - kind: 'other'
+        value: 'a judge seeking retention files a declaration of candidacy for retention with the director no later than August 1 before the general election'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.35.010&secEnd=15.35.140'
+        quote: 'Each judge of the court of appeals seeking retention in office shall file with the director a declaration of candidacy for retention no later than August 1 before the general election at which approval or rejection is requisite.'
+        citation: 'AS 15.35.055'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold office in a political party, or hold any other office or position of profit under the United States, the state or its political subdivisions'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100'
+        quote: 'A judge of the court of appeals while holding office may not practice law, or engage in the conduct of any other profession, vocation, or business for profit or compensation, which conduct would interfere with the performance of the judicial duties of the judge, nor may a judge hold office in a political party, or hold any other office or position of profit under the United States, the state, or its political subdivisions.'
+        citation: 'AS 22.07.080'
+      - kind: 'resign_to_run'
+        value: 'forfeits the judicial position on filing for another elective public office, other than delegate to a constitutional convention'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100'
+        quote: 'A judge of the court of appeals filing for another elective public office other than delegate to a constitutional convention of this state or the United States forfeits the judicial position.'
+        citation: 'AS 22.07.080'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://courts.alaska.gov/judges/index.htm'

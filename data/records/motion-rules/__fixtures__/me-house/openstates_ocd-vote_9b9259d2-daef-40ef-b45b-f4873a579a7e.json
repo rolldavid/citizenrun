@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-30 07:17:39.972602+00",
+      "2026-10-17 07:24:18.995068+00",
+      "{}",
+      "ocd-vote/9b9259d2-daef-40ef-b45b-f4873a579a7e",
+      "H-RC 827",
+      "Move the Previous Question",
+      "{passage}",
+      "2026-04-29",
+      "fail",
+      "ocd-bill/e0930f46-6c93-4577-815f-9f2cbc8f6616",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280096138&chamber=House&serialnumber=827"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2a6731be-8b93-45fc-86b2-cdcb56eb7a7d",
+        "yes",
+        "65",
+        "ocd-vote/9b9259d2-daef-40ef-b45b-f4873a579a7e"
+      ],
+      [
+        "ab94dc26-77bc-4e18-bc65-2328b9fcd9fb",
+        "no",
+        "70",
+        "ocd-vote/9b9259d2-daef-40ef-b45b-f4873a579a7e"
+      ],
+      [
+        "00afe8b0-e89a-4be8-9593-85dce1c98322",
+        "other",
+        "15",
+        "ocd-vote/9b9259d2-daef-40ef-b45b-f4873a579a7e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-30 22:40:58.062255+00",
+      "2026-10-17 07:21:17.375337+00",
+      "{\"ld_number\": \"LD 307\"}",
+      "ocd-bill/e0930f46-6c93-4577-815f-9f2cbc8f6616",
+      "LD 307",
+      "An Act Regarding Energy, Utilities And Technology",
+      "{bill}",
+      "{\"ELECTRIC UTILITIES\",PLANNING,\"PROVISIONS REVISED\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-01-30",
+      "2026-04-29",
+      "ORDERED SENT FORTHWITH.",
+      "2026-04-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "069a310e-a200-414a-a925-d34aad31ae56",
+        "LD 307 HP 207",
+        "",
+        "ocd-bill/e0930f46-6c93-4577-815f-9f2cbc8f6616",
+        "{}",
+        ""
+      ],
+      [
+        "80123bab-33cf-463c-b4be-38761907efd3",
+        "Amendment C-A (H-881)",
+        "",
+        "ocd-bill/e0930f46-6c93-4577-815f-9f2cbc8f6616",
+        "{}",
+        "amendment"
+      ],
+      [
+        "fa20d2c9-194b-4a18-9210-f9157a3e90fd",
+        "Amendment H-B to C-A (H-1051)",
+        "",
+        "ocd-bill/e0930f46-6c93-4577-815f-9f2cbc8f6616",
+        "{}",
+        "amendment"
+      ],
+      [
+        "f5b32ff2-db0b-41e0-88df-1c85a095ecbe",
+        "Amendment C-B (H-882)",
+        "",
+        "ocd-bill/e0930f46-6c93-4577-815f-9f2cbc8f6616",
+        "{}",
+        "amendment"
+      ],
+      [
+        "84fc635a-e89f-48ed-b0a0-f053be4c60d6",
+        "Amendment H-A to C-A (H-969)",
+        "",
+        "ocd-bill/e0930f46-6c93-4577-815f-9f2cbc8f6616",
+        "{}",
+        "amendment"
+      ],
+      [
+        "df64602d-56e9-420f-b0d2-fb95e251cc9d",
+        "Amendment S-A to C-A (S-665)",
+        "",
+        "ocd-bill/e0930f46-6c93-4577-815f-9f2cbc8f6616",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

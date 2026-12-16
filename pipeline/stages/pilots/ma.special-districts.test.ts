@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { maRules } from '@citizenrun/rules/states/ma';
 import { maSpecialDistrictsPart } from '@citizenrun/rules/states/ma/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
@@ -22,6 +23,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ma', 'special-districts.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ma');
 const FIXTURE = join(
   repoRoot(),
   'pipeline',
@@ -241,5 +243,117 @@ describe('MA special-districts fragment', () => {
     for (const slug of keys) {
       expect(electionsOf(run, slug), slug).toEqual([]);
     }
+  });
+});
+
+// The statute pass on the merged template (D-942): the town housing authority members' powers from
+// M.G.L. c. 121B, §§ 7, 11 and 32, and their compensation left to each authority by c. 121B, § 7.
+// No section fixes a calendar day on which a member's term begins (c. 121B, § 5 counts five years
+// from the predecessor's expiration, and each town sets its own election day), so no term-start
+// case is written.
+describe('Massachusetts statute pass, special-district', () => {
+  const C121B = 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B';
+  const POWERS = [
+    {
+      power: 'rent-tenant-rules',
+      relevance: 2,
+      source_url: `${C121B}/Section32`,
+      quote:
+        'To this end, an authority shall fix the rents for dwelling units in its projects in accordance with regulations issued by the department',
+      citation: 'M.G.L. c. 121B, § 32',
+    },
+    {
+      power: 'public-employee-bargaining',
+      relevance: 3,
+      source_url: `${C121B}/Section7`,
+      quote:
+        'may employ counsel, an executive director who shall be ex officio secretary of the authority, a treasurer who may be a member of the authority and such other officers, agents and employees as it deems necessary or proper, and shall determine their qualifications, duties and compensation',
+      citation: 'M.G.L. c. 121B, § 7',
+    },
+    {
+      power: 'public-fund-investment',
+      relevance: 3,
+      source_url: `${C121B}/Section11`,
+      quote:
+        'To invest in securities legal for the investment of funds of savings banks any funds held by it and not required for immediate disbursement',
+      citation: 'M.G.L. c. 121B, § 11(i)',
+    },
+  ];
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: maRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function membersEntry() {
+    const block = merged.template.template.special_districts.find(
+      (b) => b.key === 'town-housing-authority',
+    );
+    const entry = block?.offices.find((o) => o.key === 'town-housing-authority-members');
+    if (entry === undefined) {
+      throw new Error('no town-housing-authority-members entry in the merged template');
+    }
+    return entry;
+  }
+
+  function members(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => !o.placeholder);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one housing authority board, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  function powerRows(slug: string) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    expect(membersEntry().powers).toEqual(POWERS);
+    for (const key of [BEDFORD_HOUSING, FALMOUTH_HOUSING]) {
+      const board = members(key);
+      expect(board.office_type_id, key).toBe('special-district-other');
+      // The expansion writes one row a power id, in power id order.
+      expect(powerRows(board.slug), key).toEqual(
+        POWERS.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort((a, b) =>
+          String(a[0]).localeCompare(String(b[0])),
+        ),
+      );
+    }
+  });
+
+  it('a placeholder district carries no powers', () => {
+    // A housing authority the town rule does not settle, a fire district and a water district take
+    // the placeholder office: no statute was read for their boards, and `special-district-other`
+    // has no national defaults (D-319).
+    for (const key of [BARNSTABLE_TOWN_HOUSING, HYANNIS_FIRE, CHELMSFORD_WATER]) {
+      const [office] = officesOf(merged, key);
+      expect(office?.placeholder, key).toBe(true);
+      expect(powerRows(office?.slug ?? ''), key).toEqual([]);
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // "A housing authority may compensate its members" (c. 121B, § 7) within the section's daily
+    // and yearly caps: each authority sets the pay, so the entry is `{ local: true }` and no amount
+    // is stored as pay (D-317). No section fixes when a term begins.
+    expect(membersEntry().pay).toEqual({ local: true });
+    expect(membersEntry().term_start).toBeNull();
+    const board = members(BEDFORD_HOUSING);
+    expect([
+      board.pay_kind,
+      board.pay_amount_cents,
+      board.pay_period,
+      board.pay_annual_cents,
+    ]).toEqual([null, null, null, null]);
   });
 });

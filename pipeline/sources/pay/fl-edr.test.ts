@@ -167,8 +167,7 @@ describe('flEdrRecords', () => {
 describe('flEdrRegister', () => {
   const PDF_KEY = bucketKeys.dataset(FL_EDR_DATASET, '2026', 'finsal26.pdf');
 
-  async function stored(edition = '2026') {
-    const run = scriptedRun(() => undefined);
+  async function stored(edition = '2026', run = scriptedRun(() => undefined)) {
     await run.bucket.putBytes(
       bucketKeys.dataset(FL_EDR_DATASET, edition, flEdrFile(Number(edition))),
       pdfBytes,
@@ -208,6 +207,20 @@ describe('flEdrRegister', () => {
     expect(await collect(flEdrRegister.rows(ctx, 'GA', buildUnitIndex([], 'GA')))).toEqual([]);
   });
 
+  it('reads every stored edition from fiscal year 2017-18 and none before it', async () => {
+    const run = await stored('2026');
+    // A report stored under fiscal year 2016-17 would refuse its edition if it were read.
+    await stored('2016', run);
+    const records = await collect(flEdrRegister.rows(run.ctx, 'FL', buildUnitIndex([], 'FL')));
+    expect(records).toHaveLength(47 * 6 + 39);
+    expect(new Set(records.map((record) => record.year))).toEqual(new Set([2026]));
+    // The same report stored under 2025 is read, and refused for its fiscal year.
+    await stored('2025', run);
+    await expect(
+      collect(flEdrRegister.rows(run.ctx, 'FL', buildUnitIndex([], 'FL'))),
+    ).rejects.toThrow(FlEdrLayoutError);
+  });
+
   it('gives nothing before any edition is stored', async () => {
     const { ctx } = scriptedRun(() => undefined);
     expect(await collect(flEdrRegister.rows(ctx, 'FL', buildUnitIndex([], 'FL')))).toEqual([]);
@@ -220,7 +233,7 @@ describe('flEdrRegister', () => {
     );
   });
 
-  it('fetches this year’s report, and last year’s while this year’s is not published', async () => {
+  it('fetches every report from fiscal year 2017-18 to this year’s, giving the newest stored', async () => {
     const answer = {
       kind: 'body' as const,
       contentType: 'application/pdf',
@@ -234,18 +247,17 @@ describe('flEdrRegister', () => {
       edition: '2026',
       source_url: URL_2026,
     });
-    expect(now.fetcher.requests.map((request) => request.url)).toEqual([URL_2026]);
-    expect(now.fetcher.requests[0]?.req.class).toBe('dataset');
+    const through = (last: number) =>
+      Array.from({ length: last - 2017 + 1 }, (_, i) => flEdrUrl(2017 + i));
+    expect(now.fetcher.requests.map((request) => request.url)).toEqual(through(2026));
+    expect(now.fetcher.requests.every((request) => request.req.class === 'dataset')).toBe(true);
 
     const spring = scriptedRun(
       (url) => (url === URL_2026 ? answer : undefined),
       new Date('2027-03-01T12:00:00Z'),
     );
     await expect(flEdrRegister.fetch(spring.ctx)).resolves.toMatchObject({ edition: '2026' });
-    expect(spring.fetcher.requests.map((request) => request.url)).toEqual([
-      flEdrUrl(2027),
-      URL_2026,
-    ]);
+    expect(spring.fetcher.requests.map((request) => request.url)).toEqual(through(2027));
 
     const none = scriptedRun(() => undefined, new Date('2027-03-01T12:00:00Z'));
     await expect(flEdrRegister.fetch(none.ctx)).resolves.toBeNull();

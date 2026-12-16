@@ -41,9 +41,32 @@ government_types:
           source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
           quote: 'There shall be elected at each general election, on a nonpartisan basis, the following officers:'
           citation: 'Iowa Code § 39.21'
-        powers: []
-        # 176A states no pay for council members.
-        pay: null
+        # D-942: the council's powers (176A.8, 176A.10). The term start of 176A.7(1) (the first
+        # day of January that is not a Sunday or legal holiday) has no TermStartRuleSchema form:
+        # not written.
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/176A.pdf'
+            quote: 'The extension council of each extension district shall, at a meeting held before April 30, estimate the amount of money required to be raised by taxation for financing the county agricultural extension education program authorized in this chapter.'
+            citation: 'Iowa Code § 176A.10(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/176A.pdf'
+            quote: 'to employ such other personnel as it shall determine necessary for the conduct of the business of the extension district, and to fix the compensation for all such personnel in cooperation with the extension service and in accordance with the memorandum of understanding entered into with such extension service.'
+            citation: 'Iowa Code § 176A.8(5)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/176A.pdf'
+            quote: 'The treasurer of the extension council with the approval of the council may invest agricultural extension education funds retained by the council and not needed for current expenses in the manner authorized for treasurers of political subdivisions under section 12C.1.'
+            citation: 'Iowa Code § 176A.8(13)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.legis.iowa.gov/docs/code/176A.pdf'
+          quote: 'Members of the council shall serve without compensation, but may receive actual and necessary expenses'
+          citation: 'Iowa Code § 176A.9(6)'
         pay_range: null
         benefits: null
         eligibility:
@@ -99,8 +122,31 @@ government_types:
           source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
           quote: 'The election of hospital trustees whose offices are established by this chapter or chapter 145A or 347A shall take place at the general election on ballots which shall not reflect a nominee’s political affiliation.'
           citation: 'Iowa Code § 347.25(1)'
-        powers: []
-        pay: null
+        # D-942: cited on the entry; a placeholder office takes no powers and no pay (PIPE-expand
+        # step 2).
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'A board of hospital trustees’ duties shall include all of the following: 1. Engage in all activities necessary to manage, control, and govern the hospital unless otherwise prohibited under this chapter.'
+            citation: 'Iowa Code § 347.13(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'Fix the amount necessary for the improvement and maintenance of the hospital and for support of ambulance service during the ensuing fiscal year, and certify the amount to the county auditor before April 30 of each year, subject to any limitation in section 347.7.'
+            citation: 'Iowa Code § 347.13(12)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'Manage and control the hospital’s funds in accordance with chapter 540A. In addition to investments permitted under section 12B.10, county hospital investments may include common stocks.'
+            citation: 'Iowa Code § 347.13(7)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'A trustee shall not receive any compensation for services performed under this chapter, but a trustee shall be reimbursed for actual and necessary expenses incurred in the performance of the trustee’s duties.'
+          citation: 'Iowa Code § 347.19'
         pay_range: null
         benefits: null
         eligibility: []
@@ -170,8 +216,25 @@ special_districts:
         schedule: 'ia_district_local'
         track_set: 'ia_district_by_notice'
         partisan: null
-        powers: []
-        pay: null
+        # D-942: both listing units lie in counties the first levy sentence of 357.25 governs.
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/357.pdf'
+            quote: 'It is intended that the trustees may so operate the utility as will best serve the users, and they are expressly authorized to buy and sell water, to fix the rates to consumers and make all contracts reasonable or necessary to accomplish the purpose of this chapter'
+            citation: 'Iowa Code § 357.26'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/357.pdf'
+            quote: 'The trustees of a benefited water district located in a county with a population of two hundred fifty thousand or less shall have power to levy an annual tax not to exceed thirteen and one-half cents per thousand dollars of assessed value of all taxable property in the district, for the maintenance of the system.'
+            citation: 'Iowa Code § 357.25'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.legis.iowa.gov/docs/code/357.pdf'
+          quote: 'The trustees shall be allowed necessary expenses in the discharge of their duties, but shall not receive any salary.'
+          citation: 'Iowa Code § 357.25'
         pay_range: null
         benefits: null
         eligibility:
@@ -246,7 +309,14 @@ special_districts:
           source_url: 'https://www.legis.iowa.gov/docs/code/161A.pdf'
           quote: 'The governing body of each district shall consist of five commissioners elected on a nonpartisan basis for staggered four-year terms commencing on the first day of January that is not a Sunday or holiday following their election.'
           citation: 'Iowa Code § 161A.5(2)(a)'
-        powers: []
+        # D-942: the term start of 161A.5(2)(a) (the first day of January that is not a Sunday or
+        # holiday) has no TermStartRuleSchema form: not written.
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/161A.pdf'
+            quote: 'To carry out preventive and control measures within the district, including but not limited to crop rotations, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land, and the measures listed in section 161A.2'
+            citation: 'Iowa Code § 161A.7(1)(c)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -387,7 +457,12 @@ special_districts:
           source_url: 'https://www.legis.iowa.gov/docs/code/357H.pdf'
           quote: 'The election of trustees of a rural improvement zone shall take place at a special election on ballots which shall not reflect a nominee’s political affiliation.'
           citation: 'Iowa Code § 357H.6'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/357H.pdf'
+            quote: 'The board of trustees shall adjust the annual standby tax levy for each year to reflect the amount of revenues in the special fund and the amount of principal and interest which is due in that year.'
+            citation: 'Iowa Code § 357H.8(4)'
         pay:
           kind: 'none'
           amount_cents: 0

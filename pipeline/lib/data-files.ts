@@ -1,8 +1,12 @@
 // The source registers and override files under data/ (PIPE-data-registers): one strict schema and
 // one loader each.
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   BSearchSynonymSchema,
+  EXECUTIVE_RULE_KINDS,
+  ExecutiveRuleIdSchema,
+  ISSUE_IDS,
   IanaZoneSchema,
   IsoDateSchema,
   PartySchema,
@@ -31,7 +35,10 @@ import {
   loadScreenKeywords,
   validateRecordsDir,
 } from './data-files-records.ts';
-import { validateFundingDir } from './data-files-funding.ts';
+import { DONOR_CATEGORIES_FILE, DonorCategoriesFileSchema } from './data-files-categories.ts';
+import { loadFundingDir as loadFundingFolder, validateFundingDir } from './data-files-funding.ts';
+import type { StateDonorsFile } from './data-files-funding.ts';
+import { dataFileLabel, parseDataFile, readIfPresentSync } from './data-files-yaml.ts';
 import { loadOwnerSaves } from './data-files-owner-saves.ts';
 import { API_KEY_VARIABLES } from './fetch/hosts.ts';
 import type { ApiKeyVariable, SourceHostRules } from './fetch/hosts.ts';
@@ -202,6 +209,14 @@ export const KeyedApiSchema = z
     limit_per_hour: z.int().min(1).max(1_000_000),
   })
   .superRefine((keyed, ctx) => {
+    // The GitHub token goes to GitHub's hosts only (GITHUB_TOKEN_HOSTS); no entry adds one.
+    if (keyed.key_variable === 'GITHUB_TOKEN') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['key_variable'],
+        message: 'GITHUB_TOKEN serves no keyed_api entry',
+      });
+    }
     if (
       keyed.key_header.toLowerCase() === 'authorization' &&
       !AUTHORIZATION_KEY_VARIABLES.includes(keyed.key_variable)
@@ -601,18 +616,46 @@ export const BoundarySourceSchema = z.strictObject({
 });
 export type BoundarySource = z.infer<typeof BoundarySourceSchema>;
 
-export const RegistryEntrySchema = z.strictObject({
-  state: StateCodeSchema,
-  name: text(200),
-  url: SafeUrlSchema,
-  publisher: text(200),
-  licence_text: text(2000),
-  retrieved_on: IsoDateSchema,
-  provides: z
-    .array(z.enum(['boundaries', 'election_calendar', 'rosters', 'district_list']))
-    .min(1)
-    .max(4),
-});
+/**
+ * The boundary layer a registry row publishes, loaded by PIPE-registry-boundaries (D-321): the
+ * layer's URL and format, the fields that give each feature its name, id and type, and the type
+ * values kept (every feature when both are null).
+ */
+export const RegistryBoundarySchema = z
+  .strictObject({
+    url: SafeUrlSchema,
+    format: z.enum(['geojson', 'shapefile']),
+    name_field: text(100),
+    id_field: text(100),
+    type_field: text(100).nullable(),
+    type_values: z.array(text(200)).min(1).max(200).nullable(),
+    licence_text: text(2000),
+    retrieved_on: IsoDateSchema,
+  })
+  .refine((boundary) => (boundary.type_field === null) === (boundary.type_values === null), {
+    message: 'type_field and type_values are both set or both null',
+    path: ['type_values'],
+  });
+export type RegistryBoundary = z.infer<typeof RegistryBoundarySchema>;
+
+export const RegistryEntrySchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    name: text(200),
+    url: SafeUrlSchema,
+    publisher: text(200),
+    licence_text: text(2000),
+    retrieved_on: IsoDateSchema,
+    provides: z
+      .array(z.enum(['boundaries', 'election_calendar', 'rosters', 'district_list']))
+      .min(1)
+      .max(4),
+    boundary: RegistryBoundarySchema.optional(),
+  })
+  .refine((entry) => entry.boundary === undefined || entry.provides.includes('boundaries'), {
+    message: 'a row with a boundary block provides boundaries',
+    path: ['provides'],
+  });
 export type RegistryEntry = z.infer<typeof RegistryEntrySchema>;
 
 export const CoopEinOverrideSchema = z.strictObject({
@@ -1409,6 +1452,68 @@ export async function loadElectoralVotes(dir: string = dataDir()): Promise<Elect
   return deepFreeze(file);
 }
 
+// --- data/records/executive-action-issues.yaml (DATA-records-executive-action-issues) ---
+
+const EXECUTIVE_ACTION_ISSUES_FILE = join('records', 'executive-action-issues.yaml');
+
+/** One rule: every action of `kind` is tied to `issue`, on the statute `basis` names (method `rule`). */
+export const ExecutiveActionIssueEntrySchema = z.strictObject({
+  id: ExecutiveRuleIdSchema,
+  // Only the kinds whose act has a subject a statute fixes.
+  kind: z.enum(EXECUTIVE_RULE_KINDS),
+  issue: z.enum(ISSUE_IDS),
+  basis: text(300)
+    .refine((value) => value.length >= 20, 'a basis is 20 to 300 characters')
+    .refine(
+      (value) => !value.includes('\n') && value.endsWith('.'),
+      'a basis is one sentence ending in a full stop',
+    ),
+  written_on: IsoDateSchema,
+});
+export type ExecutiveActionIssueEntry = z.infer<typeof ExecutiveActionIssueEntrySchema>;
+
+export const ExecutiveActionIssuesFileSchema = z
+  .array(ExecutiveActionIssueEntrySchema)
+  .max(100)
+  .superRefine((rows, ctx) => {
+    const ids = new Set<string>();
+    const pairs = new Set<string>();
+    rows.forEach((row, i) => {
+      if (ids.has(row.id)) {
+        ctx.addIssue({ code: 'custom', path: [i, 'id'], message: 'duplicate id' });
+      }
+      ids.add(row.id);
+      const pair = `${row.kind}\n${row.issue}`;
+      if (pairs.has(pair)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'issue'],
+          message: 'one entry per kind and issue',
+        });
+      }
+      pairs.add(pair);
+    });
+  });
+export type ExecutiveActionIssuesFile = z.infer<typeof ExecutiveActionIssuesFileSchema>;
+
+/**
+ * `<dir>/records/executive-action-issues.yaml`, or null when absent. A placeholder anywhere fails
+ * the file unless it is under `__fixtures__/`.
+ */
+export function loadExecutiveActionIssuesSync(dir: string): ExecutiveActionIssuesFile | null {
+  const path = join(dir, EXECUTIVE_ACTION_ISSUES_FILE);
+  const textValue = readIfPresentSync(path);
+  return textValue === null
+    ? null
+    : deepFreeze(parseDataFile(textValue, path, ExecutiveActionIssuesFileSchema));
+}
+
+export function loadExecutiveActionIssues(
+  dir: string = dataDir(),
+): Promise<ExecutiveActionIssuesFile | null> {
+  return Promise.resolve().then(() => loadExecutiveActionIssuesSync(dir));
+}
+
 // --- data/funding/ (DATA-funding-*) ---
 
 export {
@@ -1462,6 +1567,7 @@ export {
   LABEL_OVERRIDE_REASONS,
   LabelOverridesFileSchema,
   LegistarClientsFileSchema,
+  LegistarExecutiveActionsSchema,
   LocalSalienceFileSchema,
   MotionRulesFileSchema,
   OwnWordsSourcesFileSchema,
@@ -1490,6 +1596,7 @@ export type {
   LabelOverrideEntry,
   LabelOverridesFile,
   LegistarClientsFile,
+  LegistarExecutiveActions,
   LoadedRecordsFiles,
   LocalSalienceFile,
   MotionRulesFile,
@@ -1508,6 +1615,61 @@ export type {
   RubricFile,
   ScreenKeywordsFile,
 } from './data-files-records.ts';
+
+// --- DATA-funding-state-donors' categories against the donor scheme (D-946) ---
+
+/**
+ * Every `category` a state donor carries is a published code of the donor scheme of kind industry
+ * or interest group. Problems name the file and the path, never a value.
+ */
+export function stateDonorCategoryProblems(
+  stateDonors: ReadonlyMap<string, StateDonorsFile>,
+  scheme: readonly { readonly code: string; readonly kind: string }[],
+): string[] {
+  const kinds = new Map(scheme.map((category) => [category.code, category.kind]));
+  const problems: string[] = [];
+  for (const [state, file] of [...stateDonors].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    file.donors.forEach((donor, i) => {
+      if (donor.category === undefined) return;
+      const kind = kinds.get(donor.category);
+      if (kind !== 'industry' && kind !== 'interest_group') {
+        problems.push(
+          `data/funding/states/${state}/donors.yaml: donors.${String(i)}.category: not an industry or interest group of the donor scheme`,
+        );
+      }
+    });
+  }
+  return problems;
+}
+
+/**
+ * The start-of-command check of the state donors' categories: with no funding folder, or no donor
+ * carrying a category, there is nothing to check; the files' own problems are their loaders'.
+ */
+export async function checkStateDonorCategories(dir: string = dataDir()): Promise<void> {
+  await Promise.resolve();
+  if (!existsSync(join(dir, 'funding'))) return;
+  let stateDonors: ReadonlyMap<string, StateDonorsFile>;
+  try {
+    stateDonors = loadFundingFolder(dir).stateDonors;
+  } catch (error) {
+    if (error instanceof DataFileError) return;
+    throw error;
+  }
+  const carrying = [...stateDonors.values()].some((file) =>
+    file.donors.some((donor) => donor.category !== undefined),
+  );
+  if (!carrying) return;
+  const path = join(dir, DONOR_CATEGORIES_FILE);
+  if (!existsSync(path)) {
+    throw new DataFileError([`${dataFileLabel(path)}: missing`]);
+  }
+  const scheme = parseDataFile(readFileSync(path, 'utf8'), path, DonorCategoriesFileSchema);
+  const problems = stateDonorCategoryProblems(stateDonors, scheme.categories);
+  if (problems.length > 0) {
+    throw new DataFileError(problems);
+  }
+}
 
 // --- the start of every command ---
 
@@ -1538,12 +1700,16 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     fecMappingSource: loadFecMappingSource,
     // The funding files of DATA-funding-* under data/funding/ (states/<ST>/donors.yaml included).
     funding: validateFundingDir,
+    // DATA-funding-state-donors' `category` against DATA-funding-donor-categories (D-946).
+    stateDonorCategories: checkStateDonorCategories,
     // PIPE-owner-saves: the files the owner saves by hand.
     ownerSaves: loadOwnerSaves,
     // DATA-records-*: the body registry, overrides, corrections, audits, fairness, own-words
     // sources, aliases, local salience, Legistar clients and earlier offices, then the cross-file
     // rules (the three records loaders above cover their own files).
     records: validateRecordsDir,
+    // DATA-records-executive-action-issues: the rules that tie a kind of executive act to an issue.
+    executiveActionIssues: loadExecutiveActionIssues,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

@@ -1,0 +1,9 @@
+{
+  "gate": "money_gate_11",
+  "state": "ZZ",
+  "file": "money_scopes",
+  "row": "ZZ",
+  "set": {
+    "topic_lines_live": true
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "state": "TX",
+  "counties": [
+    "48029",
+    "48039",
+    "48201",
+    "48349"
+  ],
+  "captured_at": "2026-12-09T08:48:55.916Z",
+  "stage1_finished_at": "2026-12-06T18:20:15.376Z",
+  "stage2_finished_at": "2026-12-04T11:39:18.423Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state's own jurisdiction and district and four city units (Houston, San Antonio, Quintana, Mustang) of the counties 48029, 48039, 48201, 48349.",
+    "Kept the districts, fallback rows, geometry rows and listing rows of each kept unit.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the municipal family asserts only its own offices."
+  ]
+}

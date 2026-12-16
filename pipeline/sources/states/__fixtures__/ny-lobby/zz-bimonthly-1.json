@@ -1,0 +1,97 @@
+[
+ {
+  "form_submission_id": "900110",
+  "reporting_year": "2025",
+  "reporting_period": "Jan/Feb",
+  "filing_type": "Original",
+  "principal_lobbyist_name": "Fixture Member 91",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client_name": "Fixture Employer 11 Inc",
+  "compensation": "1000",
+  "reimbursed_expenses": "10",
+  "level_of_government": "State"
+ },
+ {
+  "form_submission_id": "900210",
+  "reporting_year": "2025",
+  "reporting_period": "Jan/Feb",
+  "filing_type": "Amendment",
+  "principal_lobbyist_name": "Fixture Member 91",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client_name": "Fixture Employer 11 Inc",
+  "compensation": "1200",
+  "reimbursed_expenses": "0",
+  "level_of_government": "State"
+ },
+ {
+  "form_submission_id": "900150",
+  "reporting_year": "2025",
+  "reporting_period": "Jan/Feb",
+  "filing_type": "Original",
+  "principal_lobbyist_name": "Fixture Member 92",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client_name": "Fixture Employer 11 Inc",
+  "compensation": "500",
+  "reimbursed_expenses": "0",
+  "level_of_government": "State"
+ },
+ {
+  "form_submission_id": "900160",
+  "reporting_year": "2025",
+  "reporting_period": "Mar/Apr",
+  "filing_type": "Original",
+  "principal_lobbyist_name": "Fixture Member 92",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client_name": "Fixture Employer 11 Inc",
+  "compensation": "300",
+  "reimbursed_expenses": "0",
+  "level_of_government": "State"
+ },
+ {
+  "form_submission_id": "900160",
+  "reporting_year": "2025",
+  "reporting_period": "Mar/Apr",
+  "filing_type": "Original",
+  "principal_lobbyist_name": "Fixture Member 92",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client_name": "Fixture Employer 11 Inc",
+  "compensation": "300",
+  "reimbursed_expenses": "0",
+  "level_of_government": "Municipal Lobbying"
+ },
+ {
+  "form_submission_id": "900170",
+  "reporting_year": "2025",
+  "reporting_period": "May/June",
+  "filing_type": "Original",
+  "principal_lobbyist_name": "Fixture Member 92",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client_name": "Fixture Employer 11 Inc",
+  "compensation": "9999",
+  "reimbursed_expenses": "0",
+  "level_of_government": "Municipal Lobbying"
+ },
+ {
+  "form_submission_id": "900180",
+  "reporting_year": "2026",
+  "reporting_period": "Jan/Feb",
+  "filing_type": "Original",
+  "principal_lobbyist_name": "Fixture Member 91",
+  "contractual_client_name": "Fixture Employer 12",
+  "beneficial_client_name": "Fixture Employer 12",
+  "compensation": "250",
+  "reimbursed_expenses": "0"
+ },
+ {
+  "form_submission_id": "900190",
+  "reporting_year": "2023",
+  "reporting_period": "Nov/Dec",
+  "filing_type": "Original",
+  "principal_lobbyist_name": "Fixture Member 91",
+  "contractual_client_name": "Fixture Employer 13",
+  "beneficial_client_name": "Fixture Employer 13",
+  "compensation": "40",
+  "reimbursed_expenses": "0",
+  "level_of_government": "State"
+ }
+]

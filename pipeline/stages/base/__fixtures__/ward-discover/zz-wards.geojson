@@ -1,0 +1,110 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "OBJECTID": 1,
+        "NAME": "Council District 1",
+        "DISTRICT": 1
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -80.02,
+              35.0
+            ],
+            [
+              -80.00999999999999,
+              35.0
+            ],
+            [
+              -80.00999999999999,
+              35.01
+            ],
+            [
+              -80.02,
+              35.01
+            ],
+            [
+              -80.02,
+              35.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "OBJECTID": 2,
+        "NAME": "Council District 2",
+        "DISTRICT": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -80.01,
+              35.0
+            ],
+            [
+              -80.0,
+              35.0
+            ],
+            [
+              -80.0,
+              35.01
+            ],
+            [
+              -80.01,
+              35.01
+            ],
+            [
+              -80.01,
+              35.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "OBJECTID": 3,
+        "NAME": "Council District 3",
+        "DISTRICT": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -80.0,
+              35.0
+            ],
+            [
+              -79.99,
+              35.0
+            ],
+            [
+              -79.99,
+              35.01
+            ],
+            [
+              -80.0,
+              35.01
+            ],
+            [
+              -80.0,
+              35.0
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

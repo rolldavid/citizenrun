@@ -1,0 +1,9 @@
+{"source_key": "president-of-the-united-states|bioguide:Z910001|", "office_key": "president-of-the-united-states", "person_key": "bioguide:Z910001", "since": "2021-01-20", "until": "2025-01-19"}
+{"source_key": "president-of-the-united-states|bioguide:Z910002|", "office_key": "president-of-the-united-states", "person_key": "bioguide:Z910002", "since": "2025-01-20", "until": null}
+{"source_key": "vice-president-of-the-united-states|bioguide:Z910003|", "office_key": "vice-president-of-the-united-states", "person_key": "bioguide:Z910003", "since": "2021-01-20", "until": "2025-01-20"}
+{"source_key": "vice-president-of-the-united-states|bioguide:Z910004|", "office_key": "vice-president-of-the-united-states", "person_key": "bioguide:Z910004", "since": "2025-01-20", "until": null}
+{"source_key": "governor-of-north-carolina|openstates:ocd-person/00000000-0000-4000-8000-000000000101", "office_key": "governor-of-north-carolina", "person_key": "openstates:ocd-person/00000000-0000-4000-8000-000000000101", "since": "2017-01-01", "until": "2024-12-20"}
+{"source_key": "governor-of-north-carolina|openstates:ocd-person/00000000-0000-4000-8000-000000000102", "office_key": "governor-of-north-carolina", "person_key": "openstates:ocd-person/00000000-0000-4000-8000-000000000102", "since": "2025-01-01", "until": null}
+{"source_key": "collier-county-sheriff|local:fl-collier-sheriff-1", "office_key": "collier-county-sheriff", "person_key": "local:fl-collier-sheriff-1", "since": null, "until": null}
+{"source_key": "lafourche-parish-sheriff|local:la-lafourche-sheriff-1", "office_key": "lafourche-parish-sheriff", "person_key": "local:la-lafourche-sheriff-1", "since": "2016-07-01", "until": null}
+{"source_key": "durham-mayor|local:nc-durham-mayor-1", "office_key": "durham-mayor", "person_key": "local:nc-durham-mayor-1", "since": "2021-12-06", "until": null}

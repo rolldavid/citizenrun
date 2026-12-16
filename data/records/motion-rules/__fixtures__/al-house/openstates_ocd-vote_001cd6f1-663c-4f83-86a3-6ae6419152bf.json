@@ -1,0 +1,192 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-24 06:35:32.547758+00",
+      "2023-09-30 06:30:31.48401+00",
+      "{}",
+      "ocd-vote/001cd6f1-663c-4f83-86a3-6ae6419152bf",
+      "",
+      "Roll of the H for Vote 6 on HB101 (2023 Regular Session)",
+      "{}",
+      "2023-03-23",
+      "pass",
+      "ocd-bill/37494f10-e57d-4ee9-bf92-badef060cfb2",
+      null,
+      "3874729d-fcc1-4efe-a812-41a87bb584c6",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "0",
+      "2023-03-23#Roll of the H for Vote 6 on HB101 (2023 Regular Session)#Adopt#lower"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a0dddaaf-c852-4d78-9b9e-27f1ace8f0ec",
+        "yes",
+        "58",
+        "ocd-vote/001cd6f1-663c-4f83-86a3-6ae6419152bf"
+      ],
+      [
+        "911593aa-78b5-4843-9282-62ee6e36f4ee",
+        "no",
+        "24",
+        "ocd-vote/001cd6f1-663c-4f83-86a3-6ae6419152bf"
+      ],
+      [
+        "34a5c736-9cc1-4aca-ba0c-2207b0bc7ee6",
+        "abstain",
+        "1",
+        "ocd-vote/001cd6f1-663c-4f83-86a3-6ae6419152bf"
+      ],
+      [
+        "fe199091-610e-4fa1-8833-dabf8920a9d8",
+        "not voting",
+        "22",
+        "ocd-vote/001cd6f1-663c-4f83-86a3-6ae6419152bf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-18 05:04:54.673837+00",
+      "2023-05-05 16:47:18.7145+00",
+      "{\"AL_BILL_ID\": \"3610587\", \"AL_ACT_NUMBER\": \"2023-92\"}",
+      "ocd-bill/37494f10-e57d-4ee9-bf92-badef060cfb2",
+      "HB 101",
+      "Relating to adoption; to add Chapter 10E and Chapter 10F to Title 26 of the Code of Alabama 1975, and Section 12-15-115.1 to the Code of Alabama 1975; to amend Section 12-15-133 of the Code of Alabama 1975; to repeal Section 12-12-35 of the Code of Alabama 1975, and Chapter 10A of Title 26 of the Code of Alabama 1975; to create the Alabama Minor Adoption Code and the Alabama Adult Adoption Code; to provide for jurisdictional and procedural requirements relating to adoptions; to provide for the communication of certain courts  handling adoption-related proceedings; to provide that certain individuals must consent to an adoption; to provide for the confidentiality of certain adoption records; to provide for investigative requirements for the adoption of a minor; to provide procedures to adopt an adult; and in connection therewith would have as its purpose or effect the requirement of a new or increased expenditure of local funds within the meaning of Section 111.05 of the Constitution of Alabama of 2022.",
+      "{bill}",
+      "{Adoption}",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "3874729d-fcc1-4efe-a812-41a87bb584c6",
+      "2023-03-07T05:00:00+00:00",
+      "2023-05-02T19:45:00+00:00",
+      "Enacted as 2023-92",
+      "2023-03-23T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "bcfe9c65-db86-46b1-9bd7-cfbe684a7d23",
+        "Introduced",
+        "",
+        "ocd-bill/37494f10-e57d-4ee9-bf92-badef060cfb2",
+        "{}",
+        ""
+      ],
+      [
+        "1d363924-7704-40a8-bedc-3c0552f79e11",
+        "Engrossed",
+        "",
+        "ocd-bill/37494f10-e57d-4ee9-bf92-badef060cfb2",
+        "{}",
+        ""
+      ],
+      [
+        "1d9ca481-78f2-4c11-a419-0ff8247b55d4",
+        "Enrolled",
+        "",
+        "ocd-bill/37494f10-e57d-4ee9-bf92-badef060cfb2",
+        "{}",
+        ""
+      ],
+      [
+        "9d398f90-b7e2-4e4b-b9e4-dfea269c5baf",
+        "Amendment Y1CHN6-1",
+        "",
+        "ocd-bill/37494f10-e57d-4ee9-bf92-badef060cfb2",
+        "{}",
+        ""
+      ],
+      [
+        "3d0578fc-ea0c-4230-b96d-379097eda7d2",
+        "Amendment XSTSZZ-1",
+        "",
+        "ocd-bill/37494f10-e57d-4ee9-bf92-badef060cfb2",
+        "{}",
+        ""
+      ],
+      [
+        "72fdec5c-3ec8-49ee-a519-00f648b6e2e2",
+        "Amendment 6AUI13-1",
+        "",
+        "ocd-bill/37494f10-e57d-4ee9-bf92-badef060cfb2",
+        "{}",
+        ""
+      ],
+      [
+        "1cb8084f-8411-462b-a617-119f01225881",
+        "Amendment XV2BZE-1",
+        "",
+        "ocd-bill/37494f10-e57d-4ee9-bf92-badef060cfb2",
+        "{}",
+        ""
+      ],
+      [
+        "901ab6bf-f7d7-4a7f-9d95-4d0aec926397",
+        "Children and Senior Advocacy Amendment TDYS95-1",
+        "",
+        "ocd-bill/37494f10-e57d-4ee9-bf92-badef060cfb2",
+        "{}",
+        ""
+      ],
+      [
+        "1a1a950d-f27f-4b53-9083-9df74a85b91a",
+        "Act 2023-92",
+        "",
+        "ocd-bill/37494f10-e57d-4ee9-bf92-badef060cfb2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

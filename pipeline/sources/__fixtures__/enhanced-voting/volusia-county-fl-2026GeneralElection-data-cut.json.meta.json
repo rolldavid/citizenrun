@@ -1,0 +1,14 @@
+{
+  "url": "https://app.enhancedvoting.com/results/public/api/elections/volusia-county-fl/2026GeneralElection/data",
+  "fetchedAt": "2026-12-14T22:05:14.000Z",
+  "sha256": "c53969784ce28563bb86baa1aa4a8ffca3a752a2903cc565f9c09c846116563d",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "1ba5e739b6f79a0d4eb3d202f3b433977576ac1b1761d2093a7202439e8361f4",
+  "transformations": [
+    "kept 5 of the 66 ballotItems, each unchanged but for its reportingStatus, which is dropped",
+    "emptied precincts, voterTurnout",
+    "kept the jurisdiction's id, name, shortName and dropped its other fields",
+    "kept the election's id, name, dateText, isOfficialResults, electionDate, isPrimary, asOf, publishDate and dropped its other fields",
+    "checked against this fetch of the original: every kept value equals the original's"
+  ]
+}

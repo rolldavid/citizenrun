@@ -7,7 +7,7 @@ import { loadMoneyBundle } from '../../load-money.ts';
 import type { MoneyLoadResult } from '../../load-money.ts';
 import { diskReader } from '../../reader.ts';
 import { buildMoneyFixture, corruptFile, writeMoneyFixture } from './build.ts';
-import type { MoneyFileNameR7 } from '@citizenrun/shared/kinds';
+import type { MoneyKindFileName } from '@citizenrun/shared/kinds';
 import type { MoneyFixtureOptions, MoneyFixtureRows, MoneyFixtureWorld } from './build.ts';
 
 // The live world a money fixture bundle names, and the load of one fixture bundle from disk.
@@ -62,7 +62,7 @@ export async function insertLoadingMoneyBundle(db: Db, version: string): Promise
 export type MoneyLoadInput = {
   rows: MoneyFixtureRows;
   options?: MoneyFixtureOptions;
-  corrupt?: MoneyFileNameR7;
+  corrupt?: MoneyKindFileName;
 };
 
 /** Builds, writes and loads one fixture bundle from `dir`; returns the bundle id and the result. */
@@ -102,6 +102,7 @@ export const MONEY_LIVE_TABLES = [
   'money_comparisons',
   'entity_topic_links',
   'issue_money_lists',
+  'state_lobbying_rows',
   'label_changes',
   'record_reports',
   'record_holds',

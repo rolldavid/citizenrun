@@ -8,10 +8,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nvRules } from '@citizenrun/rules/states/nv';
 import { nvCourtsPart } from '@citizenrun/rules/states/nv/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -413,5 +416,218 @@ describe('Nevada courts family', () => {
       ...officesOf(run, 'census:130691'),
     ].filter((o) => COURT_TYPES.has(o.office_type_id));
     expect(placeholders.flatMap((o) => electionsOf(run, o.slug))).toEqual([]);
+  });
+});
+
+// The statute pass on the merged template (data/templates/nv/), expanded with the composed module
+// over the same saved units. Every expected value is written by hand from NRS 4.370, 5.050, 40.253,
+// 176.063 and 178.488, the term sections the wave cited, and data/relevance-defaults.yaml.
+describe('Nevada statute pass, court', () => {
+  const TEMPLATE = join(repoRoot(), 'data', 'templates', 'nv');
+  const STATE_KEY = 'state:NV';
+  const CLARK = 'census:169979';
+  const ESMERALDA = 'census:130689';
+  const BOULDER_CITY = 'census:130691';
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: nvRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function office(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function powersOf(jurisdictionKey: string, title: string) {
+    const slug = office(jurisdictionKey, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+  }
+
+  function courtEntriesOf(): OfficeEntry[] {
+    const template = merged.template.template;
+    return [...template.statewide, ...template.government_types.flatMap((t) => t.offices)].filter(
+      (e) => COURT_TYPES.has(e.office_type),
+    );
+  }
+
+  function entry(key: string): OfficeEntry {
+    const found = courtEntriesOf().find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  const NRS = 'https://www.leg.state.nv.us/NRS/NRS-';
+  const APPEAL_BAIL =
+    'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.';
+  const DISTRICT_SENTENCE =
+    'If a district court imposes a fine, administrative assessment or fee upon a defendant who pleads guilty or guilty but mentally ill or is found guilty or guilty but mentally ill of a felony or gross misdemeanor, the district court judge shall advise the defendant at the time of sentencing that:';
+  const EVICTION =
+    'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.';
+  const JUSTICE_CRIMES =
+    'Justice courts have jurisdiction of all misdemeanors and no other criminal offenses except as otherwise provided by specific statute.';
+  const MUNICIPAL_CRIMES =
+    'the municipal courts have jurisdiction of all misdemeanors committed in violation of the ordinances of their respective cities.';
+
+  it('statute powers carry their quotes', () => {
+    // NRS 178.488(3): bail pending appeal is shared by the district court and both appellate courts.
+    for (const title of [
+      'Justice of the Nevada Supreme Court, Seat A',
+      'Nevada Court of Appeals Judge, Department 2',
+    ]) {
+      expect(powersOf(STATE_KEY, title), title).toEqual([
+        ['bail-and-sentencing', 2, APPEAL_BAIL, `${NRS}178.html`],
+      ]);
+    }
+    // A district judge sentences in felony and gross misdemeanor cases (NRS 176.063); an eviction
+    // goes to the justice court or the district court, whichever has jurisdiction (NRS 40.253(5)(a)).
+    const district = [
+      ['bail-and-sentencing', 3, DISTRICT_SENTENCE, `${NRS}176.html`],
+      ['housing-court', 2, EVICTION, `${NRS}040.html`],
+    ];
+    expect(
+      powersOf(
+        STATE_KEY,
+        'Nevada District Court Judge, Eighth Judicial District, Family Division, Department A',
+      ),
+    ).toEqual(district);
+    expect(powersOf(STATE_KEY, 'Nevada District Court Judge, Fifth Judicial District')).toEqual(
+      district,
+    );
+    // The justice of the peace (NRS 4.370(3), NRS 40.253(5)(a)) and the municipal judge (NRS
+    // 5.050(2)) carry their quoted lists on their entries; a placeholder office has no powers
+    // (PIPE-expand step 2), so neither placeholder office gets a row.
+    expect(
+      entry('justice-of-the-peace').powers.map((p) => [p.power, p.relevance, p.quote]),
+    ).toEqual([
+      ['bail-and-sentencing', 3, JUSTICE_CRIMES],
+      ['housing-court', 2, EVICTION],
+    ]);
+    expect(entry('municipal-judge').powers.map((p) => [p.power, p.relevance, p.quote])).toEqual([
+      ['bail-and-sentencing', 3, MUNICIPAL_CRIMES],
+    ]);
+    expect(powersOf(CLARK, 'Clark County Justice of the Peace')).toEqual([]);
+    expect(powersOf(BOULDER_CITY, 'Boulder City city Municipal Judge')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // trial-judge defaults to bail-and-sentencing 3 and housing-court 2 at low with no quote
+    // (data/relevance-defaults.yaml); every district entry's quoted list replaces them.
+    const slug = office(
+      STATE_KEY,
+      'Nevada District Court Judge, Eighth Judicial District, Department 32',
+    ).slug;
+    const rows = merged.expand.officePowers.filter((p) => p.office_key === slug);
+    expect(rows.map((p) => p.power_id).sort()).toEqual(['bail-and-sentencing', 'housing-court']);
+    expect(rows.every((p) => p.quote !== null && p.source_url !== null)).toBe(true);
+    // Every court entry of the family has a quoted list, so no court office keeps a bare default;
+    // NRS 5.050 gives a municipal court no eviction case, so its list leaves housing-court out.
+    const courts = courtEntries();
+    expect(courts).toHaveLength(95);
+    expect(courts.every((e) => e.powers.length > 0)).toBe(true);
+    const statewideCourts = officesOf(merged, STATE_KEY).filter((o) =>
+      COURT_TYPES.has(o.office_type_id),
+    );
+    const slugs = new Set(statewideCourts.map((o) => o.slug));
+    expect(
+      merged.expand.officePowers.filter((p) => slugs.has(p.office_key) && p.quote === null),
+    ).toEqual([]);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    const fifth = office(STATE_KEY, 'Nevada District Court Judge, Fifth Judicial District');
+    expect([
+      fifth.office_type_id,
+      fifth.seats,
+      fifth.term_years,
+      fifth.partisan,
+      fifth.district_key,
+    ]).toEqual(['trial-judge', 2, 6, false, 'county_union:NV:court-district-5']);
+    // Esmeralda County, a saved unit, is one of the Fifth's two counties (NRS 3.010); the
+    // expansion keeps only the set's saved members.
+    expect(
+      fragment.template.county_sets.find((s) => s.id === 'court-district-5')?.counties,
+    ).toEqual(['32009', '32023']);
+    expect(
+      merged.template.template.county_sets
+        .filter((s) => s.counties.includes('32009'))
+        .map((s) => s.id),
+    ).toEqual(['court-district-5']);
+    expect(officesOf(merged, ESMERALDA).some((o) => o.office_type_id === 'trial-judge')).toBe(
+      false,
+    );
+    const eighth = office(
+      STATE_KEY,
+      'Nevada District Court Judge, Eighth Judicial District, Department 1',
+    );
+    expect([eighth.seats, eighth.term_years, eighth.district_key]).toEqual([
+      1,
+      6,
+      'county_union:NV:court-district-8',
+    ]);
+  });
+
+  it('courts of one county are county offices', () => {
+    // The justices of the peace are the county's own court: a placeholder on each county, since
+    // NRS 4.020(1) sets each township's number; a placeholder office has no act-on value
+    // (PIPE-expand step 2), so its term stays on the entry (NRS 4.025(1)).
+    const jp = office(CLARK, 'Clark County Justice of the Peace');
+    expect([jp.office_type_id, jp.partisan, jp.placeholder, jp.district_key]).toEqual([
+      'justice-of-the-peace',
+      false,
+      true,
+      'tiger:county:32003',
+    ]);
+    expect(entry('justice-of-the-peace').term_years?.value).toBe(6);
+  });
+
+  it('terms start as the law says', () => {
+    const firstMondayAfter = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const cases: [string, string, string][] = [
+      ['supreme-court-seat-b', 'NRS 2.030(1)', `${NRS}002.html`],
+      ['court-of-appeals-department-1', 'NRS 2A.030', `${NRS}002A.html`],
+      [
+        'district-court-judge-8-department-1',
+        'Nev. Const. art. 6, sec. 5',
+        'https://www.leg.state.nv.us/Const/NvConst.html',
+      ],
+      ['justice-of-the-peace', 'NRS 4.025(1)', `${NRS}004.html`],
+    ];
+    for (const [key, citation, url] of cases) {
+      const rule = entry(key).term_start;
+      if (rule === null) {
+        throw new Error(`no term start on ${key}`);
+      }
+      expect([rule.value, rule.citation, rule.source_url], key).toEqual([
+        firstMondayAfter,
+        citation,
+        url,
+      ]);
+      // Elected at the 2026 general, each term begins on Monday 4 January 2027.
+      expect(termStartDate(rule.value, 2026), key).toBe('2027-01-04');
+    }
+    // NRS 5.020(1): a municipal judge's term is the one the city's charter or ordinance fixes.
+    expect(entry('municipal-judge').term_start ?? null).toBeNull();
   });
 });

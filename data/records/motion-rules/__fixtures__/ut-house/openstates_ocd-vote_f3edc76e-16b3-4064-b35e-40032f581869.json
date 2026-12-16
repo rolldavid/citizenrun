@@ -1,0 +1,250 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-17 00:02:08.17753+00",
+      "2026-06-17 00:02:08.177562+00",
+      "{}",
+      "ocd-vote/f3edc76e-16b3-4064-b35e-40032f581869",
+      "1408-H",
+      "House/ motion to reconsider",
+      "{passage}",
+      "2026-03-06T03:26:41+00:00",
+      "pass",
+      "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "03309b2a-e9e5-4e90-95a8-ad5658741e52",
+        "yes",
+        "55",
+        "ocd-vote/f3edc76e-16b3-4064-b35e-40032f581869"
+      ],
+      [
+        "0c953ab6-c455-4d4a-bdd3-2e2c78059a51",
+        "no",
+        "17",
+        "ocd-vote/f3edc76e-16b3-4064-b35e-40032f581869"
+      ],
+      [
+        "b684ce1c-7830-41fc-8591-8ec946320d78",
+        "other",
+        "3",
+        "ocd-vote/f3edc76e-16b3-4064-b35e-40032f581869"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-06 19:30:22.88735+00",
+      "2026-10-27 13:44:59.539015+00",
+      "{}",
+      "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+      "SB 267",
+      "Software in Education Amendments",
+      "{bill}",
+      "{\"Attorney General\",\"Constitutional Officers\",Education,\"Government Operations (State Issues)\",\"K-12 Education\",\"Local Education Agencies (LEAs)\",\"Online Learning and/or Technology\",\"State Board of Education\"}",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2026-02-06T18:24:05+00:00",
+      "2026-03-18T16:29:00+00:00",
+      "Governor Signed",
+      "2026-03-06T21:08:25+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"53E-1-201\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"53E-1-201\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6a7c2ebd-5524-4de2-b50d-909aba2447e2",
+        "Introduced",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "1ed7c946-e590-4bb0-81f2-089d409044f0",
+        "Comparison to Original Bill",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "97f3bac2-1a61-4233-af4e-ab6abeba2a68",
+        "Substitute #1",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "0c199fb8-9d52-449e-87a9-f0f36d07080a",
+        "Amended 3/5/2026 15:03:922",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "fb85f7a1-20b9-4cff-bf8b-239a85178fee",
+        "Amended Excerpts 3/5/2026 15:03:922",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "6963e44f-a714-4a79-a302-5cc7822f3ddf",
+        "Comparison to Sub #1",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "82e0544b-854e-453d-bb46-b43fa24b693b",
+        "House Amendment 1",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "fe60ec9c-341b-4e29-91c5-9bc571922e96",
+        "Substitute #2",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "dfa10953-a6ae-4a57-a786-bdea26f6ee58",
+        "Comparison to Sub #2",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "13846f5c-f8fa-492b-b9e0-67b556fc431d",
+        "Substitute #3",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "2f232ff3-6910-407f-ac20-775fb6c00571",
+        "Comparison to Sub #3",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "0679332a-8381-4f2a-b010-cb19f717f596",
+        "Substitute #4",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "1ed2b056-23ef-41b6-a42c-49a6aaefdc69",
+        "Enrolled",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "a6c57674-0e5d-4464-bd73-d855a0ee6f4d",
+        "Amended 3/5/2026 20:03:229",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "1ffd087f-f190-42b9-9cb3-2376cb016fb9",
+        "Amended Excerpts 3/5/2026 20:03:229",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "f8b0b711-0973-4c10-af8b-fc148300cd73",
+        "Comparison to Sub #4",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ],
+      [
+        "bb606de6-d51f-4ff5-903d-100d60e3850c",
+        "Substitute #5",
+        "",
+        "ocd-bill/f712bcc8-ccf2-433a-a64a-c720c644a109",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-16 04:15:31.707918+00",
+      "2024-12-13 08:18:43.447077+00",
+      "{}",
+      "ocd-vote/a9208c44-bdd7-4abd-a3ca-7e58e1ac938f",
+      "",
+      "Print Remarks",
+      "{passage}",
+      "2024-02-15T14:48:32-05:00",
+      "pass",
+      "ocd-bill/267ee43c-bfec-446e-b982-289255283f52",
+      null,
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2024H57"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1da0c0af-8a0b-4aa9-acd4-f4aa1ab098e0",
+        "yes",
+        "291",
+        "ocd-vote/a9208c44-bdd7-4abd-a3ca-7e58e1ac938f"
+      ],
+      [
+        "f59091cb-b78f-41a9-8591-13aa9d52d63c",
+        "no",
+        "84",
+        "ocd-vote/a9208c44-bdd7-4abd-a3ca-7e58e1ac938f"
+      ],
+      [
+        "073ad602-67bb-4839-88ce-6d152ceb96cc",
+        "other",
+        "18",
+        "ocd-vote/a9208c44-bdd7-4abd-a3ca-7e58e1ac938f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-09 04:03:31.109363+00",
+      "2024-12-04 06:13:17.468099+00",
+      "{\"_code\": \"1029\"}",
+      "ocd-bill/267ee43c-bfec-446e-b982-289255283f52",
+      "HB 1419",
+      "relative to prohibiting obscene or harmful sexual materials in schools.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "2023-12-06",
+      "2024-02-15",
+      "Indefinitely Postpone (Rep. Myler): MA RC 187-162 02/15/2024  HJ 5  P. 65",
+      "2024-02-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b890b0bd-924a-49af-97c6-df55d62a6553",
+        "latest version",
+        "",
+        "ocd-bill/267ee43c-bfec-446e-b982-289255283f52",
+        "{}",
+        ""
+      ],
+      [
+        "bc3feffd-1db9-4845-b965-a884d68c3a34",
+        "Amendment #2024-0391h",
+        "",
+        "ocd-bill/267ee43c-bfec-446e-b982-289255283f52",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

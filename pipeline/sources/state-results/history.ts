@@ -1,0 +1,531 @@
+// One past election of a state results source (PIPE-results-state rule 7): the date's export is
+// fetched outside the 1-to-45-day window, its tallies are placed and aggregated as the window path
+// places them, and its rows are certified by rule 3, or, for an election older than PIPE-expand's
+// window, when the authority's own page or file carries the source's certified label (rule 3 as
+// D-945 amends it). Election night still holds no request (rule 4, D-331).
+import { gunzipSync } from 'node:zlib';
+import { addDays, classifyTurnout, novemberElectionDay } from '@citizenrun/rules';
+import { TurnoutClassSchema } from '@citizenrun/shared';
+import type { BResult, TurnoutClass } from '@citizenrun/shared';
+import { z } from 'zod';
+import type { ContestOffice, ParseContext } from '../../filings/types.ts';
+import { BucketJsonError } from '../../lib/bucket.ts';
+import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
+import { NdjsonLineError } from '../../lib/ndjson.ts';
+import {
+  StageOutputMismatchError,
+  StageOutputMissingError,
+  readStageMeta,
+  readStageRows,
+} from '../../lib/runner.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { loadTimezoneRegister, zoneForState } from '../../lib/timezones.ts';
+import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-map.ts';
+import type { DateOffices } from '../../stages/s07-results-map.ts';
+import { electionWindow } from '../../stages/shared/contests.ts';
+import { tallyToResult } from './aggregate.ts';
+import { resolveResultContest } from './contest.ts';
+import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
+import { localDateTime } from './due.ts';
+import type { StateResultsOutcome } from './index.ts';
+import { decodeText, fetchPage, withZip } from './read.ts';
+import { exportsByDate, listStoredExports, readDateTallies } from './store.ts';
+import { ResultsFetchError, ResultsFormatError } from './types.ts';
+import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
+
+/**
+ * A source a past election can be read from. `certifiedLabelUrl` names the authority's page that
+ * carries the certified label for a stored export when the export itself does not (a results
+ * site's heading, an archive page's link); absent or null, the export's own bytes are read.
+ */
+export type HistorySource = StateResultsSource & {
+  readonly certifiedLabelUrl?: (stored: StoredExport) => string | null;
+};
+
+/** Why a date is not read now: it is not past, or its election night has not ended. */
+export type HistoryRefusal = 'not_past' | 'election_night';
+
+/** A history run asked for a date it may not read now (rule 4): nothing was requested. */
+export class HistoryDateRefusedError extends Error {
+  override readonly name = 'HistoryDateRefusedError';
+  readonly source: string;
+  readonly reason: HistoryRefusal;
+
+  constructor(source: string, date: string, reason: HistoryRefusal) {
+    super(`${source} ${date}: ${reason}`);
+    this.source = source;
+    this.reason = reason;
+  }
+}
+
+/** The zone of a state with no data/timezones.yaml entry. */
+const FALLBACK_ZONE = 'America/New_York';
+/** Election night starts at 17:00 local on the election date and ends at 06:00 the next day. */
+const EVENING_MINUTES = 17 * 60;
+const MORNING_MINUTES = 6 * 60;
+
+/**
+ * Null when `date` may be read at `now` in `zone`; else why not: a date after local today is not
+ * past, and so is local today before 17:00; from then until 06:00 the next day is election night.
+ */
+export function historyRefusal(date: string, now: Date, zone: string): HistoryRefusal | null {
+  const local = localDateTime(now, zone);
+  if (date > local.date) return 'not_past';
+  if (date === local.date) return local.minutes >= EVENING_MINUTES ? 'election_night' : 'not_past';
+  if (addDays(date, 1) === local.date && local.minutes < MORNING_MINUTES) return 'election_night';
+  return null;
+}
+
+/** HTML entities a heading or link text carries, as text. */
+const ENTITIES: Readonly<Record<string, string>> = {
+  '&nbsp;': ' ',
+  '&#160;': ' ',
+  '&amp;': '&',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&apos;': "'",
+};
+
+/** The words of a page, a JSON settings file or an export: tags dropped, entities read, spaces collapsed. */
+function visibleText(raw: Uint8Array): string {
+  let bytes = raw;
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    try {
+      bytes = new Uint8Array(gunzipSync(bytes));
+    } catch {
+      return '';
+    }
+  }
+  return decodeText(bytes)
+    .replace(/<[^>]*>/gu, ' ')
+    .replace(/&(?:nbsp|amp|quot|apos|#160|#39);/gu, (entity) => ENTITIES[entity] ?? entity)
+    .replace(/\s+/gu, ' ');
+}
+
+/**
+ * True when the text carries `label` as written, case and all, as whole words: `Official Results`
+ * is not found in `Unofficial Results`. Never without a label.
+ */
+export function carriesCertifiedLabel(raw: Uint8Array, label: string | null | undefined): boolean {
+  const wanted = (label ?? '').replace(/\s+/gu, ' ').trim();
+  if (wanted === '') return false;
+  const escaped = wanted.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}(?:$|[^\\p{L}\\p{N}])`, 'u').test(
+    visibleText(raw),
+  );
+}
+
+function isZip(raw: Uint8Array): boolean {
+  return raw[0] === 0x50 && raw[1] === 0x4b && raw[2] === 0x03 && raw[3] === 0x04;
+}
+
+/** Whether the authority labels the stored export as its certified canvass. */
+async function labelSeen(
+  ctx: RunContext,
+  source: HistorySource,
+  stored: StoredExport,
+): Promise<boolean> {
+  const label = source.certifiedLabel ?? null;
+  if (label === null || label.trim() === '') return false;
+  const url = source.certifiedLabelUrl?.(stored) ?? null;
+  if (url !== null) {
+    try {
+      const page = await fetchPage(ctx, source, url);
+      return page !== null && carriesCertifiedLabel(page.bytes, label);
+    } catch (error) {
+      if (error instanceof ForbiddenHostError) {
+        ctx.log.warn('results_history.refused', { source: source.id, host: error.host });
+        return false;
+      }
+      if (!(error instanceof ResultsFetchError)) throw error;
+      ctx.log.warn('results_history.label_unread', { source: source.id, reason: error.reason });
+      return false;
+    }
+  }
+  const raw = await ctx.bucket.getBytes(stored.objectKey);
+  if (raw === null) return false;
+  if (!isZip(raw)) return carriesCertifiedLabel(raw, label);
+  try {
+    return await withZip(source.id, raw, async (zip) => {
+      for (const name of zip.names) {
+        if (carriesCertifiedLabel(await zip.read(name), label)) return true;
+      }
+      return false;
+    });
+  } catch (error) {
+    if (error instanceof ResultsFormatError) return false;
+    throw error;
+  }
+}
+
+const OfficeSeatsFields = z.object({ slug: z.string(), seats_up_next: z.int().nullable() });
+const ElectionClassFields = z.object({ source_key: z.string(), turnout_class: TurnoutClassSchema });
+
+/** Rows of one s04-expand file of the state, or none when its output is absent or incomplete. */
+async function expandRows<T>(
+  ctx: RunContext,
+  state: string,
+  name: string,
+  schema: z.ZodType<T>,
+): Promise<T[]> {
+  try {
+    const meta = await readStageMeta(ctx.bucket, 's04-expand', state);
+    if (meta === null || !meta.files.some((file) => file.name === name)) return [];
+    const rows: T[] = [];
+    for await (const row of readStageRows(ctx.bucket, 's04-expand', state, name, schema)) {
+      rows.push(row);
+    }
+    return rows;
+  } catch (error) {
+    if (
+      error instanceof BucketJsonError ||
+      error instanceof StageOutputMismatchError ||
+      error instanceof StageOutputMissingError ||
+      error instanceof NdjsonLineError
+    ) {
+      ctx.log.warn('results_history.expand_incomplete', { state, file: name });
+      return [];
+    }
+    throw error;
+  }
+}
+
+const NOT_STATEWIDE: ReadonlySet<string> = new Set([
+  'state-senate',
+  'state-house',
+  'state-appellate-judge',
+  'us-senate',
+  'us-house',
+  'governor',
+]);
+
+/** Marks what one placed office says about its date's ballot (PIPE-turnout-class's union). */
+function noteOffice(seen: DateOffices, office: ContestOffice | undefined, state: string): void {
+  if (office === undefined) return;
+  if (office.officeTypeId === 'governor') seen.governor = true;
+  else if (office.officeTypeId === 'us-senate' || office.officeTypeId === 'us-house')
+    seen.federal = true;
+  else if (office.officeTypeId === 'state-senate' || office.officeTypeId === 'state-house')
+    seen.legislature = true;
+  else if (office.jurisdictionKey === `state:${state}` && !NOT_STATEWIDE.has(office.officeTypeId)) {
+    seen.statewide = true;
+  }
+}
+
+function isPresidentialDate(date: string): boolean {
+  const year = Number(date.slice(0, 4));
+  return year % 4 === 0 && novemberElectionDay(year) === date;
+}
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+type Counts = { contests: number; mapped: number; unmapped: number; tooMany: number; tie: number };
+
+/**
+ * The rows of one date's stored exports (one per county site of a several-per-date source), each
+ * certified as `certified` says per election key and export.
+ */
+function historyRows(input: {
+  readonly ctx: RunContext;
+  readonly source: HistorySource;
+  readonly date: string;
+  readonly exports: readonly {
+    readonly stored: StoredExport;
+    readonly tallies: readonly ContestTally[];
+  }[];
+  readonly parse: ParseContext;
+  readonly inventory: InventoryResolveContext | null;
+  readonly seatsUpNext: ReadonlyMap<string, number | null>;
+  readonly turnout: ReadonlyMap<string, TurnoutClass>;
+  readonly certified: (electionKey: string | null, stored: StoredExport) => boolean;
+  readonly counts: Counts;
+}): BResult[] {
+  const { source, date, parse, counts } = input;
+  const state = source.state;
+  const offices = new Map(parse.offices.map((office) => [office.slug, office]));
+  const resolved: { stored: StoredExport; tally: ContestTally; contest: ResolvedResultContest }[] =
+    [];
+  const seen = emptyDateOffices();
+  seen.president = isPresidentialDate(date);
+  for (const { stored, tallies } of input.exports) {
+    for (const tally of tallies) {
+      counts.contests += 1;
+      const contest = resolveResultContest(
+        state,
+        tally,
+        date,
+        stored.url,
+        parse,
+        source,
+        input.inventory,
+      );
+      if (contest === null) {
+        counts.unmapped += 1;
+        continue;
+      }
+      resolved.push({ stored, tally, contest });
+      noteOffice(seen, offices.get(contest.officeSlug), state);
+    }
+  }
+  const top = concurrentTopOffice(seen);
+  const rows: BResult[] = [];
+  for (const { stored, tally, contest } of resolved) {
+    const office = offices.get(contest.officeSlug);
+    const magnitude =
+      tally.magnitude ?? input.seatsUpNext.get(contest.officeSlug) ?? office?.seats ?? null;
+    let turnoutClass: TurnoutClass | null =
+      contest.electionKey === null ? null : (input.turnout.get(contest.electionKey) ?? null);
+    if (turnoutClass === null) {
+      try {
+        turnoutClass = classifyTurnout({
+          date,
+          state,
+          kind: contest.kind,
+          party: contest.party,
+          concurrentTopOffice: top,
+        });
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+      }
+    }
+    if (magnitude === null || magnitude < 1 || turnoutClass === null) {
+      counts.unmapped += 1;
+      continue;
+    }
+    const built = tallyToResult({
+      tally,
+      officeSlug: contest.officeSlug,
+      electionDate: date,
+      kind: contest.kind,
+      party: contest.party,
+      magnitude,
+      electionKey: contest.electionKey,
+      turnoutClass,
+      certified: input.certified(contest.electionKey, stored),
+      sourceUrl: stored.url,
+      checkedAt: input.ctx.now.toISOString(),
+    });
+    if ('skipped' in built) {
+      if (built.skipped === 'tie') counts.tie += 1;
+      else counts.tooMany += 1;
+      continue;
+    }
+    counts.mapped += 1;
+    rows.push(built);
+  }
+  // Rows that share a source key cannot be told apart (an unexpired term beside the regular seat,
+  // or one office's contest in several county sites' exports): none of them is kept, as on the
+  // window path.
+  const byKey = new Map<string, BResult[]>();
+  for (const row of rows) {
+    byKey.set(row.source_key, [...(byKey.get(row.source_key) ?? []), row]);
+  }
+  const kept: BResult[] = [];
+  for (const list of byKey.values()) {
+    const [only] = list;
+    if (list.length === 1 && only !== undefined) {
+      kept.push(only);
+    } else {
+      counts.mapped -= list.length;
+      counts.unmapped += list.length;
+    }
+  }
+  return kept.sort((a, b) => byteOrder(a.source_key, b.source_key));
+}
+
+type HistoryStatus = 'loaded' | 'robots' | 'none';
+
+function outcomeOf(input: {
+  readonly source: HistorySource;
+  readonly date: string;
+  readonly status: HistoryStatus;
+  readonly rows: readonly BResult[];
+  readonly stored: StoredExport | null;
+  readonly failures: number;
+  readonly counts: Counts;
+  readonly labelled: boolean;
+}): StateResultsOutcome {
+  const { source, counts } = input;
+  const detail = JSON.stringify({
+    source: source.id,
+    date: input.date,
+    status: input.status,
+    dates: input.status === 'loaded' ? 1 : 0,
+    contests: counts.contests,
+    mapped: counts.mapped,
+    unmapped: counts.unmapped,
+    skipped: { too_many_candidates: counts.tooMany, tie: counts.tie },
+    certified_label: input.labelled,
+  });
+  const check = { name: `results_history:${source.state}`, passed: input.failures === 0, detail };
+  return {
+    rows: input.rows,
+    datasets:
+      input.stored === null
+        ? {}
+        : {
+            [source.id]: {
+              edition: input.stored.date,
+              downloaded_on: input.stored.fetchedAt.slice(0, 10),
+              source_url: input.stored.url,
+            },
+          },
+    check,
+    checks: [{ ...check, name: `results_history:${source.state}:${source.id}` }],
+    coverage: {
+      status: input.status,
+      dates: input.status === 'loaded' ? 1 : 0,
+      contests: counts.contests,
+      mapped: counts.mapped,
+      unmapped: counts.unmapped,
+      skipped: counts.tooMany + counts.tie,
+    },
+  };
+}
+
+/**
+ * Reads one past election of `source` (PIPE-results-state rule 7): its export for `date` is asked
+ * for whatever rule 4's window says, conditional on the stored copy, then its tallies become rows
+ * as on the window path, merged by the caller by rule 6. A row is certified when today is after
+ * its election's certification date (rule 3), or, for a date older than PIPE-expand's window, when
+ * the authority labels the export with the source's certified label. Throws
+ * HistoryDateRefusedError, with no request, for a date that is not past or whose election night
+ * has not ended in the state's zone.
+ */
+export async function runHistory(
+  ctx: RunContext,
+  source: HistorySource,
+  date: string,
+  parseContext: ParseContext,
+  certificationByElectionKey: ReadonlyMap<string, string>,
+  options: { readonly inventory?: InventoryResolveContext; readonly zone?: string } = {},
+): Promise<StateResultsOutcome> {
+  const counts: Counts = { contests: 0, mapped: 0, unmapped: 0, tooMany: 0, tie: 0 };
+  const done = (
+    status: HistoryStatus,
+    rows: readonly BResult[],
+    stored: StoredExport | null,
+    failures: number,
+    labelled: boolean,
+  ): StateResultsOutcome => {
+    ctx.log.info('results_history.done', {
+      state: source.state,
+      source: source.id,
+      date,
+      status,
+      contests: counts.contests,
+      mapped: counts.mapped,
+      unmapped: counts.unmapped,
+      certifiedLabel: labelled,
+    });
+    return outcomeOf({ source, date, status, rows, stored, failures, counts, labelled });
+  };
+
+  // No allowed machine-readable path: no request.
+  if (source.status !== 'export') {
+    return done('robots', [], null, 0, false);
+  }
+  const zone =
+    options.zone ?? zoneForState(await loadTimezoneRegister(), source.state) ?? FALLBACK_ZONE;
+  const refusal = historyRefusal(date, ctx.now, zone);
+  if (refusal !== null) {
+    throw new HistoryDateRefusedError(source.id, date, refusal);
+  }
+
+  let failures = 0;
+  const previous =
+    (await listStoredExports(ctx, source)).find((stored) => stored.date === date) ?? null;
+  let stored = previous;
+  // A host the fetcher refuses (a forbidden or link-only host, D-331) is the source's refusal, as
+  // on the window path: no failure, and a stored export of the date is still read.
+  let refused = false;
+  try {
+    stored = (await source.fetchDate(ctx, date, previous)) ?? previous;
+  } catch (error) {
+    if (error instanceof ForbiddenHostError) {
+      refused = true;
+      ctx.log.warn('results_history.refused', {
+        state: source.state,
+        source: source.id,
+        host: error.host,
+      });
+    } else {
+      if (!(error instanceof ResultsFetchError || error instanceof ResultsFormatError)) {
+        throw error;
+      }
+      failures += 1;
+      ctx.log.warn('results_history.fetch_failed', {
+        state: source.state,
+        source: source.id,
+        error: error.name,
+      });
+    }
+  }
+  if (stored === null) {
+    return done(refused ? 'robots' : 'none', [], null, failures, false);
+  }
+
+  // The date's newest export, or, for a source that stores one export per site of a date, the
+  // newest download of each of its stored files, as the window path reads them.
+  const list = exportsByDate(await listStoredExports(ctx, source)).get(date) ?? [stored];
+  const { read, failed } = await readDateTallies(
+    ctx,
+    source,
+    date,
+    source.severalPerDate === true ? list : list.slice(-1),
+  );
+  for (const problem of failed) {
+    failures += 1;
+    ctx.log.warn('results_history.parse_failed', {
+      state: source.state,
+      source: source.id,
+      error: problem.error.name,
+    });
+  }
+  if (read.length === 0) {
+    return done('none', [], stored, failures, false);
+  }
+
+  const pastWindow = date < electionWindow(ctx.today).from;
+  const labelledExports = new Set<string>();
+  if (pastWindow) {
+    for (const item of read) {
+      if (await labelSeen(ctx, source, item.stored)) labelledExports.add(item.stored.objectKey);
+    }
+  }
+  const labelled = labelledExports.size > 0;
+  const seatsUpNext = new Map(
+    (await expandRows(ctx, source.state, 'offices', OfficeSeatsFields)).map((row) => [
+      row.slug,
+      row.seats_up_next,
+    ]),
+  );
+  const turnout = new Map(
+    (await expandRows(ctx, source.state, 'elections', ElectionClassFields)).map((row) => [
+      row.source_key,
+      row.turnout_class,
+    ]),
+  );
+  const rows = historyRows({
+    ctx,
+    source,
+    date,
+    exports: read,
+    parse: parseContext,
+    inventory: options.inventory ?? null,
+    seatsUpNext,
+    turnout,
+    certified: (electionKey, item) => {
+      const certifiedOn =
+        electionKey === null ? undefined : certificationByElectionKey.get(electionKey);
+      return (
+        (certifiedOn !== undefined && ctx.today > certifiedOn) ||
+        labelledExports.has(item.objectKey)
+      );
+    },
+    counts,
+  });
+  return done('loaded', rows, stored, failures, labelled);
+}

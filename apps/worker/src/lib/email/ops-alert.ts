@@ -31,9 +31,12 @@ type OpsAlertName =
   | 'dumpStale'
   | 'connectionsHigh'
   | 'dbSizeHigh'
+  | 'dbLoggingPaused'
+  | 'partitionMissing'
   | 'bundleStale'
   | 'bundleRejected'
   | 'bundleHeld'
+  | 'modelRejected'
   | 'pushCredentials'
   | 'costProjection'
   | 'legalHoldExpiring'
@@ -99,6 +102,16 @@ function subjectAndBody(
         subject: t('notifications:opsAlert.dbSizeHigh.subject', options),
         body: t('notifications:opsAlert.dbSizeHigh.body', options),
       };
+    case 'db_logging_paused':
+      return {
+        subject: t('notifications:opsAlert.dbLoggingPaused.subject', options),
+        body: t('notifications:opsAlert.dbLoggingPaused.body', options),
+      };
+    case 'partition_missing':
+      return {
+        subject: t('notifications:opsAlert.partitionMissing.subject', options),
+        body: t('notifications:opsAlert.partitionMissing.body', options),
+      };
     case 'bundle_stale':
       return {
         subject: t('notifications:opsAlert.bundleStale.subject', options),
@@ -113,6 +126,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.bundleHeld.subject', options),
         body: t('notifications:opsAlert.bundleHeld.body', options),
+      };
+    case 'model_rejected':
+      return {
+        subject: t('notifications:opsAlert.modelRejected.subject', options),
+        body: t('notifications:opsAlert.modelRejected.body', options),
       };
     case 'push_credentials':
       return {
