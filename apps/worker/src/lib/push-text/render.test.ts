@@ -558,3 +558,105 @@ describe('renderPush, social types', () => {
     );
   });
 });
+
+describe('renderPush, filings', () => {
+  const CANDIDACY_ID = '0190a000-0000-7000-8000-0000000000d1';
+
+  function filing(
+    office: PushOfficeFacts = TREASURER,
+    overrides: Partial<Extract<PushRow, { type: 'new_filing' }>> = {},
+  ): Extract<PushRow, { type: 'new_filing' }> {
+    return {
+      type: 'new_filing',
+      id: rowId(),
+      office,
+      personSlug: 'fixture-filer-0a1b2c3d',
+      generic: false,
+      ...overrides,
+    };
+  }
+
+  function prompt(generic = false): Extract<PushRow, { type: 'claim_prompt' }> {
+    return {
+      type: 'claim_prompt',
+      id: rowId(),
+      candidacyId: CANDIDACY_ID,
+      office: CLERK,
+      personSlug: 'fixture-filer-0a1b2c3d',
+      generic,
+    };
+  }
+
+  it('one new filing names the office and opens the person page', () => {
+    const row = filing();
+    const push = renderPush([row], ctx);
+    expect(push.body).toBe('Someone filed for Fixture County Treasurer.');
+    expect(push.title).toBeNull();
+    expect(push.data).toEqual({ url: '/c/fixture-filer-0a1b2c3d', nid: row.id, t: 'new_filing' });
+    expect(push).toMatchObject({
+      ttl: 86_400,
+      priority: 'normal',
+      channelId: 'civic',
+      collapseId: 'n:new_filing',
+    });
+  });
+
+  it('new filings of one office are counted by rows', () => {
+    const newest = filing(TREASURER, { personSlug: 'fixture-newest-0a1b2c3d' });
+    expect(renderPush([newest, filing()], ctx).body).toBe(
+      '2 people filed for Fixture County Treasurer.',
+    );
+    expect(renderPush([newest, filing()], ctx).data.url).toBe('/c/fixture-newest-0a1b2c3d');
+  });
+
+  it('new filings of several offices are summed up', () => {
+    expect(renderPush([filing(), filing(CLERK)], ctx).body).toBe(
+      '2 new filings in offices you follow.',
+    );
+    expect(renderPush([filing(), filing(CLERK), filing()], ctx).body).toBe(
+      '3 new filings in offices you follow.',
+    );
+  });
+
+  it('the one-row plural forms read from the catalog', () => {
+    expect(t('notifications:newFiling.grouped', { count: 1, office: 'Fixture Office' })).toBe(
+      '1 person filed for Fixture Office.',
+    );
+    expect(t('notifications:newFiling.pushMany', { count: 1 })).toBe(
+      '1 new filing in offices you follow.',
+    );
+  });
+
+  it('a new filing about a private declaration is generic and opens the profile', () => {
+    const push = renderPush([filing(TREASURER, { generic: true }), filing()], ctx);
+    expect(push.body).toBe("Someone filed for an office you're running for.");
+    expect(push.data.url).toBe('/profile');
+    expect(strings(push)).not.toContain('Fixture County Treasurer');
+    expect(strings(push)).not.toContain('fixture-filer');
+  });
+
+  it('the claim prompt asks "Is this you?" and collapses by candidacy', () => {
+    const row = prompt();
+    const push = renderPush([row], ctx);
+    expect(push.body).toBe('Someone filed for Fixture County Clerk. Is this you?');
+    expect(push.title).toBeNull();
+    expect(push.data).toEqual({ url: '/c/fixture-filer-0a1b2c3d', nid: row.id, t: 'claim_prompt' });
+    expect(push).toMatchObject({
+      ttl: 86_400,
+      priority: 'normal',
+      channelId: 'civic',
+      collapseId: `n:claim_prompt:${CANDIDACY_ID}`,
+    });
+  });
+
+  it('a claim prompt about a private declaration is generic and opens the profile', () => {
+    const push = renderPush([prompt(true)], ctx);
+    expect(push.body).toBe("Someone filed for an office you're running for. Is this you?");
+    expect(push.data.url).toBe('/profile');
+    expect(strings(push)).not.toContain('Fixture County Clerk');
+  });
+
+  it('claim prompts are never batched', () => {
+    expect(() => renderPush([prompt(), prompt()], ctx)).toThrow(RangeError);
+  });
+});

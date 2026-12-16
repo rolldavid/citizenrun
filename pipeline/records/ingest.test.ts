@@ -28,7 +28,9 @@ describe('parseStateArg', () => {
       'LA',
       'VA',
       'AL',
+      'AK',
       'AZ',
+      'AR',
       'CA',
       'CO',
       'CT',
@@ -42,13 +44,16 @@ describe('parseStateArg', () => {
       'IL',
       'IN',
       'KS',
+      'KY',
       'MA',
       'MD',
       'ME',
+      'MI',
       'MN',
       'MO',
       'MS',
       'MT',
+      'ND',
       'NE',
       'NH',
       'NJ',
@@ -56,12 +61,18 @@ describe('parseStateArg', () => {
       'NV',
       'NY',
       'OH',
+      'OK',
+      'OR',
       'PA',
+      'RI',
       'SC',
       'SD',
       'TN',
       'UT',
+      'VT',
       'WV',
+      'WI',
+      'WY',
     ]);
   });
 
@@ -72,7 +83,9 @@ describe('parseStateArg', () => {
   it('unknown state throws', () => {
     expect(() => parseStateArg('ZZ', BODIES)).toThrow(BadStateError);
     // A real state with no Open States body, and a list holding one, are refused too.
-    expect(() => parseStateArg('WY', BODIES)).toThrow(BadStateError);
+    const withoutWyoming = BODIES.filter((body) => body.scope !== 'WY');
+    expect(() => parseStateArg('WY', withoutWyoming)).toThrow(BadStateError);
+    expect(() => parseStateArg('NC,WY', withoutWyoming)).toThrow(BadStateError);
     expect(() => parseStateArg('NC,ZZ', BODIES)).toThrow(BadStateError);
     expect(() => parseStateArg('all', BODIES)).toThrow(BadStateError);
     expect(() => parseStateArg('pilots', [])).not.toThrow();

@@ -1,0 +1,277 @@
+import { sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { Db } from '../client.ts';
+import {
+  getTestDb,
+  insertDistrict,
+  insertJurisdiction,
+  insertOffice,
+  insertOfficeholder,
+  insertPerson,
+} from '../testing/index.ts';
+import { fixtureFiling, zzElection } from './match.fixtures.ts';
+import type { FixtureFilingOverrides } from './match.fixtures.ts';
+import { resolveElection, resolveOffice } from './match-office.ts';
+
+// PIPE-filing-match and J-filings.match: the office and the election
+// of a new filing key.
+
+const TODAY = '2027-01-15';
+
+let db: Db;
+
+beforeEach(() => {
+  db = getTestDb();
+});
+
+function filing(overrides: FixtureFilingOverrides = {}): ReturnType<typeof fixtureFiling> {
+  return fixtureFiling(overrides);
+}
+
+async function similarity(a: string, b: string): Promise<number> {
+  const [row] = await db.execute<{ s: number }>(sql`select similarity(${a}, ${b}) as s`, 'objects');
+  return row?.s ?? -1;
+}
+
+describe('resolveOffice', () => {
+  it('a live office hint is used', async () => {
+    const zz = await zzElection(db, { today: TODAY, officeSlug: 'zz-hinted-office' });
+    const row = filing({ office_hint: 'zz-hinted-office', raw: { jurisdiction_text: null } });
+    expect(await resolveOffice(db, row)).toEqual({ officeId: zz.officeId });
+  });
+
+  it('a hint naming no office, a retired office or another state office falls back to the text', async () => {
+    const zz = await zzElection(db, {
+      today: TODAY,
+      jurisdictionName: 'Fixture County',
+      officeTitle: 'Fixture Council',
+    });
+    const retired = await zzElection(db, { today: TODAY, officeSlug: 'zz-retired-office' });
+    await db.execute(
+      sql`update offices set retired_at = now() where id = ${retired.officeId}::uuid`,
+    );
+    const elsewhere = await zzElection(db, {
+      today: TODAY,
+      state: 'WA',
+      officeSlug: 'wa-other-office',
+    });
+    expect(elsewhere.officeId).not.toBe(zz.officeId);
+    for (const hint of ['zz-no-such-office', 'zz-retired-office', 'wa-other-office']) {
+      expect(await resolveOffice(db, filing({ office_hint: hint }))).toEqual({
+        officeId: zz.officeId,
+      });
+    }
+  });
+
+  it('a missing jurisdiction text is no_jurisdiction', async () => {
+    await zzElection(db, { today: TODAY, jurisdictionName: 'Fixture County' });
+    expect(await resolveOffice(db, filing({ raw: { jurisdiction_text: null } }))).toEqual({
+      reason: 'no_jurisdiction',
+    });
+  });
+
+  it('the jurisdiction by exact normalised name, case and accents aside', async () => {
+    const zz = await zzElection(db, {
+      today: TODAY,
+      jurisdictionName: 'Ciudad de Ñandú',
+      officeTitle: 'Fixture Council',
+    });
+    const row = filing({ raw: { jurisdiction_text: 'CIUDAD DE NANDU' } });
+    expect(await resolveOffice(db, row)).toEqual({ officeId: zz.officeId });
+  });
+
+  it('the jurisdiction by trigram similarity at 0.80', async () => {
+    const zz = await zzElection(db, {
+      today: TODAY,
+      jurisdictionName: 'Fixture Maple Grove East',
+      officeTitle: 'Fixture Council',
+    });
+    expect((await similarity('Fixture Maple Grove East', 'Fixture Maple Grove')).toFixed(2)).toBe(
+      '0.80',
+    );
+    const row = filing({ raw: { jurisdiction_text: 'Fixture Maple Grove' } });
+    expect(await resolveOffice(db, row)).toEqual({ officeId: zz.officeId });
+  });
+
+  it('a jurisdiction at 0.79 is no_jurisdiction', async () => {
+    await zzElection(db, {
+      today: TODAY,
+      jurisdictionName: 'Fixture Oak Hill Borough',
+      officeTitle: 'Fixture Council',
+    });
+    expect(
+      (await similarity('Fixture Oak Hill Borough', 'Fixture Oakx Hill Boroughx')).toFixed(2),
+    ).toBe('0.79');
+    const row = filing({ raw: { jurisdiction_text: 'Fixture Oakx Hill Boroughx' } });
+    expect(await resolveOffice(db, row)).toEqual({ reason: 'no_jurisdiction' });
+  });
+
+  it('an office by title at or above 0.60, and none below', async () => {
+    const zz = await zzElection(db, {
+      today: TODAY,
+      jurisdictionName: 'Fixture County',
+      officeTitle: 'Fixture Council',
+    });
+    expect(await similarity('Fixture Council', 'Fixture Council Member')).toBeGreaterThanOrEqual(
+      0.6,
+    );
+    expect(
+      await resolveOffice(db, filing({ raw: { office_text: 'Fixture Council Member' } })),
+    ).toEqual({ officeId: zz.officeId });
+    expect(await similarity('Fixture Council', 'Fixture Council Commissioner')).toBeLessThan(0.6);
+    expect(
+      await resolveOffice(db, filing({ raw: { office_text: 'Fixture Council Commissioner' } })),
+    ).toEqual({ reason: 'no_office' });
+  });
+
+  it('an office by an alias of its office type', async () => {
+    const zz = await zzElection(db, {
+      today: TODAY,
+      jurisdictionName: 'Fixture County',
+      officeTitle: 'Zz Review Panel',
+      officeTypeId: 'board-of-review',
+    });
+    const row = filing({ raw: { office_text: '  BOARD of   Equalization ' } });
+    expect(await resolveOffice(db, row)).toEqual({ officeId: zz.officeId });
+  });
+
+  it('district text chooses among several offices, by district name or a holder seat label', async () => {
+    const jurisdiction = await insertJurisdiction(db, { name: 'Fixture County' });
+    const one = await insertDistrict(db, { jurisdictionId: jurisdiction.id, name: 'District 1' });
+    const two = await insertDistrict(db, { jurisdictionId: jurisdiction.id, name: 'District 2' });
+    const officeOne = await insertOffice(db, {
+      jurisdictionId: jurisdiction.id,
+      districtId: one.id,
+      title: 'Fixture Council',
+    });
+    const officeTwo = await insertOffice(db, {
+      jurisdictionId: jurisdiction.id,
+      districtId: two.id,
+      title: 'Fixture Council',
+    });
+    expect(await resolveOffice(db, filing({ raw: { district_text: 'district  2' } }))).toEqual({
+      officeId: officeTwo.id,
+    });
+    const person = await insertPerson(db);
+    await insertOfficeholder(db, {
+      officeId: officeOne.id,
+      personId: person.id,
+      seatLabel: 'Position 7',
+    });
+    expect(await resolveOffice(db, filing({ raw: { district_text: 'POSITION 7' } }))).toEqual({
+      officeId: officeOne.id,
+    });
+  });
+
+  it('a tie is ambiguous_office', async () => {
+    const jurisdiction = await insertJurisdiction(db, { name: 'Fixture County' });
+    await insertOffice(db, { jurisdictionId: jurisdiction.id, title: 'Fixture Council' });
+    await insertOffice(db, { jurisdictionId: jurisdiction.id, title: 'Fixture Council' });
+    expect(await resolveOffice(db, filing())).toEqual({ reason: 'ambiguous_office' });
+    expect(await resolveOffice(db, filing({ raw: { district_text: 'Nowhere' } }))).toEqual({
+      reason: 'ambiguous_office',
+    });
+  });
+
+  it('tied jurisdictions: the one that yields exactly one office wins', async () => {
+    await insertJurisdiction(db, { name: 'Fixture County' });
+    const second = await zzElection(db, {
+      today: TODAY,
+      jurisdictionName: 'Fixture County',
+      officeTitle: 'Fixture Council',
+    });
+    expect(await resolveOffice(db, filing())).toEqual({ officeId: second.officeId });
+  });
+
+  it('no office', async () => {
+    await zzElection(db, {
+      today: TODAY,
+      jurisdictionName: 'Fixture County',
+      officeTitle: 'Fixture Council',
+    });
+    expect(await resolveOffice(db, filing({ raw: { office_text: 'Harbor Master' } }))).toEqual({
+      reason: 'no_office',
+    });
+  });
+
+  it('a retired office is not matched by its text', async () => {
+    const zz = await zzElection(db, {
+      today: TODAY,
+      jurisdictionName: 'Fixture County',
+      officeTitle: 'Fixture Council',
+    });
+    await db.execute(sql`update offices set retired_at = now() where id = ${zz.officeId}::uuid`);
+    expect(await resolveOffice(db, filing())).toEqual({ reason: 'no_office' });
+  });
+});
+
+describe('resolveElection', () => {
+  it('the election by date, kind and party, then the null-party election', async () => {
+    const general = await zzElection(db, { today: TODAY, kind: 'general', party: null });
+    const row = filing({ raw: { party: 'democratic' } });
+    expect(await resolveElection(db, general.officeId, row)).toEqual({
+      electionId: general.electionId,
+    });
+    const dem = await zzElection(db, {
+      today: TODAY,
+      officeId: general.officeId,
+      jurisdictionId: general.jurisdictionId,
+      districtId: general.districtId,
+      kind: 'primary',
+      party: 'democratic',
+      electionDate: '2027-08-03',
+      window: 'none',
+    });
+    await zzElection(db, {
+      today: TODAY,
+      officeId: general.officeId,
+      jurisdictionId: general.jurisdictionId,
+      districtId: general.districtId,
+      kind: 'primary',
+      party: 'republican',
+      electionDate: '2027-08-03',
+      window: 'none',
+    });
+    const primary = filing({
+      election_kind: 'primary',
+      raw: { party: 'democratic', election_date: '2027-08-03' },
+    });
+    expect(await resolveElection(db, general.officeId, primary)).toEqual({
+      electionId: dem.electionId,
+    });
+  });
+
+  it('a primary and a general on one date are told apart by kind', async () => {
+    const general = await zzElection(db, { today: TODAY, kind: 'general', window: 'none' });
+    const primary = await zzElection(db, {
+      today: TODAY,
+      officeId: general.officeId,
+      jurisdictionId: general.jurisdictionId,
+      districtId: general.districtId,
+      kind: 'primary',
+      window: 'none',
+    });
+    expect(
+      await resolveElection(db, general.officeId, filing({ election_kind: 'primary' })),
+    ).toEqual({ electionId: primary.electionId });
+    expect(
+      await resolveElection(db, general.officeId, filing({ election_kind: 'general' })),
+    ).toEqual({ electionId: general.electionId });
+  });
+
+  it('no_election when nothing fits, or the only election is retired', async () => {
+    const zz = await zzElection(db, { today: TODAY, party: 'republican' });
+    expect(
+      await resolveElection(db, zz.officeId, filing({ raw: { party: 'democratic' } })),
+    ).toEqual({ reason: 'no_election' });
+    expect(
+      await resolveElection(db, zz.officeId, filing({ raw: { election_date: '2028-11-07' } })),
+    ).toEqual({ reason: 'no_election' });
+    await db.execute(
+      sql`update elections set retired_at = now() where id = ${zz.electionId}::uuid`,
+    );
+    expect(
+      await resolveElection(db, zz.officeId, filing({ raw: { party: 'republican' } })),
+    ).toEqual({ reason: 'no_election' });
+  });
+});

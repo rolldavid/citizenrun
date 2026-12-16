@@ -6,6 +6,13 @@ import type { GroupedPushType } from '@citizenrun/shared';
 export const NOTIFY_BATCH_SIZE = 1000;
 /** One push per user and batched type per slot of this many seconds (D-238). */
 export const PUSH_DEBOUNCE_SECONDS = 900;
+/** New filings are pushed in a 60-second burst window instead (PC04-27). */
+export const NEW_FILING_DEBOUNCE_SECONDS = 60;
+
+/** The debounce window of a batched type. */
+export function pushDebounceSeconds(type: GroupedPushType): number {
+  return type === 'new_filing' ? NEW_FILING_DEBOUNCE_SECONDS : PUSH_DEBOUNCE_SECONDS;
+}
 /** Receipts are read 20 minutes after sending (D-247). */
 export const PUSH_RECEIPTS_DELAY_SECONDS = 1200;
 /** The one retry of missing receipts, 60 minutes after sending (D-247). */
@@ -43,7 +50,10 @@ export async function enqueuePushFor(
     await enqueue(
       'notify.push',
       { kind: 'group', userId: row.userId, type, sessionIds: null },
-      { tx, debounce: { seconds: PUSH_DEBOUNCE_SECONDS, key: pushDebounceKey(row.userId, type) } },
+      {
+        tx,
+        debounce: { seconds: pushDebounceSeconds(type), key: pushDebounceKey(row.userId, type) },
+      },
     );
     return;
   }

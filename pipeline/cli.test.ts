@@ -2399,7 +2399,7 @@ describe('the records ingest commands', () => {
     const stubs = recordsStubs();
     const { deps, lines } = fixtureDeps({ recordsStages: stubs.recordsStages });
     expect(await main(['records-openstates', '--state', 'ZZ'], deps)).toBe(2);
-    expect(await main(['records-openstates', '--state=NC,WY', '--dry-run'], deps)).toBe(2);
+    expect(await main(['records-openstates', '--state=NC,PR', '--dry-run'], deps)).toBe(2);
     expect(await main(['records-openstates', '--state', 'all'], deps)).toBe(2);
     expect(events(lines, 'cli.bad_state')).toHaveLength(3);
     expect(stubs.ran).toEqual([]);
@@ -2430,7 +2430,9 @@ describe('the records ingest commands', () => {
       'LA',
       'VA',
       'AL',
+      'AK',
       'AZ',
+      'AR',
       'CA',
       'CO',
       'CT',
@@ -2444,13 +2446,16 @@ describe('the records ingest commands', () => {
       'IL',
       'IN',
       'KS',
+      'KY',
       'MA',
       'MD',
       'ME',
+      'MI',
       'MN',
       'MO',
       'MS',
       'MT',
+      'ND',
       'NE',
       'NH',
       'NJ',
@@ -2458,12 +2463,18 @@ describe('the records ingest commands', () => {
       'NV',
       'NY',
       'OH',
+      'OK',
+      'OR',
       'PA',
+      'RI',
       'SC',
       'SD',
       'TN',
       'UT',
+      'VT',
       'WV',
+      'WI',
+      'WY',
     ];
     const stubs = recordsStubs();
     const { deps } = fixtureDeps({
@@ -2974,8 +2985,8 @@ describe('the records commands', { timeout: 30_000 }, () => {
     const { deps } = fixtureDeps({
       recordsExecutive: (opts) => {
         made.push(opts);
-        // AR has no records body: the bundle reads its part itself, so it is not built.
-        return executiveStage(opts, ['AR', 'NC'], seen);
+        // FL and NC both have records bodies, so records-build copies both parts.
+        return executiveStage(opts, ['FL', 'NC'], seen);
       },
     });
     expect(await main(['records-executive', '--scope', 'all', '--checks-only'], deps)).toBe(0);
@@ -2986,7 +2997,7 @@ describe('the records commands', { timeout: 30_000 }, () => {
     expect(made[0]?.scopes.at(-1)).toBe('DC');
     expect(seen.at(-1)).toBe('commit 1');
     expect(seen.filter((entry) => !entry.startsWith('commit'))).toEqual(made[0]?.scopes);
-    expect(printed.slice(-3)).toEqual(['changed=true', 'scopes=["AR","NC"]', 'build=["NC"]']);
+    expect(printed.slice(-3)).toEqual(['changed=true', 'scopes=["FL","NC"]', 'build=["FL","NC"]']);
   });
 
   it('records-executive --daily reaches the stage, and a scope not written prints its status only', async () => {

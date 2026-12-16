@@ -350,6 +350,23 @@ describe('inventoryOfficeSlug', () => {
     expect(inventoryOfficeSlug('ZZ|census:900010|mayor|all', [ward, other])).toBeNull();
   });
 
+  it('a commissioners court seat on its precinct is the seat of the precinct’s number', () => {
+    const seats = [1, 2].map((n) =>
+      office({
+        slug: `zz-fixture-county-commissioner-precinct-${String(n)}`,
+        identity: `census:900001|county-commissioner-precinct-${String(n)}|parent_fallback:census:900001:precinct-${String(n)}`,
+        jurisdiction_key: 'census:900001',
+        office_type_id: 'county-commission',
+        district_key: `parent_fallback:census:900001:precinct-${String(n)}`,
+      }),
+    );
+    expect(inventoryOfficeSlug('ZZ|census:900001|county-commission|2', seats)).toBe(
+      'zz-fixture-county-commissioner-precinct-2',
+    );
+    expect(inventoryOfficeSlug('ZZ|census:900001|county-commission|3', seats)).toBeNull();
+    expect(inventoryOfficeSlug('ZZ|census:900001|county-commission|all', seats)).toBeNull();
+  });
+
   it('a ward district and a title label name the seat too', () => {
     const ward = office({ slug: 'zz-ward-2', district_key: 'ward:9900010:ward-2' });
     expect(inventoryOfficeSlug('ZZ|census:900010|city-council|002', [ward])).toBe('zz-ward-2');

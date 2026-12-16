@@ -20,6 +20,8 @@ export { readTestObject, testDataBucketClient, testMediaStore } from './bundle-i
 export { ringWkbHex, sha256Hex, squareWkbHex } from './wkb.ts';
 export {
   fixtureEnqueue,
+  fixtureFilingRow,
+  fixtureFilingSource,
   fixtureJobs,
   fixturePhotoRecord,
   fixtureVersion,
@@ -33,6 +35,7 @@ export {
 export type {
   FixtureAsset,
   FixtureBundleInput,
+  FixtureFilingInput,
   FixtureRows,
   LoadFixtureOptions,
 } from './bundle-fixtures.ts';
