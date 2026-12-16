@@ -477,8 +477,10 @@ export const WinPartStatusSchema = z
 export type WinPartStatus = z.infer<typeof WinPartStatusSchema>;
 
 /** Where a value of the win path was read, and when (the as-of instant). */
+// Its own key schemas, so the coverage catalog never takes WinProof for the base of another
+// component that shares the `nullableText` instance.
 export const WinProofSchema = z
-  .object({ sourceUrl: nullableText, checkedAt: InstantSchema.nullable() })
+  .object({ sourceUrl: z.string().nullable(), checkedAt: InstantSchema.nullable() })
   .meta({ id: 'WinProof' });
 
 export type WinProof = z.infer<typeof WinProofSchema>;
