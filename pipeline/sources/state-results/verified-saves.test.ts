@@ -1,0 +1,197 @@
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { laResultsParseContext } from '../../__fixtures__/state-results/la/zz-parse-context.fixtures.ts';
+import { bucketKeys } from '../../lib/bucket.ts';
+import { loadOwnerSaves } from '../../lib/data-files-owner-saves.ts';
+import { fixtureContext } from '../../owner-saves/__fixtures__/zz-fixtures.ts';
+import { buildOwnerSavesIndex, writeOwnerSavesIndex } from '../../owner-saves/index-file.ts';
+import { contentTypeOf, extOf, matchSave } from '../../owner-saves/match.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
+import { hiElectionOf, hiMediaUrls, hiResults } from './hi.ts';
+import { runHistory } from './history.ts';
+import { runStateResults } from './index.ts';
+import { laResults, laWorkbookUrl } from './la.ts';
+import { MD_SOURCES, mdDataPageUrls, mdPartDate, mdPartLink } from './md.ts';
+import { ExportSidecarSchema, exportKey, listReadableExports, readDateTallies } from './store.ts';
+import { REVIEWED_EXPORTS } from './verified-saves.ts';
+
+const LA = join(
+  import.meta.dirname,
+  '../../__fixtures__/state-results/la/election-results-2026-06-27.xlsx',
+);
+const SAMPLES = join(import.meta.dirname, '../__fixtures__/state-results-2');
+const DATE = '2026-06-27';
+const NAME = 'Election Results (06-27-2026).xlsx';
+const items = loadOwnerSaves();
+
+async function stage(folder: string, name: string, bytes: Uint8Array, claimedHash?: string) {
+  const bucket = createMemoryBucket();
+  const { log, lines } = captureLogger();
+  const ctx = fixtureContext(bucket, { now: new Date('2026-12-16T12:00:00Z'), log });
+  const item = matchSave(folder, name, await items);
+  if (!item) throw new Error('not recognized by the intake manifest');
+  const saveId = 'u-00000000-0000-4000-8000-000000000000';
+  const objectKey = bucketKeys.ownerSave(folder, saveId, extOf(name));
+  const written = await bucket.putBytes(objectKey, bytes, contentTypeOf(name));
+  const save = {
+    version: 1,
+    save_id: saveId,
+    name,
+    folder,
+    item_id: item.id,
+    sha256: claimedHash ?? written.sha256,
+    bytes: written.bytes,
+    saved_at: ctx.now.toISOString(),
+    content_type: contentTypeOf(name),
+    via: 'upload',
+    seeded: null,
+    seed_error: null,
+  } as const;
+  await writeOwnerSavesIndex(
+    ctx,
+    buildOwnerSavesIndex({ now: ctx.now, previous: null, saves: [save], unmatched: [] }),
+  );
+  return { bucket, ctx, objectKey, lines };
+}
+
+describe('reviewed hand saves in the results store', () => {
+  it('binds every approved digest to its original source, full election date and ballot', async () => {
+    const dates = new Set<string>();
+    for (const entry of REVIEWED_EXPORTS) {
+      let path: string;
+      if (entry.state === 'LA') {
+        path = LA;
+        expect(entry.source).toBe(laResults.id);
+        expect(entry.url).toBe(laWorkbookUrl(entry.date));
+        expect(entry.name).toBe(NAME);
+      } else if (entry.state === 'HI') {
+        path = join(SAMPLES, 'hi', entry.name.slice(3));
+        expect(entry.source).toBe(hiResults.id);
+        expect(hiElectionOf(entry.date)).toBe('general');
+        expect(entry.url).toBe(hiMediaUrls(entry.date, 'general')[0]);
+      } else {
+        path = join(SAMPLES, 'md', entry.name);
+        const part = (['general', 'democratic', 'republican', 'nonpartisan'] as const).find(
+          (_, i) => MD_SOURCES[i]?.id === entry.source,
+        );
+        if (!part) throw new Error('unrecognized ballot');
+        const year = Number(entry.date.slice(0, 4));
+        expect(mdPartDate(part, year)).toBe(entry.date);
+        const page = mdDataPageUrls(year)[0] ?? '';
+        expect(mdPartLink('<a href="' + entry.name + '"></a>', page, part)).toBe(entry.url);
+      }
+      const { meta } = await readSavedSample(path);
+      expect(entry.url).toBe(meta.url);
+      expect(entry.fetchedAt).toBe(meta.fetchedAt);
+      expect(entry.sha256).toBe(meta.originalSha256 ?? meta.sha256);
+      expect(matchSave(entry.state.toLowerCase(), entry.name, await items)).not.toBeNull();
+      expect(entry.date < entry.fetchedAt.slice(0, 10)).toBe(true);
+      dates.add(entry.source + ':' + entry.date);
+    }
+    expect(dates.size).toBe(REVIEWED_EXPORTS.length);
+  });
+
+  it('reads the full Louisiana file offline for one date and for a history run, without certifying it', async () => {
+    const { bytes } = await readSavedSample(LA);
+    const { ctx, bucket, objectKey } = await stage('la', NAME, bytes);
+    const dates = new Map(laResultsParseContext.elections.map((e) => [e.key, '2026-07-01']));
+    const first = await runHistory(ctx, laResults, DATE, laResultsParseContext, dates);
+    const second = await runStateResults(ctx, 'LA', {
+      parseContext: laResultsParseContext,
+      certificationByElectionKey: dates,
+      archivedCertification: () => '2026-07-01',
+      history: { fromYear: 2018 },
+      sources: [laResults],
+    });
+    for (const result of [first, second]) {
+      expect(result.coverage).toMatchObject({ status: 'loaded', dates: 1, contests: 134 });
+      expect(result.rows.length).toBeGreaterThan(0);
+      expect(result.rows.every((row) => !row.certified)).toBe(true);
+      expect(result.datasets[laResults.id]?.source_url).toBe(laWorkbookUrl(DATE));
+      expect(JSON.stringify(result)).not.toContain(objectKey);
+    }
+    expect(bucket.keys().filter((key) => key.startsWith(bucketKeys.datasetsRoot()))).toEqual([]);
+  });
+
+  it('never replaces a native source/date, regardless of download order', async () => {
+    const { bytes } = await readSavedSample(LA);
+    const { ctx, bucket } = await stage('la', NAME, bytes);
+    const key = exportKey(laResults, DATE, '2026-07-01', 'original.xlsx');
+    const written = await bucket.putBytes(key, bytes, 'application/octet-stream');
+    await bucket.putJson(
+      key + '.json',
+      {
+        ...written,
+        url: laWorkbookUrl(DATE),
+        fetched_at: '2026-07-01T20:00:00.000Z',
+        etag: null,
+        last_modified: null,
+      },
+      ExportSidecarSchema,
+    );
+    const before = bucket.keys();
+    expect((await listReadableExports(ctx, laResults)).map((s) => s.objectKey)).toEqual([key]);
+    expect(bucket.keys()).toEqual(before);
+  });
+
+  it('holds renamed or altered files and rechecks bytes before parsing', async () => {
+    const { bytes, meta } = await readSavedSample(LA);
+    const { ctx: wrong } = await stage('la', 'Election Results (05-16-2026).xlsx', bytes);
+    expect(await listReadableExports(wrong, laResults)).toEqual([]);
+    const { ctx, bucket, objectKey } = await stage('la', NAME, bytes);
+    const stored = await listReadableExports(ctx, laResults);
+    const edited = bytes.slice();
+    edited[100] = 0xff;
+    await bucket.putBytes(objectKey, edited, meta.contentType);
+    expect(await listReadableExports(ctx, laResults)).toEqual([]);
+    const result = await readDateTallies(ctx, laResults, DATE, stored);
+    expect(result.read).toHaveLength(0);
+    expect(result.failed).toHaveLength(1);
+  });
+
+  it('refuses a reviewed object under another date, even when tallies are cached', async () => {
+    const { bytes } = await readSavedSample(LA);
+    const { ctx } = await stage('la', NAME, bytes);
+    const stored = await listReadableExports(ctx, laResults);
+    expect((await readDateTallies(ctx, laResults, DATE, stored)).read).toHaveLength(1);
+    const changed = stored.map((s) => ({ ...s, date: '2026-05-16' }));
+    expect((await readDateTallies(ctx, laResults, DATE, changed)).failed).toHaveLength(1);
+    expect((await readDateTallies(ctx, laResults, '2026-05-16', stored)).failed).toHaveLength(1);
+  });
+
+  it('holds shortened Maryland files even if the index claims the original digest', async () => {
+    const name = 'GP22_AllPrecinctsDemocratic.csv';
+    const { bytes, meta } = await readSavedSample(join(SAMPLES, 'md', name));
+    const { ctx, lines } = await stage('md', name, bytes, meta.originalSha256);
+    for (const source of MD_SOURCES) expect(await listReadableExports(ctx, source)).toEqual([]);
+    expect(lines.some((line) => line.parsed['held'] === 1)).toBe(true);
+    expect(JSON.stringify(lines)).not.toContain(name);
+  });
+
+  it('leaves Hawaii terms in force and does not load an excerpt or contact the host', async () => {
+    const { bytes } = await readSavedSample(join(SAMPLES, 'hi', 'media-2024-general.txt'));
+    const { ctx, lines } = await stage('hi', 'hi-media-2024-general.txt', bytes);
+    const source = {
+      ...hiResults,
+      listDates: () => {
+        throw new Error('no listing');
+      },
+      fetchDate: () => {
+        throw new Error('no request');
+      },
+    };
+    const result = await runStateResults(ctx, 'HI', {
+      parseContext: { ...laResultsParseContext, elections: [] },
+      certificationByElectionKey: new Map(),
+      history: { fromYear: 2018 },
+      sources: [source],
+    });
+    expect(result.coverage.status).toBe('robots');
+    expect(result.rows).toEqual([]);
+    expect(lines.some((line) => line.parsed['held'] === 1)).toBe(true);
+    const date = await runHistory(ctx, source, '2024-11-05', laResultsParseContext, new Map());
+    expect(date.coverage.status).toBe('robots');
+  });
+});
