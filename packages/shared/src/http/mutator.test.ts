@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../errors.ts';
-import { apiFetch, configureApiClient } from './mutator.ts';
+import { ApiResponseBodyError, apiFetch, configureApiClient } from './mutator.ts';
 import type { ApiClientConfig } from './mutator.ts';
 
 type Answer = { status: number; body?: string; headers?: Record<string, string> };
@@ -193,6 +193,20 @@ describe('apiFetch', () => {
     const error = await rejection(apiFetch('/v1/openapi.json', { method: 'GET' }));
     expect(error.code).toBe('internal');
     expect(error.fields).toEqual({});
+  });
+
+  it('distinguishes accepted writes with unreadable responses from transport errors', async () => {
+    fakeFetch({ status: 200, body: '{' });
+    await expect(apiFetch('/v1/feed/events', { method: 'POST' })).rejects.toBeInstanceOf(
+      ApiResponseBodyError,
+    );
+  });
+
+  it('recognizes a rate limit when the proxy response has no envelope', async () => {
+    fakeFetch({ status: 429, body: 'Busy', headers: { 'Retry-After': '4' } });
+    const error = await rejection(apiFetch('/v1/feed/events', { method: 'POST' }));
+    expect(error.code).toBe('rate_limited');
+    expect(error.retryAfterSeconds).toBe(4);
   });
 
   it('maps a non-envelope 503 to unavailable', async () => {

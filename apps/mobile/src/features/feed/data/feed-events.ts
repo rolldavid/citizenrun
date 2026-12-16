@@ -1,4 +1,4 @@
-import { ApiError, newId } from '@citizenrun/shared';
+import { ApiError, ApiResponseBodyError, newId } from '@citizenrun/shared';
 import { recordFeedEvents } from '@citizenrun/shared/api';
 import type { RecordFeedEventsBody } from '@citizenrun/shared/api';
 import { useEffect } from 'react';
@@ -253,7 +253,7 @@ export async function sendBatch(
     }
     // The generated client decodes JSON only after accepting a successful status.
     // A truncated JSON response must not replay the accepted events.
-    return error instanceof SyntaxError ? 'ok' : 'retry';
+    return error instanceof ApiResponseBodyError ? 'ok' : 'retry';
   }
 }
 
