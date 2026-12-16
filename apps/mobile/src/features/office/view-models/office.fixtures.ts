@@ -160,6 +160,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     cashSourceUrl: null,
     fundingPointer: null,
     recordPointer: null,
+    positions: null,
   };
 }
 
@@ -766,6 +767,7 @@ function candidacy(
     campaignLinks: [],
     fundingPointer: null,
     recordPointer: null,
+    positions: null,
   };
 }
 

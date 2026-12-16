@@ -17,6 +17,7 @@ import type {
   OfficeDetail,
   OfficeSummary,
   PartyLabel,
+  PersonPosition,
   PublicDeclarationView,
   ResultView,
 } from '@citizenrun/shared';
@@ -65,7 +66,7 @@ export type OfficeDetailRow = {
 /** One current officeholder as read, before its party is put in this office's context. */
 export type OfficeholderInput = Omit<
   OfficeDetail['officeholders'][number],
-  'partyLabel' | 'recordPointer' | 'fundingPointer'
+  'partyLabel' | 'recordPointer' | 'fundingPointer' | 'positions'
 >;
 
 /** The one record line of a listed person (officeRecordPointers), or null. */
@@ -121,6 +122,8 @@ export type OfficeDetailInput = {
   candidatesCount: number;
   /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */
   recordPointers: ReadonlyMap<string, RecordPointer>;
+  /** Each listed person's positions by person id (personPositions); a person absent from it gets null. */
+  positions: ReadonlyMap<string, PersonPosition[] | null>;
   /** The one Funding pointer of every person listed (officeFundingPointer). */
   fundingPointer: OfficeDetail['candidates'][number]['fundingPointer'];
   /** The first page of public declared runners (E-OFF-10's rule and order). */
@@ -354,12 +357,14 @@ export function buildOfficeDetail(
       ),
       recordPointer: input.recordPointers.get(holder.person.id) ?? null,
       fundingPointer: input.fundingPointer,
+      positions: input.positions.get(holder.person.id) ?? null,
     })),
     boardControl: boardControlOf(summary, input.holderParties),
     candidates: input.candidates.map((candidacy) => ({
       ...candidacy,
       recordPointer: input.recordPointers.get(candidacy.person.id) ?? null,
       fundingPointer: input.fundingPointer,
+      positions: input.positions.get(candidacy.person.id) ?? null,
     })),
     candidatesCount: input.candidatesCount,
     // No declaration exists yet, so no one is a declared runner.

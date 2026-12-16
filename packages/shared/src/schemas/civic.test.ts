@@ -21,14 +21,18 @@ import {
   JurisdictionKindSchema,
   MeetingTimeSchema,
   OFFICE_USER_CONTENT_KEYS,
+  OfficeCandidateViewSchema,
   OfficeDetailSchema,
   OfficeLastResultSchema,
   OfficeListPageSchema,
   OfficeSummaryPageSchema,
   OfficeSummarySchema,
   PayMaxPeriodSchema,
+  PERSON_POSITIONS_PUBLIC_MAX,
+  PERSON_POSITIONS_ROW_MAX,
   PERSON_USER_CONTENT_KEYS,
   PersonDetailSchema,
+  PersonPositionSchema,
   PersonSummarySchema,
   PositionSummarySchema,
   PublicDeclarationViewPageSchema,
@@ -67,6 +71,9 @@ import {
   partyLabelPartyFixture,
   partyLabelUnknownFixture,
   personDetailWithPartyFixture,
+  personPositionsModel,
+  personPositionsNone,
+  personPositionsTemplate,
   personSummaryFixture,
   personSummaryWithPartyFixture,
   publicDeclarationViewFixture,
@@ -1018,5 +1025,62 @@ describe('what it takes to win', () => {
     expect([WIN_RECORD_TOPICS, WIN_RECORD_LATEST, WIN_MONEY_HOLDERS, WIN_MONEY_INDUSTRIES]).toEqual(
       [3, 3, 3, 3],
     );
+  });
+});
+
+describe('PersonPosition', () => {
+  it('the model, template and empty fixtures parse', () => {
+    const list = z.array(PersonPositionSchema);
+    expect(list.parse(personPositionsModel)).toEqual(personPositionsModel);
+    expect(list.parse(personPositionsTemplate)).toEqual(personPositionsTemplate);
+    expect(list.parse(personPositionsNone)).toEqual([]);
+    expect(optionalKeys(PersonPositionSchema)).toEqual([]);
+  });
+
+  it('a model entry without its summary is refused, and a template entry with one', () => {
+    const [model] = personPositionsModel;
+    const [template] = personPositionsTemplate;
+    expect(model).toBeDefined();
+    expect(template).toBeDefined();
+    expect(PersonPositionSchema.safeParse({ ...model, summary: null }).success).toBe(false);
+    expect(
+      PersonPositionSchema.safeParse({ ...template, summary: positionSummaryFixture }).success,
+    ).toBe(false);
+    expect(PersonPositionSchema.safeParse({ ...model, method: 'guess' }).success).toBe(false);
+  });
+
+  it('holder and candidate rows and the person page carry positions, null or a list', () => {
+    const [holder] = officeDetailWithTermEnd.officeholders;
+    expect(holder).toBeDefined();
+    const detail = {
+      ...officeDetailWithTermEnd,
+      officeholders: [{ ...holder, positions: personPositionsModel }],
+    };
+    expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
+    expect(
+      OfficeDetailSchema.safeParse({
+        ...officeDetailWithTermEnd,
+        officeholders: [without(holder ?? {}, 'positions')],
+      }).success,
+    ).toBe(false);
+    const candidate = {
+      ...candidacyViewFusionFixture,
+      recordPointer: null,
+      fundingPointer: null,
+      positions: personPositionsTemplate,
+    };
+    expect(OfficeCandidateViewSchema.parse(candidate)).toEqual(candidate);
+    expect(OfficeCandidateViewSchema.safeParse(without(candidate, 'positions')).success).toBe(
+      false,
+    );
+    const person = { ...personDetailWithPartyFixture, positions: personPositionsNone };
+    expect(PersonDetailSchema.parse(person)).toEqual(person);
+    expect(PersonDetailSchema.parse(personDetailWithPartyFixture).positions).toBeNull();
+    // CandidacyView elsewhere (a person's own timeline, search) gains nothing.
+    expect(Object.keys(CandidacyViewSchema.shape)).not.toContain('positions');
+  });
+
+  it('the position limits are the contract values', () => {
+    expect([PERSON_POSITIONS_ROW_MAX, PERSON_POSITIONS_PUBLIC_MAX]).toEqual([3, 5]);
   });
 });
