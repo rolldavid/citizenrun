@@ -1,0 +1,545 @@
+import { ApiError } from '@citizenrun/shared';
+import type { ErrorCode, FeedItem, OfficeSummary } from '@citizenrun/shared';
+import { useFocusEffect } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { postShareRequest, usePostUpload } from '@/features/post';
+import { useBlockFlow, useReportFlow } from '@/features/safety';
+import { useMe } from '@/features/system';
+import { getI18n } from '@/lib/i18n';
+import { navigateTo, publicPageUrl, rememberFeedOrigin } from '@/lib/navigation';
+import { useNow } from '@/lib/now';
+import { useShareMenu } from '@/lib/share-menu';
+import type { OfficeActions } from '@/lib/view-models/common.types';
+import { useIsOnline } from '@/lib/view-models/query';
+import { video } from '@/platform/video';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+
+import { useFeedEventTracker } from '../data/feed-events';
+import { useOwnRecentPosts } from '../data/own-posts';
+import { useAsideSuggestions, useDeadlinesNearYou } from '../data/use-aside';
+import { useFeed } from '../data/use-feed';
+import { useFeedLocation } from '../data/use-feed-location';
+import { useDeleteFeedPost, useRemoveFeedTag } from '../data/use-feed-post-actions';
+import { useFeedRun } from '../data/use-feed-run';
+import { useFeedToggles } from '../data/use-feed-toggles';
+import { useHideFeedItem } from '../data/use-hide-feed-item';
+
+import { createHomeBinders } from './home-binders';
+import {
+  buildHomeItems,
+  flattenFeed,
+  homeListStatus,
+  isStaleSnapshot,
+  openActionFor,
+  originFor,
+  ownNewPostPending,
+  suggestionEntriesFor,
+  toastForError,
+} from './home.build';
+import type { ShareTarget } from './home.build';
+import { toastForLocation } from './home-location';
+import type { HomeData, HomeItem, HomeToast, HomeToastBody, HomeViewModel } from './home.types';
+
+type PromptDevice = Extract<HomeItem, { kind: 'prompt' }>['device'];
+type LocationStatus = PromptDevice['status'];
+type LocationFailure = PromptDevice['failure'];
+type DeleteState = NonNullable<HomeData['deletePost']> & { itemKey: string | null };
+type FeedEventName = 'open' | 'follow' | 'bookmark' | 'run' | 'like';
+
+const PERSONALIZE_HREF = '/settings/privacy';
+const ADDRESS_HREF = '/settings/location';
+const MESSAGES_HREF = '/messages';
+const NO_BLOCKED: ReadonlySet<string> = new Set();
+const NO_DELETED: ReadonlySet<string> = new Set();
+
+function errorCodeOf(error: unknown): ErrorCode {
+  return error instanceof ApiError ? error.code : 'internal';
+}
+
+function runPlanPath(office: { slug: string }): string {
+  return `/office/${office.slug}/run`;
+}
+
+/** SCR-home: the feed, from the feed hooks and the pure builder and binders. */
+export function useHomeViewModel(): HomeViewModel {
+  // 1. The viewer.
+  const { me } = useMe();
+  const viewerId = me?.id ?? '';
+  const meIssues = me?.issues;
+  const viewerIssueIds = useMemo(() => (meIssues ?? []).map((issue) => issue.issueId), [meIssues]);
+
+  // 2. The feed.
+  const feed = useFeed();
+  const online = useIsOnline();
+  const { query, pages, pullRefresh, reload, fetchNext, retryNext, refreshErrorCode } = feed;
+  const { refetch } = query;
+  const retryFirst = useCallback(() => {
+    void refetch();
+  }, [refetch]);
+
+  // 3. The events of Home's own presses.
+  const tracker = useFeedEventTracker();
+  const record = useCallback(
+    (item: FeedItem, pageOfficeId: string | null, event: FeedEventName) => {
+      tracker.record({ ...originFor(item, pageOfficeId), event, value: null });
+    },
+    [tracker],
+  );
+
+  // 4. Local state.
+  const [blockedUserIds, setBlockedUserIds] = useState<ReadonlySet<string>>(NO_BLOCKED);
+  const [whyItemId, setWhyItemId] = useState<string | null>(null);
+  const [openMenuItemId, setOpenMenuItemId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<DeleteState | null>(null);
+  const [deletedPostIds, setDeletedPostIds] = useState<ReadonlySet<string>>(NO_DELETED);
+  const [toast, setToast] = useState<HomeToast | null>(null);
+  const [locationStatus, setLocationStatus] = useState<LocationStatus>('idle');
+  const [locationFailure, setLocationFailure] = useState<LocationFailure>(null);
+  const [focusedAt, setFocusedAt] = useState(() => new Date());
+  const [pending] = useState(() => {
+    const keys = new Set<string>();
+    return {
+      start: (key: string) => {
+        if (keys.has(key)) return false;
+        keys.add(key);
+        return true;
+      },
+      finish: (key: string) => keys.delete(key),
+    };
+  });
+
+  const showToast = useCallback((body: HomeToastBody | null) => {
+    if (body === null) return;
+    setToast((last) => ({ ...body, seq: (last?.seq ?? 0) + 1 }));
+  }, []);
+
+  // The hooks Home's callbacks send through.
+  const toggles = useFeedToggles();
+  const hideItem = useHideFeedItem();
+  const deleteFeedPost = useDeleteFeedPost();
+  const removeFeedTag = useRemoveFeedTag();
+  const feedRun = useFeedRun();
+  const feedLocation = useFeedLocation();
+  const share = useShareMenu();
+  const report = useReportFlow();
+  const onBlocked = useCallback((userId: string) => {
+    setBlockedUserIds((last) => new Set(last).add(userId));
+  }, []);
+  const block = useBlockFlow({ onBlocked });
+  const mute = video.useMuted();
+  const { showsRightColumn } = useBreakpoint();
+  const upload = usePostUpload();
+  const own = useOwnRecentPosts();
+
+  // 5. The items and the map the callbacks look them up in.
+  const flat = useMemo(() => flattenFeed(pages), [pages]);
+  const byId = useMemo(() => new Map(flat.map((item) => [item.id, item])), [flat]);
+
+  // 9. Opening an item: its open event and the feed origin; the link navigates.
+  const open = useCallback(
+    (item: FeedItem, pageOfficeId: string | null) => {
+      const action = openActionFor(item, pageOfficeId);
+      if (action === null) return;
+      if (action.reportOpen) record(item, pageOfficeId, 'open');
+      rememberFeedOrigin(action.origin, action.path);
+    },
+    [record],
+  );
+  const onOpenItem = useCallback(
+    (itemId: string, pageOfficeId: string | null) => {
+      const item = byId.get(itemId);
+      if (item !== undefined) open(item, pageOfficeId);
+    },
+    [byId, open],
+  );
+
+  // 10. The "Why" sheet and the menu: one overlay at a time.
+  const openWhy = useCallback((itemId: string) => {
+    setOpenMenuItemId(null);
+    setWhyItemId(itemId);
+  }, []);
+  const onCloseWhy = useCallback(() => {
+    setWhyItemId(null);
+  }, []);
+  const onOpenMenu = useCallback((itemId: string) => {
+    setWhyItemId(null);
+    setOpenMenuItemId(itemId);
+  }, []);
+  const onCloseMenu = useCallback(() => {
+    setOpenMenuItemId(null);
+  }, []);
+
+  // 11. "Not interested" (E-FEED-03 records it; Home sends no event).
+  const { hide: sendHide } = hideItem;
+  const hide = useCallback(
+    (item: FeedItem) => {
+      setOpenMenuItemId(null);
+      setWhyItemId(null);
+      void sendHide({
+        snapshotId: item.snapshotId,
+        position: item.position,
+        itemKey: item.key,
+      }).then((result) => {
+        showToast(result.ok ? { kind: 'hidden' } : toastForError(result.code));
+      });
+    },
+    [sendHide, showToast],
+  );
+
+  // 12. Delete (E-POST-03).
+  const askDelete = useCallback((postId: string, itemKey: string | null) => {
+    setOpenMenuItemId(null);
+    setDeleting({ postId, status: 'idle', errorCode: null, itemKey });
+  }, []);
+  const { send: sendDelete } = deleteFeedPost;
+  const onConfirmDelete = useCallback(() => {
+    if (deleting === null || deleting.status === 'sending') return;
+    const { postId, itemKey } = deleting;
+    setDeleting({ ...deleting, status: 'sending', errorCode: null });
+    void sendDelete(postId, itemKey).then((result) => {
+      if (result.ok) {
+        setDeletedPostIds((last) => new Set(last).add(postId));
+        setDeleting(null);
+        return;
+      }
+      setDeleting({ postId, itemKey, status: 'error', errorCode: result.code });
+    });
+  }, [deleting, sendDelete]);
+  const onCancelDelete = useCallback(() => {
+    setDeleting((last) => (last?.status === 'sending' ? last : null));
+  }, []);
+
+  // 13. Remove my tag (E-POST-06).
+  const { send: sendRemoveTag } = removeFeedTag;
+  const removeTag = useCallback(
+    (postId: string) => {
+      setOpenMenuItemId(null);
+      void sendRemoveTag(postId, viewerId).then((result) => {
+        if (!result.ok) showToast(toastForError(result.code));
+      });
+    },
+    [sendRemoveTag, viewerId, showToast],
+  );
+
+  // 15. Share: the share menu reports the one share event.
+  const { open: openShareMenu } = share;
+  const shareItem = useCallback(
+    (target: ShareTarget, item: FeedItem | null) => {
+      setOpenMenuItemId(null);
+      const feedOrigin = item === null ? null : originFor(item, null);
+      if (target.kind === 'office') {
+        const office = target.office;
+        openShareMenu(
+          {
+            kind: 'office',
+            officeId: office.id,
+            url: publicPageUrl(`/office/${office.slug}`),
+            title: office.title,
+            locale: getI18n().language,
+          },
+          { feedOrigin },
+        );
+        return;
+      }
+      openShareMenu(postShareRequest(target.post), { feedOrigin });
+    },
+    [openShareMenu],
+  );
+
+  // 21. Run: E-RUN-01, then the feed reads Running and the plan opens.
+  const { run: sendRun } = feedRun;
+  const { markRunning } = toggles;
+  const runOffice = useCallback(
+    (office: OfficeSummary, runState: OfficeActions['runState']) => {
+      if (runState === 'running') {
+        navigateTo(runPlanPath(office));
+        return;
+      }
+      if (runState !== 'idle' || !pending.start(office.id)) return;
+
+      void sendRun(office).then((result) => {
+        pending.finish(office.id);
+        if (!result.ok) {
+          showToast(toastForError(result.code));
+          return;
+        }
+        markRunning(office.id);
+        navigateTo(runPlanPath(office));
+      });
+    },
+    [sendRun, markRunning, showToast, pending],
+  );
+
+  // 20. The prompt cards' device location; its success asks for a new snapshot (D-616).
+  const { run: runLocation } = feedLocation;
+  const onUseDevice = useCallback(() => {
+    if (!pending.start('locating')) return;
+
+    setLocationFailure(null);
+    void runLocation(setLocationStatus).then((outcome) => {
+      pending.finish('locating');
+      setLocationStatus('idle');
+      switch (outcome.kind) {
+        case 'saved':
+        case 'notCovered':
+          pullRefresh();
+          break;
+        case 'failure':
+          setLocationFailure(outcome.failure);
+          break;
+        case 'unsupported':
+          navigateTo(ADDRESS_HREF);
+          break;
+        case 'refused':
+        default:
+          break;
+      }
+      showToast(toastForLocation(outcome));
+    });
+  }, [runLocation, pullRefresh, showToast, pending]);
+  const device = useMemo<PromptDevice>(
+    () => ({ supported: feedLocation.supported, status: locationStatus, failure: locationFailure }),
+    [feedLocation.supported, locationStatus, locationFailure],
+  );
+  const prompt = useMemo(() => ({ device, onUseDevice }), [device, onUseDevice]);
+
+  const binders = useMemo(
+    () =>
+      createHomeBinders({
+        viewerId,
+        toggles,
+        record,
+        open,
+        navigate: navigateTo,
+        runOffice,
+        share: shareItem,
+        openWhy,
+        hide,
+        report,
+        block,
+        removeTag,
+        askDelete,
+        prompt,
+      }),
+    [
+      viewerId,
+      toggles,
+      record,
+      open,
+      runOffice,
+      shareItem,
+      openWhy,
+      hide,
+      report,
+      block,
+      removeTag,
+      askDelete,
+      prompt,
+    ],
+  );
+  const items = useMemo(
+    () => buildHomeItems(flat, viewerId, blockedUserIds, binders),
+    [flat, viewerId, blockedUserIds, binders],
+  );
+
+  // 6. A stale snapshot: the first page's age, checked on focus and at each tick of the clock.
+  const now = useNow();
+  useFocusEffect(
+    useCallback(() => {
+      setFocusedAt(new Date());
+    }, []),
+  );
+  const checkedAt = focusedAt.getTime() > now.getTime() ? focusedAt : now;
+  const first = pages[0];
+  const staleSnapshot = first !== undefined && isStaleSnapshot(first.snapshotCreatedAt, checkedAt);
+
+  // 7. The list's end and status.
+  const endOfFeed = pages[pages.length - 1]?.endOfFeed ?? false;
+  const listStatus = homeListStatus({
+    endOfFeed,
+    isFetchingNextPage: query.isFetchingNextPage,
+    isFetchNextPageError: query.isFetchNextPageError,
+  });
+  useEffect(() => {
+    if (refreshErrorCode !== null) {
+      const timer = setTimeout(() => {
+        showToast(toastForError(refreshErrorCode));
+      }, 0);
+      return () => {
+        clearTimeout(timer);
+      };
+    }
+    return undefined;
+  }, [refreshErrorCode, showToast]);
+
+  // 8. Visibility goes to the tracker, which decides impressions and dwell.
+  const onVisibleChange = useCallback(
+    (ids: readonly string[]) => {
+      const visible = [];
+      for (const id of ids) {
+        const item = byId.get(id);
+        if (item === undefined) continue;
+        visible.push({
+          id,
+          snapshotId: item.snapshotId,
+          position: item.position,
+          itemKey: item.key,
+        });
+      }
+      tracker.visibleChanged(visible);
+    },
+    [byId, tracker],
+  );
+
+  // 10. The open "Why" sheet.
+  const whyItem = whyItemId === null ? undefined : byId.get(whyItemId);
+  const why = useMemo<HomeData['why']>(
+    () =>
+      whyItem === undefined
+        ? null
+        : {
+            itemId: whyItem.id,
+            reason: whyItem.reason,
+            personalizeHref: PERSONALIZE_HREF,
+            onHide: () => {
+              hide(whyItem);
+            },
+          },
+    [whyItem, hide],
+  );
+
+  // 16. Video sound.
+  const { muted } = mute;
+  const onToggleMute = useCallback(() => {
+    mute.setMuted(!muted);
+  }, [muted, mute]);
+
+  // 17. The right column, asked for only while it shows.
+  const deadlinesList = useDeadlinesNearYou(showsRightColumn);
+  const suggestionsList = useAsideSuggestions(showsRightColumn);
+  const aside = useMemo<HomeData['aside']>(() => {
+    if (!showsRightColumn) return null;
+    const deadlines =
+      deadlinesList.status === 'ready'
+        ? deadlinesList.items.map((office) => ({ office, href: `/office/${office.slug}` }))
+        : deadlinesList.status;
+    const suggestions =
+      suggestionsList.status === 'ready'
+        ? suggestionEntriesFor(suggestionsList.items, blockedUserIds, binders, null)
+        : suggestionsList.status;
+    return { deadlines, suggestions, showGetAppCard: false };
+  }, [showsRightColumn, deadlinesList, suggestionsList, blockedUserIds, binders]);
+
+  // 18. The upload row and the viewer's new post until a loaded item holds it.
+  const newest = own.posts[0];
+  const ownNewPost = useMemo<HomeData['ownNewPost']>(
+    () =>
+      newest === undefined || deletedPostIds.has(newest.id) || !ownNewPostPending(newest.id, flat)
+        ? null
+        : binders.post(newest, null),
+    [newest, deletedPostIds, flat, binders],
+  );
+
+  const deletePost = useMemo<HomeData['deletePost']>(
+    () =>
+      deleting === null
+        ? null
+        : { postId: deleting.postId, status: deleting.status, errorCode: deleting.errorCode },
+    [deleting],
+  );
+
+  const data = useMemo<HomeData>(
+    () => ({
+      kind: 'feed',
+      items,
+      listStatus,
+      endOfFeed,
+      staleSnapshot,
+      viewerIssueIds,
+      // The messages badge is hidden until counts are available.
+      unreadMessages: 0,
+      messagesHref: MESSAGES_HREF,
+      muted,
+      why,
+      aside,
+      report,
+      block,
+      shareMenu: share.vm,
+      onRefresh: feed.pullRefresh,
+      onEndReached: fetchNext,
+      onRetryMore: retryNext,
+      onVisibleChange,
+      onToggleMute,
+      onCloseWhy,
+      upload: upload.state,
+      ownNewPost,
+      toast,
+      openMenuItemId,
+      deletePost,
+      onOpenMenu,
+      onCloseMenu,
+      onConfirmDelete,
+      onCancelDelete,
+      onLoadNewer: reload,
+      onOpenItem,
+    }),
+    [
+      items,
+      listStatus,
+      endOfFeed,
+      staleSnapshot,
+      viewerIssueIds,
+      muted,
+      why,
+      aside,
+      report,
+      block,
+      share.vm,
+      feed.pullRefresh,
+      fetchNext,
+      retryNext,
+      onVisibleChange,
+      onToggleMute,
+      onCloseWhy,
+      upload.state,
+      ownNewPost,
+      toast,
+      openMenuItemId,
+      deletePost,
+      onOpenMenu,
+      onCloseMenu,
+      onConfirmDelete,
+      onCancelDelete,
+      reload,
+      onOpenItem,
+    ],
+  );
+
+  // 2. The view state, from the feed query alone; the builder needs the viewer too.
+  let vm: HomeViewModel;
+  if (query.data === undefined) {
+    if (query.fetchStatus === 'paused') vm = { status: 'offline', onRetry: retryFirst };
+    else if (query.fetchStatus === 'fetching') vm = { status: 'loading' };
+    else if (query.status === 'error') {
+      vm = { status: 'error', code: errorCodeOf(query.error), onRetry: retryFirst };
+    } else vm = { status: 'loading' };
+  } else if (me === null) {
+    vm = { status: 'loading' };
+  } else {
+    // A pull shows C-List's refresh state; a reload does not.
+    vm = { status: 'ready', data, refreshing: feed.refreshing, stale: !online };
+  }
+
+  // 22. D-195: the splash is held until Home first leaves loading.
+  const released = useRef(false);
+  const leftLoading = vm.status !== 'loading';
+  useEffect(() => {
+    if (!leftLoading || released.current) return;
+    released.current = true;
+    void SplashScreen.hideAsync();
+  }, [leftLoading]);
+
+  return vm;
+}

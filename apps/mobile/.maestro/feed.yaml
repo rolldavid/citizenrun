@@ -1,0 +1,56 @@
+appId: ${APP_ID}
+tags:
+  - m06
+  - feed
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runFlow:
+    file: subflows/sign-in-seed.yaml
+    env:
+      EMAIL: seed_user_01@example.test
+- extendedWaitUntil:
+    visible:
+      id: 'feed.list'
+    timeout: 30000
+- runScript:
+    file: scripts/feed-reset-like.js
+    env:
+      EMAIL: seed_user_01@example.test
+- launchApp:
+    stopApp: true
+    clearState: false
+- scrollUntilVisible:
+    element:
+      id: 'feed.item-media'
+    direction: DOWN
+    timeout: 30000
+- doubleTapOn:
+    id: 'feed.item-media'
+    index: 0
+- waitForAnimationToEnd
+- runScript: scripts/feed-assert-liked.js
+- tapOn:
+    id: 'feed.item-menu'
+    index: 0
+- tapOn:
+    id: 'feed.item-why'
+- assertVisible:
+    id: 'feed.why-sheet'
+- swipe:
+    direction: DOWN
+- launchApp:
+    stopApp: true
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: 'feed.list'
+    timeout: 30000
+- swipe:
+    start: '50%, 25%'
+    end: '50%, 80%'
+- extendedWaitUntil:
+    visible:
+      id: 'feed.item'
+    timeout: 30000

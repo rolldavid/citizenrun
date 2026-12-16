@@ -1,0 +1,76 @@
+import { daysUntil, formatDate } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
+import type { JSX } from 'react';
+import { View } from 'react-native';
+import { DeadlineLedger } from '@/ui/components/deadline-ledger';
+import { SectionHeader } from '@/ui/components/section-header';
+import { Skeleton } from '@/ui/components/skeleton';
+import { RightColumn } from '@/ui/shells/right-column';
+import { space } from '@/ui/tokens';
+import type { HomeData } from '../view-models/home.types';
+import { Suggestions } from './feed-items';
+
+function Waiting({ title }: { title: string }): JSX.Element {
+  return (
+    <View>
+      <SectionHeader label={title} />
+      <Skeleton shape="row" />
+      <Skeleton shape="row" />
+    </View>
+  );
+}
+export function HomeAside({
+  aside,
+  t,
+  now,
+  locale,
+}: {
+  aside: NonNullable<HomeData['aside']>;
+  t: TFunction;
+  now: Date;
+  locale: string;
+}): JSX.Element {
+  const { deadlines, suggestions } = aside;
+  const items =
+    typeof deadlines === 'string'
+      ? []
+      : deadlines
+          .flatMap(({ office, href }) => {
+            const due = office.filingDeadline;
+            if (!due) return [];
+            return [
+              {
+                id: office.id,
+                daysLeft: daysUntil(due.date, due.timezone, now),
+                office: office.title,
+                line: t('feed:aside.deadlineLine', {
+                  place: office.jurisdiction.name,
+                  date: formatDate(due.date, locale, 'weekdayShort'),
+                }),
+                href,
+              },
+            ];
+          })
+          .slice(0, 5);
+  return (
+    <RightColumn>
+      <View testID="feed.right-column" style={{ gap: space.x6 }}>
+        {deadlines === 'loading' ? (
+          <Waiting title={t('feed:aside.deadlines')} />
+        ) : items.length > 0 ? (
+          <DeadlineLedger
+            title={t('feed:aside.deadlines')}
+            items={items}
+            caution={t('common:confirmBeforeFiling')}
+            testID="feed.aside-deadlines-live"
+          />
+        ) : null}
+        {suggestions === 'loading' ? (
+          <Waiting title={t('feed:aside.people')} />
+        ) : suggestions !== 'error' ? (
+          <Suggestions people={suggestions} placement="aside" t={t} />
+        ) : null}
+      </View>
+    </RightColumn>
+  );
+}

@@ -39,6 +39,10 @@ import { loadGestureParts, useGestureParts } from './gesture-parts-loader';
 import { useScreenTop } from './screen';
 import { Skeleton } from './skeleton';
 
+export function isAtTop(offsetY: number): boolean {
+  return offsetY <= 1;
+}
+
 export type ListProps<T> = {
   items: readonly T[];
   renderItem: (item: T, index: number) => ReactElement;
@@ -73,9 +77,7 @@ export type ListProps<T> = {
   /** The list keeps its scroll offset under this key and takes it back when it mounts again. */
   restoreKey?: string;
   onVisibleChange?: (visibleKeys: readonly string[]) => void;
-  /** Not read yet. */
   onAtTopChange?: (atTop: boolean) => void;
-  /** Not read yet. */
   scrollToTopRequest?: number;
   /** Not read yet. */
   anchor?: 'top' | 'bottom';
@@ -409,6 +411,8 @@ export function List<T>({
   onRefresh,
   refreshing = false,
   restoreKey,
+  onAtTopChange,
+  scrollToTopRequest,
   onVisibleChange,
   videoOf,
   testID,
@@ -443,6 +447,14 @@ export function List<T>({
           },
         };
 
+  const wasAtTop = useRef<boolean | null>(null);
+  const lastRequest = useRef(scrollToTopRequest);
+  useEffect(() => {
+    if (lastRequest.current === scrollToTopRequest) return;
+    lastRequest.current = scrollToTopRequest;
+    if (scrollToTopRequest !== undefined)
+      listRef.current?.scrollToOffset({ offset: 0, animated: !reducedMotion });
+  }, [scrollToTopRequest, reducedMotion]);
   useOnReselect(tab, () => {
     listRef.current?.scrollToOffset({ offset: 0, animated: !reducedMotion });
   });
@@ -545,6 +557,11 @@ export function List<T>({
         // offset is not one to keep.
         if (!shown.current.hidden && layoutMeasurement.height > 0 && restore.current === null) {
           shown.current.offset = contentOffset.y;
+          const atTop = isAtTop(contentOffset.y);
+          if (atTop !== wasAtTop.current) {
+            wasAtTop.current = atTop;
+            onAtTopChange?.(atTop);
+          }
           if (restoreKey !== undefined) {
             rememberOffset(restoreKey, contentOffset.y);
           }
@@ -574,6 +591,10 @@ export function List<T>({
       style={ROOT}
       testID={testID}
       onLayout={(event: LayoutChangeEvent) => {
+        if (wasAtTop.current === null) {
+          wasAtTop.current = true;
+          onAtTopChange?.(true);
+        }
         const hidden = event.nativeEvent.layout.height === 0;
         const back = shown.current.hidden && !hidden;
         shown.current.hidden = hidden;

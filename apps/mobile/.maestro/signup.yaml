@@ -101,12 +101,12 @@ tags:
     id: 'onboarding.reveal-continue'
 - tapOn:
     id: 'onboarding.reveal-continue'
-# Sign-up ends on Home, with the offices of the person's districts.
+# Sign-up ends on Home, with the viewer's feed.
 - extendedWaitUntil:
     visible:
       id: 'feed.list'
     timeout: 20000
-- assertVisible:
-    id: 'feed.office-card'
-- assertNotVisible:
-    id: 'feed.offices-nationwide'
+- extendedWaitUntil:
+    visible:
+      id: 'feed.item'
+    timeout: 20000

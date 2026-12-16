@@ -1,0 +1,109 @@
+import type { FeedReasonView, TFunction } from '@citizenrun/shared';
+import type { SuggestionEntry } from '@/lib/view-models/common.types';
+import type { SuggestedFollowsProps } from '@/ui/components/suggested-follows';
+import type { HomeToast } from '../view-models/home.types';
+
+export function presentReasonLabel({ labelKey, params }: FeedReasonView, t: TFunction): string {
+  const { name, office, place, state, issue } = params;
+  switch (labelKey) {
+    case 'feed:why.explore':
+    case 'feed:why.suggestions':
+    case 'feed:why.setLocation':
+      return t(labelKey);
+    case 'feed:why.followUser':
+    case 'feed:why.followPerson':
+      if (name) return t(labelKey, { name });
+      break;
+    case 'feed:why.followOffice':
+    case 'feed:why.deadline':
+      if (office) return t(labelKey, { office });
+      break;
+    case 'feed:why.district':
+      if (place) return t(labelKey, { place });
+      break;
+    case 'feed:why.state':
+      if (state) return t(labelKey, { state });
+      break;
+    case 'feed:why.issue':
+      if (issue) return t(labelKey, { issue });
+      break;
+  }
+  return t('feed:why.popular');
+}
+export function suggestionLine(reason: SuggestionEntry['reason'], t: TFunction): string {
+  switch (reason) {
+    case 'co_follow':
+      return t('feed:suggestion.coFollow');
+    case 'declared_in_district':
+      return t('feed:suggestion.declaredInDistrict');
+    case 'posts_in_district':
+      return t('feed:suggestion.postsInDistrict');
+    case 'candidate_in_district':
+      return t('feed:suggestion.candidateInDistrict');
+    case 'candidate_on_issue':
+      return t('feed:suggestion.candidateOnIssue');
+    case 'similar_office':
+      return t('feed:why.suggestions');
+  }
+}
+export function suggestionRows(
+  people: readonly SuggestionEntry[],
+  t: TFunction,
+): SuggestedFollowsProps['items'] {
+  const rows: SuggestedFollowsProps['items'][number][] = [];
+  for (const person of people) {
+    if (person.kind === 'office' || person.entry.href === null) continue;
+    const user = person.kind === 'user' ? person.entry.user : person.entry.person;
+    const image = person.kind === 'user' ? person.entry.user.avatar : person.entry.person.photo;
+    rows.push({
+      kind: person.kind,
+      id: user.id,
+      image: image ? { key: image.key, url: image.url } : null,
+      illustration: null,
+      name: user.name,
+      handle: person.kind === 'user' ? person.entry.user.handle : null,
+      line: suggestionLine(person.reason, t),
+      href: person.entry.href,
+      following: user.viewer.following,
+      canFollow: person.entry.onToggleFollow !== null,
+    });
+  }
+  return rows;
+}
+export function presentHomeToast(
+  toast: HomeToast,
+  t: TFunction,
+): { kind: 'success' | 'warning' | 'error'; text: string; testID: string } {
+  const result = (text: string, kind: 'success' | 'warning' | 'error' = 'error') => ({
+    kind,
+    text,
+    testID: 'feed.toast',
+  });
+  switch (toast.kind) {
+    case 'hidden':
+      return result(t('feed:hide.done'), 'success');
+    case 'approximate':
+      return result(t('common:device.location.approximate'), 'warning');
+    case 'location':
+      return result(
+        t(
+          `common:device.location.${toast.failure === 'services_off' ? 'servicesOff' : toast.failure}`,
+        ),
+      );
+    case 'notCovered':
+      return result(
+        t('onboarding:location.notCovered', {
+          territory: t(`common:state.${toast.territory.toLowerCase()}`),
+        }),
+        'warning',
+      );
+    case 'usOnly':
+      return result(t('onboarding:location.usOnly'));
+    case 'stateUnavailable':
+      return result(t('errors:unavailable_in_state'));
+    case 'error':
+      return result(
+        toast.code === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${toast.code}`),
+      );
+  }
+}

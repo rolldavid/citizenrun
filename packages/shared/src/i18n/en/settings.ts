@@ -104,6 +104,8 @@ export const settings = {
     dark: 'Dark',
   },
   privacy: {
+    personalize: 'Personalize my feed',
+    personalizeHelper: 'Off: your feed uses only your issues and your location.',
     intro: 'Your issues, your districts and your private runs are never shown on your profile.',
     tags: 'Who can tag me',
     tagsEveryone: 'Everyone',

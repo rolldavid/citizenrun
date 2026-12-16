@@ -2,6 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { UserProfileSchema } from '@citizenrun/shared';
+import { nextFeedPage, findInSnapshot, readFeed } from './helpers/feed.ts';
 import { expect, test } from '@playwright/test';
 import type { Request, Response } from '@playwright/test';
 import { z } from 'zod';
@@ -245,6 +247,39 @@ test('a photo post goes live and shows on the profile', async ({
     try {
       const other = await reader.newPage();
       await freezeClock(other);
+      const headers = await apiHeaders(other);
+      const profileAnswer = await other.request.get('/v1/users/' + AUTHOR.handle, { headers });
+      const author = UserProfileSchema.parse(await profileAnswer.json());
+      const follow = await other.request.post('/v1/users/' + author.id + '/follow', {
+        headers,
+        data: {},
+      });
+      expect(follow.ok()).toBe(true);
+      const loading = nextFeedPage(other, { cursor: false });
+      await other.goto('/');
+      const before = await loading;
+      let fresh = before;
+      await expect
+        .poll(
+          async () => {
+            fresh = await readFeed(other, { refresh: '1' });
+            return fresh.snapshotId;
+          },
+          { intervals: [5000], timeout: 45000 },
+        )
+        .not.toBe(before.snapshotId);
+      const found = await findInSnapshot(
+        other,
+        fresh,
+        (item) => item.type === 'post' && item.post.id === postId,
+        25,
+      );
+      expect(found).not.toBeNull();
+      const reloading = nextFeedPage(other, { cursor: false });
+      await other.reload();
+      expect((await reloading).snapshotId).toBe(fresh.snapshotId);
+      await expect(other.getByTestId(feed.item).first()).toBeVisible();
+      await expectNoA11yViolations(other);
       await other.goto(`/u/${AUTHOR.handle}`);
       await expect(other.getByTestId(profile.postGrid)).toBeVisible();
       await expect(other.getByTestId(profile.postCell.id(postId))).toBeVisible();

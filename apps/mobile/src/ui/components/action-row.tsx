@@ -62,6 +62,7 @@ export type ActionRowProps =
   | {
       /** A prompt for the viewer's place: two buttons in the two slots, and the empty third slot. */
       kind: 'location';
+      partTestIDs?: Partial<Record<'primary' | 'secondary', string>>;
       primaryLabel: string;
       onPrimary: () => void;
       secondaryLabel: string;
@@ -513,6 +514,7 @@ function SingleAction({ label, onPress, href, testID }: SingleRowProps): JSX.Ele
 
 /** A prompt's row: the primary and the secondary button in the two slots, and the third slot empty. */
 function LocationActions({
+  partTestIDs,
   primaryLabel,
   onPrimary,
   secondaryLabel,
@@ -528,7 +530,7 @@ function LocationActions({
           label={primaryLabel}
           fullWidth={true}
           onPress={onPrimary}
-          testID={`${testID}-primary`}
+          testID={partTestIDs?.primary ?? `${testID}-primary`}
         />
       }
       second={
@@ -537,7 +539,7 @@ function LocationActions({
           label={secondaryLabel}
           fullWidth={true}
           onPress={onSecondary}
-          testID={`${testID}-secondary`}
+          testID={partTestIDs?.secondary ?? `${testID}-secondary`}
         />
       }
       third={null}

@@ -44,7 +44,7 @@ function draw(vm: SettingsPrivacyViewModel): HTMLElement {
 
 describe('SettingsPrivacyScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(8);
+    expect(Object.keys(FIXTURES)).toHaveLength(10);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -60,12 +60,33 @@ describe('SettingsPrivacyScreenView', () => {
     for (const vm of [fixtures.privacyM1, fixtures.privacyStale]) {
       const root = draw(vm);
       expect(root.textContent).toContain(INTRO);
-      // No switch, no box and no sentence about an automated check (D-900).
-      expect(root.querySelectorAll('[role="switch"], [role="checkbox"], input')).toHaveLength(0);
+      // The only switch controls personalization.
+      expect(root.querySelectorAll('[role="checkbox"], input')).toHaveLength(0);
+      expect(within(root).getAllByRole('switch')).toEqual([
+        screen.getByTestId('settings.privacy-personalize'),
+      ]);
       expect(within(root).getAllByRole('radiogroup')).toHaveLength(1);
       expect(screen.queryByTestId('settings.privacy-ai')).toBeNull();
       expect(root.textContent).not.toMatch(/\bAI\b|Anthropic|automated/i);
     }
+  });
+
+  it('changes personalization only when online and idle, without an optimistic flip', () => {
+    const onSetPersonalize = vi.fn();
+    for (const vm of [
+      fixtures.privacyPersonalizeOff,
+      fixtures.privacyPersonalizeSaving,
+      fixtures.privacyStale,
+    ]) {
+      draw({ ...vm, data: { ...vm.data, onSetPersonalize } });
+      const control = screen.getByTestId('settings.privacy-personalize');
+      expect(control.textContent).toContain(
+        'Off: your feed uses only your issues and your location.',
+      );
+      fireEvent.click(control);
+      expect(control.getAttribute('aria-checked')).toBe(String(vm.data.me.personalize));
+    }
+    expect(onSetPersonalize).toHaveBeenCalledExactlyOnceWith(true);
   });
 
   it('who can tag me is one choice of three', () => {

@@ -2,17 +2,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import {
-  LocationResultSchema,
-  MeSchema,
-  OfficeListPageSchema,
-  formatNumber,
-} from '@citizenrun/shared';
+import { LocationResultSchema, MeSchema, formatNumber } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import type { Page, Response } from '@playwright/test';
 import { z } from 'zod';
 
+import { nextFeedPage } from './helpers/feed.ts';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
@@ -282,19 +278,15 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
     await untimed(() => expectNoA11yViolations(page));
     await untimed(() => shot(page, 'signup-reveal'));
 
-    const offices = page.waitForResponse(
-      (response) => answers('GET', operationPath('listOffices'))(response) && response.ok(),
-    );
+    const first = nextFeedPage(page, { cursor: false });
     await proceedHome.click();
     await expect(page).toHaveURL(new URL('/', baseURL).href);
-    const listed = OfficeListPageSchema.parse(await (await offices).json());
-    expect(listed.items.length, 'Home lists at least one office').toBeGreaterThan(0);
+    const listed = await first;
+    expect(listed.items.length, 'Home shows a feed item').toBeGreaterThan(0);
     await expect(page.getByTestId(feed.list)).toBeVisible();
-    await expect(page.getByTestId(feed.officeCard).first()).toBeVisible();
+    await expect(page.getByTestId(feed.item).first()).toBeVisible();
     elapsedMs = Date.now() - startedAt - toolingMs;
-    // The offices are those of the person's districts, each offered with Run on its action row.
-    await expect(page.getByTestId(feed.officesNationwide)).toHaveCount(0);
-    await expect(page.getByTestId(feed.itemRun.id('run')).first()).toBeVisible();
+    await untimed(() => shot(page, 'signup-feed'));
 
     const done = await signedInMe(page);
     expect(done.onboardingStep).toBe('done');

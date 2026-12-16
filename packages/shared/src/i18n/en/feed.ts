@@ -1,14 +1,31 @@
 export const feed = {
   documentTitle: 'Home',
-  offices: {
-    reasonMine: 'In your districts',
-    reasonNation: 'Across the country',
-    nationwide: 'Showing offices nationwide.',
-    setLocation: 'Set location',
-    emptyTitle: 'No offices here yet.',
-    emptyBody: 'We are still loading this area. Try another address, or look across the country.',
+  offices: { setLocation: 'Set location' },
+  suggestion: {
+    coFollow: 'Followed by people you follow',
+    declaredInDistrict: "Says they're running for an office near you",
+    postsInDistrict: 'Posts about offices near you',
+    candidateInDistrict: 'Candidate for an office near you',
+    candidateOnIssue: 'Candidate for an office on your issues',
+  },
+  prompt: {
+    useDevice: 'Use my location',
+    typeAddress: 'Type an address',
+    locating: 'Finding your districts',
+  },
+  hide: { done: 'Hidden. You will see less like this.' },
+  menu: { label: 'Item actions', why: 'Why am I seeing this?', hide: 'Not interested' },
+  newPosts: 'New posts',
+  end: 'You are caught up',
+  aside: {
+    deadlines: 'Deadlines near you',
+    people: 'People in your races',
+    deadlineLine: '{{place}} · closes {{date}}',
   },
   why: {
+    title: 'Why you are seeing this',
+    personalize:
+      'Your feed uses your issues, your districts and what you do here. <link>Change this</link>',
     explore: "Something different, so your feed doesn't narrow",
     suggestions: 'People and offices you might follow',
     setLocation: 'Add your location to see your own offices',

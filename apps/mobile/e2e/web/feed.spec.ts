@@ -1,0 +1,137 @@
+/// <reference lib="dom" />
+import { expect, test } from '@playwright/test';
+import { z } from 'zod';
+import { SELECTORS } from '../selectors.ts';
+import { expectNoA11yViolations } from './helpers/a11y.ts';
+import { apiHeaders } from './helpers/api.ts';
+import { freezeClock } from './helpers/clock.ts';
+import { nextFeedPage, reasonSentence } from './helpers/feed.ts';
+import { signedInState } from './helpers/session.ts';
+import { shot } from './helpers/shot.ts';
+
+const viewer = {
+  handle: 'seed_user_01',
+  email: 'seed_user_01@example.test',
+  address: '198.51.100.1',
+};
+const { feed } = SELECTORS;
+test.use({
+  extraHTTPHeaders: { 'x-real-ip': viewer.address },
+  storageState: async ({ browser, baseURL }, use) => {
+    await use(await signedInState(browser, baseURL, viewer));
+  },
+});
+
+test('the feed pages, likes, hides and explains', async ({ page }, info) => {
+  await freezeClock(page);
+  const reload = async () => {
+    const first = nextFeedPage(page, { cursor: false });
+    await page.reload();
+    return first;
+  };
+  const opening = nextFeedPage(page, { cursor: false });
+  await page.goto('/');
+  const first = await opening;
+  const list = page.getByTestId(feed.list);
+  const cards = page.getByTestId(feed.item);
+  await expect(list).toBeVisible();
+  expect(first.items.length).toBeGreaterThan(0);
+  expect(first.items.length).toBeLessThanOrEqual(12);
+  await expect(cards.first()).toBeVisible();
+  const box = page.getByTestId(feed.itemMedia).or(page.getByTestId(feed.canvas)).first();
+  await expect(box).toBeVisible();
+  await expect
+    .poll(async () => {
+      const rect = await box.boundingBox();
+      return rect ? rect.height / rect.width : 0;
+    })
+    .toBeCloseTo(1.25, 2);
+  await expectNoA11yViolations(page);
+  await shot(page, 'feed-top');
+  const received = { done: false };
+  const next = nextFeedPage(page, { cursor: true }).then((result) => {
+    received.done = true;
+    return result;
+  });
+  await list.hover();
+  for (let index = 0; index < 30 && !received.done; index += 1) await page.mouse.wheel(0, 1200);
+  const continuation = await next;
+  expect(continuation.snapshotId).toBe(first.snapshotId);
+  expect(continuation.items.length).toBeGreaterThan(0);
+  await expectNoA11yViolations(page);
+
+  let refreshed = await reload();
+  expect(refreshed.snapshotId).toBe(first.snapshotId);
+  const original = refreshed.items.find((item) => item.type === 'post');
+  if (!original) throw new Error('Missing seeded post');
+  const likePath = '/v1/posts/' + original.post.id + '/like';
+  if (original.post.viewer.liked) {
+    const off = await page.request.delete(likePath, { headers: await apiHeaders(page) });
+    expect(off.ok()).toBe(true);
+    refreshed = await reload();
+  }
+  const target = refreshed.items.find((item) => item.type === 'post');
+  if (!target) throw new Error('Missing reloaded post');
+  const updated = target.post.counts.likes + 1;
+  const like = page.getByTestId(feed.itemLike).first();
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const path = '**' + likePath;
+  await page.route(path, async (route) => {
+    await held;
+    await route.continue();
+  });
+  const liked = page.waitForResponse(
+    (r) => r.url().endsWith(likePath) && r.request().method() === 'POST',
+  );
+  try {
+    await like.click();
+    await expect(like).toHaveAccessibleName(new RegExp('\\b' + String(updated) + '\\b'));
+  } finally {
+    release();
+  }
+  expect((await liked).ok()).toBe(true);
+  await page.unroute(path);
+  const after = await reload();
+  expect(after.items.find((item) => item.id === target.id)).toMatchObject({
+    post: { viewer: { liked: true }, counts: { likes: updated } },
+  });
+  await expectNoA11yViolations(page);
+
+  const office = cards.filter({ has: page.getByTestId(feed.itemRun.id('run')) }).first();
+  await office.getByTestId(feed.itemMenu).click();
+  const hidden = page.waitForResponse(
+    (r) => r.url().endsWith('/v1/feed/hide') && r.request().method() === 'POST',
+  );
+  await page.getByTestId(feed.itemHide).click();
+  const response = await hidden;
+  expect(response.status()).toBe(204);
+  const { itemKey } = z.object({ itemKey: z.string() }).parse(response.request().postDataJSON());
+  await expect(page.getByTestId(feed.toast)).toBeVisible();
+  const remaining = await reload();
+  expect(remaining.items.some((item) => item.key === itemKey)).toBe(false);
+  await expectNoA11yViolations(page);
+  const explained = remaining.items.find(
+    (item) => !['set_location', 'confirm_districts', 'suggested_follows'].includes(item.type),
+  );
+  if (!explained) throw new Error('No explainable feed item');
+  await page.getByTestId(feed.itemMenu).first().click();
+  await page.getByTestId(feed.itemWhy).click();
+  await expect(page.getByTestId(feed.why)).toContainText(reasonSentence(explained.reason));
+  await expectNoA11yViolations(page);
+  await shot(page, 'feed-why');
+  await page.keyboard.press('Escape');
+  if (info.project.name.startsWith('desktop')) {
+    const deadlines = page.waitForResponse(
+      (r) => r.url().includes('/v1/offices?') && r.url().includes('deadlineWithin=45'),
+    );
+    const people = page.waitForResponse((r) => r.url().includes('/v1/suggestions'));
+    await page.reload();
+    await expect(page.getByTestId(feed.rightColumn)).toBeVisible();
+    expect((await deadlines).ok()).toBe(true);
+    expect((await people).ok()).toBe(true);
+    await expectNoA11yViolations(page);
+  }
+});
