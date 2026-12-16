@@ -1384,9 +1384,21 @@ describe('the donor categories', () => {
 });
 
 describe('the winners benchmark', () => {
-  /** The passing set's covered federal person cycles with a total, in source key order. */
+  /** The passing set's person cycles, its first covered federal cycle given a total to be a winner. */
+  function personCycles(): Record<string, unknown>[] {
+    let given = false;
+    return (buildFiles().money_person_cycles as Record<string, unknown>[]).map((row) => {
+      if (given || row.scope !== 'federal' || row.coverage !== 'covered') {
+        return row;
+      }
+      given = true;
+      return { ...row, total_receipts_cents: 1_250_000 };
+    });
+  }
+
+  /** The person cycles' covered federal cycles with a total, in source key order. */
   function coveredCycles(): Record<string, unknown>[] {
-    return (buildFiles().money_person_cycles as Record<string, unknown>[])
+    return personCycles()
       .filter(
         (row) =>
           row.scope === 'federal' &&
@@ -1431,6 +1443,7 @@ describe('the winners benchmark', () => {
     expect(winner).toBeDefined();
     await writeBundleInputs(bucket, {
       files: {
+        money_person_cycles: personCycles(),
         money_win_benchmarks: [benchmark([winner ?? {}])],
         report_win_benchmarks: [REPORT],
       },
@@ -1466,7 +1479,9 @@ describe('the winners benchmark', () => {
     const winners = [winner ?? {}, gone].sort((a, b) =>
       String(a.source_key) < String(b.source_key) ? -1 : 1,
     );
-    await writeBundleInputs(bucket, { files: { money_win_benchmarks: [benchmark(winners)] } });
+    await writeBundleInputs(bucket, {
+      files: { money_person_cycles: personCycles(), money_win_benchmarks: [benchmark(winners)] },
+    });
     const outcome = await run(bucket);
     expect(failedNames(outcome)).toEqual([]);
     const [published] = await bundleRows(bucket, VERSION, 'money_win_benchmarks');
@@ -1481,7 +1496,10 @@ describe('the winners benchmark', () => {
     const { bucket } = await getTestBucket('data');
     const [winner] = coveredCycles();
     await writeBundleInputs(bucket, {
-      files: { money_win_benchmarks: [benchmark([winner ?? {}], { group_level: 'national' })] },
+      files: {
+        money_person_cycles: personCycles(),
+        money_win_benchmarks: [benchmark([winner ?? {}], { group_level: 'national' })],
+      },
     });
     const outcome = await run(bucket);
     expect(outcome.published).toBeNull();
