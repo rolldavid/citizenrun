@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-26 20:54:56.220062+00",
+      "2025-08-19 12:57:33.155352+00",
+      "{}",
+      "ocd-vote/a19c42d2-72d1-4b7e-97d7-d77cce1387a0",
+      "",
+      "Third Reading",
+      "{passage}",
+      "2025-03-26T03:44:00-04:00",
+      "pass",
+      "ocd-bill/bf1b5cea-975c-40eb-acdb-d2eff968cf3d",
+      null,
+      "ed0d8c7a-c24a-4c0b-b43a-4b32c02d6f40",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0627db57-db29-4cd2-b6f5-5cfb5a21ec8f",
+        "yes",
+        "104",
+        "ocd-vote/a19c42d2-72d1-4b7e-97d7-d77cce1387a0"
+      ],
+      [
+        "121854ac-7a7b-4cf2-9676-eda04a9794df",
+        "no",
+        "6",
+        "ocd-vote/a19c42d2-72d1-4b7e-97d7-d77cce1387a0"
+      ],
+      [
+        "d1481f37-089b-4df8-bd34-94caa69a4d9d",
+        "not voting",
+        "9",
+        "ocd-vote/a19c42d2-72d1-4b7e-97d7-d77cce1387a0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-07 18:02:01.549283+00",
+      "2025-07-10 16:44:50.02589+00",
+      "{}",
+      "ocd-bill/bf1b5cea-975c-40eb-acdb-d2eff968cf3d",
+      "HB 6017",
+      "Recovery of Damages for Medical Negligence Resulting in Death",
+      "{bill}",
+      "{\"subject index\",torts}",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "ed0d8c7a-c24a-4c0b-b43a-4b32c02d6f40",
+      "2025-02-07",
+      "2025-06-02",
+      "Veto Message received (2025 Regular Session)",
+      "2025-05-01",
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2024/400.023\", \"expires\": null, \"citation\": \"400.023\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/400.0235\", \"expires\": null, \"citation\": \"400.0235\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/429.295\", \"expires\": null, \"citation\": \"429.295\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/768.21\", \"expires\": null, \"citation\": \"768.21\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0b32e4e7-2213-48b4-bf2d-227ee843f486",
+        "H 6017 Filed",
+        "",
+        "ocd-bill/bf1b5cea-975c-40eb-acdb-d2eff968cf3d",
+        "{}",
+        ""
+      ],
+      [
+        "05da22a1-6977-4742-ad19-146505e4a7c4",
+        "H 6017 er",
+        "",
+        "ocd-bill/bf1b5cea-975c-40eb-acdb-d2eff968cf3d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

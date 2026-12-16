@@ -8,6 +8,9 @@ import {
   insertNotificationRows,
   likeRow,
   newFilingRow,
+  newMoneyRow,
+  newRegistrationRow,
+  newVoteRow,
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
@@ -22,9 +25,11 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
+import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
 import { readNewCandidacy } from './new-candidacy.ts';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
 import type { Recipient as SocialRecipient } from './social-recipients.ts';
+import { planVote, readVoteOffices, voteFollowerBatch } from './vote-recipients.ts';
 
 type NotifyEventPayload = JobPayload<'notify.event'>;
 type PublicDeclarationEvent = Extract<NotifyEventPayload, { event: 'public_declaration' }>;
@@ -37,6 +42,9 @@ type FollowEvent = Extract<NotifyEventPayload, { event: 'follow' }>;
 type PostLiveEvent = Extract<NotifyEventPayload, { event: 'post_live' }>;
 type ReportDecidedEvent = Extract<NotifyEventPayload, { event: 'report_decided' }>;
 type NewCandidacyEvent = Extract<NotifyEventPayload, { event: 'new_candidacy' }>;
+type NewRegistrationEvent = Extract<NotifyEventPayload, { event: 'new_registration' }>;
+type NewVotesEvent = Extract<NotifyEventPayload, { event: 'new_votes' }>;
+type NewMoneyEvent = Extract<NotifyEventPayload, { event: 'new_money' }>;
 
 /** Why an event writes no notification; logged as `notify.event.dropped`. */
 type DropReason =
@@ -59,7 +67,8 @@ type DropReason =
   | 'not_removed'
   | 'not_failed'
   | 'not_notifiable'
-  | 'reported';
+  | 'reported'
+  | 'switch_off';
 
 type Counts = { recipients: number; inserted: number };
 
@@ -890,6 +899,209 @@ async function newCandidacy(payload: NewCandidacyEvent, ctx: JobContext): Promis
   finish(ctx, event, totals);
 }
 
+type RegistrationSubject = {
+  id: string;
+  person_id: string;
+  status: string;
+  office_id: string;
+  reported: boolean;
+  bundle_status: string | null;
+};
+
+// Step 1 of a registration: the candidacy, its office and what the still-true rule reads.
+async function registrationSubject(
+  ctx: JobContext,
+  payload: NewRegistrationEvent,
+): Promise<RegistrationSubject | null> {
+  // index: candidacies_pkey; elections_pkey; reports_target; data_bundles_pkey
+  const [subject] = await ctx.db.execute<RegistrationSubject>(
+    sql`select c.id, c.person_id, c.status, e.office_id,
+               exists (select 1 from reports r
+                       where r.target_type = 'candidacy' and r.target_id = c.id
+                         and r.status = 'open') as reported,
+               (select b.status from data_bundles b where b.id = ${payload.bundleId}::uuid) as bundle_status
+        from candidacies c
+        join elections e on e.id = c.election_id
+        where c.id = ${payload.candidacyId}::uuid`,
+    'objects',
+  );
+  return subject ?? null;
+}
+
+// The office's followers and the users with an open declaration on it, active, once each; one batch
+// keyset by user id. A bookmark is not a follow.
+async function registrationBatch(
+  ctx: JobContext,
+  officeId: string,
+  after: string,
+): Promise<SocialRecipient[]> {
+  // index: follows_target; declarations_office
+  const rows = await ctx.db.execute<Recipient>(
+    sql`select r.user_id, u.notification_settings
+        from (
+          select f.follower_id as user_id from follows f
+          where f.target_type = 'office' and f.target_id = ${officeId}::uuid
+          union
+          select d.user_id from declarations d
+          where d.office_id = ${officeId}::uuid and d.ended_at is null
+        ) r
+        join users u on u.id = r.user_id and u.status = 'active'
+        where r.user_id > ${after}::uuid
+        order by r.user_id
+        limit ${NOTIFY_BATCH_SIZE}`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    userId: row.user_id,
+    notificationSettings: row.notification_settings,
+  }));
+}
+
+// Between batches: the heartbeat, and a retry when the worker is shutting down.
+async function heartbeat(ctx: JobContext): Promise<void> {
+  await ctx.touch();
+  if (ctx.signal.aborted) {
+    throw new RetryableJobError('shutdown');
+  }
+}
+
+// A candidacy that is only registered (D-945): `new_registration` to the office's followers and its
+// declarers, as `new_filing` tells them but with no "Is this you?" prompt. A candidacy that filed
+// before the job ran is told as `new_filing`; a withdrawn, disqualified or reported one, or one of a
+// reverted bundle, is told nothing. Pushes debounced 60 seconds per user, no email.
+async function newRegistration(payload: NewRegistrationEvent, ctx: JobContext): Promise<void> {
+  const { event } = payload;
+  const subject = await registrationSubject(ctx, payload);
+  if (subject === null) {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  if (subject.status !== 'committee_registered') {
+    drop(ctx, event, 'not_notifiable');
+    return;
+  }
+  if (subject.reported) {
+    drop(ctx, event, 'reported');
+    return;
+  }
+  // A reverted bundle cancels its notices.
+  if (payload.bundleId !== null && subject.bundle_status !== 'loaded') {
+    drop(ctx, event, 'bundle_not_loaded');
+    return;
+  }
+  const row = newRegistrationRow({
+    candidacyId: subject.id,
+    officeId: subject.office_id,
+    personId: subject.person_id,
+  });
+  const totals: Counts = { recipients: 0, inserted: 0 };
+  let after = FIRST_USER_ID;
+  for (;;) {
+    const batch = await registrationBatch(ctx, subject.office_id, after);
+    totals.recipients += batch.length;
+    totals.inserted += await writePlanned(
+      ctx,
+      batch.map((recipient) => ({ recipient, row })),
+      NO_EMAIL,
+    );
+    await heartbeat(ctx);
+    const last = batch.at(-1);
+    if (batch.length < NOTIFY_BATCH_SIZE || last === undefined) {
+      break;
+    }
+    after = last.userId;
+  }
+  finish(ctx, event, totals);
+}
+
+// The bundle's status, or null when it is gone.
+async function bundleStatus(ctx: JobContext, bundleId: string): Promise<string | null> {
+  // index: data_bundles_pkey
+  const [row] = await ctx.db.execute<{ status: string }>(
+    sql`select status from data_bundles where id = ${bundleId}::uuid`,
+    'objects',
+  );
+  return row?.status ?? null;
+}
+
+// A holder's recorded votes in one records load (D-945 item 4, D-948): one `new_vote` row per
+// follower and office, carrying the count, the follower's matching issues and the headline vote.
+// Sent only while `records_on` is on and the bundle is loaded; each follower batch is written in its
+// own transaction, with its pushes debounced 15 minutes per user. No email.
+async function newVotes(payload: NewVotesEvent, ctx: JobContext): Promise<void> {
+  const { event } = payload;
+  if ((await bundleStatus(ctx, payload.bundleId)) !== 'loaded') {
+    drop(ctx, event, 'bundle_not_loaded');
+    return;
+  }
+  if (!(await ctx.flags.isOn('records_on'))) {
+    drop(ctx, event, 'switch_off');
+    return;
+  }
+  const offices = await readVoteOffices(ctx.db, payload);
+  const totals: Counts = { recipients: 0, inserted: 0 };
+  for (const office of offices) {
+    let after = FIRST_USER_ID;
+    for (;;) {
+      const batch = await voteFollowerBatch(ctx.db, office.officeId, after);
+      const planned = batch.flatMap((follower): Planned[] => {
+        const plan = planVote(office, follower.issueIds);
+        if (plan === null) {
+          return [];
+        }
+        const row = newVoteRow({ officeId: office.officeId, bundleId: payload.bundleId, ...plan });
+        return [{ recipient: follower, row }];
+      });
+      totals.recipients += planned.length;
+      totals.inserted += await writePlanned(ctx, planned, NO_EMAIL);
+      await heartbeat(ctx);
+      const last = batch.at(-1);
+      if (batch.length < NOTIFY_BATCH_SIZE || last === undefined) {
+        break;
+      }
+      after = last.userId;
+    }
+  }
+  finish(ctx, event, totals);
+}
+
+// New money in one scope (D-948): one `new_money` row per follower, office and person whose covered
+// cycle total the load changed. Sent only while `funding_on` is on and the bundle is loaded; a scope
+// with no loaded cycle admits no person (fundingShown). Batches and pushes as `new_votes`; no email.
+async function newMoney(payload: NewMoneyEvent, ctx: JobContext): Promise<void> {
+  const { event } = payload;
+  if ((await bundleStatus(ctx, payload.bundleId)) !== 'loaded') {
+    drop(ctx, event, 'bundle_not_loaded');
+    return;
+  }
+  if (!(await ctx.flags.isOn('funding_on'))) {
+    drop(ctx, event, 'switch_off');
+    return;
+  }
+  const offices = await readMoneyOffices(ctx.db, payload);
+  const totals: Counts = { recipients: 0, inserted: 0 };
+  for (const office of offices) {
+    const row = newMoneyRow({ ...office, bundleId: payload.bundleId, scope: payload.scope });
+    let after = FIRST_USER_ID;
+    for (;;) {
+      const batch = await moneyFollowerBatch(ctx.db, office.officeId, after);
+      totals.recipients += batch.length;
+      totals.inserted += await writePlanned(
+        ctx,
+        batch.map((recipient) => ({ recipient, row })),
+        NO_EMAIL,
+      );
+      await heartbeat(ctx);
+      const last = batch.at(-1);
+      if (batch.length < NOTIFY_BATCH_SIZE || last === undefined) {
+        break;
+      }
+      after = last.userId;
+    }
+  }
+  finish(ctx, event, totals);
+}
+
 /**
  * J-notify.event: turns one domain event into notification rows, with the push of each inserted
  * row and its email where the type has one, in the transaction that writes the row. Social rows
@@ -924,6 +1136,12 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
         return reportDecided(payload, ctx);
       case 'new_candidacy':
         return newCandidacy(payload, ctx);
+      case 'new_registration':
+        return newRegistration(payload, ctx);
+      case 'new_votes':
+        return newVotes(payload, ctx);
+      case 'new_money':
+        return newMoney(payload, ctx);
       case 'repost':
         // Reposts are not written yet.
         ctx.log.warn('notify.event.unsupported', { notifyEvent: payload.event });

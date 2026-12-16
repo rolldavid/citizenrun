@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-11 00:41:17.988811+00",
+      "2026-11-29 07:53:46.563409+00",
+      "{}",
+      "ocd-vote/6b7d8f7a-696e-450b-8fbb-0effeda8b1d9",
+      "",
+      "Shall the resolution be adopted?",
+      "{passage}",
+      "2026-02-10T05:00:00+00:00",
+      "pass",
+      "ocd-bill/9e206e27-5ef0-4dfd-a6b1-637da377a152",
+      null,
+      "fbb80d5c-c2fe-4886-ad7a-4fb5eed14326",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5428e3ce-cda2-4aef-9305-38ee151c7b89",
+        "yes",
+        "30",
+        "ocd-vote/6b7d8f7a-696e-450b-8fbb-0effeda8b1d9"
+      ],
+      [
+        "1e923cbd-aa5a-402c-95c6-1370a5d2e47b",
+        "no",
+        "18",
+        "ocd-vote/6b7d8f7a-696e-450b-8fbb-0effeda8b1d9"
+      ],
+      [
+        "b0024175-6448-4e0d-af6b-5565422e9b43",
+        "absent",
+        "2",
+        "ocd-vote/6b7d8f7a-696e-450b-8fbb-0effeda8b1d9"
+      ],
+      [
+        "312a117c-5094-4bef-a644-20d4186a8c60",
+        "abstain",
+        "0",
+        "ocd-vote/6b7d8f7a-696e-450b-8fbb-0effeda8b1d9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-04 11:10:30.901488+00",
+      "2026-10-31 16:44:08.53448+00",
+      "{}",
+      "ocd-bill/9e206e27-5ef0-4dfd-a6b1-637da377a152",
+      "SR 105",
+      "A resolution amending Senate rules for the Ninety-first General Assembly.",
+      "{resolution}",
+      "{\"general assembly\",\"legislative branch\",lobbying,resolutions,resolutions-policy,\"state legislation\",\"state senate\"}",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "fbb80d5c-c2fe-4886-ad7a-4fb5eed14326",
+      "2026-02-03",
+      "2026-02-10",
+      "Explanation of vote.",
+      "2026-02-10",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e4c4bccc-2a82-4d5b-af7c-8e6da33aad69",
+        "Introduced",
+        "",
+        "ocd-bill/9e206e27-5ef0-4dfd-a6b1-637da377a152",
+        "{}",
+        ""
+      ],
+      [
+        "ab5a1423-fb6a-4fe9-a76a-ea39e99b17a4",
+        "Amendment S-5008",
+        "",
+        "ocd-bill/9e206e27-5ef0-4dfd-a6b1-637da377a152",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

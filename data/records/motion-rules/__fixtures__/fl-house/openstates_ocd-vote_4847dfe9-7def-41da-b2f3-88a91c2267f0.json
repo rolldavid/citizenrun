@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-09 02:37:41.528176+00",
+      "2024-01-10 06:36:37.61661+00",
+      "{}",
+      "ocd-vote/4847dfe9-7def-41da-b2f3-88a91c2267f0",
+      "",
+      "Favorable (State Affairs Committee)",
+      "{committee-passage}",
+      "2023-03-08T13:00:00-05:00",
+      "pass",
+      "ocd-bill/73b3672e-f6aa-4ba9-b10f-b3405e21586b",
+      null,
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "eb267e57-8ac2-43e3-a30c-2eb1dbb08b56",
+        "yes",
+        "18",
+        "ocd-vote/4847dfe9-7def-41da-b2f3-88a91c2267f0"
+      ],
+      [
+        "9d95d4b9-b283-4b7d-a490-e9e052cd10a4",
+        "no",
+        "3",
+        "ocd-vote/4847dfe9-7def-41da-b2f3-88a91c2267f0"
+      ],
+      [
+        "33a000c6-3dd8-43c2-9547-3b1790af9e25",
+        "not voting",
+        "0",
+        "ocd-vote/4847dfe9-7def-41da-b2f3-88a91c2267f0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-07 01:09:59.44503+00",
+      "2024-03-01 04:36:56.910495+00",
+      "{}",
+      "ocd-bill/73b3672e-f6aa-4ba9-b10f-b3405e21586b",
+      "HB 627",
+      "Housing",
+      "{bill}",
+      "{(adopted),concurrent),\"public business\",\"public lands and property\",relations,\"subject index\"}",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "2023-02-06",
+      "2023-03-23",
+      "Laid on Table; companion bill(s) passed, see CS/SB 102 (Ch. 2023-17)",
+      null,
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2022/125.0103\", \"expires\": null, \"citation\": \"125.0103\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/125.01055\", \"expires\": null, \"citation\": \"125.01055\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/125.379\", \"expires\": null, \"citation\": \"125.379\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/166.04151\", \"expires\": null, \"citation\": \"166.04151\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/166.043\", \"expires\": null, \"citation\": \"166.043\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/166.0451\", \"expires\": null, \"citation\": \"166.0451\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/196.1978\", \"expires\": null, \"citation\": \"196.1978\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "99942e04-d74b-4cfa-92bb-184e6063ed26",
+        "H 627 Filed",
+        "",
+        "ocd-bill/73b3672e-f6aa-4ba9-b10f-b3405e21586b",
+        "{}",
+        ""
+      ],
+      [
+        "7557fb76-19a2-497a-b6ca-ddc819c037ca",
+        "H 627 c1",
+        "",
+        "ocd-bill/73b3672e-f6aa-4ba9-b10f-b3405e21586b",
+        "{}",
+        ""
+      ],
+      [
+        "67a22296-7ec2-4cf2-981e-e100c592b0b8",
+        "H 627 c2",
+        "",
+        "ocd-bill/73b3672e-f6aa-4ba9-b10f-b3405e21586b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

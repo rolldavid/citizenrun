@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-16 02:53:39.815177+00",
+      "2024-04-16 02:53:39.815263+00",
+      "{}",
+      "ocd-vote/5014e981-a4f6-48f4-8057-ff4238535254",
+      "",
+      "Senate Roll Call Vote",
+      "{passage}",
+      "2024-02-14",
+      "pass",
+      "ocd-bill/521c8503-4e05-4ba2-8466-4d22f17037ae",
+      null,
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "0",
+      "https://www.cga.ct.gov/2024/vote/s/pdf/2024SV-00001-R00SB00111-SV.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "04c9c760-fb2d-44e7-beba-69d3078016ec",
+        "yes",
+        "35",
+        "ocd-vote/5014e981-a4f6-48f4-8057-ff4238535254"
+      ],
+      [
+        "7dd5ee8e-1fcf-4145-9789-2161f1957dce",
+        "no",
+        "0",
+        "ocd-vote/5014e981-a4f6-48f4-8057-ff4238535254"
+      ],
+      [
+        "c9d4a1d6-2fcb-4d70-9bfb-015f6d06ffea",
+        "absent",
+        "1",
+        "ocd-vote/5014e981-a4f6-48f4-8057-ff4238535254"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-14 20:29:05.483539+00",
+      "2024-08-22 17:29:25.767217+00",
+      "{}",
+      "ocd-bill/521c8503-4e05-4ba2-8466-4d22f17037ae",
+      "SB 111",
+      "AN ACT CONCERNING HOME ENERGY ASSISTANCE.",
+      "{bill}",
+      "{\"Energy assistance\",\"Federal aid\",\"Social Services, Department of\",\"State budget\"}",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "2024-02-14",
+      "2024-03-25",
+      "TRANSMITTED TO SECRETARY OF THE STATE",
+      "2024-02-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a04f9761-cc40-4543-8181-4c9876f4e24b",
+        "Special Act No. 24-1",
+        "",
+        "ocd-bill/521c8503-4e05-4ba2-8466-4d22f17037ae",
+        "{}",
+        ""
+      ],
+      [
+        "355ff31f-97ff-4b00-a0cc-921f63ea01d6",
+        "New Bill",
+        "",
+        "ocd-bill/521c8503-4e05-4ba2-8466-4d22f17037ae",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

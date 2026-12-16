@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-12-14 21:50:20.55135+00",
+      "2024-12-14 21:50:20.55137+00",
+      "{}",
+      "ocd-vote/060807be-cdbe-4d33-8d6b-f0393ac04a71",
+      "",
+      "Motion To Adopt",
+      "{passage}",
+      "2023-05-25",
+      "pass",
+      "ocd-bill/cd4bd05c-0854-489b-b904-7b69f37a3af9",
+      null,
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://beta.ilga.gov/Documents/legislation/votehistory/103/senate/10300HJ0023_05252023_017000D.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "eb7f7aa9-0f96-4e95-bed7-c2b2c36594cc",
+        "yes",
+        "39",
+        "ocd-vote/060807be-cdbe-4d33-8d6b-f0393ac04a71"
+      ],
+      [
+        "a57fe6f7-12a1-4ac6-b146-c25c57afbac4",
+        "no",
+        "11",
+        "ocd-vote/060807be-cdbe-4d33-8d6b-f0393ac04a71"
+      ],
+      [
+        "9d336c25-6225-48cf-a277-b71d9cb4912b",
+        "other",
+        "1",
+        "ocd-vote/060807be-cdbe-4d33-8d6b-f0393ac04a71"
+      ],
+      [
+        "8a243849-56d3-4588-a56c-ce5b1e426496",
+        "excused",
+        "0",
+        "ocd-vote/060807be-cdbe-4d33-8d6b-f0393ac04a71"
+      ],
+      [
+        "1b440e39-a47d-40fe-ac57-58be2dfaed2d",
+        "absent",
+        "0",
+        "ocd-vote/060807be-cdbe-4d33-8d6b-f0393ac04a71"
+      ],
+      [
+        "26313474-2c82-4150-ad82-a3e0dbe6fd2b",
+        "not voting",
+        "8",
+        "ocd-vote/060807be-cdbe-4d33-8d6b-f0393ac04a71"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-02 09:37:47.211365+00",
+      "2024-12-14 21:50:08.269264+00",
+      "{}",
+      "ocd-bill/cd4bd05c-0854-489b-b904-7b69f37a3af9",
+      "HJR 23",
+      "I-55 MANAGED LANE PROJECT",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "2023-03-01",
+      "2023-05-25",
+      "Added as Alternate Co-Sponsor Sen. Dan McConchie",
+      "2023-05-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8bb3abc0-d63c-4a2f-af1e-0eec109c6148",
+        "Introduced",
+        "",
+        "ocd-bill/cd4bd05c-0854-489b-b904-7b69f37a3af9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

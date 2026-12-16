@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-08-14 09:59:01.458953+00",
+      "2026-08-14 09:59:01.458982+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/5f05dfb1-a1e0-4c04-b2c9-88a4d0546280",
+      "",
+      "Be adopted as amended",
+      "{}",
+      "2026-08-13T07:00:00+00:00",
+      "pass",
+      "ocd-bill/79636a66-b33e-4829-b4ae-f582d3fa3656",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260ACA7#7"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "04b1caaa-3c59-4390-9e49-b9faa0b7b8f0",
+        "yes",
+        "4",
+        "ocd-vote/5f05dfb1-a1e0-4c04-b2c9-88a4d0546280"
+      ],
+      [
+        "d2462f14-165f-46c3-acea-d6c12ec4fd08",
+        "no",
+        "2",
+        "ocd-vote/5f05dfb1-a1e0-4c04-b2c9-88a4d0546280"
+      ],
+      [
+        "76e36bc3-ae6d-4168-b277-66be5ffc7a1b",
+        "other",
+        "1",
+        "ocd-vote/5f05dfb1-a1e0-4c04-b2c9-88a4d0546280"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-14 05:59:38.781052+00",
+      "2026-11-10 09:11:43.696371+00",
+      "{\"tags\": [\"fiscal committee\"], \"impact_clause\": null}",
+      "ocd-bill/79636a66-b33e-4829-b4ae-f582d3fa3656",
+      "ACA 7",
+      "A resolution to propose to the people of the State of California an amendment to the Constitution of the State, by amending Section 31 of Article I thereof, relating to government preferences.",
+      "{\"constitutional amendment\"}",
+      "{Governmentpreferences}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2025-02-13",
+      "2026-09-10",
+      "Chaptered by Secretary of State - Res. Chapter 223, Statutes of 2026.",
+      "2026-08-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d77ada07-2550-4e53-84ef-b221cbc5c972",
+        "ACA7",
+        "",
+        "ocd-bill/79636a66-b33e-4829-b4ae-f582d3fa3656",
+        "{}",
+        ""
+      ],
+      [
+        "9f57c0de-a533-4be4-a03a-f593d65cd4e0",
+        "02/13/25 - Introduced",
+        "2025-02-13",
+        "ocd-bill/79636a66-b33e-4829-b4ae-f582d3fa3656",
+        "{}",
+        ""
+      ],
+      [
+        "d50e3c3f-d762-4123-bcaa-3425558b7e9f",
+        "05/07/25 - Amended Assembly",
+        "2025-05-07",
+        "ocd-bill/79636a66-b33e-4829-b4ae-f582d3fa3656",
+        "{}",
+        ""
+      ],
+      [
+        "3c775bea-e33b-446a-81c0-9b0e78469cb1",
+        "05/26/26 - Amended Senate",
+        "2026-05-26",
+        "ocd-bill/79636a66-b33e-4829-b4ae-f582d3fa3656",
+        "{}",
+        ""
+      ],
+      [
+        "a120c21c-9ac1-4640-bc5d-cdba2cc115e6",
+        "06/10/26 - Amended Senate",
+        "2026-06-10",
+        "ocd-bill/79636a66-b33e-4829-b4ae-f582d3fa3656",
+        "{}",
+        ""
+      ],
+      [
+        "1657a554-0b4f-4066-9777-773efc59416f",
+        "08/13/26 - Amended Senate",
+        "2026-08-13",
+        "ocd-bill/79636a66-b33e-4829-b4ae-f582d3fa3656",
+        "{}",
+        ""
+      ],
+      [
+        "d2fc62f3-70d9-4d96-a968-6e6e16247699",
+        "09/03/26 - Enrolled",
+        "2026-09-03",
+        "ocd-bill/79636a66-b33e-4829-b4ae-f582d3fa3656",
+        "{}",
+        ""
+      ],
+      [
+        "8972fdd3-8a98-46e1-a20a-68940d0ea9d9",
+        "09/10/26 - Chaptered",
+        "2026-09-10",
+        "ocd-bill/79636a66-b33e-4829-b4ae-f582d3fa3656",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

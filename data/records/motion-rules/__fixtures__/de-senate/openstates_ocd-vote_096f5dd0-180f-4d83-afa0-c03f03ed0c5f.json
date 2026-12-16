@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 07:46:19.983516+00",
+      "2026-10-27 07:46:19.983533+00",
+      "{\"vote_requirement\": \"SM\"}",
+      "ocd-vote/096f5dd0-180f-4d83-afa0-c03f03ed0c5f",
+      "",
+      "Motion to Suspend Rules to Consider SB 353",
+      "{}",
+      "2026-06-30",
+      "fail",
+      "ocd-bill/405a7e82-8ef3-49c2-8c8e-34879694e952",
+      null,
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "0",
+      "SB 353 in 153#59030#SM#upper#2026-06-30"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f8bf1b9d-e43e-497e-b24d-a141df1ff8c3",
+        "yes",
+        "6",
+        "ocd-vote/096f5dd0-180f-4d83-afa0-c03f03ed0c5f"
+      ],
+      [
+        "0b0c0176-c027-4411-9bb3-531260ead879",
+        "no",
+        "15",
+        "ocd-vote/096f5dd0-180f-4d83-afa0-c03f03ed0c5f"
+      ],
+      [
+        "cecd639b-a9e3-424a-8943-65022e716e51",
+        "other",
+        "0",
+        "ocd-vote/096f5dd0-180f-4d83-afa0-c03f03ed0c5f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-07-01 01:24:29.20332+00",
+      "2026-11-26 07:42:11.22986+00",
+      "{}",
+      "ocd-bill/405a7e82-8ef3-49c2-8c8e-34879694e952",
+      "SB 353",
+      "AN ACT TO AMEND THE LAWS OF DELAWARE RELATING TO A MORATORIUM ON DATA CENTER DEVELOPMENT.",
+      "{bill}",
+      "{}",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "2026-06-30",
+      "2026-06-30",
+      "Motion to Suspend Rules in Senate by Vote: 6 YES 15 NO. Reason Taken: Motion to Suspend Rules to consider SB 353",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "acc40bdb-ce72-4e56-b2f9-286b530a9b29",
+        "Bill Text",
+        "",
+        "ocd-bill/405a7e82-8ef3-49c2-8c8e-34879694e952",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

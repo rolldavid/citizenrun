@@ -1,0 +1,47 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The Senate's floor roll calls read "Third Reading", "Local
+# Bills", "Returning Messages" (the Senate passes a bill again on the House's message) or the
+# conference report; an amendment reads "<code> - <number>, Amendment, Second Reading" or
+# "<code> - <number>, Returning Messages". A roll call whose text is the bill's number alone, or
+# "Second Reading", is the Senate's vote on the measure. Senate committee votes are not read: their
+# source links are not usable URLs.
+body: fl-senate
+version: '2026.1'
+rules:
+  - id: fl-senate-amendment
+    match:
+      {
+        question_pattern: '^[A-Z]{1,3} - [0-9]+, (Amendment, (Second|Third) Reading|Returning Messages)$',
+      }
+    kind: amendment
+  - id: fl-senate-motion-to-co-introduce
+    match:
+      {
+        question_pattern: '^([A-Z]{1,3} - [0-9]+, )?Motion to [Cc]o-[Ii]ntroduce(, (Second|Third) Reading)?$',
+      }
+    kind: procedure
+  - id: fl-senate-motion-to-read-third-time
+    match: { question_pattern: '^Motion to [Rr]ead Third Time, Second Reading$' }
+    kind: procedure
+  - id: fl-senate-motion-to-temporarily-postpone
+    match: { question_pattern: '^Motion to [Tt]emporarily [Pp]ostpone, (Second|Third) Reading$' }
+    kind: procedure
+  - id: fl-senate-conference-report
+    match: { question_pattern: '^Conference (Committee )?Report$' }
+    kind: passage
+  - id: fl-senate-returning-messages
+    match: { question: 'Returning Messages' }
+    kind: passage
+  - id: fl-senate-local-bills
+    match: { question_pattern: '^Local Bills(, Third Reading)?$' }
+    kind: passage
+  - id: fl-senate-third-reading
+    match: { question: 'Third Reading' }
+    kind: passage
+  - id: fl-senate-second-reading
+    match: { question: 'Second Reading' }
+    kind: passage
+  - id: fl-senate-bill-number-only
+    match: { question_pattern: '^(CS/)*(HB|SB|HJR|SJR) [0-9]+$' }
+    kind: passage
+default: unknown

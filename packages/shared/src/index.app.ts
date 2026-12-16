@@ -81,3 +81,9 @@ export type * from './schemas/record.ts';
 export type * from './schemas/posts.ts';
 export type * from './schemas/comments.ts';
 export type * from './schemas/user-profile.ts';
+// The feed's shapes as types, and its constants: the card models of `@citizenrun/cards` read both.
+export type * from './schemas/feed.ts';
+export { FEED_CONSTANTS } from './feed/constants.ts';
+export { CARD_TYPES } from './feed/card-types.ts';
+export type { CardType } from './feed/card-types.ts';
+export { ITEM_KEY_PATTERN } from './feed/item-key-pattern.ts';

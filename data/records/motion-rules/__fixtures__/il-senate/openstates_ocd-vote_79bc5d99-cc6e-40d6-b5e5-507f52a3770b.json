@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-07-26 09:08:52.361464+00",
+      "2026-10-14 02:09:37.860425+00",
+      "{}",
+      "ocd-vote/79bc5d99-cc6e-40d6-b5e5-507f52a3770b",
+      "",
+      "Motion To Adopt",
+      "{passage}",
+      "2025-01-09",
+      "pass",
+      "ocd-bill/d787aa39-fab8-4a4d-bbb5-8b9886b074db",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/senate/10400SR0004_01092025_001000D.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "81665285-094f-45dd-956c-a2651ec351cc",
+        "yes",
+        "40",
+        "ocd-vote/79bc5d99-cc6e-40d6-b5e5-507f52a3770b"
+      ],
+      [
+        "e62fc600-6f1f-4020-85f4-f0dababd668e",
+        "no",
+        "14",
+        "ocd-vote/79bc5d99-cc6e-40d6-b5e5-507f52a3770b"
+      ],
+      [
+        "5fefde19-a05f-4308-8a70-13ec01316736",
+        "other",
+        "0",
+        "ocd-vote/79bc5d99-cc6e-40d6-b5e5-507f52a3770b"
+      ],
+      [
+        "95ee0957-3617-4d4d-86c2-039c8e1e5170",
+        "excused",
+        "0",
+        "ocd-vote/79bc5d99-cc6e-40d6-b5e5-507f52a3770b"
+      ],
+      [
+        "bd23596f-4729-43ae-92b3-d66bd4f3a358",
+        "absent",
+        "0",
+        "ocd-vote/79bc5d99-cc6e-40d6-b5e5-507f52a3770b"
+      ],
+      [
+        "22bac43c-5fb9-447b-9108-dc8499274fd9",
+        "not voting",
+        "5",
+        "ocd-vote/79bc5d99-cc6e-40d6-b5e5-507f52a3770b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-09 18:52:33.610941+00",
+      "2026-07-11 02:56:35.689639+00",
+      "{}",
+      "ocd-bill/d787aa39-fab8-4a4d-bbb5-8b9886b074db",
+      "SR 4",
+      "SENATE RULES 104TH",
+      "{resolution}",
+      "{}",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2025-01-09",
+      "2025-01-09",
+      "Resolution Adopted; 040-014-000",
+      "2025-01-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4904805a-a732-4d88-914b-1b52314f5139",
+        "Introduced",
+        "",
+        "ocd-bill/d787aa39-fab8-4a4d-bbb5-8b9886b074db",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

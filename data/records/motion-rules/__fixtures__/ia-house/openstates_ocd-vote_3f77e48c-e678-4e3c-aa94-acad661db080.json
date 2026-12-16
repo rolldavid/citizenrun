@@ -1,0 +1,208 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-14 03:09:17.658396+00",
+      "2025-01-14 18:20:57.640644+00",
+      "{}",
+      "ocd-vote/3f77e48c-e678-4e3c-aa94-acad661db080",
+      "",
+      "Shall amendment H-8200B be adopted?",
+      "{passage}",
+      "2024-03-13T05:00:00+00:00",
+      "pass",
+      "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+      null,
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f6bec89d-7462-4728-8355-da9ebbc6e830",
+        "yes",
+        "55",
+        "ocd-vote/3f77e48c-e678-4e3c-aa94-acad661db080"
+      ],
+      [
+        "dce7afcb-1f2b-4fdd-bbee-f743668dfb26",
+        "no",
+        "39",
+        "ocd-vote/3f77e48c-e678-4e3c-aa94-acad661db080"
+      ],
+      [
+        "d2dccb9f-b6b0-4602-82b8-243ac5c06f70",
+        "absent",
+        "6",
+        "ocd-vote/3f77e48c-e678-4e3c-aa94-acad661db080"
+      ],
+      [
+        "02437673-ddb6-4734-8f68-721172ba47a1",
+        "abstain",
+        "0",
+        "ocd-vote/3f77e48c-e678-4e3c-aa94-acad661db080"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-03-08 05:31:36.78181+00",
+      "2024-06-07 05:27:51.346852+00",
+      "{}",
+      "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+      "HF 2652",
+      "A bill for an act relating to school security, including by modifying provisions related to the issuance of school bonds, the secure an advanced vision for education fund, school district use of professional development moneys, and school security equipment and infrastructure, requiring the department of public safety to convene a task force related to the safety and security standards of schools and school infrastructure, and including effective date and applicability provisions.",
+      "{bill}",
+      "{appropriations,bonds,\"computers and software\",\"education department\",firearms,grants,\"homeland security and emergency management department\",\"public safety department\",safety,\"school infrastructure\",schools,\"task forces\"}",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "2024-03-07",
+      "2024-05-17",
+      "Signed by Governor.",
+      "2024-04-19",
+      "[{\"url\": \"https://www.legis.iowa.gov/docs/publications/iactc/90.2/CH1179.pdf\", \"expires\": null, \"citation\": \"Chapter 1179\", \"effective\": null, \"publication\": \"IA Acts, 2023-2024\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c7853843-1c98-4805-9836-c96a30762a50",
+        "Enrolled",
+        "",
+        "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+        "{}",
+        ""
+      ],
+      [
+        "222b1303-fca1-4641-aeea-8b766a88beca",
+        "Reprinted",
+        "",
+        "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+        "{}",
+        ""
+      ],
+      [
+        "d2c87f0b-d567-44aa-8f43-fe10c328db39",
+        "Reprinted Marked Up",
+        "",
+        "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+        "{}",
+        ""
+      ],
+      [
+        "0a27f580-e215-4b78-b3fd-9935af2fff40",
+        "Introduced",
+        "",
+        "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+        "{}",
+        ""
+      ],
+      [
+        "6fd8d105-638f-4932-8ccc-99e9ec6d9306",
+        "Amendment H-8200",
+        "",
+        "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+        "{}",
+        ""
+      ],
+      [
+        "ecee14fa-cac0-463c-8133-281a59cafe19",
+        "Amendment H-8201",
+        "",
+        "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+        "{}",
+        ""
+      ],
+      [
+        "ba6f0f9d-cfe0-4cfc-9210-c3f16c4a752a",
+        "Amendment H-8203",
+        "",
+        "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+        "{}",
+        ""
+      ],
+      [
+        "06eff7f2-fcbb-466d-bb16-5f0bf65d3ad9",
+        "Amendment S-5177",
+        "",
+        "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+        "{}",
+        ""
+      ],
+      [
+        "24f7a5e7-1248-434c-8eda-0edc8a278d2b",
+        "Amendment S-5191",
+        "",
+        "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+        "{}",
+        ""
+      ],
+      [
+        "7e4511ae-3b18-40bc-b842-43b0841631b0",
+        "Amendment H-8347",
+        "",
+        "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+        "{}",
+        ""
+      ],
+      [
+        "5a2d2a56-bdb7-44c6-bd31-6d9350f1378d",
+        "Signed Enrolled Bill (PDF)",
+        "",
+        "ocd-bill/5299e763-55a0-4b46-879e-21a1550e20eb",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

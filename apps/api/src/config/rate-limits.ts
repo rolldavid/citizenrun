@@ -61,6 +61,11 @@ export const RATE_LIMIT_POLICIES = {
   web_static: [{ subject: 'ip', action: 'web_static', limit: 1200, window: '1m', store: 'memory' }], // E-WEB-04
   web_page: [{ subject: 'ip', action: 'web_page', limit: 240, window: '1m', store: 'memory' }], // E-WEB-05
   web_seo: [{ subject: 'ip', action: 'web_seo', limit: 120, window: '1m', store: 'memory' }], // E-WEB-03
+  web_og: [{ subject: 'ip', action: 'web_og', limit: 120, window: '1m', store: 'memory' }], // E-WEB-14
+  // E-WEB-14: renders, checked inside the handler on a miss of both caches; no route names it
+  web_og_render: [
+    { subject: 'ip', action: 'web_og_render', limit: 20, window: '1m', store: 'memory' },
+  ],
   // E-OFF-01, E-OFF-02, E-PPL-01: one per-address budget for the logged-out civic reads (CTL-43, CTL-39)
   civic_read: [
     { subject: 'user', action: 'civic', limit: 600, window: '1m', store: 'db' },

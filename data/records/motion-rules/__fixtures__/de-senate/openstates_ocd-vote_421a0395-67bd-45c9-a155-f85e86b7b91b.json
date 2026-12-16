@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 07:46:53.714977+00",
+      "2026-10-27 07:46:53.714999+00",
+      "{\"vote_requirement\": \"2/3\"}",
+      "ocd-vote/421a0395-67bd-45c9-a155-f85e86b7b91b",
+      "",
+      "Passage",
+      "{passage}",
+      "2025-01-30",
+      "pass",
+      "ocd-bill/ec464c3e-722a-46b9-bc3d-f1e813c6ca26",
+      null,
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "0",
+      "SB 43 in 153#56552#2/3#upper#2025-01-30"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f1505599-1c89-424b-bd07-93206113004d",
+        "yes",
+        "16",
+        "ocd-vote/421a0395-67bd-45c9-a155-f85e86b7b91b"
+      ],
+      [
+        "eee05dd2-f672-479c-a9b2-b186f88106ff",
+        "no",
+        "3",
+        "ocd-vote/421a0395-67bd-45c9-a155-f85e86b7b91b"
+      ],
+      [
+        "45f7ac51-1a37-4c1b-84ee-e20fdc35919a",
+        "other",
+        "0",
+        "ocd-vote/421a0395-67bd-45c9-a155-f85e86b7b91b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-10 22:02:43.920569+00",
+      "2026-11-19 19:38:46.68122+00",
+      "{\"amendment\": \"SA 2\"}",
+      "ocd-bill/ec464c3e-722a-46b9-bc3d-f1e813c6ca26",
+      "SB 43",
+      "AN ACT TO AMEND TITLE 24 OF THE DELAWARE CODE RELATING TO THE BOARD OF PLUMBING, HEATING, VENTILATION, AIR CONDITIONING, AND REFRIGERATION EXAMINERS.",
+      "{bill}",
+      "{}",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "2025-01-10",
+      "2025-03-18",
+      "Reported Out of Committee (Labor) in House with 2 Favorable, 7 On Its Merits",
+      "2025-01-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "59a25d97-aef5-4897-912d-711d5351c3db",
+        "Bill Text",
+        "",
+        "ocd-bill/ec464c3e-722a-46b9-bc3d-f1e813c6ca26",
+        "{}",
+        ""
+      ],
+      [
+        "82d3fc6f-17a2-49ec-aaab-8ffbcb6df903",
+        "SA 2 to SB 43",
+        "",
+        "ocd-bill/ec464c3e-722a-46b9-bc3d-f1e813c6ca26",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

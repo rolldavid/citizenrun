@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:39:35.786757+00",
+      "2026-11-28 22:39:58.317738+00",
+      "{}",
+      "ocd-vote/9f43565c-2ae3-4889-9b81-12e7a634d9ea",
+      "",
+      "Strike enacting clause on SB 87",
+      "{passage}",
+      "2025-02-18",
+      "fail",
+      "ocd-bill/27161a5c-145a-4ea4-9c18-d2271b78d27d",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year1/senate/legislative_days/day025_20250218/vote_records/vote_42_SB87.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "47af9322-4d65-403c-b565-407445e47ee7",
+        "yes",
+        "9",
+        "ocd-vote/9f43565c-2ae3-4889-9b81-12e7a634d9ea"
+      ],
+      [
+        "6b5291e4-fc6d-4419-87d5-8583802c02a2",
+        "no",
+        "31",
+        "ocd-vote/9f43565c-2ae3-4889-9b81-12e7a634d9ea"
+      ],
+      [
+        "14984635-d83b-418c-bb16-a57bb5cd9ce6",
+        "absent",
+        "0",
+        "ocd-vote/9f43565c-2ae3-4889-9b81-12e7a634d9ea"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-28 22:22:28.655023+00",
+      "2026-11-17 05:53:46.650457+00",
+      "{}",
+      "ocd-bill/27161a5c-145a-4ea4-9c18-d2271b78d27d",
+      "SB 87",
+      "Expanding student eligibility under the tax credit for low income students scholarship program, increasing the amount of the tax credit for contributions made pursuant to such program and providing for aggregate tax credit limit increases under certain conditions.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2025-01-28",
+      "2025-03-21",
+      "Stricken from Calendar by Rule 1507",
+      "2025-02-19",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5943562f-508d-4da6-920a-3be788e6227a",
+        "As Amended by House Committee on Education",
+        "",
+        "ocd-bill/27161a5c-145a-4ea4-9c18-d2271b78d27d",
+        "{}",
+        ""
+      ],
+      [
+        "8129faee-e155-4cff-9728-b7daa9fd1c26",
+        "{As Amended by Senate Committee of the Whole}",
+        "",
+        "ocd-bill/27161a5c-145a-4ea4-9c18-d2271b78d27d",
+        "{}",
+        ""
+      ],
+      [
+        "837c0d8c-8dd5-4117-98a0-9d771a98d110",
+        "As Amended by Senate Committee on Education",
+        "",
+        "ocd-bill/27161a5c-145a-4ea4-9c18-d2271b78d27d",
+        "{}",
+        ""
+      ],
+      [
+        "7dde234c-811f-4475-9e27-1276e269643e",
+        "As Introduced",
+        "",
+        "ocd-bill/27161a5c-145a-4ea4-9c18-d2271b78d27d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-26 01:34:47.978541+00",
+      "2024-08-29 18:33:12.254705+00",
+      "{}",
+      "ocd-vote/22acf107-1cc7-490b-988d-ae319a0e123d",
+      "",
+      "SM",
+      "{}",
+      "2023-01-17",
+      "pass",
+      "ocd-bill/0e9cffe5-200e-4a7c-9b8b-7ccba594f57a",
+      null,
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "0",
+      "HB 35 in 152#53986#SM#lower#2023-01-17"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "875a803e-ea96-4893-8cc1-a0c16cfb7101",
+        "yes",
+        "39",
+        "ocd-vote/22acf107-1cc7-490b-988d-ae319a0e123d"
+      ],
+      [
+        "c0de20e4-15b6-42b3-a0d8-5d05bba5ae4d",
+        "no",
+        "1",
+        "ocd-vote/22acf107-1cc7-490b-988d-ae319a0e123d"
+      ],
+      [
+        "d885554a-1aba-48e0-846a-2ddb7a8bd051",
+        "other",
+        "1",
+        "ocd-vote/22acf107-1cc7-490b-988d-ae319a0e123d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-15 22:10:40.463088+00",
+      "2024-11-07 16:30:51.697389+00",
+      "{\"amendment\": \"HA 3\"}",
+      "ocd-bill/0e9cffe5-200e-4a7c-9b8b-7ccba594f57a",
+      "HB 35",
+      "AN ACT TO AMEND TITLE 7 OF THE DELAWARE CODE RELATING TO MOTOR VEHICLE NOISE.",
+      "{bill}",
+      "{}",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "2022-12-15",
+      "2023-04-26",
+      "Signed by Governor",
+      "2023-04-05",
+      "[{\"url\": \"https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=596750\", \"expires\": null, \"citation\": \"Volume 84 Chapter 23\", \"effective\": null, \"publication\": \"The Laws of Delaware\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1a918115-0bd4-4e10-8e7e-7e8ece50e31e",
+        "Bill Text",
+        "",
+        "ocd-bill/0e9cffe5-200e-4a7c-9b8b-7ccba594f57a",
+        "{}",
+        ""
+      ],
+      [
+        "06bd7770-667f-4507-98b0-0560a07047ed",
+        "HA 3 to HB 35",
+        "",
+        "ocd-bill/0e9cffe5-200e-4a7c-9b8b-7ccba594f57a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

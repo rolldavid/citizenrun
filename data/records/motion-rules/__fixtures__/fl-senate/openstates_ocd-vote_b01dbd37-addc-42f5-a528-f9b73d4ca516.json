@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-08 10:22:20.86713+00",
+      "2024-09-30 12:06:42.552826+00",
+      "{}",
+      "ocd-vote/b01dbd37-addc-42f5-a528-f9b73d4ca516",
+      "",
+      "AH - 177554, Returning Messages",
+      "{passage}",
+      "2024-03-07T03:35:00-05:00",
+      "fail",
+      "ocd-bill/df20539e-4ebf-4c37-9133-9c5f15ebe1cf",
+      null,
+      "f8d53096-2623-49df-a91d-614714a4ceef",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "24b36cc3-c0f3-4404-8f55-84123b57b883",
+        "yes",
+        "16",
+        "ocd-vote/b01dbd37-addc-42f5-a528-f9b73d4ca516"
+      ],
+      [
+        "1f089019-2a78-48c2-ac19-2cce5fd858ab",
+        "no",
+        "24",
+        "ocd-vote/b01dbd37-addc-42f5-a528-f9b73d4ca516"
+      ],
+      [
+        "44d4dd71-d972-4216-b8a0-e584b793f321",
+        "not voting",
+        "0",
+        "ocd-vote/b01dbd37-addc-42f5-a528-f9b73d4ca516"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-01 01:12:00.712538+00",
+      "2024-08-03 12:24:58.856506+00",
+      "{}",
+      "ocd-bill/df20539e-4ebf-4c37-9133-9c5f15ebe1cf",
+      "SB 280",
+      "Vacation Rentals",
+      "{bill}",
+      "{(adopted),(vetoed),\"alcoholic beverages and tobacco\",\"subject index\"}",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "f8d53096-2623-49df-a91d-614714a4ceef",
+      "2023-11-30",
+      "2024-07-10",
+      "Veto Message referred to Rules",
+      "2024-03-07",
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2023/159.27\", \"expires\": null, \"citation\": \"159.27\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2023/212.03\", \"expires\": null, \"citation\": \"212.03\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2023/212.08\", \"expires\": null, \"citation\": \"212.08\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2023/316.1955\", \"expires\": null, \"citation\": \"316.1955\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2023/404.056\", \"expires\": null, \"citation\": \"404.056\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2023/477.0135\", \"expires\": null, \"citation\": \"477.0135\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2023/509.013\", \"expires\": null, \"citation\": \"509.013\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2023/509.032\", \"expires\": null, \"citation\": \"509.032\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2023/509.221\", \"expires\": null, \"citation\": \"509.221\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2023/509.241\", \"expires\": null, \"citation\": \"509.241\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6deb6f59-b73f-443d-9f01-d67bc3b15c67",
+        "S 280 Filed",
+        "",
+        "ocd-bill/df20539e-4ebf-4c37-9133-9c5f15ebe1cf",
+        "{}",
+        ""
+      ],
+      [
+        "bfa579df-8cb9-4ee0-9957-78d83e0e513b",
+        "S 280 c1",
+        "",
+        "ocd-bill/df20539e-4ebf-4c37-9133-9c5f15ebe1cf",
+        "{}",
+        ""
+      ],
+      [
+        "d9a6dd53-66b6-424a-b787-b68d75c18a1f",
+        "S 280 e1",
+        "",
+        "ocd-bill/df20539e-4ebf-4c37-9133-9c5f15ebe1cf",
+        "{}",
+        ""
+      ],
+      [
+        "ce7f6062-4f88-490a-9c49-79229248ca7c",
+        "S 280 e2",
+        "",
+        "ocd-bill/df20539e-4ebf-4c37-9133-9c5f15ebe1cf",
+        "{}",
+        ""
+      ],
+      [
+        "2998dd95-4bdb-439e-920c-0b3191dc1906",
+        "S 280 er",
+        "",
+        "ocd-bill/df20539e-4ebf-4c37-9133-9c5f15ebe1cf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 07:47:08.558711+00",
+      "2026-10-27 07:47:08.558737+00",
+      "{\"vote_requirement\": \"SM\"}",
+      "ocd-vote/6c355eb9-c5de-4df4-a426-7a7587aac5d4",
+      "",
+      "Passage",
+      "{passage}",
+      "2025-03-18",
+      "pass",
+      "ocd-bill/543dd0c8-e263-4c08-9029-009381bff24c",
+      null,
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "0",
+      "HB 140 in 153#56617#SM#lower#2025-03-18"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a7cb5301-f97f-418b-af99-18bc255006f6",
+        "yes",
+        "21",
+        "ocd-vote/6c355eb9-c5de-4df4-a426-7a7587aac5d4"
+      ],
+      [
+        "1cd25dcd-7f47-4aac-b043-ef80046d128b",
+        "no",
+        "17",
+        "ocd-vote/6c355eb9-c5de-4df4-a426-7a7587aac5d4"
+      ],
+      [
+        "65ef469f-ebf0-4f72-ae63-daaf68677149",
+        "other",
+        "3",
+        "ocd-vote/6c355eb9-c5de-4df4-a426-7a7587aac5d4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-12-19 18:01:58.579261+00",
+      "2026-11-26 07:42:15.225807+00",
+      "{}",
+      "ocd-bill/543dd0c8-e263-4c08-9029-009381bff24c",
+      "HB 140",
+      "AN ACT TO AMEND TITLE 16 OF THE DELAWARE CODE RELATING TO END OF LIFE OPTIONS.",
+      "{bill}",
+      "{}",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "2024-12-19",
+      "2025-05-20",
+      "Signed by Governor",
+      "2025-04-17",
+      "[{\"url\": \"https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=649151\", \"expires\": null, \"citation\": \"Volume 85 Chapter 19\", \"effective\": null, \"publication\": \"The Laws of Delaware\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0248e2ad-27a3-4d22-8f94-9d8056228ad9",
+        "Bill Text",
+        "",
+        "ocd-bill/543dd0c8-e263-4c08-9029-009381bff24c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

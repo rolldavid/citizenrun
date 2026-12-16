@@ -1,0 +1,32 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. A committee's vote reads "The committee(s) on <codes>
+# recommend(s) that the measure be ...", "The recommendation of the committee(s) on <codes> is to
+# ADVISE AND CONSENT to the nomination(s).", the conference committee's or the conference managers'
+# recommendation. Floor roll calls: "Report adopted; Passed Third Reading" adopts the last committee
+# report and passes the bill in one vote; "Passed Final Reading" passes it after conference or on the
+# other chamber's amendments; "Resolution adopted in final form." adopts a resolution; "Confirmed."
+# confirms the governor's nominee. The source puts "Reconsider: " before some texts that the
+# Legislature's own status line writes without it; such a text keeps the kind of the text that
+# follows.
+body: hi-senate
+version: '2026.1'
+rules:
+  - id: hi-senate-committee-recommendation
+    match:
+      {
+        question_pattern: '^(Reconsider: )?The (recommendation of the )?(committee|Conference committee|Senate Conference Managers)\b.*$',
+      }
+    kind: committee
+  - id: hi-senate-third-or-final-reading
+    match:
+      {
+        question_pattern: '^(Reconsider: )?(Report [Aa]dopted; )?(Passed|Failed to pass) (Third|Final) Reading\b.*$',
+      }
+    kind: passage
+  - id: hi-senate-resolution-adopted
+    match: { question: 'Resolution adopted in final form.' }
+    kind: passage
+  - id: hi-senate-confirmation
+    match: { question_pattern: '^(Confirmed|Nominee\(s\) failed to be confirmed)\.$' }
+    kind: nomination
+default: unknown

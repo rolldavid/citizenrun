@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-16 02:53:48.231601+00",
+      "2024-04-16 02:53:48.231629+00",
+      "{}",
+      "ocd-vote/70997546-e066-46f1-b85c-e67fb3ef59ef",
+      "",
+      "Senate Roll Call Vote",
+      "{passage}",
+      "2024-04-10",
+      "pass",
+      "ocd-bill/6b6dd1f6-6b87-4743-a0a1-721ae9bd3404",
+      null,
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "0",
+      "https://www.cga.ct.gov/2024/vote/s/pdf/2024SV-00067-R00SB00367-SV.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b5a72499-a77a-4ac1-8e96-e67a50449279",
+        "yes",
+        "27",
+        "ocd-vote/70997546-e066-46f1-b85c-e67fb3ef59ef"
+      ],
+      [
+        "9ddabdff-dde6-47f3-84e3-e6b120c89db3",
+        "no",
+        "8",
+        "ocd-vote/70997546-e066-46f1-b85c-e67fb3ef59ef"
+      ],
+      [
+        "40ea4de9-2ae8-44d8-b2c3-3b93ccd8afa9",
+        "absent",
+        "1",
+        "ocd-vote/70997546-e066-46f1-b85c-e67fb3ef59ef"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-03-06 01:15:40.719965+00",
+      "2024-04-11 17:33:52.006122+00",
+      "{}",
+      "ocd-bill/6b6dd1f6-6b87-4743-a0a1-721ae9bd3404",
+      "SB 367",
+      "AN ACT CONCERNING A STUDY TO MAXIMIZE MEDICAID REIMBURSEMENT FOR UCONN HEALTH CENTER.",
+      "{bill}",
+      "{Medicaid,\"Task forces\",\"University of Connecticut Health Center\"}",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "2024-03-06",
+      "2024-04-11",
+      "HOUSE CALENDAR NUMBER 329",
+      "2024-04-10",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a510eb7d-f41a-49c0-9809-c7e7f0d3058b",
+        "File No. 263",
+        "",
+        "ocd-bill/6b6dd1f6-6b87-4743-a0a1-721ae9bd3404",
+        "{}",
+        ""
+      ],
+      [
+        "7168f154-5a26-47ae-b030-02b2a9f11965",
+        "HS Joint Favorable",
+        "",
+        "ocd-bill/6b6dd1f6-6b87-4743-a0a1-721ae9bd3404",
+        "{}",
+        ""
+      ],
+      [
+        "6a42f632-b98e-4bbf-9499-938b581a7e5f",
+        "Raised Bill",
+        "",
+        "ocd-bill/6b6dd1f6-6b87-4743-a0a1-721ae9bd3404",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

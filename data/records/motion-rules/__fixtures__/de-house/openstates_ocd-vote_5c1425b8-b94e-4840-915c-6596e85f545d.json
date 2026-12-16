@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-26 01:38:16.327392+00",
+      "2024-08-29 18:33:04.087309+00",
+      "{}",
+      "ocd-vote/5c1425b8-b94e-4840-915c-6596e85f545d",
+      "",
+      "2/3",
+      "{}",
+      "2023-06-29",
+      "fail",
+      "ocd-bill/54641f8f-8739-4628-ac14-455d4ada2ff5",
+      null,
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "0",
+      "HB 121 in 152#55007#2/3#lower#2023-06-29"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ed5f86a3-7792-436a-9fde-029af6128db3",
+        "yes",
+        "22",
+        "ocd-vote/5c1425b8-b94e-4840-915c-6596e85f545d"
+      ],
+      [
+        "8e2fe94e-b8f6-4b63-97ee-55839cae20ab",
+        "no",
+        "18",
+        "ocd-vote/5c1425b8-b94e-4840-915c-6596e85f545d"
+      ],
+      [
+        "1bebe5ec-3470-4c63-a475-ae1e83342959",
+        "other",
+        "1",
+        "ocd-vote/5c1425b8-b94e-4840-915c-6596e85f545d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-20 14:20:21.449332+00",
+      "2023-07-21 19:57:57.036797+00",
+      "{\"substitute\": \"HS 1\"}",
+      "ocd-bill/54641f8f-8739-4628-ac14-455d4ada2ff5",
+      "HB 121",
+      "AN ACT TO AMEND THE CHARTER OF THE CITY OF SEAFORD RELATING TO THE CITY'S ABILITY TO AUTHORIZE ARTIFICIAL ENTITIES, LIMITED LIABILITY CORPORATIONS' PARTNERSHIPS AND TRUSTS TO VOTE IN MUNICIPAL ELECTIONS HELD IN SEAFORD.",
+      "{bill}",
+      "{}",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "2023-06-01",
+      "2023-07-21",
+      "Assigned to Executive Committee in Senate",
+      "2023-06-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "357b14a6-d7e8-499a-9fad-50ec47f69907",
+        "Bill Text",
+        "",
+        "ocd-bill/54641f8f-8739-4628-ac14-455d4ada2ff5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

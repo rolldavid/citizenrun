@@ -1,7 +1,7 @@
 import { outlineBoxArea } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
-import { FIXTURE_LIVE_STYLE_URL } from '@/features/explore';
+import { FIXTURE_LIVE_STYLE_URL } from '@/features/explore/fixtures';
 
 import {
   FIXTURE_REVEAL_APPROXIMATE,

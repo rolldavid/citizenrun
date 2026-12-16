@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-28 02:21:51.17462+00",
+      "2024-01-10 09:00:05.652779+00",
+      "{}",
+      "ocd-vote/a93e2f76-3a8a-45a2-992c-0442e3b5fbe3",
+      "",
+      "Motion to reconsider previous action failed.",
+      "{passage}",
+      "2023-04-27",
+      "pass",
+      "ocd-bill/6a8ac816-1864-4abb-803c-7d9c7dc86907",
+      null,
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "http://www.kslegislature.org/li/b2023_24/measures/vote_view/je_20230427180416_792987/"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f85dc9af-da3c-4170-8883-6126abb2da6f",
+        "yes",
+        "25",
+        "ocd-vote/a93e2f76-3a8a-45a2-992c-0442e3b5fbe3"
+      ],
+      [
+        "cfeb3abd-b5db-494d-a173-62a77a95abf0",
+        "no",
+        "14",
+        "ocd-vote/a93e2f76-3a8a-45a2-992c-0442e3b5fbe3"
+      ],
+      [
+        "b4d7024c-3914-4112-b72a-00211f2791b7",
+        "abstain",
+        "1",
+        "ocd-vote/a93e2f76-3a8a-45a2-992c-0442e3b5fbe3"
+      ],
+      [
+        "d2863c1e-7797-4d98-97cf-070b2874637b",
+        "absent",
+        "0",
+        "ocd-vote/a93e2f76-3a8a-45a2-992c-0442e3b5fbe3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-08 01:52:26.955548+00",
+      "2024-09-05 09:06:55.366152+00",
+      "{\"status\": \"enacted\"}",
+      "ocd-bill/6a8ac816-1864-4abb-803c-7d9c7dc86907",
+      "SB 169",
+      "House Substitute for SB 169 by Committee on Taxation - providing an income tax rate of 5.15% for individuals and decreasing the normal tax for corporations, increasing the income limit for the income tax subtraction modification for social security income, increasing the standard deduction by a cost-of-living adjustment, discontinuing the food sales tax credit, decreasing the privilege tax normal tax, establishing a 0% state rate for sales and use taxes for food and food ingredients on January 1, 2024, and increasing the extent of property tax exemption for residential property from the statewide school levy.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "2023-02-07",
+      "2023-04-27",
+      "Motion to reconsider previous action failed.  Yea: 25 Nay: 14",
+      "2023-04-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6c17561d-b5a9-40e9-bef5-3d532a9d8bca",
+        "As introduced",
+        "",
+        "ocd-bill/6a8ac816-1864-4abb-803c-7d9c7dc86907",
+        "{}",
+        ""
+      ],
+      [
+        "07a6c732-1381-4570-8689-b1a2fdbd685a",
+        "H Sub for",
+        "",
+        "ocd-bill/6a8ac816-1864-4abb-803c-7d9c7dc86907",
+        "{}",
+        ""
+      ],
+      [
+        "18c04467-6d2e-4b51-9e4f-2036f6303fa2",
+        "{As Amended by House Committee of the Whole}",
+        "",
+        "ocd-bill/6a8ac816-1864-4abb-803c-7d9c7dc86907",
+        "{}",
+        ""
+      ],
+      [
+        "e034f4e8-ecb8-4402-aa37-0f7d2df1cb62",
+        "Enrolled",
+        "",
+        "ocd-bill/6a8ac816-1864-4abb-803c-7d9c7dc86907",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

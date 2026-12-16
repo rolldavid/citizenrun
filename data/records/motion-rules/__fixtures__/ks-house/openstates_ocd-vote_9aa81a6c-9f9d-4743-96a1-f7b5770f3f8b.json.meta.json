@@ -1,0 +1,13 @@
+{
+  "url": "https://data.openstates.org/postgres/monthly/2026-12-public.pgdump",
+  "fetchedAt": "2026-12-15T18:06:11.707Z",
+  "sha256": "99c287acf2176aa210f0c24f63e32e7484b87d2cd7f42df749e0c4e78035fc7d",
+  "contentType": "application/json",
+  "originalSha256": "18039d8e2597db94e01dc5ca24d86d5a7e6b071664e0a9a2c6978507606feb8c",
+  "transformations": [
+    "kept the 1 lines of opencivicdata_voteevent for vote event ocd-vote/9aa81a6c-9f9d-4743-96a1-f7b5770f3f8b (original 18039d8e2597db94e01dc5ca24d86d5a7e6b071664e0a9a2c6978507606feb8c)",
+    "kept the 3 lines of opencivicdata_votecount for vote event ocd-vote/9aa81a6c-9f9d-4743-96a1-f7b5770f3f8b (original 3b6d43ac4f50fa6afa793a97ee54987bcf5d5bec01d76df999cb9c58dd69e4d9)",
+    "kept the 1 lines of opencivicdata_bill for vote event ocd-vote/9aa81a6c-9f9d-4743-96a1-f7b5770f3f8b (original d48ac34cb5812ae3a5d5e85d9c816781cf8043704a2ea332fa399109601e40b2)",
+    "kept the 4 lines of opencivicdata_billversion for vote event ocd-vote/9aa81a6c-9f9d-4743-96a1-f7b5770f3f8b (original 8474e7909263f89ff3bb77e3805aa7bf1d74881dfacf6ea9a09fa2131ccb0ff8)"
+  ]
+}

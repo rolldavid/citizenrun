@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:40:07.157464+00",
+      "2026-10-30 22:40:07.157483+00",
+      "{}",
+      "ocd-vote/6128a5eb-4a30-4d20-8952-381ba7cdb589",
+      "",
+      "Final Action - Passed as amended",
+      "{passage}",
+      "2026-02-19",
+      "pass",
+      "ocd-bill/211ec497-4450-4cc4-924b-0a669589434c",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day028_20260219/vote_records/0148_HB2527.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "053361f6-b7ca-4376-89a6-a79114a62bf3",
+        "yes",
+        "109",
+        "ocd-vote/6128a5eb-4a30-4d20-8952-381ba7cdb589"
+      ],
+      [
+        "5f5f6c63-3241-4593-a1ad-48d16386c382",
+        "no",
+        "13",
+        "ocd-vote/6128a5eb-4a30-4d20-8952-381ba7cdb589"
+      ],
+      [
+        "49594774-341d-46c5-8c8f-747340d089fd",
+        "absent",
+        "3",
+        "ocd-vote/6128a5eb-4a30-4d20-8952-381ba7cdb589"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-24 08:36:31.518112+00",
+      "2026-07-08 22:49:42.483218+00",
+      "{}",
+      "ocd-bill/211ec497-4450-4cc4-924b-0a669589434c",
+      "HB 2527",
+      "Prohibiting certain sex offenders from entering onto school property or attending school activities, prohibiting courts from assigning a defendant to work release if the defendant is required to register as a sex offender for certain crimes and prohibiting the secretary of corrections from granting an inmate leave from confinement except for specified purposes if theinmate is required to register as a sex offender for certain crimes or is serving a sentence for certain crimes that require registration as a sex offender.",
+      "{bill}",
+      "{\"Corrections, Department of\",\"Crimes, Punishment and Criminal Procedure\",Schools}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2026-01-23",
+      "2026-03-26",
+      "Substitute motion to not adopt and appoint a conference committee failed",
+      "2026-03-19",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0fdefdf0-2bde-44ab-b25c-a9a6748c1be6",
+        "As Amended by Senate Committee on Judiciary",
+        "",
+        "ocd-bill/211ec497-4450-4cc4-924b-0a669589434c",
+        "{}",
+        ""
+      ],
+      [
+        "96080328-e7c0-453f-9666-f0e2982acbb6",
+        "As Amended by House Committee on Corrections and Juvenile Justice",
+        "",
+        "ocd-bill/211ec497-4450-4cc4-924b-0a669589434c",
+        "{}",
+        ""
+      ],
+      [
+        "b45df508-b892-4333-b0dc-eb10bdb02165",
+        "As Introduced",
+        "",
+        "ocd-bill/211ec497-4450-4cc4-924b-0a669589434c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -28,6 +28,11 @@ export function compactMoneyText(cents: number, t: TFunction, ctx: CardContext):
   });
 }
 
+/** A whole percentage: "41%". */
+export function percentText(value: number, t: TFunction, ctx: CardContext): string {
+  return t('cards:figure.percent', { value: formatNumber(value, ctx.locale) });
+}
+
 /** The units between the estimate word and the figure after it, in the figure tile. */
 const HERO_ABOUT_GAP = 20;
 /** The room inside the figure tile's left and right edges. */

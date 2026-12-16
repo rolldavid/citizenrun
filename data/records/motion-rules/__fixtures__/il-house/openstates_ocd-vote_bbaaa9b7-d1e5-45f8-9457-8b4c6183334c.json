@@ -1,0 +1,148 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-12-14 15:29:11.898037+00",
+      "2024-12-14 15:29:11.898062+00",
+      "{}",
+      "ocd-vote/bbaaa9b7-d1e5-45f8-9457-8b4c6183334c",
+      "",
+      "Labor & Commerce",
+      "{}",
+      "2023-02-15",
+      "pass",
+      "ocd-bill/57e0a3cf-4321-433e-8493-16d7de5e06b4",
+      null,
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://beta.ilga.gov/Documents/legislation/votehistory/103/house/committeevotes/10300HB1164_34742.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "28c3af78-5468-47ab-8e9d-f6f1a8983cc8",
+        "yes",
+        "23",
+        "ocd-vote/bbaaa9b7-d1e5-45f8-9457-8b4c6183334c"
+      ],
+      [
+        "740ad737-1908-49b4-acfb-31f703c4bbf3",
+        "no",
+        "4",
+        "ocd-vote/bbaaa9b7-d1e5-45f8-9457-8b4c6183334c"
+      ],
+      [
+        "c0de8c23-53a7-407a-92a2-c627b0dc09f0",
+        "other",
+        "0",
+        "ocd-vote/bbaaa9b7-d1e5-45f8-9457-8b4c6183334c"
+      ],
+      [
+        "11230549-c917-46cc-8cf6-e6b2c7eeb260",
+        "excused",
+        "0",
+        "ocd-vote/bbaaa9b7-d1e5-45f8-9457-8b4c6183334c"
+      ],
+      [
+        "9c261119-8e4b-4411-bfbc-de7eed4d9ee2",
+        "absent",
+        "0",
+        "ocd-vote/bbaaa9b7-d1e5-45f8-9457-8b4c6183334c"
+      ],
+      [
+        "7b51e124-286b-4ab4-9962-899c5c9ee0c1",
+        "not voting",
+        "2",
+        "ocd-vote/bbaaa9b7-d1e5-45f8-9457-8b4c6183334c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-13 07:06:37.463181+00",
+      "2024-12-14 15:29:04.729842+00",
+      "{}",
+      "ocd-bill/57e0a3cf-4321-433e-8493-16d7de5e06b4",
+      "HB 1164",
+      "PLUMBING LICENSE-SUNSET",
+      "{bill}",
+      "{}",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "2023-01-12",
+      "2023-03-27",
+      "Rule 19(a) / Re-referred to Rules Committee",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f809a30e-4c09-4077-b0eb-66306f6b641b",
+        "Introduced",
+        "",
+        "ocd-bill/57e0a3cf-4321-433e-8493-16d7de5e06b4",
+        "{}",
+        ""
+      ],
+      [
+        "2a868e6e-a493-470d-8722-f65c8b9e26af",
+        "Engrossed",
+        "",
+        "ocd-bill/57e0a3cf-4321-433e-8493-16d7de5e06b4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -17,11 +17,13 @@
     "@aws-sdk/client-s3": "catalog:",
     "@aws-sdk/s3-presigned-post": "catalog:",
     "@aws-sdk/s3-request-presigner": "catalog:",
+    "@citizenrun/cards": "workspace:*",
     "@citizenrun/db": "workspace:*",
     "@citizenrun/rules": "workspace:*",
     "@citizenrun/shared": "workspace:*",
     "@hono/node-server": "2.1.11",
     "@hono/zod-openapi": "1.6.3",
+    "@resvg/resvg-js": "2.6.2",
     "drizzle-orm": "catalog:",
     "hono": "4.13.19",
     "ical-generator": "~11.1.4",
@@ -29,10 +31,10 @@
     "pg": "catalog:",
     "pg-boss": "catalog:",
     "resend": "catalog:",
+    "sharp": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@citizenrun/cards": "workspace:*",
     "@mapbox/vector-tile": "2.0.5",
     "@maplibre/maplibre-gl-style-spec": "26.8.0",
     "pbf": "4.0.2"

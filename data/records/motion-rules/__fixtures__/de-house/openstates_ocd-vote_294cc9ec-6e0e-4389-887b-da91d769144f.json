@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 07:49:24.042877+00",
+      "2026-10-27 07:49:24.042902+00",
+      "{\"vote_requirement\": \"SM\"}",
+      "ocd-vote/294cc9ec-6e0e-4389-887b-da91d769144f",
+      "",
+      "Passage",
+      "{passage}",
+      "2026-07-01",
+      "pass",
+      "ocd-bill/c0389885-777c-415f-a15b-a33ed756180c",
+      null,
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "0",
+      "HB 445 in 153#58982#SM#lower#2026-07-01"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0fec6adc-2325-4a23-bd21-f9239b88dba7",
+        "yes",
+        "26",
+        "ocd-vote/294cc9ec-6e0e-4389-887b-da91d769144f"
+      ],
+      [
+        "5d7c70af-8266-4822-bb09-e5f81df9628e",
+        "no",
+        "8",
+        "ocd-vote/294cc9ec-6e0e-4389-887b-da91d769144f"
+      ],
+      [
+        "d002a370-52d1-4485-8be9-39803425c319",
+        "other",
+        "7",
+        "ocd-vote/294cc9ec-6e0e-4389-887b-da91d769144f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-05-27 20:49:01.142883+00",
+      "2026-11-26 07:39:49.575658+00",
+      "{\"amendment\": \"HA 1 + SA 3\"}",
+      "ocd-bill/c0389885-777c-415f-a15b-a33ed756180c",
+      "HB 445",
+      "AN ACT TO AMEND TITLE 26 AND TITLE 29 OF THE DELAWARE CODE RELATING TO LARGE ENERGY USE FACILITIES.",
+      "{bill}",
+      "{}",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "2026-05-21",
+      "2026-08-26",
+      "Signed by Governor",
+      "2026-07-01",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Volume 85 Chapter 442\", \"effective\": null, \"publication\": \"The Laws of Delaware\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f09112fc-41ed-49cb-99f8-f25291d60e3e",
+        "Bill Text",
+        "",
+        "ocd-bill/c0389885-777c-415f-a15b-a33ed756180c",
+        "{}",
+        ""
+      ],
+      [
+        "1fdec9cb-5c26-4d7a-90ad-09cb3bdfcc31",
+        "HA 1 to HB 445",
+        "",
+        "ocd-bill/c0389885-777c-415f-a15b-a33ed756180c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "8f1566d0-1717-4197-af3d-c719a89d606e",
+        "SA 3 to HB 445",
+        "",
+        "ocd-bill/c0389885-777c-415f-a15b-a33ed756180c",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

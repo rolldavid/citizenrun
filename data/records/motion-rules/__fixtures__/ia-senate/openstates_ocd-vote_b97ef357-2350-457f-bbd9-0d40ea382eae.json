@@ -1,0 +1,200 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-19 21:07:58.902151+00",
+      "2026-11-29 07:47:24.461255+00",
+      "{}",
+      "ocd-vote/b97ef357-2350-457f-bbd9-0d40ea382eae",
+      "",
+      "Shall the motion to concur be adopted",
+      "{amendment}",
+      "2025-03-19T05:00:00+00:00",
+      "pass",
+      "ocd-bill/adaf30f2-7493-4e29-8956-9d5aac591918",
+      null,
+      "fbb80d5c-c2fe-4886-ad7a-4fb5eed14326",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "958d021c-dde5-48e2-8f3d-c61eb75068be",
+        "yes",
+        "32",
+        "ocd-vote/b97ef357-2350-457f-bbd9-0d40ea382eae"
+      ],
+      [
+        "bcfe2967-32f7-4956-9a5a-1dae83894ca0",
+        "no",
+        "15",
+        "ocd-vote/b97ef357-2350-457f-bbd9-0d40ea382eae"
+      ],
+      [
+        "1b020cce-08ac-4cad-b24c-33b95e7a23d6",
+        "absent",
+        "3",
+        "ocd-vote/b97ef357-2350-457f-bbd9-0d40ea382eae"
+      ],
+      [
+        "9134b021-0fbd-462a-9b08-2a663a4dffbd",
+        "abstain",
+        "0",
+        "ocd-vote/b97ef357-2350-457f-bbd9-0d40ea382eae"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-12 06:41:55.580785+00",
+      "2026-10-31 16:46:04.150947+00",
+      "{}",
+      "ocd-bill/adaf30f2-7493-4e29-8956-9d5aac591918",
+      "SF 603",
+      "A bill for an act relating to workforce compensation and training, unemployment insurance, and other functions and programs of the department of workforce development, the workforce development board, and local government entities, and including effective date provisions.",
+      "{bill}",
+      "{\"job training\",\"local workforce development regional advisory boards\",\"salaries and wages\",taxation,\"unemployment compensation\",\"workforce development\",\"workforce development board\",\"workforce development department\"}",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "fbb80d5c-c2fe-4886-ad7a-4fb5eed14326",
+      "2025-03-11",
+      "2025-06-06",
+      "Fiscal note.",
+      "2025-03-19",
+      "[{\"url\": \"https://www.legis.iowa.gov/docs/publications/iactc/91.1/CH0006.pdf\", \"expires\": null, \"citation\": \"Chapter 6\", \"effective\": null, \"publication\": \"IA Acts, 2025-2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8cb65469-0e33-4ba8-a59b-df23f6665d25",
+        "Enrolled with Governor's Action",
+        "",
+        "ocd-bill/adaf30f2-7493-4e29-8956-9d5aac591918",
+        "{}",
+        ""
+      ],
+      [
+        "bbea9a4d-2852-427f-b8d2-1eff07020792",
+        "Introduced",
+        "",
+        "ocd-bill/adaf30f2-7493-4e29-8956-9d5aac591918",
+        "{}",
+        ""
+      ],
+      [
+        "08e04bd4-a0f8-4a6c-bb62-1731b978be2b",
+        "Amendment H-1106",
+        "",
+        "ocd-bill/adaf30f2-7493-4e29-8956-9d5aac591918",
+        "{}",
+        "amendment"
+      ],
+      [
+        "660ce6d7-01e4-4a5a-bf27-2dc76423a42a",
+        "Amendment H-1116",
+        "",
+        "ocd-bill/adaf30f2-7493-4e29-8956-9d5aac591918",
+        "{}",
+        "amendment"
+      ],
+      [
+        "f4500d23-8e1e-498d-91d1-e8501e6a8ec7",
+        "Amendment H-1115",
+        "",
+        "ocd-bill/adaf30f2-7493-4e29-8956-9d5aac591918",
+        "{}",
+        "amendment"
+      ],
+      [
+        "64be8d3f-6da2-4e54-97a3-21214c34fc5d",
+        "Amendment H-1117",
+        "",
+        "ocd-bill/adaf30f2-7493-4e29-8956-9d5aac591918",
+        "{}",
+        "amendment"
+      ],
+      [
+        "c223c3e8-b32b-45de-acf1-6e543154a1ac",
+        "Amendment S-3030",
+        "",
+        "ocd-bill/adaf30f2-7493-4e29-8956-9d5aac591918",
+        "{}",
+        "amendment"
+      ],
+      [
+        "f97fc521-ad20-4c78-a426-2a813c013cc5",
+        "Amendment S-3033",
+        "",
+        "ocd-bill/adaf30f2-7493-4e29-8956-9d5aac591918",
+        "{}",
+        "amendment"
+      ],
+      [
+        "0d3259f8-43f1-4f9e-9cd1-e362a36a28c5",
+        "Amendment S-3034",
+        "",
+        "ocd-bill/adaf30f2-7493-4e29-8956-9d5aac591918",
+        "{}",
+        "amendment"
+      ],
+      [
+        "8f4dae3c-a040-4768-bcc3-3bf8e2b09472",
+        "Signed Enrolled Bill (PDF)",
+        "",
+        "ocd-bill/adaf30f2-7493-4e29-8956-9d5aac591918",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

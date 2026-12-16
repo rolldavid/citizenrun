@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:39:13.165593+00",
+      "2026-11-28 22:45:05.833248+00",
+      "{}",
+      "ocd-vote/594a9117-54bf-4715-b8ab-e878943376ba",
+      "",
+      "Conference Committee Report was adopted",
+      "{passage}",
+      "2025-03-17",
+      "pass",
+      "ocd-bill/fd5706f9-c499-4ac6-9f47-25d78455bac0",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year1/house/legislative_days/day042_20250317/vote_records/0241_SB105.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b5c7f252-a929-4c35-9374-4aa5940cf7c6",
+        "yes",
+        "84",
+        "ocd-vote/594a9117-54bf-4715-b8ab-e878943376ba"
+      ],
+      [
+        "414d1eaf-d8bd-46db-a5d1-3daa2198913a",
+        "no",
+        "36",
+        "ocd-vote/594a9117-54bf-4715-b8ab-e878943376ba"
+      ],
+      [
+        "c4f34dac-6917-4577-9cd0-3bcea52b9685",
+        "absent",
+        "5",
+        "ocd-vote/594a9117-54bf-4715-b8ab-e878943376ba"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-30 00:26:37.658224+00",
+      "2026-11-03 22:36:28.692808+00",
+      "{}",
+      "ocd-bill/fd5706f9-c499-4ac6-9f47-25d78455bac0",
+      "SB 105",
+      "Requiring the governor to appoint a person to fill vacancies in the offices of United States senator, state treasurer and commissioner of insurance from a list of names approved by the legislature.",
+      "{bill}",
+      "{\"HB 2057\"}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2025-01-29",
+      "2025-04-10",
+      "Will become law without Governor's signature",
+      "2025-03-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "34cfcfb2-6055-4ef8-88e1-9419436451d4",
+        "Enrolled",
+        "",
+        "ocd-bill/fd5706f9-c499-4ac6-9f47-25d78455bac0",
+        "{}",
+        ""
+      ],
+      [
+        "7055887c-800e-40b1-8e78-c51ccffe13e2",
+        "{As Amended by House Committee of the Whole}",
+        "",
+        "ocd-bill/fd5706f9-c499-4ac6-9f47-25d78455bac0",
+        "{}",
+        ""
+      ],
+      [
+        "b3ef05a5-e683-47d7-8360-b4e8efb0c4fd",
+        "As Amended by House Committee on Elections",
+        "",
+        "ocd-bill/fd5706f9-c499-4ac6-9f47-25d78455bac0",
+        "{}",
+        ""
+      ],
+      [
+        "ed9a4426-ed35-4288-befb-b3efe35eb8a1",
+        "{As Amended by Senate Committee of the Whole}",
+        "",
+        "ocd-bill/fd5706f9-c499-4ac6-9f47-25d78455bac0",
+        "{}",
+        ""
+      ],
+      [
+        "8f7a5987-6b57-4a2c-bfa7-95ad990c4b94",
+        "As Amended by Senate Committee on Federal and State Affairs",
+        "",
+        "ocd-bill/fd5706f9-c499-4ac6-9f47-25d78455bac0",
+        "{}",
+        ""
+      ],
+      [
+        "3653e941-dba7-4727-aa1b-4a7d50c7cc96",
+        "As Introduced",
+        "",
+        "ocd-bill/fd5706f9-c499-4ac6-9f47-25d78455bac0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

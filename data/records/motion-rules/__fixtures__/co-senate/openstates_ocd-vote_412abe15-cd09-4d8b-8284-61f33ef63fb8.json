@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 10:01:03.636879+00",
+      "2026-10-21 10:08:42.529933+00",
+      "{}",
+      "ocd-vote/412abe15-cd09-4d8b-8284-61f33ef63fb8",
+      "",
+      "AMEND (L.028)",
+      "{passage}",
+      "2026-05-11",
+      "pass",
+      "ocd-bill/c162d6f3-0f2d-427d-8320-e5ee8e278955",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c8e46418-dd83-4e97-bd29-741ae60848d6",
+        "yes",
+        "23",
+        "ocd-vote/412abe15-cd09-4d8b-8284-61f33ef63fb8"
+      ],
+      [
+        "e774209a-02ae-4910-a463-0eab16c315cb",
+        "no",
+        "12",
+        "ocd-vote/412abe15-cd09-4d8b-8284-61f33ef63fb8"
+      ],
+      [
+        "be12f133-dcda-4887-9c21-aed30f4dcbe4",
+        "other",
+        "0",
+        "ocd-vote/412abe15-cd09-4d8b-8284-61f33ef63fb8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-20 17:01:32.950959+00",
+      "2026-08-20 01:34:27.930051+00",
+      "{}",
+      "ocd-bill/c162d6f3-0f2d-427d-8320-e5ee8e278955",
+      "HB 1276",
+      "Protect Safety of Individuals Who Are Immigrants",
+      "{bill}",
+      "{Immigration}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-02-19",
+      "2026-06-04",
+      "Governor Signed",
+      "2026-06-03",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/HB26-1276/371/download\", \"expires\": null, \"citation\": \"Chapter: 371 Protect Safety of Individuals Who Are Immigrants\", \"effective\": \"2026-06-04\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0a1ed93c-455f-4aa4-9606-e033742f0afc",
+        "Signed Act",
+        "2026-06-04",
+        "ocd-bill/c162d6f3-0f2d-427d-8320-e5ee8e278955",
+        "{}",
+        ""
+      ],
+      [
+        "3c0f5f8b-8e1d-4caf-b1f7-e0a3977fe095",
+        "Final Act",
+        "2026-06-03",
+        "ocd-bill/c162d6f3-0f2d-427d-8320-e5ee8e278955",
+        "{}",
+        ""
+      ],
+      [
+        "d467099b-7916-4ee7-bd4d-900407bb97e6",
+        "Rerevised",
+        "2026-05-11",
+        "ocd-bill/c162d6f3-0f2d-427d-8320-e5ee8e278955",
+        "{}",
+        ""
+      ],
+      [
+        "fdd11f49-d093-4770-959a-ed3b90f48011",
+        "Revised",
+        "2026-05-08",
+        "ocd-bill/c162d6f3-0f2d-427d-8320-e5ee8e278955",
+        "{}",
+        ""
+      ],
+      [
+        "f7c7efd5-4537-406a-8ec6-4236676b1836",
+        "Reengrossed",
+        "2026-04-27",
+        "ocd-bill/c162d6f3-0f2d-427d-8320-e5ee8e278955",
+        "{}",
+        ""
+      ],
+      [
+        "9fef4806-559f-4f0a-9c07-b7e34151cf6a",
+        "Engrossed",
+        "2026-04-24",
+        "ocd-bill/c162d6f3-0f2d-427d-8320-e5ee8e278955",
+        "{}",
+        ""
+      ],
+      [
+        "00c67961-c102-4351-a104-331d59d3abca",
+        "Introduced",
+        "2026-02-19",
+        "ocd-bill/c162d6f3-0f2d-427d-8320-e5ee8e278955",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

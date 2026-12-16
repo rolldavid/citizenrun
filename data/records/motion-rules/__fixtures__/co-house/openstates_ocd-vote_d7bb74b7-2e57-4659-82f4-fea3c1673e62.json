@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-08 21:39:42.464941+00",
+      "2026-10-13 09:36:39.97696+00",
+      "{}",
+      "ocd-vote/d7bb74b7-2e57-4659-82f4-fea3c1673e62",
+      "",
+      "RECON",
+      "{passage}",
+      "2026-04-02",
+      "pass",
+      "ocd-bill/9caccd5e-5dcf-43d9-a736-189454430354",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ab294105-3736-4729-80a9-86138dcd12bd",
+        "yes",
+        "42",
+        "ocd-vote/d7bb74b7-2e57-4659-82f4-fea3c1673e62"
+      ],
+      [
+        "f23a6165-eee8-428c-8780-c9a2f547d4cc",
+        "no",
+        "22",
+        "ocd-vote/d7bb74b7-2e57-4659-82f4-fea3c1673e62"
+      ],
+      [
+        "65b16fff-268a-43a7-bec6-767f5c418ac1",
+        "other",
+        "1",
+        "ocd-vote/d7bb74b7-2e57-4659-82f4-fea3c1673e62"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-12 01:17:08.017953+00",
+      "2026-07-17 02:18:58.662949+00",
+      "{}",
+      "ocd-bill/9caccd5e-5dcf-43d9-a736-189454430354",
+      "HB 1330",
+      "Alcohol Beverages Entertainment Districts",
+      "{bill}",
+      "{\"Liquor, Tobacco, & Marijuana\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-03-11",
+      "2026-04-02",
+      "House Third Reading Lost - No Amendments",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cff24a5b-ef9d-454c-af25-f65a52d87ede",
+        "Engrossed",
+        "2026-03-30",
+        "ocd-bill/9caccd5e-5dcf-43d9-a736-189454430354",
+        "{}",
+        ""
+      ],
+      [
+        "8d92ee44-49aa-480e-93dc-7beb925aaec5",
+        "Introduced",
+        "2026-03-11",
+        "ocd-bill/9caccd5e-5dcf-43d9-a736-189454430354",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

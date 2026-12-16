@@ -1,0 +1,192 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-09-20 07:50:31.642875+00",
+      "2026-11-29 07:46:21.046047+00",
+      "{}",
+      "ocd-vote/87f3fffd-6214-442d-8723-fbc3bba0aef9",
+      "",
+      "Shall the House concur in the Senate amendment H-1342?",
+      "{amendment}",
+      "2025-05-14T05:00:00+00:00",
+      "pass",
+      "ocd-bill/5895dcf3-0562-4e54-ab10-7691313ef82c",
+      null,
+      "fbb80d5c-c2fe-4886-ad7a-4fb5eed14326",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a3259460-872c-4829-9790-e017a6f59364",
+        "yes",
+        "55",
+        "ocd-vote/87f3fffd-6214-442d-8723-fbc3bba0aef9"
+      ],
+      [
+        "eeb4df15-6d37-42dc-82e0-bf1a8499b0d6",
+        "no",
+        "31",
+        "ocd-vote/87f3fffd-6214-442d-8723-fbc3bba0aef9"
+      ],
+      [
+        "ac43d75a-c4bd-4ba4-add7-d7efeca38639",
+        "absent",
+        "14",
+        "ocd-vote/87f3fffd-6214-442d-8723-fbc3bba0aef9"
+      ],
+      [
+        "d11e7bdb-11f4-48fa-a537-7bb05c10f6a3",
+        "abstain",
+        "0",
+        "ocd-vote/87f3fffd-6214-442d-8723-fbc3bba0aef9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-25 02:01:43.497595+00",
+      "2026-10-31 17:03:36.796872+00",
+      "{}",
+      "ocd-bill/5895dcf3-0562-4e54-ab10-7691313ef82c",
+      "SF 615",
+      "A bill for an act relating to work requirements for the Iowa health and wellness plan, public assistance programs, an information technology fund, the public assistance modernization fund, and the Medicaid for employed people with disabilities program, and including effective date provisions.",
+      "{bill}",
+      "{disabilities,\"funds transfers\",\"health and human services department\",\"health and wellness plan\",\"information technology\",\"labor and employment\",\"medical assistance\",\"public assistance\"}",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "fbb80d5c-c2fe-4886-ad7a-4fb5eed14326",
+      "2025-03-24",
+      "2025-06-27",
+      "Explanations of votes.",
+      "2025-05-14",
+      "[{\"url\": \"https://www.legis.iowa.gov/docs/publications/iactc/91.1/CH0133.pdf\", \"expires\": null, \"citation\": \"Chapter 133\", \"effective\": null, \"publication\": \"IA Acts, 2025-2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e3710c74-496d-4d3d-98dc-14ffabec48d2",
+        "Enrolled with Governor's Action",
+        "",
+        "ocd-bill/5895dcf3-0562-4e54-ab10-7691313ef82c",
+        "{}",
+        ""
+      ],
+      [
+        "61c48eed-8161-41fd-b9be-0ca853eb3ff2",
+        "Introduced",
+        "",
+        "ocd-bill/5895dcf3-0562-4e54-ab10-7691313ef82c",
+        "{}",
+        ""
+      ],
+      [
+        "4b88b8dc-d5b7-4d03-b21b-cd4dbb4840a1",
+        "Amendment S-3054",
+        "",
+        "ocd-bill/5895dcf3-0562-4e54-ab10-7691313ef82c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "52e22515-7c18-47f4-bebd-b80dc5a64a43",
+        "Amendment H-1198",
+        "",
+        "ocd-bill/5895dcf3-0562-4e54-ab10-7691313ef82c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "34c49702-a252-4799-a3cd-28d5e1382045",
+        "Amendment H-1200",
+        "",
+        "ocd-bill/5895dcf3-0562-4e54-ab10-7691313ef82c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "ed9320fe-0254-4670-b821-5daedc37e263",
+        "Amendment S-3059",
+        "",
+        "ocd-bill/5895dcf3-0562-4e54-ab10-7691313ef82c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "930af533-8a19-4cf6-90a2-6172bf8b6bec",
+        "Amendment S-3168",
+        "",
+        "ocd-bill/5895dcf3-0562-4e54-ab10-7691313ef82c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "ce4009b7-1db2-4de0-9f53-e375434ee116",
+        "Amendment H-1342",
+        "",
+        "ocd-bill/5895dcf3-0562-4e54-ab10-7691313ef82c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "84c9395b-732b-4c60-989f-419f2b58af1d",
+        "Signed Enrolled Bill (PDF)",
+        "",
+        "ocd-bill/5895dcf3-0562-4e54-ab10-7691313ef82c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

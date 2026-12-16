@@ -1,0 +1,204 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-14 01:07:40.324048+00",
+      "2025-03-06 07:19:38.025311+00",
+      "{}",
+      "ocd-vote/ecb9fd01-38ba-4b04-8b2a-09bd2134fc8a",
+      "",
+      "ADOPT REPORT",
+      "{passage}",
+      "2025-02-13T07:00:00+00:00",
+      "pass",
+      "ocd-bill/59adc9f8-ce99-42ef-89c6-67c40380660b",
+      null,
+      "c22151e5-3cc9-464b-9999-00c20a104d35",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      "https://leg.colorado.gov/content/sb25-005vote7eb8f5"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f864fd0a-3038-429f-adf1-daea39a30c45",
+        "yes",
+        "22",
+        "ocd-vote/ecb9fd01-38ba-4b04-8b2a-09bd2134fc8a"
+      ],
+      [
+        "479099ca-b386-4cdb-b3ae-467d9383ac76",
+        "no",
+        "12",
+        "ocd-vote/ecb9fd01-38ba-4b04-8b2a-09bd2134fc8a"
+      ],
+      [
+        "f375f13a-ec4c-4930-ac31-444970ff8a3a",
+        "excused",
+        "1",
+        "ocd-vote/ecb9fd01-38ba-4b04-8b2a-09bd2134fc8a"
+      ],
+      [
+        "1e87340c-ce66-4cb3-94ba-bac3d6d69185",
+        "absent",
+        "0",
+        "ocd-vote/ecb9fd01-38ba-4b04-8b2a-09bd2134fc8a"
+      ],
+      [
+        "3230c6f5-9614-42f8-b23c-3edefef0bdde",
+        "abstain",
+        "0",
+        "ocd-vote/ecb9fd01-38ba-4b04-8b2a-09bd2134fc8a"
+      ],
+      [
+        "211aa90a-3808-49fb-aeac-89323255cb87",
+        "not voting",
+        "0",
+        "ocd-vote/ecb9fd01-38ba-4b04-8b2a-09bd2134fc8a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-08 20:46:09.58847+00",
+      "2025-06-09 20:48:11.434221+00",
+      "{}",
+      "ocd-bill/59adc9f8-ce99-42ef-89c6-67c40380660b",
+      "SB 25-005",
+      "Worker Protection Collective Bargaining",
+      "{bill}",
+      "{}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "c22151e5-3cc9-464b-9999-00c20a104d35",
+      "2025-01-08T07:00:00+00:00",
+      "2025-05-16T06:00:00+00:00",
+      "Governor Vetoed",
+      "2025-05-06T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3ab3825a-9433-49f3-a359-a6e4945f7540",
+        "Signed Act (05/16/2025)",
+        "",
+        "ocd-bill/59adc9f8-ce99-42ef-89c6-67c40380660b",
+        "{}",
+        ""
+      ],
+      [
+        "a5ff38d2-94a2-4e47-a4f7-54219e9722f1",
+        "Final Act (05/15/2025)",
+        "",
+        "ocd-bill/59adc9f8-ce99-42ef-89c6-67c40380660b",
+        "{}",
+        ""
+      ],
+      [
+        "245d73b7-e93d-4f05-8248-9af7b21f1b1e",
+        "Rerevised (05/06/2025)",
+        "",
+        "ocd-bill/59adc9f8-ce99-42ef-89c6-67c40380660b",
+        "{}",
+        ""
+      ],
+      [
+        "1e1d16c0-b165-4216-b215-09d480a9367f",
+        "Revised (05/05/2025)",
+        "",
+        "ocd-bill/59adc9f8-ce99-42ef-89c6-67c40380660b",
+        "{}",
+        ""
+      ],
+      [
+        "f6cc6219-6913-40a1-9682-22b28f7364d5",
+        "Reengrossed (02/18/2025)",
+        "",
+        "ocd-bill/59adc9f8-ce99-42ef-89c6-67c40380660b",
+        "{}",
+        ""
+      ],
+      [
+        "1ccb4f45-a765-4433-849f-82812a8ae22b",
+        "Engrossed (02/13/2025)",
+        "",
+        "ocd-bill/59adc9f8-ce99-42ef-89c6-67c40380660b",
+        "{}",
+        ""
+      ],
+      [
+        "ace4f4b3-23b5-4257-a4fd-6a452e07a498",
+        "Introduced (01/08/2025)",
+        "",
+        "ocd-bill/59adc9f8-ce99-42ef-89c6-67c40380660b",
+        "{}",
+        ""
+      ],
+      [
+        "09137e5d-9c85-4961-a6ab-39644d981d0a",
+        "PA1 (02/04/2025)",
+        "",
+        "ocd-bill/59adc9f8-ce99-42ef-89c6-67c40380660b",
+        "{}",
+        ""
+      ],
+      [
+        "e3b33042-73a0-4b5e-bead-dc6185183c34",
+        "Committee Amendment",
+        "",
+        "ocd-bill/59adc9f8-ce99-42ef-89c6-67c40380660b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
