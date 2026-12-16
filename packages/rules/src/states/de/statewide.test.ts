@@ -181,8 +181,8 @@ describe('DE statewide part', () => {
         '2021-07-05 1 Del. C. § 501(a) (as amended by 83 Del. Laws, c. 37)',
       );
       expect(cited2021).toContain('2021-11-11 1 Del. C. § 501');
-      // 2016, the first year served: the same days, no Juneteenth; Christmas is a Sunday, kept on
-      // Monday 26 December; the General Election is 8 November.
+      // 2016, the earliest contest year: the same days, no Juneteenth; Christmas is a Sunday, kept
+      // on Monday 26 December; the General Election is 8 November.
       expect(deHolidays(2016).holidays.map((h) => `${h.date} ${h.name}`)).toEqual([
         '2016-01-01 New Year’s Day',
         '2016-01-18 Martin Luther King, Jr. Day',
@@ -202,7 +202,12 @@ describe('DE statewide part', () => {
           true,
         );
       }
-      expect(() => deHolidays(2015)).toThrow(RangeError);
+      // 2015, the year before it, is served for the roll checks that span a year's end.
+      expect(deHolidays(2015).holidays.map((h) => h.citation.citation)).toContain(
+        '1 Del. C. § 501(a) (before 83 Del. Laws, c. 37)',
+      );
+      expect(deHolidays(2015).holidays.map((h) => h.name)).not.toContain('General Election Day');
+      expect(() => deHolidays(2014)).toThrow(RangeError);
       expect(() => deHolidays(2101)).toThrow(RangeError);
     });
   });

@@ -4,13 +4,13 @@
 // a Sunday (the Monday following) or on a Saturday (the Friday preceding). Saturdays, which the
 // section also makes legal holidays, are never business days for the roll and are not listed.
 // Return Day, a legal holiday "In Sussex County" only, is left out (a holiday observed in one county
-// only, D-330): no statewide deadline moves for it. The list is served from 2016, the earliest
-// contest year of the municipal family's calendars. Since 77 Del. Laws, c. 328 (2010) the section
-// was amended twice, both in 2021: 83 Del. Laws, c. 37, approved June 3, 2021, only respelled
-// "Veterans' Day" as "Veterans Day"; 83 Del. Laws, c. 257, approved October 27, 2021, added
-// Juneteenth, numbered the days and moved Memorial Day from subsection (b) to (c). So the days are
-// the same from 2016 to 2021, Juneteenth is a legal holiday from 2022, and each holiday cites the
-// text in force on its day.
+// only, D-330): no statewide deadline moves for it. The earliest contest year served is 2016 (the
+// municipal family's calendars), and the year before it is served too, for the roll checks that
+// span a year's end. Since 77 Del. Laws, c. 328 (2010) the section was amended twice, both in 2021:
+// 83 Del. Laws, c. 37, approved June 3, 2021, only respelled "Veterans' Day" as "Veterans Day";
+// 83 Del. Laws, c. 257, approved October 27, 2021, added Juneteenth, numbered the days and moved
+// Memorial Day from subsection (b) to (c). So the days are the same from 2015 to 2021, Juneteenth is
+// a legal holiday from 2022, and each holiday cites the text in force on its day.
 import {
   MONDAY,
   SATURDAY,
@@ -33,10 +33,10 @@ const LAWS_83_C37 = 'https://legis.delaware.gov/SessionLaws?volume=83&chapter=37
 /** 83 Del. Laws, c. 257: the act prints § 501 as it read before it, with its changes marked. */
 const LAWS_83_C257 = 'https://legis.delaware.gov/SessionLaws?volume=83&chapter=257';
 
-/** The earliest contest year served is 2016 (the municipal family); no year before it is served. */
-const FIRST_YEAR = 2016;
+/** The year before 2016, the earliest contest year served (the municipal family). */
+const FIRST_YEAR = 2015;
 const LAST_YEAR = 2100;
-const SERVED_FROM: IsoDate = '2016-01-01';
+const SERVED_FROM: IsoDate = '2015-01-01';
 /** 83 Del. Laws, c. 37, approved June 3, 2021. */
 const LAWS_83_C37_FROM: IsoDate = '2021-06-03';
 /** 83 Del. Laws, c. 257, approved October 27, 2021: Juneteenth is a legal holiday from 2022. */
@@ -47,7 +47,7 @@ const WEEKEND_RULES =
   'If any of the legal holidays fall on Sunday, the Monday following shall be a legal holiday. If any of the legal holidays other than Saturday fall on Saturday, the Friday preceding shall be a legal holiday.';
 
 /**
- * 1 Del. C. § 501(a) as it read from 2016 until 83 Del. Laws, c. 37 (unchanged since 77 Del. Laws,
+ * 1 Del. C. § 501(a) as it read from 2015 until 83 Del. Laws, c. 37 (unchanged since 77 Del. Laws,
  * c. 328).
  */
 export const DE_LEGAL_HOLIDAYS_BEFORE_C37: Citation = {
@@ -155,7 +155,7 @@ function fixedDays(year: number): readonly [IsoDate, string][] {
 /**
  * Delaware's legal holidays of `year`, in date order, Saturdays and Sussex County's Return Day left
  * out: each holiday whose observed day falls in `year` (so New Year's Day of the next year, on a
- * Saturday, is kept on this year's 31 December). RangeError outside 2016 to 2100.
+ * Saturday, is kept on this year's 31 December). RangeError outside 2015 to 2100.
  */
 export function deHolidays(year: number): HolidayCalendar {
   if (!Number.isInteger(year) || year < FIRST_YEAR || year > LAST_YEAR) {
