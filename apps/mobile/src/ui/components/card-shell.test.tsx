@@ -472,7 +472,8 @@ describe('CardShell', () => {
     const link = screen.getByTestId('gallery.card-shell-title-link-header');
     expect(link.getAttribute('role')).toBe('link');
     expect(link.getAttribute('href')).toBe(OFFICE_PAGE);
-    expect(link.getAttribute('aria-label')).toBe(REASON);
+    // Named by every word it shows (WCAG 2.5.3).
+    expect(link.getAttribute('aria-label')).toBe(`${REASON} ${MATCH}`);
     expect(within(link).getByText(REASON)).toBeTruthy();
     expect(within(link).getByText(MATCH)).toBeTruthy();
     // The header is as high as it is without the link.
@@ -601,7 +602,7 @@ describe('CardShell', () => {
     const link = screen.getByTestId('gallery.card-shell-with-title-href-header');
     expect(link.getAttribute('role')).toBe('link');
     expect(link.getAttribute('href')).toBe(AUTHOR_PAGE);
-    expect(link.getAttribute('aria-label')).toBe('Dana Okafor');
+    expect(link.getAttribute('aria-label')).toMatch(/^Dana Okafor @dana\.okafor/);
     // The leading element and both lines are in it.
     const header = headerOf(card);
     const avatar = header.querySelector<HTMLElement>(

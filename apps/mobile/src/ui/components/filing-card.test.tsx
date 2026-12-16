@@ -179,8 +179,11 @@ describe('FilingCard', () => {
       const props = ALL[state];
       const card = draw(props);
       expect(card.getAttribute('role'), state).toBe('group');
-      // Two links: the header, named by the reason, then the box, named by its canvas's alt text.
-      const header = screen.getByRole('link', { name: props.header.reason });
+      // Two links: the header, named by the reason and the match it shows, then the box, named by
+      // its canvas's alt text.
+      const header = screen.getByRole('link', {
+        name: (accessibleName) => accessibleName.startsWith(props.header.reason),
+      });
       const box = screen.getByRole('link', { name: props.altText });
       expect(screen.getAllByRole('link'), state).toEqual([header, box]);
       // The menu, the row's controls, the meters and the source row are buttons with names.
@@ -297,7 +300,8 @@ describe('FilingCard', () => {
     const header = screen.getByTestId('gallery.filing-card-filed-header');
     expect(header.getAttribute('role')).toBe('link');
     expect(header.getAttribute('href')).toBe(OFFICE_PAGE);
-    expect(header.getAttribute('aria-label')).toBe(REASON);
+    // Named by every word it shows (WCAG 2.5.3).
+    expect(header.getAttribute('aria-label')).toBe(`${REASON} ${MATCH}`);
     // The tile and the two lines are the one link, in the header row, before the box.
     expect(headerOf(card).contains(header)).toBe(true);
     expect(header.textContent).toBe(`${REASON}${MATCH}`);

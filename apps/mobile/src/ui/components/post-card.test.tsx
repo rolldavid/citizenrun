@@ -290,9 +290,11 @@ describe('PostCard', () => {
     const card = draw(STATES.photo);
     expect(card.getAttribute('role')).toBe('group');
     // The author, the menu, the media, the four actions, the office and the comments, in order.
-    expect(within(card).getByRole('link', { name: 'Dana Okafor' }).getAttribute('href')).toBe(
-      '/u/dana.okafor',
-    );
+    expect(
+      within(card)
+        .getByRole('link', { name: `Dana Okafor @dana.okafor · ${CONTEXT}` })
+        .getAttribute('href'),
+    ).toBe('/u/dana.okafor');
     expect(within(card).getByRole('button', { name: 'More actions' })).toBeTruthy();
     expect(within(card).getByRole('link', { name: 'Photo by Dana Okafor' })).toBe(
       screen.getByTestId('gallery.post-card-photo-media'),
@@ -339,11 +341,11 @@ describe('PostCard', () => {
 
   it('the header line', () => {
     const card = draw(STATES.photo);
-    // The avatar and the two lines are one link to the author, named by the title alone.
+    // The avatar and the two lines are one link to the author, named by every word it shows.
     const link = screen.getByTestId('gallery.post-card-photo-header');
     expect(link).toBe(headerLinkOf(card));
     expect(link.getAttribute('href')).toBe('/u/dana.okafor');
-    expect(link.getAttribute('aria-label')).toBe('Dana Okafor');
+    expect(link.getAttribute('aria-label')).toBe(`Dana Okafor @dana.okafor · ${CONTEXT}`);
     const title = within(link).getByText('Dana Okafor');
     expect(title.textContent).toBe('Dana Okafor');
     // The menu button stands beside the link, outside it.
@@ -369,7 +371,7 @@ describe('PostCard', () => {
   it('no name, no repeat', () => {
     const card = draw(STATES.noName);
     const link = screen.getByTestId('gallery.post-card-no-name-header');
-    expect(link.getAttribute('aria-label')).toBe('@dana.okafor');
+    expect(link.getAttribute('aria-label')).toBe(`@dana.okafor ${CONTEXT}`);
     expect(within(link).getAllByText('@dana.okafor')).toHaveLength(1);
     // The line under it holds the context alone: the header writes the handle once.
     const context = within(card).getByText(CONTEXT);

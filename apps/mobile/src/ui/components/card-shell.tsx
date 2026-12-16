@@ -1,4 +1,5 @@
 import { useRecyclingState } from '@shopify/flash-list';
+import { Children, isValidElement } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -26,7 +27,7 @@ export type CardShellProps = {
     leading: ReactElement;
     /** A post: the author's name. A card: the reason it is shown. Never the office's name. */
     title: string;
-    /** Where the leading element and the two lines go, as one link named by the title. */
+    /** Where the leading element and the two lines go, as one link named by the title and the subtitle's words. */
     titleHref?: string;
     /** A post: the handle, then the context. A card: the issue match. */
     subtitle: ReactNode;
@@ -85,6 +86,21 @@ const HEADER_LINK: ViewStyle = {
 };
 // The line over the card's header, clear of the card's top edge.
 const REPOST: ViewStyle = { paddingTop: space.x2 };
+/** The words a node draws, in order: the header link's name holds every word it shows (WCAG 2.5.3). */
+function wordsOf(node: ReactNode): string {
+  return Children.toArray(node)
+    .map((child) => {
+      if (typeof child === 'string' || typeof child === 'number') {
+        return String(child);
+      }
+      if (isValidElement<{ children?: ReactNode }>(child)) {
+        return wordsOf(child.props.children);
+      }
+      return '';
+    })
+    .join('');
+}
+
 const MENU: ViewStyle = { marginLeft: space.x2 };
 const META: ViewStyle = { rowGap: space.x2, paddingBottom: space.cardPadding };
 const CARD: ViewStyle = { borderRadius: radius.card };
@@ -294,7 +310,9 @@ export function CardShell({
               role="link"
               href={header.titleHref}
               {...(onOpen === undefined ? {} : { onPress: onOpen })}
-              label={header.title}
+              label={[header.title, wordsOf(header.subtitle)]
+                .filter((part) => part !== '')
+                .join(' ')}
               feedback="fill"
               hover="fill"
               testID={`${testID}-header`}
