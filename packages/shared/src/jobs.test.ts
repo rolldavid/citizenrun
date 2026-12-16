@@ -323,7 +323,7 @@ describe('the job list', () => {
     const kinds = OpsAlertKindSchema.options;
     const at = kinds.indexOf('model_rejected');
     expect(kinds.slice(at - 1, at + 2)).toEqual([
-      'bundle_held',
+      'filings_withdrawal_gate',
       'model_rejected',
       'push_credentials',
     ]);
