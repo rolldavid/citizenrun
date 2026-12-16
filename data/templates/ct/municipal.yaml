@@ -38,7 +38,11 @@ government_types:
             citation: 'Hartford Charter ch. III, § 4(b)(1)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+          quote: 'the following officers: (1) Mayor; (2) members of the Council; (3) City Treasurer; and (4) Constables.'
+          citation: 'Hartford Charter ch. III, § 4(b)(1)'
         stagger:
           - group: A
             seats: 1
@@ -142,7 +146,11 @@ government_types:
             citation: 'Hartford Charter ch. III, § 4(b)(1)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+          quote: 'the following officers: (1) Mayor; (2) members of the Council; (3) City Treasurer; and (4) Constables.'
+          citation: 'Hartford Charter ch. III, § 4(b)(1)'
         stagger:
           - group: A
             seats: 1
@@ -192,7 +200,11 @@ government_types:
             citation: 'Hartford Charter ch. III, § 2'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 7
+          source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+          quote: 'There shall be two (2) such Registrars of Voters as may be set forth in the Ordinances and seven (7) Constables.'
+          citation: 'Hartford Charter ch. III, § 2'
         stagger:
           - group: A
             seats: 7
@@ -246,7 +258,11 @@ government_types:
             citation: 'Waterbury Charter § 2B-2(a)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'On the Tuesday after the first Monday in November of every other odd numbered year the Electors of the City shall elect by ballot from their number the following officers: Mayor and Town Clerk.'
+          citation: 'Waterbury Charter § 2B-2(a)'
         stagger:
           - group: A
             seats: 1
@@ -296,7 +312,11 @@ government_types:
             citation: 'Waterbury Charter § 2B-2(a)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'On the Tuesday after the first Monday in November of every other odd numbered year the Electors of the City shall elect by ballot from their number the following officers: Mayor and Town Clerk.'
+          citation: 'Waterbury Charter § 2B-2(a)'
         stagger:
           - group: A
             seats: 1
@@ -489,7 +509,11 @@ government_types:
             citation: 'Conn. Gen. Stat. § 9-190'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'On and after January 9, 2013, each municipality shall have two registrars of voters for the entire municipality, except as otherwise provided for in this section.'
+          citation: 'Conn. Gen. Stat. § 9-190'
         stagger:
           - group: A
             seats: 2
