@@ -25,6 +25,7 @@ export type { OfficeArtSvgProps } from './art/office-art.tsx';
 export { OfficeGlyphSvg } from './art/office-glyph.tsx';
 export type { OfficeGlyphSvgProps } from './art/office-glyph.tsx';
 export { OFFICE_ART_IDS } from './generated/index.ts';
+export { eligiblePhotoUrl, feedCardCanvases, planStickers } from './feed.ts';
 export type { CanvasPage, CardContext, FeedCanvasOptions } from './feed.ts';
 export { CardCanvas } from './templates/card-canvas.tsx';
 export { ThumbnailCanvas } from './templates/thumbnail.tsx';
@@ -38,7 +39,13 @@ export {
 export type { RunAgainstData, RunAgainstModel } from './model/run-against.ts';
 export { buildOfficeHeroModel, heroAltText } from './model/office-hero.ts';
 export type { OfficeTopModel } from './model/region-models.ts';
-export { issueMatchLine } from './model/header.ts';
+export {
+  carouselHeaderLine,
+  carouselScopeLine,
+  issueMatchLine,
+  titlePageActionLabel,
+} from './model/header.ts';
+export { officeShareHeaderLine, repostHeaderLine } from './model/repost.ts';
 export { DistrictShapeSvg, validOutline } from './art/district-shape.tsx';
 export type { DistrictShapeSvgProps } from './art/district-shape.tsx';
 export {
@@ -58,5 +65,44 @@ export {
 } from './model/deadline.ts';
 export type { DeadlineModel } from './model/deadline.ts';
 export type { PosterModel } from './model/poster-parts.ts';
-export type { DeadlineData, ResultsData, SleeperWinData } from './model/card-data.ts';
+export type {
+  DeadlineData,
+  IssueSpotlightData,
+  NationwideStoryData,
+  NewFilingData,
+  PaidOfficesData,
+  ResultsData,
+  SleeperWinData,
+} from './model/card-data.ts';
+export type { HeadlineModel } from './model/headline-parts.ts';
+export {
+  buildSpotlightTitleModel,
+  altText as issueSpotlightAltText,
+  altTextSentences as issueSpotlightAltTextSentences,
+} from './model/issue-spotlight.ts';
+export {
+  buildPaidTitleModel,
+  altText as paidOfficesAltText,
+  altTextSentences as paidOfficesAltTextSentences,
+} from './model/paid-offices.ts';
+export {
+  buildNewFilingModel,
+  altText as newFilingAltText,
+  altTextSentences as newFilingAltTextSentences,
+} from './model/new-filing.ts';
+export {
+  buildStoryModel,
+  altText as nationwideStoryAltText,
+  altTextSentences as nationwideStoryAltTextSentences,
+} from './model/nationwide-story.ts';
+export {
+  buildSetLocationModel,
+  altText as setLocationAltText,
+  altTextSentences as setLocationAltTextSentences,
+} from './model/set-location.ts';
+export {
+  buildConfirmDistrictsModel,
+  altText as confirmDistrictsAltText,
+  altTextSentences as confirmDistrictsAltTextSentences,
+} from './model/confirm-districts.ts';
 export { isEligiblePhoto } from './model/photo.ts';

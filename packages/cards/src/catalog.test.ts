@@ -1,5 +1,6 @@
-import { createI18n } from '@citizenrun/shared';
+import { createI18n, ISSUE_IDS } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { camelKey } from './model/keys.ts';
 import type { FontFace } from './primitives/types.ts';
 import { canDraw } from './text/fold.ts';
 
@@ -135,6 +136,24 @@ const BUDGETS: readonly BudgetRow[] = [
   { keys: ['cards:run.caption*'], budget: 40, values: { ...LONGEST, date: SHORT_DATE } },
   { keys: ['cards:fact.closes'], budget: 20, values: { date: SHORT_DATE } },
   { keys: ['cards:fact.closesYear'], budget: 20, values: { date: 'Sep 30, 2027' } },
+  // The headline cards: their kicker labels, fact labels, the tag beside a filer and the label on the viewer's shape.
+  {
+    keys: [
+      'cards:kicker.paidOffices',
+      'cards:kicker.yourDistricts',
+      'cards:kicker.newFiling',
+      'cards:kicker.nationwide',
+    ],
+    budget: 30,
+    values: {},
+  },
+  {
+    keys: ['cards:fact.filedSoFar', 'cards:fact.seatsUp', 'cards:fact.noFiler'],
+    budget: 17,
+    values: {},
+  },
+  { keys: ['cards:filing.tag*'], budget: 12, values: {} },
+  { keys: ['cards:location.you'], budget: 6, values: {} },
 ];
 
 /** One sentence per catalog string over its budget after interpolation. */
@@ -171,6 +190,13 @@ const CAPITAL_LABELS: FaceRow = {
     'cards:sticker.nobodyRan',
     'cards:sticker.wonBy_one',
     'cards:sticker.wonBy_other',
+    'cards:filing.tagFiled',
+    'cards:filing.tagQualified',
+    'cards:filing.tagOnBallot',
+    'cards:filing.tagAdvanced',
+    'cards:filing.tagWon',
+    'cards:filing.tagLost',
+    'cards:location.you',
   ],
   faces: ['label'],
   upper: true,
@@ -178,7 +204,32 @@ const CAPITAL_LABELS: FaceRow = {
 
 const FACES: readonly FaceRow[] = [
   CAPITAL_LABELS,
-  { keys: ['cards:source.*'], faces: ['regular'], upper: false },
+  {
+    keys: [
+      'cards:source.*',
+      'cards:scope.districts',
+      'cards:scope.state',
+      'cards:scope.nation',
+      'cards:location.paragraph',
+      'cards:confirm.paragraph',
+    ],
+    faces: ['regular'],
+    upper: false,
+  },
+  // The statements of the headline cards and the sentences of the title pages.
+  {
+    keys: [
+      'cards:spotlight.*',
+      'cards:spotlightNear.*',
+      'cards:paid.*',
+      'cards:story.*',
+      'cards:filing.statement',
+      'cards:location.statement',
+      'cards:confirm.statement',
+    ],
+    faces: ['title'],
+    upper: false,
+  },
   {
     keys: [
       'cards:run.*',
@@ -197,6 +248,9 @@ const FACES: readonly FaceRow[] = [
       'cards:fact.candidates_other',
       'cards:fact.signatures',
       'cards:fact.filingFee',
+      'cards:fact.filedSoFar',
+      'cards:fact.seatsUp',
+      'cards:fact.noFiler',
       'cards:sleeper.secondUncontested',
       'cards:sleeper.secondClose',
       'cards:results.unofficial',
@@ -237,10 +291,15 @@ const FACES: readonly FaceRow[] = [
   },
 ];
 
-/** The `cards` keys no canvas draws: alt text, the card header, the deal line and the native deadline labels. */
+/**
+ * The `cards` keys no canvas draws: alt text, the card header, the title page's button, the line
+ * over a repost, the deal line and the native deadline labels.
+ */
 const NOT_DRAWN: KeySet = [
   'cards:alt.*',
   'cards:header.*',
+  'cards:action.*',
+  'cards:repost.*',
   'cards:deal.*',
   'cards:deadline.unknown',
   'cards:deadline.opensIn_one',
@@ -252,10 +311,21 @@ const NOT_DRAWN: KeySet = [
   'cards:deadline.closed',
 ];
 
+/**
+ * The `cards` keys no canvas draws that join the catalog with their first caller: the title of the
+ * suggested follows, a native module. The prefix may still name no key.
+ */
+const NOT_DRAWN_WHEN_ADDED: KeySet = ['cards:suggestions.*'];
+
 /** One sentence per catalog string a canvas cannot draw in its face, and per `cards` key in no row. */
 function drawableProblems(catalog: Catalog): string[] {
   const problems: string[] = [];
   const placed = new Set<string>(keysOf(catalog, NOT_DRAWN, problems));
+  for (const key of catalog.keys()) {
+    if (NOT_DRAWN_WHEN_ADDED.some((pattern) => matches(key, pattern))) {
+      placed.add(key);
+    }
+  }
   for (const row of FACES) {
     for (const key of keysOf(catalog, row.keys, problems)) {
       placed.add(key);
@@ -300,6 +370,35 @@ describe('catalog', () => {
 
   it('the name is never in capitals', () => {
     expect(capitalNameProblems(catalog)).toEqual([]);
+  });
+
+  it('story and spotlight families are complete', () => {
+    const suffixes = (prefix: string): string[] =>
+      [...catalog.keys()]
+        .filter((key) => key.startsWith(prefix))
+        .map((key) => key.slice(prefix.length))
+        .sort();
+    // One story sentence per office type the catalog names.
+    const officeTypes = suffixes('cards:officeType.');
+    expect(officeTypes.length).toBeGreaterThanOrEqual(42);
+    expect(suffixes('cards:story.')).toEqual(officeTypes);
+    for (const key of officeTypes) {
+      expect(catalog.get(`cards:story.${key}`), key).toMatch(
+        /^\S.* are on the ballot in \{\{states\}\} states this year\.$/,
+      );
+    }
+    // One sentence per issue, and the same sentence for the viewer's own districts.
+    const issues = ISSUE_IDS.map(camelKey).sort();
+    expect(issues).toHaveLength(19);
+    expect(suffixes('cards:spotlight.')).toEqual(issues);
+    expect(suffixes('cards:spotlightNear.')).toEqual(issues);
+    for (const key of issues) {
+      const sentence = catalog.get(`cards:spotlight.${key}`) ?? '';
+      expect(sentence.startsWith('offices that '), key).toBe(true);
+      expect(catalog.get(`cards:spotlightNear.${key}`), key).toBe(
+        sentence.replace('offices that ', 'offices near you that '),
+      );
+    }
   });
 
   it('run for budget', () => {
