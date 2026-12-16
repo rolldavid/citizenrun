@@ -4557,3 +4557,251 @@ describe('the position summaries migration', () => {
     );
   });
 });
+
+describe('the office rank columns migration', () => {
+  const MIGRATION = '_add_office_rank_columns';
+  const COLUMNS = [
+    { name: 'confidence_factor', type: 'numeric', nullable: 'YES' },
+    { name: 'effective_hourly_cents', type: 'bigint', nullable: 'YES' },
+    { name: 'overall_base', type: 'numeric', nullable: 'YES' },
+    { name: 'pay_factor', type: 'numeric', nullable: 'YES' },
+    { name: 'pay_sort_basis', type: 'text', nullable: 'YES' },
+    { name: 'pay_sort_cents', type: 'bigint', nullable: 'YES' },
+    { name: 'record_activity', type: 'integer', nullable: 'YES' },
+    { name: 'relevance_basis', type: 'text', nullable: 'YES' },
+    { name: 'retention_only', type: 'boolean', nullable: 'YES' },
+    { name: 'term_pay_cents', type: 'bigint', nullable: 'YES' },
+  ];
+  const COLUMN_LIST = COLUMNS.map((column) => column.name).join(', ');
+  const INDEXES = [
+    {
+      name: 'offices_state_overall',
+      def: 'CREATE INDEX offices_state_overall ON public.offices USING btree (state, overall_base DESC NULLS LAST, id) WHERE ((retired_at IS NULL) AND (NOT placeholder))',
+    },
+    {
+      name: 'offices_state_pay_hourly',
+      def: 'CREATE INDEX offices_state_pay_hourly ON public.offices USING btree (state, effective_hourly_cents DESC NULLS LAST, id) WHERE (retired_at IS NULL)',
+    },
+    {
+      name: 'offices_state_pay_sort',
+      def: 'CREATE INDEX offices_state_pay_sort ON public.offices USING btree (state, pay_sort_cents DESC NULLS LAST, id) WHERE (retired_at IS NULL)',
+    },
+    {
+      name: 'offices_state_pay_term',
+      def: 'CREATE INDEX offices_state_pay_term ON public.offices USING btree (state, term_pay_cents DESC NULLS LAST, id) WHERE (retired_at IS NULL)',
+    },
+  ];
+  const ALL_NULL = Object.fromEntries(COLUMNS.map((column) => [column.name, null]));
+
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  // The previous code's office insert: it names none of the new columns.
+  const PREVIOUS_INSERT = `insert into offices (id, source_key, slug, jurisdiction_id, district_id,
+                                                office_type_id, state, title, placeholder)
+                           values ($1::uuid, $2, $3, $4::uuid, $5::uuid,
+                                   (select id from office_types order by id limit 1), 'ZZ',
+                                   'Fixture Office', $6)`;
+
+  it(
+    'applies on a database at the previous head with offices in it',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith(MIGRATION));
+      expect(ours).toHaveLength(1);
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      const own = join(folder, ours[0] ?? '');
+      const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+      scratchFolders.push(held);
+      cpSync(own, held, { recursive: true });
+      rmSync(own, { recursive: true, force: true });
+      // The previous head: every migration that sorts before this one.
+      for (const name of names.filter((other) => other > (ours[0] ?? ''))) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      try {
+        const jurisdictionId = newId();
+        const districtId = newId();
+        await client.query(
+          `insert into jurisdictions (id, source_key, kind, name, state)
+         values ($1::uuid, 'fixture:jurisdictions:rank', 'county', 'Fixture County', 'ZZ')`,
+          [jurisdictionId],
+        );
+        await client.query(
+          `insert into districts (id, source_key, jurisdiction_id, name, level, geometry_quality)
+         values ($1::uuid, 'fixture:districts:rank', $2::uuid, 'Fixture District', 'county',
+                 'county_approx')`,
+          [districtId, jurisdictionId],
+        );
+        const before = [newId(), newId()];
+        for (const [index, id] of before.entries()) {
+          await client.query(PREVIOUS_INSERT, [
+            id,
+            `fixture:offices:rank-${String(index)}`,
+            `fixture-office-rank-${String(index)}`,
+            jurisdictionId,
+            districtId,
+            index === 1,
+          ]);
+        }
+        const columns = `select column_name as name, data_type as type, is_nullable as nullable
+                       from information_schema.columns
+                       where table_schema = 'public' and table_name = 'offices'
+                         and column_name = any($1::text[])
+                       order by column_name`;
+        const columnNames = [COLUMNS.map((column) => column.name)];
+        expect((await client.query(columns, columnNames)).rowCount).toBe(0);
+        cpSync(held, own, { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        expect((await client.query(columns, columnNames)).rows).toEqual(COLUMNS);
+        const checks = await client.query<{ name: string; validated: boolean }>(
+          `select conname as name, convalidated as validated from pg_constraint
+         where conrelid = 'public.offices'::regclass
+           and conname in ('offices_pay_sort_basis_check', 'offices_relevance_basis_check')
+         order by conname`,
+        );
+        expect(checks.rows).toEqual([
+          { name: 'offices_pay_sort_basis_check', validated: true },
+          { name: 'offices_relevance_basis_check', validated: true },
+        ]);
+        const indexes = await client.query<{ name: string; def: string }>(
+          `select indexname as name, indexdef as def from pg_indexes
+         where schemaname = 'public' and indexname = any($1::text[]) order by indexname`,
+          [INDEXES.map((index) => index.name)],
+        );
+        expect(indexes.rows).toEqual(INDEXES);
+        // The offices already there gain the columns as null, and the previous code still writes
+        // and reads offices without naming them.
+        const after = newId();
+        await client.query(PREVIOUS_INSERT, [
+          after,
+          'fixture:offices:rank-after',
+          'fixture-office-rank-after',
+          jurisdictionId,
+          districtId,
+          false,
+        ]);
+        const stored = await client.query(
+          `select ${COLUMN_LIST} from offices where id = any($1::uuid[])`,
+          [[...before, after]],
+        );
+        expect(stored.rows).toEqual([ALL_NULL, ALL_NULL, ALL_NULL]);
+        const previousRead = await client.query<{ n: number }>(
+          `select count(*)::int as n from offices
+         where state = 'ZZ' and retired_at is null and rank_base is null and ease is null`,
+        );
+        expect(previousRead.rows[0]?.n).toBe(3);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+
+  it('the factory leaves every new column null and the checks refuse an unknown basis', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    expect(
+      await rows(
+        sql`select confidence_factor, effective_hourly_cents, overall_base, pay_factor,
+                   pay_sort_basis, pay_sort_cents, record_activity, relevance_basis,
+                   retention_only, term_pay_cents
+            from offices where id = ${office.id}::uuid`,
+      ),
+    ).toEqual([ALL_NULL]);
+    const filled = await insertOffice(db, {
+      paySortCents: 5_294_100,
+      paySortBasis: 'up_to',
+      termPayCents: 21_176_400,
+      effectiveHourlyCents: 2_545,
+      payFactor: '0.9455547707284595',
+      relevanceBasis: 'record_activity',
+      confidenceFactor: '0.95',
+      overallBase: '0.2599536904838632',
+      retentionOnly: false,
+      recordActivity: 7,
+    });
+    expect(filled).toMatchObject({
+      paySortCents: 5_294_100,
+      paySortBasis: 'up_to',
+      payFactor: '0.9455547707284595',
+      relevanceBasis: 'record_activity',
+      overallBase: '0.2599536904838632',
+      retentionOnly: false,
+      recordActivity: 7,
+    });
+    for (const basis of ['annual', 'up_to']) {
+      await expect(insertOffice(db, { paySortBasis: basis })).resolves.toMatchObject({
+        paySortBasis: basis,
+      });
+    }
+    for (const basis of ['quoted', 'record_activity', 'default']) {
+      await expect(insertOffice(db, { relevanceBasis: basis })).resolves.toMatchObject({
+        relevanceBasis: basis,
+      });
+    }
+    expect(await violation(insertOffice(db, { paySortBasis: 'per_meeting' }))).toEqual({
+      code: CHECK_VIOLATION,
+      constraint: 'offices_pay_sort_basis_check',
+    });
+    expect(await violation(insertOffice(db, { relevanceBasis: 'guessed' }))).toEqual({
+      code: CHECK_VIOLATION,
+      constraint: 'offices_relevance_basis_check',
+    });
+  });
+
+  it("each new sort's statement reads its index", async () => {
+    const db = getTestDb();
+    const jurisdiction = await insertJurisdiction(db, { state: 'ZZ' });
+    for (const [index, cents] of [5_000_000, 1_800_000, 0].entries()) {
+      await insertOffice(db, {
+        jurisdictionId: jurisdiction.id,
+        paySortCents: cents,
+        paySortBasis: 'annual',
+        termPayCents: cents * 4,
+        effectiveHourlyCents: Math.round(cents / 2080),
+        overallBase: String(0.9 - index * 0.3),
+      });
+    }
+    await insertOffice(db, { jurisdictionId: jurisdiction.id });
+    await insertOffice(db, { jurisdictionId: jurisdiction.id, placeholder: true });
+    const keys: Record<string, SQL> = {
+      offices_state_pay_sort: sql`o.pay_sort_cents`,
+      offices_state_pay_term: sql`o.term_pay_cents`,
+      offices_state_pay_hourly: sql`o.effective_hourly_cents`,
+      offices_state_overall: sql`o.overall_base`,
+    };
+    const plans = await db.transaction(async (tx) => {
+      await tx.execute(sql`set local enable_seqscan = off`);
+      const out = new Map<string, string>();
+      for (const [name, key] of Object.entries(keys)) {
+        const lines = await tx.execute<Record<string, string>>(
+          sql`explain select o.id from offices o
+              where o.state = 'ZZ' and o.retired_at is null and not o.placeholder
+              order by ${key} desc nulls last, o.id
+              limit 21`,
+          'objects',
+        );
+        out.set(name, lines.map((line) => Object.values(line).join(' ')).join('\n'));
+      }
+      return out;
+    });
+    for (const name of Object.keys(keys)) {
+      expect(plans.get(name)).toMatch(new RegExp(`Index (Only )?Scan using ${name} on offices`));
+    }
+  });
+});
