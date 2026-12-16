@@ -1,0 +1,789 @@
+import { civicId, looksPersonal, parseName, personSlug } from '@citizenrun/shared';
+import type { BFiling } from '@citizenrun/shared';
+import { NAME_PAIR_NICKNAMES, NAME_PAIRS } from '@citizenrun/shared/testing';
+import { sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { Db } from '../client.ts';
+import type { Enqueue } from '../queue/enqueue.ts';
+import {
+  getTestDb,
+  insertCandidacy,
+  insertDataBundle,
+  insertGivenNameAlias,
+  insertOffice,
+  insertOfficeholder,
+  insertPerson,
+  insertSuppression,
+  insertUnmatchedFiling,
+  insertUser,
+} from '../testing/index.ts';
+import { matchFilings } from './match.ts';
+import type { MatchResult } from './match.ts';
+import {
+  fixtureFiling,
+  fullSource,
+  noticeEnqueue,
+  noticeJobs,
+  stageFilings,
+  zzElection,
+} from './match.fixtures.ts';
+import type { FixtureFilingOverrides, ZzElection } from './match.fixtures.ts';
+import type { FilingSourceEntry } from './match-staged.ts';
+
+// PIPE-filing-match and J-filings.match's core: the bundle's filings become candidacies, filings,
+// unmatched rows and aliases, per state, behind the withdrawal gate and the new-candidacy hold.
+
+const TODAY = '2027-01-15';
+const NOW = new Date('2027-01-15T18:00:00Z');
+const LATER = new Date('2027-01-16T18:00:00Z');
+const ELECTION_DATE = '2027-11-02';
+const LIST_URL = 'https://example.test/zz-list';
+
+let db: Db;
+let zz: ZzElection;
+let sent: string[];
+
+beforeEach(async () => {
+  db = getTestDb();
+  sent = [];
+  zz = await zzElection(db, {
+    today: TODAY,
+    jurisdictionName: 'Fixture County',
+    officeTitle: 'Fixture Council',
+    electionDate: ELECTION_DATE,
+  });
+});
+
+/** noticeEnqueue, also remembering every queue name it was asked to send to. */
+function enqueue(): Enqueue {
+  const send = noticeEnqueue();
+  return (name, payload, options) => {
+    sent.push(name);
+    return send(name, payload, options);
+  };
+}
+
+async function bundleWith(
+  rows: readonly BFiling[],
+  sources: readonly FilingSourceEntry[] = [],
+): Promise<string> {
+  const bundle = await insertDataBundle(db, {
+    stats: {
+      gates: [],
+      holds: [],
+      notices: { deadline_changed: 0, new_candidacies: 0 },
+      matched_at: null,
+      match: null,
+    },
+  });
+  await stageFilings(db, bundle.id, rows, sources);
+  return bundle.id;
+}
+
+async function run(
+  rows: readonly BFiling[],
+  options: { sources?: readonly FilingSourceEntry[]; approved?: boolean; now?: Date } = {},
+): Promise<{ bundleId: string; result: MatchResult }> {
+  const bundleId = await bundleWith(rows, options.sources ?? []);
+  const result = await matchFilings(db, bundleId, {
+    approved: options.approved ?? true,
+    now: options.now ?? NOW,
+    enqueue: enqueue(),
+  });
+  return { bundleId, result };
+}
+
+function named(name: string, overrides: FixtureFilingOverrides = {}): BFiling {
+  const parts = parseName(name);
+  return fixtureFiling({
+    ...overrides,
+    raw: {
+      name,
+      first_name: parts.first,
+      middle_name: parts.middle,
+      last_name: parts.last,
+      suffix: parts.suffix,
+      ...overrides.raw,
+    },
+  });
+}
+
+async function personNamed(name: string): Promise<string> {
+  const parts = parseName(name);
+  return (
+    await insertPerson(db, {
+      name,
+      firstName: parts.first,
+      middleName: parts.middle,
+      lastName: parts.last,
+      suffix: parts.suffix,
+    })
+  ).id;
+}
+
+async function count(query: ReturnType<typeof sql>): Promise<number> {
+  const [row] = await db.execute<{ n: number }>(query, 'objects');
+  return row?.n ?? -1;
+}
+
+async function candidacyOf(filingKey: string) {
+  const [row] = await db.execute<{
+    id: string;
+    person_id: string;
+    status: string;
+    match_confidence: string | null;
+  }>(
+    sql`select c.id, c.person_id, c.status, c.match_confidence::text as match_confidence
+        from candidacy_filings f join candidacies c on c.id = f.candidacy_id
+        where f.filing_key = ${filingKey}`,
+    'objects',
+  );
+  return row;
+}
+
+async function unmatchedOf(filingKey: string) {
+  const [row] = await db.execute<{ reason: string | null; suggested: unknown }>(
+    sql`select reason, suggested from unmatched_filings where filing_key = ${filingKey}`,
+    'objects',
+  );
+  return row;
+}
+
+/** `n` filed candidacies of the source zz-list on the fixture election, named Fixture Runner 1 to n. */
+async function bulkCandidacies(n: number, electionId = zz.electionId): Promise<void> {
+  await db.execute(
+    sql`with p as (
+          insert into people (id, source_key, slug, name, first_name, last_name)
+          select gen_random_uuid(), 'fixture:bulk:' || i, 'fixture-bulk-' || i,
+                 'Fixture Runner ' || i, 'Fixture', 'Runner ' || i
+          from generate_series(1, ${n}::int) i
+          returning id, name
+        ), c as (
+          insert into candidacies (id, filing_key, source, person_id, election_id, status, raw_name,
+                                   source_url)
+          select gen_random_uuid(), 'ZZ|zz-list|' || ${ELECTION_DATE} || '|fixture council|' || p.name,
+                 'zz-list', p.id, ${electionId}::uuid, 'filed', p.name, ${LIST_URL}
+          from p
+          returning id, filing_key
+        )
+        insert into candidacy_filings (filing_key, candidacy_id, source, status, source_url, last_seen_at)
+        select filing_key, id, 'zz-list', 'filed', ${LIST_URL}, '2027-01-01T00:00:00Z' from c`,
+  );
+}
+
+function runners(from: number, to: number): BFiling[] {
+  const rows: BFiling[] = [];
+  for (let i = from; i <= to; i += 1) {
+    rows.push(
+      fixtureFiling({
+        raw: {
+          name: `Fixture Runner ${String(i)}`,
+          first_name: 'Fixture',
+          last_name: `Runner ${String(i)}`,
+        },
+      }),
+    );
+  }
+  return rows;
+}
+
+describe('matchFilings', () => {
+  it('the name-pair fixture gives auto, queue and new outcomes', async () => {
+    for (const pair of NAME_PAIR_NICKNAMES) {
+      const [canonical = '', alias = ''] = pair.split('|');
+      await insertGivenNameAlias(db, { canonical, alias, source: 'nicknames' });
+    }
+    const rows: BFiling[] = [];
+    const people = new Map<number, string>();
+    for (const fixture of NAME_PAIRS) {
+      const place = `Pair Town ${String(fixture.id)}`;
+      const seat = await zzElection(db, {
+        today: TODAY,
+        jurisdictionName: place,
+        officeTitle: 'Fixture Council',
+        electionDate: ELECTION_DATE,
+      });
+      if (fixture.person !== null) {
+        const office = fixture.sameOffice
+          ? seat.officeId
+          : (
+              await insertOffice(db, {
+                jurisdictionId: seat.jurisdictionId,
+                title: 'Fixture Treasurer',
+              })
+            ).id;
+        for (let i = 0; i < (fixture.twoPeople ? 2 : 1); i += 1) {
+          const personId = await personNamed(fixture.person);
+          people.set(fixture.id, personId);
+          await insertOfficeholder(db, { officeId: office, personId });
+          if (fixture.notSamePerson) {
+            await db.execute(
+              sql`insert into person_merges (id, kind, from_person_id, to_person_id, moved)
+                  values (gen_random_uuid(), 'split', ${personId}::uuid,
+                          ${await personNamed('Fixture Split')}::uuid,
+                          ${JSON.stringify({ candidacy_ids: [], officeholder_ids: [], aliases: [fixture.filing], follower_ids: [], tag_post_ids: [], claim_id: null })}::jsonb)`,
+            );
+          }
+        }
+      }
+      rows.push(named(fixture.filing, { raw: { jurisdiction_text: place } }));
+    }
+    const { result } = await run(rows);
+    expect(result.status).toBe('matched');
+    for (const fixture of NAME_PAIRS) {
+      const key = rows[fixture.id - 1]?.filing_key ?? '';
+      const candidacy = await candidacyOf(key);
+      const unmatched = await unmatchedOf(key);
+      if (fixture.expected === 'match') {
+        expect(candidacy?.person_id, `row ${String(fixture.id)}`).toBe(people.get(fixture.id));
+        expect(Number(candidacy?.match_confidence)).toBeGreaterThanOrEqual(0.92);
+      } else if (fixture.expected === 'new') {
+        expect(candidacy?.person_id, `row ${String(fixture.id)}`).toBe(
+          civicId('people', `filing:${key}`),
+        );
+        expect(candidacy?.match_confidence).toBeNull();
+      } else {
+        expect(candidacy, `row ${String(fixture.id)}`).toBeUndefined();
+        expect(unmatched?.reason).toBe('queue');
+        const suggested = unmatched?.suggested as { reasons: string[] }[];
+        for (const s of suggested) {
+          expect(s.reasons, `row ${String(fixture.id)}`).toEqual(fixture.reasons);
+        }
+      }
+    }
+    const expected = { match: 0, queue: 0, new: 0 };
+    for (const fixture of NAME_PAIRS) {
+      expected[fixture.expected] += 1;
+    }
+    expect(result.match).toMatchObject({
+      queued: expected.queue,
+      created: expected.match + expected.new,
+    });
+  });
+
+  it('the same filing in two consecutive bundles makes one candidacy and one notification', async () => {
+    const row = named('Jane Filer');
+    const first = await run([row]);
+    expect(first.result.match).toEqual({
+      known: 0,
+      matched: 0,
+      created: 1,
+      queued: 0,
+      gone: 0,
+      results_closed: 0,
+    });
+    const second = await run([row], { now: LATER });
+    expect(second.result.match).toEqual({
+      known: 1,
+      matched: 0,
+      created: 0,
+      queued: 0,
+      gone: 0,
+      results_closed: 0,
+    });
+    expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(1);
+    const jobs = await noticeJobs(db);
+    expect(jobs).toHaveLength(1);
+    const [lastSeen] = await db.execute<{ later: boolean }>(
+      sql`select last_seen_at = ${LATER.toISOString()}::timestamptz as later from candidacy_filings`,
+      'objects',
+    );
+    expect(lastSeen?.later).toBe(true);
+  });
+
+  it('a second source reporting the same person adds a filing row only', async () => {
+    await run([named('Jane Filer')]);
+    const second = named('Jane Filer', { source: 'zz-finance' });
+    const { result } = await run([second], { now: LATER });
+    expect(result.match).toMatchObject({ matched: 1, created: 0 });
+    expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(1);
+    expect(await count(sql`select count(*)::int as n from candidacy_filings`)).toBe(2);
+    expect(await noticeJobs(db)).toHaveLength(1);
+    const aliases = await count(sql`select count(*)::int as n from person_aliases`);
+    expect(aliases).toBe(1);
+  });
+
+  it('a snapshot missing 15 of 500 candidacies rejects that state, and the other state commits', async () => {
+    await bulkCandidacies(500);
+    const wa = await zzElection(db, {
+      today: TODAY,
+      state: 'WA',
+      jurisdictionName: 'Fixture Wa County',
+      officeTitle: 'Fixture Council',
+      electionDate: ELECTION_DATE,
+    });
+    expect(wa.officeId).not.toBe(zz.officeId);
+    const waRow = named('Wade Filer', {
+      state: 'WA',
+      raw: { jurisdiction_text: 'Fixture Wa County' },
+    });
+    const { bundleId, result } = await run([...runners(1, 485), waRow], {
+      sources: [fullSource('zz-list', 'ZZ', 485), fullSource('zz-list', 'WA', 1)],
+    });
+    expect(result.failedGates).toEqual(['withdrawal:ZZ']);
+    expect(result.status).toBe('matched');
+    expect(result.match).toMatchObject({ known: 0, created: 1, gone: 0 });
+    expect(
+      await count(sql`select count(*)::int as n from candidacy_filings where gone_at is not null`),
+    ).toBe(0);
+    expect(
+      await count(sql`select count(*)::int as n from candidacies where status = 'withdrawn'`),
+    ).toBe(0);
+    expect(await candidacyOf(waRow.filing_key)).toBeDefined();
+    const [stats] = await db.execute<{ gates: unknown }>(
+      sql`select stats -> 'gates' as gates from data_bundles where id = ${bundleId}::uuid`,
+      'objects',
+    );
+    expect(stats?.gates).toEqual([{ name: 'withdrawal:ZZ', passed: false, detail: null }]);
+  });
+
+  it('a snapshot missing 3 of 100 is not rejected', async () => {
+    await bulkCandidacies(100);
+    const { result } = await run(runners(1, 97), { sources: [fullSource('zz-list', 'ZZ', 97)] });
+    expect(result.failedGates).toEqual([]);
+    expect(result.match).toMatchObject({ known: 97, gone: 3 });
+    expect(
+      await count(sql`select count(*)::int as n from candidacies where status = 'withdrawn'`),
+    ).toBe(3);
+    const [history] = await db.execute<{ status_history: unknown }>(
+      sql`select status_history from candidacies where status = 'withdrawn' limit 1`,
+      'objects',
+    );
+    expect(history?.status_history).toEqual([
+      { status: 'withdrawn', on: TODAY, source_url: LIST_URL },
+    ]);
+  });
+
+  it('a missing source sets nothing gone, and neither does a source marked none', async () => {
+    await bulkCandidacies(5);
+    await run([], { sources: [fullSource('zz-other', 'ZZ', 0)] });
+    await run([], {
+      sources: [{ source: 'zz-list', state: 'ZZ', snapshot: 'none', fetched_at: null, rows: 0 }],
+    });
+    expect(
+      await count(sql`select count(*)::int as n from candidacy_filings where gone_at is not null`),
+    ).toBe(0);
+    const { result } = await run([], { sources: [fullSource('zz-list', 'ZZ', 0)] });
+    expect(result.match.gone).toBe(5);
+  });
+
+  it('a filing of a past election is never marked gone', async () => {
+    const past = await zzElection(db, {
+      today: TODAY,
+      officeId: zz.officeId,
+      jurisdictionId: zz.jurisdictionId,
+      districtId: zz.districtId,
+      electionDate: '2026-11-03',
+      window: 'none',
+    });
+    await bulkCandidacies(2, past.electionId);
+    const { result } = await run([], { sources: [fullSource('zz-list', 'ZZ', 0)] });
+    expect(result.match.gone).toBe(0);
+    expect(
+      await count(sql`select count(*)::int as n from candidacy_filings where gone_at is not null`),
+    ).toBe(0);
+  });
+
+  it('a committee_registered filing enqueues no notify.event', async () => {
+    const row = named('Jane Committee', { raw: { status: 'committee_registered' } });
+    const { result } = await run([row]);
+    expect(result.match.created).toBe(1);
+    expect(await noticeJobs(db)).toEqual([]);
+    const [stats] = await db.execute<{ notices: unknown }>(
+      sql`select stats -> 'notices' as notices from data_bundles order by created_at desc limit 1`,
+      'objects',
+    );
+    expect(stats?.notices).toEqual({ deadline_changed: 0, new_candidacies: 0 });
+  });
+
+  it('a new candidacy enqueues new_candidacy after 1800 seconds and sets offices.changed_at', async () => {
+    const row = named('Jane Filer');
+    const { bundleId } = await run([row]);
+    const candidacy = await candidacyOf(row.filing_key);
+    expect(await noticeJobs(db)).toEqual([
+      {
+        data: { event: 'new_candidacy', candidacyId: candidacy?.id, bundleId },
+        delaySeconds: 1800,
+      },
+    ]);
+    const [office] = await db.execute<{ changed: boolean }>(
+      sql`select changed_at = ${NOW.toISOString()}::timestamptz as changed from offices
+          where id = ${zz.officeId}::uuid`,
+      'objects',
+    );
+    expect(office?.changed).toBe(true);
+    const [stats] = await db.execute<{ notices: unknown }>(
+      sql`select stats -> 'notices' as notices from data_bundles where id = ${bundleId}::uuid`,
+      'objects',
+    );
+    expect(stats?.notices).toEqual({ deadline_changed: 0, new_candidacies: 1 });
+  });
+
+  describe('the new-candidacy hold', () => {
+    it('one open window lets one new candidacy through and holds two', async () => {
+      const under = await run([named('Jane One')], { approved: false });
+      expect(under.result).toMatchObject({ status: 'matched', holds: [] });
+      const over = await run([named('Jane Two'), named('Jane Three')], { approved: false });
+      expect(over.result).toMatchObject({ status: 'held', holds: ['new_candidacies:ZZ'] });
+      expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(1);
+      const [held] = await db.execute<{ status: string; holds: unknown; matched_at: unknown }>(
+        sql`select status, stats -> 'holds' as holds, stats -> 'matched_at' as matched_at
+            from data_bundles where id = ${over.bundleId}::uuid`,
+        'objects',
+      );
+      expect(held).toEqual({ status: 'held', holds: ['new_candidacies:ZZ'], matched_at: null });
+      expect(await noticeJobs(db)).toHaveLength(1);
+      const approved = await run([named('Jane Two'), named('Jane Three')], { approved: true });
+      expect(approved.result).toMatchObject({ status: 'matched', holds: [] });
+      expect(approved.result.match.created).toBe(2);
+    });
+
+    it('the threshold is three times the daily average of the last 7 days', async () => {
+      const closed = await zzElection(db, {
+        today: TODAY,
+        state: 'WA',
+        jurisdictionName: 'Fixture Wa County',
+        officeTitle: 'Fixture Council',
+        electionDate: ELECTION_DATE,
+        window: 'none',
+      });
+      for (let i = 0; i < 7; i += 1) {
+        await insertCandidacy(db, {
+          electionId: closed.electionId,
+          createdAt: new Date(NOW.getTime() - 86_400_000),
+        });
+      }
+      const wa = (name: string): BFiling =>
+        named(name, { state: 'WA', raw: { jurisdiction_text: 'Fixture Wa County' } });
+      const under = await run([wa('Ann One'), wa('Ann Two'), wa('Ann Three')], { approved: false });
+      expect(under.result.status).toBe('matched');
+      const over = await run([wa('Bo One'), wa('Bo Two'), wa('Bo Three'), wa('Bo Four')], {
+        approved: false,
+      });
+      expect(over.result).toMatchObject({ status: 'held', holds: ['new_candidacies:WA'] });
+    });
+  });
+
+  it('suppressed keys are skipped', async () => {
+    const suppressed = named('Jane Suppressed');
+    await insertSuppression(db, {
+      targetTable: 'candidacies',
+      targetKey: suppressed.filing_key,
+      field: '*',
+      reason: 'wrong_match',
+    });
+    const noPerson = named('Joe Removed');
+    await insertSuppression(db, {
+      targetTable: 'people',
+      targetKey: `filing:${noPerson.filing_key}`,
+      field: '*',
+      reason: 'other',
+    });
+    const { result } = await run([suppressed, noPerson]);
+    expect(result.match).toEqual({
+      known: 0,
+      matched: 0,
+      created: 0,
+      queued: 0,
+      gone: 0,
+      results_closed: 0,
+    });
+    expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(0);
+    expect(await count(sql`select count(*)::int as n from people`)).toBe(0);
+    expect(await count(sql`select count(*)::int as n from unmatched_filings`)).toBe(0);
+  });
+
+  it('known unmatched keys: open and rejected are skipped, a resolved one is re-applied once', async () => {
+    const admin = await insertUser(db);
+    const person = await personNamed('Chris Rodriguez');
+    const open = named('Open Filer');
+    const rejected = named('Rejected Filer');
+    const resolved = named('Chris Rodriguez');
+    await insertUnmatchedFiling(db, {
+      filingKey: open.filing_key,
+      raw: open.raw,
+      source: 'zz-list',
+      reason: 'queue',
+    });
+    await insertUnmatchedFiling(db, {
+      filingKey: rejected.filing_key,
+      raw: rejected.raw,
+      source: 'zz-list',
+      reason: 'queue',
+      resolution: 'rejected',
+      decidedBy: admin.id,
+      resolvedAt: NOW,
+    });
+    const features = {
+      name_sim: 0.6522,
+      same_office: true,
+      same_place: true,
+      alias_hit: false,
+      party_match: null,
+      last_sim: 1,
+      first_sim: 0.4,
+      nickname_hit: true,
+      suffix_conflict: false,
+    };
+    await insertUnmatchedFiling(db, {
+      filingKey: resolved.filing_key,
+      raw: resolved.raw,
+      source: 'zz-list',
+      reason: 'queue',
+      resolution: 'matched',
+      officeId: zz.officeId,
+      personId: person,
+      decidedBy: admin.id,
+      resolvedAt: new Date('2027-01-10T00:00:00Z'),
+      features,
+    });
+    const before = await db.execute(
+      sql`select filing_key, resolution, decided_by, resolved_at::text, features from unmatched_filings order by filing_key`,
+      'objects',
+    );
+    const first = await run([open, rejected, resolved]);
+    expect(first.result.match).toEqual({
+      known: 3,
+      matched: 0,
+      created: 0,
+      queued: 0,
+      gone: 0,
+      results_closed: 0,
+    });
+    const candidacy = await candidacyOf(resolved.filing_key);
+    expect(candidacy).toMatchObject({ person_id: person, match_confidence: '1' });
+    expect(await candidacyOf(open.filing_key)).toBeUndefined();
+    expect(await candidacyOf(rejected.filing_key)).toBeUndefined();
+    expect(
+      await db.execute(
+        sql`select filing_key, resolution, decided_by, resolved_at::text, features from unmatched_filings order by filing_key`,
+        'objects',
+      ),
+    ).toEqual(before);
+    expect(await noticeJobs(db)).toHaveLength(1);
+    await run([open, rejected, resolved], { now: LATER });
+    expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(1);
+    expect(await noticeJobs(db)).toHaveLength(1);
+  });
+
+  it('each queue reason is written', async () => {
+    const twin = await zzElection(db, {
+      today: TODAY,
+      jurisdictionName: 'Twin County',
+      officeTitle: 'Fixture Council',
+    });
+    await insertOffice(db, { jurisdictionId: twin.jurisdictionId, title: 'Fixture Council' });
+    const holder = await personNamed('John Smith');
+    await insertOfficeholder(db, { officeId: zz.officeId, personId: holder });
+    const rows = {
+      no_jurisdiction: named('Ann One', { raw: { jurisdiction_text: 'Nowhere Parish' } }),
+      no_office: named('Ann Two', { raw: { office_text: 'Harbor Master' } }),
+      ambiguous_office: named('Ann Three', { raw: { jurisdiction_text: 'Twin County' } }),
+      no_election: named('Ann Four', { raw: { election_date: '2028-11-07' } }),
+      queue: named('Jon Smith'),
+    };
+    const { result } = await run(Object.values(rows));
+    expect(result.match.queued).toBe(5);
+    for (const [reason, row] of Object.entries(rows)) {
+      const unmatched = await unmatchedOf(row.filing_key);
+      expect(unmatched?.reason).toBe(reason);
+      if (reason !== 'queue') {
+        expect(unmatched?.suggested).toBeNull();
+      }
+    }
+    const queued = await unmatchedOf(rows.queue.filing_key);
+    expect(queued?.suggested).toEqual([
+      {
+        person_id: holder,
+        office_id: zz.officeId,
+        election_id: zz.electionId,
+        score: expect.closeTo(0.6154, 3) as unknown,
+        reasons: ['name_similar_in_jurisdiction', 'same_office_last_similar'],
+      },
+    ]);
+    const [stored] = await db.execute<{
+      kind: string;
+      source: string;
+      state: string;
+      raw: unknown;
+    }>(
+      sql`select kind, source, state, raw from unmatched_filings where filing_key = ${rows.no_office.filing_key}`,
+      'objects',
+    );
+    expect(stored).toEqual({
+      kind: 'filing',
+      source: 'zz-list',
+      state: 'ZZ',
+      raw: rows.no_office.raw,
+    });
+  });
+
+  it('a created person has the filing origin and the slug, and the nickname alias is stored', async () => {
+    const row = named('Robert "Bob" Smith');
+    await run([row]);
+    const sourceKey = `filing:${row.filing_key}`;
+    const [person] = await db.execute(
+      sql`select id, source_key, slug, name, first_name, last_name, origin from people`,
+      'objects',
+    );
+    expect(person).toEqual({
+      id: civicId('people', sourceKey),
+      source_key: sourceKey,
+      slug: personSlug('Robert "Bob" Smith', sourceKey),
+      name: 'Robert "Bob" Smith',
+      first_name: 'Robert',
+      last_name: 'Smith',
+      origin: { created_by: 'filing', key: row.filing_key, datasets: [] },
+    });
+    const aliases = await db.execute<{ alias: string }>(
+      sql`select alias from person_aliases order by alias`,
+      'objects',
+    );
+    expect(aliases.map((a) => a.alias)).toEqual(['Bob Smith', 'Robert "Bob" Smith']);
+  });
+
+  it('every write records bundle_changes with its row_key', async () => {
+    const known = named('Kate Known');
+    await run([known]);
+    const fresh = named('Nina New');
+    const queued = named('Quinn Queued', { raw: { office_text: 'Harbor Master' } });
+    const update = named('Kate Known', { raw: { status: 'qualified' } });
+    expect(update.filing_key).toBe(known.filing_key);
+    const { bundleId } = await run([update, fresh, queued], { now: LATER });
+    const changes = await db.execute<{
+      table_name: string;
+      row_key: Record<string, string>;
+      op: string;
+      before: Record<string, unknown> | null;
+    }>(
+      sql`select table_name, row_key, op, before from bundle_changes
+          where bundle_id = ${bundleId}::uuid order by id`,
+      'objects',
+    );
+    const knownCandidacy = await candidacyOf(known.filing_key);
+    const freshPerson = civicId('people', `filing:${fresh.filing_key}`);
+    expect(changes).toEqual([
+      {
+        table_name: 'candidacy_filings',
+        row_key: { filing_key: known.filing_key },
+        op: 'update',
+        before: {
+          status: 'filed',
+          source_url: LIST_URL,
+          last_seen_at: expect.stringMatching(/^2027-01-15T18:00:00/) as unknown,
+          gone_at: null,
+        },
+      },
+      { table_name: 'people', row_key: { id: freshPerson }, op: 'insert', before: null },
+      {
+        table_name: 'candidacies',
+        row_key: { id: civicId('candidacies', fresh.filing_key) },
+        op: 'insert',
+        before: null,
+      },
+      {
+        table_name: 'candidacy_filings',
+        row_key: { filing_key: fresh.filing_key },
+        op: 'insert',
+        before: null,
+      },
+      {
+        table_name: 'person_aliases',
+        row_key: { person_id: freshPerson, alias: 'Nina New' },
+        op: 'insert',
+        before: null,
+      },
+      {
+        table_name: 'unmatched_filings',
+        row_key: { id: civicId('unmatched_filings', queued.filing_key) },
+        op: 'insert',
+        before: null,
+      },
+      {
+        table_name: 'candidacies',
+        row_key: { id: knownCandidacy?.id ?? '' },
+        op: 'update',
+        before: {
+          status: 'filed',
+          status_history: [{ status: 'filed', on: TODAY, source_url: LIST_URL }],
+        },
+      },
+    ]);
+    expect(knownCandidacy?.status).toBe('qualified');
+  });
+
+  it('stats.matched_at and stats.match are written and staged rows are deleted', async () => {
+    const { bundleId, result } = await run([named('Jane Filer')], {
+      sources: [fullSource('zz-list', 'ZZ', 1)],
+    });
+    const [bundle] = await db.execute<{ status: string; matched_at: unknown; match: unknown }>(
+      sql`select status, stats -> 'matched_at' as matched_at, stats -> 'match' as match
+          from data_bundles where id = ${bundleId}::uuid`,
+      'objects',
+    );
+    expect(bundle).toEqual({
+      status: 'loaded',
+      matched_at: NOW.toISOString(),
+      match: result.match,
+    });
+    expect(Object.keys(result.match)).toEqual([
+      'known',
+      'matched',
+      'created',
+      'queued',
+      'gone',
+      'results_closed',
+    ]);
+    expect(
+      await count(
+        sql`select count(*)::int as n from staging.bundle_rows where bundle_id = ${bundleId}::uuid`,
+      ),
+    ).toBe(0);
+  });
+
+  it('no output holds an address-shaped value', async () => {
+    await personNamed('John Smith');
+    const { result } = await run([
+      named('Jane Filer'),
+      named('Jon Smith'),
+      named('Ann Four', { raw: { office_text: 'Harbor Master' } }),
+    ]);
+    const tables = [
+      'people',
+      'person_aliases',
+      'candidacies',
+      'candidacy_filings',
+      'unmatched_filings',
+      'bundle_changes',
+    ];
+    const strings: string[] = [JSON.stringify(result)];
+    for (const table of tables) {
+      const rows = await db.execute<{ row: unknown }>(
+        sql`select to_jsonb(t) as row from ${sql.identifier(table)} t`,
+        'objects',
+      );
+      for (const row of rows) {
+        strings.push(JSON.stringify(row.row));
+      }
+    }
+    const collect = (value: unknown): string[] =>
+      typeof value === 'string'
+        ? [value]
+        : Array.isArray(value)
+          ? value.flatMap(collect)
+          : value !== null && typeof value === 'object'
+            ? Object.values(value).flatMap(collect)
+            : [];
+    const values = strings.flatMap((s) => collect(JSON.parse(s)));
+    expect(values.length).toBeGreaterThan(10);
+    expect(values.filter((v) => looksPersonal(v))).toEqual([]);
+  });
+
+  it('no score.offices is enqueued', async () => {
+    await run([named('Jane Filer'), named('Joe Filer')]);
+    expect(sent).toEqual(['notify.event', 'notify.event']);
+    expect(
+      await count(sql`select count(*)::int as n from pgboss.job where name = 'score.offices'`),
+    ).toBe(0);
+  });
+});
