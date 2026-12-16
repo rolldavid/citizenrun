@@ -340,7 +340,7 @@ statewide:
   - key: 'teachers-retirement-board-active-teachers'
     office_type: 'pension-board'
     applies_to: null
-    title: 'Teachers'' Retirement Board, two active teachers elected by all the members of the system'
+    title: "Teachers' Retirement Board, two active teachers elected by all the members of the system"
     seats:
       arrangement: 'at_large'
       count:
@@ -373,7 +373,7 @@ statewide:
   - key: 'teachers-retirement-board-retired-and-active-teachers'
     office_type: 'pension-board'
     applies_to: null
-    title: 'Teachers'' Retirement Board, two retired teachers and one active teacher elected by all the members of the system'
+    title: "Teachers' Retirement Board, two retired teachers and one active teacher elected by all the members of the system"
     seats:
       arrangement: 'at_large'
       count:
@@ -406,7 +406,7 @@ statewide:
   - key: 'teachers-retirement-board-bargaining-unit-teacher'
     office_type: 'pension-board'
     applies_to: null
-    title: 'Teachers'' Retirement Board, one active teacher of another bargaining unit elected by all the members of the system'
+    title: "Teachers' Retirement Board, one active teacher of another bargaining unit elected by all the members of the system"
     seats:
       arrangement: 'at_large'
       count:
@@ -439,7 +439,7 @@ statewide:
   - key: 'teachers-retirement-board-retired-members'
     office_type: 'pension-board'
     applies_to: null
-    title: 'Teachers'' Retirement Board, two retired teachers elected by the retired members of the system'
+    title: "Teachers' Retirement Board, two retired teachers elected by the retired members of the system"
     seats:
       arrangement: 'at_large'
       count:
