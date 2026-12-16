@@ -197,6 +197,7 @@ describe('the register files', () => {
       'OK',
       'OR',
       'PA',
+      'RI',
       'SC',
       'SD',
       'TN',

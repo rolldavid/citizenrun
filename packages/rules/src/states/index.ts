@@ -38,6 +38,7 @@ import { ohRules } from './oh.ts';
 import { okRules } from './ok.ts';
 import { orRules } from './or.ts';
 import { paRules } from './pa.ts';
+import { riRules } from './ri.ts';
 import { scRules } from './sc.ts';
 import { sdRules } from './sd.ts';
 import { tnRules } from './tn.ts';
@@ -91,6 +92,7 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['OK', okRules],
   ['OR', orRules],
   ['PA', paRules],
+  ['RI', riRules],
   ['SC', scRules],
   ['SD', sdRules],
   ['TN', tnRules],

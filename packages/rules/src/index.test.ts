@@ -240,6 +240,13 @@ import { paPartyPart } from './states/pa/party.ts';
 import { paSchoolsPart } from './states/pa/schools.ts';
 import { paSpecialDistrictsPart } from './states/pa/special-districts.ts';
 import { paStatewidePart } from './states/pa/statewide.ts';
+import { riCountiesPart } from './states/ri/counties.ts';
+import { riCourtsPart } from './states/ri/courts.ts';
+import { riMunicipalPart } from './states/ri/municipal.ts';
+import { riPartyPart } from './states/ri/party.ts';
+import { riSchoolsPart } from './states/ri/schools.ts';
+import { riSpecialDistrictsPart } from './states/ri/special-districts.ts';
+import { riStatewidePart } from './states/ri/statewide.ts';
 import { scCountiesPart } from './states/sc/counties.ts';
 import { scCourtsPart } from './states/sc/courts.ts';
 import { scMunicipalPart } from './states/sc/municipal.ts';
@@ -314,7 +321,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(50);
+      expect(STATE_MODULES.size).toBe(51);
     });
   });
 
@@ -368,6 +375,7 @@ describe('@citizenrun/rules', () => {
         'OK',
         'OR',
         'PA',
+        'RI',
         'SC',
         'SD',
         'TN',
@@ -1223,6 +1231,37 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('az_state_executive');
       expect(rules?.trackSets).toContain('az_partisan');
+    });
+  });
+
+  it('rulesFor returns RI', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('RI');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('RI');
+      expect(STATE_MODULES.get('RI')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...riStatewidePart.schedules,
+        ...riCountiesPart.schedules,
+        ...riMunicipalPart.schedules,
+        ...riSchoolsPart.schedules,
+        ...riSpecialDistrictsPart.schedules,
+        ...riCourtsPart.schedules,
+        ...riPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...riStatewidePart.trackSets,
+        ...riCountiesPart.trackSets,
+        ...riMunicipalPart.trackSets,
+        ...riSchoolsPart.trackSets,
+        ...riSpecialDistrictsPart.trackSets,
+        ...riCourtsPart.trackSets,
+        ...riPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ri_statewide');
+      expect(rules?.trackSets).toContain('ri_court_probate');
+      expect(entry.rulesFor('PR')).toBeNull();
     });
   });
 
