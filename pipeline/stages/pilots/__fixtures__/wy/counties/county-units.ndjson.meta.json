@@ -1,0 +1,10 @@
+{
+  "url": "https://www2.census.gov/programs-surveys/gus/datasets/2026/gov_units_2026.zip",
+  "fetchedAt": "2026-12-16T01:55:34.145Z",
+  "sha256": "ac4eadd76fa9d46ec79a2ece602968d84db3cea47f53e1c2ba6e0735b34e350c",
+  "contentType": "application/x-ndjson",
+  "transformations": [
+    "the original is stage 1's jurisdictions output stage-out/s01-base/WY/jurisdictions.ndjson.gz (finished 2026-12-14T05:07:12.184Z) joined to the parsed Census listing datasets/census-gus/2026/parsed.ndjson.gz",
+    "kept the 23 rows of kind county, each with key, kind, name and the listing's UNIT_TYPE, FUNCTION_NAME and POPULATION, one JSON object per line, in key order"
+  ]
+}
