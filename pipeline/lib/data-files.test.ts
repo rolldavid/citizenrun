@@ -200,6 +200,7 @@ describe('the register files', () => {
       'TX',
       'UT',
       'VA',
+      'VT',
       'WA',
       'WI',
       'WV',

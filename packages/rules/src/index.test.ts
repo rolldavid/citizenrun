@@ -254,6 +254,13 @@ import { utPartyPart } from './states/ut/party.ts';
 import { utSchoolsPart } from './states/ut/schools.ts';
 import { utSpecialDistrictsPart } from './states/ut/special-districts.ts';
 import { utStatewidePart } from './states/ut/statewide.ts';
+import { vtCountiesPart } from './states/vt/counties.ts';
+import { vtCourtsPart } from './states/vt/courts.ts';
+import { vtMunicipalPart } from './states/vt/municipal.ts';
+import { vtPartyPart } from './states/vt/party.ts';
+import { vtSchoolsPart } from './states/vt/schools.ts';
+import { vtSpecialDistrictsPart } from './states/vt/special-districts.ts';
+import { vtStatewidePart } from './states/vt/statewide.ts';
 import { wiCountiesPart } from './states/wi/counties.ts';
 import { wiCourtsPart } from './states/wi/courts.ts';
 import { wiMunicipalPart } from './states/wi/municipal.ts';
@@ -279,7 +286,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(45);
+      expect(STATE_MODULES.size).toBe(46);
     });
   });
 
@@ -336,6 +343,7 @@ describe('@citizenrun/rules', () => {
         'TX',
         'UT',
         'VA',
+        'VT',
         'WA',
         'WI',
         'WV',
@@ -1490,6 +1498,37 @@ describe('@citizenrun/rules', () => {
       expect(rules?.trackSets).toContain('tx_party_office');
       expect(rules?.schedules).toContain('tx_district_may_even');
       expect(rules?.trackSets).toContain('tx_court_partisan');
+    });
+  });
+
+  it('rulesFor returns VT', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('VT');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('VT');
+      expect(STATE_MODULES.get('VT')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...vtStatewidePart.schedules,
+        ...vtCountiesPart.schedules,
+        ...vtMunicipalPart.schedules,
+        ...vtSchoolsPart.schedules,
+        ...vtSpecialDistrictsPart.schedules,
+        ...vtCourtsPart.schedules,
+        ...vtPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...vtStatewidePart.trackSets,
+        ...vtCountiesPart.trackSets,
+        ...vtMunicipalPart.trackSets,
+        ...vtSchoolsPart.trackSets,
+        ...vtSpecialDistrictsPart.trackSets,
+        ...vtCourtsPart.trackSets,
+        ...vtPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('vt_primary_general');
+      expect(rules?.trackSets).toContain('vt_muni_australian');
+      expect(entry.rulesFor('PR')).toBeNull();
     });
   });
 

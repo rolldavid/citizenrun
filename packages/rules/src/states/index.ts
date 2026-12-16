@@ -41,6 +41,7 @@ import { tnRules } from './tn.ts';
 import { txRules } from './tx.ts';
 import { utRules } from './ut.ts';
 import { vaRules } from './va.ts';
+import { vtRules } from './vt.ts';
 import { waRules } from './wa.ts';
 import { wiRules } from './wi.ts';
 import { wvRules } from './wv.ts';
@@ -89,6 +90,7 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['TX', txRules],
   ['UT', utRules],
   ['VA', vaRules],
+  ['VT', vtRules],
   ['WA', waRules],
   ['WI', wiRules],
   ['WV', wvRules],
