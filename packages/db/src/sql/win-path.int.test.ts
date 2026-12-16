@@ -5,12 +5,17 @@ import type { Db } from '../client.ts';
 import {
   captureStatements,
   getTestDb,
+  insertDonorEntity,
+  insertFinanceFilerLink,
   insertIssueFamily,
   insertMeasure,
   insertMeasureLabel,
   insertMeasureSponsor,
   insertMeasureVersion,
   insertMemberVote,
+  insertMoneyPersonCycle,
+  insertMoneyReceipt,
+  insertMoneyWinBenchmark,
   insertPerson,
   insertPersonQuote,
   insertRecordBody,
@@ -18,7 +23,13 @@ import {
   insertRollCall,
 } from '../testing/index.ts';
 import type { FamilyRef, RecordRef } from '../testing/index.ts';
-import { winPathRecordRows } from './win-path.ts';
+import {
+  winBenchmarkGroupKey,
+  winBenchmarkRow,
+  winBenchmarkRows,
+  winPathMoneyRows,
+  winPathRecordRows,
+} from './win-path.ts';
 import type { WinPathRecordPerson } from './win-path.ts';
 
 // The record reads of the win path: the newest rows per issue, what is listed, own words, and the
@@ -292,5 +303,234 @@ describe('winPathRecordRows', () => {
     });
     expect(rows.latest).toEqual([]);
     expect(rows.listed).toEqual([]);
+  });
+});
+
+// The money reads of the win path: the holders' periods, their spending rows, the office group's
+// benchmark, and the statements they cost.
+
+const SPENDING = ['ie_support', 'ie_oppose', 'comm_cost_support', 'comm_cost_oppose', 'ec'];
+const CANDIDATE_A = 'H9ZZ00001';
+const CANDIDATE_B = 'H9ZZ00002';
+
+type Holder = { id: string; sourceKey: string };
+
+async function holder(db: Db, name: string): Promise<Holder> {
+  const person = await insertPerson(db, { name });
+  return { id: person.id, sourceKey: person.sourceKey };
+}
+
+/** One spending row of `channel` about `candidate` in 2026 of `cents`, from a new fixture committee. */
+async function spend(
+  db: Db,
+  candidate: string,
+  channel: 'ie_support' | 'ie_oppose',
+  cents: number,
+): Promise<string> {
+  const entity = await insertDonorEntity(db);
+  const committee = entity.fecCommitteeId ?? '';
+  const sourceKey = `fec:2026:${candidate}:${committee}:${channel}`;
+  await insertMoneyReceipt(db, {
+    entity: { id: entity.id, sourceKey: entity.sourceKey, fecCommitteeId: entity.fecCommitteeId },
+    channel,
+    candidateId: candidate,
+    recipientCommitteeId: null,
+    recipientKind: null,
+    election: 'general',
+    electionYear: 2026,
+    builtFrom: 'ie_file',
+    amountNetCents: cents,
+    grossCents: cents,
+    sourceKey,
+  });
+  return sourceKey;
+}
+
+describe('winPathMoneyRows', () => {
+  it('default period rows for two holders', async () => {
+    const db = getTestDb();
+    const a = await holder(db, 'Fixture Holder A');
+    const b = await holder(db, 'Fixture Holder B');
+    for (const person of [a, b]) {
+      for (const cycle of [2024, 2026]) {
+        await insertMoneyPersonCycle(db, {
+          person,
+          cycle,
+          coverage: 'covered',
+          campaignReportFiled: cycle === 2024,
+          totalReceiptsCents: cycle * 100,
+          candidateContributionsCents: 500,
+          candidateLoansCents: 0,
+        });
+      }
+    }
+    // Another scope's row of the same person is not read.
+    await insertMoneyPersonCycle(db, {
+      person: a,
+      scope: 'ZZ',
+      cycle: 2026,
+      windowFrom: '2025-01-01',
+      windowTo: '2026-12-31',
+    });
+    const rows = await winPathMoneyRows(db, {
+      people: [
+        { personId: a.id, scope: 'federal' },
+        { personId: b.id, scope: 'federal' },
+      ],
+      spendingChannels: [],
+    });
+    expect(rows.spending).toEqual([]);
+    expect(rows.cycles).toHaveLength(4);
+    for (const person of [a, b]) {
+      const own = rows.cycles.filter((row) => row.personId === person.id);
+      expect(own.map((row) => [row.scope, row.cycle])).toEqual([
+        ['federal', 2026],
+        ['federal', 2024],
+      ]);
+      expect(own[1]).toMatchObject({
+        campaignReportFiled: true,
+        coverage: 'covered',
+        totalReceiptsCents: 202_400,
+        candidateContributionsCents: 500,
+        candidateLoansCents: 0,
+      });
+      expect(own[1]?.checkedAt).toBeInstanceOf(Date);
+    }
+    // The state scope is read when asked for.
+    const state = await winPathMoneyRows(db, {
+      people: [{ personId: a.id, scope: 'ZZ' }],
+      spendingChannels: [],
+    });
+    expect(state.cycles.map((row) => [row.scope, row.cycle])).toEqual([['ZZ', 2026]]);
+  });
+
+  it('spending rows per channel', async () => {
+    const db = getTestDb();
+    const a = await holder(db, 'Fixture Holder A');
+    const link = await insertFinanceFilerLink(db, { person: a, fecCandidateId: CANDIDATE_A });
+    const support = await spend(db, CANDIDATE_A, 'ie_support', 10_000);
+    const oppose = await spend(db, CANDIDATE_A, 'ie_oppose', 4_000);
+    // Another candidate's spending is not the person's.
+    await spend(db, CANDIDATE_B, 'ie_support', 9_000);
+    const rows = await winPathMoneyRows(db, {
+      people: [{ personId: a.id, scope: 'federal' }],
+      spendingChannels: SPENDING,
+    });
+    const byKey = new Map(rows.spending.map((row) => [row.key, row]));
+    expect([...byKey.keys()].sort()).toEqual([oppose, support].sort());
+    expect(byKey.get(support)).toMatchObject({
+      personId: a.id,
+      scope: 'federal',
+      cycle: 2026,
+      channel: 'ie_support',
+      linkKey: link.sourceKey,
+      amountNetCents: 10_000,
+      smallGroup: false,
+    });
+    expect(byKey.get(oppose)).toMatchObject({ channel: 'ie_oppose', amountNetCents: 4_000 });
+    // Only the channels asked for are read.
+    const supportOnly = await winPathMoneyRows(db, {
+      people: [{ personId: a.id, scope: 'federal' }],
+      spendingChannels: ['ie_support'],
+    });
+    expect(supportOnly.spending.map((row) => row.key)).toEqual([support]);
+  });
+});
+
+describe('winBenchmarkRows', () => {
+  it('the state benchmark first, then national', async () => {
+    const db = getTestDb();
+    // A state group with a median is read before the national row.
+    await insertMoneyWinBenchmark(db, { state: 'ZZ', sample: 6, medianReceiptsCents: 40_000_000 });
+    await insertMoneyWinBenchmark(db, { state: null, sample: 50, medianReceiptsCents: 90_000_000 });
+    expect(
+      await winBenchmarkRow(db, { scope: 'federal', officeTypeId: 'us-house', state: 'ZZ' }),
+    ).toMatchObject({
+      state: 'ZZ',
+      groupLevel: 'state',
+      sample: 6,
+      medianReceiptsCents: 40_000_000,
+      cycles: [2026, 2024],
+    });
+    // A state group under the floor falls back to the national row.
+    await insertMoneyWinBenchmark(db, { state: 'ZY', sample: 3, medianReceiptsCents: null });
+    expect(
+      await winBenchmarkRow(db, { scope: 'federal', officeTypeId: 'us-house', state: 'ZY' }),
+    ).toMatchObject({ state: null, groupLevel: 'national', medianReceiptsCents: 90_000_000 });
+    // With no national row, the state row under the floor is read as it is.
+    await insertMoneyWinBenchmark(db, {
+      scope: 'ZX',
+      officeTypeId: 'state-house',
+      level: 'state',
+      state: 'ZX',
+      sample: 2,
+      medianReceiptsCents: null,
+    });
+    expect(
+      await winBenchmarkRow(db, { scope: 'ZX', officeTypeId: 'state-house', state: 'ZX' }),
+    ).toMatchObject({ state: 'ZX', sample: 2, medianReceiptsCents: null });
+    // A Senate group is national; a group with no row is left out.
+    await insertMoneyWinBenchmark(db, {
+      officeTypeId: 'us-senate',
+      state: null,
+      sample: 20,
+      medianReceiptsCents: 800_000_000,
+    });
+    const senate = { scope: 'federal', officeTypeId: 'us-senate', state: 'ZZ' };
+    const none = { scope: 'ZW', officeTypeId: 'state-house', state: 'ZW' };
+    const read = await winBenchmarkRows(db, [senate, none]);
+    expect(read.get(winBenchmarkGroupKey(senate))).toMatchObject({
+      officeTypeId: 'us-senate',
+      state: null,
+      groupLevel: 'national',
+    });
+    expect(read.has(winBenchmarkGroupKey(none))).toBe(false);
+  });
+});
+
+describe('the money reads', () => {
+  it('three statements for three holders', async () => {
+    const db = getTestDb();
+    const people: Holder[] = [];
+    for (const [index, candidate] of [CANDIDATE_A, CANDIDATE_B, 'H9ZZ00003'].entries()) {
+      const person = await holder(db, `Fixture Holder ${String(index)}`);
+      await insertMoneyPersonCycle(db, { person, coverage: 'covered', campaignReportFiled: true });
+      await insertFinanceFilerLink(db, { person, fecCandidateId: candidate });
+      await spend(db, candidate, 'ie_support', 1_000);
+      people.push(person);
+    }
+    await insertMoneyWinBenchmark(db);
+    const read = (count: number) =>
+      captureStatements(async () => {
+        const rows = await winPathMoneyRows(db, {
+          people: people.slice(0, count).map((p) => ({ personId: p.id, scope: 'federal' })),
+          spendingChannels: SPENDING,
+        });
+        const benchmarks = await winBenchmarkRows(
+          db,
+          people.slice(0, count).map(() => ({
+            scope: 'federal',
+            officeTypeId: 'us-house',
+            state: 'ZZ',
+          })),
+        );
+        return { rows, benchmarks };
+      });
+    const one = await read(1);
+    const three = await read(3);
+    expect(three.statements).toHaveLength(3);
+    expect(one.statements).toHaveLength(3);
+    for (const statement of three.statements) {
+      expect(statement.trimStart().startsWith('/* win-path-money */')).toBe(true);
+    }
+    expect(three.result.rows.cycles).toHaveLength(3);
+    expect(three.result.rows.spending).toHaveLength(3);
+    expect(three.result.benchmarks.size).toBe(1);
+    // Nothing to read sends nothing.
+    const none = await captureStatements(async () => {
+      await winPathMoneyRows(db, { people: [], spendingChannels: SPENDING });
+      await winBenchmarkRows(db, []);
+    });
+    expect(none.statements).toEqual([]);
   });
 });

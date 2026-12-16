@@ -447,3 +447,441 @@ export async function winPathOffices(
   }
   return out;
 }
+
+// The money part (D-943 item 6, D-948): the holders' person-cycles and their spending rows, the
+// office group's win benchmark, the category breakdowns of a period and the state scopes' search
+// pages. Each read is one statement whatever the number of people or groups, none for an empty
+// input; nothing is ordered by an amount (D-948).
+
+/** One person whose money is read, in one money scope. */
+export type WinMoneyPerson = { personId: string; scope: string };
+
+/** A money_person_cycles row as the money part reads it. */
+export type WinPathPersonCycleRow = {
+  personId: string;
+  scope: string;
+  cycle: number;
+  electionId: string | null;
+  candidateIds: string[];
+  campaignReportFiled: boolean;
+  totalReceiptsCents: number | null;
+  typeBreakdown: unknown;
+  individualItemisedCents: number | null;
+  individualUnitemisedCents: number | null;
+  candidateContributionsCents: number | null;
+  candidateLoansCents: number | null;
+  coverage: string;
+  through: string | null;
+  checkedAt: Date;
+};
+
+/** A spending row (L-money-channels SPENDING_CHANNELS) whose subject is the person's linked candidate. */
+export type WinPathSpendingRow = {
+  personId: string;
+  scope: string;
+  cycle: number;
+  key: string;
+  channel: string;
+  entityKey: string;
+  /** The finance link the row was found through. */
+  linkKey: string;
+  amountNetCents: number | null;
+  count: number | null;
+  countKind: string;
+  smallGroup: boolean;
+};
+
+export type WinPathMoneyRows = {
+  /** Newest period first per person and scope. */
+  cycles: WinPathPersonCycleRow[];
+  spending: WinPathSpendingRow[];
+};
+
+/** What winPathMoneyRows reads: the people, and whether their spending rows are read. */
+export type WinPathMoneyQuery = {
+  people: readonly WinMoneyPerson[];
+  /** The spending channels read; [] reads no spending row. */
+  spendingChannels: readonly string[];
+};
+
+type PersonCycleDbRow = {
+  person_id: string;
+  scope: string;
+  cycle: number;
+  election_id: string | null;
+  candidate_ids: string[];
+  campaign_report_filed: boolean;
+  total_receipts_cents: number | string | null;
+  type_breakdown: unknown;
+  individual_itemised_cents: number | string | null;
+  individual_unitemised_cents: number | string | null;
+  candidate_contributions_cents: number | string | null;
+  candidate_loans_cents: number | string | null;
+  coverage: string;
+  through: string | null;
+  checked_at: Date | string;
+};
+
+type SpendingDbRow = {
+  person_id: string;
+  scope: string;
+  cycle: number;
+  key: string;
+  channel: string;
+  entity_key: string;
+  link_key: string;
+  amount_net_cents: number | string | null;
+  count: number | string | null;
+  count_kind: string;
+  small_group: boolean;
+};
+
+function cents(value: number | string | null): number | null {
+  return value === null ? null : Number(value);
+}
+
+/** The people and scopes of a query as two parallel arrays for `unnest`, each pair once. */
+function personScopes(people: readonly WinMoneyPerson[]): { persons: string[]; scopes: string[] } {
+  const seen = new Set<string>();
+  const persons: string[] = [];
+  const scopes: string[] = [];
+  for (const person of people) {
+    const key = `${person.personId}|${person.scope}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      persons.push(person.personId);
+      scopes.push(person.scope);
+    }
+  }
+  return { persons, scopes };
+}
+
+/** Every person-cycle of each person in their scope, newest period first. One statement. */
+async function personCycleRows(
+  db: Db | Tx,
+  people: readonly WinMoneyPerson[],
+): Promise<WinPathPersonCycleRow[]> {
+  const pairs = personScopes(people);
+  if (pairs.persons.length === 0) {
+    return [];
+  }
+  // index: money_person_cycles_person_key
+  const rows = await db.execute<PersonCycleDbRow>(
+    sql`/* win-path-money */
+        with ps as (
+          select * from unnest(${sql.param(pairs.persons)}::uuid[], ${sql.param(pairs.scopes)}::text[])
+            as ps(person_id, scope)
+        )
+        select pc.person_id, pc.scope, pc.cycle, pc.election_id, pc.candidate_ids,
+               pc.campaign_report_filed, pc.total_receipts_cents::float8 as total_receipts_cents,
+               pc.type_breakdown, pc.individual_itemised_cents::float8 as individual_itemised_cents,
+               pc.individual_unitemised_cents::float8 as individual_unitemised_cents,
+               pc.candidate_contributions_cents::float8 as candidate_contributions_cents,
+               pc.candidate_loans_cents::float8 as candidate_loans_cents,
+               pc.coverage, pc.through::text as through, pc.checked_at
+        from ps
+        join money_person_cycles pc on pc.person_id = ps.person_id and pc.scope = ps.scope
+        order by pc.person_id, pc.scope, pc.cycle desc`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    personId: row.person_id,
+    scope: row.scope,
+    cycle: row.cycle,
+    electionId: row.election_id,
+    candidateIds: row.candidate_ids,
+    campaignReportFiled: row.campaign_report_filed,
+    totalReceiptsCents: cents(row.total_receipts_cents),
+    typeBreakdown: row.type_breakdown,
+    individualItemisedCents: cents(row.individual_itemised_cents),
+    individualUnitemisedCents: cents(row.individual_unitemised_cents),
+    candidateContributionsCents: cents(row.candidate_contributions_cents),
+    candidateLoansCents: cents(row.candidate_loans_cents),
+    coverage: row.coverage,
+    through: row.through,
+    checkedAt: instant(row.checked_at),
+  }));
+}
+
+/**
+ * The spending rows of the given channels in every period of each person's scope whose subject is
+ * a candidate the person is linked to (`fec_candidate` finance links), each once per person, with
+ * the key of the first link, by key, it was found through. One statement.
+ */
+async function spendingRows(db: Db | Tx, q: WinPathMoneyQuery): Promise<WinPathSpendingRow[]> {
+  const pairs = personScopes(q.people);
+  if (pairs.persons.length === 0 || q.spendingChannels.length === 0) {
+    return [];
+  }
+  // index: finance_filer_links_person, money_receipts_candidate, donor_entities_pkey
+  const rows = await db.execute<SpendingDbRow>(
+    sql`/* win-path-money */
+        with ps as (
+          select * from unnest(${sql.param(pairs.persons)}::uuid[], ${sql.param(pairs.scopes)}::text[])
+            as ps(person_id, scope)
+        )
+        select distinct on (l.person_id, r.id)
+               l.person_id, r.scope, r.cycle, r.source_key as key, r.channel,
+               e.source_key as entity_key, l.source_key as link_key,
+               r.amount_net_cents::float8 as amount_net_cents, r.count, r.count_kind, r.small_group
+        from ps
+        join finance_filer_links l on l.person_id = ps.person_id and l.scope = ps.scope
+          and l.filer_kind = 'fec_candidate' and l.fec_candidate_id is not null
+        join money_receipts r on r.scope = l.scope and r.cycle = l.cycle
+          and r.candidate_id = l.fec_candidate_id
+          and r.channel = any(${sql.param([...new Set(q.spendingChannels)])}::text[])
+        join donor_entities e on e.id = r.entity_id
+        order by l.person_id, r.id, l.source_key collate "C"`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    personId: row.person_id,
+    scope: row.scope,
+    cycle: row.cycle,
+    key: row.key,
+    channel: row.channel,
+    entityKey: row.entity_key,
+    linkKey: row.link_key,
+    amountNetCents: cents(row.amount_net_cents),
+    count: cents(row.count),
+    countKind: row.count_kind,
+    smallGroup: row.small_group,
+  }));
+}
+
+/**
+ * The money rows of the win path's money part and the card line's money item (D-943, D-948): every
+ * person-cycle of each person in their scope (the service picks the default period, L-money-window)
+ * and the spending rows of the given channels with the person's linked candidate as subject. At
+ * most two statements whatever the number of people; none for an empty query.
+ */
+export async function winPathMoneyRows(
+  db: Db | Tx,
+  q: WinPathMoneyQuery,
+): Promise<WinPathMoneyRows> {
+  const cycles = await personCycleRows(db, q.people);
+  const spending = await spendingRows(db, q);
+  return { cycles, spending };
+}
+
+/** The group of a win benchmark (T-money_win_benchmarks): the money scope, the office type and the office's state. */
+export type WinBenchmarkGroup = { scope: string; officeTypeId: string; state: string };
+
+/** A money_win_benchmarks row as the money part reads it. */
+export type WinBenchmarkRead = {
+  scope: string;
+  officeTypeId: string;
+  state: string | null;
+  cycles: number[];
+  sample: number;
+  medianReceiptsCents: number | null;
+  groupLevel: string;
+  checkedAt: Date;
+};
+
+type BenchmarkDbRow = {
+  n: number | string;
+  scope: string;
+  office_type_id: string;
+  state: string | null;
+  cycles: Array<number | string>;
+  sample: number;
+  median_receipts_cents: number | string | null;
+  group_level: string;
+  checked_at: Date | string;
+};
+
+/** The map key of a benchmark group. */
+export function winBenchmarkGroupKey(group: WinBenchmarkGroup): string {
+  return `${group.scope}|${group.officeTypeId}|${group.state}`;
+}
+
+/**
+ * The benchmark of each group (T-money_win_benchmarks): the state row, else the national row; a row with a
+ * median comes before one without, so a state group under the sample floor falls back to the
+ * national row (PIPE-money-win-benchmarks). A group with neither is left out. One statement.
+ */
+export async function winBenchmarkRows(
+  db: Db | Tx,
+  groups: readonly WinBenchmarkGroup[],
+): Promise<Map<string, WinBenchmarkRead>> {
+  const out = new Map<string, WinBenchmarkRead>();
+  const unique = [...new Map(groups.map((g) => [winBenchmarkGroupKey(g), g])).values()];
+  if (unique.length === 0) {
+    return out;
+  }
+  // index: money_win_benchmarks_group_key
+  const rows = await db.execute<BenchmarkDbRow>(
+    sql`/* win-path-money */
+        with g as (
+          select * from unnest(${sql.param(unique.map((g) => g.scope))}::text[],
+                               ${sql.param(unique.map((g) => g.officeTypeId))}::text[],
+                               ${sql.param(unique.map((g) => g.state))}::text[])
+            with ordinality as g(scope, office_type_id, state, n)
+        )
+        select distinct on (g.n)
+               g.n, b.scope, b.office_type_id, b.state::text as state, b.cycles, b.sample,
+               b.median_receipts_cents::float8 as median_receipts_cents, b.group_level,
+               b.checked_at
+        from g
+        join money_win_benchmarks b on b.scope = g.scope and b.office_type_id = g.office_type_id
+          and (b.state = g.state or b.state is null)
+        order by g.n, b.median_receipts_cents is null, b.state is null`,
+    'objects',
+  );
+  for (const row of rows) {
+    const group = unique[Number(row.n) - 1];
+    if (group === undefined) {
+      continue;
+    }
+    out.set(winBenchmarkGroupKey(group), {
+      scope: row.scope,
+      officeTypeId: row.office_type_id,
+      state: row.state,
+      cycles: row.cycles.map(Number),
+      sample: row.sample,
+      medianReceiptsCents: cents(row.median_receipts_cents),
+      groupLevel: row.group_level,
+      checkedAt: instant(row.checked_at),
+    });
+  }
+  return out;
+}
+
+/** The benchmark of one group (winBenchmarkRows); null when none is stored. */
+export async function winBenchmarkRow(
+  db: Db | Tx,
+  group: WinBenchmarkGroup,
+): Promise<WinBenchmarkRead | null> {
+  return (await winBenchmarkRows(db, [group])).get(winBenchmarkGroupKey(group)) ?? null;
+}
+
+/** One person's period, as winPathIndustryRows reads it. */
+export type WinMoneyPeriodRef = { personId: string; scope: string; cycle: number };
+
+/** One line of a category breakdown, with its category's kind; kind null for a code the scheme lacks. */
+export type WinIndustryLine = { code: string; cents: number; kind: string | null };
+
+/** A money_category_breakdowns row of a person's period (D-946), as the money part reads it. */
+export type WinIndustryRow = {
+  personId: string;
+  scope: string;
+  cycle: number;
+  givers: string;
+  withheld: string | null;
+  baseCents: number | null;
+  /** In the stored order. */
+  lines: WinIndustryLine[];
+  smallerIncludesNotClassified: boolean;
+  notClassifiedCents: number | null;
+  sourceUrl: string;
+  checkedAt: Date;
+};
+
+type IndustryDbRow = {
+  person_id: string;
+  scope: string;
+  cycle: number;
+  givers: string;
+  withheld: string | null;
+  base_cents: number | string | null;
+  lines: unknown;
+  smaller_includes_not_classified: boolean;
+  not_classified_cents: number | string | null;
+  source_url: string;
+  checked_at: Date | string;
+};
+
+function industryLinesOf(stored: unknown): WinIndustryLine[] {
+  if (!Array.isArray(stored)) {
+    return [];
+  }
+  return (stored as unknown[]).flatMap((entry): WinIndustryLine[] => {
+    if (typeof entry !== 'object' || entry === null) {
+      return [];
+    }
+    const { code, cents: amount, kind } = entry as Record<string, unknown>;
+    if (typeof code !== 'string' || typeof amount !== 'number') {
+      return [];
+    }
+    return [{ code, cents: amount, kind: typeof kind === 'string' ? kind : null }];
+  });
+}
+
+/**
+ * The category breakdowns of each person's period (the donor category aggregates, D-946), at most one per
+ * giver kind, individuals first, each line with its category's kind. One statement.
+ */
+export async function winPathIndustryRows(
+  db: Db | Tx,
+  periods: readonly WinMoneyPeriodRef[],
+): Promise<WinIndustryRow[]> {
+  const unique = [
+    ...new Map(periods.map((p) => [`${p.personId}|${p.scope}|${String(p.cycle)}`, p])).values(),
+  ];
+  if (unique.length === 0) {
+    return [];
+  }
+  // index: money_category_breakdowns_person; donor_categories_pkey
+  const rows = await db.execute<IndustryDbRow>(
+    sql`/* win-path-money */
+        with p as (
+          select * from unnest(${sql.param(unique.map((p) => p.personId))}::uuid[],
+                               ${sql.param(unique.map((p) => p.scope))}::text[],
+                               ${sql.param(unique.map((p) => p.cycle))}::int[])
+            as p(person_id, scope, cycle)
+        )
+        select b.person_id, b.scope, b.cycle, b.givers, b.withheld,
+               b.base_cents::float8 as base_cents,
+               coalesce((select jsonb_agg(jsonb_build_object('code', l.v->>'code',
+                                                             'cents', l.v->'cents', 'kind', c.kind)
+                                          order by l.ord)
+                         from jsonb_array_elements(b.lines) with ordinality as l(v, ord)
+                         left join donor_categories c on c.code = l.v->>'code'), '[]'::jsonb) as lines,
+               b.smaller_includes_not_classified,
+               b.not_classified_cents::float8 as not_classified_cents, b.source_url, b.checked_at
+        from p
+        join money_category_breakdowns b on b.person_id = p.person_id and b.scope = p.scope
+          and b.cycle = p.cycle and b.subject_kind = 'person'
+        order by b.person_id, b.scope, b.cycle, b.givers desc, b.source_key collate "C"`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    personId: row.person_id,
+    scope: row.scope,
+    cycle: row.cycle,
+    givers: row.givers,
+    withheld: row.withheld,
+    baseCents: cents(row.base_cents),
+    lines: industryLinesOf(row.lines),
+    smallerIncludesNotClassified: row.smaller_includes_not_classified,
+    notClassifiedCents: cents(row.not_classified_cents),
+    sourceUrl: row.source_url,
+    checkedAt: instant(row.checked_at),
+  }));
+}
+
+/** The search page of each state money scope (money_scopes.state_site_url); a scope with none is left out. One statement. */
+export async function winMoneyScopeSites(
+  db: Db | Tx,
+  scopes: readonly string[],
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const wanted = [...new Set(scopes)];
+  if (wanted.length === 0) {
+    return out;
+  }
+  // index: money_scopes_scope_key
+  const rows = await db.execute<{ scope: string; state_site_url: string | null }>(
+    sql`/* win-path-money */
+        select scope, state_site_url from money_scopes
+        where scope = any(${sql.param(wanted)}::text[])`,
+    'objects',
+  );
+  for (const row of rows) {
+    if (row.state_site_url !== null) {
+      out.set(row.scope, row.state_site_url);
+    }
+  }
+  return out;
+}
