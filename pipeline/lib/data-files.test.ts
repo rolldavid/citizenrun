@@ -188,6 +188,7 @@ describe('the register files', () => {
       'NC',
       'ND',
       'NE',
+      'NH',
       'NJ',
       'NM',
       'NV',

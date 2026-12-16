@@ -184,6 +184,13 @@ import { nePartyPart } from './states/ne/party.ts';
 import { neSchoolsPart } from './states/ne/schools.ts';
 import { neSpecialDistrictsPart } from './states/ne/special-districts.ts';
 import { neStatewidePart } from './states/ne/statewide.ts';
+import { nhCountiesPart } from './states/nh/counties.ts';
+import { nhCourtsPart } from './states/nh/courts.ts';
+import { nhMunicipalPart } from './states/nh/municipal.ts';
+import { nhPartyPart } from './states/nh/party.ts';
+import { nhSchoolsPart } from './states/nh/schools.ts';
+import { nhSpecialDistrictsPart } from './states/nh/special-districts.ts';
+import { nhStatewidePart } from './states/nh/statewide.ts';
 import { njCountiesPart } from './states/nj/counties.ts';
 import { njCourtsPart } from './states/nj/courts.ts';
 import { njMunicipalPart } from './states/nj/municipal.ts';
@@ -307,7 +314,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(49);
+      expect(STATE_MODULES.size).toBe(50);
     });
   });
 
@@ -352,6 +359,7 @@ describe('@citizenrun/rules', () => {
         'NC',
         'ND',
         'NE',
+        'NH',
         'NJ',
         'NM',
         'NV',
@@ -1583,6 +1591,37 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ct_state');
       expect(rules?.trackSets).toContain('ct_state_partisan');
+      expect(entry.rulesFor('PR')).toBeNull();
+    });
+  });
+
+  it('rulesFor returns NH', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('NH');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('NH');
+      expect(STATE_MODULES.get('NH')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...nhStatewidePart.schedules,
+        ...nhCountiesPart.schedules,
+        ...nhMunicipalPart.schedules,
+        ...nhSchoolsPart.schedules,
+        ...nhSpecialDistrictsPart.schedules,
+        ...nhCourtsPart.schedules,
+        ...nhPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...nhStatewidePart.trackSets,
+        ...nhCountiesPart.trackSets,
+        ...nhMunicipalPart.trackSets,
+        ...nhSchoolsPart.trackSets,
+        ...nhSpecialDistrictsPart.trackSets,
+        ...nhCourtsPart.trackSets,
+        ...nhPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('nh_state');
+      expect(rules?.trackSets).toContain('nh_school_declaration');
       expect(entry.rulesFor('PR')).toBeNull();
     });
   });
