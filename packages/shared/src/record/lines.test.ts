@@ -77,6 +77,20 @@ function input(
 
 const YEARS = { firstYear: 2025, lastYear: 2026 };
 
+/** An earlier office as the service builds it from the membership. */
+const PRIOR = { officeTitle: 'State senator', fromYear: 2019, toYear: 2024 };
+
+/** A `prior_office_votes` family of the votes, in the earlier body. */
+function prior(
+  specs: readonly VoteSpec[],
+  extra: Partial<Pick<FamilyLinesInput, 'notVoting' | 'relatedRows'>> = {},
+): FamilyLinesInput {
+  return {
+    ...input(specs, PLAIN, 'Fixture Senate', { ...extra, kind: 'prior_office_votes' }),
+    priorOffice: PRIOR,
+  };
+}
+
 describe('familyLines: the six members', () => {
   it('the senator who forced the arms-sale votes', () => {
     const lines = familyLines(
@@ -289,11 +303,145 @@ describe('familyLines: the other cases', () => {
     ).toEqual([{ template: 'record.sponsored', values: { count: 2, phrase: PLAIN.reverse } }]);
   });
 
-  it('a prior-office claim throws RangeError', () => {
+  it('a prior office family reads "As a state senator"', () => {
+    const family = prior([
+      ...repeat(6, { yesMeans: 'advances', vote: 'yes', bodyPassed: true }),
+      { yesMeans: 'advances', vote: 'no', bodyPassed: true },
+    ]);
+    expect(familyLines(family)).toEqual([
+      {
+        template: 'record.prior_office',
+        values: {
+          office: 'State senator',
+          fromYear: 2019,
+          toYear: 2024,
+          x: 6,
+          count: 7,
+          phrase: PLAIN.effect,
+        },
+      },
+      { template: 'record.body_line', values: { body: 'Fixture Senate', j: 7, count: 7 } },
+    ]);
+    expect(sideRule(family)).toBeNull();
+  });
+
+  it('a prior office family with both directions has the side line', () => {
+    const family = prior([
+      ...repeat(3, { yesMeans: 'advances', vote: 'yes' }),
+      { yesMeans: 'reverses', vote: 'no', fastTrack: true },
+    ]);
+    expect(familyLines(family)).toEqual([
+      {
+        template: 'record.prior_office',
+        values: {
+          office: 'State senator',
+          fromYear: 2019,
+          toYear: 2024,
+          x: 3,
+          count: 3,
+          phrase: PLAIN.effect,
+        },
+      },
+      { template: 'record.body_line', values: { body: 'Fixture Senate', j: 0, count: 3 } },
+      {
+        template: 'record.prior_office',
+        values: {
+          office: 'State senator',
+          fromYear: 2019,
+          toYear: 2024,
+          x: 0,
+          count: 1,
+          phrase: PLAIN.reverse,
+        },
+      },
+      { template: 'record.fast_track_note', values: { count: 1 } },
+      { template: 'record.body_line', values: { body: 'Fixture Senate', j: 0, count: 1 } },
+      { template: 'record.side_line', values: { k: 4, count: 4, outcome: PLAIN.outcome } },
+      { template: 'record.too_few', values: {} },
+    ]);
+    expect(sideRule(family)?.template).toBe('record.side_rule');
+  });
+
+  it('a prior office family of two votes reads one_or_two', () => {
+    expect(
+      familyLines(prior(repeat(2, { yesMeans: 'advances', vote: 'yes' }), { notVoting: 1 })),
+    ).toEqual([
+      { template: 'record.one_or_two', values: { count: 2 } },
+      { template: 'record.absences', values: { count: 1 } },
+    ]);
+    expect(familyLines(prior([], { relatedRows: 2 }))).toEqual([
+      { template: 'record.listed_only', values: { count: 2 } },
+    ]);
+  });
+
+  it('a prior office family with a category shows it', () => {
+    const family = prior(repeat(6, { yesMeans: 'advances', vote: 'yes' }));
+    expect(family.counts.category).toBe('mostly_for');
+    expect(templates(family)).toEqual([
+      'record.prior_office',
+      'record.body_line',
+      'record.side_line',
+      'record.category_for',
+    ]);
+  });
+
+  it('a prior office family without its office throws', () => {
     const family = input(repeat(3, { yesMeans: 'advances', vote: 'yes' }), PLAIN, 'House', {
       kind: 'prior_office_votes',
     });
-    expect(() => familyLines(family)).toThrow(new RangeError('prior office lines are not built'));
+    expect(() => familyLines(family)).toThrow(RangeError);
+    expect(() => sideRule(family)).toThrow(RangeError);
+  });
+
+  it('a votes family is unchanged', () => {
+    // The office given to a votes family is never read: only an earlier office's family uses it.
+    const votesFamily = {
+      ...input(repeat(3, { yesMeans: 'advances', vote: 'yes' }), PLAIN, 'House'),
+      priorOffice: PRIOR,
+    };
+    expect(templates(votesFamily)).toEqual([
+      'record.all_for',
+      'record.body_line',
+      'record.too_few',
+    ]);
+    for (let n = 1; n <= 6; n += 1) {
+      const member = appendixMember(n);
+      expect(
+        familyLines({
+          kind: 'votes',
+          counts: countClaim(member.evidence, 'votes'),
+          notVoting: member.notVoting,
+          relatedRows: member.relatedRows,
+          phrases: member.phrases,
+          bodyName: member.bodyName,
+          priorOffice: PRIOR,
+        }),
+      ).toEqual(
+        familyLines({
+          kind: 'votes',
+          counts: countClaim(member.evidence, 'votes'),
+          notVoting: member.notVoting,
+          relatedRows: member.relatedRows,
+          phrases: member.phrases,
+          bodyName: member.bodyName,
+          priorOffice: null,
+        }),
+      );
+    }
+  });
+
+  it('a prior office line renders through the catalog', () => {
+    const family = prior([
+      ...repeat(6, { yesMeans: 'advances', vote: 'yes' }),
+      { yesMeans: 'advances', vote: 'no' },
+    ]);
+    const [first] = familyLines({
+      ...family,
+      priorOffice: { ...PRIOR, officeTitle: 'state senator' },
+    });
+    expect(english(first === undefined ? [] : [first])).toEqual([
+      'As a state senator (2019 to 2024): voted for 6 of 7 contested measures that would fixture effect.',
+    ]);
   });
 
   it('every line carries exactly its template values', () => {

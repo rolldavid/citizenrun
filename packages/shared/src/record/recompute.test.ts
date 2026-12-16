@@ -241,6 +241,46 @@ describe('recomputeClaim', () => {
     expect(result.heldCount).toBe(6);
   });
 
+  it('a prior office claim recomputes like a votes claim', () => {
+    // Six advances, all yes, counted in an earlier office.
+    const member = appendixMember(3);
+    const earlier = { ...claimOf(member), kind: 'prior_office_votes' as const };
+    expect(recomputeClaim(earlier, NONE).counts).toEqual(
+      recomputeClaim(claimOf(member), NONE).counts,
+    );
+    expect(recomputeClaim(earlier, NONE).counts.category).toBe('mostly_for');
+    const minusTwo = recomputeClaim(earlier, {
+      ...NONE,
+      heldMeasures: new Set([vote(member, 0).measureKey, vote(member, 1).measureKey]),
+    });
+    expect(minusTwo.counts.mCounted).toBe(4);
+    expect(minusTwo.counts.category).toBeNull();
+    expect(minusTwo.heldCount).toBe(2);
+    expect(minusTwo).toEqual(
+      recomputeClaim(claimOf(member), {
+        ...NONE,
+        heldMeasures: new Set([vote(member, 0).measureKey, vote(member, 1).measureKey]),
+      }),
+    );
+  });
+
+  it('a prior office claim keeps its kind', () => {
+    // The counts are those of the kind: a sponsorship claim of the same evidence has no category.
+    const member = appendixMember(3);
+    const earlier = recomputeClaim({ ...claimOf(member), kind: 'prior_office_votes' }, NONE);
+    expect(earlier.counts).toEqual(countClaim(member.evidence, 'prior_office_votes'));
+    expect(earlier.counts.category).toBe('mostly_for');
+    const held = recomputeClaim(
+      { ...claimOf(member), kind: 'prior_office_votes' },
+      { ...NONE, heldClaims: new Set([member.claimKey]) },
+    );
+    expect(held.counts).toEqual(countClaim([], 'prior_office_votes'));
+    expect(held.underReview).toBe(true);
+    expect(
+      recomputeClaim({ ...claimOf(member), kind: 'sponsorship' }, NONE).counts.category,
+    ).toBeNull();
+  });
+
   it.each(APPENDIX_MEMBERS.map((member) => [member.name, member] as const))(
     "parity: with no change the counts equal the appendix's (%s)",
     (_name, member) => {

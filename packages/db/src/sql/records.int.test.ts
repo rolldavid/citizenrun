@@ -30,8 +30,11 @@ import {
   bodyMembers,
   candidacyBodiesOf,
   claimsWithEvidence,
+  fixedCandidacyOfficesOf,
+  fixedSeatOfficesOf,
   issueFamilies,
   personLabelledVotes,
+  priorMembershipsOf,
   recordBodies,
   seatBodiesOf,
 } from './records.ts';
@@ -557,5 +560,202 @@ describe('claims and families', () => {
       version: '2026.1',
     });
     expect(typeof families[0]?.issueSort).toBe('number');
+  });
+});
+
+/** The fixed types the tests pass, as the service passes the constant's non-null keys. */
+const FIXED = ['county-clerk', 'governor', 'school-board', 'sheriff'];
+
+/** A person with a filed candidacy for a new office of the type, on the date. */
+async function candidacyFor(
+  db: Db,
+  personId: string,
+  officeTypeId: string,
+  electionDate: string,
+): Promise<string> {
+  const office = await insertOffice(db, { officeTypeId });
+  const election = await insertElection(db, { officeId: office.id, electionDate });
+  await insertCandidacy(db, { personId, electionId: election.id });
+  return office.id;
+}
+
+describe('offices with no body and earlier offices', () => {
+  it("a sheriff's seat is a fixed office", async () => {
+    const db = getTestDb();
+    const sheriff = await seated(db, 'sheriff');
+    expect(await fixedSeatOfficesOf(db, [sheriff.personId], FIXED)).toEqual([
+      {
+        personId: sheriff.personId,
+        officeId: sheriff.officeId,
+        officeTypeId: 'sheriff',
+        state: 'ZZ',
+      },
+    ]);
+    // A type not passed is not read.
+    expect(await fixedSeatOfficesOf(db, [sheriff.personId], ['governor'])).toEqual([]);
+  });
+
+  it('a seat in an office a body covers is not a fixed office', async () => {
+    const db = getTestDb();
+    const city = await insertJurisdiction(db, { kind: 'city' });
+    await insertRecordBody(db, {
+      tier: 'local',
+      jurisdictionId: city.id,
+      legistarClient: 'fixture-city',
+      sourceKey: 'legistar:fixture-city',
+      officeTypeIds: ['school-board'],
+      coverage: 'documents_only',
+    });
+    const covered = await seated(db, 'school-board', { jurisdictionId: city.id });
+    const uncovered = await seated(db, 'school-board');
+    const rows = await fixedSeatOfficesOf(db, [covered.personId, uncovered.personId], FIXED);
+    expect(rows.map((row) => row.personId)).toEqual([uncovered.personId]);
+  });
+
+  it('an ended seat is not a fixed office', async () => {
+    const db = getTestDb();
+    const former = await seated(db, 'sheriff', { until: '2024-12-31' });
+    expect(await fixedSeatOfficesOf(db, [former.personId], FIXED)).toEqual([]);
+  });
+
+  it('fixed seats come by office type id, then office id', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const sheriffOffice = await insertOffice(db, { officeTypeId: 'sheriff' });
+    const boardOffice = await insertOffice(db, { officeTypeId: 'school-board' });
+    await insertOfficeholder(db, { personId: person.id, officeId: sheriffOffice.id });
+    await insertOfficeholder(db, { personId: person.id, officeId: boardOffice.id });
+    const rows = await fixedSeatOfficesOf(db, [person.id], FIXED);
+    expect(rows.map((row) => row.officeTypeId)).toEqual(['school-board', 'sheriff']);
+  });
+
+  it('the newest candidacy decides the fixed office', async () => {
+    const db = getTestDb();
+    const switched = await insertPerson(db);
+    await candidacyFor(db, switched.id, 'county-clerk', '2024-11-05');
+    await candidacyFor(db, switched.id, 'mayor', '2026-11-03');
+    const clerk = await insertPerson(db);
+    const clerkOffice = await candidacyFor(db, clerk.id, 'county-clerk', '2026-11-03');
+    expect(await fixedCandidacyOfficesOf(db, [switched.id, clerk.id], FIXED)).toEqual([
+      { personId: clerk.id, officeId: clerkOffice, officeTypeId: 'county-clerk', state: 'ZZ' },
+    ]);
+  });
+
+  it('ended memberships come newest first with the office type name', async () => {
+    const db = getTestDb();
+    const person = refOf(await insertPerson(db));
+    const senate = refOf(
+      await insertRecordBody(db, { sourceKey: 'zz-senate', officeTypeIds: ['state-senate'] }),
+    );
+    const house = refOf(await insertRecordBody(db, { sourceKey: 'zz-house' }));
+    const senateOffice = await insertOffice(db, { officeTypeId: 'state-senate' });
+    const houseOffice = await insertOffice(db, { officeTypeId: 'state-house' });
+    await insertRecordBodyMember(db, {
+      body: house,
+      person,
+      officeId: houseOffice.id,
+      firstDay: '2013-01-09',
+      lastDay: '2018-12-31',
+      isCurrent: false,
+    });
+    await insertRecordBodyMember(db, {
+      body: senate,
+      person,
+      officeId: senateOffice.id,
+      firstDay: '2019-01-14',
+      lastDay: '2024-12-31',
+      isCurrent: false,
+      rollCallsInService: 10,
+      rollCallsLinked: 10,
+      votesCast: 9,
+    });
+    expect(await priorMembershipsOf(db, [person.id])).toEqual([
+      {
+        bodyId: senate.id,
+        personId: person.id,
+        firstDay: '2019-01-14',
+        lastDay: '2024-12-31',
+        isCurrent: false,
+        rollCallsInService: 10,
+        rollCallsLinked: 10,
+        complete: true,
+        votesCast: 9,
+        officeTypeName: 'State senator',
+      },
+      expect.objectContaining({ bodyId: house.id, lastDay: '2018-12-31' }),
+    ]);
+  });
+
+  it("a membership with no office takes the body's first type's name", async () => {
+    const db = getTestDb();
+    const person = refOf(await insertPerson(db));
+    const senate = refOf(
+      await insertRecordBody(db, {
+        sourceKey: 'zz-senate',
+        officeTypeIds: ['state-senate', 'state-house'],
+      }),
+    );
+    await insertRecordBodyMember(db, {
+      body: senate,
+      person,
+      firstDay: '2019-01-14',
+      lastDay: '2024-12-31',
+      isCurrent: false,
+    });
+    const [row] = await priorMembershipsOf(db, [person.id]);
+    expect(row?.officeTypeName).toBe('State senator');
+  });
+
+  it('a current membership is not an earlier one', async () => {
+    const db = getTestDb();
+    const person = refOf(await insertPerson(db));
+    await insertRecordBodyMember(db, { body: refOf(await insertRecordBody(db)), person });
+    // A retired body's membership is not read either.
+    await insertRecordBodyMember(db, {
+      body: refOf(await insertRecordBody(db, { retiredAt: new Date('2026-01-01T00:00:00.000Z') })),
+      person,
+      firstDay: '2019-01-14',
+      lastDay: '2024-12-31',
+      isCurrent: false,
+    });
+    expect(await priorMembershipsOf(db, [person.id])).toEqual([]);
+  });
+
+  it('fifty people cost one statement per function', async () => {
+    const db = getTestDb();
+    const body = refOf(await insertRecordBody(db, { sourceKey: 'zz-senate' }));
+    const ids: string[] = [];
+    for (let i = 0; i < 50; i += 1) {
+      if (i % 2 === 0) {
+        ids.push((await seated(db, 'sheriff')).personId);
+      } else {
+        const person = refOf(await insertPerson(db));
+        ids.push(person.id);
+        await candidacyFor(db, person.id, 'county-clerk', '2026-11-03');
+        await insertRecordBodyMember(db, {
+          body,
+          person,
+          firstDay: '2019-01-14',
+          lastDay: '2024-12-31',
+          isCurrent: false,
+        });
+      }
+    }
+    const seats = await captureStatements(() => fixedSeatOfficesOf(db, ids, FIXED));
+    const candidacies = await captureStatements(() => fixedCandidacyOfficesOf(db, ids, FIXED));
+    const earlier = await captureStatements(() => priorMembershipsOf(db, ids));
+    expect(seats.result).toHaveLength(25);
+    expect(candidacies.result).toHaveLength(25);
+    expect(earlier.result).toHaveLength(25);
+    for (const run of [seats, candidacies, earlier]) {
+      expect(run.statements).toHaveLength(1);
+    }
+    const empty = await captureStatements(async () => {
+      expect(await fixedSeatOfficesOf(db, [], FIXED)).toEqual([]);
+      expect(await fixedSeatOfficesOf(db, ids, [])).toEqual([]);
+      expect(await fixedCandidacyOfficesOf(db, [], FIXED)).toEqual([]);
+      expect(await priorMembershipsOf(db, [])).toEqual([]);
+    });
+    expect(empty.statements).toHaveLength(0);
   });
 });

@@ -19,10 +19,14 @@ import {
 } from '../../services/funding/testing/routes.ts';
 import { resetRecordContextCache } from '../../services/records/context.ts';
 import {
+  insertM16RecordFixture,
   insertRecordFixture,
   turnRecordSwitches,
 } from '../../services/records/testing/record-fixture.ts';
-import type { RecordFixture } from '../../services/records/testing/record-fixture.ts';
+import type {
+  M16RecordFixture,
+  RecordFixture,
+} from '../../services/records/testing/record-fixture.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
@@ -58,7 +62,6 @@ beforeEach(async () => {
   // The scope rules are cached per database handle, which the suites of this file share.
   resetRecordContextCache();
   earlyInMinute(testApp);
-  f = await insertRecordFixture(testApp.deps.db);
 });
 
 async function turnOn(): Promise<void> {
@@ -98,6 +101,10 @@ function rule(kind: string, counted: boolean, fastTrackStatute: string | null = 
 }
 
 describe('GET /v1/rubric', () => {
+  beforeEach(async () => {
+    f = await insertRecordFixture(testApp.deps.db);
+  });
+
   it('ok', async () => {
     await turnOn();
     const body = await rubric();
@@ -278,5 +285,51 @@ describe('GET /v1/rubric', () => {
       ['warn', 'nc-senate'],
       ['warn', 'nc-house'],
     ]);
+  });
+});
+
+describe('GET /v1/rubric: local bodies', () => {
+  let m: M16RecordFixture;
+
+  beforeEach(async () => {
+    m = await insertM16RecordFixture(testApp.deps.db);
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
+      records: true,
+      directions: ['US', 'ZZ'],
+      lists: { US: 'on', ZZ: 'on' },
+    });
+  });
+
+  function missingRules(): unknown[][] {
+    return testApp.logs
+      .filter((line) => line.parsed['event'] === 'record.motion_rules_missing')
+      .map((line) => [line.parsed['level'], line.parsed['bodyKey']]);
+  }
+
+  it('a local body (two never-counted rows, version null) is left out without a warning', async () => {
+    const [stored] = await testApp.deps.db.execute<{
+      stage: string;
+      motion_rules: unknown;
+      motion_rules_version: string | null;
+    }>(
+      sql`select stage, motion_rules, motion_rules_version from record_bodies
+          where source_key = ${m.localBodyKey}`,
+      'objects',
+    );
+    expect(stored?.stage).toBe('listed');
+    expect(stored?.motion_rules).toHaveLength(2);
+    expect(stored?.motion_rules_version).toBeNull();
+    const body = await rubric();
+    expect(body.motionRules.map((rules) => rules.bodyKey)).toEqual(['us-house', 'zz-senate']);
+    expect(missingRules()).toEqual([]);
+  });
+
+  it('a state body with no motion rules still warns', async () => {
+    await testApp.deps.db.execute(
+      sql`update record_bodies set motion_rules = null where source_key = ${m.earlierBodyKey}`,
+    );
+    const body = await rubric();
+    expect(body.motionRules.map((rules) => rules.bodyKey)).toEqual(['us-house']);
+    expect(missingRules()).toEqual([['warn', 'zz-senate']]);
   });
 });
