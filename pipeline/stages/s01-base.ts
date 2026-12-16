@@ -540,7 +540,8 @@ function vtdCounties(vtds: readonly VtdFeature[]): VtdCountyRow[] {
  * PIPE-precincts in stage 1: for a state of data/precinct-rollout.yaml, its actual 2020 voting
  * districts as exact districts (population by the block assignment join), their geometry rows
  * (PIPE-geometry), then the VEST 2020 comparison over the districts that have one. Null for a state
- * outside the rollout, and for one the VTD20 folder lists no file for.
+ * outside the rollout, and for one the VTD20 folder lists no file for. A voting district left
+ * without a valid shape holds the state's: no districts, a passing check that names them.
  */
 export async function votingDistrictLayer(
   ctx: RunContext,
@@ -592,15 +593,34 @@ export async function votingDistrictLayer(
   }
   invalid.sort(byteOrder);
   const [layerCheck] = shaped.checks;
-  const check = {
-    passed: (layerCheck?.passed ?? true) && invalid.length === 0,
-    detail:
-      invalid.length === 0
-        ? (layerCheck?.detail ?? '')
-        : `${layerCheck?.detail ?? ''}; ${String(invalid.length)} without a shape: ${invalid
-            .slice(0, INVALID_DETAIL_KEYS)
-            .join(', ')}`,
-  };
+  const used: [string, string][] = [
+    [VTD_DATASET, VTD_EDITION],
+    [BAF_DATASET, VTD_EDITION],
+  ];
+  if (invalid.length > 0 || layerCheck?.passed === false) {
+    // A voting district without a valid shape holds the state's voting districts back, and so its
+    // precinct seats (stage 4 keeps every county's stand-in), rather than failing geometry_valid
+    // and with it the national bundle. The check passes and says so.
+    ctx.log.warn('vtd.held', { state, invalid: invalid.length });
+    return {
+      districts: [],
+      geometry: [],
+      counties: vtdCounties(vtds),
+      counters: { ...made.counters },
+      check: {
+        passed: true,
+        detail:
+          `held: ${layerCheck?.detail ?? ''}` +
+          (invalid.length === 0
+            ? ''
+            : `; ${String(invalid.length)} without a shape: ${invalid
+                .slice(0, INVALID_DETAIL_KEYS)
+                .join(', ')}`),
+      },
+      used,
+    };
+  }
+  const check = { passed: true, detail: layerCheck?.detail ?? '' };
 
   // The comparison after geometry: the lookup shape of every district kept.
   const compared = await (opts.compare ?? compareStateWithVest)(
@@ -612,10 +632,6 @@ export async function votingDistrictLayer(
     })),
   );
   const counters: Record<string, number> = { ...made.counters };
-  const used: [string, string][] = [
-    [VTD_DATASET, VTD_EDITION],
-    [BAF_DATASET, VTD_EDITION],
-  ];
   if (compared.status === 'compared') {
     Object.assign(counters, compared.counters);
     used.push([VEST_DATASET, compared.edition]);

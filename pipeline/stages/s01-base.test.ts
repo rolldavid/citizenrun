@@ -86,8 +86,10 @@ import {
 import {
   FIXTURE_BLOCKS,
   bafZipBytes,
+  fixtureLayer,
   vtdZipBytes,
 } from '../sources/__fixtures__/tiger-vtd/zz-vtd-zips.ts';
+import type { FixtureLayer } from '../sources/__fixtures__/tiger-vtd/zz-vtd-zips.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import { BAF_ROOT, VTD_ROOT } from '../sources/tiger-vtd.ts';
 import type { VtdShape } from './base/vtd-compare.ts';
@@ -1548,8 +1550,8 @@ describe('stage 1: voting districts', () => {
     ],
   ];
 
-  async function run(rollout: readonly string[]) {
-    const vtd = await vtdZipBytes();
+  async function run(rollout: readonly string[], vtdLayer?: FixtureLayer) {
+    const vtd = await vtdZipBytes(vtdLayer);
     const baf = await bafZipBytes();
     const listing =
       '<html><body><a href="tl_2020_46_vtd20.zip">tl_2020_46_vtd20.zip</a></body></html>';
@@ -1663,6 +1665,27 @@ describe('stage 1: voting districts', () => {
       ['tiger-baf2020', '2020'],
       ['vest', '2021-06-01'],
     ]);
+  });
+
+  it('a voting district left without a shape holds the state back, not the bundle', async () => {
+    // Fixture Second County's actual district comes with no shape.
+    const shapeless = await fixtureLayer();
+    for (const feature of shapeless.features) {
+      if (feature.properties['GEOID20'] === '99003000001') feature.geometry = null;
+    }
+    const { layer, compared } = await run(['SD'], shapeless);
+    if (layer === null) throw new Error('SD is in the rollout');
+    expect(layer.districts).toEqual([]);
+    expect(layer.geometry).toEqual([]);
+    expect(layer.check.passed).toBe(true);
+    expect(layer.check.detail).toMatch(/^held: .*tiger:vtd:99003000001/);
+    expect(compared).toEqual([]);
+    // The file's counts stay; with no district, stage 4 keeps every county's stand-in.
+    expect(layer.counters).toEqual({
+      'vtd:actual': 3,
+      'vtd:pseudo': 1,
+      'vtd:counties_all_actual': 1,
+    });
   });
 
   it('a state outside the rollout does not', async () => {
