@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useMe, writeMeToCache } from '@/features/system';
 import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
+import type { Outcome } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
-import { updateTagPolicy } from '../data/profile-requests';
+import { updatePersonalize, updateTagPolicy } from '../data/profile-requests';
 
 import type { SettingsPrivacyViewModel } from './settings-privacy.types';
 
@@ -27,13 +28,15 @@ export function useSettingsPrivacyViewModel(): SettingsPrivacyViewModel {
     };
   }, []);
 
-  const onSetTagPolicy = (p: Me['tagPolicy']): void => {
-    // Offline is also the stale state: nothing is written
-    if (!online || busy.current || me === null || p === me.tagPolicy) return;
+  // One E-ME-02 at a time; Me changes only when the server answers (00 section 8.7)
+  const save = (
+    control: NonNullable<PrivacyData['saving']>,
+    request: () => Promise<Outcome<Me>>,
+  ): void => {
     busy.current = true;
-    setSaving('tagPolicy');
+    setSaving(control);
     setErrorCode(null);
-    void updateTagPolicy(p).then((outcome) => {
+    void request().then((outcome) => {
       busy.current = false;
       if (outcome.ok) writeMeToCache(queryClient.get(), outcome.value);
       if (!mounted.current) return;
@@ -42,9 +45,20 @@ export function useSettingsPrivacyViewModel(): SettingsPrivacyViewModel {
     });
   };
 
+  const onSetTagPolicy = (p: Me['tagPolicy']): void => {
+    // Offline is also the stale state: nothing is written
+    if (!online || busy.current || me === null || p === me.tagPolicy) return;
+    save('tagPolicy', () => updateTagPolicy(p));
+  };
+
+  const onSetPersonalize = (on: boolean): void => {
+    if (!online || busy.current || me === null || on === me.personalize) return;
+    save('personalize', () => updatePersonalize(on));
+  };
+
   const view = viewStateOf<PrivacyData | null>(
     [source],
-    () => (me === null ? null : { me, saving, errorCode, onSetTagPolicy }),
+    () => (me === null ? null : { me, saving, errorCode, onSetTagPolicy, onSetPersonalize }),
     online,
   );
   if (view.status !== 'ready') {

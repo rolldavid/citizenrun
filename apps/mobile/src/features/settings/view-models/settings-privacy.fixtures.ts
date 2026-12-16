@@ -19,6 +19,7 @@ function readyWith(
       saving: null,
       errorCode: null,
       onSetTagPolicy: noop,
+      onSetPersonalize: noop,
       ...rest,
     },
     refreshing: false,
@@ -42,6 +43,16 @@ export const privacyTagsSaving = readyWith({
 export const privacySaveFailed = readyWith({
   me: { tagPolicy: 'following' },
   errorCode: 'unavailable',
+}) satisfies SettingsPrivacyViewModel;
+
+// Personalization off: the feed uses only the viewer's issues and location (INV-20)
+export const privacyPersonalizeOff = readyWith({
+  me: { personalize: false },
+}) satisfies SettingsPrivacyViewModel;
+
+export const privacyPersonalizeSaving = readyWith({
+  me: { personalize: true },
+  saving: 'personalize',
 }) satisfies SettingsPrivacyViewModel;
 
 export const privacyLoading = { status: 'loading' } satisfies SettingsPrivacyViewModel;

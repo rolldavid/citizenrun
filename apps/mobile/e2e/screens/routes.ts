@@ -6141,6 +6141,17 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/settings-privacy/privacySaveFailed',
     auth: 'none',
   },
+  // Personalize my feed.
+  {
+    id: 'settings-privacy-privacy-personalize-off',
+    path: '/dev/screens/settings-privacy/privacyPersonalizeOff',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-personalize-saving',
+    path: '/dev/screens/settings-privacy/privacyPersonalizeSaving',
+    auth: 'none',
+  },
   // The profile form's refusals.
   {
     id: 'settings-profile-profile-edit-bio-held',
