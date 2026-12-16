@@ -1,0 +1,25 @@
+{
+  "state": "DE",
+  "counties": [
+    "10001",
+    "10003",
+    "10005"
+  ],
+  "captured_at": "2026-12-16T07:04:28.196Z",
+  "stage1_finished_at": "2026-12-14T04:59:52.791Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 15,
+    "districts": 18,
+    "district_fallbacks": 14,
+    "geometry": 18,
+    "listing": 14,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 14 special districts chosen by PID6 in the three counties: units of every block of the fragment.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}
