@@ -14,6 +14,7 @@ import type {
 import { citedMeta } from '../../templates/output.ts';
 import type { OfficeEntry, PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { GeometryInputMissing } from '../shared/geometry-rows.ts';
+import { patternMatches } from './match.ts';
 import { appliesTo, entryOffices } from './offices.ts';
 import type { DraftOffice, EntryTarget, OfficeContext } from './offices.ts';
 import {
@@ -91,6 +92,20 @@ function precinctSeats(
   return { seats: stated, meta, templateSeats: meta.confidence === 'medium' ? stated : null };
 }
 
+/**
+ * Whether the template marks the entry as elected precinct by precinct in the party jurisdiction
+ * `name` (`per_precinct`: true, or a name pattern the name matches).
+ */
+function electedPerPrecinct(entry: OfficeEntry, path: string, name: string): boolean {
+  const flag = entry.per_precinct;
+  if (flag === undefined) {
+    return false;
+  }
+  return (
+    flag === true || patternMatches(flag.name_pattern, name, `${path}.per_precinct.name_pattern`)
+  );
+}
+
 /** A precinct office from the draft entryOffices made on a voting district's target. */
 function precinctDraft(
   draft: DraftOffice,
@@ -118,9 +133,9 @@ function precinctDraft(
  * The party jurisdictions, districts, fallback and geometry rows and offices of the state, for each
  * `tiger:county:` district (by key) and each party of the template, in that order. None when the
  * template's selection is `none`. With `vtd` and `rollout` in a primary-ballot precinct state, each
- * `party-precinct-committee` entry of a county whose voting districts are all actual makes one office
- * per voting district (by key) in place of its county stand-in, which goes to `standIns`; every other
- * entry and county is as without them.
+ * `party-precinct-committee` entry marked `per_precinct` of a county whose voting districts are all
+ * actual makes one office per voting district (by key) in place of its county stand-in, which goes
+ * to `standIns`; every other entry and county is as without them.
  */
 export async function partyCommittees(input: {
   readonly template: StateTemplate;
@@ -234,7 +249,13 @@ export async function partyCommittees(input: {
         const made = entryOffices(input.template, entry, path, target, input.ctx, {
           atLargeOnly: true,
         });
-        if (vtds.length === 0 || entry.office_type !== PRECINCT_OFFICE_TYPE) {
+        // Only an entry the template marks as elected precinct by precinct: a convention delegate
+        // or a committee member elected by ward or township keeps its one office per county.
+        if (
+          vtds.length === 0 ||
+          entry.office_type !== PRECINCT_OFFICE_TYPE ||
+          !electedPerPrecinct(entry, path, name)
+        ) {
           out.drafts.push(...made.drafts);
           return;
         }

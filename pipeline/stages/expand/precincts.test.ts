@@ -380,6 +380,56 @@ describe('partyCommittees with voting districts', () => {
     );
   });
 
+  it('only an entry marked per precinct is made per voting district', async () => {
+    // A convention delegate typed as a precinct committee seat but elected by county, as South
+    // Dakota's state convention delegates are: no per_precinct, so one office per county and party.
+    const withDelegate = (t: StateTemplate) => {
+      const entry = structuredClone(precinctEntry(t));
+      delete entry.per_precinct;
+      t.party_committee.offices.push({
+        ...entry,
+        key: 'state-convention-delegate',
+        title: '{jurisdiction} Delegate to the State Convention',
+      });
+    };
+    const delegates = (r: PartyCommittees) =>
+      r.drafts.filter((d) => d.office.title.includes('Delegate'));
+    const county = await run({ edit: withDelegate });
+    const got = await run({ edit: withDelegate, vtd: ALL_ACTUAL, rollout: true });
+    expect(delegates(county)).toHaveLength(6);
+    expect(delegates(got)).toEqual(delegates(county));
+    expect(delegates(got).every((d) => d.office.district_key.startsWith('county_approx:'))).toBe(
+      true,
+    );
+    expect(got.standIns.some((d) => d.office.title.includes('Delegate'))).toBe(false);
+    // The marked entry still makes its precinct offices: two counties' three voting districts, by party.
+    expect(got.drafts.filter((d) => d.ramp === 'precinct')).toHaveLength(6);
+    // A name pattern keeps a county electing by ward or township on its county office, as Ohio's
+    // Franklin County: Fixture County stays one office per party, Fixture Second County is by precinct.
+    const notFixtureCounty = (t: StateTemplate) => {
+      precinctEntry(t).per_precinct = { name_pattern: '^(?!Fixture County )' };
+    };
+    const narrowed = await run({ edit: notFixtureCounty, vtd: ALL_ACTUAL, rollout: true });
+    expect(
+      narrowed.drafts.filter((d) => d.ramp === 'precinct').map((d) => d.office.district_key),
+    ).toEqual(['tiger:vtd:99003000001', 'tiger:vtd:99003000001']);
+    expect(
+      narrowed.drafts
+        .filter((d) => d.office.jurisdiction_key.includes(':99001:'))
+        .map((d) => [d.office.district_key, d.ramp]),
+    ).toEqual([
+      ['county_approx:party:ZZ:99001:democratic', undefined],
+      ['county_approx:party:ZZ:99001:republican', undefined],
+    ]);
+    // With no entry marked, a rollout county is its county form.
+    const unmarked = (t: StateTemplate) => {
+      delete precinctEntry(t).per_precinct;
+    };
+    expect(await run({ edit: unmarked, vtd: ALL_ACTUAL, rollout: true })).toEqual(
+      await run({ edit: unmarked }),
+    );
+  });
+
   it('no rollout, no change', async () => {
     const county = await run();
     expect(county.standIns).toEqual([]);
