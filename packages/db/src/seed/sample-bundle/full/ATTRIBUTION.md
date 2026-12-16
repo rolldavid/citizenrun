@@ -1,6 +1,6 @@
 # Data attribution
 
-CitizenRun data bundle 20261201T120754Z-full, built 2026-12-01.
+CitizenRun data bundle 20261209T212441Z-full, built 2026-12-09.
 
 The compiled data in this bundle is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode. The legal code is also in the file data/LICENSE of the source repository.
 
@@ -12,13 +12,22 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - U.S. Census Bureau. Annual Survey of School System Finances, 2024, unit file elsec24t.xlsx, edition 2024, downloaded 2026-11-26. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/programs-surveys/school-finances/tables/2024/secondary-education-finance/elsec24t.xlsx
 - U.S. Census Bureau. American Community Survey 5-year table-based Summary File, 2020-2024, edition 2020-2024, downloaded 2026-11-26. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/
 - U.S. Census Bureau. 2020 Census Redistricting Data (P.L. 94-171) Summary File, edition 2020, downloaded 2026-11-27. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File%2D%2DPL_94-171/
-- Open States. Open States legislator CSV files, edition 2026-11-28, downloaded 2026-11-28. Licence: no licence stated. Source: https://data.openstates.org/people/current/nc.csv
-- The unitedstates project, congress-legislators. congress-legislators, legislators-current.csv, edition 2026-11-28, downloaded 2026-11-28. Licence: CC0-1.0. Source: https://unitedstates.github.io/congress-legislators/legislators-current.csv
+- U.S. Census Bureau. 2022 Census of Governments, State and Local Government Finances, Individual Unit File, edition 2022, downloaded 2026-11-26. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/programs-surveys/gov-finances/tables/2022/2022_Individual_Unit_File.zip
+- U.S. Census Bureau. 2023 Annual Survey of State and Local Government Finances, Individual Unit Files, edition 2023, downloaded 2026-12-06. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/programs-surveys/gov-finances/tables/2023/2023_Individual_Unit_Files.zip
+- U.S. Census Bureau. 2024 Annual Survey of State and Local Government Finances, Individual Unit Files, edition 2024, downloaded 2026-12-06. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/programs-surveys/gov-finances/tables/2024/2024_Individual_Unit_Files.zip
+- U.S. Census Bureau. 2022 Census of Governments, State and Local Government Finances by Level of Government and by State (22slsstab1.xlsx), edition 2022, downloaded 2026-12-06. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/programs-surveys/gov-finances/tables/2022/22slsstab1.xlsx
+- U.S. Census Bureau. Annual Survey of School System Finances, 2022, unit file elsec22t.xlsx, edition 2022, downloaded 2026-12-06. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/programs-surveys/school-finances/tables/2022/secondary-education-finance/elsec22t.xlsx
+- U.S. Election Assistance Commission. Election Administration and Voting Survey 2024, public dataset (CSV), edition 2024, downloaded 2026-12-06. Licence: LicenseRef-PD-USGov. Source: https://www.eac.gov/sites/default/files/2026-02/2024_EAVS_for_Public_Release_nolabel_V2_csv.zip
+- U.S. Election Assistance Commission. Election Administration and Voting Survey 2022, public dataset (CSV), edition 2022, downloaded 2026-12-06. Licence: LicenseRef-PD-USGov. Source: https://www.eac.gov/sites/default/files/2023-12/2022_EAVS_for_Public_Release_nolabel_V1.1_CSV.zip
+- U.S. Census Bureau. Connecticut county to county subdivision crosswalk, 2022 (ct_cou_to_cousub_crosswalk.txt), edition 2022, downloaded 2026-12-06. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt
+- Open States. Open States legislator CSV files, edition 2026-12-09, downloaded 2026-12-09. Licence: no licence stated. Source: https://data.openstates.org/people/current/wv.csv
+- The unitedstates project, congress-legislators. congress-legislators, legislators-current.csv, edition 2026-12-09, downloaded 2026-12-09. Licence: CC0-1.0. Source: https://unitedstates.github.io/congress-legislators/legislators-current.csv
+- The unitedstates project, congress-legislators. congress-legislators, legislators-current.yaml, edition 2026-12-09, downloaded 2026-12-09. Licence: CC0-1.0. Source: https://unitedstates.github.io/congress-legislators/legislators-current.yaml
 - U.S. Energy Information Administration. Form EIA-861 detailed data files, 2025, edition 2025, downloaded 2026-11-26. Licence: LicenseRef-PD-USGov. Source: https://www.eia.gov/electricity/data/eia861/zip/f8612025.zip
-- Internal Revenue Service. Exempt Organizations Business Master File Extract, edition 2026-11-10, downloaded 2026-11-27. Licence: LicenseRef-PD-USGov. Source: https://www.irs.gov/pub/irs-soi/eo_co.csv
+- Internal Revenue Service. Exempt Organizations Business Master File Extract, edition 2026-11-10, downloaded 2026-12-09. Licence: LicenseRef-PD-USGov. Source: https://www.irs.gov/pub/irs-soi/eo_co.csv
 - Internal Revenue Service. Form 990 series e-file XML downloads, edition 2026, downloaded 2026-11-26. Licence: LicenseRef-PD-USGov. Source: https://apps.irs.gov/pub/epostcard/990/xml/2026/index_2026.csv
-- Open States (Plural Policy). openstates/people repository, edition 6c96e49451833e745fb4f529bb631fa04ae1148a, downloaded 2026-11-28. Licence: CC0-1.0. Source: https://api.github.com/repos/openstates/people/tarball/main
-- Wikimedia Foundation. Wikidata Query Service, edition 2026-11-28, downloaded 2026-11-28. Licence: CC0-1.0. Source: https://query.wikidata.org/
+- Open States (Plural Policy). openstates/people repository, edition c065715eda294ead4daf78fafc553f6ac7400dac, downloaded 2026-12-09. Licence: CC0-1.0. Source: https://api.github.com/repos/openstates/people/tarball/main
+- Wikimedia Foundation. Wikidata Query Service, edition 2026-12-09, downloaded 2026-12-09. Licence: CC0-1.0. Source: https://query.wikidata.org/
 - Carlton Northern. carltonnorthern/nicknames, names.csv, edition ed160b3af2d17e1af8ebd570f10a10e4dade4ff4, downloaded 2026-11-27. Licence: Apache-2.0. Source: https://raw.githubusercontent.com/carltonnorthern/nicknames/ed160b3af2d17e1af8ebd570f10a10e4dade4ff4/names.csv
 - Office of the Federal Register and U.S. Government Publishing Office. 49 CFR Part 71, Standard Time Zone Boundaries. Licence: LicenseRef-PD-USGov. Source: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xml/CFR-2025-title49-vol1-part71.xml
 - MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5. Precinct-Level Returns 2022 by Individual State, edition 2026-09-18, downloaded 2026-12-01. Licence: CC0-1.0. Source: https://doi.org/10.7910/DVN/UYQIEP
@@ -27,13 +36,26 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - U.S. Census Bureau. TIGER/Line Shapefiles 2018 to 2024, congressional districts (2024), edition 2024, downloaded 2026-12-01. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/geo/tiger/TIGER2024/CD/
 - U.S. Census Bureau. TIGER/Line Shapefiles 2018 to 2024, state legislative districts (2022), edition 2022, downloaded 2026-12-01. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/geo/tiger/TIGER2022/SLDU/
 - U.S. Census Bureau. TIGER/Line Shapefiles 2018 to 2024, state legislative districts (2024), edition 2024, downloaded 2026-12-01. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/geo/tiger/TIGER2024/SLDU/
-- Federal Election Commission. All candidates file (2024), edition 2026-11-29, downloaded 2026-11-29. Licence: LicenseRef-PD-USGov. Source: https://www.fec.gov/files/bulk-downloads/2024/weball24.zip
-- Federal Election Commission. All candidates file (2026), edition 2026-11-29, downloaded 2026-11-29. Licence: LicenseRef-PD-USGov. Source: https://www.fec.gov/files/bulk-downloads/2026/weball26.zip
+- Federal Election Commission. All candidates file (2024), edition 2026-12-09, downloaded 2026-12-09. Licence: LicenseRef-PD-USGov. Source: https://www.fec.gov/files/bulk-downloads/2024/weball24.zip
+- Federal Election Commission. All candidates file (2026), edition 2026-12-09, downloaded 2026-12-09. Licence: LicenseRef-PD-USGov. Source: https://www.fec.gov/files/bulk-downloads/2026/weball26.zip
 - Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0. 2020 Precinct-Level Election Results, edition 2026-10-03, downloaded 2026-11-29. Licence: CC-BY-4.0. Source: https://doi.org/10.7910/DVN/K7760H
+- California Secretary of State. CAL-ACCESS raw data (campaign finance and lobbying activity), edition 2026-12-05, downloaded 2026-12-05. Licence: no licence stated. Source: https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip
+- Colorado Secretary of State. Colorado statewide election results (Clarity election-night reporting), edition 2026-11-03, downloaded 2026-12-09. Licence: no licence stated. Source: https://results.enr.clarityelections.com/CO/127407/387525/reports/detailxml.zip
+- County election offices (Clarity election-night reporting). County election results on Clarity election-night reporting, edition 2026-11-03, downloaded 2026-12-09. Licence: no licence stated. Source: https://results.enr.clarityelections.com/PA/Allegheny/127287/387389/reports/detailxml.zip
+- Kansas Secretary of State. Voter registration numbers by county and district, edition current, downloaded 2026-12-06. Licence: no licence stated. Source: https://sos.ks.gov/elections/vr-statistics/2026/10-2026-Voter-Registration-Numbers-by-County.xlsx
+- Pennsylvania Department of State. Voter registration statistics by county, edition current, downloaded 2026-12-06. Licence: no licence stated. Source: https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/voting-and-election-statistics/currentvotestats.xlsx
+- Virginia Department of Elections. Registrant counts by locality and district, edition current, downloaded 2026-12-06. Licence: no licence stated. Source: https://www.elections.virginia.gov/resultsreports/registration-statistics/2026-registration-statistics/
 
 ## State and local sources
 
+- North Carolina State Board of Elections. North Carolina recognised political parties. Source: https://www.ncsbe.gov/registering/choosing-your-party-affiliation
+- Texas Secretary of State. Texas candidate's guide to nomination and general election. Source: https://www.sos.texas.gov/elections/candidates-guide-2026
+- Washington Secretary of State. Washington major political parties. Source: https://www.sos.wa.gov/elections/candidates/filing-resources/running-president-united-states
+- Virginia Department of Elections. Virginia political party committees. Source: https://www.elections.virginia.gov/candidatepac-info/political-committees/political-party-committees/
+- Ohio Secretary of State. Ohio official election results. Source: https://www.ohiosos.gov/elections/election-results-and-data/
+- North Carolina State Board of Elections. North Carolina candidate lists. Source: https://www.ncsbe.gov/results-data/candidate-lists
 - Virginia Department of Elections. Virginia candidate lists. Source: https://www.elections.virginia.gov/casting-a-ballot/candidate-list/
+- Ohio Secretary of State. Ohio Secretary of State candidate information. Source: https://www.ohiosos.gov/elections/candidates/
 - Each government unit. Government unit websites. Source: https://www2.census.gov/programs-surveys/gus/datasets/2026/gov_units_2026.zip
 - U.S. National Archives and Records Administration. America's Founding Documents. Source: https://www.archives.gov/founding-docs/
 - North Carolina General Assembly. North Carolina General Statutes and Session Laws. Source: https://www.ncleg.gov/
@@ -46,6 +68,12 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Thurston County. Thurston County board pages. Source: https://www.thurstoncountywa.gov/
 - Texas Legislative Council. Texas Constitution and Statutes. Source: https://tcss.legis.texas.gov/
 - Texas Secretary of State. Texas Secretary of State elections pages. Source: https://www.sos.texas.gov/
+- Office of the Law Revision Counsel, U.S. House of Representatives. United States Code. Source: https://uscode.house.gov/
+- Office of the Law Revision Counsel, U.S. House of Representatives. Executive order adjusting rates of pay, in the notes of 5 U.S.C. 5332. Source: https://uscode.house.gov/us/usc/t5/s5332/
+- Maine Legislature, Office of the Revisor of Statutes. Maine Revised Statutes. Source: https://legislature.maine.gov/statutes/
+- Nebraska Legislature. Nebraska Revised Statutes. Source: https://nebraskalegislature.gov/laws/statutes.php
+- Nebraska Judicial Branch. Nebraska Judicial Branch court pages. Source: https://supremecourt.nebraska.gov/
+- Tennessee Code Annotated, release 76 (2021-05-21), via UniCourt and Public.Resource.Org. Tennessee Code Annotated, structured HTML of the Code Improvement Commission releases. Source: https://unicourt.github.io/cic-code-tn/
 - City of Dallas. City of Dallas charter. Source: https://dallascityhall.com/
 - City of Austin. City of Austin charter and election pages. Source: https://www.austintexas.gov/
 - City of El Paso. City of El Paso charter. Source: https://www2.elpasotexas.gov/
@@ -54,7 +82,31 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - City of Baton Rouge and Parish of East Baton Rouge. City of Baton Rouge and Parish of East Baton Rouge. Source: https://www.brla.gov/
 - Virginia Division of Legislative Automated Systems. Code of Virginia (legacy Legislative Information System). Source: https://legacylis.virginia.gov/
 - Senate of Virginia. Senate of Virginia publications. Source: https://apps.senate.virginia.gov/
+- Virginia Division of Legislative Automated Systems. Code of Virginia and Constitution of Virginia (Legislative Information System). Source: https://law.lis.virginia.gov/
+- Virginia Division of Legislative Automated Systems. Virginia State Budget (Legislative Information System). Source: https://budget.lis.virginia.gov/
 - Virginia Compensation Board. Virginia Compensation Board. Source: https://www.scb.virginia.gov/
+- Illinois General Assembly. Illinois Compiled Statutes, Constitution and Public Acts. Source: https://ilga.gov/
+- California Legislative Counsel. California Law (codes and constitution). Source: https://leginfo.legislature.ca.gov/
+- Judicial Council of California. California courts. Source: https://courts.ca.gov/
+- County of Los Angeles. Los Angeles County documents. Source: https://file.lacounty.gov/
+- City of Los Angeles. City of Los Angeles. Source: https://cityclerk.lacity.org/
+- City of San Diego. City of San Diego charter. Source: https://docs.sandiego.gov/
+- City of Sacramento. City of Sacramento. Source: https://www.cityofsacramento.gov/
+- City of Long Beach. City of Long Beach. Source: https://www.longbeach.gov/
+- City of Fresno. City of Fresno. Source: https://www.fresno.gov/
+- City of Oakland. City of Oakland. Source: https://www.oaklandca.gov/
+- City and County of San Francisco. City and County of San Francisco. Source: https://www.sf.gov/
+- City of South Gate. City of South Gate. Source: https://www.cityofsouthgate.org/
+- California Fair Political Practices Commission. Fair Political Practices Commission forms. Source: https://www.fppc.ca.gov/
+- Ohio Legislative Service Commission. Ohio Revised Code and Constitution (Ohio Laws). Source: https://codes.ohio.gov/
+- Ohio Secretary of State. Ohio Secretary of State prescribed forms. Source: https://www.ohiosos.gov/assets/
+- Franklin County Board of Elections. Franklin County Board of Elections publications. Source: https://vote.franklincountyohio.gov/
+- Summit County. Summit County publications. Source: https://co.summitoh.net/
+- Ohio Attorney General. Ohio Attorney General opinions. Source: https://ohioattorneygeneral.gov/
+- Ohio Legislative Service Commission. Ohio Legislative Service Commission publications. Source: https://lsc.ohio.gov/
+- Cleveland City Council. Cleveland City Council. Source: https://www.clevelandcitycouncil.gov/
+- City of Cincinnati. City of Cincinnati. Source: https://www.cincinnati-oh.gov/
+- City of Toledo. City of Toledo. Source: https://toledo.oh.gov/
 - Mecklenburg County. Charlotte council district boundaries. Source: https://meckgis.mecklenburgcountync.gov/server/rest/services/CharlotteCityCouncilDistricts/FeatureServer/0
 - City of Spokane. Spokane council district boundaries. Source: https://services.arcgis.com/3PDwyTturHqnGCu0/arcgis/rest/services/City_Council/FeatureServer/2
 - City of Tacoma. Tacoma council district boundaries. Source: https://services3.arcgis.com/SCwJH1pD8WSn5T5y/arcgis/rest/services/City_Council_Districts/FeatureServer/0
@@ -63,6 +115,101 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - City of Baton Rouge and Parish of East Baton Rouge. Baton Rouge council district boundaries. Source: https://maps.brla.gov/gis/rest/services/Governmental_Units/Council_District/MapServer/0
 - City of Virginia Beach. Virginia Beach council district boundaries. Source: https://services2.arcgis.com/CyVvlIiUfRBmMQuu/arcgis/rest/services/2022_City_Council_Districts_Map/FeatureServer/0
 - City of Richmond. Richmond council district boundaries. Source: https://services1.arcgis.com/k3vhq11XkBNeeOfM/arcgis/rest/services/CouncilDistricts/FeatureServer/0
+- City of Aurora. Aurora aldermanic ward boundaries. Source: https://services1.arcgis.com/79UxTxnBeBW8JHY4/arcgis/rest/services/Aurora_City_Wards_2022/FeatureServer/0
+- City of Los Angeles. Los Angeles council district boundaries. Source: https://maps.lacity.org/lahub/rest/services/Boundaries/MapServer/13
+- SanGIS. San Diego council district boundaries. Source: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+- City and County of San Francisco. San Francisco supervisorial district boundaries. Source: https://services.arcgis.com/Zs2aNLFN00jrS4gG/arcgis/rest/services/Current_Supervisor_Districts_from_DataSF_pulled_nightly_/FeatureServer/0
+- Butte-Silver Bow. Butte-Silver Bow commissioner district boundaries. Source: https://services.arcgis.com/fx7Bgf8S8sf5BcNs/arcgis/rest/services/Commissioner_Districts/FeatureServer/0
+- City of Philadelphia. Philadelphia council district boundaries. Source: https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Council_Districts_2024/FeatureServer/0
+- District of Columbia Office of Planning. District of Columbia ward boundaries (Wards from 2022). Source: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Administrative_Other_Boundaries_WebMercator/MapServer/53
+- California Secretary of State. Certified List of Candidates. Source: https://www.sos.ca.gov/elections/upcoming-elections/general-election-november-3-2026
+- District of Columbia Board of Elections. General Election Candidates in Ballot Order. Source: https://dcboe.org/elections/2026-elections
+- District of Columbia Board of Elections. Advisory Neighborhood Commission (ANC) Candidates in Ballot Order. Source: https://dcboe.org/elections/2026-elections
+- Indiana Election Division. Primary and General Election Candidate Lists. Source: https://www.in.gov/sos/elections/candidate-information/
+- Maryland State Board of Elections. 2026 Gubernatorial General Election State Candidates List. Source: https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_statewide_candidatelist.html
+- Maryland State Board of Elections. 2026 Gubernatorial General Election Local Candidates List. Source: https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_all_counties_candidatelist.html
+- Mississippi Secretary of State. Candidate Qualifying List. Source: https://www.sos.ms.gov/node/1825
+- Utah Lieutenant Governor's Office. 2026 Candidate Filings. Source: https://vote.utah.gov/2026-candidate-filings/
+- Hawaii Office of Elections. Hawaii county election offices. Source: https://elections.hawaii.gov/resources/county-election-divisions/
+- Illinois State Board of Elections. Illinois election authorities. Source: https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx
+- Maryland State Board of Elections. Maryland county election offices. Source: https://elections.maryland.gov/about/county_boards.html
+- Texas Secretary of State. Texas county election offices. Source: https://www.sos.texas.gov/elections/election-officials-and-officeholders
+- Washington Secretary of State. Washington county election offices. Source: https://www.sos.wa.gov/elections/voters/voter-registration/county-elections-offices
+- Hawaii Office of Elections. Hawaii political parties. Source: https://elections.hawaii.gov/voting/political-parties/
+- South Dakota Secretary of State. South Dakota recognized political parties. Source: https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Political%20Party%20Information/recognized-political-parties.aspx
+- West Virginia Secretary of State. West Virginia recognized political parties. Source: https://sos.wv.gov/recognized-political-parties
+- West Virginia Legislature. West Virginia Code and Constitution. Source: https://code.wvlegislature.gov/
+- West Virginia Conservation Agency. West Virginia Conservation Agency. Source: https://wvca.us/
+- Maryland State Archives. Maryland Manual On-Line. Source: https://msa.maryland.gov/msa/mdmanual/html/mmtoc.html
+- Illinois State Board of Elections. Illinois State Board of Elections. Source: https://www.elections.il.gov/
+- Minnesota Campaign Finance and Public Disclosure Board. Minnesota Campaign Finance and Public Disclosure Board. Source: https://cfb.mn.gov/
+- Minnesota Office of the Revisor of Statutes. Minnesota Statutes and Constitution. Source: https://www.revisor.mn.gov/
+- Minnesota Legislative Reference Library. Minnesota Judicial Branch reports on the Legislative Reference Library. Source: https://www.leg.mn.gov/
+- City of Minneapolis; City of Saint Paul; City of New Hope. Minnesota city government pages. Source: https://www.minneapolismn.gov/government/charter-and-code-of-ordinances/government-structure/roles-mayor-and-council/
+- Maine Department of the Secretary of State. Maine Department of the Secretary of State published files. Source: https://www1.maine.gov/sos/sites/maine.gov.sos/files/inline-files/
+- Maine State Law and Legislative Reference Library. Maine State Law and Legislative Reference Library documents. Source: https://lldc.mainelegislature.org/Open/
+- South Dakota Legislative Research Council. South Dakota Codified Laws, Constitution and Administrative Rules. Source: https://sdlegislature.gov/
+- South Dakota Secretary of State. South Dakota Secretary of State elections pages and forms. Source: https://sdsos.gov/elections-voting/default.aspx
+- City of Sioux Falls. City of Sioux Falls. Source: https://www.siouxfalls.gov/
+- Mississippi Secretary of State. Mississippi Secretary of State publications and forms. Source: https://www.sos.ms.gov/
+- Mississippi Legislature. Mississippi Legislature bill status and session laws. Source: https://billstatus.ls.state.ms.us/
+- Public Employees' Retirement System of Mississippi. Public Employees' Retirement System of Mississippi. Source: https://www.pers.ms.gov/
+- Utah State Legislature. Utah Code and Constitution. Source: https://le.utah.gov/
+- Utah Lieutenant Governor's Office. Utah election calendar, candidate manual and filing forms. Source: https://vote.utah.gov/2026-filing-forms/
+- Tennessee General Assembly. Tennessee General Assembly bills, amendments and code volumes. Source: https://www.capitol.tn.gov/
+- University of Tennessee Municipal Technical Advisory Service. University of Tennessee Municipal Technical Advisory Service charters and codes. Source: https://www.mtas.tennessee.edu/charters-codes/charters
+- Tennessee Secretary of State. Tennessee Secretary of State publications. Source: https://publications.tnsosfiles.com/
+- Tennessee Comptroller of the Treasury. Tennessee Comptroller of the Treasury publications. Source: https://comptroller.tn.gov/
+- Tennessee Bureau of Ethics and Campaign Finance. Tennessee Registry of Election Finance forms. Source: https://www.tn.gov/tref/tref-candidates/tref-candidate-forms-and-publications.html
+- Hamilton County Election Commission. Hamilton County Election Commission. Source: https://elect.hamiltontn.gov/
+- Shelby County Election Commission. Shelby County Election Commission. Source: https://www.electionsshelbytn.gov/
+- Knox County Criminal Court Clerk. Knox County Criminal Court Clerk. Source: https://criminalcourt.knoxcounty.org/
+- Jefferson County, Tennessee. Jefferson County, Tennessee. Source: https://jeffersoncountytn.gov/
+- Montgomery County, Tennessee. Montgomery County, Tennessee. Source: https://montgomerytn.gov/
+- Greene County, Tennessee. Greene County, Tennessee. Source: https://www.greenecountytngov.com/
+- Hawkins County, Tennessee. Hawkins County, Tennessee. Source: https://www.hawkinscountytn.gov/
+- Williamson County, Tennessee. Williamson County, Tennessee. Source: https://www.williamsoncounty-tn.gov/
+- Memphis-Shelby County Schools. Memphis-Shelby County Schools. Source: https://www.scsk12.org/
+- Montana Legislature. Montana Code Annotated and Constitution. Source: https://mca.legmt.gov/bills/mca/
+- Montana Secretary of State. Montana election results. Source: https://electionresults.mt.gov/
+- Yellowstone County, Montana. Yellowstone County, Montana elections. Source: https://www.yellowstonecountymt.gov/elections/
+- Butte-Silver Bow. Butte-Silver Bow. Source: https://www.bsbmt.gov/
+- Pennsylvania Department of State. Pennsylvania candidate and campaign finance forms. Source: https://www.pa.gov/
+- Pennsylvania General Assembly. Pennsylvania Consolidated and Unconsolidated Statutes and Constitution. Source: https://www.palegis.us/
+- Council of the District of Columbia. Code of the District of Columbia. Source: https://code.dccouncil.gov/
+- Office of Advisory Neighborhood Commissions. Office of Advisory Neighborhood Commissions. Source: https://oanc.dc.gov/
+- District of Columbia Office of Campaign Finance. District of Columbia Office of Campaign Finance. Source: https://ocf.dc.gov/
+- Hawaii State Legislature. Hawaii Revised Statutes. Source: https://data.capitol.hawaii.gov/hrscurrent/
+- Legislative Reference Bureau, State of Hawaii. Constitution of the State of Hawaii. Source: https://lrb.hawaii.gov/constitution/
+- Employees Retirement System of the State of Hawaii. Employees Retirement System Board of Trustees. Source: https://ers.ehawaii.gov/resources/board-of-trustees/ers-board-of-trustees
+- City and County of Honolulu. City and County of Honolulu charter and elections pages. Source: https://www.honolulu.gov/
+- County of Maui. County of Maui charter and elections pages. Source: https://www.mauicounty.us/
+- County of Kauai. County of Kauai charter and elections pages. Source: https://www.kauai.gov/
+- Colorado General Assembly. Colorado General Assembly. Source: https://leg.colorado.gov/
+- City and County of Denver. City and County of Denver. Source: https://www.denvergov.org/
+- City of Lakewood. City of Lakewood. Source: https://www.lakewoodco.gov/
+- Colorado Judicial Branch. Colorado Judicial Branch court pages. Source: https://www.coloradojudicial.gov/
+- Denver County Court. Denver County Court. Source: https://www.denvercountycourt.org/
+- Indiana State Board of Accounts; Indiana Department of Local Government Finance. Indiana state agency guidance (State Board of Accounts, Department of Local Government Finance). Source: https://www.in.gov/sboa/
+- Indiana Election Division. Election Division calendars, candidate guides and legislation summaries. Source: https://www.in.gov/sos/elections/
+- Indiana Judicial Branch. Indiana Judicial Branch court pages. Source: https://www.in.gov/courts/
+- Hawaii Office of Elections. Registration and turnout statistics. Source: https://elections.hawaii.gov/resources/registration-voter-turnout-statistics/
+- Illinois State Board of Elections. State Board of Elections site. Source: https://www.elections.il.gov/
+- Indiana Secretary of State. Voter registration and turnout statistics. Source: https://www.in.gov/sos/elections/voter-information/register-to-vote/voter-registration-and-turnout-statistics/
+- Maryland State Board of Elections. Eligible voters on the precinct register, by county and district. Source: https://elections.maryland.gov/press_room/2026_stats/GG26/Eligible%20Active%20Voters%20by%20County%20-%20GG26.xlsx
+- Missouri Secretary of State. Elections results and statistics. Source: https://www.sos.mo.gov/elections/results
+- Mississippi Secretary of State. Active voter count reports. Source: https://www.sos.ms.gov/elections-voting/active-voter-count-reports
+- North Carolina State Board of Elections. Registered voter statistics. Source: https://www.ncsbe.gov/results-data/voter-registration-data
+- Nebraska Secretary of State. Voter registration statistics. Source: https://sos.nebraska.gov/elections/voter-registration-statistics
+- New Mexico Secretary of State. Voter registration statistics. Source: https://www.sos.nm.gov/voting-and-elections/data-and-maps/voter-registration-statistics/2026-voter-registration-data/
+- Ohio Secretary of State. Election results and data. Source: https://www.ohiosos.gov/elections/election-results-and-data/
+- Pennsylvania Department of State. Voter registration statistics by county. Source: https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/voting-and-election-statistics/currentvotestats.xlsx
+- South Dakota Secretary of State. Voter registration totals. Source: https://sdsos.gov/elections-voting/upcoming-elections/voter-registration-totals/default.aspx
+- Texas Secretary of State. Voter registration figures. Source: https://www.sos.texas.gov/elections/historical/nov2026.shtml
+- Utah Lieutenant Governor, Elections Office. Current voter registration statistics. Source: https://vote.utah.gov/current-voter-registration-statistics/
+- Virginia Department of Elections. Registrant counts by locality and district. Source: https://www.elections.virginia.gov/resultsreports/registration-statistics/2026-registration-statistics/
+- Washington Secretary of State. Reports, data and statistics. Source: https://www.sos.wa.gov/elections/data-research/election-data-and-maps/reports-data-and-statistics
+- West Virginia Secretary of State. Voter registration totals. Source: https://sos.wv.gov/elections/election-data/west-virginia-voter-registration-totals
 
 ## Photo sources
 

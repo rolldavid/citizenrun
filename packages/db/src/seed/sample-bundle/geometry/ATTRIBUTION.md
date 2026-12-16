@@ -1,6 +1,6 @@
 # Data attribution
 
-CitizenRun data bundle 20261128T013452Z-geometry, built 2026-11-28.
+CitizenRun data bundle 20261209T212441Z-geometry, built 2026-12-09.
 
 The compiled data in this bundle is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode. The legal code is also in the file data/LICENSE of the source repository.
 
@@ -11,26 +11,65 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 
 ## State and local sources
 
+- North Carolina State Board of Elections. North Carolina recognised political parties. Source: https://www.ncsbe.gov/registering/choosing-your-party-affiliation
+- Texas Secretary of State. Texas candidate's guide to nomination and general election. Source: https://www.sos.texas.gov/elections/candidates-guide-2026
+- Washington Secretary of State. Washington major political parties. Source: https://www.sos.wa.gov/elections/candidates/filing-resources/running-president-united-states
+- Virginia Department of Elections. Virginia political party committees. Source: https://www.elections.virginia.gov/candidatepac-info/political-committees/political-party-committees/
+- Ohio Secretary of State. Ohio official election results. Source: https://www.ohiosos.gov/elections/election-results-and-data/
+- North Carolina State Board of Elections. North Carolina candidate lists. Source: https://www.ncsbe.gov/results-data/candidate-lists
 - Virginia Department of Elections. Virginia candidate lists. Source: https://www.elections.virginia.gov/casting-a-ballot/candidate-list/
+- Ohio Secretary of State. Ohio Secretary of State candidate information. Source: https://www.ohiosos.gov/elections/candidates/
 - Each government unit. Government unit websites. Source: https://www2.census.gov/programs-surveys/gus/datasets/2026/gov_units_2026.zip
 - U.S. National Archives and Records Administration. America's Founding Documents. Source: https://www.archives.gov/founding-docs/
 - North Carolina General Assembly. North Carolina General Statutes and Session Laws. Source: https://www.ncleg.gov/
 - Durham County. Durham County publications. Source: https://dconc.gov/
 - City of Raleigh. City of Raleigh documents. Source: https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/
 - Washington State Legislature. Revised Code of Washington and the state constitution. Source: https://leg.wa.gov/
+- Washington Secretary of State. Washington Secretary of State elections pages. Source: https://www.sos.wa.gov/
 - City of Spokane. City of Spokane charter and council pages. Source: https://my.spokanecity.org/
 - City of Tacoma. City of Tacoma council pages. Source: https://tacoma.gov/
 - Thurston County. Thurston County board pages. Source: https://www.thurstoncountywa.gov/
 - Texas Legislative Council. Texas Constitution and Statutes. Source: https://tcss.legis.texas.gov/
 - Texas Secretary of State. Texas Secretary of State elections pages. Source: https://www.sos.texas.gov/
+- Office of the Law Revision Counsel, U.S. House of Representatives. United States Code. Source: https://uscode.house.gov/
+- Office of the Law Revision Counsel, U.S. House of Representatives. Executive order adjusting rates of pay, in the notes of 5 U.S.C. 5332. Source: https://uscode.house.gov/us/usc/t5/s5332/
+- Maine Legislature, Office of the Revisor of Statutes. Maine Revised Statutes. Source: https://legislature.maine.gov/statutes/
+- Nebraska Legislature. Nebraska Revised Statutes. Source: https://nebraskalegislature.gov/laws/statutes.php
+- Nebraska Judicial Branch. Nebraska Judicial Branch court pages. Source: https://supremecourt.nebraska.gov/
+- Tennessee Code Annotated, release 76 (2021-05-21), via UniCourt and Public.Resource.Org. Tennessee Code Annotated, structured HTML of the Code Improvement Commission releases. Source: https://unicourt.github.io/cic-code-tn/
 - City of Dallas. City of Dallas charter. Source: https://dallascityhall.com/
 - City of Austin. City of Austin charter and election pages. Source: https://www.austintexas.gov/
 - City of El Paso. City of El Paso charter. Source: https://www2.elpasotexas.gov/
 - Louisiana State Legislature. Louisiana Revised Statutes and Constitution. Source: https://legis.la.gov/
+- Louisiana Board of Ethics. Louisiana Board of Ethics campaign finance schedules. Source: https://ethics.la.gov/
 - City of Baton Rouge and Parish of East Baton Rouge. City of Baton Rouge and Parish of East Baton Rouge. Source: https://www.brla.gov/
 - Virginia Division of Legislative Automated Systems. Code of Virginia (legacy Legislative Information System). Source: https://legacylis.virginia.gov/
 - Senate of Virginia. Senate of Virginia publications. Source: https://apps.senate.virginia.gov/
+- Virginia Division of Legislative Automated Systems. Code of Virginia and Constitution of Virginia (Legislative Information System). Source: https://law.lis.virginia.gov/
+- Virginia Division of Legislative Automated Systems. Virginia State Budget (Legislative Information System). Source: https://budget.lis.virginia.gov/
 - Virginia Compensation Board. Virginia Compensation Board. Source: https://www.scb.virginia.gov/
+- Illinois General Assembly. Illinois Compiled Statutes, Constitution and Public Acts. Source: https://ilga.gov/
+- California Legislative Counsel. California Law (codes and constitution). Source: https://leginfo.legislature.ca.gov/
+- Judicial Council of California. California courts. Source: https://courts.ca.gov/
+- County of Los Angeles. Los Angeles County documents. Source: https://file.lacounty.gov/
+- City of Los Angeles. City of Los Angeles. Source: https://cityclerk.lacity.org/
+- City of San Diego. City of San Diego charter. Source: https://docs.sandiego.gov/
+- City of Sacramento. City of Sacramento. Source: https://www.cityofsacramento.gov/
+- City of Long Beach. City of Long Beach. Source: https://www.longbeach.gov/
+- City of Fresno. City of Fresno. Source: https://www.fresno.gov/
+- City of Oakland. City of Oakland. Source: https://www.oaklandca.gov/
+- City and County of San Francisco. City and County of San Francisco. Source: https://www.sf.gov/
+- City of South Gate. City of South Gate. Source: https://www.cityofsouthgate.org/
+- California Fair Political Practices Commission. Fair Political Practices Commission forms. Source: https://www.fppc.ca.gov/
+- Ohio Legislative Service Commission. Ohio Revised Code and Constitution (Ohio Laws). Source: https://codes.ohio.gov/
+- Ohio Secretary of State. Ohio Secretary of State prescribed forms. Source: https://www.ohiosos.gov/assets/
+- Franklin County Board of Elections. Franklin County Board of Elections publications. Source: https://vote.franklincountyohio.gov/
+- Summit County. Summit County publications. Source: https://co.summitoh.net/
+- Ohio Attorney General. Ohio Attorney General opinions. Source: https://ohioattorneygeneral.gov/
+- Ohio Legislative Service Commission. Ohio Legislative Service Commission publications. Source: https://lsc.ohio.gov/
+- Cleveland City Council. Cleveland City Council. Source: https://www.clevelandcitycouncil.gov/
+- City of Cincinnati. City of Cincinnati. Source: https://www.cincinnati-oh.gov/
+- City of Toledo. City of Toledo. Source: https://toledo.oh.gov/
 - Mecklenburg County. Charlotte council district boundaries. Source: https://meckgis.mecklenburgcountync.gov/server/rest/services/CharlotteCityCouncilDistricts/FeatureServer/0
 - City of Spokane. Spokane council district boundaries. Source: https://services.arcgis.com/3PDwyTturHqnGCu0/arcgis/rest/services/City_Council/FeatureServer/2
 - City of Tacoma. Tacoma council district boundaries. Source: https://services3.arcgis.com/SCwJH1pD8WSn5T5y/arcgis/rest/services/City_Council_Districts/FeatureServer/0
@@ -39,6 +78,101 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - City of Baton Rouge and Parish of East Baton Rouge. Baton Rouge council district boundaries. Source: https://maps.brla.gov/gis/rest/services/Governmental_Units/Council_District/MapServer/0
 - City of Virginia Beach. Virginia Beach council district boundaries. Source: https://services2.arcgis.com/CyVvlIiUfRBmMQuu/arcgis/rest/services/2022_City_Council_Districts_Map/FeatureServer/0
 - City of Richmond. Richmond council district boundaries. Source: https://services1.arcgis.com/k3vhq11XkBNeeOfM/arcgis/rest/services/CouncilDistricts/FeatureServer/0
+- City of Aurora. Aurora aldermanic ward boundaries. Source: https://services1.arcgis.com/79UxTxnBeBW8JHY4/arcgis/rest/services/Aurora_City_Wards_2022/FeatureServer/0
+- City of Los Angeles. Los Angeles council district boundaries. Source: https://maps.lacity.org/lahub/rest/services/Boundaries/MapServer/13
+- SanGIS. San Diego council district boundaries. Source: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+- City and County of San Francisco. San Francisco supervisorial district boundaries. Source: https://services.arcgis.com/Zs2aNLFN00jrS4gG/arcgis/rest/services/Current_Supervisor_Districts_from_DataSF_pulled_nightly_/FeatureServer/0
+- Butte-Silver Bow. Butte-Silver Bow commissioner district boundaries. Source: https://services.arcgis.com/fx7Bgf8S8sf5BcNs/arcgis/rest/services/Commissioner_Districts/FeatureServer/0
+- City of Philadelphia. Philadelphia council district boundaries. Source: https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Council_Districts_2024/FeatureServer/0
+- District of Columbia Office of Planning. District of Columbia ward boundaries (Wards from 2022). Source: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Administrative_Other_Boundaries_WebMercator/MapServer/53
+- California Secretary of State. Certified List of Candidates. Source: https://www.sos.ca.gov/elections/upcoming-elections/general-election-november-3-2026
+- District of Columbia Board of Elections. General Election Candidates in Ballot Order. Source: https://dcboe.org/elections/2026-elections
+- District of Columbia Board of Elections. Advisory Neighborhood Commission (ANC) Candidates in Ballot Order. Source: https://dcboe.org/elections/2026-elections
+- Indiana Election Division. Primary and General Election Candidate Lists. Source: https://www.in.gov/sos/elections/candidate-information/
+- Maryland State Board of Elections. 2026 Gubernatorial General Election State Candidates List. Source: https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_statewide_candidatelist.html
+- Maryland State Board of Elections. 2026 Gubernatorial General Election Local Candidates List. Source: https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_all_counties_candidatelist.html
+- Mississippi Secretary of State. Candidate Qualifying List. Source: https://www.sos.ms.gov/node/1825
+- Utah Lieutenant Governor's Office. 2026 Candidate Filings. Source: https://vote.utah.gov/2026-candidate-filings/
+- Hawaii Office of Elections. Hawaii county election offices. Source: https://elections.hawaii.gov/resources/county-election-divisions/
+- Illinois State Board of Elections. Illinois election authorities. Source: https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx
+- Maryland State Board of Elections. Maryland county election offices. Source: https://elections.maryland.gov/about/county_boards.html
+- Texas Secretary of State. Texas county election offices. Source: https://www.sos.texas.gov/elections/election-officials-and-officeholders
+- Washington Secretary of State. Washington county election offices. Source: https://www.sos.wa.gov/elections/voters/voter-registration/county-elections-offices
+- Hawaii Office of Elections. Hawaii political parties. Source: https://elections.hawaii.gov/voting/political-parties/
+- South Dakota Secretary of State. South Dakota recognized political parties. Source: https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Political%20Party%20Information/recognized-political-parties.aspx
+- West Virginia Secretary of State. West Virginia recognized political parties. Source: https://sos.wv.gov/recognized-political-parties
+- West Virginia Legislature. West Virginia Code and Constitution. Source: https://code.wvlegislature.gov/
+- West Virginia Conservation Agency. West Virginia Conservation Agency. Source: https://wvca.us/
+- Maryland State Archives. Maryland Manual On-Line. Source: https://msa.maryland.gov/msa/mdmanual/html/mmtoc.html
+- Illinois State Board of Elections. Illinois State Board of Elections. Source: https://www.elections.il.gov/
+- Minnesota Campaign Finance and Public Disclosure Board. Minnesota Campaign Finance and Public Disclosure Board. Source: https://cfb.mn.gov/
+- Minnesota Office of the Revisor of Statutes. Minnesota Statutes and Constitution. Source: https://www.revisor.mn.gov/
+- Minnesota Legislative Reference Library. Minnesota Judicial Branch reports on the Legislative Reference Library. Source: https://www.leg.mn.gov/
+- City of Minneapolis; City of Saint Paul; City of New Hope. Minnesota city government pages. Source: https://www.minneapolismn.gov/government/charter-and-code-of-ordinances/government-structure/roles-mayor-and-council/
+- Maine Department of the Secretary of State. Maine Department of the Secretary of State published files. Source: https://www1.maine.gov/sos/sites/maine.gov.sos/files/inline-files/
+- Maine State Law and Legislative Reference Library. Maine State Law and Legislative Reference Library documents. Source: https://lldc.mainelegislature.org/Open/
+- South Dakota Legislative Research Council. South Dakota Codified Laws, Constitution and Administrative Rules. Source: https://sdlegislature.gov/
+- South Dakota Secretary of State. South Dakota Secretary of State elections pages and forms. Source: https://sdsos.gov/elections-voting/default.aspx
+- City of Sioux Falls. City of Sioux Falls. Source: https://www.siouxfalls.gov/
+- Mississippi Secretary of State. Mississippi Secretary of State publications and forms. Source: https://www.sos.ms.gov/
+- Mississippi Legislature. Mississippi Legislature bill status and session laws. Source: https://billstatus.ls.state.ms.us/
+- Public Employees' Retirement System of Mississippi. Public Employees' Retirement System of Mississippi. Source: https://www.pers.ms.gov/
+- Utah State Legislature. Utah Code and Constitution. Source: https://le.utah.gov/
+- Utah Lieutenant Governor's Office. Utah election calendar, candidate manual and filing forms. Source: https://vote.utah.gov/2026-filing-forms/
+- Tennessee General Assembly. Tennessee General Assembly bills, amendments and code volumes. Source: https://www.capitol.tn.gov/
+- University of Tennessee Municipal Technical Advisory Service. University of Tennessee Municipal Technical Advisory Service charters and codes. Source: https://www.mtas.tennessee.edu/charters-codes/charters
+- Tennessee Secretary of State. Tennessee Secretary of State publications. Source: https://publications.tnsosfiles.com/
+- Tennessee Comptroller of the Treasury. Tennessee Comptroller of the Treasury publications. Source: https://comptroller.tn.gov/
+- Tennessee Bureau of Ethics and Campaign Finance. Tennessee Registry of Election Finance forms. Source: https://www.tn.gov/tref/tref-candidates/tref-candidate-forms-and-publications.html
+- Hamilton County Election Commission. Hamilton County Election Commission. Source: https://elect.hamiltontn.gov/
+- Shelby County Election Commission. Shelby County Election Commission. Source: https://www.electionsshelbytn.gov/
+- Knox County Criminal Court Clerk. Knox County Criminal Court Clerk. Source: https://criminalcourt.knoxcounty.org/
+- Jefferson County, Tennessee. Jefferson County, Tennessee. Source: https://jeffersoncountytn.gov/
+- Montgomery County, Tennessee. Montgomery County, Tennessee. Source: https://montgomerytn.gov/
+- Greene County, Tennessee. Greene County, Tennessee. Source: https://www.greenecountytngov.com/
+- Hawkins County, Tennessee. Hawkins County, Tennessee. Source: https://www.hawkinscountytn.gov/
+- Williamson County, Tennessee. Williamson County, Tennessee. Source: https://www.williamsoncounty-tn.gov/
+- Memphis-Shelby County Schools. Memphis-Shelby County Schools. Source: https://www.scsk12.org/
+- Montana Legislature. Montana Code Annotated and Constitution. Source: https://mca.legmt.gov/bills/mca/
+- Montana Secretary of State. Montana election results. Source: https://electionresults.mt.gov/
+- Yellowstone County, Montana. Yellowstone County, Montana elections. Source: https://www.yellowstonecountymt.gov/elections/
+- Butte-Silver Bow. Butte-Silver Bow. Source: https://www.bsbmt.gov/
+- Pennsylvania Department of State. Pennsylvania candidate and campaign finance forms. Source: https://www.pa.gov/
+- Pennsylvania General Assembly. Pennsylvania Consolidated and Unconsolidated Statutes and Constitution. Source: https://www.palegis.us/
+- Council of the District of Columbia. Code of the District of Columbia. Source: https://code.dccouncil.gov/
+- Office of Advisory Neighborhood Commissions. Office of Advisory Neighborhood Commissions. Source: https://oanc.dc.gov/
+- District of Columbia Office of Campaign Finance. District of Columbia Office of Campaign Finance. Source: https://ocf.dc.gov/
+- Hawaii State Legislature. Hawaii Revised Statutes. Source: https://data.capitol.hawaii.gov/hrscurrent/
+- Legislative Reference Bureau, State of Hawaii. Constitution of the State of Hawaii. Source: https://lrb.hawaii.gov/constitution/
+- Employees Retirement System of the State of Hawaii. Employees Retirement System Board of Trustees. Source: https://ers.ehawaii.gov/resources/board-of-trustees/ers-board-of-trustees
+- City and County of Honolulu. City and County of Honolulu charter and elections pages. Source: https://www.honolulu.gov/
+- County of Maui. County of Maui charter and elections pages. Source: https://www.mauicounty.us/
+- County of Kauai. County of Kauai charter and elections pages. Source: https://www.kauai.gov/
+- Colorado General Assembly. Colorado General Assembly. Source: https://leg.colorado.gov/
+- City and County of Denver. City and County of Denver. Source: https://www.denvergov.org/
+- City of Lakewood. City of Lakewood. Source: https://www.lakewoodco.gov/
+- Colorado Judicial Branch. Colorado Judicial Branch court pages. Source: https://www.coloradojudicial.gov/
+- Denver County Court. Denver County Court. Source: https://www.denvercountycourt.org/
+- Indiana State Board of Accounts; Indiana Department of Local Government Finance. Indiana state agency guidance (State Board of Accounts, Department of Local Government Finance). Source: https://www.in.gov/sboa/
+- Indiana Election Division. Election Division calendars, candidate guides and legislation summaries. Source: https://www.in.gov/sos/elections/
+- Indiana Judicial Branch. Indiana Judicial Branch court pages. Source: https://www.in.gov/courts/
+- Hawaii Office of Elections. Registration and turnout statistics. Source: https://elections.hawaii.gov/resources/registration-voter-turnout-statistics/
+- Illinois State Board of Elections. State Board of Elections site. Source: https://www.elections.il.gov/
+- Indiana Secretary of State. Voter registration and turnout statistics. Source: https://www.in.gov/sos/elections/voter-information/register-to-vote/voter-registration-and-turnout-statistics/
+- Maryland State Board of Elections. Eligible voters on the precinct register, by county and district. Source: https://elections.maryland.gov/press_room/2026_stats/GG26/Eligible%20Active%20Voters%20by%20County%20-%20GG26.xlsx
+- Missouri Secretary of State. Elections results and statistics. Source: https://www.sos.mo.gov/elections/results
+- Mississippi Secretary of State. Active voter count reports. Source: https://www.sos.ms.gov/elections-voting/active-voter-count-reports
+- North Carolina State Board of Elections. Registered voter statistics. Source: https://www.ncsbe.gov/results-data/voter-registration-data
+- Nebraska Secretary of State. Voter registration statistics. Source: https://sos.nebraska.gov/elections/voter-registration-statistics
+- New Mexico Secretary of State. Voter registration statistics. Source: https://www.sos.nm.gov/voting-and-elections/data-and-maps/voter-registration-statistics/2026-voter-registration-data/
+- Ohio Secretary of State. Election results and data. Source: https://www.ohiosos.gov/elections/election-results-and-data/
+- Pennsylvania Department of State. Voter registration statistics by county. Source: https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/voting-and-election-statistics/currentvotestats.xlsx
+- South Dakota Secretary of State. Voter registration totals. Source: https://sdsos.gov/elections-voting/upcoming-elections/voter-registration-totals/default.aspx
+- Texas Secretary of State. Voter registration figures. Source: https://www.sos.texas.gov/elections/historical/nov2026.shtml
+- Utah Lieutenant Governor, Elections Office. Current voter registration statistics. Source: https://vote.utah.gov/current-voter-registration-statistics/
+- Virginia Department of Elections. Registrant counts by locality and district. Source: https://www.elections.virginia.gov/resultsreports/registration-statistics/2026-registration-statistics/
+- Washington Secretary of State. Reports, data and statistics. Source: https://www.sos.wa.gov/elections/data-research/election-data-and-maps/reports-data-and-statistics
+- West Virginia Secretary of State. Voter registration totals. Source: https://sos.wv.gov/elections/election-data/west-virginia-voter-registration-totals
 
 ## Photo sources
 
