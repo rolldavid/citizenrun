@@ -83,7 +83,10 @@ jobs:
           key: tsc-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
           restore-keys: |
             tsc-${{ hashFiles('pnpm-lock.yaml') }}-
+      # The pipeline package's typecheck no longer fits the default heap; four run at once on a 16 GB runner.
       - run: pnpm exec tsx scripts/ci-timing/typecheck.ts --cache "$RUNNER_TEMP/tsc-cache"
+        env:
+          NODE_OPTIONS: --max-old-space-size=7168
       - run: pnpm check:gen
       - run: pnpm check:db
       - run: pnpm check:i18n
