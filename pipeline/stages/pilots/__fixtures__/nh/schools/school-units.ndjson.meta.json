@@ -1,0 +1,19 @@
+{
+  "kind": "derived",
+  "sha256": "eb9b99a304bd52f88ee46a3f699046684c1739b43866cd0d65c7e5d6ef646df6",
+  "contentType": "application/x-ndjson",
+  "description": "New Hampshire's school district units of stage 1 (stage-out/s01-base/NH/jurisdictions, 177 rows) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME, SCHOOL_LEVEL_DESCRIPTION and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "4d3bd7419759c28161d613f799a6c317134b0a80",
+    "paths": [
+      "pipeline/stages/s01-base.ts",
+      "pipeline/stages/pilots/harness.ts"
+    ]
+  }
+}
