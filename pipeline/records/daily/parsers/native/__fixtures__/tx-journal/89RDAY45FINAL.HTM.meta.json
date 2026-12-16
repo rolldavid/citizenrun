@@ -1,0 +1,11 @@
+{
+  "url": "https://journals.house.texas.gov/hjrnl/89r/html/89RDAY45FINAL.HTM",
+  "fetchedAt": "2026-12-16T12:22:01.037Z",
+  "contentType": "text/html",
+  "originalSha256": "621d8d0024b1e021d8bb78c4b080dccb682e59526d78f459a78834dbf29a49e9",
+  "transformations": [
+    "wrote each CRLF line ending as LF, the repository line ending",
+    "kept the document from its start through the quorum call (Record 210), then the paragraphs from SB 503 on third reading through the last list of Record 213, each byte for byte, joined by a line break"
+  ],
+  "sha256": "fba337ae21cf92af64b61ddb51b034171b708f5224517359395a1922273fc619"
+}

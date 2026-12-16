@@ -1,0 +1,11 @@
+{
+  "url": "https://www.arkleg.state.ar.us/Bills/Votes?id=HB1001&rcs=29&chamber=House&ddBienniumSession=2025%2F2025R",
+  "fetchedAt": "2026-12-16T12:23:36.161Z",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "a2732b3cdc791ba8953bfa1f337dbb0f73143741ca1ea3f9ec2cfa5626701921",
+  "transformations": [
+    "wrote each CRLF line ending as LF, the repository line ending",
+    "kept the vote's container (lines 367 to 919: its heading, each tally and the members listed under it), byte for byte"
+  ],
+  "sha256": "02abff12d82b46efb4cc105d4e97ff13fe2761d6a147bc3d5284bc4cfc37a4fa"
+}

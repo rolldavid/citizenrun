@@ -1,0 +1,10 @@
+{
+  "url": "https://lis.blob.core.windows.net/lisfiles/20261/VOTE.CSV",
+  "fetchedAt": "2026-12-16T12:19:42.926Z",
+  "contentType": "text/csv",
+  "originalSha256": "cbf0ae5d4f93dff2304faf511dd5f8e97f2517b9a2de0c6e9938bd0c7d2d74d0",
+  "transformations": [
+    "kept the first line and the six rows of the vote ids 2619916, SV899, 26111325, SV1590, H14V2610034 and VSV999, each byte for byte, of the 11,175 lines the file holds"
+  ],
+  "sha256": "988219f5cf6f162b783099d7f14e73c677f47e7fa2c1d69e6280a9193f059c7e"
+}

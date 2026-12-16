@@ -7573,13 +7573,145 @@
   robots_checked_on: 2026-12-02
   ci_status: unknown
   notes: 'Serves the code sections and constitution articles the California template and rules module cite. leginfo.legislature.ca.gov answered its robots.txt with a Cloudflare challenge (403) on 2026-11-29 and 2026-12-02, so no page and no terms were read there; every quote was read from the bulk export pubinfo_2025.zip on downloads.leginfo.legislature.ca.gov, whose robots.txt answers 404 (every path allowed). Terms: not read on 2026-12-05 either; no request goes to a host that answered a challenge (D-331), so the terms page waits with the statute pages for OI-local-fetches.'
-  hosts: [leginfo.legislature.ca.gov, downloads.leginfo.legislature.ca.gov]
+  hosts: [leginfo.legislature.ca.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: browser
   mode_reason: refused_plain_client
   mode_checked_on: 2026-12-09
   mirror: corpus_law
+
+- id: ca-leginfo-pubinfo
+  kind: crawl_host
+  name: California legislative information bulk export (pubinfo)
+  publisher: California Legislative Counsel
+  url: https://downloads.leginfo.legislature.ca.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: "The Legislative Counsel's public bulk export of the legislative information database: bills, histories, motions and the floor and committee roll calls with each member's vote, published for download without an account."
+  licence_spdx: null
+  attribution: California Legislative Counsel
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser ca-pubinfo. The host serves the zip exports pubinfo_<yyyy>.zip (a session's full database) and pubinfo_daily_<Mon..Sat>.zip (the day's changes), each holding tab-separated .dat tables; the roll calls are BILL_SUMMARY_VOTE_TBL.dat (one row per roll call with its ayes, noes and abstentions), BILL_DETAIL_VOTE_TBL.dat (one row per member vote: AYE, NOE or ABS) and BILL_MOTION_TBL.dat (the motion texts). robots.txt answered 404 (no rules) on 2026-12-02 and 2026-12-16. The host has no terms page; the terms of leginfo.legislature.ca.gov were not read because that host answers a challenge (see ca-leginfo). Registered apart from ca-leginfo, whose browser mode does not apply to this host."
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: va-lis-data-files
+  kind: crawl_host
+  name: Virginia Legislative Information System data files
+  publisher: Division of Legislative Automated Systems, Virginia General Assembly
+  url: https://lis.blob.core.windows.net/lisfiles/
+  terms_url: null
+  terms_read_on: null
+  basis: "The Legislative Information System's public data files for each session: bills, their histories with each recorded vote's tally, the members and each member's vote on each recorded vote."
+  licence_spdx: null
+  attribution: Virginia General Assembly, Legislative Information System
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser va-lis. Each session's files sit under /lisfiles/<session code>/ (20261 the 2026 regular session): HISTORY.CSV (Bill_id, History_date, History_description, History_refid; a floor vote's action states its tally as (n-Y n-N n-A) and names the vote id), VOTE.CSV (one row per vote id: each member code followed by Y, N, A or X) and Members.csv (MBR_HOU, MBR_MBRNO, MBR_NAME). Read through the fetcher on 2026-12-16: the three files answered 200 as text/csv (3.9 MB, 4.7 MB and 6.7 kB); /robots.txt answered 400 (no rules). No terms page is published with the files."
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: tx-house-journals
+  kind: crawl_host
+  name: Texas House Journal
+  publisher: Texas House of Representatives, through the Texas Legislative Council
+  url: https://journals.house.texas.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'The official journal of the Texas House of Representatives, each day one HTML document with every record vote and the members listed under each tally.'
+  licence_spdx: null
+  attribution: Texas House of Representatives
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser tx-journal. A day's journal is /hjrnl/<legislature><session>/html/<LEG><SESSION>DAY<nn>FINAL.HTM (89r the 89th Legislature's regular session); a record vote is a paragraph '(Record <n>): <n> Yeas, <n> Nays, <n> Present, not voting.' followed by its Yeas, Nays, Present not voting, Absent and Absent Excused lists. Read through the fetcher on 2026-12-16 (89RDAY45FINAL.HTM answered 200). /robots.txt answers the site's script-drawn HTML page, which holds no rules. The Legislature's FTP host ftp.legis.state.tx.us did not answer over HTTPS (network error) on 2026-12-16, so the journals are read here. Terms not found."
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: pa-roll-calls
+  kind: crawl_host
+  name: Pennsylvania General Assembly floor roll calls
+  publisher: Pennsylvania General Assembly
+  url: https://www.palegis.us/house/roll-calls
+  terms_url: null
+  terms_read_on: null
+  basis: "The General Assembly's published floor roll calls of the House and the Senate, each with its date, bill, action, totals and every member's vote."
+  licence_spdx: null
+  attribution: Pennsylvania General Assembly
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser pa-rollcalls. Each chamber's RSS feed /house/rss/session/votes and /senate/rss/session/votes (XML, listed on /data) gives its latest roll calls with their tallies and links; each roll call's page /<chamber>/roll-calls/summary?sessYr=<yyyy>&sessInd=<n>&rcNum=<n> gives the vote date, bill, action, every member's vote and the totals. Read through the fetcher on 2026-12-16. robots.txt names one accessibility scanner's agent only (Disallow /cfdocs/ and /legislation/bills/* for it) and has no rule for any other agent. Terms not found."
+  hosts: [www.palegis.us]
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: fl-vote-records
+  kind: crawl_host
+  name: Florida floor vote records
+  publisher: The Florida Senate
+  url: https://www.flsenate.gov/Session/Bill/2025/180
+  terms_url: null
+  terms_read_on: null
+  basis: "The Senate's bill pages and the PDF vote record of each floor roll call of both chambers, with the tally and every member's vote."
+  licence_spdx: null
+  attribution: The Florida Senate
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser fl-votes. A bill's page /Session/Bill/<yyyy>/<n> lists its floor votes under Vote History - Floor, each linking /Session/Bill/<yyyy>/<n>/Vote/SenateVote_<id>.PDF or HouseVote_<id>.PDF; the record states the sequence, date, session, bill, motion, the tally (Yeas, Nays, Not Voting) and each member as code (Y, N, EX, AV, or none for not voting) and name-district. Read through the fetcher on 2026-12-16. robots.txt (User-agent *) allows /Session/ and asks a Crawl-delay of 10 seconds. Terms not found."
+  hosts: [www.flsenate.gov]
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: ar-bill-votes
+  kind: crawl_host
+  name: Arkansas General Assembly bill votes
+  publisher: Arkansas General Assembly
+  url: 'https://www.arkleg.state.ar.us/Bills/Detail?id=HB1001&ddBienniumSession=2025%2F2025R'
+  terms_url: null
+  terms_read_on: null
+  basis: "The General Assembly's bill pages and the page of each recorded vote, with every tally and the members listed under it."
+  licence_spdx: null
+  attribution: Arkansas General Assembly
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser ar-votes. A bill's page /Bills/Detail?id=<bill>&ddBienniumSession=<yyyy>/<code> lists its status history, each recorded vote linking /Bills/Votes?id=<bill>&rcs=<n>&chamber=<House|Senate>&ddBienniumSession=<...>, whose page gives the chamber and time and each tally (Yeas, Nays, Non Voting, Present, Excused) with its members. Read through the fetcher on 2026-12-16. robots.txt allows / for User-agent * and disallows two named AI agents. Terms not found."
+  hosts: [www.arkleg.state.ar.us]
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: mo-house-journals
+  kind: crawl_host
+  name: Missouri House Journal
+  publisher: Missouri House of Representatives
+  url: https://documents.house.mo.gov/billtracking/bills261/jrnpdf/jrn001.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'The official journal of the Missouri House of Representatives, each day one PDF with every recorded vote and the members listed under each count.'
+  licence_spdx: null
+  attribution: Missouri House of Representatives
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser mo-journal. A day's journal is /billtracking/bills<yy><n>/jrnpdf/jrn<nnn>.pdf (bills261 the 2026 regular session); a recorded vote ends 'by the following vote:' and lists AYES, NOES, PRESENT and ABSENT WITH LEAVE with their counts and members, then VACANCIES. Read through the fetcher on 2026-12-16 (jrn020.pdf of bills261 answered 200, 5.5 MB). robots.txt asks a Crawl-delay of 20 seconds for User-agent * and disallows nothing. Terms not found."
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: ny-openleg-api
+  kind: crawl_host
+  name: New York State Senate Open Legislation API
+  publisher: New York State Senate
+  url: https://legislation.nysenate.gov/static/docs/html/bills.html
+  terms_url: null
+  terms_read_on: null
+  basis: "The Senate's public legislative data service: bills with their actions and the Senate's floor and committee votes with each member's vote."
+  licence_spdx: null
+  attribution: New York State Senate
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser ny-openleg once a key is configured: every /api/3/ request needs a key (the key query parameter) and answered 401 without one on 2026-12-16. The documentation (/static/docs/html/bills.html, read through the fetcher on 2026-12-16) gives a bill's answer /api/3/bills/<session>/<printNo> with votes.items (version, voteType FLOOR or COMMITTEE, voteDate, memberVotes by code) and the updates list /api/3/bills/updates/<from>/<to>?filter=vote. robots.txt has a User-agent * group with no Disallow line. Terms not read."
+  hosts: [legislation.nysenate.gov]
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
 
 - id: ca-courts
   kind: crawl_host
