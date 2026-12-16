@@ -70,15 +70,18 @@ async function voteRow(personId: string, rollCallKey: string): Promise<RecordVot
   return row;
 }
 
-/** The measure page's one roll call (E-REC-03). */
-async function measureRollCall(slug: string): Promise<MeasureDetail['rollCalls'][number]> {
-  const response = await app.request.get(`/v1/measures/${slug}`);
+/** The measure's roll call on its page (E-REC-03); the first measure also lists a procedural one. */
+async function measureRollCall(
+  m: RecordFixture['measures'][number],
+): Promise<MeasureDetail['rollCalls'][number]> {
+  const response = await app.request.get(`/v1/measures/${m.slug}`);
   const text = await response.text();
   expect(response.status, text).toBe(200);
-  const [rollCall, ...rest] = MeasureDetailSchema.parse(JSON.parse(text)).rollCalls;
-  expect(rest).toEqual([]);
+  const rollCall = MeasureDetailSchema.parse(JSON.parse(text)).rollCalls.find(
+    (item) => item.key === m.rollCallKey,
+  );
   if (rollCall === undefined) {
-    throw new Error('no roll call on the measure page');
+    throw new Error('no such roll call on the measure page');
   }
   return rollCall;
 }
@@ -133,7 +136,7 @@ describe('the minutes source of a roll call', () => {
       sourceQuote: MINUTES_QUOTE,
     });
     // The sentence names the held vote too, so the measure page sends none.
-    expect(await measureRollCall(m.slug)).toMatchObject({
+    expect(await measureRollCall(m)).toMatchObject({
       readFrom: 'minutes',
       sourceQuote: null,
     });
@@ -149,19 +152,19 @@ describe('the minutes source of a roll call', () => {
       readFrom: 'minutes',
       sourceQuote: null,
     });
-    expect(await measureRollCall(m.slug)).toMatchObject({
+    expect(await measureRollCall(m)).toMatchObject({
       readFrom: 'minutes',
       sourceQuote: null,
     });
   });
 
   it("the measure page's roll calls carry both fields", async () => {
-    expect(await measureRollCall(measure(0).slug)).toMatchObject({
+    expect(await measureRollCall(measure(0))).toMatchObject({
       key: measure(0).rollCallKey,
       readFrom: 'minutes',
       sourceQuote: MINUTES_QUOTE,
     });
-    expect(await measureRollCall(measure(1).slug)).toMatchObject({
+    expect(await measureRollCall(measure(1))).toMatchObject({
       key: measure(1).rollCallKey,
       readFrom: 'structured',
       sourceQuote: null,
