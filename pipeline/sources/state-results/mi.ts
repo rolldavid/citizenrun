@@ -1,9 +1,11 @@
 // Michigan's results (`mi-sos-results`): the Bureau of Elections publishes each election's
 // official results on the state portal and its archive of results files on the campaign finance
-// host (PIPE-results-state). The fetcher refused the portal (its terms are not yet recorded) and
-// the archive host answered its first request with a challenge (403), so the source is `robots`:
-// it requests nothing, and the files wait for a hand download (OI-local-fetches). No file has been
-// saved, so no layout is known and the parser refuses every export until one is.
+// host (PIPE-results-state). The fetcher refused the portal (its terms are not yet recorded), the
+// archive host answered its first request with a challenge (403) and the results site
+// mielections.us took no connection, so the source is `robots` (a refusing host, not robots.txt,
+// D-982): it requests nothing, and the files wait for a hand download (owner item
+// mi-sos-results-files). No file has been saved, so no layout is known and the parser refuses every
+// export until one is.
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
 

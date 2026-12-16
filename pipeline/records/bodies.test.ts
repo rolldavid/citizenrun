@@ -7,14 +7,21 @@ import {
 } from '../lib/data-files.ts';
 import type { RecordsAuditsFile, RecordsBodyEntry } from '../lib/data-files.ts';
 import {
+  MINUTES_AUDIT_MAX_AGE_DAYS,
   auditState,
   bodyAsOf,
   bodyCoverage,
   bodyStage,
   localMotionRuleSummary,
+  minutesAuditState,
+  minutesBodyEntry,
+  minutesBodyRow,
+  minutesBodyStage,
   recallState,
   recordBodyRow,
 } from './bodies.ts';
+import type { MinutesBodyChecks } from './bodies.ts';
+import { minutesAudits, minutesBody } from './__fixtures__/minutes-bundle/zz-minutes-bundle.ts';
 import { LOCAL_FAILURE_REASONS } from './rows.ts';
 import type { AuditState, BodyChecks, BodyRowInput, RecallState } from './bodies.ts';
 
@@ -601,5 +608,117 @@ describe('bodyAsOf', () => {
   it('is the latest date given, or null', () => {
     expect(bodyAsOf(['2024-03-01', '2026-05-30', '2025-12-31'])).toBe('2026-05-30');
     expect(bodyAsOf(new Set<string>())).toBeNull();
+  });
+});
+
+describe('minutes bodies', () => {
+  const TODAY = '2026-02-15';
+  const entry = minutesBodyEntry(minutesBody(), 'ZZ', 0);
+  const VOTES = { coverage: 'votes', reason: null } as const;
+  /** The checks of a minutes body: votes, two agreed meetings, a passed draw 30 days old, 6 of 10. */
+  function minutesChecks(over: Partial<MinutesBodyChecks> = {}): MinutesBodyChecks {
+    return {
+      coverage: VOTES,
+      meetingsAgreed: 2,
+      audit: minutesAuditState(minutesAudits('2026-01-16'), TODAY),
+      members: { complete: 6, total: 10 },
+      ...over,
+    };
+  }
+  function rowOf(checks: MinutesBodyChecks) {
+    return minutesBodyRow({ entry, checks, today: TODAY, asOf: '2026-01-07', previous: null });
+  }
+
+  it('a minutes body with one agreed meeting is off', () => {
+    const checks = minutesChecks({ meetingsAgreed: 1 });
+    expect(minutesBodyStage(checks)).toEqual({ stage: 'off', holds: ['meetings'] });
+    expect(rowOf(checks)).toMatchObject({ stage: 'off', listed_on: null, coverage: 'votes' });
+  });
+
+  it('with two and a passed audit 30 days old it is listed', () => {
+    const checks = minutesChecks();
+    expect(checks.audit).toMatchObject({ kind: 'run', ageDays: 30, passed: true, wrong: 0 });
+    expect(minutesBodyStage(checks)).toEqual({ stage: 'listed', holds: [] });
+    const row = rowOf(checks);
+    expect(row).toMatchObject({
+      source_key: entry.key,
+      tier: 'local',
+      scope: 'ZZ',
+      jurisdiction_key: 'census:999004',
+      legistar_client: 'minutes-fixture-city-zz-city-council',
+      coverage: 'votes',
+      stage: 'listed',
+      listed_on: TODAY,
+      directed_on: null,
+      audit_status: 'none',
+      composition: null,
+      asymmetry: null,
+      motion_rules_version: null,
+      minutes_url: 'https://www.fixture-city.example/government/council-minutes',
+      official_hosts: ['www.fixture-city.example'],
+    });
+    // The one rule row is the passage kind, never counted (L-19).
+    expect(row.motion_rules).toEqual([
+      {
+        kind: 'passage',
+        yes_relation: 'for_measure',
+        counted: false,
+        fast_track_statute: null,
+        examples: [],
+      },
+    ]);
+    expect(BRecordBodySchema.parse(row)).toEqual(row);
+  });
+
+  it('an audit 46 days old turns it off', () => {
+    const old = minutesAuditState(minutesAudits('2025-12-31'), TODAY);
+    expect(old).toMatchObject({ kind: 'run', ageDays: 46, passed: true });
+    expect(minutesBodyStage(minutesChecks({ audit: old }))).toEqual({
+      stage: 'off',
+      holds: ['audit_stale'],
+    });
+    // Under 45 days still lists; at 45 it does not.
+    const edge = (days: number) =>
+      minutesAuditState(
+        minutesAudits(
+          new Date(Date.parse(`${TODAY}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10),
+        ),
+        TODAY,
+      );
+    expect(
+      minutesBodyStage(minutesChecks({ audit: edge(MINUTES_AUDIT_MAX_AGE_DAYS - 1) })).stage,
+    ).toBe('listed');
+    expect(minutesBodyStage(minutesChecks({ audit: edge(MINUTES_AUDIT_MAX_AGE_DAYS) })).stage).toBe(
+      'off',
+    );
+    // A draw with a wrong row, or none at all, keeps it off too.
+    const failed = minutesAuditState(minutesAudits('2026-02-01', 1), TODAY);
+    expect(minutesBodyStage(minutesChecks({ audit: failed })).holds).toEqual(['audit_failed']);
+    expect(
+      minutesBodyStage(minutesChecks({ audit: minutesAuditState(null, TODAY) })).holds,
+    ).toEqual(['audit_missing']);
+  });
+
+  it('adapter_failed gives no_vote_data', () => {
+    const coverage = bodyCoverage(entry, {
+      rollCallsWithMemberVotes: 0,
+      failure: { reason: 'adapter_failed' },
+    });
+    expect(coverage).toEqual({ coverage: 'no_vote_data', reason: 'adapter_failed' });
+    const row = rowOf(minutesChecks({ coverage, meetingsAgreed: 0 }));
+    expect(row).toMatchObject({
+      coverage: 'no_vote_data',
+      coverage_reason: 'adapter_failed',
+      stage: 'off',
+    });
+    expect(BRecordBodySchema.parse(row)).toEqual(row);
+  });
+
+  it('incomplete members keep it off, and the entry sorts after every bodies.yaml body', () => {
+    expect(minutesBodyStage(minutesChecks({ members: { complete: 5, total: 10 } })).holds).toEqual([
+      'members_incomplete',
+    ]);
+    expect(entry).toMatchObject({ source: 'minutes', sort: 50_000, stage_target: 'listed' });
+    expect(minutesBodyEntry(minutesBody(), 'ZZ', 3).sort).toBe(50_003);
   });
 });

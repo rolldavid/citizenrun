@@ -914,3 +914,104 @@ describe('the tier order (5.2)', () => {
     expect(() => LabelQueueEntrySchema.parse({ ...entry, tier: 5 })).toThrow();
   });
 });
+
+describe('minutes entries', () => {
+  const minutesA = (sha: string, overrides: Partial<LabelQueueEntry> = {}) =>
+    labelEntry('minutes_a', sha, overrides);
+  const minutesB = (sha: string, overrides: Partial<LabelQueueEntry> = {}) =>
+    labelEntry('minutes_b', sha, overrides);
+
+  it('minutes entries follow tag_only and order by population then date', () => {
+    const SHA_D = 'd'.repeat(64);
+    const SHA_E = 'e'.repeat(64);
+    const entries: LabelQueueEntry[] = [
+      // A small town's newest meeting comes after a large city's older one.
+      minutesA(SHA_A, { population: 5_000, last_vote_on: '2026-11-10' }),
+      minutesB(SHA_A, { population: 5_000, last_vote_on: '2026-11-10' }),
+      minutesB(SHA_B, { population: 900_000, last_vote_on: '2026-09-01' }),
+      minutesA(SHA_B, { population: 900_000, last_vote_on: '2026-09-01' }),
+      minutesA(SHA_C, { population: 900_000, last_vote_on: '2026-10-01' }),
+      minutesB(SHA_C, { population: 900_000, last_vote_on: '2026-10-01' }),
+      // No population known: after every known one; no date: after every dated one.
+      minutesA(SHA_D, { last_vote_on: '2026-11-15' }),
+      minutesA(SHA_E, { population: 5_000, last_vote_on: null }),
+      labelEntry('tag_only', SHA_E),
+      labelEntry('label_a', SHA_D),
+    ];
+    const order = [...entries].sort(compareLabelQueue);
+    expect(order.map((e) => [e.kind, e.text_sha256.slice(0, 1)])).toEqual([
+      ['label_a', 'd'],
+      ['tag_only', 'e'],
+      ['minutes_a', 'c'],
+      ['minutes_b', 'c'],
+      ['minutes_a', 'b'],
+      ['minutes_b', 'b'],
+      ['minutes_a', 'a'],
+      ['minutes_b', 'a'],
+      ['minutes_a', 'e'],
+      ['minutes_a', 'd'],
+    ]);
+    // orderLabelsQueue keeps the same minutes order whatever the body sort.
+    const ordered = orderLabelsQueue(entries, new Map([[FIXTURE_LOCAL_BODY, 1]]));
+    expect(ordered.map((e) => `${e.kind}|${e.text_sha256}`)).toEqual(
+      order.map((e) => `${e.kind}|${e.text_sha256}`),
+    );
+  });
+
+  it('a minutes entry names its body, holds no version or items, and alone carries a population', () => {
+    expect(LabelQueueEntrySchema.parse(minutesA(SHA_A, { population: 12 })).population).toBe(12);
+    expect(() => LabelQueueEntrySchema.parse(minutesA(SHA_A, { body: null }))).toThrow();
+    expect(() =>
+      LabelQueueEntrySchema.parse(minutesB(SHA_A, { version_key: 'legistar:x:1@t1' })),
+    ).toThrow();
+    expect(() => LabelQueueEntrySchema.parse(minutesB(SHA_A, { items: ['x'] }))).toThrow();
+    expect(() => LabelQueueEntrySchema.parse(minutesA(SHA_A, { population: -1 }))).toThrow();
+    expect(() =>
+      LabelQueueEntrySchema.parse(labelEntry('tag_only', SHA_A, { population: 10 })),
+    ).toThrow();
+  });
+
+  it('custom ids are M, 40 hex and the pass', () => {
+    expect(customIdForLabel(minutesA(SHA_A))).toBe(`M${'a'.repeat(40)}A`);
+    expect(customIdForLabel(minutesB(SHA_A))).toBe(`M${'a'.repeat(40)}B`);
+    expect(labelQueueKey(minutesA(SHA_A))).not.toBe(labelQueueKey(minutesB(SHA_A)));
+  });
+
+  it('a text whose findings exist is not queued again', async () => {
+    const bucket = createMemoryBucket();
+    await bucket.putBytes(
+      `labels/findings/${SHA_A}/MA.json`,
+      Buffer.from('{}'),
+      'application/json',
+    );
+    const first = await enqueueLabels(bucket, [minutesA(SHA_A), minutesB(SHA_A)]);
+    expect(first).toEqual({ added: 1, skippedDone: 1 });
+    expect((await readLabelQueue(bucket)).map((e) => e.kind)).toEqual(['minutes_b']);
+    // mergeLabelsQueue never re-queues a minutes pass that has findings, relabel or not.
+    const merged = mergeLabelsQueue(
+      [],
+      [minutesA(SHA_B), minutesB(SHA_B)],
+      (_sha, pass) => pass === 'MA',
+      new Set([SHA_B]),
+    );
+    expect(merged.map((e) => e.kind)).toEqual(['minutes_b']);
+  });
+
+  it('ai-submit --kind label leaves the minutes passes in the queue, untouched', async () => {
+    const bucket = createMemoryBucket();
+    const labels = new FixtureLabels();
+    const sha = await labels.addMeasure(bucket, fixtureMeasure());
+    const label = labelEntry('label_a', sha);
+    await writeLabelQueue(bucket, [label, minutesA(SHA_B), minutesB(SHA_B)]);
+    const ai = fakeAi();
+    scriptAll(ai, [label]);
+    const report = await runLabelSubmit(labelContext(bucket), submitDeps(labels, ai));
+    expect(report.reserved).toBe(1);
+    expect(report.dropped).toBe(0);
+    expect(ai.batches.flatMap((b) => b.customIds)).toEqual([customIdForLabel(label)]);
+    expect((await readLabelQueue(bucket)).map((e) => [e.kind, e.text_sha256])).toEqual([
+      ['minutes_a', SHA_B],
+      ['minutes_b', SHA_B],
+    ]);
+  });
+});

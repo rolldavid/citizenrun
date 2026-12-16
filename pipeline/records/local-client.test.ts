@@ -256,6 +256,46 @@ describe('main body', () => {
     expect(chooseMainBody([body('1', 'Parks Committee')], events)).toBeNull();
   });
 
+  it('a client whose busiest active body is a board of education takes it as the main body', () => {
+    const body = (id: string, name: string) => ({ id, name, typeName: null, active: true });
+    const event = (id: string, bodyId: string) => ({
+      id,
+      bodyId,
+      bodyName: null,
+      date: '2025-06-01',
+      time: null,
+      comment: null,
+      lastModified: null,
+      url: null,
+    });
+    const bodies = [
+      body('3', 'Finance Committee'),
+      body('4', 'Board of Education'),
+      body('7', 'Fixture Council'),
+    ];
+    const events = [
+      event('1', '3'),
+      event('2', '3'),
+      event('3', '3'),
+      event('4', '3'),
+      event('5', '4'),
+      event('6', '4'),
+      event('7', '4'),
+      event('8', '7'),
+    ];
+    expect(chooseMainBody(bodies, events)).toBe('4');
+    for (const name of [
+      'School Board',
+      'Board of Directors',
+      'Board of Trustees',
+      'Fixture Unified School District Board of Education',
+    ]) {
+      expect(chooseMainBody([body('8', name)], [event('1', '8')]), name).toBe('8');
+    }
+    // A board that governs no district is still no main body.
+    expect(chooseMainBody([body('8', 'Board of Adjustment')], [event('1', '8')])).toBeNull();
+  });
+
   it('no matching body gives failed with main_body_unknown', async () => {
     const { ctx } = harness((url) =>
       url.pathname.endsWith('/Bodies')
@@ -646,5 +686,102 @@ describe('local votes from 2018', () => {
     expect(first.searchParams.get('$where')).toBe(
       "date >= '2022-12-01T00:00:00' AND date < '2023-01-01T00:00:00'",
     );
+  });
+});
+
+describe('the head pass by change (D-945)', () => {
+  const MARK = '2025-12-10T22:05:41.200Z';
+
+  function filters(fetcher: { requests: { req: { url: string } }[] }, path: string): string[] {
+    return fetcher.requests
+      .map((recorded) => new URL(recorded.req.url))
+      .filter((url) => url.pathname === path)
+      .map((url) => url.searchParams.get('$filter') ?? '');
+  }
+
+  it('a completed pass sets the mark to the greatest change it read', async () => {
+    const first = await seattleRun();
+    expect(first.state.head_modified_after).toBe(MARK);
+  });
+
+  it('a head pass with a mark requests only changed events', async () => {
+    const first = await seattleRun();
+    const replies = await seattleReplies();
+    const again = harness(fromReplies(replies));
+    const second = await runClientHead(
+      again.ctx,
+      clientInput('seattle', { previous: first.snapshot, state: first.state }),
+    );
+    const [filter = ''] = filters(again.fetcher, '/v1/seattle/Events');
+    expect(filters(again.fetcher, '/v1/seattle/Events')).toHaveLength(1);
+    expect(filter).toContain(`EventLastModifiedUtc ge datetime'${MARK}'`);
+    expect(filter).toContain('EventBodyId eq 138');
+    expect(filter).not.toContain("EventDate ge datetime'2025-11-08'");
+    // The meeting at the mark is not read again.
+    expect(paths(again.fetcher).filter((path) => path.includes('EventItems'))).toEqual([]);
+    expect(second.counts).toMatchObject({ head_by_change: 1, events_unchanged: 1 });
+    expect(second.state).toMatchObject({ head_modified_after: MARK, processed_on: '2025-12-20' });
+    expect(second.snapshot).toEqual(first.snapshot);
+
+    const events = (await legistarJson('zz-seattle-events.json')) as Record<string, unknown>[];
+    replies.set('/v1/seattle/Events', [
+      { ...events[0], EventLastModifiedUtc: '2025-12-18T09:00:00.1' },
+    ]);
+    const changed = harness(fromReplies(replies));
+    const third = await runClientHead(
+      changed.ctx,
+      clientInput('seattle', { previous: second.snapshot, state: second.state }),
+    );
+    expect(count(paths(changed.fetcher), '/v1/seattle/Events/6501/EventItems')).toBe(1);
+    expect(third.state.head_modified_after).toBe('2025-12-18T09:00:00.100Z');
+    expect(third.state.head_marks).toEqual([
+      { event_id: '6501', last_modified: '2025-12-18T09:00:00.100Z' },
+    ]);
+  });
+
+  it('a head pass cut by the budget keeps its mark', async () => {
+    const first = await seattleRun();
+    const { ctx } = harness(fromReplies(await seattleReplies()));
+    const { ctx: budgeted } = withRequestBudget(ctx, 0);
+    const cut = await runClientHead(
+      budgeted,
+      clientInput('seattle', { previous: first.snapshot, state: first.state }),
+    );
+    expect(cut.headCompleted).toBe(false);
+    expect(cut.state).toEqual(first.state);
+  });
+
+  it('with a mark, a body whose last meeting is over 60 days old fails no_recent_events', async () => {
+    const { ctx, fetcher } = harness(() => json([]));
+    const run = await runClientHead(
+      ctx,
+      clientInput('fixture-city', {
+        state: state({
+          main_body_id: '1',
+          had_events: true,
+          last_event_on: '2025-10-20',
+          head_modified_after: '2025-10-21T10:00:00.000Z',
+        }),
+      }),
+    );
+    expect(run).toMatchObject({ status: 'failed', reason: 'no_recent_events' });
+    expect(run.state.head_modified_after).toBe('2025-10-21T10:00:00.000Z');
+    expect(fetcher.requests).toHaveLength(1);
+  });
+
+  it('a CivicClerk client, whose meetings carry no change, keeps the window pass', async () => {
+    const { ctx, fetcher } = harness(() => json([]));
+    const run = await runClientHead(
+      ctx,
+      otherSourceInput('civicclerk-stjoseph', 'civicclerk', {
+        state: state({
+          main_body_id: '1',
+          last_event_on: '2025-12-01',
+          head_modified_after: '2025-12-01T00:00:00.000Z',
+        }),
+      }),
+    );
+    expect(run.counts['head_by_change']).toBeUndefined();
+    expect(fetcher.requests.length).toBeGreaterThan(0);
   });
 });

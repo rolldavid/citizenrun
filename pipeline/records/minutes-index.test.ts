@@ -1,0 +1,215 @@
+import { describe, expect, it } from 'vitest';
+import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
+import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
+import type { FetchRequest } from '../lib/fetch/types.ts';
+import { loadSources } from '../lib/data-files.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import {
+  AGREED_TEXT,
+  DOCUMENT_URL,
+  INDEX_URL,
+  SITE,
+  documentHtml,
+  homeHtml,
+  indexHtml,
+} from './__fixtures__/minutes/zz-minutes.ts';
+import { checkMinutesBody } from './minutes.ts';
+import {
+  classifyIndexLinks,
+  crawlUnit,
+  discoverMinutesBodies,
+  newIndexRow,
+  pageLinks,
+  readMinutesBodies,
+} from './minutes-index.ts';
+import type { MinutesBody, MinutesUnit } from './minutes-index.ts';
+import {
+  MINUTES_DENY_HOSTS,
+  MINUTES_DENY_SOURCE_IDS,
+  isMinutesDeniedHost,
+} from './minutes-policy.ts';
+
+const HTML = 'text/html; charset=utf-8';
+const NOW = '2026-03-01T15:00:00.000Z';
+
+function harness(script: (url: URL, req: FetchRequest) => Answer | undefined) {
+  const bucket = createMemoryBucket();
+  const fetcher = scriptFetcher(bucket, (req) => script(new URL(req.url), req));
+  return { bucket, fetcher, ctx: s09Context(bucket, fetcher, { now: NOW }) };
+}
+
+const UNIT: MinutesUnit = {
+  key: 'census:999004',
+  name: 'Fixture City',
+  population: 12000,
+  website: `${SITE}/`,
+  officeTypeIds: ['city-council'],
+};
+
+const BODY: MinutesBody = {
+  key: 'legistar:minutes-fixture-city-zz-city-council',
+  jurisdiction_key: 'census:999004',
+  name: 'Fixture City City Council',
+  office_type_ids: ['city-council'],
+  minutes_url: INDEX_URL,
+  official_hosts: ['www.fixture-city.example'],
+  discovered_on: '2026-02-01',
+};
+
+describe('minutes discovery', () => {
+  it('a deny host is never fetched', async () => {
+    const h = harness((url) => {
+      if (url.pathname === '/') return { body: homeHtml(), contentType: HTML };
+      if (url.pathname === '/government/council-minutes') {
+        return { body: indexHtml(), contentType: HTML };
+      }
+      return undefined;
+    });
+    const crawl = await crawlUnit(h.ctx, UNIT, 'ZZ');
+    expect(crawl.index?.url).toBe(INDEX_URL);
+    expect(crawl.forbiddenPlatform).toBeGreaterThan(0);
+    const hosts = h.fetcher.requests.map((r) => new URL(r.req.url).hostname);
+    expect(hosts.every((host) => !isMinutesDeniedHost(host))).toBe(true);
+    // A unit whose own site is on a denied platform makes no request at all.
+    const denied = harness(() => ({ body: homeHtml(), contentType: HTML }));
+    const none = await crawlUnit(
+      denied.ctx,
+      { ...UNIT, website: 'https://fixture.civicweb.net/Portal' },
+      'ZZ',
+    );
+    expect(none).toEqual({ index: null, pages: 0, forbiddenPlatform: 1, refused: false });
+    expect(denied.fetcher.requests).toEqual([]);
+  });
+
+  it('an index needs two dated document links', async () => {
+    const oneDated = `<html><head><title>Meeting Minutes</title></head><body>
+<a href="/minutes/2026-01-13.pdf">Minutes January 13, 2026</a><a href="/minutes/all">All minutes</a></body></html>`;
+    const one = harness((url) => {
+      if (url.pathname === '/') return { body: homeHtml(), contentType: HTML };
+      if (url.pathname === '/government/council-minutes')
+        return { body: oneDated, contentType: HTML };
+      return undefined;
+    });
+    expect((await crawlUnit(one.ctx, UNIT, 'ZZ')).index).toBeNull();
+    const two = harness((url) => {
+      if (url.pathname === '/') return { body: homeHtml(), contentType: HTML };
+      if (url.pathname === '/government/council-minutes') {
+        return {
+          body: oneDated.replace(
+            '</body>',
+            '<a href="/minutes/2025-12-09.pdf">December 9, 2025</a></body>',
+          ),
+          contentType: HTML,
+        };
+      }
+      return undefined;
+    });
+    expect((await crawlUnit(two.ctx, UNIT, 'ZZ')).index?.url).toBe(INDEX_URL);
+  });
+
+  it('a pass writes the bodies found, keeps a known unit key, and completes', async () => {
+    const h = harness((url) => {
+      if (url.pathname === '/') return { body: homeHtml(), contentType: HTML };
+      if (url.pathname === '/government/council-minutes')
+        return { body: indexHtml(), contentType: HTML };
+      return undefined;
+    });
+    const first = await discoverMinutesBodies(h.ctx, 'ZZ', 1, [
+      UNIT,
+      { ...UNIT, key: 'census:999005' },
+    ]);
+    expect(first.completed).toBe(false);
+    expect(first.file.bodies.map((body) => body.key)).toEqual([BODY.key]);
+    const second = await discoverMinutesBodies(h.ctx, 'ZZ', 5, [
+      UNIT,
+      { ...UNIT, key: 'census:999005' },
+    ]);
+    expect(second.completed).toBe(true);
+    const file = await readMinutesBodies(h.bucket, 'ZZ');
+    expect(file?.completed_on).toBe('2026-03-01');
+    expect(file?.pass).toBeNull();
+    // The second unit of the same name takes its key's digits; the first keeps its key.
+    expect(file?.bodies.map((body) => body.key)).toEqual([
+      'legistar:minutes-fixture-city-zz-999005-city-council',
+      BODY.key,
+    ]);
+    expect(file?.bodies.find((body) => body.key === BODY.key)?.official_hosts).toEqual([
+      'www.fixture-city.example',
+    ]);
+  });
+
+  it('the deny list holds the hosts of the forbidden platform rows', async () => {
+    const sources = await loadSources();
+    for (const id of MINUTES_DENY_SOURCE_IDS) {
+      const entry = sources.find((row) => row.id === id);
+      expect(entry?.forbidden, id).toBe(true);
+      for (const host of entry?.hosts ?? []) {
+        expect(isMinutesDeniedHost(host), host).toBe(true);
+      }
+    }
+    expect(MINUTES_DENY_HOSTS).toEqual(['boarddocs.com', 'civicweb.net', 'civicclerk.com']);
+    expect(isMinutesDeniedHost('stjoseph.api.civicclerk.com')).toBe(false);
+  });
+});
+
+describe('the daily check', () => {
+  it('a 304 index fetches nothing more', async () => {
+    const h = harness(() => ({ kind: 'not_modified', finalUrl: INDEX_URL }));
+    const previous = { ...newIndexRow(BODY), etag: '"fixture-etag"', text_sha256: 'a'.repeat(64) };
+    const check = await checkMinutesBody(h.ctx, 'ZZ', BODY, previous);
+    expect(check.checked).toBe('unchanged');
+    expect(check.units).toEqual([]);
+    expect(h.fetcher.requests).toHaveLength(1);
+    expect(h.fetcher.requests[0]?.req.conditional).toEqual({
+      etag: '"fixture-etag"',
+      lastModified: null,
+    });
+    expect(check.row.last_ok_on).toBe('2026-03-01');
+  });
+
+  it('an agenda link only refreshes last_agenda_on', async () => {
+    const agendaOnly = `<html><body><main><a href="/agendas/2026-02-10-agenda.pdf">Agenda February 10, 2026</a></main></body></html>`;
+    const h = harness(() => ({ body: agendaOnly, contentType: HTML }));
+    const check = await checkMinutesBody(h.ctx, 'ZZ', BODY, undefined);
+    expect(check.checked).toBe('changed');
+    expect(check.row.last_agenda_on).toBe('2026-02-10');
+    expect(check.row.documents).toEqual([]);
+    expect(h.fetcher.requests).toHaveLength(1);
+  });
+
+  it('a changed index fetches each new minutes document once, never a denied host', async () => {
+    const h = harness((url) => {
+      if (url.href === INDEX_URL) return { body: indexHtml(), contentType: HTML };
+      if (url.href === DOCUMENT_URL) return { body: documentHtml(AGREED_TEXT), contentType: HTML };
+      return undefined;
+    });
+    const check = await checkMinutesBody(h.ctx, 'ZZ', BODY, undefined);
+    expect(check.units).toHaveLength(1);
+    expect(check.row.documents.map((d) => [d.url, d.date, d.status])).toEqual([
+      [DOCUMENT_URL, '2026-01-13', 'text'],
+    ]);
+    expect(check.counts['forbidden_platform']).toBe(1);
+    expect(h.fetcher.requests.map((r) => r.req.url)).toEqual([INDEX_URL, DOCUMENT_URL]);
+    // The index page changed again but links the same document: it is not fetched twice.
+    const again = harness((url) =>
+      url.href === INDEX_URL
+        ? { body: indexHtml('<li>New text</li>'), contentType: HTML }
+        : undefined,
+    );
+    const second = await checkMinutesBody(again.ctx, 'ZZ', BODY, check.row);
+    expect(second.units).toEqual([]);
+    expect(again.fetcher.requests).toHaveLength(1);
+  });
+
+  it('links outside the window or the site are not documents', () => {
+    const links = pageLinks(
+      `<a href="/minutes/2023-01-10.pdf">Minutes January 10, 2023</a>
+       <a href="https://docs.other-host.example/minutes/2026-01-13.pdf">Minutes January 13, 2026</a>
+       <a href="/minutes/2026-01-13.pdf">Minutes January 13, 2026</a>`,
+      INDEX_URL,
+    );
+    const out = classifyIndexLinks(links, INDEX_URL, { from: '2024-03-01', today: '2026-03-01' });
+    expect(out.documents).toEqual([{ url: `${SITE}/minutes/2026-01-13.pdf`, date: '2026-01-13' }]);
+    expect(out.offSite).toBe(1);
+  });
+});

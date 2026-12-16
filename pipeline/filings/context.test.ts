@@ -187,6 +187,58 @@ describe('loadParseContext', () => {
     ]);
   });
 
+  it('reads stage 2’s known offices and elections after stage 4’s only when asked', async () => {
+    const bucket = await seeded();
+    const known = 'zz-fixture-state-house-district-1';
+    const knownElection = `${known}|2028-11-07|general|`;
+    await writeStageOutput(bucket, 's02-known', 'ZZ', {
+      offices: [
+        {
+          source_key: known,
+          slug: known,
+          jurisdiction_key: 'state:ZZ',
+          district_key: 'tiger:sldl:99001',
+          office_type_id: 'state-house',
+          title: 'Fixture State Representative, District 1',
+          placeholder: false,
+          seats: 1,
+          term_years: 2,
+        },
+        {
+          source_key: OFFICE,
+          slug: OFFICE,
+          jurisdiction_key: 'census:000001',
+          district_key: 'tiger:county:99001',
+          office_type_id: 'county-commission',
+          title: 'Fixture County Commission, Known',
+          placeholder: false,
+          seats: 5,
+          term_years: 4,
+        },
+      ],
+      elections: [
+        {
+          source_key: knownElection,
+          office_key: known,
+          election_date: '2028-11-07',
+          kind: 'general',
+          party: null,
+          turnout_class: 'general',
+        },
+      ],
+    });
+    const ctx = filingsRunContext({ bucket, now: '2027-05-04T09:29:00.000Z' });
+    const plain = await loadParseContext(ctx, 'ZZ', '2027-05-04');
+    expect(plain.offices.map((office) => office.slug)).toEqual([OFFICE]);
+    const withKnown = await loadParseContext(ctx, 'ZZ', '2027-05-04', { knownOffices: true });
+    // Stage 4's office keeps its slug's row; the known office follows it.
+    expect(withKnown.offices.map((office) => [office.slug, office.title])).toEqual([
+      [OFFICE, 'Fixture County Commissioner District 1'],
+      [known, 'Fixture State Representative, District 1'],
+    ]);
+    expect(withKnown.elections.map((election) => election.key)).toEqual([ELECTION, knownElection]);
+  });
+
   it('gives empty lists for a state with no outputs', async () => {
     const ctx = filingsRunContext({ bucket: memoryBucket(), now: '2027-05-04T09:29:00.000Z' });
     const parse = await loadParseContext(ctx, 'ZZ', '2027-05-04');

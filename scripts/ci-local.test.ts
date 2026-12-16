@@ -800,6 +800,8 @@ describe('the worker smoke', () => {
       'ai.ledger-sync',
       'suggestions.build',
       'affinity.decay',
+      'ml.export',
+      'models.poll',
       'partitions.ensure',
       'record-reports.export',
       'record-overrides.export',

@@ -6,6 +6,8 @@ import {
   DONORS_BUDGET_MAX_USD,
   EnvError,
   LABELS_BUDGET_MAX_USD,
+  MINUTES_BUDGET_DEFAULT_USD,
+  MINUTES_BUDGET_MAX_USD,
   PipelineEnvSchema,
   loadEnv,
 } from './env.ts';
@@ -280,6 +282,34 @@ describe('loadEnv', () => {
     expect(LABELS_BUDGET_MAX_USD).toBe(100);
     expect(AI_SHARE_USD.pipeline).toBeGreaterThanOrEqual(LABELS_BUDGET_MAX_USD + 42);
     expect(AI_SHARE_USD.screening).toBe(8);
+  });
+
+  it('AI_MINUTES_BUDGET_USD is 10 when unset, accepts 0 to 200, and stays within AI_BUDGET_USD', () => {
+    const { log } = captureLogger();
+    expect(MINUTES_BUDGET_DEFAULT_USD).toBe(10);
+    expect(MINUTES_BUDGET_MAX_USD).toBe(200);
+    expect(loadEnv(BASE, log).AI_MINUTES_BUDGET_USD).toBe(10);
+    expect(loadEnv({ ...BASE, AI_MINUTES_BUDGET_USD: '' }, log).AI_MINUTES_BUDGET_USD).toBe(10);
+    expect(loadEnv(readExample(), log).AI_MINUTES_BUDGET_USD).toBe(10);
+    expect(loadEnv({ ...BASE, AI_MINUTES_BUDGET_USD: '0' }, log).AI_MINUTES_BUDGET_USD).toBe(0);
+    expect(loadEnv({ ...BASE, AI_MINUTES_BUDGET_USD: '12.5' }, log).AI_MINUTES_BUDGET_USD).toBe(
+      12.5,
+    );
+    expect(loadEnv({ ...BASE, AI_MINUTES_BUDGET_USD: '200' }, log).AI_MINUTES_BUDGET_USD).toBe(200);
+    for (const value of ['200.01', '201', '-1', 'ten']) {
+      const message = envErrorMessage(() =>
+        loadEnv({ ...BASE, AI_MINUTES_BUDGET_USD: value }, log),
+      );
+      expect(message).toContain('AI_MINUTES_BUDGET_USD');
+    }
+    const above = envErrorMessage(() =>
+      loadEnv({ ...BASE, AI_BUDGET_USD: '42', AI_MINUTES_BUDGET_USD: '43' }, log),
+    );
+    expect(above).toContain('AI_MINUTES_BUDGET_USD');
+    expect(
+      loadEnv({ ...BASE, AI_BUDGET_USD: '42', AI_MINUTES_BUDGET_USD: '42' }, log)
+        .AI_MINUTES_BUDGET_USD,
+    ).toBe(42);
   });
 
   it('AI_LABELS_BUDGET_USD accepts 60 and 100, and refuses 101', () => {

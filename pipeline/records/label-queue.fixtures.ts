@@ -1,6 +1,7 @@
 // Test fixtures of the label flow: a made-up measure, page and local matter, their stored texts, a
 // resolver building the five call kinds from them, a rubric with a family for every fixture issue,
-// and queue entries. Nothing here is a real measure, page or person.
+// made-up minutes with a resolver for the two minutes passes, and queue entries. Nothing here is a
+// real measure, page, body or person.
 import {
   LABEL_RULES_V1,
   SCREEN_ISSUE_LINES,
@@ -16,11 +17,19 @@ import {
   tagOnlyCustomId,
   tagOnlyFixedBlock,
 } from '@citizenrun/ai';
-import type { IssueLine, LabelMeasureInput, ScreenItemInput, TagOnlyInput } from '@citizenrun/ai';
+import type {
+  IssueLine,
+  LabelMeasureInput,
+  MinutesInput,
+  MinutesOutput,
+  ScreenItemInput,
+  TagOnlyInput,
+} from '@citizenrun/ai';
 import { storeText, textSha256 } from '../crawlers/text-store.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { RubricFile } from '../lib/data-files-records.ts';
 import type { RunContext } from '../lib/runner.ts';
+import type { MinutesResolver } from '../extract/minutes-submit.ts';
 import { fixtureContext } from '../extract/queue.fixtures.ts';
 import type { LabelQueueEntry } from './label-queue-entry.ts';
 import { labelMaxTokens } from './label-queue.ts';
@@ -69,6 +78,66 @@ export const FIXTURE_MATTER: TagOnlyInput = {
     'Section 3. Effective date. This ordinance takes effect thirty days after adoption.',
   ].join('\n'),
 };
+
+/** The made-up minutes body of the minutes fixtures. */
+export const FIXTURE_MINUTES_BODY = 'legistar:minutes-fixture-city-zz-city-council';
+export const MINUTES_VOTES_QUOTE =
+  'Ayes: Fixture Member 1, Fixture Member 2, Fixture Member 3. Nays: Fixture Member 4.';
+export const MINUTES_MOTION_QUOTE = 'Motion to approve the contract for fixture paving.';
+/** Made-up minutes of one meeting; the members are `Fixture Member <n>`. */
+export const FIXTURE_MINUTES: MinutesInput = {
+  bodyName: 'Fixture City City Council',
+  meetingDate: '2026-10-06',
+  text: [
+    'Minutes of the regular meeting of the Fixture City City Council, October 6, 2026.',
+    'Present: Fixture Member 1, Fixture Member 2, Fixture Member 3, Fixture Member 4.',
+    `Item 5. ${MINUTES_MOTION_QUOTE}`,
+    `${MINUTES_VOTES_QUOTE} The motion carried 3-1.`,
+  ].join('\n'),
+};
+/** One answer of either pass on the fixture minutes, as printed. */
+export const FIXTURE_MINUTES_ANSWER: MinutesOutput = {
+  meeting_date: '2026-10-06',
+  meeting_date_quote: 'October 6, 2026',
+  attendance: {
+    present: ['Fixture Member 1', 'Fixture Member 2', 'Fixture Member 3', 'Fixture Member 4'],
+    absent: [],
+    quote: 'Present: Fixture Member 1, Fixture Member 2, Fixture Member 3, Fixture Member 4.',
+  },
+  items: [
+    {
+      ordinal: 1,
+      item_label: 'Item 5',
+      title_quote: 'the contract for fixture paving',
+      motion_quote: MINUTES_MOTION_QUOTE,
+      outcome: 'passed',
+      outcome_quote: 'The motion carried 3-1.',
+      unanimous: false,
+      votes: [
+        { name: 'Fixture Member 1', option: 'yes' },
+        { name: 'Fixture Member 2', option: 'yes' },
+        { name: 'Fixture Member 3', option: 'yes' },
+        { name: 'Fixture Member 4', option: 'no' },
+      ],
+      votes_quote: MINUTES_VOTES_QUOTE,
+    },
+  ],
+};
+
+/** The minutes sources of a test: each stored minutes text with its body's name and date. */
+export class FixtureMinutes {
+  readonly texts = new Map<string, MinutesInput>();
+
+  /** Stores the minutes text under `cache/text/` and returns its hash. */
+  async add(bucket: DataBucket, minutes: MinutesInput = FIXTURE_MINUTES): Promise<string> {
+    const sha = await storeText(bucket, minutes.text);
+    this.texts.set(sha, minutes);
+    return sha;
+  }
+
+  readonly resolve: MinutesResolver = (entry) =>
+    Promise.resolve(this.texts.get(entry.text_sha256) ?? null);
+}
 
 /** A rubric file of `issue` holding the given family names (none: an empty family list). */
 export function fixtureRubricFile(issue: string, names: readonly string[]): RubricFile {
@@ -133,13 +202,14 @@ export function labelEntry(
 ): LabelQueueEntry {
   const page = kind === 'own_words';
   const tag = kind === 'tag_only';
+  const minutes = kind === 'minutes_a' || kind === 'minutes_b';
   return {
     kind,
     text_sha256: textSha,
-    body: page ? null : tag ? FIXTURE_LOCAL_BODY : 'us-house',
+    body: page ? null : tag ? FIXTURE_LOCAL_BODY : minutes ? FIXTURE_MINUTES_BODY : 'us-house',
     version_key: tag
       ? `${FIXTURE_LOCAL_BODY}:101@t${textSha.slice(0, 12)}`
-      : kind === 'issue_screen' || page
+      : kind === 'issue_screen' || page || minutes
         ? null
         : `us-house:fixture-${textSha.slice(0, 8)}:ih`,
     items: null,
