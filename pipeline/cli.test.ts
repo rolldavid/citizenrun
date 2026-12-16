@@ -2351,13 +2351,17 @@ describe('the records ingest commands', () => {
       'AZ',
       'CA',
       'CO',
+      'CT',
+      'DE',
       'DC',
+      'FL',
       'GA',
       'HI',
       'IA',
       'ID',
       'IL',
       'IN',
+      'KS',
       'MA',
       'MD',
       'ME',
@@ -2867,8 +2871,8 @@ describe('the records commands', { timeout: 30_000 }, () => {
     const { deps } = fixtureDeps({
       recordsExecutive: (opts) => {
         made.push(opts);
-        // FL has no records body: the bundle reads its part itself, so it is not built.
-        return executiveStage(opts, ['FL', 'NC'], seen);
+        // AR has no records body: the bundle reads its part itself, so it is not built.
+        return executiveStage(opts, ['AR', 'NC'], seen);
       },
     });
     expect(await main(['records-executive', '--scope', 'all', '--checks-only'], deps)).toBe(0);
@@ -2879,7 +2883,7 @@ describe('the records commands', { timeout: 30_000 }, () => {
     expect(made[0]?.scopes.at(-1)).toBe('DC');
     expect(seen.at(-1)).toBe('commit 1');
     expect(seen.filter((entry) => !entry.startsWith('commit'))).toEqual(made[0]?.scopes);
-    expect(printed.slice(-3)).toEqual(['changed=true', 'scopes=["FL","NC"]', 'build=["NC"]']);
+    expect(printed.slice(-3)).toEqual(['changed=true', 'scopes=["AR","NC"]', 'build=["NC"]']);
   });
 
   it('records-executive --daily reaches the stage, and a scope not written prints its status only', async () => {
