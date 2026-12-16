@@ -1,5 +1,7 @@
 import { createI18n, ISSUE_IDS } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { CANVAS } from './canvas.ts';
+import { fitWrapped, layoutText } from './layout-text.ts';
 import { camelKey } from './model/keys.ts';
 import type { FontFace } from './primitives/types.ts';
 import { canDraw } from './text/fold.ts';
@@ -154,6 +156,28 @@ const BUDGETS: readonly BudgetRow[] = [
   },
   { keys: ['cards:filing.tag*'], budget: 12, values: {} },
   { keys: ['cards:location.you'], budget: 6, values: {} },
+  // The posters' and the Deadline's kicker labels, their fact labels, and the status sticker with
+  // the longest year and count it is drawn with.
+  {
+    keys: ['cards:kicker.filingDeadline', 'cards:kicker.filingOpen', 'cards:kicker.results'],
+    budget: 30,
+    values: {},
+  },
+  {
+    keys: [
+      'cards:fact.payYear',
+      'cards:fact.payMonth',
+      'cards:fact.payMeeting',
+      'cards:fact.signatures',
+      'cards:fact.filingFee',
+      'cards:fact.turnout',
+      'cards:fact.candidates_one',
+      'cards:fact.candidates_other',
+    ],
+    budget: 17,
+    values: {},
+  },
+  { keys: ['cards:sticker.*'], budget: 18, values: { year: '2026', count: '9,999' } },
 ];
 
 /** One sentence per catalog string over its budget after interpolation. */
@@ -358,11 +382,94 @@ function capitalNameProblems(catalog: Catalog): string[] {
   return problems;
 }
 
+type WrapRow = {
+  keys: KeySet;
+  values: Readonly<Record<string, string>>;
+  /** Whether the text, interpolated, is set without a cut. */
+  fits: (text: string) => boolean;
+};
+
+/** The statements and sentences a canvas wraps, each with the longest values it takes and its setting. */
+const WRAPS: readonly WrapRow[] = [
+  // A poster's statement, with a five-digit margin.
+  {
+    keys: [
+      'cards:sleeper.nobodyRan',
+      'cards:sleeper.wonBy_one',
+      'cards:sleeper.wonBy_other',
+      'cards:results.noOpponent',
+      'cards:results.wonBy_one',
+      'cards:results.wonBy_other',
+      'cards:results.in',
+    ],
+    values: { count: '99,999' },
+    fits: (text) => !fitWrapped(text, 'bold', CANVAS.type.statement, CANVAS.measure).cut,
+  },
+  // A title page's sentence under its figure.
+  {
+    keys: ['cards:spotlight.*', 'cards:spotlightNear.*', 'cards:paid.*'],
+    values: {},
+    fits: (text) => !fitWrapped(text, 'title', CANVAS.type.titlePage, CANVAS.measure).cut,
+  },
+  // A story's statement, with every state.
+  {
+    keys: ['cards:story.*'],
+    values: { states: '51' },
+    fits: (text) => !fitWrapped(text, 'title', CANVAS.type.headlineStory, CANVAS.measure).cut,
+  },
+  // The two prompts' statements.
+  {
+    keys: ['cards:location.statement', 'cards:confirm.statement'],
+    values: {},
+    fits: (text) => !fitWrapped(text, 'title', CANVAS.type.headline, CANVAS.measure).cut,
+  },
+  // The two prompts' paragraphs: four lines of their column, or, as the headline template sets a
+  // longer one, four lines of the measure.
+  {
+    keys: ['cards:location.paragraph', 'cards:confirm.paragraph'],
+    values: {},
+    fits: (text) =>
+      [480, CANVAS.measure].some(
+        (width) =>
+          !layoutText(text, { face: 'regular', size: CANVAS.type.paragraph }, width, 4).cut,
+      ),
+  },
+];
+
+/** One sentence per wrapped string that its setting cuts. */
+function wrapProblems(catalog: Catalog): string[] {
+  const problems: string[] = [];
+  for (const row of WRAPS) {
+    for (const key of keysOf(catalog, row.keys, problems)) {
+      const text = interpolate(key, catalog.get(key) ?? '', row.values, problems);
+      if (!row.fits(text)) {
+        problems.push(`${key} "${text}" is cut where it is set`);
+      }
+    }
+  }
+  return problems;
+}
+
 describe('catalog', () => {
   const catalog = walk(catalogBundles());
 
   it('catalog strings fit', () => {
     expect(budgetProblems(catalog)).toEqual([]);
+  });
+
+  it('catalog strings wrap without a cut', () => {
+    const count = (prefix: string): number =>
+      [...catalog.keys()].filter((key) => key.startsWith(prefix)).length;
+    expect(count('cards:spotlight.') + count('cards:spotlightNear.')).toBe(38);
+    expect(count('cards:paid.')).toBe(3);
+    // One story sentence per office type: 42 when the cards were planned, more as types are added.
+    expect(count('cards:story.')).toBe(count('cards:officeType.'));
+    expect(count('cards:story.')).toBeGreaterThanOrEqual(42);
+    expect(wrapProblems(catalog)).toEqual([]);
+    // The check sees a cut: a sentence far longer than four lines of the column is one.
+    expect(
+      layoutText('word '.repeat(80), { face: 'regular', size: CANVAS.type.paragraph }, 480, 4).cut,
+    ).toBe(true);
   });
 
   it('catalog strings are drawable', () => {

@@ -2,16 +2,47 @@ import { CARD_TYPES, ITEM_KEY_PATTERN } from '@citizenrun/shared';
 import type { FeedItem, OfficeSummary, PersonSummary, ResultView } from '@citizenrun/shared';
 import { createElement } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { DEADLINE_FIXTURES } from './__fixtures__/deadline.fixtures.ts';
 import { FEED_ITEM_FIXTURES } from './__fixtures__/feed-items.fixtures.ts';
-import { FIXTURE_CTX, FIXTURE_RESULT } from './__fixtures__/office.fixtures.ts';
+import { HEADLINE_FIXTURES } from './__fixtures__/headline.fixtures.ts';
+import {
+  FEED_RUN_AGAINST_FIXTURES,
+  FIXTURE_CTX,
+  FIXTURE_RESULT,
+  NO_PHOTO_OPTIONS,
+  OFFICE_HERO_FIXTURES,
+} from './__fixtures__/office.fixtures.ts';
+import { POSTER_FIXTURES } from './__fixtures__/poster.fixtures.ts';
+import {
+  KIND_THUMBNAIL_FIXTURES,
+  THUMBNAIL_FIXTURES,
+  THUMBNAIL_NOW,
+} from './__fixtures__/thumbnail.fixtures.ts';
 import { CANVAS } from './canvas.ts';
 import type * as CanvasModule from './canvas.ts';
 import { eligiblePhotoUrl, feedCardCanvases, planStickers } from './feed.ts';
 import type { CanvasPage, FeedCanvasOptions } from './feed.ts';
 import { setStrictGlyphs } from './layout-text.ts';
-import { altText as deadlineAltText } from './model/deadline.ts';
+import { buildConfirmDistrictsModel } from './model/confirm-districts.ts';
+import { altText as deadlineAltText, buildDeadlineModel } from './model/deadline.ts';
+import type { HeadlineModel } from './model/headline-parts.ts';
+import { buildSpotlightTitleModel } from './model/issue-spotlight.ts';
+import { buildStoryModel } from './model/nationwide-story.ts';
+import { altText as newFilingAltText, buildNewFilingModel } from './model/new-filing.ts';
+import { buildOfficeHeroModel } from './model/office-hero.ts';
+import { buildPaidTitleModel } from './model/paid-offices.ts';
+import { altText as resultsAltText, buildResultsModel } from './model/results.ts';
 import { buildSetLocationModel } from './model/set-location.ts';
-import { altText as newFilingAltText } from './model/new-filing.ts';
+import { buildSleeperModel, altText as sleeperWinAltText } from './model/sleeper-win.ts';
+import {
+  buildDeadlineThumb,
+  buildOfficeThumb,
+  buildPosterThumb,
+  buildStatementThumb,
+  buildStoryThumb,
+  buildTitleThumb,
+} from './model/thumbnail.ts';
+import type { ThumbModel } from './model/thumbnail.ts';
 import {
   isDeadlineModel,
   isHeadlineModel,
@@ -19,14 +50,19 @@ import {
   isRunAgainstModel,
 } from './model/page-model.ts';
 import type { PageModel } from './model/page-model.ts';
-import { altText as resultsAltText } from './model/results.ts';
 import { altText as runAgainstAltText, buildRunAgainstModel } from './model/run-against.ts';
-import type { RunAgainstModel } from './model/run-against.ts';
-import { altText as sleeperWinAltText } from './model/sleeper-win.ts';
+import type { RunAgainstData, RunAgainstModel } from './model/run-against.ts';
+import { layoutBigNumber } from './regions/big-number.tsx';
+import { layoutOfficeTop } from './regions/office-top.tsx';
 import { stickerPlacement } from './regions/sticker.tsx';
 import { COLORS, t } from './regions/testing/support.ts';
-import { draw } from './regions/testing/tree.ts';
+import { draw, linesOf, walk } from './regions/testing/tree.ts';
+import type { Drawn } from './regions/testing/tree.ts';
 import { CardCanvas } from './templates/card-canvas.tsx';
+import { DeadlineCanvas } from './templates/deadline.tsx';
+import { HeadlineCanvas } from './templates/headline.tsx';
+import { PosterCanvas } from './templates/poster.tsx';
+import { ThumbnailCanvas } from './templates/thumbnail.tsx';
 
 // CARD-feed-canvases: the pages of every kind of feed item, the spacing of stickers, and the photo
 // the app may draw. No case depends on the photo slot's shipped value.
@@ -304,15 +340,31 @@ describe('feedCardCanvases', () => {
   });
 
   it('every card type has a page or a reason', () => {
-    const none: readonly FeedItem['type'][] = ['post', 'repost', 'suggested_follows'];
+    // The types with no canvas: a post and a repost are drawn by the post card, the suggestions by
+    // their own row (07a section 7, "Which types have a canvas").
+    const none: readonly string[] = ['post', 'repost', 'suggested_follows'];
+    // Read by name, so a card type added to CARD_TYPES without a fixture item fails here.
+    const byType: Readonly<Record<string, FeedItem | undefined>> = F;
+    let withCanvas = 0;
     for (const type of CARD_TYPES) {
-      const pages = pagesOf(F[type]);
+      const item = byType[type];
+      expect(item, `${type} has no fixture item`).toBeDefined();
+      if (item === undefined) {
+        continue;
+      }
+      expect(item.type, type).toBe(type);
+      const pages = pagesOf(item);
       if (none.includes(type)) {
         expect(pages, type).toEqual([]);
       } else {
         expect(pages.length, type).toBeGreaterThanOrEqual(1);
+        withCanvas += 1;
       }
     }
+    expect(withCanvas).toBe(11);
+    expect(CARD_TYPES).toHaveLength(14);
+    // A type this build does not know has no page.
+    expect(pagesOf(F.unknownType)).toEqual([]);
   });
 
   it('every page draws', () => {
@@ -480,5 +532,230 @@ describe('planStickers', () => {
   it('a photo on the canvas leaves no room for a sticker', () => {
     const item = withStatus(0);
     expect(planStickers([item], t, ctx, () => 'https://media.fixture.test/p.jpg').size).toBe(0);
+  });
+});
+
+/** A status drawn as a sticker: the label in capitals. */
+const STICKER_LABEL = /^(OPEN SEAT|NOBODY RAN IN \d{4}|WON BY [\d,]+ VOTES?)$/;
+
+/** The stickers of a drawn canvas: a line that is a status in capitals, or any tilted group. */
+function stickersOf(nodes: readonly Drawn[]): string[] {
+  const labels = linesOf(nodes).flatMap((line) =>
+    line.text !== null && STICKER_LABEL.test(line.text) ? [line.text] : [],
+  );
+  const tilted = walk(nodes).flatMap((node) => {
+    const transform = node.props['transform'];
+    return typeof transform === 'string' && transform.includes('rotate(') ? [transform] : [];
+  });
+  return [...labels, ...tilted];
+}
+
+function present<T>(value: T | null, name: string): T {
+  if (value === null) {
+    throw new Error(`${name} has no canvas`);
+  }
+  return value;
+}
+
+function headlineModel(name: keyof typeof HEADLINE_FIXTURES): HeadlineModel {
+  const H = HEADLINE_FIXTURES;
+  switch (name) {
+    case 'spotlightTitle':
+      return present(buildSpotlightTitleModel(H[name], t, ctx), name);
+    case 'paidTitle':
+      return present(buildPaidTitleModel(H[name], t, ctx), name);
+    case 'newFiling':
+    case 'newFilingLongOffice':
+      return present(buildNewFilingModel(H[name], t, ctx), name);
+    case 'story':
+    case 'storyWithFacts':
+      return present(buildStoryModel(H[name], t, ctx), name);
+    case 'setLocation':
+      return buildSetLocationModel(t);
+    case 'confirmDistricts':
+      return buildConfirmDistrictsModel(t);
+  }
+}
+
+function kindThumb(name: keyof typeof KIND_THUMBNAIL_FIXTURES): ThumbModel {
+  const K = KIND_THUMBNAIL_FIXTURES;
+  switch (name) {
+    case 'poster':
+      return present(buildPosterThumb(K.poster, t, ctx), name);
+    case 'deadline':
+      return present(buildDeadlineThumb(K.deadline, t, ctx), name);
+    case 'titlePage':
+      return present(buildTitleThumb(K.titlePage, t, ctx), name);
+    case 'statement':
+      return present(buildStatementThumb(K.statement, t, ctx), name);
+    case 'storyStatement':
+      return present(buildStoryThumb(K.storyStatement, t, ctx), name);
+  }
+}
+
+function namesOf<K extends string>(record: Readonly<Record<K, unknown>>): K[] {
+  return Object.keys(record) as K[]; // the keys of a fixture record are its own names
+}
+
+/** The office card of a fixture with a sticker allowed and no photo, unless a photo is given. */
+function allowedModel(data: RunAgainstData, photo: string | null = null): RunAgainstModel {
+  return buildRunAgainstModel(data, t, ctx, { stickerAllowed: true, photoHrefFor: () => photo });
+}
+
+describe('sticker rules', () => {
+  it('sticker rules', () => {
+    // The fixture that wears one: its canvas draws the label, so the scan below can see a sticker.
+    const shown = FEED_RUN_AGAINST_FIXTURES.stickerInHolderSlot.data;
+    const shownModel = allowedModel(shown);
+    expect(stickerPlacement(shownModel)).not.toBeNull();
+    const shownPage: CanvasPage = {
+      key: 'shown',
+      officeId: shown.office.id,
+      template: 'run_against',
+      model: shownModel,
+      alt: runAgainstAltText(shown, t, ctx),
+    };
+    expect(
+      stickersOf(draw(createElement(CardCanvas, { page: shownPage, colors: COLORS, width: 540 }))),
+    ).toEqual(['NOBODY RAN IN 2023']);
+
+    // A fact with the flag: the flag is the canvas's one coral block.
+    const flagged = allowedModel(FEED_RUN_AGAINST_FIXTURES.unpaidFlagWins.data);
+    expect(flagged.top.sticker).not.toBeNull();
+    expect(flagged.facts.some((fact) => fact.kind === 'figure' && fact.flag)).toBe(true);
+    expect(stickerPlacement(flagged)).toBeNull();
+
+    // A photo in the slot.
+    const withPhoto = allowedModel(shown, 'data:image/jpeg;base64,AAAA');
+    expect(withPhoto.top.sticker).not.toBeNull();
+    expect(withPhoto.top.photoHref).not.toBeNull();
+    expect(stickerPlacement(withPhoto)).toBeNull();
+
+    // A title of four lines.
+    const fourLines = allowedModel({
+      ...shown,
+      office: {
+        ...shown.office,
+        title: 'Fixture Regional Water and Sanitation District Board Members',
+      },
+    });
+    expect(fourLines.top.sticker).not.toBeNull();
+    expect(fourLines.top.holder).not.toBeNull();
+    expect(
+      layoutOfficeTop(fourLines.top, layoutBigNumber(fourLines.big).capTop).title.lines,
+    ).toHaveLength(4);
+    expect(stickerPlacement(fourLines)).toBeNull();
+
+    // A status of 19 characters in capitals; one of 15 is placed.
+    const margin = (marginVotes: number): RunAgainstModel =>
+      allowedModel({
+        ...shown,
+        lastResult: {
+          ...FIXTURE_RESULT,
+          totalVotes: 400000,
+          winnerVotes: 200000 + marginVotes,
+          marginVotes,
+          contested: true,
+        },
+      });
+    const long = margin(12345);
+    expect(long.top.sticker?.toLocaleUpperCase('en-US')).toHaveLength(19);
+    expect(stickerPlacement(long)).toBeNull();
+    expect(margin(61).top.sticker).toBe('Won by 61 votes');
+    expect(stickerPlacement(margin(61))).not.toBeNull();
+
+    // No sticker on a hero, a thumbnail, a poster, a Deadline, a headline card or a carousel page.
+    for (const [name, data] of Object.entries(OFFICE_HERO_FIXTURES)) {
+      const hero = buildOfficeHeroModel({ ...data, lastResult: FIXTURE_RESULT }, t, ctx, {
+        ...NO_PHOTO_OPTIONS,
+        stickerAllowed: true,
+      });
+      expect(hero.sticker, `hero ${name}`).toBeNull();
+    }
+    const canvases: { name: string; nodes: Drawn[] }[] = [];
+    for (const [name, data] of Object.entries(THUMBNAIL_FIXTURES)) {
+      const model = buildOfficeThumb({ ...data, lastResult: FIXTURE_RESULT }, t, {
+        locale: 'en',
+        now: THUMBNAIL_NOW,
+      });
+      canvases.push({
+        name: `thumbnail ${name}`,
+        nodes: draw(createElement(ThumbnailCanvas, { model, colors: COLORS, width: 540 })),
+      });
+    }
+    for (const name of namesOf(KIND_THUMBNAIL_FIXTURES)) {
+      const model = kindThumb(name);
+      canvases.push({
+        name: `thumbnail ${name}`,
+        nodes: draw(createElement(ThumbnailCanvas, { model, colors: COLORS, width: 540 })),
+      });
+    }
+    for (const [name, fixture] of Object.entries(POSTER_FIXTURES)) {
+      const model =
+        fixture.kind === 'sleeper_win'
+          ? buildSleeperModel(fixture.data, t, ctx)
+          : buildResultsModel(fixture.data, t, ctx);
+      canvases.push({
+        name: `poster ${name}`,
+        nodes: draw(createElement(PosterCanvas, { model, colors: COLORS, width: 540 })),
+      });
+    }
+    for (const [name, data] of Object.entries(DEADLINE_FIXTURES)) {
+      const model = present(buildDeadlineModel(data, t, ctx), name);
+      canvases.push({
+        name: `deadline ${name}`,
+        nodes: draw(createElement(DeadlineCanvas, { model, colors: COLORS, width: 540 })),
+      });
+    }
+    for (const name of namesOf(HEADLINE_FIXTURES)) {
+      const model = headlineModel(name);
+      canvases.push({
+        name: `headline ${name}`,
+        nodes: draw(createElement(HeadlineCanvas, { model, colors: COLORS, width: 540 })),
+      });
+    }
+    for (const name of ['issue_spotlight', 'paid_offices'] as const) {
+      const item = F[name];
+      if (item.type !== 'issue_spotlight' && item.type !== 'paid_offices') {
+        throw new Error(`${name} is not a carousel`);
+      }
+      // Every office of the carousel has a status a sticker could show.
+      const pages = pagesOf({ ...item, offices: vacant(item.offices) });
+      expect(pages.length, name).toBeGreaterThan(1);
+      for (const page of pages) {
+        canvases.push({
+          name: `${name} ${page.key}`,
+          nodes: draw(createElement(CardCanvas, { page, colors: COLORS, width: 540 })),
+        });
+      }
+    }
+    expect(canvases.length).toBeGreaterThan(30);
+    for (const canvas of canvases) {
+      expect(stickersOf(canvas.nodes), canvas.name).toEqual([]);
+    }
+
+    // Nine office cards that could each wear one: one in any three, at positions 0, 3 and 6.
+    const base = itemOf('run_against', 'run_against');
+    const nine: FeedItem[] = Array.from({ length: 9 }, (_, position) => ({
+      ...base,
+      id: `${base.snapshotId}:${String(position)}`,
+      position,
+      lastResult: FIXTURE_RESULT,
+    }));
+    for (const item of nine) {
+      expect(planStickers([item], t, ctx, noPhoto).has(item.id)).toBe(true);
+    }
+    const allowed = planStickers(nine, t, ctx, noPhoto);
+    expect([...allowed]).toEqual([0, 3, 6].map((position) => nine[position]?.id));
+
+    // Over every list here, no three consecutive items hold more than one.
+    const lists: FeedItem[][] = [nine, Object.values(F)];
+    for (const list of lists) {
+      const held = planStickers(list, t, ctx, noPhoto);
+      for (let start = 0; start + 3 <= list.length; start += 1) {
+        const window = list.slice(start, start + 3).filter((item) => held.has(item.id));
+        expect(window.length, String(start)).toBeLessThanOrEqual(1);
+      }
+    }
   });
 });
