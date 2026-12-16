@@ -5087,7 +5087,7 @@
         checked_on: 2026-12-14,
       }
   validators: { etag: false, last_modified: false, checked_on: 2026-12-14 }
-  notes: 'The Secretary of State''s Election Results page links each election on results.sos.nd.gov by eid: 2022 general vxUYQ0lrpP4., 2020 StuhWbgeuSk., 2018 bdXDzl1YpEQ., and 2024 the site''s default election. Each election''s Export Results page (ResultsExport.aspx?eid=...) is an ASP.NET form: a format choice (CSV, Excel, RSS, XML) and buttons All Contests, All Statewide, All Legislative, All Senate, All House, All Judicial, All County, All City, All School and per-region and per-county lists; the file comes back from the form''s postback, so the export is pressed in a browser session. The 2022 FAQ page is headed "Official 2022 General Election Results" and says results are unofficial until the county canvassing boards (six days after the election) and the state canvassing board (no more than 17 days after) meet. Robots: results.sos.nd.gov answered 404; www.sos.nd.gov disallows only admin, search and user paths. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  notes: 'The Secretary of State''s Election Results page links each election on results.sos.nd.gov by eid: 2022 general vxUYQ0lrpP4., 2020 StuhWbgeuSk., 2018 bdXDzl1YpEQ., and 2024 the site''s default election; the June primaries 2024 OhimOTJtayc., 2022 Next2sICxjI., 2020 ae0__NBsfOw., 2018 YWxkP9oDgHk. (read 2026-12-16). The 2026 primary and general are on another site, resultsnd.sos.nd.gov (#election=346 and 348), not read yet. A primary''s export lists each party''s candidates for an office under one contest name with their party codes; the default election''s export gives each county''s rows (a County column and a trailing empty cell), whose sum is the statewide total. Each election''s Export Results page (ResultsExport.aspx?eid=...) is an ASP.NET form: a format choice (CSV, Excel, RSS, XML) and buttons All Contests, All Statewide, All Legislative, All Senate, All House, All Judicial, All County, All City, All School and per-region and per-county lists; the file comes back from the form''s postback in a browser session (a replay of the same fields through the fetcher, which sends no cookie, was answered with an error page on 2026-12-16), so the export is pressed in a browser session, which the results workflow''s browser-exports job runs (every listed election pressed on 2026-12-16). The 2022 FAQ page is headed "Official 2022 General Election Results" and says results are unofficial until the county canvassing boards (six days after the election) and the state canvassing board (no more than 17 days after) meet. Robots: results.sos.nd.gov answered 404; www.sos.nd.gov disallows only admin, search and user paths. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
   cadence: on_publication
   fetch_class: adapter
   mode: browser
@@ -5867,13 +5867,14 @@
   hosts: [www.michigan.gov, miboecfr.nictusa.com]
   results_host: true
   state: MI
-  notes: "Host challenged the check on 2026-12-14. The Bureau of Elections publishes each election's official results on the state portal (www.michigan.gov, registered for browser collection with its terms not read, so the fetcher refuses it) and its archive of results files on miboecfr.nictusa.com (/cgi-bin/cfr/precinct_srch.cgi), which answered the first request with a 403 challenge. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  notes: "Host challenged the check on 2026-12-14. The Bureau of Elections publishes each election's official results on the state portal (www.michigan.gov, registered for browser collection with its terms not read, so the fetcher refuses it) and its archive of results files on miboecfr.nictusa.com (/cgi-bin/cfr/precinct_srch.cgi), which answered the first request with a 403 challenge. Its results site mielections.us (/election/results/2024GEN_CENR.html) accepted no connection on 2026-12-16 (network error, robots unavailable), as on 2026-12-14. Robots is not the cause. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (owner item mi-sos-results-files, OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
   cadence: on_publication
   fetch_class: adapter
   schedule:
     { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+  owner_item: mi-sos-results-files
 
 - id: mo-sos-results
   kind: adapter
@@ -5959,13 +5960,14 @@
   hosts: [results.okelections.gov, results.okelections.us]
   results_host: true
   state: OK
-  notes: "Host challenged the check on 2026-12-14. The State Election Board's results site holds each election from 2018 on by date, county and municipal contests included (for example https://results.okelections.us/OKER/?elecDate=20241105); both of its hosts answered the first request with a 403 challenge, and the Board's own pages only link the results site. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  notes: "Host challenged the check on 2026-12-14 and again on 2026-12-16. The State Election Board's results site holds each election from 2018 on by date, county and municipal contests included (for example https://results.okelections.us/OKER/?elecDate=20241105); both of its hosts answered the first request with a 403 challenge, and the Board's own pages only link the results site. Robots is not the cause: results.okelections.gov has no robots.txt (2026-12-16). The Board's election pages on oklahoma.gov (for example /elections/elections-results/election-results/2026-election-results/november-general-election.html) say the data exports are on the results page's export tab and link only the results site. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (owner item ok-sos-results-exports, OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
   cadence: on_publication
   fetch_class: adapter
   schedule:
     { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+  owner_item: ok-sos-results-exports
 
 - id: tn-sos-results
   kind: adapter

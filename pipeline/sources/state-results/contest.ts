@@ -11,7 +11,11 @@ import { resolveOffice as resolveVa } from '../../filings/adapters/va-elections/
 import { resolveOffice as resolveWa } from '../../filings/adapters/wa-sos/contest-map.ts';
 import { filingParty } from '../../filings/status-map.ts';
 import type { ParseContext } from '../../filings/types.ts';
-import { resolveInventoryContest } from '../../stages/contests/resolve.ts';
+import {
+  foldUnitName,
+  parseInventoryKey,
+  resolveInventoryContest,
+} from '../../stages/contests/resolve.ts';
 import type {
   InventoryOfficeRef,
   PlaceableGroup,
@@ -143,15 +147,73 @@ export function kindFromSource(
   return kindFromLabel(tally.electionLabel);
 }
 
-/** The contest a tally is to the inventory resolver: its office, district and place texts as written. */
-export function inventoryGroup(source: ResultContestSource, tally: ContestTally): PlaceableGroup {
+/**
+ * The contest a tally is to the inventory resolver: its office, district and place texts as
+ * written, and its county's code when known (`countyFips`, a county site's own county), which
+ * tells apart units of one name in several counties.
+ */
+export function inventoryGroup(
+  source: ResultContestSource,
+  tally: ContestTally,
+  countyFips: string | null = null,
+): PlaceableGroup {
   return {
     source: source.id,
     officeText: tally.contestName,
     districtText: tally.districtText,
     jurisdictionText: tally.jurisdictionText,
-    countyFips: null,
+    countyFips,
   };
+}
+
+/** Per unit list: each county unit's folded name to its county codes. */
+const countiesByName = new WeakMap<
+  InventoryResolveContext['units'],
+  Map<string, readonly string[]>
+>();
+
+/**
+ * The county code of a county site's export: the one county unit its place text names (`Oakland`,
+ * `Volusia County`), when that unit has one county code; null otherwise.
+ */
+export function siteCountyFips(
+  jurisdictionText: string | null,
+  units: InventoryResolveContext['units'],
+): string | null {
+  if (jurisdictionText === null) return null;
+  const folded = foldUnitName(jurisdictionText, ['county']);
+  if (folded === '') return null;
+  let byName = countiesByName.get(units);
+  if (byName === undefined) {
+    byName = new Map();
+    for (const unit of units) {
+      if (!unit.active || unit.kind !== 'county' || unit.countyGeoids.length !== 1) continue;
+      const name = foldUnitName(unit.name, ['county']);
+      byName.set(name, [...(byName.get(name) ?? []), unit.countyGeoids[0] ?? '']);
+    }
+    countiesByName.set(units, byName);
+  }
+  const found = byName.get(folded) ?? [];
+  const [only] = found;
+  return found.length === 1 && only !== undefined && only !== '' ? only : null;
+}
+
+/** Per unit list: each unit by its key. */
+const unitsByKey = new WeakMap<
+  InventoryResolveContext['units'],
+  Map<string, InventoryResolveContext['units'][number]>
+>();
+
+/** False when the inventory key's unit is listed in counties other than `county`; true otherwise. */
+function inCounty(key: string, county: string, units: InventoryResolveContext['units']): boolean {
+  let byKey = unitsByKey.get(units);
+  if (byKey === undefined) {
+    byKey = new Map(units.map((unit) => [unit.key, unit]));
+    unitsByKey.set(units, byKey);
+  }
+  const unitKey = parseInventoryKey(key)?.unitKey;
+  const unit = unitKey === undefined ? undefined : byKey.get(unitKey);
+  return unit === undefined || unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county);
 }
 
 /** The office slug of a tally through the source's resolver; null when it places none. */
@@ -174,11 +236,21 @@ function officeOf(
     }
     case 'inventory': {
       if (source === undefined || inventory === null) return null;
-      const found = resolveInventoryContest(inventoryGroup(source, tally), {
+      const county =
+        source.severalPerDate === true
+          ? siteCountyFips(tally.jurisdictionText, inventory.units)
+          : null;
+      const found = resolveInventoryContest(inventoryGroup(source, tally, county), {
         ...inventory,
         state,
       });
-      if ('officeSlug' in found) return found.officeSlug;
+      if ('officeSlug' in found) {
+        // A county site holds only its county's votes: a unit the Census lists in another county
+        // (a city or school district reaching over the county line) gets no partial result.
+        return county === null || inCounty(found.key, county, inventory.units)
+          ? found.officeSlug
+          : null;
+      }
       // A contest the inventory does not place (a statewide or legislative office) goes to the
       // state's results contest map, when the state has one. A county site's export holds only its
       // county's votes of such a contest, so a several-per-date source's is left unplaced.
