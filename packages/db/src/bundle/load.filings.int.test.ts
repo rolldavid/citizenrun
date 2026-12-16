@@ -52,7 +52,7 @@ function filingsInput(minute: number, rows = 3): FixtureBundleInput {
 async function staged(bundleId: string): Promise<{ file: string; n: number }[]> {
   return getTestDb().execute<{ file: string; n: number }>(
     sql`select file, count(*)::int as n from staging.bundle_rows
-        where bundle_id = ${bundleId}::uuid group by file order by file`,
+        where bundle_id = ${bundleId}::uuid group by file order by file collate "C"`,
     'objects',
   );
 }
@@ -60,7 +60,7 @@ async function staged(bundleId: string): Promise<{ file: string; n: number }[]> 
 async function stagedRowsOf(bundleId: string): Promise<unknown[]> {
   return getTestDb().execute(
     sql`select file, line, id, source_key, data from staging.bundle_rows
-        where bundle_id = ${bundleId}::uuid order by file, line`,
+        where bundle_id = ${bundleId}::uuid order by file collate "C", line`,
     'objects',
   );
 }
@@ -149,7 +149,7 @@ describe('loadBundle with filings', () => {
       has_id: boolean;
     }>(
       sql`select file, line, source_key, id is not null as has_id from staging.bundle_rows
-          where bundle_id = ${bundleId}::uuid order by file, line`,
+          where bundle_id = ${bundleId}::uuid order by file collate "C", line`,
       'objects',
     );
     const key = input.files.filings?.[0]?.filing_key;

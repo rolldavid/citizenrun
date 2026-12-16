@@ -68,7 +68,7 @@ export async function stageResult(
 
 /** A full source entry of the manifest's filing_sources. */
 export function fullSource(source: string, state = 'ZZ', rows = 0): FilingSourceEntry {
-  return { source, state, snapshot: 'full', fetched_at: '2027-01-15T05:00:00Z', rows };
+  return { source, state, snapshot: 'full', fetched_at: '2027-01-15T05:00:00.000Z', rows };
 }
 
 export type FixtureFilingOverrides = {

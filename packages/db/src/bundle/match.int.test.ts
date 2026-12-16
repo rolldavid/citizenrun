@@ -226,7 +226,13 @@ describe('matchFilings', () => {
           }
         }
       }
-      rows.push(named(fixture.filing, { raw: { jurisdiction_text: place } }));
+      // Rows with the same name would share a filing key; a source per row keeps each key apart.
+      rows.push(
+        named(fixture.filing, {
+          source: `zz-list-${String(fixture.id)}`,
+          raw: { jurisdiction_text: place },
+        }),
+      );
     }
     const { result } = await run(rows);
     expect(result.status).toBe('matched');
@@ -780,7 +786,8 @@ describe('matchFilings', () => {
   });
 
   it('no score.offices is enqueued', async () => {
-    await run([named('Jane Filer'), named('Joe Filer')]);
+    // Two filers whose first initials differ, so the second is not queued against the first.
+    await run([named('Jane Filer'), named('Pat Doe')]);
     expect(sent).toEqual(['notify.event', 'notify.event']);
     expect(
       await count(sql`select count(*)::int as n from pgboss.job where name = 'score.offices'`),

@@ -1665,7 +1665,13 @@ describe('J-notify.event new_candidacy', () => {
       candidacyId: candidacy.id,
       bundleId,
     } satisfies NotifyEvent;
-    return { officeId: officeRow.id, personId: person.id, candidacyId: candidacy.id, event };
+    return {
+      officeId: officeRow.id,
+      electionId: election.id,
+      personId: person.id,
+      candidacyId: candidacy.id,
+      event,
+    };
   }
 
   async function follower(officeId: string, overrides: Record<string, unknown> = {}) {
@@ -1824,9 +1830,10 @@ describe('J-notify.event new_candidacy', () => {
     const fan = await follower(first.officeId);
     await run(first.event);
     // A second candidacy on the same office within the slot waits for the next one.
-    const db = getTestDb();
-    const election = await insertElection(db, { officeId: first.officeId });
-    const second = await insertCandidacy(db, { electionId: election.id, status: 'filed' });
+    const second = await insertCandidacy(getTestDb(), {
+      electionId: first.electionId,
+      status: 'filed',
+    });
     await run({ event: 'new_candidacy', candidacyId: second.id, bundleId: null });
     const jobs = (await peekQueue('notify.push')).filter(
       (job) => job.singletonKey === `${fan.id}:new_filing`,

@@ -326,7 +326,8 @@ describe('J-filings.match', () => {
     const office = await seat();
     const stays = filing(office, 'Stays');
     const leaves = filing(office, 'Leaves');
-    await loadAndMatch((await publish([stays, leaves])).id);
+    // Two new candidacies cross the hold of one open window, so the first load is approved.
+    await loadAndMatch((await publish([stays, leaves])).id, 'approved');
     await loadAndMatch((await publish([stays])).id);
     expect(await candidacyStatus(leaves.filing_key)).toBe('withdrawn');
     expect(await candidacyStatus(stays.filing_key)).toBe('filed');
@@ -364,7 +365,8 @@ describe('J-filings.match', () => {
     const office = await seat();
     const stays = filing(office, 'Stays');
     const leaves = filing(office, 'Leaves');
-    await loadAndMatch((await publish([stays, leaves])).id);
+    // Two new candidacies cross the hold of one open window, so the first load is approved.
+    await loadAndMatch((await publish([stays, leaves])).id, 'approved');
     await loadAndMatch(
       (await publish([stays], [fixtureFilingSource('zz-list', 1, { snapshot: 'none' })])).id,
     );
@@ -390,6 +392,12 @@ describe('J-filings.match', () => {
       const version = fixtureVersion(
         `2027-01-15T06:${String(minute).padStart(2, '0')}:00Z`,
         'full',
+      );
+      // A contest holds one result: a later bundle's result replaces the earlier one.
+      await db.execute(
+        sql`delete from results
+            where office_id = ${office.officeId}::uuid and election_date = ${ELECTION_DATE}::date
+              and kind = 'general'`,
       );
       const result = await insertResult(db, {
         officeId: office.officeId,
