@@ -21,7 +21,8 @@ export function presentCorrection(
     return null;
   }
   return {
-    date: t('date', { date: item.date }),
+    // The day's format is the common catalog's, whichever catalog the screen's words start in.
+    date: t('date', { ns: 'common', date: item.date }),
     subject: { label: item.subject.name, href: item.subject.href },
     line,
   };
