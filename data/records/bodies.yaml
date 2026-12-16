@@ -701,6 +701,42 @@
   minutes_url: null
   official_hosts: [iga.in.gov]
   sort: 1520
+- key: ks-house
+  name: Kansas House of Representatives
+  tier: state
+  scope: KS
+  state: KS
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://www.kslegislature.gov/b2025_26/house/chief-clerk/
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-09
+  minutes_url: null
+  official_hosts: [www.kslegislature.gov, kslegislature.gov, www.kslegislature.org, kslegislature.org]
+  sort: 1530
+- key: ks-senate
+  name: Kansas Senate
+  tier: state
+  scope: KS
+  state: KS
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://www.kslegislature.gov/b2025_26/senate/secretary/
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-09
+  minutes_url: null
+  official_hosts: [www.kslegislature.gov, kslegislature.gov, www.kslegislature.org, kslegislature.org]
+  sort: 1540
 - key: ma-house
   name: Massachusetts House of Representatives
   tier: state
