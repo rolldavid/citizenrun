@@ -13,6 +13,10 @@ import {
 const PERCENT = 100;
 /** The three percentages of an estimate: share, half and margin (L-votes-to-win). */
 const ESTIMATE_DENOMINATOR = 1_000_000; // L-votes-to-win
+/** A measured rate in basis points, half and margin as percentages (L-votes-to-win rule 6a). */
+const MEASURED_DENOMINATOR = 100_000_000; // L-votes-to-win rule 6a
+/** Basis points in one percent: the table share as a rate (L-votes-to-win rule 6a). */
+const BASIS_POINTS_PER_PERCENT = 100; // L-votes-to-win rule 6a
 
 /** One past result of an office (results). */
 export type ScoringResult = {
@@ -30,6 +34,25 @@ export type ScoringResult = {
   checkedAt: string | null;
 };
 
+/** The newest measured turnout of a turnout class, within the last two elections of that class (L-votes-to-win, D-943). */
+export type MeasuredTurnout = {
+  turnoutClass: TurnoutClass;
+  /** Votes cast over the base, in whole basis points. */
+  rateBp: number;
+  baseKind: 'registered' | 'adults';
+  electionDate: string;
+  sourceUrl: string | null;
+  /** An ISO instant. */
+  checkedAt: string | null;
+};
+
+/** The turnout rate an estimate used: measured (rule 6a) or the table share (rule 6). */
+export type VotesTurnout = {
+  rateBp: number;
+  baseKind: 'registered' | 'adults';
+  measured: boolean;
+};
+
 /** What votes to win is computed from. */
 export type VotesInput = {
   target: ScoringElection | null;
@@ -38,6 +61,10 @@ export type VotesInput = {
   electorateCount: number | null;
   population18: number | null;
   geometryQuality: 'exact' | 'parent_fallback' | 'county_approx';
+  /** districts.registered_voters of the office's district; absent reads as null. */
+  registeredVoters?: number | null | undefined;
+  /** The measured turnout of the target's turnout class; absent reads as null. */
+  measuredTurnout?: MeasuredTurnout | null | undefined;
 };
 
 /** Votes to win with its range, its basis and the result it used. */
@@ -48,6 +75,8 @@ export type VotesOutput = {
   votesEstimated: boolean | null;
   source: 'results' | 'estimate' | null;
   lastResult: ScoringResult | null;
+  /** The rate an estimate used; null with results or when votes to win is not known. */
+  turnout: VotesTurnout | null;
 };
 
 const NOT_KNOWN: VotesOutput = {
@@ -57,7 +86,37 @@ const NOT_KNOWN: VotesOutput = {
   votesEstimated: null,
   source: null,
   lastResult: null,
+  turnout: null,
 };
+
+function estimate(votes: number, turnout: VotesTurnout): VotesOutput {
+  return {
+    votesToWin: votes,
+    votesLow: ceilDiv(votes * VOTES_LOW_FRACTION[0], VOTES_LOW_FRACTION[1]),
+    votesHigh: ceilDiv(votes * VOTES_HIGH_FRACTION[0], VOTES_HIGH_FRACTION[1]),
+    votesEstimated: true,
+    source: 'estimate',
+    lastResult: null,
+    turnout,
+  };
+}
+
+/** The base of a measured rate (rule 6a): the district's registered voters for a registered rate, rule 5's base for an adult rate; null when rule 6a does not apply. */
+function measuredBase(input: VotesInput, adultBase: number | null): number | null {
+  const measured = input.measuredTurnout ?? null;
+  if (measured === null) {
+    return null;
+  }
+  if (measured.baseKind === 'adults') {
+    return adultBase;
+  }
+  // A registered-voter count is the electorate of a public office only; a co-op's or a party's
+  // electorate keeps rule 5 (R-037).
+  if (input.electorateKind !== 'public' || input.electorateCount !== null) {
+    return null;
+  }
+  return input.registeredVoters ?? null;
+}
 
 function compareResults(a: ScoringResult, b: ScoringResult): number {
   if (a.electionDate !== b.electionDate) {
@@ -84,7 +143,7 @@ export function stageResults(
   return stage.sort(compareResults);
 }
 
-/** Votes needed to win, in whole votes from integer arithmetic; every output null when there is no target or neither a result nor an electorate base above 0 is known. */
+/** Votes needed to win, in whole votes from integer arithmetic: from the last result, else from a measured turnout of the target's class (rule 6a), else from the table share; every output null when there is no target or neither a result nor a base above 0 is known. */
 export function votesToWin(input: VotesInput): VotesOutput {
   const { target } = input;
   if (target === null) {
@@ -106,6 +165,7 @@ export function votesToWin(input: VotesInput): VotesOutput {
       votesEstimated: false,
       source: 'results',
       lastResult,
+      turnout: null,
     };
   }
   let base: number | null = null;
@@ -114,20 +174,28 @@ export function votesToWin(input: VotesInput): VotesOutput {
   } else if (input.electorateKind === 'public' && input.geometryQuality === 'exact') {
     base = input.population18;
   }
+  const measured = input.measuredTurnout ?? null;
+  if (measured !== null && measured.turnoutClass === target.turnoutClass) {
+    const measuredOn = measuredBase(input, base);
+    if (measuredOn !== null && measuredOn > 0) {
+      return estimate(
+        ceilDiv(
+          measuredOn * measured.rateBp * VOTES_ESTIMATE_HALF_PCT * VOTES_MARGIN_PCT,
+          MEASURED_DENOMINATOR,
+        ),
+        { rateBp: measured.rateBp, baseKind: measured.baseKind, measured: true },
+      );
+    }
+  }
   // A base of 0 gives no estimate: nobody to win votes from is not a count of votes to win.
   if (base === null || base <= 0) {
     return NOT_KNOWN;
   }
-  const votes = ceilDiv(
-    base * next.sharePct * VOTES_ESTIMATE_HALF_PCT * VOTES_MARGIN_PCT,
-    ESTIMATE_DENOMINATOR,
+  return estimate(
+    ceilDiv(
+      base * next.sharePct * VOTES_ESTIMATE_HALF_PCT * VOTES_MARGIN_PCT,
+      ESTIMATE_DENOMINATOR,
+    ),
+    { rateBp: next.sharePct * BASIS_POINTS_PER_PERCENT, baseKind: 'adults', measured: false },
   );
-  return {
-    votesToWin: votes,
-    votesLow: ceilDiv(votes * VOTES_LOW_FRACTION[0], VOTES_LOW_FRACTION[1]),
-    votesHigh: ceilDiv(votes * VOTES_HIGH_FRACTION[0], VOTES_HIGH_FRACTION[1]),
-    votesEstimated: true,
-    source: 'estimate',
-    lastResult: null,
-  };
 }
