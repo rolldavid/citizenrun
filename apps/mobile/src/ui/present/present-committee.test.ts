@@ -487,12 +487,18 @@ describe('presentCommittee', () => {
     const newerKind = present({
       shownTotals: [
         ...sent.shownTotals,
-        { cycle: 2026, channel: 'state_direct', amountCents: 100_000, rows: 5 },
+        // Every channel of this build has words, so the newer kind is one a later build adds.
+        {
+          cycle: 2026,
+          channel: 'newer_channel' as (typeof sent.shownTotals)[number]['channel'],
+          amountCents: 100_000,
+          rows: 5,
+        },
       ],
     });
     expect(newerKind.totals.shown.rows).toHaveLength(sent.shownTotals.length);
     expect(newerKind.dropped).toBe(1);
-    expect(strings(newerKind).some((text) => text.includes('state_direct'))).toBe(false);
+    expect(strings(newerKind).some((text) => text.includes('newer_channel'))).toBe(false);
   });
 
   it('a status with no sentence here is left out and counted', () => {
