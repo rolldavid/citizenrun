@@ -1,8 +1,0 @@
-{
- "stage_output": "stage-out/s01-base/NH/jurisdictions.ndjson.gz",
- "listing": "datasets/census-gus/2026/parsed.ndjson.gz",
- "stage1_finished_at": "2026-12-14T05:03:10.602Z",
- "rows": 177,
- "sha256": "473deda74b647430dceb29d83f180f7a7a400ac751c612bd37f047930287aed2",
- "transformations": "Kept the school_district jurisdictions; joined each to its listing row by PID6 for UNIT_TYPE, FUNCTION_NAME, POPULATION and SCHOOL_LEVEL_DESCRIPTION."
-}

@@ -258,11 +258,13 @@ describe('NH school and education boards', () => {
 
   it('every unit gets an office or a placeholder', async () => {
     // The family's share of the full-state check over every school district of stage 1 (the
-    // compact fixture school-units.json): each unit is named by exactly one entry, except the two
+    // compact fixture school-units.ndjson): each unit is named by exactly one entry, except the two
     // no entry can place, which take PIPE-expand step 3's placeholder office (family record).
-    const saved = JSON.parse(
-      await readFile(join(FIXTURE, 'school-units.json'), 'utf8'),
-    ) as readonly SavedUnit[];
+    const text = await readFile(join(FIXTURE, 'school-units.ndjson'), 'utf8');
+    const saved = text
+      .split('\n')
+      .filter((line) => line !== '')
+      .map((line) => JSON.parse(line) as SavedUnit);
     expect(saved).toHaveLength(177);
     const offices = await fragmentOffices();
     const counts = new Map<string, number>();
