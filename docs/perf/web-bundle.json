@@ -34,34 +34,34 @@
   },
   "baseline": {
     "(tabs)/index": {
-      "entry": 322536,
-      "common": 749563,
-      "route": 553,
-      "total": 1072652
+      "entry": 323284,
+      "common": 695086,
+      "route": 555,
+      "total": 1018925
     },
     "office/[slug]/index": {
-      "entry": 322536,
-      "common": 705893,
-      "route": 568,
-      "total": 1028997
+      "entry": 323284,
+      "common": 676291,
+      "route": 567,
+      "total": 1000142
     },
     "c/[slug]/index": {
-      "entry": 322536,
-      "common": 591480,
+      "entry": 323284,
+      "common": 616613,
       "route": 568,
-      "total": 914584
+      "total": 940465
     },
     "u/[handle]": {
-      "entry": 322536,
-      "common": 679165,
+      "entry": 323284,
+      "common": 623361,
       "route": 574,
-      "total": 1002275
+      "total": 947219
     },
     "p/[id]": {
-      "entry": 322536,
-      "common": 609077,
-      "route": 563,
-      "total": 932176
+      "entry": 323284,
+      "common": 618077,
+      "route": 565,
+      "total": 941926
     }
   }
 }
