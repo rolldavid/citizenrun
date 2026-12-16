@@ -43,7 +43,7 @@ const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
 /** Synthetic test media: 1600 by 2000, flat shapes only. */
 const PHOTO_FILE = resolve(MOBILE_DIR, 'e2e/fixtures/photo-1600x2000.jpg');
 const CAPTION = 'Fixture caption from the photo post journey.';
-/** How long a photo post may take from E-POST-01's answer to live (T:1266). */
+/** How long a photo post may take from E-POST-01's answer to live. */
 const LIVE_WITHIN_MS = 10_000;
 const LIVE_POLL_MS = 500;
 /** The post page's author row at expanded, whose second line ends with the post's age. */
