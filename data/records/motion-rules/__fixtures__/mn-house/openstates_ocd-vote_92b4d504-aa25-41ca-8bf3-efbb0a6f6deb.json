@@ -1,0 +1,148 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-14 16:34:29.51107+00",
+      "2024-11-09 07:35:33.8861+00",
+      "{}",
+      "ocd-vote/92b4d504-aa25-41ca-8bf3-efbb0a6f6deb",
+      "",
+      "Greenman motion Adoption",
+      "{passage}",
+      "2024-05-13",
+      "pass",
+      "ocd-bill/58f56516-b458-43e8-9a01-de33d5367b93",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "https://www.house.leg.state.mn.us/votes/votes.asp?ls_year=93&billnum=HF3438&session_number=0&year=2023&id=943"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bb76005b-8976-4e59-94ad-8c0cc50a63b0",
+        "yes",
+        "73",
+        "ocd-vote/92b4d504-aa25-41ca-8bf3-efbb0a6f6deb"
+      ],
+      [
+        "0d1580d8-1490-400c-b7ed-df06c00112d8",
+        "no",
+        "60",
+        "ocd-vote/92b4d504-aa25-41ca-8bf3-efbb0a6f6deb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-10 09:36:25.66588+00",
+      "2024-10-30 19:27:53.175101+00",
+      "{}",
+      "ocd-bill/58f56516-b458-43e8-9a01-de33d5367b93",
+      "HF 3438",
+      "Failure to disclose mandatory fees in advertising added as a deceptive trade practice.",
+      "{bill}",
+      "{\"Commerce Department\",\"Consumer Protection\",\"Trade Practices\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2024-02-12",
+      "2024-05-20",
+      "Secretary of State Chapter 111 05/20/24",
+      "2024-05-01",
+      "[{\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=111\", \"expires\": null, \"citation\": \"Chapter 111\", \"effective\": null, \"publication\": \"Minnesota Session Laws - 2024, Regular Session\", \"citation_type\": \"chapter\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=111\", \"expires\": null, \"citation\": \"section 325D.44\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=111\", \"expires\": null, \"citation\": \"section 325D.44\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "647a73a2-7ee5-4959-80d5-9ba2e787d2c2",
+        "Introduction",
+        "2024-02-01",
+        "ocd-bill/58f56516-b458-43e8-9a01-de33d5367b93",
+        "{}",
+        ""
+      ],
+      [
+        "60073839-39fa-4a71-bb0d-56d1501b1566",
+        "1st Engrossment",
+        "2024-03-13",
+        "ocd-bill/58f56516-b458-43e8-9a01-de33d5367b93",
+        "{}",
+        ""
+      ],
+      [
+        "cea5ace0-7279-438d-af20-11a596a69848",
+        "2nd Engrossment",
+        "2024-04-11",
+        "ocd-bill/58f56516-b458-43e8-9a01-de33d5367b93",
+        "{}",
+        ""
+      ],
+      [
+        "f6e25fe7-b421-44b1-8297-69820a786fbd",
+        "3rd Engrossment",
+        "2024-05-16",
+        "ocd-bill/58f56516-b458-43e8-9a01-de33d5367b93",
+        "{}",
+        ""
+      ],
+      [
+        "c79a7a27-911c-43f3-b304-6259e93f6ae1",
+        "CCR-HF3438",
+        "2024-05-10",
+        "ocd-bill/58f56516-b458-43e8-9a01-de33d5367b93",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

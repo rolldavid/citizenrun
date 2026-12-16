@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-19 18:45:24.580898+00",
+      "2026-11-29 16:24:44.998132+00",
+      "{}",
+      "ocd-vote/271d243a-f97c-4662-b46b-1483408caa20",
+      "Journal page 1923",
+      "Niska motion - Take From The Table",
+      "{passage}",
+      "2025-04-10",
+      "fail",
+      "ocd-bill/3ea21a89-0163-4d9f-81cb-39b8857db805",
+      null,
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "2025-2026-HF 20-04/10/2025-Niska motion - Take From The Table-1923"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7b355960-901a-4b14-b7fc-cbc65f3ef635",
+        "yes",
+        "67",
+        "ocd-vote/271d243a-f97c-4662-b46b-1483408caa20"
+      ],
+      [
+        "4edc400f-fb7b-41f3-a8cc-9e5b597498fe",
+        "no",
+        "67",
+        "ocd-vote/271d243a-f97c-4662-b46b-1483408caa20"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-22 18:34:52.341972+00",
+      "2026-09-21 17:51:14.553124+00",
+      "{}",
+      "ocd-bill/3ea21a89-0163-4d9f-81cb-39b8857db805",
+      "HF 20",
+      "Data classification of certain data maintained by the attorney general clarified.",
+      "{bill}",
+      "{\"Data Practices and Privacy\",\"Governmental Operations-State\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "2025-02-06",
+      "2025-04-10",
+      "Motion did not prevail",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "af40b584-a434-4211-aa48-8a9e1a72805d",
+        "Introduction",
+        "2025-02-06",
+        "ocd-bill/3ea21a89-0163-4d9f-81cb-39b8857db805",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

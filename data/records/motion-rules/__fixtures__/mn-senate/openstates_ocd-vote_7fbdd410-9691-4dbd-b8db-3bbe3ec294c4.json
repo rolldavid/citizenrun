@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 16:23:00.707723+00",
+      "2026-11-29 16:24:15.086834+00",
+      "{}",
+      "ocd-vote/7fbdd410-9691-4dbd-b8db-3bbe3ec294c4",
+      "",
+      "Motion did not prevail to take from the table",
+      "{passage}",
+      "2025-05-09",
+      "fail",
+      "ocd-bill/cb224ff2-e7c8-4921-8369-05bad35191d0",
+      null,
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4f68c585-6e86-4ba9-928f-c9f431cc4255",
+        "yes",
+        "33",
+        "ocd-vote/7fbdd410-9691-4dbd-b8db-3bbe3ec294c4"
+      ],
+      [
+        "284dcafc-e00b-44cf-97e6-d42cd36f41fa",
+        "no",
+        "33",
+        "ocd-vote/7fbdd410-9691-4dbd-b8db-3bbe3ec294c4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-17 22:30:51.128787+00",
+      "2026-09-21 17:56:30.289392+00",
+      "{}",
+      "ocd-bill/cb224ff2-e7c8-4921-8369-05bad35191d0",
+      "HF 2442",
+      "Climate and energy finance bill.",
+      "{bill}",
+      "{\"Commerce Department\",Energy}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "2025-03-17",
+      "2025-05-14",
+      "Senate conferees Frentz; Xiong; Mathews",
+      "2025-05-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b6b8e7f5-1676-4912-9934-a6921802545e",
+        "Introduction",
+        "2025-03-17",
+        "ocd-bill/cb224ff2-e7c8-4921-8369-05bad35191d0",
+        "{}",
+        ""
+      ],
+      [
+        "5d144de9-ea1b-48d1-9426-3041f53f4aee",
+        "1st Engrossment",
+        "2025-04-21",
+        "ocd-bill/cb224ff2-e7c8-4921-8369-05bad35191d0",
+        "{}",
+        ""
+      ],
+      [
+        "16ea7447-08f0-40fa-8f9f-7fe8d690d3dd",
+        "2nd Engrossment",
+        "2025-05-05",
+        "ocd-bill/cb224ff2-e7c8-4921-8369-05bad35191d0",
+        "{}",
+        ""
+      ],
+      [
+        "35026ad9-a16e-46f8-b236-f6a9b8dce2e7",
+        "1st Unofficial Engrossment",
+        "2025-05-08",
+        "ocd-bill/cb224ff2-e7c8-4921-8369-05bad35191d0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

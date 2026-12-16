@@ -1,0 +1,132 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-09 16:24:36.30617+00",
+      "2024-11-09 07:37:07.854857+00",
+      "{}",
+      "ocd-vote/8dcb834a-37b7-4497-b793-0529f8adcc44",
+      "",
+      "Frederick Motion to Concur",
+      "{passage}",
+      "2024-05-07",
+      "pass",
+      "ocd-bill/bb420726-3af3-41b4-a2ab-e986b3486380",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "https://www.house.leg.state.mn.us/votes/votes.asp?ls_year=93&billnum=HF4109&session_number=0&year=2023&id=892"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "83436703-04c0-49b3-b649-ae122765496c",
+        "yes",
+        "127",
+        "ocd-vote/8dcb834a-37b7-4497-b793-0529f8adcc44"
+      ],
+      [
+        "5b4ea41b-d05c-49c5-9146-aaac6a38d310",
+        "no",
+        "0",
+        "ocd-vote/8dcb834a-37b7-4497-b793-0529f8adcc44"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-22 22:52:43.229713+00",
+      "2024-06-14 20:32:03.145208+00",
+      "{}",
+      "ocd-bill/bb420726-3af3-41b4-a2ab-e986b3486380",
+      "HF 4109",
+      "Human rights law provided, and civil penalties and other remedies provided.",
+      "{bill}",
+      "{\"Human Rights and Human Rights Department\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2024-02-22",
+      "2024-08-01",
+      "Effective date 08/01/2024",
+      "2024-05-07",
+      "[{\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"Chapter 105\", \"effective\": null, \"publication\": \"Minnesota Session Laws - 2024, Regular Session\", \"citation_type\": \"chapter\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.02 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2023 Supplement\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.03 subdivision 12\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.03 subdivision 13\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.03 subdivision 18\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.03 subdivision 29\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.04\", \"effective\": null, \"publication\": \"Minnesota Statutes 2023 Supplement\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.06 subdivision 4\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.07 subdivision 4\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.16 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2023 Supplement\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.19\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.20 subdivision 2\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.26\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.28 subdivision 5\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.29 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.29 subdivision 2\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.33 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.33 subdivision 6\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.33\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=105\", \"expires\": null, \"citation\": \"section 363A.33\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b64636a9-cae2-4420-b99f-32a073cf111d",
+        "Introduction",
+        "2024-02-21",
+        "ocd-bill/bb420726-3af3-41b4-a2ab-e986b3486380",
+        "{}",
+        ""
+      ],
+      [
+        "79a877e0-6cb7-4651-824f-4d63fe23abd5",
+        "1st Engrossment",
+        "2024-05-08",
+        "ocd-bill/bb420726-3af3-41b4-a2ab-e986b3486380",
+        "{}",
+        ""
+      ],
+      [
+        "0510b5c3-65fa-45d2-8e26-489a45ea18d1",
+        "1st Unofficial Engrossment",
+        "2024-05-07",
+        "ocd-bill/bb420726-3af3-41b4-a2ab-e986b3486380",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-01-18 07:31:42.451634+00",
+      "2024-01-18 07:31:42.45166+00",
+      "{}",
+      "ocd-vote/07aab89f-369c-4509-9d54-55fa0608adab",
+      "",
+      "Third reading Passed",
+      "{passage}",
+      "2023-01-30",
+      "pass",
+      "ocd-bill/0a167771-4675-41aa-9da6-339a2c420232",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dc4d3515-f973-4b74-964d-41fa7d988ec7",
+        "yes",
+        "67",
+        "ocd-vote/07aab89f-369c-4509-9d54-55fa0608adab"
+      ],
+      [
+        "6e562fcd-0311-4189-a5c8-8eb4f6531d5b",
+        "no",
+        "0",
+        "ocd-vote/07aab89f-369c-4509-9d54-55fa0608adab"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 05:03:26.002386+00",
+      "2024-01-18 07:31:36.734693+00",
+      "{}",
+      "ocd-bill/0a167771-4675-41aa-9da6-339a2c420232",
+      "SF 31",
+      "Registration, transfer, and operation of snowmobiles, all-terrain vehicles and off-highway motorcycles modernization",
+      "{bill}",
+      "{\"Motor Vehicles-Motorcycles, Snowmobiles, and ATV's\",\"Natural Resources and Natural Resources Department\"}",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2023-01-04",
+      "2023-01-30",
+      "Third reading Passed",
+      "2023-01-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "df866dc1-feeb-4d6b-8b6c-aeb3082da622",
+        "Introduction",
+        "2023-01-03",
+        "ocd-bill/0a167771-4675-41aa-9da6-339a2c420232",
+        "{}",
+        ""
+      ],
+      [
+        "06a8352d-40fa-4cec-aa4e-7f8cc73c5693",
+        "1st Engrossment",
+        "2023-01-26",
+        "ocd-bill/0a167771-4675-41aa-9da6-339a2c420232",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 07:10:37.043585+00",
+      "2024-11-09 07:28:34.42461+00",
+      "{}",
+      "ocd-vote/dc71e085-2825-425f-8d21-330656031994",
+      "",
+      "CALL OF THE HOUSE",
+      "{passage}",
+      "2023-01-19",
+      "pass",
+      "ocd-bill/cd97e266-b96d-4a64-ab2c-79f145195a5e",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "https://www.house.leg.state.mn.us/votes/votes.asp?ls_year=93&billnum=HF0001&session_number=0&year=2023&id=22"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b359c67e-e903-4a8b-8bd2-7c3c0d2c8860",
+        "yes",
+        "134",
+        "ocd-vote/dc71e085-2825-425f-8d21-330656031994"
+      ],
+      [
+        "9be6895e-e4cc-415e-bc04-9ed0029df31f",
+        "no",
+        "0",
+        "ocd-vote/dc71e085-2825-425f-8d21-330656031994"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 20:03:53.164303+00",
+      "2024-02-17 06:07:59.160018+00",
+      "{}",
+      "ocd-bill/cd97e266-b96d-4a64-ab2c-79f145195a5e",
+      "HF 1",
+      "Protect Reproductive Options Act; fundamental right to reproductive health established.",
+      "{bill}",
+      "{Abortion,\"Health and Health Department\",\"Human Rights and Human Rights Department\",\"Popular Names\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2023-01-04",
+      "2023-02-01",
+      "Effective date 02/01/2023",
+      "2023-01-27",
+      "[{\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=4\", \"expires\": null, \"citation\": \"Chapter 4\", \"effective\": null, \"publication\": \"Minnesota Session Laws - 2023, Regular Session\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "347855d3-4468-4b1f-8665-0f39eee9bef6",
+        "Introduction",
+        "2023-01-04",
+        "ocd-bill/cd97e266-b96d-4a64-ab2c-79f145195a5e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 17:29:26.06876+00",
+      "2026-11-29 05:47:16.737736+00",
+      "{}",
+      "ocd-vote/39df5e8f-c4f3-439b-865a-5b9906a7969e",
+      "",
+      "Motion did not prevail for urgency, rules suspension, pursuant to rule 34.1",
+      "{passage}",
+      "2026-05-17",
+      "pass",
+      "ocd-bill/5a350152-01e5-4d17-a495-0a741af3f10f",
+      null,
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e7de2140-80bf-48bb-bb67-35ae3fefa5a6",
+        "yes",
+        "35",
+        "ocd-vote/39df5e8f-c4f3-439b-865a-5b9906a7969e"
+      ],
+      [
+        "2fbddef8-77b8-42e7-94bb-d273ee982d67",
+        "no",
+        "32",
+        "ocd-vote/39df5e8f-c4f3-439b-865a-5b9906a7969e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-10 00:46:06.528341+00",
+      "2026-09-21 17:26:00.979053+00",
+      "{}",
+      "ocd-bill/5a350152-01e5-4d17-a495-0a741af3f10f",
+      "HF 4102",
+      "State Patrol compensation study requirements modified, and volunteer chaplains allowed within the state patrol.",
+      "{bill}",
+      "{\"Public Safety Department\",\"State Patrol\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "2026-03-09",
+      "2026-05-17",
+      "Motion did not prevail for urgency, rules suspension, pursuant to rule 34.1",
+      "2026-05-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a1fefab0-ce67-47df-8594-7d234891d905",
+        "Introduction",
+        "2026-03-06",
+        "ocd-bill/5a350152-01e5-4d17-a495-0a741af3f10f",
+        "{}",
+        ""
+      ],
+      [
+        "e41981a9-f17d-4dc4-abac-82b59aa32796",
+        "1st Engrossment",
+        "2026-04-07",
+        "ocd-bill/5a350152-01e5-4d17-a495-0a741af3f10f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

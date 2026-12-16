@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 07:12:09.671542+00",
+      "2024-11-09 07:28:36.593546+00",
+      "{}",
+      "ocd-vote/640a22ba-807e-4b24-be3f-aea321c5d125",
+      "",
+      "Shall the decision of the Speaker stand as the judgment of the House?",
+      "{passage}",
+      "2023-02-09",
+      "pass",
+      "ocd-bill/eac4e0e0-e6ce-4045-9382-e0c5f9d51af7",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "https://www.house.leg.state.mn.us/votes/votes.asp?ls_year=93&billnum=HF0005&session_number=0&year=2023&id=101"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4daa85c0-687a-416f-aed3-f7b6cacff0cf",
+        "yes",
+        "70",
+        "ocd-vote/640a22ba-807e-4b24-be3f-aea321c5d125"
+      ],
+      [
+        "b8e3cd94-279a-4324-9c05-f01bee49f36b",
+        "no",
+        "59",
+        "ocd-vote/640a22ba-807e-4b24-be3f-aea321c5d125"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 20:03:50.151797+00",
+      "2024-06-14 18:57:18.019145+00",
+      "{}",
+      "ocd-bill/eac4e0e0-e6ce-4045-9382-e0c5f9d51af7",
+      "HF 5",
+      "Free school lunch and breakfast provided for students, and money appropriated.",
+      "{bill}",
+      "{Education-K-12,\"Food and Nutrition\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2023-01-04",
+      "2023-03-17",
+      "Secretary of State Chapter 18 03/17/23",
+      "2023-03-14",
+      "[{\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=18\", \"expires\": null, \"citation\": \"Chapter 18\", \"effective\": null, \"publication\": \"Minnesota Session Laws - 2023, Regular Session\", \"citation_type\": \"chapter\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=18\", \"expires\": null, \"citation\": \"section 124D.111\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=18\", \"expires\": null, \"citation\": \"section 124D.1158\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=18\", \"expires\": null, \"citation\": \"section 126C.05 subdivision 3\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2920dffe-4b5b-433e-8db0-628457df1c87",
+        "Introduction",
+        "2023-01-04",
+        "ocd-bill/eac4e0e0-e6ce-4045-9382-e0c5f9d51af7",
+        "{}",
+        ""
+      ],
+      [
+        "24768248-2c0a-4933-8fe9-7c6ba7dab31e",
+        "1st Engrossment",
+        "2023-01-26",
+        "ocd-bill/eac4e0e0-e6ce-4045-9382-e0c5f9d51af7",
+        "{}",
+        ""
+      ],
+      [
+        "1771f719-9677-4b82-8613-5fd345224859",
+        "2nd Engrossment",
+        "2023-03-16",
+        "ocd-bill/eac4e0e0-e6ce-4045-9382-e0c5f9d51af7",
+        "{}",
+        ""
+      ],
+      [
+        "f2c50b89-a04f-4187-9f32-7ebc5a70e3d5",
+        "1st Unofficial Engrossment",
+        "2023-03-14",
+        "ocd-bill/eac4e0e0-e6ce-4045-9382-e0c5f9d51af7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-12 16:40:51.44847+00",
+      "2026-11-29 05:48:25.966676+00",
+      "{}",
+      "ocd-vote/4dd65ad2-61be-47b8-ac58-1b752333052a",
+      "Journal page 7198",
+      "FOR THE DAY H.F. 3658",
+      "{passage}",
+      "2026-05-11",
+      "pass",
+      "ocd-bill/18624b5e-5fb9-4eee-bce7-9be233b6d4ee",
+      null,
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "2025-2026-HF 3658-05/11/2026-FOR THE DAY H.F. 3658-7198"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3f707e5f-ce09-41a6-85fd-d749e573326a",
+        "yes",
+        "67",
+        "ocd-vote/4dd65ad2-61be-47b8-ac58-1b752333052a"
+      ],
+      [
+        "1ab2108c-55c0-452e-bd5f-6e589e95b448",
+        "no",
+        "61",
+        "ocd-vote/4dd65ad2-61be-47b8-ac58-1b752333052a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-24 02:08:20.586862+00",
+      "2026-09-21 17:15:40.877848+00",
+      "{}",
+      "ocd-bill/18624b5e-5fb9-4eee-bce7-9be233b6d4ee",
+      "HF 3658",
+      "Processes for applying for, securing, and enforcing extreme risk protection orders modified.",
+      "{bill}",
+      "{\"Public Safety Department\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "2026-02-23",
+      "2026-05-12",
+      "Author added Rehm",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6c56bad0-5533-48ef-b6b8-514158f0a1b3",
+        "Introduction",
+        "2026-02-23",
+        "ocd-bill/18624b5e-5fb9-4eee-bce7-9be233b6d4ee",
+        "{}",
+        ""
+      ],
+      [
+        "92f3b9b2-41ff-4ce8-b7f8-f1013c6adc1e",
+        "1st Engrossment",
+        "2026-03-23",
+        "ocd-bill/18624b5e-5fb9-4eee-bce7-9be233b6d4ee",
+        "{}",
+        ""
+      ],
+      [
+        "3bb8209a-57bb-4cb4-b2b7-177d486b3a26",
+        "2nd Engrossment",
+        "2026-04-07",
+        "ocd-bill/18624b5e-5fb9-4eee-bce7-9be233b6d4ee",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-09-21 04:42:52.895901+00",
+      "2026-11-29 04:45:40.862375+00",
+      "{}",
+      "ocd-vote/b54e8616-7d28-4b6c-9e36-61c642c3f4e2",
+      "",
+      "Motion did not prevail to adopt committee report",
+      "{passage}",
+      "2026-03-23",
+      "fail",
+      "ocd-bill/8588b044-9472-4091-97da-763e3ee845d6",
+      null,
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9bc71cb9-2b41-46ba-aac5-270d9a17c69a",
+        "yes",
+        "22",
+        "ocd-vote/b54e8616-7d28-4b6c-9e36-61c642c3f4e2"
+      ],
+      [
+        "76381ee0-a571-4fb6-b548-035c7c456ce5",
+        "no",
+        "44",
+        "ocd-vote/b54e8616-7d28-4b6c-9e36-61c642c3f4e2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-04 03:42:08.03187+00",
+      "2026-09-25 06:22:58.790659+00",
+      "{}",
+      "ocd-bill/8588b044-9472-4091-97da-763e3ee845d6",
+      "SF 4139",
+      "Sports betting authorization and regulation",
+      "{bill}",
+      "{\"Commerce and Commerce Department\",\"Gambling and Lottery\"}",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "2026-03-04",
+      "2026-03-23",
+      "Motion did not prevail to adopt committee report",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5128bd7f-29c6-44d5-8eee-627e1e6562ff",
+        "Introduction",
+        "2026-03-03",
+        "ocd-bill/8588b044-9472-4091-97da-763e3ee845d6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
