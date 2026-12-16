@@ -85,6 +85,7 @@ const BOTH: readonly [string, Workflow][] = [
 ];
 
 const PG_CLIENT = [
+  'sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources',
   'sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y',
   'sudo apt-get install -y --no-install-recommends postgresql-client-17',
   'echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"',
@@ -2234,11 +2235,7 @@ describe('pipeline-results.yml', () => {
     expect(job(results, 'plan').services).toBeUndefined();
     expect(job(results, 'money').services).toBeUndefined();
     expect(job(results, 'history').services).toEqual(services);
-    expect(runs(results, 'results').slice(0, 3)).toEqual([
-      'sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y',
-      'sudo apt-get install -y --no-install-recommends postgresql-client-17',
-      'echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"',
-    ]);
+    expect(runs(results, 'results').slice(0, PG_CLIENT.length)).toEqual(PG_CLIENT);
     // The inventory first, in the canvass and weekly modes (PIPE-wf-results).
     const inventory = resultsStep('Contest inventory');
     expect(inventory['if']).toBe("matrix.mode != 'election_night' && matrix.state != 'US'");
@@ -2631,14 +2628,11 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
 
   it('builds the contest inventory from the year, then reads every results part from the year', () => {
     const steps = job(results, 'history').steps;
-    expect(steps.slice(0, 5).map((step) => step.uses ?? step.run?.trim())).toEqual([
-      CHECKOUT,
-      './.github/actions/setup',
-      'sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y',
-      'sudo apt-get install -y --no-install-recommends postgresql-client-17',
-      'echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"',
-    ]);
-    expect(steps.slice(5).map((step) => step['name'])).toEqual([
+    const setup = [CHECKOUT, './.github/actions/setup', ...PG_CLIENT];
+    expect(steps.slice(0, setup.length).map((step) => step.uses ?? step.run?.trim())).toEqual(
+      setup,
+    );
+    expect(steps.slice(setup.length).map((step) => step['name'])).toEqual([
       'Contest inventory from the year',
       'Results from the year',
     ]);
