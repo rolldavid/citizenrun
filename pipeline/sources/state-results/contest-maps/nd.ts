@@ -4,12 +4,15 @@
 // (`tiger:sldu:38NNN`, `tiger:sldl:38NNN` or a lettered sub-district `tiger:sldl:3809A`, through the
 // numbered district mapper); a county's offices in the county the row's area names, its
 // commissioners by district (`parent_fallback:<county>:district-<n>`) or at large; a city's council
-// in the city the area names. An unexpired term is the same office's contest. A contest no rule
-// places, or that several offices fit, gets null and is reported unplaced.
+// in the city the area names. An unexpired term is the same office's contest. A U.S. Senator
+// contest on a date with no Senate election in the stage outputs is the seat of the class up in the
+// date's year. A contest no rule places, or that several offices fit, gets null and is reported
+// unplaced.
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { numberedGeoid } from '../../openstates-districts/numbered.ts';
+import { senateSeatOfYear } from './senate.ts';
 
 /** North Dakota's state FIPS code, the prefix of its TIGER district keys. */
 const ND_FIPS = '38';
@@ -41,6 +44,14 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
     id: 'us-house',
     test: /^representative in congress$/u,
     officeTypeId: 'us-house',
+    title: null,
+    place: 'state',
+  },
+  {
+    // The Governor and the Lieutenant Governor run as one ticket, a contest of the Governor's office.
+    id: 'governor',
+    test: /^governor(?: and lt\.? governor)?$/u,
+    officeTypeId: 'governor',
     title: null,
     place: 'state',
   },
@@ -305,5 +316,8 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
       (rule.officeTypeId === null || office.officeTypeId === rule.officeTypeId) &&
       (rule.title === null || rule.title.test(office.title)),
   );
-  return placeOn(rule, ofType, row, parse);
+  const placed = placeOn(rule, ofType, row, parse);
+  // A U.S. Senator contest on a date with no Senate election in the stage outputs (an archived
+  // general, or a primary) is the seat of the class up in the date's year.
+  return placed !== null || rule.id !== 'us-senate' ? placed : senateSeatOfYear(row, parse);
 }

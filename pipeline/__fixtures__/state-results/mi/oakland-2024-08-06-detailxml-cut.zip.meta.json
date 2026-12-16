@@ -1,0 +1,12 @@
+{
+  "url": "https://results.enr.clarityelections.com/MI/Oakland/122075/345524/reports/detailxml.zip",
+  "fetchedAt": "2026-12-09T11:46:22.000Z",
+  "sha256": "17ec28db94b7648cbcad394ddf4dcee5876aba50d166842e6b0e3dffad270cc4",
+  "contentType": "application/zip",
+  "originalSha256": "aa00ceea59e1cfa0908d844f019d4abe4a16821536e628d3fc6524c51b738f84",
+  "transformations": [
+    "detail.xml (sha256 936b2ac2abaf03aa352edbe95961dd24c953408b66206ee6bc45e4553b40d040) cut to 6 of its 313 contests (keys 1058, 695, 1198, 927, 902, 1264)",
+    "kept the lines up to the Region element and each kept contest; every kept line unchanged",
+    "re-zipped holding only detail.xml"
+  ]
+}

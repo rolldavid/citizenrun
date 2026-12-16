@@ -25,7 +25,7 @@ import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as coSosResults } from './co.ts';
 import { SOURCE as idResults } from './id.ts';
 import { laResults, laWorkbookUrl } from './la.ts';
-import { ndResults } from './nd.ts';
+import { ND_LIVE_DEPS, createNdResults } from './nd.ts';
 import { scResults } from './sc.ts';
 import { waExportPageUrl, waResults } from './wa.ts';
 import { laResultsParseContext } from '../../__fixtures__/state-results/la/zz-parse-context.fixtures.ts';
@@ -334,6 +334,9 @@ describe('carriesCertifiedLabel', () => {
     expect(carriesCertifiedLabel(text('<h1>Official Results</h1>'), null)).toBe(false);
   });
 });
+
+/** North Dakota's reader in a run with the browser on, the one run that asks its host. */
+const ndResults = createNdResults({ ...ND_LIVE_DEPS, hasBrowser: () => true });
 
 describe('a refused host', () => {
   /** A fetcher that refuses every host, as the fetch layer refuses a forbidden one (D-331). */
