@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "6483ab4486e68b81f5d84dd5507febfe2e426e66a0a799c7c0706ea8376840a9",
+  "contentType": "application/json",
+  "description": "New Hampshire's special_district units of stage 1 (stage-out/s01-base/NH/jurisdictions) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "720cc6479565cff79e0b76c56fda4e7e2265fab1",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}
