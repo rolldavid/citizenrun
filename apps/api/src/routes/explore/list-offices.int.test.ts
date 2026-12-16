@@ -43,7 +43,16 @@ const TODAY = '2027-03-05';
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const EXPLORE_PER_MINUTE = 120;
 const MINUTE_MS = 60_000;
-const SORTS: readonly OfficeSort[] = ['opportunity', 'impact', 'ease', 'pay', 'deadline'];
+const SORTS: readonly OfficeSort[] = [
+  'opportunity',
+  'overall',
+  'impact',
+  'ease',
+  'pay',
+  'pay_term',
+  'pay_hourly',
+  'deadline',
+];
 const BATCH = 1_000;
 
 let testApp: TestApp;
@@ -121,13 +130,23 @@ async function expectEnvelope(
   }
 }
 
-type Fixture = { id: string; ease: number | null; pay: number | null; deadline: string | null };
+type Fixture = {
+  id: string;
+  ease: number | null;
+  pay: number | null;
+  payTerm: number | null;
+  payHourly: number | null;
+  deadline: string | null;
+};
 
 function fixtureOf(row: OfficeRow): Fixture {
   return {
     id: row.id,
     ease: row.ease === null ? null : Number(row.ease),
-    pay: row.payAnnualCents,
+    // L-pay-rank: the pay sorts read the stored sort columns, never pay_annual_cents.
+    pay: row.paySortCents,
+    payTerm: row.termPayCents,
+    payHourly: row.effectiveHourlyCents,
     deadline: row.nextFilingDeadline,
   };
 }
@@ -159,12 +178,17 @@ function expectedOrder(
     .map((row) => {
       switch (sort) {
         case 'opportunity':
+        case 'overall':
         case 'impact':
           return { id: row.id, key: null };
         case 'ease':
           return { id: row.id, key: row.ease };
         case 'pay':
           return { id: row.id, key: row.pay };
+        case 'pay_term':
+          return { id: row.id, key: row.payTerm };
+        case 'pay_hourly':
+          return { id: row.id, key: row.payHourly };
         case 'deadline':
           return {
             id: row.id,
@@ -178,11 +202,23 @@ function expectedOrder(
     .map((row) => row.id);
 }
 
+/** L-pay-rank's basis of a stored pay sort value: `up_to` where pay itself is not known. */
+function basisOf(sortCents: number | null, payCents: number | null): 'annual' | 'up_to' | null {
+  if (sortCents === null) {
+    return null;
+  }
+  return payCents === null ? 'up_to' : 'annual';
+}
+
 /** Offices with mixed ease, pay and deadline values, ties included, in a new jurisdiction of `state`. */
 async function sortFixture(state: string, count: number, seed: number): Promise<OfficeRow[]> {
   const jurisdiction = await insertJurisdiction(testApp.deps.db, { state });
   const eases = ['50', null, '50', '70', '12'];
   const pays = [500_000, 500_000, null, 300_000, 900_000, null];
+  // The stored pay sort columns: an "up to" figure where pay is not known, ties included.
+  const paySorts = [500_000, 500_000, 700_000, 300_000, 900_000, null];
+  const termPays = [2_000_000, null, 1_400_000, 1_200_000, 2_000_000, null, 600_000];
+  const hourlies = [2_404, 2_404, null, 1_442, 4_327];
   const deadlines = [
     plus(TODAY, 10),
     null,
@@ -199,6 +235,10 @@ async function sortFixture(state: string, count: number, seed: number): Promise<
         jurisdictionId: jurisdiction.id,
         ease: eases[i % eases.length] ?? null,
         payAnnualCents: pays[i % pays.length] ?? null,
+        paySortCents: paySorts[i % paySorts.length] ?? null,
+        paySortBasis: basisOf(paySorts[i % paySorts.length] ?? null, pays[i % pays.length] ?? null),
+        termPayCents: termPays[i % termPays.length] ?? null,
+        effectiveHourlyCents: hourlies[i % hourlies.length] ?? null,
         nextFilingDeadline: deadlines[i % deadlines.length] ?? null,
       }),
     );
@@ -690,7 +730,12 @@ describe('GET /v1/offices', () => {
   it("a malformed cursor and another sort's cursor answer 400 invalid_cursor", async () => {
     const district = await insertDistrict(testApp.deps.db);
     for (let n = 0; n < 3; n += 1) {
-      await insertOffice(testApp.deps.db, { districtId: district.id, payAnnualCents: n });
+      await insertOffice(testApp.deps.db, {
+        districtId: district.id,
+        payAnnualCents: n,
+        paySortCents: n,
+        paySortBasis: 'annual',
+      });
     }
     const { auth } = await viewer([district.id]);
     const first = await pageOf(auth, { sort: 'pay', limit: '1' });
@@ -727,11 +772,13 @@ describe('GET /v1/offices', () => {
 
 // E-EXP-01's cases on scored offices: the ranked fixture of the bound scan's tests.
 describe(`GET /v1/offices on scored offices (seed ${String(RANKED_SEED)})`, () => {
-  const RANKED: readonly (readonly ['opportunity' | 'impact', 'state' | 'nation'])[] = [
+  const RANKED: readonly (readonly ['opportunity' | 'overall' | 'impact', 'state' | 'nation'])[] = [
     ['opportunity', 'state'],
     ['impact', 'state'],
+    ['overall', 'state'],
     ['opportunity', 'nation'],
     ['impact', 'nation'],
+    ['overall', 'nation'],
   ];
 
   async function authOf(user: { id: string }): Promise<TestAuth> {
@@ -761,9 +808,19 @@ describe(`GET /v1/offices on scored offices (seed ${String(RANKED_SEED)})`, () =
   }
 
   /** ZY's offices a ranked list may show, ordered by a stored column desc nulls last, then id (PB-12). */
-  async function storedOrder(column: 'rank_base' | 'spt'): Promise<string[]> {
+  async function storedOrder(
+    column:
+      | 'rank_base'
+      | 'overall_base'
+      | 'spt'
+      | 'pay_sort_cents'
+      | 'term_pay_cents'
+      | 'effective_hourly_cents',
+  ): Promise<string[]> {
     const key =
-      column === 'rank_base' ? sql`o.rank_base` : sql`(o.scale * o.pivot * o.term_factor)`;
+      column === 'spt'
+        ? sql`(o.scale * o.pivot * o.term_factor)`
+        : sql`o.${sql.identifier(column)}`;
     const rows = await testApp.deps.db.execute<{ id: string }>(
       sql`select o.id from offices o
           where o.state = 'ZY' and o.retired_at is null and not o.placeholder
@@ -826,6 +883,9 @@ describe(`GET /v1/offices on scored offices (seed ${String(RANKED_SEED)})`, () =
     expect(opportunity).toEqual(await storedOrder('rank_base'));
     const impact = await allIds(auth, { sort: 'impact', limit: '9', ...scopeQuery('state') });
     expect(impact).toEqual(await storedOrder('spt'));
+    // The combined rank of a viewer with no issues is ordered by overall_base, as PB-12 orders Opportunity.
+    const overall = await allIds(auth, { sort: 'overall', limit: '9', ...scopeQuery('state') });
+    expect(overall).toEqual(await storedOrder('overall_base'));
     const page = await pageOf(auth, { sort: 'opportunity', ...scopeQuery('nation') });
     expect(page.items.every((item) => item.impactMode === 'single_issue')).toBe(true);
     // minImpact reads the single-issue Impact: the office's strongest issue at a = 0.9.
@@ -853,6 +913,58 @@ describe(`GET /v1/offices on scored offices (seed ${String(RANKED_SEED)})`, () =
       ...scopeQuery('state'),
     });
     expect(filtered).toEqual((await storedOrder('rank_base')).filter((id) => passing.has(id)));
+  });
+
+  it('the pay sorts order by their stored columns, an up-to figure where pay is not known', async () => {
+    const auth = await authOf(fixture.viewer);
+    const sorts = [
+      ['pay', 'pay_sort_cents'],
+      ['pay_term', 'term_pay_cents'],
+      ['pay_hourly', 'effective_hourly_cents'],
+    ] as const;
+    for (const [sort, column] of sorts) {
+      const ids = await allIds(auth, { sort, limit: '17', ...scopeQuery('state') });
+      expect(ids, sort).toEqual(await storedOrder(column));
+    }
+    // An office with only a statutory maximum sorts by it and says so.
+    const page = await pageOf(auth, { sort: 'pay', limit: '50', ...scopeQuery('nation') });
+    const upTo = page.items.filter((item) => item.paySort.basis === 'up_to');
+    expect(upTo.length).toBeGreaterThan(0);
+    for (const item of upTo) {
+      expect(item.payAnnualCents, item.id).toBeNull();
+      expect(item.paySort.cents, item.id).not.toBeNull();
+    }
+    // minPay keeps reading pay_annual_cents: an "up to" figure never matches it.
+    const paid = await allIds(auth, {
+      sort: 'pay',
+      minPay: '1',
+      limit: '50',
+      ...scopeQuery('state'),
+    });
+    const byId = new Map(fixture.offices.map((office) => [office.id, office]));
+    expect(paid.length).toBeGreaterThan(0);
+    for (const id of paid) {
+      expect(byId.get(id)?.payAnnualCents ?? 0, id).toBeGreaterThanOrEqual(1);
+      expect(byId.get(id)?.paySortBasis, id).toBe('annual');
+    }
+  });
+
+  it('overall is Opportunity times both stored factors, rounded', async () => {
+    const auth = await authOf(fixture.viewer);
+    const page = await pageOf(auth, { sort: 'overall', ...scopeQuery('nation') });
+    const byId = new Map(fixture.offices.map((office) => [office.id, office]));
+    const expected = await bruteForceOrder(testApp.deps.db, {
+      sort: 'overall',
+      viewerId: fixture.viewer.id,
+      states: await statesOf('nation'),
+    });
+    for (const [index, item] of page.items.entries()) {
+      const office = byId.get(item.id);
+      expect(office, item.id).toBeDefined();
+      const key = expected[index]?.key ?? null;
+      expect(item.overall, item.id).toBe(key === null ? null : roundHalfAwayFromZero(key));
+      expect(item.overall === null, item.id).toBe(item.opportunity === null);
+    }
   });
 
   it('the ranked path has no total', async () => {

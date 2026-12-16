@@ -97,6 +97,15 @@ const NEVER_RECORDED = [
   'votes_estimated',
   'effort',
   'rank_base',
+  'pay_sort_cents',
+  'pay_sort_basis',
+  'term_pay_cents',
+  'effective_hourly_cents',
+  'pay_factor',
+  'relevance_basis',
+  'confidence_factor',
+  'overall_base',
+  'retention_only',
 ];
 
 describe('the loader columns', () => {
@@ -238,6 +247,12 @@ describe('the loader columns', () => {
     expect(columnType('offices', 'pay_max_cents')).toBe('bigint');
     expect(columnType('offices', 'pay_max_period')).toBe('text');
     expect(columnType('offices', 'pay_max_annual_cents')).toBe('bigint');
+  });
+
+  it('records the body-level record count of an office as an integer', () => {
+    const office = LOADER_COLUMNS.offices.map((column) => [column.name, column.type]);
+    expect(office).toContainEqual(['record_activity', 'int']);
+    expect(columnType('offices', 'record_activity')).toBe('int');
   });
 
   it("records the government's full-time equivalent employment beside the budget", () => {

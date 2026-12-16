@@ -8,6 +8,12 @@ import { writeChangeEvents } from '../crawl/change-events.ts';
 import type { ChangeEvent } from '../crawl/change-events.ts';
 import { loadRecordsBodies } from '../lib/data-files-records.ts';
 import { dataDir, repoRoot } from '../lib/paths.ts';
+import {
+  OPENSTATES_ACCOUNT_DAILY_LIMIT,
+  OPENSTATES_DAILY_BUDGET,
+  OPENSTATES_DAILY_STATES_MAX,
+  OPENSTATES_RESERVED_REQUESTS,
+} from '../sources/openstates-api.ts';
 import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { loadDailyFiles } from './daily-file.ts';
@@ -139,6 +145,64 @@ describe('records-daily-plan', () => {
   });
 });
 
+// --- The committed daily files under the API budget (OI-openstates-key) ---
+
+/** Every day from `from` to `to`, both included. */
+function days(from: string, to: string): string[] {
+  const out: string[] = [];
+  const end = Date.parse(`${to}T00:00:00Z`);
+  for (let ms = Date.parse(`${from}T00:00:00Z`); ms <= end; ms += 24 * 60 * 60 * 1000) {
+    out.push(new Date(ms).toISOString().slice(0, 10));
+  }
+  return out;
+}
+
+describe('the committed daily files', () => {
+  it('each is planned on the first and last day of each of its sessions', () => {
+    expect(files.size).toBeGreaterThan(0);
+    for (const [state, file] of files) {
+      for (const session of file.openstates.sessions) {
+        for (const today of [session.start, session.end ?? session.start]) {
+          const planned = planDailyStates({
+            files: new Map([[state, file]]),
+            bodies,
+            today,
+            changed: new Set(),
+          });
+          expect([state, session.id, today, planned]).toEqual([state, session.id, today, [state]]);
+        }
+      }
+    }
+  });
+
+  it('no more states have a daily file than the budget is shared among', () => {
+    expect(files.size).toBeLessThanOrEqual(OPENSTATES_DAILY_STATES_MAX);
+  });
+
+  it('on every day of 2025 to 2027 the states in session, each at its whole budget, stay under the day', () => {
+    let busiest = 0;
+    for (const today of days('2025-01-01', '2027-12-31')) {
+      const planned = planDailyStates({ files, bodies, today, changed: new Set() });
+      busiest = Math.max(busiest, planned.length);
+      expect(
+        planned.length * OPENSTATES_DAILY_BUDGET + OPENSTATES_RESERVED_REQUESTS,
+      ).toBeLessThanOrEqual(OPENSTATES_ACCOUNT_DAILY_LIMIT);
+    }
+    expect(busiest).toBeGreaterThan(0);
+    // Every listing changing at once plans every file; the budget holds then too.
+    const all = planDailyStates({
+      files,
+      bodies,
+      today: '2026-12-16',
+      changed: new Set(files.keys()),
+    });
+    expect(all).toHaveLength(files.size);
+    expect(all.length * OPENSTATES_DAILY_BUDGET + OPENSTATES_RESERVED_REQUESTS).toBeLessThanOrEqual(
+      OPENSTATES_ACCOUNT_DAILY_LIMIT,
+    );
+  });
+});
+
 // --- The records workflows (PIPE-wf-records) ---
 
 type YamlMap = Record<string, unknown>;
@@ -157,9 +221,11 @@ describe('the records workflows', () => {
 
   it('both name the one pipeline-records concurrency group, so two publishers never race', () => {
     for (const flow of [daily, records]) {
+      // The group queues its waiting runs, so a newer run never replaces one that waits.
       expect(flow['concurrency']).toEqual({
         group: 'pipeline-records',
         'cancel-in-progress': false,
+        queue: 'max',
       });
     }
   });

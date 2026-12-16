@@ -21,17 +21,25 @@ import {
   JurisdictionKindSchema,
   MeetingTimeSchema,
   OFFICE_USER_CONTENT_KEYS,
+  OfficeCandidateViewSchema,
   OfficeDetailSchema,
   OfficeLastResultSchema,
   OfficeListPageSchema,
+  OfficeSortSchema,
   OfficeSummaryPageSchema,
   OfficeSummarySchema,
   PayMaxPeriodSchema,
+  PaySortSchema,
+  PERSON_POSITIONS_PUBLIC_MAX,
+  PERSON_POSITIONS_ROW_MAX,
   PERSON_USER_CONTENT_KEYS,
   PersonDetailSchema,
+  PersonPositionSchema,
   PersonSummarySchema,
+  PositionSummarySchema,
   PublicDeclarationViewPageSchema,
   PublicDeclarationViewSchema,
+  RelevanceBasisSchema,
   ResultViewSchema,
   RunPlanSchema,
   RunPlanStepSchema,
@@ -66,6 +74,9 @@ import {
   partyLabelPartyFixture,
   partyLabelUnknownFixture,
   personDetailWithPartyFixture,
+  personPositionsModel,
+  personPositionsNone,
+  personPositionsTemplate,
   personSummaryFixture,
   personSummaryWithPartyFixture,
   publicDeclarationViewFixture,
@@ -73,8 +84,10 @@ import {
   runPlanFixture,
   userSummaryFixture,
   winLineNotKnown,
+  positionSummaryFixture,
   winPathFull,
   winPathNotKnown,
+  winPathWithSummary,
 } from './civic.fixtures.ts';
 
 /** The dot paths of every optional or defaulted key, walking into objects, arrays and nullables; a `fieldMeta` object's own keys and the keys inside a FieldMeta object are skipped (D-988). */
@@ -254,6 +267,9 @@ describe('civic shapes', () => {
       PublicDeclarationViewPage: PublicDeclarationViewPageSchema,
       OfficeSummaryPage: OfficeSummaryPageSchema,
       PayMaxPeriod: PayMaxPeriodSchema,
+      OfficeSort: OfficeSortSchema,
+      RelevanceBasis: RelevanceBasisSchema,
+      PaySort: PaySortSchema,
     };
     for (const [id, schema] of Object.entries(ids)) {
       expect(z.globalRegistry.get(schema)?.id).toBe(id);
@@ -976,14 +992,33 @@ describe('what it takes to win', () => {
     ).toBe(false);
   });
 
-  it('the position summary is null until it is written', () => {
+  it('a win path with a position summary parses, and a summary in plain text is refused', () => {
+    expect(WinPathSchema.parse(winPathWithSummary)).toEqual(winPathWithSummary);
     const [topic] = winPathFull.record.topics;
     expect(topic).toBeDefined();
-    const withSummary = {
+    const withText = {
       ...winPathFull,
       record: { ...winPathFull.record, topics: [{ ...topic, positionSummary: 'A summary.' }] },
     };
-    expect(WinPathSchema.safeParse(withSummary).success).toBe(false);
+    expect(WinPathSchema.safeParse(withText).success).toBe(false);
+  });
+
+  it('a position summary names a tier from 1 to 4 and the provider tier, never a model version', () => {
+    expect(PositionSummarySchema.parse(positionSummaryFixture)).toEqual(positionSummaryFixture);
+    for (const tier of [0, 5, 1.5]) {
+      expect(PositionSummarySchema.safeParse({ ...positionSummaryFixture, tier }).success).toBe(
+        false,
+      );
+    }
+    expect(
+      PositionSummarySchema.safeParse({ ...positionSummaryFixture, modelTier: 'fixture-model-1' })
+        .success,
+    ).toBe(false);
+    expect(
+      PositionSummarySchema.safeParse({ ...positionSummaryFixture, generatedAt: '2027-01-15' })
+        .success,
+    ).toBe(false);
+    expect(optionalKeys(PositionSummarySchema)).toEqual([]);
   });
 
   it('every win shape sends every key', () => {
@@ -996,5 +1031,143 @@ describe('what it takes to win', () => {
     expect([WIN_RECORD_TOPICS, WIN_RECORD_LATEST, WIN_MONEY_HOLDERS, WIN_MONEY_INDUSTRIES]).toEqual(
       [3, 3, 3, 3],
     );
+  });
+});
+
+describe('PersonPosition', () => {
+  it('the model, template and empty fixtures parse', () => {
+    const list = z.array(PersonPositionSchema);
+    expect(list.parse(personPositionsModel)).toEqual(personPositionsModel);
+    expect(list.parse(personPositionsTemplate)).toEqual(personPositionsTemplate);
+    expect(list.parse(personPositionsNone)).toEqual([]);
+    expect(optionalKeys(PersonPositionSchema)).toEqual([]);
+  });
+
+  it('a model entry without its summary is refused, and a template entry with one', () => {
+    const [model] = personPositionsModel;
+    const [template] = personPositionsTemplate;
+    expect(model).toBeDefined();
+    expect(template).toBeDefined();
+    expect(PersonPositionSchema.safeParse({ ...model, summary: null }).success).toBe(false);
+    expect(
+      PersonPositionSchema.safeParse({ ...template, summary: positionSummaryFixture }).success,
+    ).toBe(false);
+    expect(PersonPositionSchema.safeParse({ ...model, method: 'guess' }).success).toBe(false);
+  });
+
+  it('holder and candidate rows and the person page carry positions, null or a list', () => {
+    const [holder] = officeDetailWithTermEnd.officeholders;
+    expect(holder).toBeDefined();
+    const detail = {
+      ...officeDetailWithTermEnd,
+      officeholders: [{ ...holder, positions: personPositionsModel }],
+    };
+    expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
+    expect(
+      OfficeDetailSchema.safeParse({
+        ...officeDetailWithTermEnd,
+        officeholders: [without(holder ?? {}, 'positions')],
+      }).success,
+    ).toBe(false);
+    const candidate = {
+      ...candidacyViewFusionFixture,
+      recordPointer: null,
+      fundingPointer: null,
+      positions: personPositionsTemplate,
+    };
+    expect(OfficeCandidateViewSchema.parse(candidate)).toEqual(candidate);
+    expect(OfficeCandidateViewSchema.safeParse(without(candidate, 'positions')).success).toBe(
+      false,
+    );
+    const person = { ...personDetailWithPartyFixture, positions: personPositionsNone };
+    expect(PersonDetailSchema.parse(person)).toEqual(person);
+    expect(PersonDetailSchema.parse(personDetailWithPartyFixture).positions).toBeNull();
+    // CandidacyView elsewhere (a person's own timeline, search) gains nothing.
+    expect(Object.keys(CandidacyViewSchema.shape)).not.toContain('positions');
+  });
+
+  it('the position limits are the contract values', () => {
+    expect([PERSON_POSITIONS_ROW_MAX, PERSON_POSITIONS_PUBLIC_MAX]).toEqual([3, 5]);
+  });
+});
+
+describe('the sorts and the combined rank (D-943 item 4)', () => {
+  it('the office list sorts are the eight of L-office-list', () => {
+    expect(OfficeSortSchema.options).toEqual([
+      'opportunity',
+      'overall',
+      'impact',
+      'ease',
+      'pay',
+      'pay_term',
+      'pay_hourly',
+      'deadline',
+    ]);
+  });
+
+  it('a summary carries overall and the pay the sorts read, an up-to figure marked', () => {
+    expect(OfficeSummarySchema.parse(officeSummaryFixture)).toMatchObject({
+      overall: null,
+      paySort: { cents: null, basis: null },
+    });
+    expect(OfficeSummarySchema.parse(officeSummaryUpTo).paySort).toEqual({
+      cents: 240000,
+      basis: 'up_to',
+    });
+    expect(OfficeSummarySchema.safeParse(without(officeSummaryFixture, 'overall')).success).toBe(
+      false,
+    );
+    expect(OfficeSummarySchema.safeParse({ ...officeSummaryFixture, overall: 12.5 }).success).toBe(
+      false,
+    );
+    expect(PaySortSchema.safeParse({ cents: 100, basis: 'monthly' }).success).toBe(false);
+  });
+
+  it('the detail carries the rank inputs and each issue its relevance basis', () => {
+    const rankInputs = {
+      payFactor: 0.9455547707284595,
+      paySort: { cents: 5294100, basis: 'annual' },
+      relevanceBasis: 'quoted',
+      confidenceFactor: 1,
+      turnout: { rateBp: 1840, baseKind: 'registered', measured: true },
+      retentionOnly: false,
+    } as const;
+    const detail = {
+      ...officeDetailWithTermEnd,
+      impactInputs: {
+        ...officeDetailWithTermEnd.impactInputs,
+        issues: [
+          { issueId: 'climate', starred: true, a: 0.9, relevance: 3, relevanceBasis: 'quoted' },
+        ],
+      },
+      rankInputs,
+    };
+    expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
+    expect(OfficeDetailSchema.safeParse(without(detail, 'rankInputs')).success).toBe(false);
+    const noBasis = {
+      ...detail,
+      impactInputs: {
+        ...detail.impactInputs,
+        issues: [{ issueId: 'climate', starred: true, a: 0.9, relevance: 3 }],
+      },
+    };
+    expect(OfficeDetailSchema.safeParse(noBasis).success).toBe(false);
+    expect(RelevanceBasisSchema.options).toEqual(['quoted', 'record_activity', 'default']);
+  });
+
+  it('the Ease inputs take the turnout and cash advantage rows', () => {
+    const keys = OfficeDetailSchema.shape.easeInputs.unwrap().element.shape.key.options;
+    expect(keys).toEqual([
+      'votes_to_win',
+      'uncontested',
+      'open_seat',
+      'margin_pct',
+      'incumbent_cash',
+      'cash_advantage',
+      'ballot_cost',
+      'deadline_pressure',
+      'lean',
+      'turnout',
+    ]);
   });
 });

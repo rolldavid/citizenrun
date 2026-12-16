@@ -11,13 +11,16 @@ import {
   insertOffice,
   insertUser,
   makeOffice,
+  setOfficeIssues,
   setUserDistricts,
+  setUserIssues,
 } from '../testing/index.ts';
 import {
   SET_PATH_MAX,
   countSetCandidates,
   officeListRankedPage,
   officeListSetPage,
+  officeSummaryRows,
 } from './civic.ts';
 import type {
   OfficeListAfter,
@@ -25,6 +28,7 @@ import type {
   OfficeListRow,
   OfficeListSet,
   OfficeListSort,
+  OfficeListViewer,
 } from './civic.ts';
 import { refreshOfficeSearch } from './office-search.ts';
 
@@ -67,10 +71,12 @@ function setPage(
     after?: OfficeListAfter;
     limit?: number;
     withTotal?: boolean;
+    viewer?: OfficeListViewer;
   },
 ): Promise<OfficeListRow[]> {
   const set = { ...NO_SET, ...input.set };
   return officeListSetPage(db, {
+    ...(input.viewer === undefined ? {} : { viewer: input.viewer }),
     set,
     keepPlaceholders:
       input.keepPlaceholders ?? (set.districtId !== null || set.jurisdictionId !== null),
@@ -97,7 +103,12 @@ function afterOf(row: OfficeListRow | undefined): OfficeListAfter {
 /** Every page of the set path, `limit` at a time. */
 async function allSetPages(
   db: Db,
-  input: { set: Partial<OfficeListSet>; sort: OfficeListSort; limit: number },
+  input: {
+    set: Partial<OfficeListSet>;
+    sort: OfficeListSort;
+    limit: number;
+    viewer?: OfficeListViewer;
+  },
 ): Promise<string[][]> {
   const pages: string[][] = [];
   let after: OfficeListAfter = null;
@@ -291,7 +302,12 @@ describe('L-office-list statements', () => {
     const pays = [500, null, 300, 500];
     const made = [];
     for (const pay of pays) {
-      const office = await insertOffice(db, { districtId: district.id, payAnnualCents: pay });
+      const office = await insertOffice(db, {
+        districtId: district.id,
+        payAnnualCents: pay,
+        paySortCents: pay,
+        paySortBasis: pay === null ? null : 'annual',
+      });
       made.push({ id: office.id, value: pay });
     }
     const expected = byDescNullsLast(made);
@@ -350,6 +366,8 @@ describe('L-office-list statements', () => {
         const office = await insertOffice(db, {
           jurisdictionId: jurisdiction.id,
           payAnnualCents: value,
+          paySortCents: value,
+          paySortBasis: value === null ? null : 'annual',
         });
         made.push({ id: office.id, value, state });
       }
@@ -460,5 +478,222 @@ describe('L-office-list statements', () => {
     expect(filtered[0]?.total).toBe(3);
     const without = await setPage(db, { set: { districtId: district.id }, limit: 2 });
     expect(without.map((row) => row.total)).toEqual([null, null, null]);
+  });
+
+  it('each new sort orders desc nulls last with ties by id', async () => {
+    const db = getTestDb();
+    const district = await insertDistrict(db);
+    const pays = [700_000, null, 300_000, 700_000, 0];
+    const terms = [null, 1_200_000, 2_800_000, 1_200_000, 0];
+    const hourlies = [1_442, 2_404, null, 2_404, 0];
+    const bases = ['0.2', '0.35', null, '0.2', '0.05'];
+    const made: Array<{
+      id: string;
+      pay: number | null;
+      payTerm: number | null;
+      payHourly: number | null;
+      overall: number | null;
+    }> = [];
+    for (let n = 0; n < pays.length; n += 1) {
+      const pay = pays[n] ?? null;
+      const base = bases[n] ?? null;
+      const office = await insertOffice(db, {
+        districtId: district.id,
+        paySortCents: pay,
+        paySortBasis: pay === null ? null : 'annual',
+        termPayCents: terms[n] ?? null,
+        effectiveHourlyCents: hourlies[n] ?? null,
+        overallBase: base,
+      });
+      made.push({
+        id: office.id,
+        pay,
+        payTerm: terms[n] ?? null,
+        payHourly: hourlies[n] ?? null,
+        overall: base === null ? null : Number(base),
+      });
+    }
+    const cases = [
+      ['pay', 'pay'],
+      ['pay_term', 'payTerm'],
+      ['pay_hourly', 'payHourly'],
+      // A viewer with no issue is ordered by overall_base (PB-12).
+      ['overall', 'overall'],
+    ] as const;
+    for (const [sort, key] of cases) {
+      const expected = byDescNullsLast(made.map((row) => ({ id: row.id, value: row[key] })));
+      const set = await setPage(db, { set: { districtId: district.id }, sort });
+      expect(idsOf(set), `${sort} set`).toEqual(expected);
+      const ranked = await officeListRankedPage(db, {
+        states: ['ZZ'],
+        filters: NO_FILTERS,
+        sort,
+        todayPagoPago: TODAY,
+        after: null,
+        limit: 10,
+      });
+      expect(idsOf(ranked), `${sort} ranked`).toEqual(expected);
+    }
+  });
+
+  it('paging every sort returns each office once', async () => {
+    const db = getTestDb();
+    const states = ['ZX', 'ZY', 'ZZ'] as const;
+    await addStates(db, ['ZX', 'ZY']);
+    const viewer = await insertUser(db);
+    const [issue] = await setUserIssues(db, viewer.id);
+    if (issue === undefined) {
+      throw new Error('No issue.');
+    }
+    const districtIds: string[] = [];
+    const made: string[] = [];
+    let n = 0;
+    for (const state of states) {
+      const jurisdiction = await insertJurisdiction(db, { state });
+      const district = await insertDistrict(db, { jurisdictionId: jurisdiction.id });
+      districtIds.push(district.id);
+      for (let k = 0; k < 7; k += 1) {
+        n += 1;
+        // Ties and nulls in every column, scored with S = P = T = 1.
+        const ease = n % 5 === 0 ? null : 10 * (n % 4) + 10;
+        const confidence = n % 2 === 0 ? 1 : 0.85;
+        const office = await insertOffice(db, {
+          jurisdictionId: jurisdiction.id,
+          districtId: district.id,
+          ease: ease === null ? null : String(ease),
+          scale: ease === null ? null : '1',
+          pivot: ease === null ? null : '1',
+          termFactor: ease === null ? null : '1',
+          rankBase: ease === null ? null : String(ease / 100),
+          payFactor: '0.8',
+          confidenceFactor: String(confidence),
+          overallBase: ease === null ? null : String((ease / 100) * 0.8 * confidence),
+          paySortCents: n % 6 === 0 ? null : 100_000 * (n % 3),
+          paySortBasis: n % 6 === 0 ? null : 'annual',
+          termPayCents: n % 4 === 0 ? null : 200_000 * (n % 3),
+          effectiveHourlyCents: n % 7 === 0 ? null : 500 * (n % 2),
+          nextFilingDeadline: n % 3 === 0 ? null : plus(TODAY, n % 5),
+        });
+        if (n % 2 === 1) {
+          await setOfficeIssues(db, office.id, [{ issueId: issue.issueId, relevance: 2 }]);
+        }
+        made.push(office.id);
+      }
+    }
+    await setUserDistricts(db, viewer.id, districtIds);
+    const sorts: readonly OfficeListSort[] = [
+      'opportunity',
+      'overall',
+      'impact',
+      'ease',
+      'pay',
+      'pay_term',
+      'pay_hourly',
+      'deadline',
+    ];
+    const personal: OfficeListViewer = { personal: true, viewerId: viewer.id };
+    for (const sort of sorts) {
+      for (const viewerOf of [undefined, personal]) {
+        const label = `${sort} ${viewerOf === undefined ? 'single-issue' : 'personal'}`;
+        const pages = await allSetPages(db, {
+          set: { mineUserId: viewer.id },
+          sort,
+          limit: 4,
+          ...(viewerOf === undefined ? {} : { viewer: viewerOf }),
+        });
+        const seen = pages.flat();
+        expect(seen.length, label).toBe(made.length);
+        expect(new Set(seen), label).toEqual(new Set(made));
+      }
+      if (sort === 'opportunity' || sort === 'overall' || sort === 'impact') {
+        // A personal list of these sorts on the ranked path is the bound scan's (civic-ranked.ts).
+        await expect(
+          officeListRankedPage(db, {
+            states: [...states],
+            filters: NO_FILTERS,
+            sort,
+            viewer: personal,
+            todayPagoPago: TODAY,
+            after: null,
+            limit: 4,
+          }),
+        ).rejects.toThrow('bound scan');
+      }
+      const seen: string[] = [];
+      let after: OfficeListAfter = null;
+      for (let round = 0; round < 50; round += 1) {
+        const rows = await officeListRankedPage(db, {
+          states: [...states],
+          filters: NO_FILTERS,
+          sort,
+          todayPagoPago: TODAY,
+          after,
+          limit: 4,
+        });
+        const kept = rows.slice(0, 4);
+        seen.push(...idsOf(kept));
+        if (rows.length <= 4) {
+          break;
+        }
+        after = afterOf(kept.at(-1));
+      }
+      expect(new Set(seen).size, `${sort} ranked`).toBe(seen.length);
+      if (sort !== 'deadline') {
+        // The ranked deadline sort reads only deadlines still open.
+        expect(new Set(seen), `${sort} ranked`).toEqual(new Set(made));
+      }
+    }
+  });
+
+  it('pay sorts by the up-to figure when pay is not known and marks it', async () => {
+    const db = getTestDb();
+    const district = await insertDistrict(db);
+    const salary = await insertOffice(db, {
+      districtId: district.id,
+      payKind: 'salary',
+      payAnnualCents: 1_000_000,
+      paySortCents: 1_000_000,
+      paySortBasis: 'annual',
+    });
+    // Pay is not known; a statute lets the body pay up to 2,400,000 cents a year.
+    const upTo = await insertOffice(db, {
+      districtId: district.id,
+      payAnnualCents: null,
+      payMaxAnnualCents: 2_400_000,
+      paySortCents: 2_400_000,
+      paySortBasis: 'up_to',
+    });
+    const unpaid = await insertOffice(db, {
+      districtId: district.id,
+      payKind: 'none',
+      payAnnualCents: 0,
+      paySortCents: 0,
+      paySortBasis: 'annual',
+    });
+    const unknown = await insertOffice(db, { districtId: district.id });
+    const rows = await setPage(db, { set: { districtId: district.id }, sort: 'pay' });
+    expect(idsOf(rows)).toEqual([upTo.id, salary.id, unpaid.id, unknown.id]);
+    expect(rows.map((row) => row.k)).toEqual([2_400_000, 1_000_000, 0, null]);
+    const summaries = await officeSummaryRows(db, {
+      officeIds: [upTo.id, salary.id, unknown.id],
+      viewerId: null,
+      singleIssueId: null,
+      todayPagoPago: TODAY,
+    });
+    const byId = new Map(summaries.map((row) => [row.id, row]));
+    expect(byId.get(upTo.id)).toMatchObject({
+      payAnnualCents: null,
+      paySortCents: 2_400_000,
+      paySortBasis: 'up_to',
+    });
+    expect(byId.get(salary.id)).toMatchObject({ paySortCents: 1_000_000, paySortBasis: 'annual' });
+    expect(byId.get(unknown.id)).toMatchObject({ paySortCents: null, paySortBasis: null });
+    // minPay reads pay_annual_cents: an "up to" figure is never a match.
+    const filtered = await setPage(db, {
+      set: { districtId: district.id },
+      sort: 'pay',
+      filters: { minPayCents: 500_000 },
+    });
+    expect(idsOf(filtered)).toEqual([salary.id]);
   });
 });

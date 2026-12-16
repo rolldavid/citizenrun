@@ -160,6 +160,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     cashSourceUrl: null,
     fundingPointer: null,
     recordPointer: null,
+    positions: null,
   };
 }
 
@@ -389,6 +390,7 @@ const OFFICE: OfficeDetail = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  paySort: { cents: 5290000, basis: 'annual' },
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
   fullTime: false,
@@ -401,6 +403,7 @@ const OFFICE: OfficeDetail = {
   impactMode: 'personal',
   impactIssueId: null,
   opportunity: 46,
+  overall: 37,
   votesToWin: 2100,
   votesLow: 1050,
   votesHigh: 3150,
@@ -492,9 +495,15 @@ const OFFICE: OfficeDetail = {
   },
   impactInputs: {
     issues: [
-      { issueId: 'property-taxes', starred: true, a: 0.9, relevance: 3 },
-      { issueId: 'corporate-subsidies', starred: false, a: 0.7, relevance: 1 },
-      { issueId: 'rent-housing', starred: false, a: 0.7, relevance: 0 },
+      { issueId: 'property-taxes', starred: true, a: 0.9, relevance: 3, relevanceBasis: 'quoted' },
+      {
+        issueId: 'corporate-subsidies',
+        starred: false,
+        a: 0.7,
+        relevance: 1,
+        relevanceBasis: 'default',
+      },
+      { issueId: 'rent-housing', starred: false, a: 0.7, relevance: 0, relevanceBasis: 'default' },
     ],
     scale: 0.75,
     pivot: 1,
@@ -504,6 +513,14 @@ const OFFICE: OfficeDetail = {
     label: 'high',
   },
   easeInputs: EASE_INPUTS,
+  rankInputs: {
+    payFactor: 0.9455547707284595,
+    paySort: { cents: 5290000, basis: 'annual' },
+    relevanceBasis: 'default',
+    confidenceFactor: 0.85,
+    turnout: { rateBp: 1000, baseKind: 'adults', measured: false },
+    retentionOnly: false,
+  },
   entrenched: false,
   decidedIn: 'general',
   lean: { points: 4.2, basis: 'precinct', approximate: false },
@@ -766,6 +783,7 @@ function candidacy(
     campaignLinks: [],
     fundingPointer: null,
     recordPointer: null,
+    positions: null,
   };
 }
 
@@ -913,6 +931,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     ease: null,
     easeConfidence: null,
     opportunity: null,
+    overall: null,
     votesToWin: null,
     votesLow: null,
     votesHigh: null,
@@ -1230,7 +1249,15 @@ export const officeSingleIssue: OfficeViewModel = ready({
     impactIssueId: 'property-taxes',
     impactInputs: {
       ...OFFICE.impactInputs,
-      issues: [{ issueId: 'property-taxes', starred: false, a: 0.9, relevance: 3 }],
+      issues: [
+        {
+          issueId: 'property-taxes',
+          starred: false,
+          a: 0.9,
+          relevance: 3,
+          relevanceBasis: 'quoted',
+        },
+      ],
     },
   }),
   singleIssue: { issueId: 'property-taxes', onSelect: noop },

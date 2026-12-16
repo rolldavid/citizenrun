@@ -224,6 +224,7 @@ describe('targetElection', () => {
           expect(result.nextFileable).toBeNull();
           expect(result.target).toBeNull();
           expect(result.filingClosed).toBe(true);
+          expect(result.retentionOnly).toBe(true);
         }
       }
     });
@@ -284,6 +285,58 @@ describe('targetElection', () => {
       const e = election('c', '2028-03-07', 'general', null, '2027-11-15');
       const result = targetElection([e], 'general', null, ZONE, new Date('2027-11-16T05:30:00Z'));
       expect(result.nextFileable?.id).toBe('c');
+    });
+  });
+});
+
+describe('targetElection, retention elections (rule 1a)', () => {
+  const R1 = election('r1', '2026-11-03', 'retention', null, null, 'midterm_general');
+  const E13 = election('e13', '2028-11-07', 'general', null, '2028-08-01');
+
+  it('row 9: a retention-only office has no target', async () => {
+    await eachZone(() => {
+      expect(targetElection([R1], 'general', null, ZONE, noonIn('2026-06-01'))).toEqual({
+        nextFileable: null,
+        target: null,
+        filingClosed: true,
+        retentionOnly: true,
+      });
+    });
+  });
+
+  it('row 10: a later general is the target', async () => {
+    await eachZone(() => {
+      expect(targetElection([R1, E13], 'general', null, ZONE, noonIn('2026-06-01'))).toEqual({
+        nextFileable: E13,
+        target: E13,
+        filingClosed: false,
+        retentionOnly: false,
+      });
+    });
+  });
+
+  it('a past retention election and nothing coming is not retention-only', async () => {
+    await eachZone(() => {
+      const result = targetElection([R1], 'general', null, ZONE, noonIn('2027-11-15'));
+      expect(result.target).toBeNull();
+      expect(result.retentionOnly).toBe(false);
+    });
+  });
+
+  it('an office with no elections is not retention-only', async () => {
+    await eachZone(() => {
+      expect(targetElection([], 'general', null, ZONE, noonIn('2026-06-01')).retentionOnly).toBe(
+        false,
+      );
+    });
+  });
+
+  it('a coming general whose filing has closed is the target, not retention-only', async () => {
+    await eachZone(() => {
+      const result = targetElection([R1, E13], 'general', null, ZONE, noonIn('2028-09-01'));
+      expect(result.target?.id).toBe('e13');
+      expect(result.filingClosed).toBe(true);
+      expect(result.retentionOnly).toBe(false);
     });
   });
 });

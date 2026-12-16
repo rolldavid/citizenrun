@@ -337,6 +337,7 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     cashSourceUrl: null,
     recordPointer: null,
     fundingPointer: null,
+    positions: null,
   };
 }
 

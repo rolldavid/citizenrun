@@ -609,7 +609,9 @@ export function recordsBundleCases(make: MakeBucket): void {
       .map((f) => f.name)
       .filter((name, i, all) => i === 0 || all[i - 1] !== name);
     // No committees output in the home: no committee scope part, an empty attendance part per body.
-    expect(names).toEqual([...RECORDS_FILES_R16, 'member_attendance']);
+    // No summary findings in the home: the position_summaries file is carried empty (PIPE-ai-summary).
+    expect(names).toEqual([...RECORDS_FILES_R16, 'member_attendance', 'position_summaries']);
+    expect(manifest.files.find((f) => f.name === 'position_summaries')?.rows).toBe(0);
     expect(
       manifest.files.filter((f) => f.name === 'member_attendance').map((f) => [f.part, f.rows]),
     ).toEqual(BODY_KEYS.map((body) => [body, 0]));

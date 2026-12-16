@@ -1,5 +1,5 @@
 {
-  "version": "launch-1",
+  "version": "launch-2",
   "intercept": 1.2,
   "weights": {
     "votes_to_win": -1.1,
@@ -7,12 +7,14 @@
     "open_seat": 0.7,
     "margin": 0.5,
     "incumbent_cash": -0.4,
+    "cash_advantage": -0.3,
     "ballot_cost": -0.5,
     "deadline_pressure": -0.6
   },
   "votes_neutral_log10": 3,
   "margin_cap_pct": 30,
   "cash_log10_cap": 6,
+  "cash_advantage_cap": 2,
   "signatures_scale": 1000,
   "fee_dollars_scale": 1000,
   "pressure_high_under_days": 14,
