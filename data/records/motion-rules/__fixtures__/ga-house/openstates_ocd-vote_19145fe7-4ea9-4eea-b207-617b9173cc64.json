@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-03 10:53:13.71193+00",
+      "2026-11-19 09:55:16.577963+00",
+      "{}",
+      "ocd-vote/19145fe7-4ea9-4eea-b207-617b9173cc64",
+      "House Vote #854 - 2025-2026 Regular Session",
+      "Agree to Senate Sub as Am",
+      "{passage}",
+      "2026-04-02",
+      "pass",
+      "ocd-bill/e914e0ae-5830-4f95-b253-245404c74ae9",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "HB 1247 in 2025_26#2026-04-02#House Vote #854 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "228cc016-23d8-401e-ae4e-0169e6036477",
+        "yes",
+        "98",
+        "ocd-vote/19145fe7-4ea9-4eea-b207-617b9173cc64"
+      ],
+      [
+        "7f2f400e-6291-4387-b687-0dfe16bea369",
+        "no",
+        "70",
+        "ocd-vote/19145fe7-4ea9-4eea-b207-617b9173cc64"
+      ],
+      [
+        "df11e322-3441-46ad-9a94-693d3bd52d08",
+        "other",
+        "8",
+        "ocd-vote/19145fe7-4ea9-4eea-b207-617b9173cc64"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-10 07:45:18.981542+00",
+      "2026-11-19 08:42:20.000607+00",
+      "{\"guid\": 73010}",
+      "ocd-bill/e914e0ae-5830-4f95-b253-245404c74ae9",
+      "HB 1247",
+      "Georgia Bureaucratic Deference Elimination Act; enact",
+      "{bill}",
+      "{COURTS,HEALTH,\"STATE GOVERNMENT\"}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2026-02-09",
+      "2026-05-12",
+      "Effective Date",
+      "2026-03-25",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 718\", \"effective\": null, \"publication\": \"Acts of Georgia, 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "275549db-21f8-41b3-a76e-be3b57d37bae",
+        "HB 1247/AP*",
+        "",
+        "ocd-bill/e914e0ae-5830-4f95-b253-245404c74ae9",
+        "{\"_version_id\": 18, \"_internal_document_id\": 249088}",
+        ""
+      ],
+      [
+        "b3969677-ebc5-4ef7-b46e-a78aa40de3f2",
+        "Floor Amendment AM 62 0077",
+        "",
+        "ocd-bill/e914e0ae-5830-4f95-b253-245404c74ae9",
+        "{\"_version_id\": 17, \"_internal_document_id\": 248984}",
+        ""
+      ],
+      [
+        "a9d8c741-5f6b-4bc1-90ef-0c68c358b137",
+        "SCSFA to HB 1247",
+        "",
+        "ocd-bill/e914e0ae-5830-4f95-b253-245404c74ae9",
+        "{\"_version_id\": 11, \"_internal_document_id\": 247603}",
+        ""
+      ],
+      [
+        "8f522168-2bd5-4e0b-a7f5-763776f670ba",
+        "Sen Ctee Sub LC 49 2842S",
+        "",
+        "ocd-bill/e914e0ae-5830-4f95-b253-245404c74ae9",
+        "{\"_version_id\": 8, \"_internal_document_id\": 246819}",
+        ""
+      ],
+      [
+        "b050926a-363a-4bef-9668-b0752fb47b0f",
+        "Sen Floor Amend 1",
+        "",
+        "ocd-bill/e914e0ae-5830-4f95-b253-245404c74ae9",
+        "{\"_version_id\": 6, \"_internal_document_id\": 247381}",
+        ""
+      ],
+      [
+        "43371650-48ae-43c0-8dcc-6eb89e64fff6",
+        "LC 62 0401S/hcs",
+        "",
+        "ocd-bill/e914e0ae-5830-4f95-b253-245404c74ae9",
+        "{\"_version_id\": 5, \"_internal_document_id\": 245146}",
+        ""
+      ],
+      [
+        "8d6595c9-4cd5-4cf0-9268-b34176360077",
+        "LC 62 0401S/hs",
+        "",
+        "ocd-bill/e914e0ae-5830-4f95-b253-245404c74ae9",
+        "{\"_version_id\": 4, \"_internal_document_id\": 243257}",
+        ""
+      ],
+      [
+        "500bae6d-b5b4-4f69-af39-acdcc3ff87a3",
+        "LC 62 0359/a",
+        "",
+        "ocd-bill/e914e0ae-5830-4f95-b253-245404c74ae9",
+        "{\"_version_id\": 2, \"_internal_document_id\": 242012}",
+        ""
+      ]
+    ]
+  }
+}

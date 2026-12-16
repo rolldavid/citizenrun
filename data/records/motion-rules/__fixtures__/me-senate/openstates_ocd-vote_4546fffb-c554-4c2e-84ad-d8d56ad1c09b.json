@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-27 18:59:20.402037+00",
+      "2026-10-17 07:25:37.692747+00",
+      "{}",
+      "ocd-vote/4546fffb-c554-4c2e-84ad-d8d56ad1c09b",
+      "S-RC 692",
+      "ACCEPT MAJORITY TO REFER TO COMMITTEE",
+      "{passage}",
+      "2026-01-27",
+      "pass",
+      "ocd-bill/719ba519-b19b-411f-915b-687b115e0a9c",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280096153&chamber=Senate&serialnumber=692"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dc56151e-d534-497d-9188-9c9a14997b0b",
+        "yes",
+        "18",
+        "ocd-vote/4546fffb-c554-4c2e-84ad-d8d56ad1c09b"
+      ],
+      [
+        "c6a2e43a-b867-47d4-838b-ae57cc4bf5eb",
+        "no",
+        "13",
+        "ocd-vote/4546fffb-c554-4c2e-84ad-d8d56ad1c09b"
+      ],
+      [
+        "e52e61e1-b72f-4442-a2e3-d3490fdd6cdd",
+        "other",
+        "4",
+        "ocd-vote/4546fffb-c554-4c2e-84ad-d8d56ad1c09b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-30 22:45:22.464926+00",
+      "2026-07-10 06:58:14.674051+00",
+      "{\"ld_number\": \"LD 335\"}",
+      "ocd-bill/719ba519-b19b-411f-915b-687b115e0a9c",
+      "LD 335",
+      "An Act To Safeguard Reproductive Rights",
+      "{bill}",
+      "{DELIVERY,\"HEALTH CARE SERVICES\",\"REPRODUCTIVE SERVICES\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-01-30",
+      "2026-04-29",
+      "The Bill was in the possession of the House when the Legislature adjourned Sine Die and was placed in the Legislative Files. (DEAD)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b6c47b88-5ad3-4eb6-a94f-98b253b68a5d",
+        "LD 335 HP 235",
+        "",
+        "ocd-bill/719ba519-b19b-411f-915b-687b115e0a9c",
+        "{}",
+        ""
+      ],
+      [
+        "0fb60ad6-7048-45f1-bfa9-68962a0aea6f",
+        "Amendment C-A (H-1035)",
+        "",
+        "ocd-bill/719ba519-b19b-411f-915b-687b115e0a9c",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

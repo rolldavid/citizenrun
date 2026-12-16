@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-24 02:04:54.727475+00",
+      "2023-12-07 08:11:50.270975+00",
+      "{}",
+      "ocd-vote/ab069786-edb6-4285-80fb-d8a775460a99",
+      "",
+      "Floor Amendment",
+      "{passage}",
+      "2023-03-23T00:00:00-04:00",
+      "pass",
+      "ocd-bill/9160105f-50d8-4268-a118-e1b1fd588800",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2023S28"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "86b11cbb-3e14-4907-9823-1baaec88fe05",
+        "yes",
+        "13",
+        "ocd-vote/ab069786-edb6-4285-80fb-d8a775460a99"
+      ],
+      [
+        "638986bf-3806-4601-bb34-4a1584ddd6bf",
+        "no",
+        "10",
+        "ocd-vote/ab069786-edb6-4285-80fb-d8a775460a99"
+      ],
+      [
+        "17162ee9-06bf-4124-96b6-5ebd8dd13f11",
+        "other",
+        "1",
+        "ocd-vote/ab069786-edb6-4285-80fb-d8a775460a99"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-25 02:02:31.261142+00",
+      "2023-11-27 06:08:41.20662+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/9160105f-50d8-4268-a118-e1b1fd588800",
+      "SB 253",
+      "relative to parental access to a minor child's medical records.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-24",
+      "2023-11-06",
+      "Committee Report: Inexpedient to Legislate SB253 10/31/2023 (Vote 16-0; CC)",
+      "2023-03-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e4fc6b6f-b112-4476-b196-1a9909dbe3e9",
+        "Amendment #2023-1186s",
+        "",
+        "ocd-bill/9160105f-50d8-4268-a118-e1b1fd588800",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -7,14 +7,17 @@
     "packages/shared/src/forms/",
     "apps/mobile/src/ui/components/composer.tsx",
     "apps/mobile/src/ui/components/cropper.tsx",
+    "apps/mobile/src/features/explore/map/",
+    "apps/mobile/src/features/explore/components/explore-map-parts",
+    "apps/mobile/src/platform/map/",
     "apps/mobile/src/features/record/"
   ],
   "settled": {
     "(tabs)/index": {
-      "bytes": 1080000,
+      "bytes": 1081000,
       "date": "2026-12-09",
       "question": "O-30, server rendering for the public routes",
-      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +3090 bytes from the focus, larger text and crop fixes after merging main (1080382 bytes)"
     },
     "office/[slug]/index": {
       "bytes": 1036000,
@@ -23,42 +26,42 @@
       "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
     },
     "u/[handle]": {
-      "bytes": 1010000,
+      "bytes": 1012000,
       "date": "2026-12-09",
       "question": "O-30, server rendering for the public routes",
-      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +319 bytes from four state results source credits (1010023 bytes), +1127 bytes from the focus, larger text and crop fixes (1011150 bytes)"
     }
   },
   "baseline": {
     "(tabs)/index": {
-      "entry": 322536,
-      "common": 749563,
-      "route": 553,
-      "total": 1072652
+      "entry": 323284,
+      "common": 695086,
+      "route": 555,
+      "total": 1018925
     },
     "office/[slug]/index": {
-      "entry": 322536,
-      "common": 705893,
-      "route": 568,
-      "total": 1028997
+      "entry": 323284,
+      "common": 676291,
+      "route": 567,
+      "total": 1000142
     },
     "c/[slug]/index": {
-      "entry": 322536,
-      "common": 591480,
+      "entry": 323284,
+      "common": 616613,
       "route": 568,
-      "total": 914584
+      "total": 940465
     },
     "u/[handle]": {
-      "entry": 322536,
-      "common": 679165,
+      "entry": 323284,
+      "common": 623361,
       "route": 574,
-      "total": 1002275
+      "total": 947219
     },
     "p/[id]": {
-      "entry": 322536,
-      "common": 609077,
-      "route": 563,
-      "total": 932176
+      "entry": 323284,
+      "common": 618077,
+      "route": 565,
+      "total": 941926
     }
   }
 }

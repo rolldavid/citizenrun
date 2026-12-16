@@ -1,0 +1,12 @@
+{
+  "url": "https://sos.ks.gov/elections/elections_upcoming_candidate.aspx",
+  "fetchedAt": "2026-12-15T20:28:05.521Z",
+  "sha256": "48faf330ae59c98c03a34c82161856c161d67d977e391dfb5d520be56711aee4",
+  "contentType": "text/csv",
+  "originalSha256": "f3279fb33a4ea24d82a3296f61ccd91d770e9f2944973b791ed0be66a3de58ec",
+  "transformations": [
+    "the original is the body the adapter stored: each table row of the 2026 General and 2026 Primary lists after its part URL and election, the allow-listed cells only",
+    "kept the header line and data rows 3, 12, 17, 20, 28, 30, 106, 135, 154, 252, 257, 263, 269, 291, 301, 343, 357, 372, 397, 700 of 740, in file order",
+    "CRLF line ends converted to LF"
+  ]
+}

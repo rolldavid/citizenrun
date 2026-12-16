@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'AR'
+name: 'Arkansas'
+rules_module: 'ar'
+notes: null

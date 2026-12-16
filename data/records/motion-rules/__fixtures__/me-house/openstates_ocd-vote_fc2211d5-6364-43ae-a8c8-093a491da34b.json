@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 04:58:04.255542+00",
+      "2024-10-05 14:37:24.582191+00",
+      "{}",
+      "ocd-vote/fc2211d5-6364-43ae-a8c8-093a491da34b",
+      "",
+      "ACC MAJ OUGHT TO PASS REP",
+      "{passage}",
+      "2023-03-21",
+      "pass",
+      "ocd-bill/3832ae94-801d-41ab-94b6-76eeeb44ace7",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280085117&chamber=House&serialnumber=8"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d1dd3b93-edb0-4491-9528-47d3acbeb55e",
+        "yes",
+        "81",
+        "ocd-vote/fc2211d5-6364-43ae-a8c8-093a491da34b"
+      ],
+      [
+        "dda1443b-4a6f-451f-9a18-8d8401a6da98",
+        "no",
+        "58",
+        "ocd-vote/fc2211d5-6364-43ae-a8c8-093a491da34b"
+      ],
+      [
+        "9980f99d-f8f8-42d5-879f-51bb999e03bc",
+        "other",
+        "11",
+        "ocd-vote/fc2211d5-6364-43ae-a8c8-093a491da34b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-29 06:07:27.921227+00",
+      "2023-04-11 21:46:16.759364+00",
+      "{\"ld_number\": \"LD 5\"}",
+      "ocd-bill/3832ae94-801d-41ab-94b6-76eeeb44ace7",
+      "LD 5",
+      "An Act To Expand Access To Postsecondary Education For Low-Income Parents",
+      "{bill}",
+      "{\"ADULT SERVICES\",\"HOPE PROGRAM\",\"SOCIAL SERVICES\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-01-04",
+      "2023-04-10",
+      "Signed by Governor",
+      "2023-04-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d88f3c39-82eb-4dfd-97b5-dc9b7c122d74",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/3832ae94-801d-41ab-94b6-76eeeb44ace7",
+        "{}",
+        ""
+      ],
+      [
+        "61a91074-93ff-4d06-a565-e999088dcca8",
+        "Final Disposition",
+        "",
+        "ocd-bill/3832ae94-801d-41ab-94b6-76eeeb44ace7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

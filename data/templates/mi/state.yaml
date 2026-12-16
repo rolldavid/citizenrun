@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'MI'
+name: 'Michigan'
+rules_module: 'mi'
+notes: null

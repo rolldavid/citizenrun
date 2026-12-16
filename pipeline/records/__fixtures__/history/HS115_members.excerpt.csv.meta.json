@@ -1,0 +1,10 @@
+{
+  "url": "https://voteview.com/static/data/out/members/HS115_members.csv",
+  "fetchedAt": "2026-12-15T04:36:00.000Z",
+  "sha256": "08a9c83cc8e901f0eb6635ff5185dc4fd5f79e02ae08c76e07c1ad63e9c2ec6d",
+  "contentType": "application/octet-stream",
+  "originalSha256": "ed8229293b7817917546fe6123d90a4218994fc9fbcdf1ff01c6c0734a355acd",
+  "transformations": [
+    "kept the header line and the rows of the members and the President who vote in the kept roll calls, unchanged"
+  ]
+}

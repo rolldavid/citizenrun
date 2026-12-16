@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-04 20:09:08.865104+00",
+      "2026-10-27 00:12:30.149757+00",
+      "{}",
+      "ocd-vote/f726631c-7eab-4c37-898c-54d5fadc6e91",
+      "",
+      "H. 4000 On Adoption of Consolidated Amendment D",
+      "{passage}",
+      "2025-04-29T20:31:00+00:00",
+      "pass",
+      "ocd-bill/330a4359-6f52-4f98-a5c9-a50e4d3d658d",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e55c4358-356b-41af-b369-64e33a812531",
+        "yes",
+        "134",
+        "ocd-vote/f726631c-7eab-4c37-898c-54d5fadc6e91"
+      ],
+      [
+        "8c69b839-bb0c-481a-88e3-bb5aa319cd56",
+        "no",
+        "21",
+        "ocd-vote/f726631c-7eab-4c37-898c-54d5fadc6e91"
+      ],
+      [
+        "b4918fd3-d8e0-45ac-9416-f9df9ee99e72",
+        "not voting",
+        "2",
+        "ocd-vote/f726631c-7eab-4c37-898c-54d5fadc6e91"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-04-16 20:26:36.966506+00",
+      "2026-07-09 08:47:43.849689+00",
+      "{}",
+      "ocd-bill/330a4359-6f52-4f98-a5c9-a50e4d3d658d",
+      "H 4000",
+      "An Act making appropriations for the fiscal year 2026 for the maintenance of the departments, boards, commissions, institutions, and certain activities of the commonwealth, for interest, sinking fund, and serial bond requirements, and for certain permanent improvements",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-04-17",
+      "2025-04-30",
+      "Published as amended, see H4001",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1ef3b312-12f7-469d-a438-38adbe2fda18",
+        "Bill Text",
+        "",
+        "ocd-bill/330a4359-6f52-4f98-a5c9-a50e4d3d658d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

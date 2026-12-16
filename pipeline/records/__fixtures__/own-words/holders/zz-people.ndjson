@@ -1,0 +1,9 @@
+{"source_key": "local:us-president-1", "name": "Fixture President", "last_name": "President", "party": null, "website": "https://president.example.test/"}
+{"source_key": "bioguide:Z920001", "name": "Fixture Representative", "last_name": "Representative", "party": null, "website": "https://rep.example.test/"}
+{"source_key": "local:nc-attorney-general-1", "name": "Fixture Attorney General", "last_name": "General", "party": null, "website": "https://ag.example.test/"}
+{"source_key": "openstates:ocd-person/00000000-0000-4000-8000-000000000211", "name": "Fixture Legislator", "last_name": "Legislator", "party": null, "website": "https://legislator.example.test/"}
+{"source_key": "local:nc-zz-county-sheriff-1", "name": "Fixture Sheriff", "last_name": "Sheriff", "party": null, "website": "https://sheriff.example.test/"}
+{"source_key": "local:nc-zz-county-sheriff-0", "name": "Fixture Former Sheriff", "last_name": "Sheriff", "party": null, "website": "https://former-sheriff.example.test/"}
+{"source_key": "local:nc-zz-county-commission-1", "name": "Fixture Commissioner", "last_name": "Commissioner", "party": null, "website": "https://commissioner.example.test/"}
+{"source_key": "local:nc-zz-county-clerk-1", "name": "Fixture Clerk", "last_name": "Clerk", "party": null, "website": null}
+{"source_key": "local:two-seats-1", "name": "Fixture Two Seats", "last_name": "Seats", "party": null, "website": "https://two-seats.example.test/"}

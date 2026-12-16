@@ -1,0 +1,11 @@
+{
+  "url": "https://doi.org/10.7910/DVN/UYQIEP",
+  "fetchedAt": "2026-12-01T06:29:44.000Z",
+  "sha256": "470efe96ca8d260e8b406f5f69121065844492423518f80513c49684907017a8",
+  "contentType": "text/csv",
+  "originalSha256": "c5269728d7957b75b7b2ae637d6ca0110ab1fd52040269f1031defd816c76362",
+  "transformations": [
+    "UT-cleaned.csv of the dataset's 2026-09-18 edition",
+    "kept the header line and lines 100377 to 100418 unchanged: the rows of one precinct of Morgan County"
+  ]
+}

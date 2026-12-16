@@ -1,6 +1,7 @@
-import type { JSX, ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { JSX, ReactNode, RefObject } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, ViewInstance, ViewStyle } from 'react-native';
 
 import type { CreateViewModel } from '@/features/post/view-models/create.types';
 import { Banner } from '@/ui/components/banner';
@@ -21,7 +22,8 @@ export type CreateFrameProps = {
   vm: CreateViewModel;
   /**
    * The stage's media: the drop zone, the cropper or the preview. On the screen it runs from edge
-   * to edge above the stage's controls; in the dialog it is the pane at the left.
+   * to edge above the stage's controls, at the column's full width; in the dialog it is the pane
+   * at the left.
    */
   media: ReactNode;
   /** How the media stands in the dialog's pane: filling it, or in a 4:5 box of its own height. */
@@ -38,10 +40,40 @@ export type CreateFrameProps = {
 
 /** The shared box of a post's media: four wide by five high. */
 const BOX_RATIO = 4 / 5;
+/** The narrowest the dialog draws the box. */
+const BOX_MIN = size.canvasMinCell;
+/** C-Dialog's large frame is at most this share of the window's height. */
+const DIALOG_SHARE = 0.9;
+
+/**
+ * The widest the 4:5 box may be in the dialog so that it, and the `reach` points its media draws
+ * under it, stand in `room` points of height; never under the narrowest box. Null while the room
+ * is not known.
+ */
+export function boxWidthFor(room: number | null, reach: number): number | null {
+  if (room === null) {
+    return null;
+  }
+  return Math.max(BOX_MIN, Math.floor((room - reach) * BOX_RATIO));
+}
+
+/**
+ * How far a boxed media reaches below its 4:5 box, as it was laid out: the cropper draws its ratio
+ * control there. Nothing until the media is laid out.
+ */
+function useReach(): { reach: number; onLayout: (event: LayoutChangeEvent) => void } {
+  const [reach, setReach] = useState(0);
+  const onLayout = useCallback((event: LayoutChangeEvent): void => {
+    const { width, height } = event.nativeEvent.layout;
+    setReach(Math.max(0, Math.round(height - width / BOX_RATIO)));
+  }, []);
+  return { reach, onLayout };
+}
 
 // As wide as the screen's column, and in the middle of a wider window with it.
 const FOOT_COLUMN: ViewStyle = { width: '100%', maxWidth: size.feedColumn, alignSelf: 'center' };
-const FOOT_NOTICE: ViewStyle = { paddingBottom: space.x3 };
+// Clear of what scrolls under it: on a short phone the stage's controls end behind the footer.
+const FOOT_NOTICE: ViewStyle = { paddingTop: space.x3, paddingBottom: space.x3 };
 const CONTROLS: ViewStyle = { paddingBottom: space.x6 };
 
 const ROW: ViewStyle = { flexDirection: 'row' };
@@ -49,6 +81,10 @@ const MEDIA_PANE: ViewStyle = { flex: 1, minWidth: 0, alignItems: 'center' };
 // Gives the pane its height: the 4:5 box at the pane's width, never taller than the window allows.
 const SIZER: ViewStyle = { width: '100%', aspectRatio: BOX_RATIO };
 const BOXED: ViewStyle = { width: '100%' };
+// What the boxed media draws under its box ends clear of the dialog's edge, as the button beside it does.
+const PANE_BOXED: ViewStyle = { paddingBottom: space.x4 };
+// Takes the focus and draws no ring: it only gives focus somewhere to stand.
+const FOCUS_REST: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 const FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 const SIDE: ViewStyle = { width: size.messagesList };
 const SIDE_BODY: ViewStyle = { flex: 1, padding: space.x4 };
@@ -71,7 +107,10 @@ function PausedBanner({ vm }: { vm: CreateViewModel }): JSX.Element | null {
 
 /**
  * The screen form: one column under an app bar whose back asks before work is lost, the media
- * from edge to edge, the stage's controls at the gutter, and the stage's button in a footer.
+ * from edge to edge, the stage's controls at the gutter, and the stage's button in a footer. The
+ * media keeps the column's full width on every stage: a photo under the cropper is never drawn
+ * narrower to make room. On a screen too short for the stage, the page scrolls and the footer's
+ * edge cuts what goes on under it.
  */
 function ScreenFrame({
   vm,
@@ -117,6 +156,40 @@ function ScreenFrame({
 }
 
 /**
+ * Gives the dialog's row the focus when the stage changes. The control that had it is gone, or is
+ * now the next stage's button, and focus left on nothing leaves the keyboard outside the dialog.
+ * The row takes it at its start, so Tab goes on to the stage's first control. The row can hold the
+ * focus only from a stage change until the focus moves on: at any other time it is no stop, so the
+ * dialog opens with its first control focused and Tab never rests on the row.
+ */
+function useStageFocus(
+  stage: CreateViewModel['stage'],
+  row: RefObject<ViewInstance | null>,
+): { tabIndex?: -1; onBlur?: () => void } {
+  const [shown, setShown] = useState(stage);
+  const [resting, setResting] = useState(false);
+  if (shown !== stage) {
+    setShown(stage);
+    setResting(true);
+  }
+  useEffect(() => {
+    // On the web, whose element has attributes: a phone's view has none, and no focus to lose.
+    const host = row.current;
+    if (resting && host !== null && 'setAttribute' in host) {
+      host.focus();
+    }
+  }, [resting, shown, row]);
+  return resting
+    ? {
+        tabIndex: -1,
+        onBlur: () => {
+          setResting(false);
+        },
+      }
+    : {};
+}
+
+/**
  * The dialog form: the media in a pane at the left, a rule, and at the right a pane with the
  * stage's controls and, at its foot, the stage's button. Closing it asks before work is lost;
  * while that question stands over it, the dialog stays.
@@ -134,8 +207,15 @@ function DialogFrame({
   const theme = useTheme();
   const layout = useBreakpoint();
   const onClose = useGuardedClose(vm.confirmDiscard, vm.onBack);
+  const row = useRef<ViewInstance>(null);
+  const rest = useStageFocus(vm.stage, row);
+  const { reach, onLayout: onBoxLayout } = useReach();
   // The box is never wider than a canvas of the feed, so its height stays inside the window.
   const bound: ViewStyle = { maxWidth: layout.canvasWidth };
+  // A boxed media draws under its box as well: the box gives way until both, and the room under
+  // them, stand inside the tallest frame the dialog has.
+  const fits = boxWidthFor(DIALOG_SHARE * layout.height, reach + space.x4) ?? layout.canvasWidth;
+  const boundBoxed: ViewStyle = { maxWidth: Math.min(layout.canvasWidth, fits) };
   return (
     <Dialog
       open={true}
@@ -144,9 +224,12 @@ function DialogFrame({
       onClose={onClose}
       testID={CREATE_TEST_IDS.dialog}
     >
-      <View style={ROW}>
+      <View ref={row} style={[ROW, FOCUS_REST]} {...rest}>
         <View
-          style={[MEDIA_PANE, mediaFit === 'fill' ? { backgroundColor: theme.color.well } : null]}
+          style={[
+            MEDIA_PANE,
+            mediaFit === 'fill' ? { backgroundColor: theme.color.well } : PANE_BOXED,
+          ]}
         >
           {mediaFit === 'fill' ? (
             <>
@@ -154,7 +237,9 @@ function DialogFrame({
               <View style={FILL}>{media}</View>
             </>
           ) : (
-            <View style={[BOXED, bound]}>{media}</View>
+            <View style={[BOXED, boundBoxed]} onLayout={onBoxLayout}>
+              {media}
+            </View>
           )}
         </View>
         <View style={{ width: rule.hairline, backgroundColor: theme.color.rule }} />

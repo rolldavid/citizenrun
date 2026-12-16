@@ -1,0 +1,143 @@
+// The state funding adapter contract and the per-state profile the run reads (PIPE-money-state).
+// Types only: the run itself tests no state code (INV-76); every per-state difference is data of
+// the state's own adapter entry.
+import type { FundingFiles } from '../../lib/data-files.ts';
+import type { RunContext, StageResult, StateCode } from '../../lib/runner.ts';
+import type { CategoryResult, ContributorHash, ContributorText } from '../categories/classify.ts';
+
+/** One contribution row as the adapter yields it. */
+export type StateContributionRow = {
+  readonly filerId: string;
+  readonly reportId: string;
+  readonly date: string;
+  readonly amountCents: number;
+  /** The state's own code, as filed. */
+  readonly contributorClass: string;
+  /** Only when the class is not an individual's; never a person's name. */
+  readonly organisationName: string | null;
+  /** The contributor classifier's code (PIPE-money-categories); null when it gives none. */
+  readonly industryKey: string | null;
+  /** Individual and self sums only: distinct contributors in the sum, capped at SMALL_GROUP_MIN; null on organisation rows. */
+  readonly contributorsCapped: number | null;
+};
+
+/**
+ * The contributor classifier as an adapter calls it inside its reading function (D-946): a
+ * synchronous lookup per receipt, and the keyed hash of a contributor's name and ZIP code. The run
+ * opens one pass per state and hands it to the adapter it creates.
+ */
+export type StateClassifier = {
+  classify(
+    text: ContributorText,
+    contributor: ContributorHash | null,
+    cents?: number,
+  ): CategoryResult;
+  hash(name: string, zip: string | null): ContributorHash;
+};
+
+/** Individuals' cents by how the classifier decided their category. */
+export type CategoryCents = {
+  readonly rule: number;
+  readonly model: number;
+  readonly none: number;
+};
+
+/** A filer as the adapter lists it; `electionYear` is null when the source gives none. */
+export type StateFiler = {
+  readonly filerId: string;
+  readonly officeText: string | null;
+  readonly district: string | null;
+  readonly candidateName: string;
+  readonly electionYear: number | null;
+};
+
+/** A spending row; `date` (YYYY-MM-DD) is null when the source gives none. */
+export type StateSpendingRow = {
+  readonly filerId: string;
+  readonly sponsor: string;
+  readonly position: 'support' | 'oppose';
+  readonly amountCents: number;
+  readonly reportId: string;
+  readonly date: string | null;
+};
+
+export type StateWindowRule = 'latest_campaign' | 'two_year_dated' | 'election_cycle_by_chamber';
+
+export type Chamber = 'house' | 'senate';
+
+export type StateWindow = {
+  readonly rule: StateWindowRule;
+  /** The election year that ends the window (F7). */
+  readonly cycle: number;
+  /** YYYY-MM-DD, inclusive. */
+  readonly from: string;
+  /** YYYY-MM-DD, inclusive. */
+  readonly to: string;
+  /** Set for election_cycle_by_chamber only. */
+  readonly chamber: Chamber | null;
+  /** The filers whose rows the run wants: ascending, distinct, never empty. */
+  readonly filerIds: readonly string[];
+};
+
+export interface StateMoneyAdapter {
+  readonly id: 'wa-pdc' | 'tx-tec' | 'va-elect' | 'nc-sbe-cf' | 'la-ethics';
+  readonly state: StateCode;
+  filers(ctx: RunContext): AsyncIterable<StateFiler>;
+  contributions(ctx: RunContext, window: StateWindow): AsyncIterable<StateContributionRow>;
+  spending?(ctx: RunContext, window: StateWindow): AsyncIterable<StateSpendingRow>;
+}
+
+export type ContributorCategory = 'organisation' | 'party_caucus' | 'individual' | 'self';
+
+export type JoinTier =
+  'chamber_district_family' | 'chamber_full_name' | 'full_name' | 'name_office_district_unique';
+
+export type DuplicateRule =
+  'none' | 'info_only_flag' | 'superseded_original' | 'exact_repeat_other_report';
+
+export type AdapterReport = {
+  /** Per dataset id: edition, download date, source URL. */
+  readonly datasets: StageResult['datasets'];
+  readonly rowsRead: number;
+  readonly requests: number;
+  readonly duplicatesRemoved: number;
+  readonly rowsDropped: readonly { readonly reason: string; readonly count: number }[];
+  /** The individual rows yielded so far, their cents by the classifier's method (category_split). */
+  readonly categoryCents: CategoryCents;
+};
+
+/** The per-state facts the run reads, as data and pure functions. */
+export type StateAdapterProfile = {
+  /** Every contributorClass the source files; any other code fails the run. */
+  readonly classes: Readonly<Record<string, ContributorCategory>>;
+  /** The join tiers, tried in this order. */
+  readonly tiers: readonly JoinTier[];
+  /** The chamber an office text names; null for any other office. */
+  chamberOf(officeText: string | null): Chamber | null;
+  /** election_cycle_by_chamber only. */
+  readonly termYears: Readonly<Record<Chamber, number>> | null;
+  /** Applied inside the adapter before a row is yielded. */
+  readonly duplicateRule: DuplicateRule;
+  /** Null: the row links to the scope's state_site_url (D-583). */
+  reportUrl(reportId: string, filerId: string): string | null;
+  /** L-name-parse's format for candidateName. */
+  readonly nameFormat: 'first_last' | 'last_first';
+  /** Upper-case tokens of the state's name and its usual abbreviations, for the draft key. */
+  readonly stateNameTokens: readonly string[];
+  /** The data/sources.yaml ids the adapter reads. */
+  readonly datasets: readonly string[];
+};
+
+export type StateAdapterEntry = {
+  readonly id: StateMoneyAdapter['id'];
+  readonly state: StateCode;
+  readonly profile: StateAdapterProfile;
+  /** One fresh adapter per run, classifying through the run's classifier pass. */
+  create(classifier: StateClassifier): StateMoneyAdapter & { report(): AdapterReport };
+};
+
+/** A state entry of `data/funding/scopes.yaml` (DATA-funding-scopes). */
+export type StateScopeEntry = Exclude<FundingFiles['scopes'][number], { scope: 'federal' }>;
+
+/** An entry of `data/funding/links.yaml` (DATA-funding-links). */
+export type LinksFileEntry = FundingFiles['links'][number];

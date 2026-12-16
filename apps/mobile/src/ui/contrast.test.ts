@@ -244,6 +244,7 @@ describe('the contrast rules', () => {
     const names = [...Object.keys(color.light), ...Object.keys(opacity)];
     expect(names.filter((name) => /confidence|lowconf|estimate/i.test(name))).toEqual([]);
     expect(Object.keys(opacity)).toEqual([
+      'mapVeil',
       'mapDim',
       'skeletonLow',
       'pulseLow',

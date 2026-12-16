@@ -590,7 +590,7 @@ export function zzBundle(
   const officeCount = options.offices ?? 20;
   const electionsPerOffice = options.electionsPerOffice ?? 2;
   const hashes = zzGeomHashes(options);
-  // No elector contests, registrations, report deadlines or campaign links: a test that needs them adds its own rows.
+  // No elector contests, registrations, report deadlines, campaign links or pay years: a test that needs them adds its own rows.
   const rows: Required<
     Omit<
       FixtureRows,
@@ -600,6 +600,7 @@ export function zzBundle(
       | 'campaign_links'
       | 'legislative_committees'
       | 'committee_memberships'
+      | 'office_pay_years'
     >
   > = {
     jurisdictions: [
@@ -842,6 +843,7 @@ const SNAPSHOT_TABLES: readonly { table: string; keys: readonly string[] }[] = [
   { table: 'zip_centroids', keys: ['zip'] },
   { table: 'offices', keys: ['id'] },
   { table: 'office_powers', keys: ['office_id', 'power_id'] },
+  { table: 'office_pay_years', keys: ['office_id', 'year', 'period'] },
   { table: 'office_issues', keys: ['office_id', 'issue_id'] },
   { table: 'elections', keys: ['id'] },
   { table: 'filing_tracks', keys: ['id'] },

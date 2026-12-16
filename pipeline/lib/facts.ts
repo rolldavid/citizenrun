@@ -102,7 +102,9 @@ function fieldsByRow(facts: ReadonlyMap<string, readonly Evidence[]>): Map<strin
  * For each row and each field that has facts, resolves the owning stage's evidence together with
  * the facts (PIPE-confidence), writes the winning value and its proof, and removes the proof when
  * the value is null. Rows come back in input order, each row with facts as a changed copy; the
- * inputs are not changed.
+ * inputs are not changed. `optional` names the columns of the row's type that a row may leave out
+ * (an optional bundle column its stage did not write): a fact may set one, and the merged row then
+ * carries it. Any other field the row does not hold is an UnknownFactFieldError.
  */
 export function mergeFacts<
   Row extends { source_key: string; field_meta: Record<string, FieldMetaRow> },
@@ -112,6 +114,7 @@ export function mergeFacts<
   facts: ReadonlyMap<string, readonly Evidence[]>,
   ownEvidence: (row: Row, field: string) => Evidence | null,
   now: Date,
+  optional: ReadonlySet<string> = new Set(),
 ): { rows: Row[]; conflicts: { key: string; field: string; evidence: Evidence[] }[] } {
   const fields = fieldsByRow(facts);
   const conflicts: { key: string; field: string; evidence: Evidence[] }[] = [];
@@ -123,7 +126,8 @@ export function mergeFacts<
     const merged: Record<string, unknown> = { ...row };
     const fieldMeta: Record<string, FieldMetaRow> = { ...row.field_meta };
     for (const field of [...rowFields].sort()) {
-      if (!Object.hasOwn(row, field) || field === 'source_key' || field === 'field_meta') {
+      const held = Object.hasOwn(row, field) || optional.has(field);
+      if (!held || field === 'source_key' || field === 'field_meta') {
         throw new UnknownFactFieldError(table, field);
       }
       const own = ownEvidence(row, field);

@@ -1,0 +1,23 @@
+{
+  "state": "MD",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2024],
+  "groups": 84,
+  "years": {"2024":{"groups":84,"placed":21}},
+  "unplaced": {"ballot":{"no_rule":9},"local":{"no_rule":52,"label_unreadable":1},"state":{"no_rule":1}},
+  "families": [
+    {"source":"medsl","year":2024,"kind":"general","office_text":"BALTIMORE CITY CITY COUNCIL MEMBER","district_text":"001","jurisdiction_text":"BALTIMORE CITY","county_fips":"24510","class":"local","groups":14,"key":"MD|census:208246|city-council|001"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"CECIL COUNTY COUNCIL","district_text":"001","jurisdiction_text":"CECIL","county_fips":"24015","class":"local","groups":2,"key":"MD|census:193454|county-commission|001"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"BALTIMORE CITY MAYOR","district_text":null,"jurisdiction_text":"BALTIMORE CITY","county_fips":"24510","class":"local","groups":1,"key":"MD|census:208246|mayor|all"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"CECIL COUNTY EXECUTIVE","district_text":null,"jurisdiction_text":"CECIL","county_fips":"24015","class":"local","groups":1,"key":"MD|census:193454|county-executive|all"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"CUMBERLAND CITY COUNCIL","district_text":null,"jurisdiction_text":"ALLEGANY","county_fips":"24001","class":"local","groups":1,"key":"MD|census:193455|city-council|all"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"HAGERSTOWN CITY COUNCIL","district_text":null,"jurisdiction_text":"WASHINGTON","county_fips":"24043","class":"local","groups":1,"key":"MD|census:211246|city-council|all"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"HAGERSTOWN MAYOR","district_text":null,"jurisdiction_text":"WASHINGTON","county_fips":"24043","class":"local","groups":1,"key":"MD|census:211246|mayor|all"}
+  ],
+  "units": [
+    {"key":"census:193454","kind":"county","name":"Cecil County","county_geoids":["24015"],"active":true},
+    {"key":"census:193455","kind":"city","name":"Cumberland city","county_geoids":["24001"],"active":true},
+    {"key":"census:208246","kind":"city","name":"Baltimore city","county_geoids":["24510"],"active":true},
+    {"key":"census:211246","kind":"city","name":"Hagerstown city","county_geoids":["24043"],"active":true}
+  ]
+}

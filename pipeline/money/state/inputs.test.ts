@@ -1,0 +1,342 @@
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { BElection, BFiling, BOffice, BOfficeholder, BPerson } from '@citizenrun/shared';
+import { afterEach, describe, expect, it } from 'vitest';
+import { election, holder, office, person } from '../../bundle/testing/rows.ts';
+import { bucketKeys } from '../../lib/bucket.ts';
+import { encodeNdjsonGz } from '../../lib/ndjson.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { buildContext, writeStage } from '../build-testing.ts';
+import {
+  buildStatePersons,
+  loadNicknamePairs,
+  loadStateDonorTable,
+  loadStatePersons,
+} from './inputs.ts';
+
+const TODAY = '2026-03-01';
+const HOUSE = 'zz-state-house-9';
+const SENATE = 'zz-state-senate-12';
+
+const OFFICES: BOffice[] = [
+  office(HOUSE, { office_type_id: 'state-house', district_key: 'tiger:sldl:99009' }),
+  office(SENATE, { office_type_id: 'state-senate', district_key: 'tiger:sldu:99012' }),
+];
+
+function filing(
+  key: string,
+  names: { first: string; last: string },
+  extra: {
+    office?: string | null;
+    status?: BFiling['raw']['status'];
+    date?: string;
+    party?: string | null;
+  } = {},
+): BFiling {
+  return {
+    source_key: key,
+    filing_key: key,
+    source: 'zz-sos',
+    state: 'ZZ',
+    election_kind: 'primary',
+    office_hint: extra.office === undefined ? HOUSE : extra.office,
+    raw: {
+      name: `${names.first} ${names.last}`,
+      first_name: names.first,
+      middle_name: null,
+      last_name: names.last,
+      suffix: null,
+      office_text: 'State Representative',
+      district_text: '9',
+      jurisdiction_text: null,
+      party: extra.party ?? null,
+      filed_on: '2026-01-15',
+      status: extra.status ?? 'filed',
+      election_date: extra.date ?? '2026-08-04',
+      source_url: 'https://fixture.example/filings',
+    },
+  };
+}
+
+function build(input: {
+  offices?: BOffice[];
+  officeholders?: BOfficeholder[];
+  people?: BPerson[];
+  filings?: BFiling[];
+  elections?: BElection[];
+  pairs?: ReadonlySet<string>;
+}): ReturnType<typeof buildStatePersons> {
+  return buildStatePersons({
+    state: 'ZZ',
+    today: TODAY,
+    offices: input.offices ?? OFFICES,
+    officeholders: input.officeholders ?? [],
+    people: input.people ?? [],
+    filings: input.filings ?? [],
+    elections: input.elections ?? [],
+    pairs: input.pairs ?? new Set(),
+  });
+}
+
+const ANDREW_KEY = 'openstates:ocd-person/zz-andrew';
+const ANDREW = person(ANDREW_KEY, {
+  name: 'Andrew Fixture',
+  first_name: 'Andrew',
+  last_name: 'Fixture',
+});
+const ANDREW_HOLDS = holder(HOUSE, ANDREW_KEY);
+
+describe('buildStatePersons', () => {
+  it("an incumbent's filing merges into the officeholder key with role both", () => {
+    const persons = build({
+      officeholders: [ANDREW_HOLDS],
+      people: [ANDREW],
+      filings: [filing('zz-sos|andy', { first: 'Andy', last: 'Fixture' })],
+      elections: [election(HOUSE, '2026-08-04', { source_key: 'zz-e-1', kind: 'primary' })],
+      pairs: new Set(['andrew|andy']),
+    });
+    expect(persons).toEqual([
+      {
+        personKey: ANDREW_KEY,
+        role: 'both',
+        name: 'Andrew Fixture',
+        firstName: 'Andrew',
+        lastName: 'Fixture',
+        officeKey: HOUSE,
+        chamber: 'house',
+        district: 9,
+        raceKey: `${HOUSE}|2026-08-04|primary`,
+        electionKey: 'zz-e-1',
+        electionYear: 2026,
+      },
+    ]);
+  });
+
+  it("only state-house and state-senate offices of jurisdiction state:ZZ are covered; the district is the number of a tiger:sldl or tiger:sldu GEOID's last three digits (tiger:sldl:99009 gives 9) and null for any other form", () => {
+    const offices = [
+      ...OFFICES,
+      office('zz-county-1', { office_type_id: 'county-commission' }),
+      office('yy-state-house-1', {
+        office_type_id: 'state-house',
+        jurisdiction_key: 'state:YY',
+        district_key: 'tiger:sldl:98001',
+      }),
+      office('zz-state-house-a', { office_type_id: 'state-house', district_key: 'ocd:zz-house-a' }),
+    ];
+    const keys = [
+      'openstates:ocd-person/zz-1',
+      'openstates:ocd-person/zz-2',
+      'openstates:ocd-person/zz-3',
+      'openstates:ocd-person/zz-4',
+      'openstates:ocd-person/zz-5',
+    ];
+    const persons = build({
+      offices,
+      officeholders: [
+        holder(HOUSE, keys[0] ?? ''),
+        holder(SENATE, keys[1] ?? ''),
+        holder('zz-county-1', keys[2] ?? ''),
+        holder('yy-state-house-1', keys[3] ?? ''),
+        holder('zz-state-house-a', keys[4] ?? ''),
+      ],
+      people: keys.map((key) => person(key)),
+    });
+    expect(persons.map((p) => [p.personKey, p.chamber, p.district])).toEqual([
+      ['openstates:ocd-person/zz-1', 'house', 9],
+      ['openstates:ocd-person/zz-2', 'senate', 12],
+      ['openstates:ocd-person/zz-5', 'house', null],
+    ]);
+  });
+
+  it('a former holder (until set) or a holder with no people row makes no person', () => {
+    const persons = build({
+      officeholders: [
+        holder(HOUSE, ANDREW_KEY, { until: '2025-01-01' }),
+        holder(SENATE, 'openstates:ocd-person/zz-nobody'),
+      ],
+      people: [ANDREW],
+    });
+    expect(persons).toEqual([]);
+  });
+
+  it('a withdrawn or disqualified filing, or one whose election date is before today, makes no person', () => {
+    const persons = build({
+      filings: [
+        filing('zz-sos|w', { first: 'Wendy', last: 'Fixture' }, { status: 'withdrawn' }),
+        filing('zz-sos|d', { first: 'Dana', last: 'Fixture' }, { status: 'disqualified' }),
+        filing('zz-sos|p', { first: 'Paula', last: 'Fixture' }, { date: '2026-02-28' }),
+        filing('zz-sos|t', { first: 'Tess', last: 'Fixture' }, { date: TODAY }),
+        filing('zz-sos|o', { first: 'Omar', last: 'Fixture' }, { office: 'zz-county-1' }),
+        filing('zz-sos|n', { first: 'Nell', last: 'Fixture' }, { office: null }),
+      ],
+    });
+    expect(persons.map((p) => [p.personKey, p.role, p.electionYear])).toEqual([
+      ['filing:zz-sos|t', 'candidate', 2026],
+    ]);
+  });
+
+  it("a filing on an officeholder's office whose given name neither equals the officeholder's by nameKey nor is a listed nickname of it stays its own person, keyed filing:<filing key>", () => {
+    const persons = build({
+      officeholders: [ANDREW_HOLDS],
+      people: [ANDREW],
+      filings: [
+        filing('zz-sos|bob', { first: 'Bob', last: 'Fixture' }),
+        // Another office: never merged, even with the same name.
+        filing('zz-sos|senate', { first: 'Andrew', last: 'Fixture' }, { office: SENATE }),
+      ],
+      pairs: new Set(['robert|bob']),
+    });
+    expect(persons.map((p) => [p.personKey, p.role, p.name, p.chamber])).toEqual([
+      ['filing:zz-sos|bob', 'candidate', 'Bob Fixture', 'house'],
+      ['filing:zz-sos|senate', 'candidate', 'Andrew Fixture', 'senate'],
+      [ANDREW_KEY, 'officeholder', 'Andrew Fixture', 'house'],
+    ]);
+    // An accent or case difference is the same name by nameKey.
+    const accented = build({
+      officeholders: [ANDREW_HOLDS],
+      people: [ANDREW],
+      filings: [filing('zz-sos|andrew', { first: 'ANDRÉW', last: 'FIXTURE' })],
+    });
+    expect(accented.map((p) => [p.personKey, p.role])).toEqual([[ANDREW_KEY, 'both']]);
+  });
+
+  it('electionKey is the source_key of the one matching election row, and null when none or two match', () => {
+    const one = build({
+      filings: [filing('zz-sos|one', { first: 'Una', last: 'Fixture' }, { party: 'dem' })],
+      elections: [
+        election(HOUSE, '2026-08-04', { source_key: 'zz-e-dem', kind: 'primary', party: 'dem' }),
+        election(HOUSE, '2026-08-04', { source_key: 'zz-e-rep', kind: 'primary', party: 'rep' }),
+        election(HOUSE, '2026-11-03', { source_key: 'zz-e-gen', kind: 'general' }),
+      ],
+    });
+    expect(one.map((p) => p.electionKey)).toEqual(['zz-e-dem']);
+    const none = build({
+      filings: [filing('zz-sos|none', { first: 'Una', last: 'Fixture' })],
+      elections: [election(HOUSE, '2026-11-03', { source_key: 'zz-e-gen', kind: 'general' })],
+    });
+    expect(none.map((p) => [p.electionKey, p.raceKey])).toEqual([
+      [null, `${HOUSE}|2026-08-04|primary`],
+    ]);
+    const two = build({
+      filings: [filing('zz-sos|two', { first: 'Una', last: 'Fixture' })],
+      elections: [
+        election(HOUSE, '2026-08-04', { source_key: 'zz-e-a', kind: 'primary' }),
+        election(HOUSE, '2026-08-04', { source_key: 'zz-e-b', kind: 'primary' }),
+      ],
+    });
+    expect(two.map((p) => p.electionKey)).toEqual([null]);
+  });
+});
+
+describe('reading the inputs', () => {
+  const VERSION = '20260201T000000Z-full';
+
+  it("loadNicknamePairs reads the newest full bundle's aliases, and gives an empty set and found false with none published", async () => {
+    const bucket = createMemoryBucket();
+    const { ctx } = buildContext(bucket, '2026-03-01T12:00:00.000Z', 'fixture-state-inputs');
+    expect(await loadNicknamePairs(ctx)).toEqual({ pairs: new Set(), found: false });
+    await bucket.putBytes(
+      bucketKeys.bundleFile(VERSION, 'given_name_aliases.ndjson.gz'),
+      encodeNdjsonGz([
+        { source_key: 'andrew|andy', canonical: 'andrew', alias: 'andy', source: 'nicknames' },
+      ]),
+      'application/gzip',
+    );
+    await bucket.putBytes(
+      bucketKeys.pointer('full'),
+      Buffer.from(
+        JSON.stringify({
+          kind: 'full',
+          version: VERSION,
+          manifest: `bundles/${VERSION}/manifest.json`,
+          published_at: '2026-02-01T00:00:00.000Z',
+        }),
+      ),
+      'application/json',
+    );
+    expect(await loadNicknamePairs(ctx)).toEqual({ pairs: new Set(['andrew|andy']), found: true });
+  });
+
+  it('loadStatePersons reads stages 2, 4 and 8, never a facts file, and lists a stage with no output in missing', async () => {
+    const bucket = createMemoryBucket();
+    const { ctx } = buildContext(bucket, '2026-03-01T12:00:00.000Z', 'fixture-state-inputs');
+    const empty = await loadStatePersons(ctx, 'ZZ');
+    expect(empty).toEqual({ persons: [], missing: ['s02-known', 's04-expand', 's08-filings'] });
+
+    await writeStage(ctx, 's02-known', 'ZZ', {
+      offices: OFFICES,
+      officeholders: [ANDREW_HOLDS],
+      people: [ANDREW],
+    });
+    await writeStage(ctx, 's08-filings', 'ZZ', {
+      zz_sos: [filing('zz-sos|una', { first: 'Una', last: 'Fixture' })],
+      // A facts file holds other rows; reading it as filings would fail the schema.
+      zz_sos_facts: [{ not: 'a filing' }],
+    });
+    const read = await loadStatePersons(ctx, 'ZZ');
+    expect(read.missing).toEqual(['s04-expand']);
+    expect(read.persons.map((p) => [p.personKey, p.role, p.electionKey])).toEqual([
+      ['filing:zz-sos|una', 'candidate', null],
+      [ANDREW_KEY, 'officeholder', null],
+    ]);
+  });
+});
+
+describe('loadStateDonorTable', () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  function repoWith(text: string | null): string {
+    const root = mkdtempSync(join(tmpdir(), 'state-donors-'));
+    dirs.push(root);
+    if (text !== null) {
+      mkdirSync(join(root, 'data', 'funding', 'states', 'ZZ'), { recursive: true });
+      writeFileSync(join(root, 'data', 'funding', 'states', 'ZZ', 'donors.yaml'), text);
+    }
+    return root;
+  }
+
+  it("loadStateDonorTable returns null for a missing file, gives the SHA-256 of the file's bytes, and keeps reviewedOn null for a table without reviewed_on", () => {
+    expect(loadStateDonorTable(repoWith(null), 'ZZ')).toBeNull();
+
+    const draft = [
+      'state: ZZ',
+      'reviewed_on: null',
+      'donors:',
+      '  - key: "state:ZZ:fixture-builders-guild"',
+      '    name: Fixture Builders Guild',
+      '    spellings: [FIXTURE BUILDERS GUILD, Fixture Builders Guild PAC]',
+      '    decided_on: 2026-02-01',
+      '',
+    ].join('\n');
+    const table = loadStateDonorTable(repoWith(draft), 'ZZ');
+    expect(table).toEqual({
+      state: 'ZZ',
+      reviewedOn: null,
+      sha256: createHash('sha256').update(Buffer.from(draft, 'utf8')).digest('hex'),
+      donors: [
+        {
+          key: 'state:ZZ:fixture-builders-guild',
+          name: 'Fixture Builders Guild',
+          spellings: ['FIXTURE BUILDERS GUILD', 'Fixture Builders Guild PAC'],
+          decidedOn: '2026-02-01',
+          category: null,
+        },
+      ],
+    });
+
+    const reviewed = draft.replace('reviewed_on: null', 'reviewed_on: 2026-02-10');
+    expect(loadStateDonorTable(repoWith(reviewed), 'ZZ')?.reviewedOn).toBe('2026-02-10');
+  });
+
+  it('a table that fails its schema throws, and a state code that is not two letters is refused', () => {
+    expect(() => loadStateDonorTable(repoWith('state: ZZ\nreviewed_on: null\n'), 'ZZ')).toThrow();
+    expect(() => loadStateDonorTable(repoWith(null), '../ZZ')).toThrow();
+  });
+});

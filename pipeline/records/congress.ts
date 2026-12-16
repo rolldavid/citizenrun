@@ -1,10 +1,12 @@
 // Stage 13's Congress ingest, `s13-records-congress` (PIPE-records-congress steps 1 to 6): every
-// roll call and member vote of both chambers from the 118th Congress on, from Voteview, checked
+// roll call and member vote of both chambers from the 115th Congress on, from Voteview, checked
 // against the House Clerk's files and, when it answers, the Senate's; the measures, versions,
 // recorded votes and sponsors from GovInfo; the records method's classification, version map and
 // selection; and the voted texts of the selected measures in the text cache. Logs carry counts and
 // keys only, never a member, a bill's text or a quote.
+import type { Readable } from 'node:stream';
 import {
+  congressMeasureKey,
   congressMeasureTypeOf,
   measureVersionKey,
   parseMeasureKey,
@@ -18,8 +20,10 @@ import { versionMapKey, selectionKey } from '../lib/bucket.ts';
 import { loadParties, loadRecordsFiles, loadSources } from '../lib/data-files.ts';
 import type { PartiesFile, RecordsBodyEntry } from '../lib/data-files.ts';
 import { repoRoot } from '../lib/paths.ts';
+import { StageOutputMismatchError } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
-import { datasetEntry } from '../sources/dataset.ts';
+import { readZipSequential } from '../lib/zip-stream.ts';
+import { DatasetUnavailableError, datasetEntry } from '../sources/dataset.ts';
 import type { DatasetUse } from '../sources/dataset.ts';
 import {
   BillTextUnavailable,
@@ -27,8 +31,15 @@ import {
   loadBillText,
   sessionOfDate,
 } from '../sources/govinfo-text.ts';
-import { loadBillStatusGroup, newestSummary } from '../sources/govinfo.ts';
+import {
+  BillStatusShapeError,
+  billStatusZipUrl,
+  emptyBillStatusCounts,
+  newestSummary,
+  parseBillStatus,
+} from '../sources/govinfo.ts';
 import type { BillStatus } from '../sources/govinfo.ts';
+import { ensureNewestEdition } from '../sources/voteview-edition.ts';
 import { ClerkParseError, clerkUrl, fetchClerkRollCall } from '../sources/house-clerk.ts';
 import {
   SenateParseError,
@@ -57,7 +68,16 @@ import {
   talliesFromClerk,
   talliesFromPartyCodes,
 } from './congress-rows.ts';
+import { latestExecutiveOutput } from './executive-io.ts';
 import { loadLegislatorIds, loadPublishedPeopleKeys } from './inputs.ts';
+import {
+  FullBundleInvalidError,
+  FullBundleMissingError,
+  readPeopleFacts,
+} from './own-words-people.ts';
+import { labelVersionOf, selectByRules } from './select.ts';
+import { currentMembersOf, executiveMeasures, sponsoredOnly } from './select-sponsored.ts';
+import type { ExecutiveMeasureSelection, SponsorLink } from './select-sponsored.ts';
 import { readRecordsRows, writeIngestReport, writeRecordsRows, writeRecordsState } from './io.ts';
 import {
   ClerkCheckRowSchema,
@@ -99,10 +119,16 @@ const SCOPE = 'US';
 const BODIES = ['us-house', 'us-senate'] as const;
 type CongressBody = (typeof BODIES)[number];
 
-/** The window's start when a body's `window_from` is not known yet. */
-export const DEFAULT_WINDOW_FROM = '2023-01-01';
+/** The window's start when a body's `window_from` is not known yet: the 115th Congress's first day. */
+export const DEFAULT_WINDOW_FROM = '2017-01-03';
 /** A Clerk-checked roll call older than this is reused from the last good output. */
 export const RECHECK_DAYS = 14;
+/**
+ * The most cross-check requests per chamber in one run, newest roll calls first (D-1024). At the
+ * two-second pace both chambers' checks take at most 2 x 1,000 x 2 s, about 67 minutes, under the
+ * 90 minutes a nightly run allows them; the rest wait for the next run.
+ */
+export const CONGRESS_NEW_CHECKS_PER_RUN = 1000;
 
 const MOTION_MAX = 1000;
 const QUESTION_MAX = 300;
@@ -123,13 +149,16 @@ const COUNT_NAMES = [
   'clerk_disagreements',
   'clerk_missing_member',
   'clerk_parse_error',
+  'clerk_pending',
   'senate_lis_ok',
+  'senate_lis_pending',
   'senate_parse_error',
   'lis_unmapped',
   'measures',
   'versions',
   'texts_fetched',
   'text_missing',
+  'version_invalid',
   'measure_from_clerk',
   'measure_from_billstatus',
   'billstatus_missing',
@@ -138,6 +167,10 @@ const COUNT_NAMES = [
   'member_no_bioguide',
   'voteview_tally_differs',
   'selected_measures',
+  'selected_sponsorship',
+  'selected_executive',
+  'selected_no_version',
+  'measures_unvoted',
   'result_unread',
   'window_from_unknown',
 ] as const;
@@ -309,29 +342,53 @@ async function readPreviousVotes(
   return out;
 }
 
+/** The highest roll number Voteview carries this run for each chamber's session, by `chamber|congress|session`. */
+function voteviewHighest(working: ReadonlyMap<string, Working>): Map<string, number> {
+  const highest = new Map<string, number>();
+  for (const key of working.keys()) {
+    const parsed = parseRollCallKey(key);
+    if (parsed === null || parsed.source !== 'congress') continue;
+    const id = `${parsed.chamber}|${String(parsed.congress)}|${String(parsed.session)}`;
+    if (parsed.number > (highest.get(id) ?? 0)) highest.set(id, parsed.number);
+  }
+  return highest;
+}
+
 /**
- * Adds to `working` each previous roll call whose row came from the Clerk or the Senate, whose
- * key Voteview does not carry this run and whose session is the current one, with its previous
- * member votes. Returns the keys it added.
+ * Adds to `working` each previous roll call whose row came from the Clerk or the Senate and whose
+ * key Voteview does not carry this run, with its previous member votes, when Voteview has not
+ * reached it yet: its session is the current one, or its number is above the highest Voteview
+ * carries for its chamber's session (the last votes of a session or a Congress that Voteview has
+ * not issued by the time the next one starts). A roll call of an earlier session below that
+ * highest number is one Voteview has passed over, and goes with Voteview's file. Returns the keys
+ * it added.
  */
 async function carrySameDay(
   ctx: RunContext,
   working: Map<string, Working>,
   previous: Previous,
+  congresses: readonly number[],
 ): Promise<Set<string>> {
-  const congress = currentCongress(ctx.today);
-  const session = Number(ctx.today.slice(0, 4)) > 1787 + 2 * congress ? 2 : 1;
-  const keep = new Map<string, { row: RecordsRollCallRow; number: number }>();
+  const current = sessionOfToday(ctx.today);
+  const highest = voteviewHighest(working);
+  const keep = new Map<
+    string,
+    { row: RecordsRollCallRow; congress: number; session: 1 | 2; number: number }
+  >();
   for (const [key, row] of previous.rollCalls) {
     if (working.has(key)) continue;
     if (row.cross_check !== 'clerk' && row.cross_check !== 'senate_lis') continue;
     const parsed = parseRollCallKey(key);
     if (parsed === null || parsed.source !== 'congress') continue;
-    if (parsed.congress !== congress || parsed.session !== session) continue;
-    keep.set(key, { row, number: parsed.number });
+    if (!congresses.includes(parsed.congress)) continue;
+    const session = parsed.session === 2 ? 2 : 1;
+    const isCurrent = parsed.congress === current.congress && session === current.session;
+    const id = `${parsed.chamber}|${String(parsed.congress)}|${String(session)}`;
+    if (!isCurrent && parsed.number <= (highest.get(id) ?? 0)) continue;
+    keep.set(key, { row, congress: parsed.congress, session, number: parsed.number });
   }
   const votes = await readPreviousVotes(ctx, new Set(keep.keys()));
-  for (const [key, { row, number }] of keep) {
+  for (const [key, { row, congress, session, number }] of keep) {
     working.set(key, {
       row: ingestFields(row),
       body: row.body_key === 'us-senate' ? 'us-senate' : 'us-house',
@@ -345,6 +402,12 @@ async function carrySameDay(
   return new Set(keep.keys());
 }
 
+/** The Congress and session of a day: session 1 in the Congress's first year, 2 after. */
+function sessionOfToday(today: string): { congress: number; session: 1 | 2 } {
+  const congress = currentCongress(today);
+  return { congress, session: Number(today.slice(0, 4)) > 1787 + 2 * congress ? 2 : 1 };
+}
+
 function failedCheck(name: string, detail: string): StageResult {
   return { files: [], checks: [{ name, passed: false, detail }], datasets: {} };
 }
@@ -354,8 +417,15 @@ function failedCheck(name: string, detail: string): StageResult {
  * PIPE-records-select) as a parameter. The version maps and selections of `us-house` and
  * `us-senate` are written by `afterCommit`, after `_meta.json`.
  */
-export function createRecordsCongressStage(method: RecordsMethod): StageModule {
+export function createRecordsCongressStage(
+  method: RecordsMethod,
+  options: { readonly newChecksPerRun?: number } = {},
+): StageModule {
   const pending = new Map<string, MethodState>();
+  const checksPerRun = options.newChecksPerRun ?? CONGRESS_NEW_CHECKS_PER_RUN;
+  if (!Number.isSafeInteger(checksPerRun) || checksPerRun < 0) {
+    throw new RangeError('newChecksPerRun must be a whole number of 0 or more');
+  }
 
   async function run(ctx: RunContext, state: string, opts: StageOptions): Promise<StageResult> {
     pending.delete(state);
@@ -417,8 +487,9 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
     }
 
     // D-945: a roll call read the same day from the Clerk or the Senate that Voteview does not
-    // carry yet is kept while its session is current; Voteview's row replaces it once issued.
-    const carried = await carrySameDay(ctx, working, previous);
+    // carry yet is kept until Voteview issues it, across a session's or a Congress's end too;
+    // Voteview's row replaces it once issued.
+    const carried = await carrySameDay(ctx, working, previous, congresses);
     if (carried.size > 0) ctx.log.info('records.same_day_kept', { rollCalls: carried.size });
 
     // The roll-call shrink gate, before any per-roll-call request.
@@ -438,9 +509,12 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
     }
 
     // The Clerk's cross-check of every House roll call.
-    const clerkChecks = await crossCheckHouse(ctx, working, previous, parties, counts, now);
+    const clerkChecks = await crossCheckHouse(ctx, working, previous, parties, counts, {
+      now,
+      cap: checksPerRun,
+    });
     const fallbacks = new Set<RecordsIngestReport['fallbacks'][number]>();
-    if (clerkChecks.some((row) => row.status === 'deferred')) fallbacks.add('clerk_deferred');
+    if (counts.get('clerk_deferred', 'us-house') > 0) fallbacks.add('clerk_deferred');
 
     // The Senate.
     const senate = await crossCheckSenate(
@@ -449,6 +523,7 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
       previous,
       legislators.bioguideByLis,
       counts,
+      checksPerRun,
     );
     if (senate.status !== 'ok') fallbacks.add('senate_voteview_only');
     for (const item of working.values()) {
@@ -462,8 +537,20 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
       item.row = { ...item.row, party_tallies: tallies };
     }
 
-    // Measures, versions, recorded votes and sponsors.
-    const statuses = await loadStatuses(ctx, working, counts, datasets);
+    // Rules 6 and 7's inputs (PIPE-records-select): the current members of the newest published
+    // full bundle and the scope's latest executive output; either missing selects nothing by it.
+    const currentMembers = await readCurrentMembers(ctx, records.bodies);
+    const executive = await readExecutiveMeasures(ctx);
+
+    // Measures, versions, recorded votes and sponsors: every measure of the window's BILLSTATUS
+    // files is read, with its sponsors (PIPE-records-congress step 5).
+    const { statuses, introduced } = await loadWindowStatuses(ctx, {
+      working,
+      wanted: new Set(executive.map((entry) => entry.measureKey)),
+      windowFrom,
+      counts,
+      datasets,
+    });
     reassignFromBillStatus(working, statuses, counts);
     const measures = new Map<string, RecordsMeasureRow>();
     const versions = new Map<string, VersionRow>();
@@ -489,10 +576,12 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
         measure_title: status === null ? null : cleanText(status.title, TITLE_MAX),
       };
     }
-    for (const key of [...named].sort()) {
+    /** The measure, version, recorded-vote and sponsor rows of one measure the run keeps. */
+    const addMeasure = async (key: string): Promise<void> => {
       const status = statuses.get(key);
       const parsed = parseMeasureKey(key);
-      if (status === undefined || parsed === null || parsed.source !== 'congress') continue;
+      if (status === undefined || parsed === null || parsed.source !== 'congress') return;
+      if (measures.has(key)) return;
       const body = bodyOfMeasureType(parsed.type);
       const summary = newestSummary(status);
       const summarySha =
@@ -555,10 +644,12 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
           role: sponsor.role,
         });
       }
-    }
+    };
+    for (const key of [...named].sort()) await addMeasure(key);
 
     // The records method, body by body.
     const decided: RecordsRollCallRow[] = [];
+    const voted: SelectionRow[] = [];
     const methodState: MethodState = { versionMaps: new Map(), selections: new Map() };
     const selectedVersions = new Map<string, { session: 1 | 2 }>();
     for (const body of BODIES) {
@@ -583,8 +674,8 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
       const rows = method.decide({ bodyKey: body, rollCalls: classified, versionMap });
       const selection = method.select({ bodyKey: body, tier: 'congress', rollCalls: rows });
       appendAll(decided, rows);
+      appendAll(voted, selection);
       methodState.versionMaps.set(body, versionMap);
-      methodState.selections.set(body, selection);
       const selected = new Set(
         selection.filter((row) => row.selected).map((row) => row.measure_key),
       );
@@ -599,6 +690,70 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
         }
       }
     }
+
+    // Rules 6 and 7 after rules 1 to 5: each new measure's rows, and the text its rule labels.
+    const sponsorLinks: SponsorLink[] = [];
+    for (const status of statuses.values()) {
+      for (const sponsor of status.sponsors) {
+        sponsorLinks.push({
+          measure_key: status.measureKey,
+          person_key: `bioguide:${sponsor.bioguide}`,
+          role: sponsor.role,
+        });
+      }
+    }
+    const sponsored = BODIES.flatMap((body) =>
+      sponsoredOnly({
+        measures: [...introduced.entries()]
+          .filter(([key]) => bodyOfMeasureKey(key) === body)
+          .map(([measureKey, introducedOn]) => ({ measureKey, introducedOn })),
+        rollCallMeasureKeys: named,
+        sponsors: sponsorLinks,
+        currentMembers: currentMembers ?? new Map(),
+        windowFrom: windowFrom.get(body) ?? DEFAULT_WINDOW_FROM,
+      }),
+    );
+    const ruled = selectByRules({
+      bodies: records.bodies.filter((entry) => (BODIES as readonly string[]).includes(entry.key)),
+      voted,
+      sponsored,
+      executive,
+      bodyOfMeasure: bodyOfMeasureKey,
+    });
+    for (const body of BODIES) {
+      methodState.selections.set(
+        body,
+        ruled.rows.filter((row) => row.body_key === body),
+      );
+    }
+    for (const entry of ruled.selected) {
+      if (entry.versionHint === 'voted') continue;
+      const body = entry.bodyKey as CongressBody;
+      if (!statuses.has(entry.measureKey)) {
+        counts.add('billstatus_missing', body);
+        continue;
+      }
+      await addMeasure(entry.measureKey);
+      counts.add(
+        entry.reason === 'sponsorship' ? 'selected_sponsorship' : 'selected_executive',
+        body,
+      );
+      if (!named.has(entry.measureKey)) counts.add('measures_unvoted', body);
+      const own = [...versions.values()].filter((row) => row.measure_key === entry.measureKey);
+      const versionKey = labelVersionOf(own, entry.measureKey, entry.versionHint);
+      const version = versionKey === null ? undefined : versions.get(versionKey);
+      if (versionKey === null || version === undefined) {
+        counts.add('selected_no_version', body);
+        continue;
+      }
+      if (!selectedVersions.has(versionKey)) {
+        selectedVersions.set(versionKey, {
+          session: labelSession(own, introduced.get(entry.measureKey) ?? null),
+        });
+      }
+    }
+    if (ruled.unplaced > 0)
+      ctx.log.warn('records.selection_unplaced', { measures: ruled.unplaced });
 
     // The voted texts of the selected measures.
     for (const [versionKey, { session }] of [...selectedVersions.entries()].sort(([a], [b]) =>
@@ -633,12 +788,11 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
         crsSummary: status === undefined ? null : newestSummary(status),
         labelBlockChars: method.labelBlockChars(),
       });
-      for (const unit of label.units) {
-        if (!opts.dryRun) await storeText(ctx.bucket, unit.text);
-      }
       const one = label.units.length === 1 ? label.units[0] : undefined;
       const many = label.units.length > 1;
-      versions.set(versionKey, {
+      // A version row its schema refuses fails alone: it keeps no text, as one whose text could
+      // not be read, and is counted and logged by key, so the other versions and the run go on.
+      const checked = RecordsVersionRowSchema.safeParse({
         ...version,
         raw_sha256: text.rawSha256,
         full_text_sha256: text.textSha256,
@@ -650,6 +804,22 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
         units_from_summary: label.unitsFromSummary,
         code_half: label.codeHalf,
       });
+      if (!checked.success) {
+        counts.add('version_invalid', body);
+        ctx.log.warn('records.version_invalid', {
+          stage: STAGE_ID,
+          versionKey,
+          units: label.units.length,
+          issues: checked.error.issues
+            .slice(0, 5)
+            .map((issue) => `${issue.path.join('.')} ${issue.code}`),
+        });
+        continue;
+      }
+      for (const unit of label.units) {
+        if (!opts.dryRun) await storeText(ctx.bucket, unit.text);
+      }
+      versions.set(versionKey, checked.data);
     }
     for (const body of BODIES) {
       const map = methodState.versionMaps.get(body) ?? [];
@@ -946,15 +1116,98 @@ function congressCountRows(
   return rows;
 }
 
-/** The Clerk's file for every House roll call, reusing old checks. */
+/** A roll call to cross-check, by the fields that order it. */
+export type CheckCandidate = {
+  readonly key: string;
+  readonly date: string;
+  readonly congress: number;
+  readonly session: number;
+  readonly number: number;
+};
+
+/** Which roll calls reuse their last check, which are checked this run and which wait. */
+export type CrossCheckPlan<T> = {
+  readonly reuse: readonly T[];
+  /** Newest first: by vote date, then Congress, session and roll number, all descending. */
+  readonly fetch: readonly T[];
+  /** The roll calls past the cap, newest first; a later run checks them (D-1024). */
+  readonly pending: readonly T[];
+};
+
+function newestFirst(a: CheckCandidate, b: CheckCandidate): number {
+  if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+  if (a.congress !== b.congress) return b.congress - a.congress;
+  if (a.session !== b.session) return b.session - a.session;
+  if (a.number !== b.number) return b.number - a.number;
+  return a.key < b.key ? 1 : a.key > b.key ? -1 : 0;
+}
+
+/**
+ * Splits a chamber's roll calls: those `reusable` says keep their last check; the rest, newest
+ * first, of which the first `cap` are checked this run and the others wait for a later one.
+ */
+export function planCrossChecks<T extends CheckCandidate>(
+  items: readonly T[],
+  reusable: (item: T) => boolean,
+  cap: number,
+): CrossCheckPlan<T> {
+  if (!Number.isSafeInteger(cap) || cap < 0) {
+    throw new RangeError('the cap must be a whole number of 0 or more');
+  }
+  const reuse: T[] = [];
+  const rest: T[] = [];
+  for (const item of items) {
+    if (reusable(item)) reuse.push(item);
+    else rest.push(item);
+  }
+  rest.sort(newestFirst);
+  return { reuse, fetch: rest.slice(0, cap), pending: rest.slice(cap) };
+}
+
+function candidate(item: Working): CheckCandidate & { readonly item: Working } {
+  return {
+    key: item.row.source_key,
+    date: item.row.vote_date,
+    congress: item.congress,
+    session: item.session,
+    number: item.number,
+    item,
+  };
+}
+
+/** One line with the roll calls left for a later run, by Congress; counts only. */
+function logPending(
+  ctx: RunContext,
+  body: CongressBody,
+  pending: readonly { readonly congress: number }[],
+): void {
+  if (pending.length === 0) return;
+  const byCongress: Record<string, number> = {};
+  for (const item of pending) {
+    const name = `c${String(item.congress)}`;
+    byCongress[name] = (byCongress[name] ?? 0) + 1;
+  }
+  ctx.log.info('records.cross_checks_pending', {
+    chamber: body === 'us-house' ? 'house' : 'senate',
+    pending: pending.length,
+    ...byCongress,
+  });
+}
+
+/**
+ * The Clerk's file for each House roll call, reusing old checks; at most `cap` requests, newest
+ * roll calls first. A roll call past the cap is written `deferred` with no fetch time, as one the
+ * host deferred is, and counted `clerk_pending`.
+ */
 async function crossCheckHouse(
   ctx: RunContext,
   working: Map<string, Working>,
   previous: Previous,
   parties: PartiesFile,
   counts: BodyCounts,
-  now: string,
+  run: { readonly now: string; readonly cap: number },
 ): Promise<ClerkCheckRow[]> {
+  const { now } = run;
   const house = byKey(
     [...working.values()].filter((item) => item.body === 'us-house'),
     (item) => item.row.source_key,
@@ -972,20 +1225,42 @@ async function crossCheckHouse(
     }
   }
   const previousVotes = await readPreviousVotes(ctx, reusable);
+  const plan = planCrossChecks(
+    house.map(candidate),
+    ({ key }) =>
+      reusable.has(key) &&
+      previous.clerkChecks.has(key) &&
+      previous.rollCalls.has(key) &&
+      previousVotes.has(key),
+    run.cap,
+  );
   const checks: ClerkCheckRow[] = [];
-  let stopped: 'refused' | 'deferred' | null = null;
-  for (const item of house) {
+  for (const { item } of plan.reuse) {
     const key = item.row.source_key;
     const check = previous.clerkChecks.get(key);
     const before = previous.rollCalls.get(key);
     const votes = previousVotes.get(key);
-    if (reusable.has(key) && check !== undefined && before !== undefined && votes !== undefined) {
-      item.row = ingestFields(before);
-      item.votes = votes;
-      checks.push(check);
-      counts.add('clerk_ok', item.body);
-      continue;
-    }
+    if (check === undefined || before === undefined || votes === undefined) continue;
+    item.row = ingestFields(before);
+    item.votes = votes;
+    checks.push(check);
+    counts.add('clerk_ok', item.body);
+  }
+  for (const { item } of plan.pending) {
+    checks.push({
+      roll_call_key: item.row.source_key,
+      status: 'deferred',
+      xml_sha256: null,
+      disagreements: 0,
+      missing_members: 0,
+      fetched_at: null,
+    });
+    counts.add('clerk_pending', item.body);
+  }
+  logPending(ctx, 'us-house', plan.pending);
+  let stopped: 'refused' | 'deferred' | null = null;
+  for (const { item } of plan.fetch) {
+    const key = item.row.source_key;
     const base = { roll_call_key: key, xml_sha256: null, disagreements: 0, missing_members: 0 };
     if (stopped !== null) {
       checks.push({ ...base, status: stopped, fetched_at: null });
@@ -1093,13 +1368,18 @@ function newestSenateKey(working: ReadonlyMap<string, Working>): string | null {
   return best === null ? null : best.row.source_key;
 }
 
-/** The Senate probe, then each Senate roll call's file when the probe answered. */
+/**
+ * The Senate probe, then, when it answered, each Senate roll call's file: old checks reused, at
+ * most `cap` requests, newest roll calls first; the rest are counted `senate_lis_pending` and stay
+ * Voteview's until a later run checks them.
+ */
 async function crossCheckSenate(
   ctx: RunContext,
   working: Map<string, Working>,
   previous: Previous,
   bioguideByLis: ReadonlyMap<string, string>,
   counts: BodyCounts,
+  cap: number,
 ): Promise<SenateProbe | { status: 'not_tried'; httpStatus: null; xmlSha256: null }> {
   const newest = newestSenateKey(working);
   if (newest === null) {
@@ -1125,17 +1405,24 @@ async function crossCheckSenate(
     }
   }
   const previousVotes = await readPreviousVotes(ctx, reusable);
+  const plan = planCrossChecks(
+    senate.map(candidate),
+    ({ key }) => reusable.has(key) && previous.rollCalls.has(key) && previousVotes.has(key),
+    cap,
+  );
+  for (const { item } of plan.reuse) {
+    const before = previous.rollCalls.get(item.row.source_key);
+    const votes = previousVotes.get(item.row.source_key);
+    if (before === undefined || votes === undefined) continue;
+    item.row = ingestFields(before);
+    item.votes = votes;
+    counts.add('senate_lis_ok', item.body);
+  }
+  counts.add('senate_lis_pending', 'us-senate', plan.pending.length);
+  logPending(ctx, 'us-senate', plan.pending);
   let refused = false;
-  for (const item of senate) {
+  for (const { item } of plan.fetch) {
     const key = item.row.source_key;
-    const before = previous.rollCalls.get(key);
-    const votes = previousVotes.get(key);
-    if (reusable.has(key) && before !== undefined && votes !== undefined) {
-      item.row = ingestFields(before);
-      item.votes = votes;
-      counts.add('senate_lis_ok', item.body);
-      continue;
-    }
     if (refused) continue;
     let fetched;
     try {
@@ -1181,47 +1468,196 @@ async function crossCheckSenate(
   return probe;
 }
 
-/** BILLSTATUS for every measure a roll call names, by Congress and type. */
-async function loadStatuses(
+/** Every BILLSTATUS type zip GovInfo publishes for a Congress. */
+const STATUS_TYPES: readonly CongressMeasureType[] = [
+  'hr',
+  's',
+  'hjres',
+  'sjres',
+  'hconres',
+  'sconres',
+  'hres',
+  'sres',
+];
+/** One type's status zip stays under this (the status reader's own limit). */
+const BILLSTATUS_ZIP_MAX_BYTES = 200_000_000;
+const BILLSTATUS_DATASET = 'govinfo-billstatus';
+/** A status file of a type zip: `BILLSTATUS-<congress><type><number>.xml`. */
+const STATUS_ENTRY = /^BILLSTATUS-(\d+)([a-z]+?)(\d+)\.xml$/u;
+
+/**
+ * The day a status file says its measure was introduced: the bill's own `introducedDate`, which
+ * the file lists among the bill's first fields, before any nested section that could hold
+ * another; null when it has none.
+ */
+export function introducedDateOf(xml: string): string | null {
+  const end = xml.search(/<(committees|relatedBills|actions|sponsors|cosponsors)\b/u);
+  const head = end === -1 ? xml : xml.slice(0, end);
+  return /<introducedDate>\s*(\d{4}-\d{2}-\d{2})/u.exec(head)?.[1] ?? null;
+}
+
+async function readText(body: Readable): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of body) chunks.push(Buffer.from(chunk as Uint8Array));
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+type WindowStatuses = {
+  readonly statuses: Map<string, BillStatus>;
+  /** Each kept measure's introduction day from its status file (null when it gives none). */
+  readonly introduced: Map<string, string | null>;
+};
+
+/**
+ * PIPE-records-congress step 5: every status file of every type zip of the window's Congresses
+ * (and of any Congress a roll call or an executive measure names), read whole
+ * through PIPE-fetch (class `dataset`), conditional on the newest stored edition. A measure a roll
+ * call names or `wanted` lists is always parsed; any other is parsed when introduced on or after
+ * its body's window start, else passed over. A wanted file the zip lacks is counted
+ * `billstatus_missing`; a file that fails its shape `billstatus_shape`.
+ */
+async function loadWindowStatuses(
   ctx: RunContext,
-  working: ReadonlyMap<string, Working>,
-  counts: BodyCounts,
-  datasets: Record<string, DatasetUse>,
-): Promise<Map<string, BillStatus>> {
-  const groups = new Map<
-    string,
-    { congress: number; type: CongressMeasureType; numbers: Set<number> }
-  >();
-  for (const item of working.values()) {
-    const parsed = item.row.measure_key === null ? null : parseMeasureKey(item.row.measure_key);
-    if (parsed === null || parsed.source !== 'congress') continue;
+  i: {
+    readonly working: ReadonlyMap<string, Working>;
+    readonly wanted: ReadonlySet<string>;
+    readonly windowFrom: ReadonlyMap<CongressBody, string>;
+    readonly counts: BodyCounts;
+    readonly datasets: Record<string, DatasetUse>;
+  },
+): Promise<WindowStatuses> {
+  const named = new Map<string, Set<number>>();
+  const congresses = new Set(congressesInWindow(ctx.today));
+  const want = (key: string | null): void => {
+    const parsed = key === null ? null : parseMeasureKey(key);
+    if (parsed === null || parsed.source !== 'congress') return;
+    congresses.add(parsed.congress);
     const id = `${String(parsed.congress)}-${parsed.type}`;
-    const group = groups.get(id) ?? {
-      congress: parsed.congress,
-      type: parsed.type,
-      numbers: new Set(),
-    };
-    group.numbers.add(parsed.number);
-    groups.set(id, group);
-  }
-  const out = new Map<string, BillStatus>();
-  for (const id of [...groups.keys()].sort()) {
-    const group = groups.get(id);
-    if (group === undefined) continue;
-    const loaded = await loadBillStatusGroup(ctx, group.congress, group.type, group.numbers);
-    const body = bodyOfMeasureType(group.type);
-    counts.add('billstatus_missing', body, loaded.counts.missing);
-    counts.add('billstatus_shape', body, loaded.counts.billstatus_shape);
-    if (loaded.edition !== null) {
-      datasets[`govinfo-billstatus:${id}`] = datasetEntry(
+    const set = named.get(id) ?? new Set<number>();
+    set.add(parsed.number);
+    named.set(id, set);
+  };
+  for (const item of i.working.values()) want(item.row.measure_key);
+  for (const key of i.wanted) want(key);
+  const statuses = new Map<string, BillStatus>();
+  const introduced = new Map<string, string | null>();
+  for (const congress of [...congresses].sort((a, b) => a - b)) {
+    for (const type of STATUS_TYPES) {
+      const id = `${String(congress)}-${type}`;
+      const body = bodyOfMeasureType(type);
+      const from = i.windowFrom.get(body) ?? DEFAULT_WINDOW_FROM;
+      const wanted = named.get(id) ?? new Set<number>();
+      const got = await ensureNewestEdition(ctx, {
+        dataset: BILLSTATUS_DATASET,
+        file: `BILLSTATUS-${id}.zip`,
+        url: billStatusZipUrl(congress, type),
+        maxBytes: BILLSTATUS_ZIP_MAX_BYTES,
+      });
+      if (got.kind === 'not_found') {
+        i.counts.add('billstatus_missing', body, wanted.size);
+        continue;
+      }
+      i.datasets[`${BILLSTATUS_DATASET}:${id}`] = datasetEntry(
         ctx,
-        'govinfo-billstatus',
-        loaded.edition,
+        BILLSTATUS_DATASET,
+        got.edition,
       );
+      const stored = await ctx.bucket.getStream(got.key);
+      if (stored === null) throw new DatasetUnavailableError(BILLSTATUS_DATASET, 'not_stored');
+      const found = new Set<number>();
+      const parseCounts = emptyBillStatusCounts();
+      await readZipSequential(stored.body, async (name, open) => {
+        const match = STATUS_ENTRY.exec(name.split('/').pop() ?? name);
+        if (match === null || Number(match[1]) !== congress || match[2] !== type) return 'skip';
+        const number = Number(match[3]);
+        let measureKey: string;
+        try {
+          measureKey = congressMeasureKey(congress, type, number);
+        } catch (error) {
+          if (!(error instanceof RangeError)) throw error;
+          return 'skip';
+        }
+        const xml = await readText(open());
+        const introducedOn = introducedDateOf(xml);
+        const isWanted = wanted.has(number);
+        if (isWanted) found.add(number);
+        if (!isWanted && (introducedOn === null || introducedOn < from)) return 'consume';
+        try {
+          statuses.set(measureKey, parseBillStatus(xml, measureKey, parseCounts));
+          introduced.set(measureKey, introducedOn);
+        } catch (error) {
+          if (!(error instanceof BillStatusShapeError)) throw error;
+          i.counts.add('billstatus_shape', body);
+        }
+        return 'consume';
+      });
+      i.counts.add('billstatus_missing', body, wanted.size - found.size);
     }
-    for (const [key, status] of loaded.statuses) out.set(key, status);
   }
-  return out;
+  return { statuses, introduced };
+}
+
+/** The Congress body of a `congress:` measure key; null for any other key. */
+function bodyOfMeasureKey(key: string): CongressBody | null {
+  const parsed = parseMeasureKey(key);
+  return parsed === null || parsed.source !== 'congress' ? null : bodyOfMeasureType(parsed.type);
+}
+
+/**
+ * The session a rule 6 or 7 text is fetched under when its version is undated (an enrolled text):
+ * that of the measure's newest dated version, else of its introduction, else the first.
+ */
+function labelSession(own: readonly VersionRow[], introducedOn: string | null): 1 | 2 {
+  const parsed = own[0] === undefined ? null : parseMeasureKey(own[0].measure_key);
+  if (parsed === null || parsed.source !== 'congress') return 1;
+  const dated = own
+    .map((row) => row.version_date)
+    .filter((date): date is string => date !== null)
+    .sort();
+  const day = dated.at(-1) ?? introducedOn;
+  return day === null ? 1 : sessionOfDate(parsed.congress, day);
+}
+
+/**
+ * Person key to body key for the Congress bodies, from the newest published full bundle; null,
+ * with one warning, when it is absent or unreadable (rule 6 then selects nothing).
+ */
+async function readCurrentMembers(
+  ctx: RunContext,
+  bodies: readonly RecordsBodyEntry[],
+): Promise<Map<string, string> | null> {
+  try {
+    const facts = await readPeopleFacts(ctx);
+    return currentMembersOf(
+      facts,
+      bodies.filter((body) => (BODIES as readonly string[]).includes(body.key)),
+    );
+  } catch (error) {
+    if (!(error instanceof FullBundleMissingError) && !(error instanceof FullBundleInvalidError)) {
+      throw error;
+    }
+    ctx.log.warn('records.current_members_unknown', { scope: SCOPE });
+    return null;
+  }
+}
+
+/**
+ * Rule 7's measures of the scope's latest complete executive output; none, with one warning, when
+ * the scope has no output or it differs from its `_meta.json`.
+ */
+async function readExecutiveMeasures(ctx: RunContext): Promise<ExecutiveMeasureSelection[]> {
+  try {
+    const output = await latestExecutiveOutput(ctx, SCOPE);
+    if (output === null) {
+      ctx.log.info('records.executive_output_missing', { scope: SCOPE });
+      return [];
+    }
+    return executiveMeasures(output, SCOPE);
+  } catch (error) {
+    if (!(error instanceof StageOutputMismatchError)) throw error;
+    ctx.log.warn('records.executive_output_unreadable', { scope: SCOPE });
+    return [];
+  }
 }
 
 /**

@@ -6,6 +6,10 @@
 # election or a filing (D-318). The sections on precinct clubs and on the county committee's members
 # (§§ 7-9-30 to 7-9-60) were repealed by 2010 Act No. 245, section 6, so the code names no precinct
 # seat. The block holds two offices: the chairman and the state committee member.
+# Statute pass (D-942): Chapter 9 fixes no day on which either office's term begins (§ 7-9-90 counts
+# the state committee member's two years from the election, at a convention whose date the party's
+# committees set, §§ 7-9-70 and 7-9-100) and states no qualification for either office (§ 7-9-20
+# qualifies party members and primary voters), so neither entry has term_start or eligibility rows.
 schema_version: 1
 state: SC
 party_committee:

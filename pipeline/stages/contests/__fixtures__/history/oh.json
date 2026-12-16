@@ -1,0 +1,31 @@
+{
+  "state": "OH",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2022,2024],
+  "groups": 1264,
+  "years": {"2022":{"groups":419,"placed":184},"2024":{"groups":845,"placed":456}},
+  "unplaced": {"local":{"no_rule":382},"court_district":{"no_rule":66},"ballot":{"no_rule":176}},
+  "families": [
+    {"source":"medsl","year":2024,"kind":"general","office_text":"PROSECUTING ATTORNEY","district_text":null,"jurisdiction_text":"ADAMS","county_fips":"39001","class":"local","groups":88,"key":"OH|census:172239|district-attorney|all"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"SHERIFF","district_text":null,"jurisdiction_text":"ADAMS","county_fips":"39001","class":"local","groups":87,"key":"OH|census:172239|sheriff|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY AUDITOR","district_text":null,"jurisdiction_text":"ADAMS","county_fips":"39001","class":"local","groups":86,"key":"OH|census:172239|county-clerk|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY COMMISSIONER","district_text":null,"jurisdiction_text":"ADAMS","county_fips":"39001","class":"local","groups":86,"key":"OH|census:172239|county-commission|all"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"COUNTY COMMISSIONER TERM COMMENCING 01/02/2025","district_text":null,"jurisdiction_text":"ADAMS","county_fips":"39001","class":"local","groups":86,"key":"OH|census:172239|county-commission|all"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"COUNTY COMMISSIONER TERM COMMENCING 01/03/2025","district_text":null,"jurisdiction_text":"ADAMS","county_fips":"39001","class":"local","groups":86,"key":"OH|census:172239|county-commission|all"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"COUNTY TREASURER","district_text":null,"jurisdiction_text":"ADAMS","county_fips":"39001","class":"local","groups":86,"key":"OH|census:172239|county-treasurer|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY COUNCIL","district_text":"001","jurisdiction_text":"CUYAHOGA","county_fips":"39035","class":"local","groups":19,"key":"OH|census:172248|county-commission|001"},
+    {"source":"medsl","year":2024,"kind":"special","office_text":"COUNTY AUDITOR UNEXPIRED TERM ENDING 03/07/2027","district_text":null,"jurisdiction_text":"BUTLER","county_fips":"39017","class":"local","groups":7,"key":"OH|census:172244|county-clerk|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY COMMISSIONER UNEXPIRED TERM ENDING 01/02/2025","district_text":null,"jurisdiction_text":"PAULDING","county_fips":"39125","class":"local","groups":3,"key":"OH|census:172269|county-commission|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY COMMISSIONER UNEXPIRED TERM ENDING 01/01/2025","district_text":null,"jurisdiction_text":"HARRISON","county_fips":"39067","class":"local","groups":2,"key":"OH|census:172255|county-commission|all"},
+    {"source":"medsl","year":2024,"kind":"special","office_text":"COUNTY COMMISSIONER UNEXPIRED TERM ENDING 12/31/2026","district_text":null,"jurisdiction_text":"HENRY","county_fips":"39069","class":"local","groups":2,"key":"OH|census:172256|county-commission|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY EXECUTIVE","district_text":null,"jurisdiction_text":"CUYAHOGA","county_fips":"39035","class":"local","groups":2,"key":"OH|census:172248|county-executive|all"}
+  ],
+  "units": [
+    {"key":"census:172239","kind":"county","name":"Adams County","county_geoids":["39001"],"active":true},
+    {"key":"census:172244","kind":"county","name":"Butler County","county_geoids":["39017"],"active":true},
+    {"key":"census:172248","kind":"county","name":"Cuyahoga County","county_geoids":["39035"],"active":true},
+    {"key":"census:172255","kind":"county","name":"Harrison County","county_geoids":["39067"],"active":true},
+    {"key":"census:172256","kind":"county","name":"Henry County","county_geoids":["39069"],"active":true},
+    {"key":"census:172269","kind":"county","name":"Paulding County","county_geoids":["39125"],"active":true}
+  ]
+}

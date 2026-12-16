@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-01 06:05:09.287828+00",
+      "2026-10-17 07:27:12.042399+00",
+      "{}",
+      "ocd-vote/dbe52b86-4008-4869-b944-451d0a04cfcb",
+      "H-RC 707",
+      "Enactment - Bond Issue",
+      "{passage}",
+      "2026-03-31",
+      "fail",
+      "ocd-bill/4b5e5721-0ab5-4b91-8ca3-5bde9a126206",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280101154&chamber=House&serialnumber=707"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a60bbcc7-eded-41d9-bea4-961eb8196fad",
+        "yes",
+        "76",
+        "ocd-vote/dbe52b86-4008-4869-b944-451d0a04cfcb"
+      ],
+      [
+        "a07169e1-c8f8-49ac-b83a-a17d15cf4f74",
+        "no",
+        "70",
+        "ocd-vote/dbe52b86-4008-4869-b944-451d0a04cfcb"
+      ],
+      [
+        "68831673-2974-46c5-a44d-58ee5bd5e8b0",
+        "other",
+        "4",
+        "ocd-vote/dbe52b86-4008-4869-b944-451d0a04cfcb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-06 02:24:35.027689+00",
+      "2026-10-17 07:21:07.049569+00",
+      "{\"ld_number\": \"LD 2094\"}",
+      "ocd-bill/4b5e5721-0ab5-4b91-8ca3-5bde9a126206",
+      "LD 2094",
+      "An Act To Authorize A General Fund Bond Issue To Support Maine'S Agricultural And Forestry Sectors",
+      "{bill}",
+      "{AGRICULTURE,\"AGRICULTURE AND FORESTRY SECTORS\",\"BOND ISSUES\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2026-01-07",
+      "2026-04-29",
+      "Died in Possession of the Senate when the Legislature adjourned Sine Die and was PLACED IN THE LEGISLATIVE FILES. (DEAD)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "42a1acba-b8ee-4880-82e6-fa6eaa9dbc44",
+        "LD 2094 HP 1409",
+        "",
+        "ocd-bill/4b5e5721-0ab5-4b91-8ca3-5bde9a126206",
+        "{}",
+        ""
+      ],
+      [
+        "d9f4b0f8-dcb1-4ed8-893f-d2c053639733",
+        "Amendment C-A (H-922)",
+        "",
+        "ocd-bill/4b5e5721-0ab5-4b91-8ca3-5bde9a126206",
+        "{}",
+        "amendment"
+      ],
+      [
+        "4efef73c-5391-42c6-885b-a5af1fda0c8a",
+        "Amendment S-A to C-A (S-602)",
+        "",
+        "ocd-bill/4b5e5721-0ab5-4b91-8ca3-5bde9a126206",
+        "{}",
+        "amendment"
+      ],
+      [
+        "987da61f-d479-452d-a27d-cd5c5d38687f",
+        "Amendment H-A to C-A (H-995)",
+        "",
+        "ocd-bill/4b5e5721-0ab5-4b91-8ca3-5bde9a126206",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

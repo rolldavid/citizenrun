@@ -1,0 +1,30 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-brevard-soe-2028|2028-11-07|county commissioner, district 5|Thad Altman",
+      "election_kind": "general",
+      "row": {
+        "name": "Thad Altman",
+        "first_name": "Thad",
+        "middle_name": null,
+        "last_name": "Altman",
+        "suffix": null,
+        "office_text": "County Commissioner, District 5",
+        "district_text": "5",
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=brevard&election=34"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "REP"
+  ],
+  "statusLabels": [
+    "Filed"
+  ]
+}

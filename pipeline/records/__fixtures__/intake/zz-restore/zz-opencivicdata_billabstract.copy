@@ -1,0 +1,12 @@
+--
+-- PostgreSQL database dump
+--
+
+SET client_encoding = 'UTF8';
+
+COPY public.opencivicdata_billabstract (id, abstract, note, bill_id) FROM stdin;
+zz-ba-1	A bill about parks.		ocd-bill/00000000-0000-4000-9000-000000000001
+zz-ba-4			ocd-bill/00000000-0000-4000-9000-000000000004
+zz-ba-7	A bill of 2020.		ocd-bill/00000000-0000-4000-9000-000000000007
+\.
+

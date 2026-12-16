@@ -1,12 +1,15 @@
-// Stage s05-finance-reports (PIPE-finance-reports): per state, the campaign-finance reports the
-// candidates of each office level and type must file, dated from the state's elections of
-// PIPE-expand step 8's window and the calendar reports of the window's years. The state's rules
-// module gives its state, county and local reports, the FEC's rules the congressional ones. Each
-// row is one (level, office-type set, election or calendar year, rule, due date); the API joins it
-// to an office. The agency's published calendar (the module's fixture) is the second source (R2):
+// Stage s05-finance-reports (PIPE-finance-reports): per state with a stage 2 or stage 4 output, the
+// campaign-finance reports the candidates of each office level and type must file, dated from the
+// state's elections of PIPE-expand step 8's window and the calendar reports of the window's years.
+// The state's rules module gives its state, county and local reports, the FEC's rules the
+// congressional ones. Each row is one (level, office-type set, election or calendar year, rule, due
+// date); the API joins it to an office. The agency's published calendar (the module's fixture) is the second source (R2):
 // a report it prints on the same date counts as an agreement, a declared conflict keeps both dates.
 // The stage also makes a conditional request of every page the fixtures name, so a changed statute
-// or calendar page is counted for re-grounding (D-945).
+// or calendar page is counted for re-grounding (D-945). A body that differs from the recorded one
+// counts as changed only when its text no longer prints the dates the fixtures read on it or the
+// quotes the rules cite from it, so page noise is not a change.
+import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
@@ -35,6 +38,10 @@ import type {
   HolidayCalendar,
 } from '@citizenrun/rules';
 import { z } from 'zod';
+import { decodeHtml } from '../crawlers/text-decode.ts';
+import { extractHtmlText } from '../crawlers/text-html.ts';
+import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
+import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import {
@@ -468,24 +475,159 @@ export function windowYears(today: string): number[] {
 
 // --- the page check ---
 
+const SHA256 = z.string().regex(/^[0-9a-f]{64}$/);
+
 /** One page a fixture names, as the last conditional request found it (the `pages` file). */
 export const FinancePageRowSchema = z.strictObject({
   url: SafeUrlSchema,
   etag: z.string().max(500).nullable(),
   last_modified: z.string().max(100).nullable(),
-  sha256: z
-    .string()
-    .regex(/^[0-9a-f]{64}$/)
-    .nullable(),
-  /** The body differs from the one the fixture recorded; null when never read. */
+  sha256: SHA256.nullable(),
+  /**
+   * The page no longer prints what the fixtures and rules read on it; false when its body is the
+   * recorded one; null when never read.
+   */
   changed: z.boolean().nullable(),
   checked_at: IsoInstantSchema,
+  /**
+   * What was compared, hashed: the dates the page prints when the fixtures read dates on it, else
+   * its main text; null when the body is the recorded one or has no text to read.
+   */
+  fingerprint: SHA256.nullable().optional(),
+  /** A page the fixtures read no date on and the rules quote nothing from: its first fingerprint. */
+  baseline: SHA256.nullable().optional(),
+  /** The fixture SHA-256 the baseline was taken under; a new fixture takes a new baseline. */
+  recorded_sha256: SHA256.nullable().optional(),
 });
 export type FinancePageRow = z.infer<typeof FinancePageRowSchema>;
+
+/** What the fixtures and rules read on one page: the due dates printed on it and the quotes cited. */
+export type PageAnchors = {
+  readonly dates: ReadonlySet<string>;
+  readonly quotes: readonly string[];
+};
+
+const MONTH_NUMBER: Readonly<Record<string, number>> = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+};
+const MONTH_NAME =
+  '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const ORDINAL = '(?:st|nd|rd|th)?';
+/** `April 15, 2026`, `Apr. 15th 2026`, `April 15`. */
+const MONTH_DAY = new RegExp(
+  `\\b${MONTH_NAME}\\.?\\s+(\\d{1,2})${ORDINAL}\\b(?:,?\\s+(\\d{4})\\b)?`,
+  'g',
+);
+/** `15 April 2026`. */
+const DAY_MONTH = new RegExp(`\\b(\\d{1,2})${ORDINAL}\\s+${MONTH_NAME}\\.?,?\\s+(\\d{4})\\b`, 'g');
+/** `4/15/2026`, `04/15/26`, `4/15`. */
+const NUMERIC = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?\b/g;
+/** `2026-04-15`. */
+const ISO = /\b(\d{4})-(\d{2})-(\d{2})\b/g;
+
+function dateToken(year: string | undefined, month: number, day: number): string | null {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const monthDay = `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  if (year === undefined) return `----${monthDay}`;
+  return `${year.length === 2 ? `20${year}` : year}-${monthDay}`;
+}
+
+/**
+ * Every date a text prints, as `YYYY-MM-DD`, or `----MM-DD` when the text gives no year (a
+ * calendar's table often prints the year once, in its heading).
+ */
+export function printedDates(text: string): Set<string> {
+  const lower = tightKey(text);
+  const out = new Set<string>();
+  const add = (token: string | null): void => {
+    if (token !== null) out.add(token);
+  };
+  for (const m of lower.matchAll(MONTH_DAY)) {
+    add(dateToken(m[3], MONTH_NUMBER[(m[1] ?? '').slice(0, 3)] ?? 0, Number(m[2])));
+  }
+  for (const m of lower.matchAll(DAY_MONTH)) {
+    add(dateToken(m[3], MONTH_NUMBER[(m[2] ?? '').slice(0, 3)] ?? 0, Number(m[1])));
+  }
+  for (const m of lower.matchAll(NUMERIC)) add(dateToken(m[3], Number(m[1]), Number(m[2])));
+  for (const m of lower.matchAll(ISO)) add(dateToken(m[1], Number(m[2]), Number(m[3])));
+  return out;
+}
+
+/** True when the printed dates hold the date, with its year or with none. */
+function prints(dates: ReadonlySet<string>, iso: string): boolean {
+  return dates.has(iso) || dates.has(`----${iso.slice(5)}`);
+}
+
+function sha256Of(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+export type PageVerdict = {
+  readonly changed: boolean;
+  readonly fingerprint: string | null;
+  readonly baseline: string | null;
+  readonly recordedSha256: string | null;
+};
+
+/**
+ * Whether a page whose body differs from the recorded one has changed. A page the fixtures read
+ * dates on is changed when one of those dates is no longer printed; a page the rules quote is
+ * changed when a quote no longer grounds on its text. A page with neither is compared by its main
+ * text with the text of its first read under the same recorded SHA-256 (its baseline). A body with
+ * no text to read cannot be compared and counts as changed.
+ */
+export function pageVerdict(input: {
+  readonly text: string | null;
+  readonly anchors: PageAnchors;
+  readonly recorded: string;
+  readonly previous: FinancePageRow | undefined;
+}): PageVerdict {
+  const { text, anchors, recorded, previous } = input;
+  if (text === null) {
+    return { changed: true, fingerprint: null, baseline: null, recordedSha256: null };
+  }
+  if (anchors.dates.size > 0 || anchors.quotes.length > 0) {
+    const dates = printedDates(text);
+    const keys = anchors.quotes.length > 0 ? textKeys(text) : null;
+    const datesHeld = [...anchors.dates].every((date) => prints(dates, date));
+    const quotesHeld = keys === null || anchors.quotes.every((q) => isQuoteGrounded(q, keys));
+    const fingerprint =
+      anchors.dates.size > 0
+        ? sha256Of([...dates].sort(byteOrder).join('\n'))
+        : sha256Of(tightKey(text));
+    return {
+      changed: !(datesHeld && quotesHeld),
+      fingerprint,
+      baseline: null,
+      recordedSha256: null,
+    };
+  }
+  const fingerprint = sha256Of(tightKey(text));
+  const baseline =
+    previous?.recorded_sha256 === recorded &&
+    previous.baseline !== null &&
+    previous.baseline !== undefined
+      ? previous.baseline
+      : fingerprint;
+  return { changed: fingerprint !== baseline, fingerprint, baseline, recordedSha256: recorded };
+}
 
 /** The answer to one page's request, shared by every state of a run that names the page. */
 type PageAnswer = FetchResult | 'failed' | 'unavailable';
 const pageAnswers = new WeakMap<RunContext, Map<string, Promise<PageAnswer>>>();
+/** The text of each page read in a run, extracted once for every state that names it. */
+const pageTexts = new WeakMap<RunContext, Map<string, Promise<string | null>>>();
 
 function askPage(
   ctx: RunContext,
@@ -500,8 +642,11 @@ function askPage(
   }
   const known = answers.get(url);
   if (known !== undefined) return known;
+  // A change found by comparing bytes alone, before pages were compared by what they print, is
+  // asked again in full so the page is judged once by its text.
+  const bytesOnly = previous?.changed === true && previous.fingerprint === undefined;
   const conditional =
-    previous === undefined || previous.sha256 === null
+    previous === undefined || previous.sha256 === null || bytesOnly
       ? {}
       : { conditional: { etag: previous.etag, lastModified: previous.last_modified } };
   // A records host keeps its own class (the FEC's pages are fetched as `dataset`).
@@ -521,14 +666,65 @@ function askPage(
   return asked;
 }
 
+function mediaType(contentType: string | null): string {
+  return (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+}
+
+/** A fetched page's text by its media type; null when its body is gone or has no text layer. */
+async function readPageText(
+  ctx: RunContext,
+  result: Extract<FetchResult, { kind: 'ok' }>,
+): Promise<string | null> {
+  const body = await ctx.bucket.getBytes(result.cacheKey);
+  if (body === null) return null;
+  switch (mediaType(result.contentType)) {
+    case 'text/html':
+    case 'application/xhtml+xml':
+      return extractHtmlText(decodeHtml(body, result.contentType));
+    case 'application/pdf':
+      try {
+        const pdf = await extractPdfText(body);
+        return pdf.hasTextLayer ? pdf.text : null;
+      } catch (error) {
+        if (error instanceof PdfUnreadable) return null;
+        throw error;
+      }
+    case 'text/plain':
+      return new TextDecoder('utf-8').decode(body).normalize('NFC');
+    default:
+      return null;
+  }
+}
+
+function pageText(
+  ctx: RunContext,
+  url: string,
+  result: Extract<FetchResult, { kind: 'ok' }>,
+): Promise<string | null> {
+  let texts = pageTexts.get(ctx);
+  if (texts === undefined) {
+    texts = new Map();
+    pageTexts.set(ctx, texts);
+  }
+  const known = texts.get(url);
+  if (known !== undefined) return known;
+  const read = readPageText(ctx, result);
+  texts.set(url, read);
+  return read;
+}
+
+const NO_ANCHORS: PageAnchors = { dates: new Set(), quotes: [] };
+
 /**
- * A conditional request of each page: a new body is compared with the SHA-256 the fixture
- * recorded; "not modified" keeps the last finding; a refusal or an error keeps the last row.
+ * A conditional request of each page: a new body that is the recorded one is unchanged, any other
+ * is judged by `pageVerdict`; "not modified" keeps the last finding; a refusal or an error keeps
+ * the last row.
  */
 async function checkPages(
   ctx: RunContext,
   state: string,
   pages: ReadonlyMap<string, string>,
+  anchors: ReadonlyMap<string, PageAnchors>,
   previous: ReadonlyMap<string, FinancePageRow>,
   counts: Record<string, number>,
 ): Promise<FinancePageRow[]> {
@@ -563,16 +759,35 @@ async function checkPages(
       out.push(row);
       continue;
     }
-    const changed = answer.sha256 !== recorded;
     bump(counts, 'pages_read');
-    if (changed) bump(counts, 'pages_changed');
+    let verdict: PageVerdict = {
+      changed: false,
+      fingerprint: null,
+      baseline: null,
+      recordedSha256: null,
+    };
+    if (answer.sha256 !== recorded) {
+      bump(counts, 'pages_body_differs');
+      const text = await pageText(ctx, url, answer);
+      if (text === null) bump(counts, 'pages_text_unread');
+      verdict = pageVerdict({
+        text,
+        anchors: anchors.get(url) ?? NO_ANCHORS,
+        recorded,
+        previous: last,
+      });
+    }
+    if (verdict.changed) bump(counts, 'pages_changed');
     out.push({
       url,
       etag: answer.etag,
       last_modified: answer.lastModified,
       sha256: answer.sha256,
-      changed,
+      changed: verdict.changed,
       checked_at: now,
+      fingerprint: verdict.fingerprint,
+      baseline: verdict.baseline,
+      recorded_sha256: verdict.recordedSha256,
     });
   }
   return out;
@@ -588,6 +803,38 @@ function fixturePages(fixtures: readonly FinanceFixtureFile[]): Map<string, stri
     }
   }
   return new Map([...newest].map(([url, { sha256 }]) => [url, sha256]));
+}
+
+/**
+ * What each page of a family is read for: the due date of every report its fixtures read on the
+ * page and the quote of every rule that cites it. Added to `into`, so two families' readings of
+ * one page are joined.
+ */
+export function familyAnchors(
+  fixtures: readonly FinanceFixtureFile[],
+  rules: readonly FinanceReportRule[],
+  into: Map<string, { dates: Set<string>; quotes: string[] }> = new Map(),
+): Map<string, { dates: Set<string>; quotes: string[] }> {
+  const entry = (url: string): { dates: Set<string>; quotes: string[] } => {
+    let found = into.get(url);
+    if (found === undefined) {
+      found = { dates: new Set(), quotes: [] };
+      into.set(url, found);
+    }
+    return found;
+  };
+  for (const fixture of fixtures) {
+    const urls = new Map(fixture.sources.map((source) => [source.id, source.url]));
+    for (const report of fixture.reports) {
+      const url = urls.get(report.source);
+      if (url !== undefined) entry(url).dates.add(report.dueOn);
+    }
+  }
+  for (const rule of rules) {
+    const quotes = entry(rule.citation.sourceUrl).quotes;
+    if (!quotes.includes(rule.citation.quote)) quotes.push(rule.citation.quote);
+  }
+  return into;
 }
 
 async function previousPages(ctx: RunContext, state: string): Promise<Map<string, FinancePageRow>> {
@@ -613,14 +860,17 @@ async function previousPages(ctx: RunContext, state: string): Promise<Map<string
 
 // --- the stage ---
 
-/** A state with no complete stage 4 output, or one that lists no elections file. */
+/** A state with neither a complete stage 2 nor a complete stage 4 output listing an elections file. */
 export class FinanceReportsInputMissing extends Error {
   override readonly name = 'FinanceReportsInputMissing';
 
   constructor(state: string) {
-    super(`the state ${state} has no complete s04-expand elections output`);
+    super(`the state ${state} has no complete s02-known or s04-expand elections output`);
   }
 }
+
+/** The stages whose states this stage runs over: stage 2's known offices and stage 4's. */
+const INPUT_STAGES = ['s02-known', 's04-expand'] as const satisfies readonly StageId[];
 
 export type S05FinanceDeps = {
   readonly financeRulesFor: (state: string) => readonly FinanceReportRule[] | null;
@@ -669,9 +919,16 @@ export function makeS05FinanceReports(deps: S05FinanceDeps): StageModule {
     milestone: 2,
     blockingChecks: [],
     async states(ctx) {
-      return (await listStageStates(ctx, 's04-expand')).filter((state) => state !== FEDERAL);
+      const states = new Set<string>();
+      for (const stage of INPUT_STAGES) {
+        for (const state of await listStageStates(ctx, stage)) {
+          if (state !== FEDERAL) states.add(state);
+        }
+      }
+      return [...states].sort(byteOrder);
     },
     async run(ctx, state, opts): Promise<StageResult> {
+      // Stage 2 carries the federal and statewide generals; stage 4, where it ran, adds the rest.
       const expandElections = await loadStageRows(
         ctx,
         's04-expand',
@@ -679,9 +936,16 @@ export function makeS05FinanceReports(deps: S05FinanceDeps): StageModule {
         'elections',
         ElectionDateSchema,
       );
-      if (expandElections === null) throw new FinanceReportsInputMissing(state);
-      const knownElections =
-        (await loadStageRows(ctx, 's02-known', state, 'elections', ElectionDateSchema)) ?? [];
+      const knownElections = await loadStageRows(
+        ctx,
+        's02-known',
+        state,
+        'elections',
+        ElectionDateSchema,
+      );
+      if (expandElections === null && knownElections === null) {
+        throw new FinanceReportsInputMissing(state);
+      }
       const offices: FinanceOffice[] = [];
       for (const stage of ['s02-known', 's02-coops', 's04-expand'] as const) {
         for (const ref of (await loadStageRows(
@@ -695,16 +959,19 @@ export function makeS05FinanceReports(deps: S05FinanceDeps): StageModule {
         }
       }
       const counts: Record<string, number> = {};
+      if (expandElections === null) counts['expand_output_missing'] = 1;
+      if (knownElections === null) counts['known_output_missing'] = 1;
       const stateFixtures = await deps.fixtures(state);
       const federalFixtures = await deps.fixtures(FEDERAL);
+      const stateRules = deps.financeRulesFor(state);
       const output = financeReportRows({
         state,
         now: ctx.now,
         years: windowYears(ctx.today),
         offices,
-        elections: [...expandElections, ...knownElections],
+        elections: [...(expandElections ?? []), ...(knownElections ?? [])],
         levels: await deps.officeLevels(),
-        stateRules: deps.financeRulesFor(state),
+        stateRules,
         federalRules: deps.federalRules,
         stateHolidays: holidaysOf(deps, state, counts),
         stateFixtures,
@@ -712,16 +979,25 @@ export function makeS05FinanceReports(deps: S05FinanceDeps): StageModule {
       });
       for (const [name, value] of Object.entries(output.counts)) bump(counts, name, value);
 
-      // The pages of the fixtures of every family that gave a row.
+      // The pages of the fixtures of every family that gave a row, and what each is read for.
       const pages = new Map<string, string>();
-      for (const [jurisdiction, fixtures] of [
-        [state, stateFixtures],
-        [FEDERAL, federalFixtures],
+      const anchors = new Map<string, { dates: Set<string>; quotes: string[] }>();
+      for (const [jurisdiction, fixtures, rules] of [
+        [state, stateFixtures, stateRules ?? []],
+        [FEDERAL, federalFixtures, deps.federalRules],
       ] as const) {
         if (!output.used.has(jurisdiction)) continue;
         for (const [url, sha] of fixturePages(fixtures)) pages.set(url, sha);
+        familyAnchors(fixtures, rules, anchors);
       }
-      const pageRows = await checkPages(ctx, state, pages, await previousPages(ctx, state), counts);
+      const pageRows = await checkPages(
+        ctx,
+        state,
+        pages,
+        anchors,
+        await previousPages(ctx, state),
+        counts,
+      );
 
       const files = [
         await opts.out.writeRows(S05_FINANCE_FILES.reports, output.rows),
@@ -737,12 +1013,13 @@ export function makeS05FinanceReports(deps: S05FinanceDeps): StageModule {
         state,
         rows: output.rows.length,
         invalid: output.invalid,
-        moduleKnown: deps.financeRulesFor(state) !== null,
+        moduleKnown: stateRules !== null,
         pages: pages.size,
         pagesRead: counts['pages_read'] ?? 0,
         pagesNotModified: counts['pages_not_modified'] ?? 0,
         pagesFailed: counts['pages_failed'] ?? 0,
         pagesNotChecked: counts['pages_not_checked'] ?? 0,
+        pagesBodyDiffers: counts['pages_body_differs'] ?? 0,
         pagesChanged: counts['pages_changed'] ?? 0,
       });
       return {
@@ -756,7 +1033,7 @@ export function makeS05FinanceReports(deps: S05FinanceDeps): StageModule {
           {
             name: `finance_pages_unchanged:${state}`,
             passed: (counts['pages_changed'] ?? 0) === 0,
-            detail: `${String(counts['pages_changed'] ?? 0)} of ${String(pages.size)} statute and calendar pages differ from the fixtures`,
+            detail: `${String(counts['pages_changed'] ?? 0)} of ${String(pages.size)} statute and calendar pages no longer print the dates the fixtures read or the quotes the rules cite`,
           },
         ],
         datasets: {},

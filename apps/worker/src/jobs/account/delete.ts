@@ -3,11 +3,14 @@ import {
   authIdentities,
   bannedIdentities,
   emailCodes,
+  feedEvents,
+  feedFeatures,
   follows,
   postTags,
   posts,
   rateLimits,
   reservedHandles,
+  suggestions,
   users,
 } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
@@ -260,6 +263,9 @@ async function lowerCounters(
 type UnreferencedRows = {
   emailCodes: number;
   appEvents: number;
+  feedEvents: number;
+  feedFeatures: number;
+  suggestionsOfUser: number;
   rateLimits: number;
   followsOfUser: number;
   postTagsOfUser: number;
@@ -278,6 +284,14 @@ async function deleteUnreferencedRows(
       email === null ? null : await tx.delete(emailCodes).where(eq(emailCodes.email, email));
     // index: app_events_user, on every partition
     const events = await tx.delete(appEvents).where(eq(appEvents.userId, userId));
+    // index: feed_events_user, on every partition. The partitioned log has no foreign key.
+    const feedEventRows = await tx.delete(feedEvents).where(eq(feedEvents.userId, userId));
+    // index: feed_features_user, on every partition
+    const feedFeatureRows = await tx.delete(feedFeatures).where(eq(feedFeatures.userId, userId));
+    // index: suggestions_target. Suggestions of this user to others outlive the cascade.
+    const suggested = await tx
+      .delete(suggestions)
+      .where(and(eq(suggestions.targetType, 'user'), eq(suggestions.targetId, userId)));
     // The primary key's range of `u:<id>:` under collate "C": ';' is the byte after ':'.
     const limits = await tx
       .delete(rateLimits)
@@ -307,6 +321,9 @@ async function deleteUnreferencedRows(
     return {
       emailCodes: codes?.rowCount ?? 0,
       appEvents: events.rowCount ?? 0,
+      feedEvents: feedEventRows.rowCount ?? 0,
+      feedFeatures: feedFeatureRows.rowCount ?? 0,
+      suggestionsOfUser: suggested.rowCount ?? 0,
       rateLimits: limits.rowCount ?? 0,
       followsOfUser: followers.rowCount ?? 0,
       postTagsOfUser: tags.rowCount ?? 0,
@@ -501,6 +518,9 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       appleNotPossible: apple.appleNotPossible,
       emailCodes: rows.emailCodes,
       appEvents: rows.appEvents,
+      feedEvents: rows.feedEvents,
+      feedFeatures: rows.feedFeatures,
+      suggestionsOfUser: rows.suggestionsOfUser,
       rateLimits: rows.rateLimits,
       followsOfUser: rows.followsOfUser,
       postTagsOfUser: rows.postTagsOfUser,

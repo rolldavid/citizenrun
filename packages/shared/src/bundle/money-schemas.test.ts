@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import {
+  DONOR_CATEGORIES_REVISION,
+  LOADER_SCHEMA_REVISION,
+  STATE_LOBBYING_REVISION,
+} from './common.ts';
+import { KindFileNameSchema } from './kind-manifest.ts';
 import * as kindsCommon from './kinds-common.ts';
 import {
   BLabelChangeSchema,
@@ -21,8 +27,14 @@ import {
   BMoneyScopeSchema,
   BEntityTopicLinkSchema,
   BIssueMoneyListSchema,
+  BStateLobbyingRowSchema,
+  BDonorCategorySchema,
+  BMoneyCategoryBreakdownSchema,
   MONEY_FILES_R6,
   MONEY_FILES_R7,
+  MONEY_FILE_FIRST_REVISION,
+  MONEY_KIND_FILES,
+  MONEY_KIND_ROW_SCHEMAS,
   MONEY_ROW_SCHEMAS,
 } from './money-schemas.ts';
 import { RecordOverrideExportRowSchema } from './record-override-export.ts';
@@ -579,6 +591,7 @@ describe('key sets equal the columns', () => {
         'totals_as_filed',
         'state_site_url',
         'checked_at',
+        'category_split',
       ],
     ],
     [
@@ -815,6 +828,42 @@ describe('key sets equal the columns', () => {
   it.each(TOPIC_COLUMNS)('%s', (_table, schema, columns) => {
     expect(Object.keys(schema.shape).sort()).toEqual([...columns].sort());
   });
+
+  // T-donor_categories is keyed by its code; T-money_category_breakdowns names its subject by key.
+  const CATEGORY_COLUMNS: [string, { shape: object }, string[]][] = [
+    [
+      'donor_categories',
+      BDonorCategorySchema,
+      ['code', 'kind', 'name', 'sort', 'basis_source', 'basis_code', 'basis_url', 'scheme_version'],
+    ],
+    [
+      'money_category_breakdowns',
+      BMoneyCategoryBreakdownSchema,
+      [
+        'source_key',
+        'scope',
+        'cycle',
+        'subject_kind',
+        'person_key',
+        'entity_key',
+        'givers',
+        'withheld',
+        'base_cents',
+        'lines',
+        'smaller_cents',
+        'smaller_includes_not_classified',
+        'not_classified_cents',
+        'agreement',
+        'second_source_cents',
+        'scheme_version',
+        'source_url',
+        'checked_at',
+      ],
+    ],
+  ];
+  it.each(CATEGORY_COLUMNS)('%s', (_table, schema, columns) => {
+    expect(Object.keys(schema.shape).sort()).toEqual([...columns].sort());
+  });
 });
 
 describe('no private field exists', () => {
@@ -869,9 +918,33 @@ describe('no private field exists', () => {
     expect(schemas.length).toBeGreaterThan(30);
   });
 
-  it.each(schemas)('%s', (_name, schema) => {
+  // The lobbying employer is the organisation that files as a lobbying employer, named only from
+  // a reviewed list (D-942); it is never an individual contributor's employer.
+  const ORGANISATION_FIELDS: Readonly<Record<string, readonly string[]>> = {
+    BStateLobbyingRowSchema: ['employer_display_name', 'employer_names_as_filed'],
+  };
+
+  it.each(schemas)('%s', (name, schema) => {
     const names = [...propertyNames(z.toJSONSchema(schema, { unrepresentable: 'any' }), new Set())];
-    expect(names.filter((name) => PRIVATE.some((word) => name.includes(word)))).toEqual([]);
+    const allowed = ORGANISATION_FIELDS[name] ?? [];
+    expect(
+      names.filter(
+        (field) => !allowed.includes(field) && PRIVATE.some((word) => field.includes(word)),
+      ),
+    ).toEqual([]);
+  });
+
+  it('only the two reviewed employer fields of the lobbying row are allowed', () => {
+    const names = [
+      ...propertyNames(
+        z.toJSONSchema(BStateLobbyingRowSchema, { unrepresentable: 'any' }),
+        new Set(),
+      ),
+    ];
+    expect(names.filter((field) => PRIVATE.some((word) => field.includes(word))).sort()).toEqual([
+      'employer_display_name',
+      'employer_names_as_filed',
+    ]);
   });
 });
 
@@ -1250,6 +1323,71 @@ describe('receipt refinements', () => {
   });
 });
 
+describe('state receipt rows', () => {
+  const STATE_DIRECT = {
+    ...DIRECT_RECEIPT,
+    source_key: 'ZZ:2025:FIX001:state:ZZ:fixture-donor-association:state_direct',
+    scope: 'ZZ',
+    cycle: 2025,
+    channel: 'state_direct',
+    entity_key: 'state:ZZ:fixture-donor-association',
+    committee_id: null,
+    recipient_committee_id: null,
+    state_filer_id: 'FIX001',
+    recipient_kind: 'campaign',
+    amount_net_cents: 150_000,
+    gross_cents: 150_000,
+    voids_cents: 0,
+    refunds_cents: 0,
+    refund_source: null,
+    voids_unloaded_cents: null,
+    count: 2,
+    built_from: 'state_file',
+    max_single_cents: null,
+    through: '2025-06-30',
+    source_files: null,
+    source_url: 'https://money.example.test/report/1',
+    filer_status: 'complete',
+  };
+  const STATE_IE = {
+    ...STATE_DIRECT,
+    source_key: 'ZZ:2025:FIX001:state:ZZ:fixture-donor-association:state_ie:support',
+    channel: 'state_ie',
+    election_year: 2025,
+    position: 'support',
+    recipient_kind: null,
+    count: null,
+    count_kind: 'none',
+    max_single_cents: 150_000,
+  };
+
+  it('a state_direct row with source_files null parses', () => {
+    expect(messages(BMoneyReceiptSchema, STATE_DIRECT)).toEqual([]);
+  });
+
+  it('a state_direct row with source_files [1] fails money_receipts_small_group_check', () => {
+    expect(messages(BMoneyReceiptSchema, { ...STATE_DIRECT, source_files: [1] })).toEqual([
+      'money_receipts_small_group_check',
+    ]);
+  });
+
+  it('a direct row with source_files null fails money_receipts_small_group_check', () => {
+    expect(messages(BMoneyReceiptSchema, { ...DIRECT_RECEIPT, source_files: null })).toEqual([
+      'money_receipts_small_group_check',
+    ]);
+    expect(
+      messages(BMoneyReceiptSchema, { ...DIRECT_RECEIPT, source_files: [] }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('a state_ie row with position support, election_year and source_files null parses', () => {
+    expect(messages(BMoneyReceiptSchema, STATE_IE)).toEqual([]);
+    expect(messages(BMoneyReceiptSchema, { ...STATE_IE, source_files: [90_000_001] })).toEqual([
+      'money_receipts_small_group_check',
+    ]);
+  });
+});
+
 describe('person cycle refinements', () => {
   failsWith([
     [
@@ -1419,5 +1557,210 @@ describe('money file lists', () => {
       MONEY_FILES_R7.filter((f) => f !== 'entity_topic_links' && f !== 'issue_money_lists'),
     );
     expect(MONEY_FILES_R6).toHaveLength(14);
+  });
+});
+
+// State lobbying rows (T-state_lobbying_rows): fixture rows in state ZZ, a made-up dataset id and
+// Fixture-named employers and people; no real lobbying record.
+const LOBBY_URL = 'https://data.example.test/resource/zz-fixture.json';
+const EMPLOYER_YEAR = {
+  source_key: 'lobby:ZZ:zz-fixture:employer-1',
+  scope: 'ZZ',
+  kind: 'employer_year',
+  year: 2025,
+  period_from: '2025-01-01',
+  period_to: '2025-12-31',
+  employer_display_name: 'Fixture Employer 1',
+  employer_names_as_filed: ['FIXTURE EMPLOYER 1', 'Fixture Employer One'],
+  entity_key: 'state:ZZ:fixture-employer-1',
+  person_key: null,
+  official_role_text: null,
+  compensation_cents: 1_200_000,
+  expenses_cents: 30_000,
+  amount_cents: null,
+  amount_text: null,
+  benefit_kind: null,
+  cross_check: 'agrees',
+  cross_check_cents: 1_230_000,
+  source_url: LOBBY_URL,
+  checked_at: AT,
+};
+const OFFICIAL_EMPLOYMENT = {
+  ...EMPLOYER_YEAR,
+  source_key: 'lobby:ZZ:zz-fixture-l7:official.1',
+  kind: 'official_employment',
+  period_from: null,
+  period_to: null,
+  entity_key: null,
+  person_key: 'fixture-member-1',
+  official_role_text: 'Legislator',
+  compensation_cents: null,
+  expenses_cents: null,
+  amount_cents: 500_000,
+  amount_text: '$5,000 per year',
+  benefit_kind: 'employment',
+  cross_check: 'single_source',
+  cross_check_cents: null,
+};
+
+describe('state lobbying rows', () => {
+  it('an employer year and an official employment parse', () => {
+    expect(messages(BStateLobbyingRowSchema, EMPLOYER_YEAR)).toEqual([]);
+    expect(messages(BStateLobbyingRowSchema, OFFICIAL_EMPLOYMENT)).toEqual([]);
+    expect(
+      messages(BStateLobbyingRowSchema, {
+        ...OFFICIAL_EMPLOYMENT,
+        kind: 'official_benefit',
+        benefit_kind: 'travel',
+        amount_cents: null,
+      }),
+    ).toEqual([]);
+  });
+
+  it('the key set equals the columns', () => {
+    // The table's columns minus id and created_at, with entity_id and person_id named by key.
+    expect(Object.keys(BStateLobbyingRowSchema.shape).sort()).toEqual(
+      [
+        'source_key',
+        'scope',
+        'kind',
+        'year',
+        'period_from',
+        'period_to',
+        'employer_display_name',
+        'employer_names_as_filed',
+        'entity_key',
+        'person_key',
+        'official_role_text',
+        'compensation_cents',
+        'expenses_cents',
+        'amount_cents',
+        'amount_text',
+        'benefit_kind',
+        'cross_check',
+        'cross_check_cents',
+        'source_url',
+        'checked_at',
+      ].sort(),
+    );
+  });
+
+  it('refuses an unknown key', () => {
+    expect(BStateLobbyingRowSchema.safeParse({ ...EMPLOYER_YEAR, lobbyist: 'x' }).success).toBe(
+      false,
+    );
+  });
+
+  failsWith([
+    [
+      'state_lobbying_rows_person_check',
+      BStateLobbyingRowSchema,
+      { ...EMPLOYER_YEAR, person_key: 'fixture-member-1' },
+    ],
+    [
+      'state_lobbying_rows_person_check',
+      BStateLobbyingRowSchema,
+      { ...OFFICIAL_EMPLOYMENT, person_key: null },
+    ],
+    [
+      'state_lobbying_rows_cross_check',
+      BStateLobbyingRowSchema,
+      { ...EMPLOYER_YEAR, cross_check: 'conflict', cross_check_cents: null },
+    ],
+    [
+      'state_lobbying_rows_cross_check',
+      BStateLobbyingRowSchema,
+      { ...EMPLOYER_YEAR, cross_check: 'single_source' },
+    ],
+    [
+      'state_lobbying_rows_cross_check',
+      BStateLobbyingRowSchema,
+      { ...OFFICIAL_EMPLOYMENT, cross_check: 'agrees', cross_check_cents: 500_000 },
+    ],
+    [
+      'state_lobbying_rows_benefit_check',
+      BStateLobbyingRowSchema,
+      { ...EMPLOYER_YEAR, amount_text: '$5,000' },
+    ],
+    [
+      'state_lobbying_rows_benefit_check',
+      BStateLobbyingRowSchema,
+      { ...OFFICIAL_EMPLOYMENT, benefit_kind: null },
+    ],
+  ]);
+
+  it('refuses an http source_url', () => {
+    expect(
+      BStateLobbyingRowSchema.safeParse({
+        ...EMPLOYER_YEAR,
+        source_url: 'http://data.example.test/x',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('refuses a malformed key, a bad scope, kind or year, a negative amount and long texts', () => {
+    const bad: Record<string, unknown>[] = [
+      { source_key: 'lobby:zz:zz-fixture:1' },
+      { source_key: 'lobby:ZZ:zz-fixture:a/b' },
+      { source_key: `lobby:ZZ:zz-fixture:${'1'.repeat(81)}` },
+      { scope: 'Z1' },
+      { kind: 'registration' },
+      { year: 1999 },
+      { year: 2101 },
+      { compensation_cents: -1 },
+      { cross_check_cents: -1 },
+      { employer_names_as_filed: [] },
+      { employer_names_as_filed: Array.from({ length: 21 }, (_, i) => `FIXTURE ${String(i)}`) },
+      { employer_names_as_filed: ['x'.repeat(201)] },
+      { entity_key: 'lobby-employer:ZZ:fixture' },
+    ];
+    for (const change of bad) {
+      expect(BStateLobbyingRowSchema.safeParse({ ...EMPLOYER_YEAR, ...change }).success).toBe(
+        false,
+      );
+    }
+    expect(
+      BStateLobbyingRowSchema.safeParse({ ...OFFICIAL_EMPLOYMENT, amount_text: 'x'.repeat(301) })
+        .success,
+    ).toBe(false);
+    expect(
+      BStateLobbyingRowSchema.safeParse({ ...OFFICIAL_EMPLOYMENT, benefit_kind: 'meal' }).success,
+    ).toBe(false);
+  });
+});
+
+describe('the money kind file list', () => {
+  it('MONEY_KIND_FILES is revision 7 with state_lobbying_rows and the two category files after the topic lists', () => {
+    expect([...MONEY_KIND_FILES]).toEqual([
+      ...MONEY_FILES_R7.slice(0, MONEY_FILES_R7.indexOf('issue_money_lists') + 1),
+      'state_lobbying_rows',
+      'donor_categories',
+      'money_category_breakdowns',
+      ...MONEY_FILES_R7.slice(MONEY_FILES_R7.indexOf('issue_money_lists') + 1),
+    ]);
+  });
+
+  it('state_lobbying_rows and the category files first appear at their revisions, which the loader accepts', () => {
+    expect(MONEY_FILE_FIRST_REVISION).toEqual({
+      state_lobbying_rows: STATE_LOBBYING_REVISION,
+      donor_categories: DONOR_CATEGORIES_REVISION,
+      money_category_breakdowns: DONOR_CATEGORIES_REVISION,
+    });
+    expect(STATE_LOBBYING_REVISION).toBeLessThanOrEqual(LOADER_SCHEMA_REVISION);
+    expect(DONOR_CATEGORIES_REVISION).toBeLessThanOrEqual(LOADER_SCHEMA_REVISION);
+    expect(KindFileNameSchema.safeParse('state_lobbying_rows').success).toBe(true);
+    expect(KindFileNameSchema.safeParse('donor_categories').success).toBe(true);
+    expect(KindFileNameSchema.safeParse('money_category_breakdowns').success).toBe(true);
+  });
+
+  it('MONEY_KIND_ROW_SCHEMAS has one strict schema per file and keeps the revision 7 ones', () => {
+    expect(Object.keys(MONEY_KIND_ROW_SCHEMAS).sort()).toEqual([...MONEY_KIND_FILES].sort());
+    for (const file of MONEY_FILES_R7) {
+      expect(MONEY_KIND_ROW_SCHEMAS[file]).toBe(MONEY_ROW_SCHEMAS[file]);
+    }
+    expect(MONEY_KIND_ROW_SCHEMAS.state_lobbying_rows).toBe(BStateLobbyingRowSchema);
+    expect(
+      MONEY_KIND_ROW_SCHEMAS.state_lobbying_rows.safeParse({ ...EMPLOYER_YEAR, extra: 1 }).success,
+    ).toBe(false);
   });
 });

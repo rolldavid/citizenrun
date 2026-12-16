@@ -1,5 +1,7 @@
 import type { Db, Tx } from '@citizenrun/db';
 import {
+  categoryBreakdownsForEntity,
+  donorCategoryScheme,
   entityByFecId,
   entityLinksFrom,
   entityReachRows,
@@ -30,8 +32,10 @@ import type { RenderedLine } from '@citizenrun/shared/record';
 import { topicListsPublished } from '../records/context.ts';
 import { committeeCorrectionItems } from '../records/correction-items.ts';
 import { loadMoneyChanges } from './changes.ts';
+import { committeeStateLobbying } from './lobbying.ts';
 import { asFilerStatus } from './rows.ts';
 import type { FundingReadContext } from './rows.ts';
+import { committeeSources, schemeOf } from './sources.ts';
 import { committeeTopics, listedOnATopic } from './topics.ts';
 
 // E-FND-03: the page of a committee that has one (rule M, or listed on a topic while the topic
@@ -258,14 +262,18 @@ export async function buildCommitteeDetail(
   }
   const name = entity.displayName ?? entity.nameAsFiled;
   const cycles = ctx.moneyScopes.get(FEDERAL)?.loadedCycles ?? [];
-  const [links, filers, reach, totals, changeLog, topics] = await Promise.all([
-    entityLinksFrom(tx, entity.id),
-    filersFor(tx, [entity.id], cycles),
-    entityReachRows(tx, entity.id),
-    entityReceiptTotals(tx, entity.id),
-    committeeCorrectionItems(tx, ctx, entity.id),
-    committeeTopics(tx, ctx, { id: entity.id, fecId }),
-  ]);
+  const [links, filers, reach, totals, changeLog, topics, stateLobbying, sourceRows, schemeRows] =
+    await Promise.all([
+      entityLinksFrom(tx, entity.id),
+      filersFor(tx, [entity.id], cycles),
+      entityReachRows(tx, entity.id),
+      entityReceiptTotals(tx, entity.id),
+      committeeCorrectionItems(tx, ctx, entity.id),
+      committeeTopics(tx, ctx, { id: entity.id, fecId }),
+      committeeStateLobbying(tx, ctx, entity.id),
+      categoryBreakdownsForEntity(tx, entity.id),
+      donorCategoryScheme(tx),
+    ]);
   const changes = await loadMoneyChanges(tx, {
     rowKeys: totals.map((r) => r.key),
     financeLinkKeys: totals.map((r) => r.linkKey),
@@ -381,6 +389,8 @@ export async function buildCommitteeDetail(
           ];
     }),
     registrant: null,
+    sources: committeeSources(sourceRows, schemeOf(schemeRows), ctx.log),
+    stateLobbying,
     links: FEC_ID.test(fecId)
       ? byPeriod.filter((f) => f.cycle % 2 === 0).map((f) => committeeLink(fecId, f.cycle, name))
       : [],

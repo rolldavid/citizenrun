@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 04:56:47.027665+00",
+      "2024-10-04 08:29:44.666269+00",
+      "{}",
+      "ocd-vote/2bb56383-42c9-411e-947e-ddbfc2903bd2",
+      "",
+      "ACC MAJ OUGHT NOT TO PASS REP",
+      "{passage}",
+      "2023-03-30",
+      "pass",
+      "ocd-bill/f82ebd66-9d1e-4b37-9708-b3e647073a4b",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280085775&chamber=House&serialnumber=14"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4d9792c0-cbb1-4fc8-aa3f-86e291580253",
+        "yes",
+        "80",
+        "ocd-vote/2bb56383-42c9-411e-947e-ddbfc2903bd2"
+      ],
+      [
+        "24aef90c-2d85-4ce8-97e8-4c3f300254c8",
+        "no",
+        "64",
+        "ocd-vote/2bb56383-42c9-411e-947e-ddbfc2903bd2"
+      ],
+      [
+        "f73eed1e-fb9f-4561-a55d-cd5b9509f2d4",
+        "other",
+        "6",
+        "ocd-vote/2bb56383-42c9-411e-947e-ddbfc2903bd2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-02 01:25:37.611233+00",
+      "2024-02-23 02:56:48.531092+00",
+      "{\"ld_number\": \"LD 425\"}",
+      "ocd-bill/f82ebd66-9d1e-4b37-9708-b3e647073a4b",
+      "LD 425",
+      "An Act To Lower The Environmental Impact Of Consumers, Increase Food Safety And Strengthen Consumer Choice By Ending The Ban On Single-Use Plastic Shopping Bags",
+      "{bill}",
+      "{\"BAN REPEALED\",\"CONTAINERS - RETURNABLE\",\"PLASTIC BAGS\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-02-02",
+      "2023-04-05",
+      "Placed in Legislative Files (DEAD)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b2786a17-1b03-4263-ba4f-fa088c93f26e",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/f82ebd66-9d1e-4b37-9708-b3e647073a4b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

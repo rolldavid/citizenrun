@@ -5,6 +5,8 @@ import { useGlobalSearchParams, usePathname, useRootNavigationState } from 'expo
 import { useEffect } from 'react';
 
 import {
+  exploreMapHref,
+  mapOfficeSlug,
   markNavigationReady,
   peekRememberedNext,
   resolveGuard,
@@ -46,7 +48,9 @@ function hasMounted(state: { key?: string } | undefined): boolean {
 /** The guard's input as the app stands, and its answer (SCR-root-layout guards). */
 export function useGuardState(): GuardState {
   const path = usePathname();
-  const next = firstString(useGlobalSearchParams().next);
+  const params = useGlobalSearchParams();
+  const next = firstString(params.next);
+  const office = path === '/explore' ? mapOfficeSlug(params.office) : null;
   const presence = useSessionPresence();
   const { me } = useMe();
   const boot = useBoot();
@@ -57,7 +61,7 @@ export function useGuardState(): GuardState {
   const variant: unknown = Constants.expoConfig?.extra?.variant;
 
   const input: GuardInput = {
-    path,
+    path: office === null ? path : exploreMapHref(office),
     next,
     rememberedNext: peekRememberedNext(),
     session: guardSessionOf(presence, me),

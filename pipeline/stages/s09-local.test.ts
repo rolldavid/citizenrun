@@ -4,19 +4,25 @@ import { BOfficeholderSchema, BPersonAliasSchema, BPersonSchema } from '@citizen
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import type { DataBucket } from '../lib/bucket.ts';
+import type { FetchRequest } from '../lib/fetch/types.ts';
 import { FactSchema } from '../lib/facts.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
-import type { RunContext } from '../lib/runner.ts';
+import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { LISTING_DATASET } from '../sources/census-gus.ts';
 import { parseLocalHolders } from '../sources/wikidata-local.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
+import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
 import { VacancyRowSchema } from './local/holders.ts';
 import { clientStateKey, readClientState } from './local/state.ts';
+import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
 import {
   COUNCIL,
+  EDITION,
   JURISDICTION,
   MAYOR,
   STATE,
+  cityRef,
   client,
   discovery,
   has,
@@ -25,12 +31,36 @@ import {
   seedLocalInputs,
 } from './local/zz-local.fixtures.ts';
 import {
+  BODY_FIXTURES,
+  bodyFixtureHtml,
+} from '../crawlers/parsers/bodies/__fixtures__/zz-bodies.ts';
+import type { GoverningBodyRow } from '../crawl/registry-schema.ts';
+import {
+  jurisdiction as rowJurisdiction,
+  office as rowOffice,
+  officeRef,
+} from '../bundle/testing/rows.ts';
+import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
+import { writeStageOutput } from '../testing/filings.ts';
+import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
+import {
+  ListedHolderRowSchema,
+  ROSTER_REFRESH_DAYS,
+  discoveryCandidates,
   LOCAL_REQUEST_BUDGET,
+  listingEdition,
   localConflictsReportKey,
   localRunCounts,
   makeS09Local,
+  mergeRosterHolders,
   withRequestBudget,
+  withoutContactData,
 } from './s09-local.ts';
+import type { LocalRosterDeps, RosterHolding } from './s09-local.ts';
+import { personalDataCheck } from '../bundle/checks.ts';
+import { applyLocalRosters } from './s09-people.ts';
+import type { HolderRow } from '../extract/stage6-files.ts';
+import type { HoldersOutput } from './people/holders.ts';
 
 const DAY_1 = '2026-11-26T03:17:00.000Z'; // a Thursday
 
@@ -84,11 +114,12 @@ describe('s09-local', () => {
     const result = await runStage(module, ctx, [STATE], { dryRun: false });
     expect(result.exitCode).toBe(0);
 
-    // Bodies, every body's events (for the main body), the main body's records, five persons.
+    // Bodies, every body's events (for the main body), the main body's records, six persons (one a past holder since 2018).
     expect(legistarPaths(fetcher.requests)).toEqual([
       'seattle/Bodies',
       'seattle/Events',
       'seattle/Bodies/138/OfficeRecords',
+      'seattle/Persons/225',
       'seattle/Persons/764',
       'seattle/Persons/810',
       'seattle/Persons/523',
@@ -100,7 +131,7 @@ describe('s09-local', () => {
     expect(meta?.checks.find((check) => check.name === 'local')?.detail).toBe(
       'clients=1 clients_read=1 holders_legistar=4 holders_wikidata=0 holders_both=0 ' +
         'holder_conflict=1 seat_unknown=0 no_office=0 vacancy_statements=1 meeting_times=2 ' +
-        'photos=0 requests_legistar=8 past_holders=1 non_member=0 clients_failed=0 ' +
+        'photos=0 requests_legistar=9 past_holders=2 non_member=0 clients_failed=0 ' +
         `main_body_unknown=0 wikidata_no_office=${String(placedElsewhere)} wikidata_ambiguous=0 ` +
         'holder_conflict_refused=0 stopped=no',
     );
@@ -111,13 +142,15 @@ describe('s09-local', () => {
     expect(localRunCounts(ctx)).toMatchObject({
       clients_read: 1,
       holders_legistar: 4,
-      requests_legistar: 8,
+      requests_legistar: 9,
     });
 
     const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
     expect(
       holders.map((row) => [row.office_key, row.person_key, row.since, row.until, row.term_end]),
     ).toEqual([
+      // ended 2023-12-31, on or after the 2018 floor: a past holder
+      [COUNCIL, 'legistar:seattle:225', '2020-01-01', '2023-12-31', null],
       [COUNCIL, 'legistar:seattle:523', '2025-07-28', '2026-11-24', null],
       [COUNCIL, 'legistar:seattle:764', '2024-01-02', null, '2027-12-31'],
       [COUNCIL, 'legistar:seattle:810', '2024-11-26', null, null],
@@ -140,13 +173,14 @@ describe('s09-local', () => {
     expect(
       people.map((person) => [person.source_key, person.first_name, person.last_name]),
     ).toEqual([
+      ['legistar:seattle:225', 'Fixture', 'Member 5'],
       ['legistar:seattle:523', 'Fixture', 'Member 2'],
       ['legistar:seattle:764', 'Fixture', 'Member 1'],
       ['legistar:seattle:810', 'Fixture', 'Member 6'],
       ['legistar:seattle:844', 'Fixture', 'Member 4'],
       ['legistar:seattle:889', 'Fixture', 'Member 3'],
     ]);
-    expect(await rows(bucket, 'person_aliases', BPersonAliasSchema)).toHaveLength(5);
+    expect(await rows(bucket, 'person_aliases', BPersonAliasSchema)).toHaveLength(6);
     expect(await rows(bucket, 'vacancies', VacancyRowSchema)).toEqual([
       expect.objectContaining({
         office_key: COUNCIL,
@@ -226,10 +260,10 @@ describe('s09-local', () => {
     // Day 2: seattle, never read, goes first and is read whole; fixtureville stops at the budget.
     const second = await day('2026-11-27T03:17:00.000Z');
     expect(second.paths[0]).toBe('seattle/Bodies');
-    expect(second.paths.filter((path) => path.startsWith('seattle/'))).toHaveLength(8);
+    expect(second.paths.filter((path) => path.startsWith('seattle/'))).toHaveLength(9);
     expect((await readClientState(second.ctx, 'seattle')).processed_on).toBe('2026-11-27');
     expect((await readClientState(second.ctx, 'fixtureville')).processed_on).toBe('2026-11-26');
-    expect(await rows(bucket, 'officeholders', BOfficeholderSchema)).toHaveLength(5);
+    expect(await rows(bucket, 'officeholders', BOfficeholderSchema)).toHaveLength(6);
 
     // Day 3: fixtureville, read longest ago, goes first; both read only their changes.
     const third = await day('2026-11-28T03:17:00.000Z');
@@ -272,5 +306,828 @@ describe('s09-local', () => {
       ['assets', 0],
     ]);
     expect(fetcher.requests).toEqual([]);
+  });
+});
+
+const LISTING_ENTRY = {
+  [LISTING_DATASET]: {
+    edition: EDITION,
+    downloaded_on: '2026-11-01',
+    source_url: 'https://www.census.gov/',
+  },
+};
+
+/** Writes `stage`'s meta for WA again: stage 1 with no file, stage 4 with the two office refs. */
+async function rewriteMeta(
+  ctx: RunContext,
+  stage: 's01-base' | 's04-expand',
+  datasets: StageResult['datasets'],
+): Promise<void> {
+  const module: StageModule = {
+    id: stage,
+    milestone: 2,
+    blockingChecks: [],
+    states: () => Promise.resolve([STATE]),
+    async run(_ctx, _state, opts) {
+      const files =
+        stage === 's04-expand'
+          ? [
+              await opts.out.writeRows(OFFICE_REFS_FILE, [
+                cityRef(COUNCIL, 'city-council', 9),
+                cityRef(MAYOR, 'mayor'),
+              ]),
+            ]
+          : [];
+      return { files, checks: [], datasets };
+    },
+  };
+  expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+}
+
+function wikidataCheck(meta: Awaited<ReturnType<typeof readStageMeta>>) {
+  return meta?.checks.find((check) => check.name === 'wikidata');
+}
+
+describe('s09-local Wikidata holders and the Census listing edition', () => {
+  const noClients = makeS09Local({
+    loadDiscovery: () => Promise.resolve(discovery([])),
+    budget: LOCAL_REQUEST_BUDGET,
+  });
+
+  it('reads the edition stage 1 records in s01-base/_meta.json and places the Wikidata mayor', async () => {
+    const { bucket, fetcher, ctx } = await setup(DAY_1);
+    await seedLocalInputs(ctx);
+    // Stage 4 records no listing edition of its own; stage 1's is the one read.
+    expect((await readStageMeta(bucket, 's04-expand', STATE))?.datasets).toEqual({});
+    expect(await listingEdition(ctx, STATE)).toBe(EDITION);
+
+    const result = await runStage(noClients, ctx, [STATE], { dryRun: false });
+    expect(result.exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's09-local', STATE);
+    expect(wikidataCheck(meta)).toMatchObject({ passed: true });
+    expect(meta?.datasets['wikidata']).toMatchObject({ edition: '2026-11-26' });
+    expect(fetcher.requests.map((request) => new URL(request.req.url).hostname)).toContain(
+      'query.wikidata.org',
+    );
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(holders.map((row) => [row.office_key, row.person_key])).toEqual([
+      [MAYOR, 'wikidata:Q135927619'],
+    ]);
+    expect(localRunCounts(ctx)).toMatchObject({ holders_wikidata: 1, requests_legistar: 0 });
+  });
+
+  it("reads s04-expand/_meta.json when stage 1's meta names no listing edition", async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedLocalInputs(ctx);
+    await rewriteMeta(ctx, 's01-base', {});
+    await rewriteMeta(ctx, 's04-expand', LISTING_ENTRY);
+    expect(await listingEdition(ctx, STATE)).toBe(EDITION);
+
+    expect((await runStage(noClients, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's09-local', STATE);
+    expect(wikidataCheck(meta)).toMatchObject({ passed: true });
+    expect(
+      (await rows(bucket, 'officeholders', BOfficeholderSchema)).map((row) => row.person_key),
+    ).toEqual(['wikidata:Q135927619']);
+  });
+
+  it('with no listing edition in either meta, Wikidata is not asked and the check says why', async () => {
+    const { bucket, fetcher, ctx } = await setup(DAY_1);
+    await seedLocalInputs(ctx);
+    await rewriteMeta(ctx, 's01-base', {});
+    expect(await listingEdition(ctx, STATE)).toBeUndefined();
+
+    expect((await runStage(noClients, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's09-local', STATE);
+    expect(wikidataCheck(meta)).toMatchObject({ passed: false, detail: 'listing_missing' });
+    expect(fetcher.requests).toEqual([]);
+    expect(await rows(bucket, 'officeholders', BOfficeholderSchema)).toEqual([]);
+  });
+});
+
+describe('s09-local when Legistar does not answer for events', () => {
+  const module = makeS09Local({
+    loadDiscovery: () => Promise.resolve(discovery([client('seattle')])),
+    budget: LOCAL_REQUEST_BUDGET,
+  });
+  const FORBIDDEN: Answer = {
+    kind: 'error',
+    status: 403,
+    reason: 'http_status',
+    bodyHead: 'Forbidden',
+  };
+  const TOKEN: Answer = {
+    kind: 'error',
+    status: 403,
+    reason: 'http_status',
+    bodyHead: '{"Message":"Token is required"}',
+  };
+  const NOT_PUBLIC: Answer = {
+    kind: 'error',
+    status: 400,
+    reason: 'http_status',
+    bodyHead: '{"Message":"Agenda Draft Status is not set"}',
+  };
+  const BAD_REQUEST: Answer = {
+    kind: 'error',
+    status: 400,
+    reason: 'http_status',
+    bodyHead: 'Bad Request',
+  };
+
+  /** The fixture's answers, with every `/Events` request answered by `events`. */
+  async function answersWithEvents(
+    events: Answer,
+  ): Promise<(req: FetchRequest) => Answer | undefined> {
+    const base = await localAnswers();
+    return (req) => (new URL(req.url).pathname.endsWith('/Events') ? events : base(req));
+  }
+
+  const EXPECTED_HOLDERS = [
+    [COUNCIL, 'legistar:seattle:225'],
+    [COUNCIL, 'legistar:seattle:523'],
+    [COUNCIL, 'legistar:seattle:764'],
+    [COUNCIL, 'legistar:seattle:810'],
+    [COUNCIL, 'legistar:seattle:844'],
+    [MAYOR, 'legistar:seattle:889'],
+  ];
+
+  it.each([
+    ['a 403', FORBIDDEN],
+    ['a 403 that asks for a token', TOKEN],
+    ['a 400 for events not public', NOT_PUBLIC],
+    ['a plain 400', BAD_REQUEST],
+  ])('on the first read %s keeps the office records and their holders', async (_name, events) => {
+    const bucket = createMemoryBucket();
+    const fetcher = scriptFetcher(bucket, await answersWithEvents(events));
+    const ctx = s09Context(bucket, fetcher, { now: DAY_1, runId: 'zz-local-events' });
+    await seedLocalInputs(ctx);
+    const result = await runStage(module, ctx, [STATE], { dryRun: false });
+    expect(result.exitCode).toBe(0);
+
+    // Events are asked once: the main body is chosen by its name, and they are not asked again.
+    expect(legistarPaths(fetcher.requests)).toEqual([
+      'seattle/Bodies',
+      'seattle/Events',
+      'seattle/Bodies/138/OfficeRecords',
+      'seattle/Persons/225',
+      'seattle/Persons/764',
+      'seattle/Persons/810',
+      'seattle/Persons/523',
+      'seattle/Persons/844',
+      'seattle/Persons/889',
+    ]);
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(holders.map((row) => [row.office_key, row.person_key])).toEqual(EXPECTED_HOLDERS);
+    expect(await rows(bucket, 'people', BPersonSchema)).toHaveLength(6);
+    // Meeting times stay unknown.
+    expect(await rows(bucket, 'facts', FactSchema)).toEqual([]);
+    const detail = (await readStageMeta(bucket, 's09-local', STATE))?.checks.find(
+      (check) => check.name === 'local',
+    )?.detail;
+    expect(detail).toContain('clients_read=1 ');
+    expect(detail).toContain('holders_legistar=4 ');
+    expect(detail).toContain('clients_failed=0 ');
+    expect(detail).toContain('meeting_times=0 ');
+
+    const state = await readClientState(ctx, 'seattle');
+    expect(state).toMatchObject({
+      main_body_id: '138',
+      records_full_on: '2026-11-26',
+      events_full_on: null,
+      events_modified_since: null,
+      processed_on: '2026-11-26',
+    });
+    expect(state.records).toHaveLength(7);
+    expect(state.events).toEqual([]);
+  });
+
+  it('a 403 on a later run keeps the stored records and reads their changes', async () => {
+    const bucket = createMemoryBucket();
+    const first = await setup(DAY_1, bucket);
+    await seedLocalInputs(first.ctx);
+    expect((await runStage(module, first.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const before = await readClientState(first.ctx, 'seattle');
+    expect(before.events).toHaveLength(9);
+
+    const day2 = '2026-11-27T03:17:00.000Z';
+    const fetcher = scriptFetcher(bucket, await answersWithEvents(FORBIDDEN));
+    const ctx = s09Context(bucket, fetcher, { now: day2, runId: 'zz-local-2026-11-27' });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(legistarPaths(fetcher.requests)).toEqual([
+      'seattle/Bodies/138/OfficeRecords',
+      'seattle/Events',
+    ]);
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(holders.map((row) => [row.office_key, row.person_key])).toEqual(EXPECTED_HOLDERS);
+    expect(localRunCounts(ctx)).toMatchObject({ clients_read: 1, holders_legistar: 4 });
+    const after = await readClientState(ctx, 'seattle');
+    expect(after).toMatchObject({
+      processed_on: '2026-11-27',
+      records_modified_since: day2,
+      // The events not answered today are asked again from the last answered read.
+      events_modified_since: DAY_1,
+    });
+    expect(after.records).toHaveLength(7);
+    expect(after.events).toEqual(before.events);
+  });
+});
+
+// --- the roster sources (B4) ---
+
+const R_CITY = 'census:990104';
+const R_SITE = 'https://www.fixturecity.example.gov/';
+const R_DIRECTORY = 'https://www.sos.wa.gov/fixture-local-officials';
+const R_READ_AT = '2026-11-26T03:17:00.000Z';
+const R_COUNCIL = (n: number) => `wa-fixture-city-council-district-${String(n)}`;
+
+/** Stage 1's unit and stage 4's four district seats of the fixture city (made up). */
+async function seedRosterInputs(bucket: DataBucket): Promise<void> {
+  await writeStageOutput(bucket, 's01-base', STATE, {
+    jurisdictions: [
+      rowJurisdiction(R_CITY, {
+        kind: 'city',
+        name: 'Fixture City',
+        state: STATE,
+        website: R_SITE,
+      }),
+    ],
+  });
+  await writeStageOutput(bucket, 's04-expand', STATE, {
+    [OFFICE_REFS_FILE]: [1, 2, 3, 4].map((n) =>
+      officeRef(R_COUNCIL(n), {
+        identity: `${R_CITY}|city-council|${String(n)}`,
+        office_type_id: 'city-council',
+        jurisdiction_key: R_CITY,
+        jurisdiction_kind: 'city',
+        district_key: `fixture:${R_COUNCIL(n)}`,
+      }),
+    ),
+    offices: [1, 2, 3, 4].map((n) =>
+      rowOffice(R_COUNCIL(n), {
+        jurisdiction_key: R_CITY,
+        office_type_id: 'city-council',
+        title: `Fixture City Council District ${String(n)}`,
+      }),
+    ),
+  });
+}
+
+function directoryRow(fields: Partial<DirectoryRow> & Pick<DirectoryRow, 'quote'>): DirectoryRow {
+  return {
+    directory: 'wa-fixture-directory',
+    unit: { state: STATE, name: 'Fixture', kind: 'city', county: null },
+    officeTitle: null,
+    bodyName: null,
+    seat: null,
+    holder: null,
+    role: null,
+    party: null,
+    termStart: null,
+    termEnd: null,
+    termYears: null,
+    staggered: null,
+    selection: null,
+    electionMonth: null,
+    electionYears: [],
+    seatsByYear: null,
+    electionMethod: null,
+    electedFrom: null,
+    formOfGovernment: null,
+    bodySize: null,
+    meetingSchedule: null,
+    unitSite: null,
+    bodyPage: null,
+    officePage: null,
+    sourceUrl: R_DIRECTORY,
+    readOn: '2026-11-26',
+    asOf: null,
+    ...fields,
+  };
+}
+
+function holderName(full: string, first: string, last: string) {
+  return { full, first, middle: null, last, suffix: null, nickname: null };
+}
+
+/** A made-up state directory: two council members by district, and the council's size. */
+const DIRECTORY: DirectoryRead = {
+  kind: 'ok',
+  directory: 'wa-fixture-directory',
+  rows: [
+    directoryRow({
+      officeTitle: 'City Council',
+      seat: 'District 1',
+      holder: holderName('Avery Quill', 'Avery', 'Quill'),
+      unitSite: R_SITE,
+      quote: 'Fixture | City Council | District 1 | Avery Quill',
+    }),
+    directoryRow({
+      officeTitle: 'City Council',
+      seat: 'District 4',
+      holder: holderName('Rowan Vale', 'Rowan', 'Vale'),
+      quote: 'Fixture | City Council | District 4 | Rowan Vale',
+    }),
+    directoryRow({
+      bodyName: 'City Council',
+      bodySize: 4,
+      quote: 'Fixture | City Council | 4 members',
+    }),
+  ],
+  counts: { documents: 1, rows: 3, holders: 2, droppedContact: 0, unread: 0 },
+  refused: [],
+  failed: [],
+  unreadLines: [],
+};
+
+/** The council's members page (the made-up Legistar department page of the body parsers). */
+const BODY: GoverningBodyRow = {
+  unit_key: R_CITY,
+  office_type_ids: ['city-council'],
+  name: 'City Council',
+  site: R_SITE,
+  platform: 'other',
+  pages: [{ url: BODY_FIXTURES.legistar.url, role: 'members', page_kind: 'roster' }],
+  found_via: 'unit_website',
+  read_on: '2026-11-20',
+  terms: { url: null, read_on: '2026-11-20', decision: 'no_terms_found' },
+};
+
+function rosterDeps(directoryReads: { count: number }): LocalRosterDeps {
+  return {
+    judges: () => Promise.resolve({ entries: [], counts: {}, edition: null }),
+    directories: () => {
+      directoryReads.count += 1;
+      return Promise.resolve([DIRECTORY]);
+    },
+    specialDistricts: () => Promise.resolve(null),
+    bodies: () =>
+      Promise.resolve({
+        bodies: [BODY],
+        pages: new Map([
+          [
+            BODY_FIXTURES.legistar.url,
+            {
+              url: BODY_FIXTURES.legistar.url,
+              html: bodyFixtureHtml('legistar'),
+              checkedAt: '2026-11-25T06:00:00.000Z',
+            },
+          ],
+        ]),
+      }),
+    charters: (_ctx, _state, previous) =>
+      Promise.resolve({
+        records: previous,
+        counts: { due: 0, read: 0, hydrated: 0, no_charter: 0, skipped_failed: 0, calls: 0 },
+        stopped: 'no_key',
+      }),
+    elections: () => Promise.resolve([]),
+    refreshDays: ROSTER_REFRESH_DAYS,
+  };
+}
+
+describe('s09-local roster sources (B4)', () => {
+  it('a directory holder and a body-page holder of the same seat give one high holder', async () => {
+    const { bucket, fetcher, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const reads = { count: 0 };
+    const module = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: rosterDeps(reads),
+    });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(fetcher.requests).toEqual([]);
+
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    const quill = holders.filter((row) => row.office_key === R_COUNCIL(1));
+    expect(quill).toHaveLength(1);
+    expect(quill[0]).toMatchObject({
+      person_key: `roster:${R_COUNCIL(1)}:avery quill`,
+      seat_label: 'District 1',
+      term_end: '2027-01-05',
+    });
+    // The directory named the holder first; the body's own page is the second source.
+    expect(quill[0]?.field_meta['person']).toMatchObject({
+      source_url: R_DIRECTORY,
+      quote: 'Fixture | City Council | District 1 | Avery Quill',
+      confidence: 'high',
+      second_source_url: BODY_FIXTURES.legistar.url,
+      checked_at: R_READ_AT,
+    });
+    expect(quill[0]?.field_meta['term_end']).toMatchObject({
+      source_url: BODY_FIXTURES.legistar.url,
+      confidence: 'medium',
+    });
+
+    // A holder only one source names stays medium.
+    const vale = holders.find((row) => row.office_key === R_COUNCIL(4));
+    expect(vale?.person_key).toBe(`roster:${R_COUNCIL(4)}:rowan vale`);
+    expect(vale?.field_meta['person']?.confidence).toBe('medium');
+    expect(vale?.field_meta['person']?.second_source_url).toBeUndefined();
+    const marrow = holders.find((row) => row.office_key === R_COUNCIL(2));
+    expect(marrow?.field_meta['person']).toMatchObject({
+      source_url: BODY_FIXTURES.legistar.url,
+      confidence: 'medium',
+    });
+    expect(holders.map((row) => row.office_key).sort()).toEqual(
+      [1, 2, 3, 4].map((n) => R_COUNCIL(n)),
+    );
+
+    const people = await rows(bucket, 'people', BPersonSchema);
+    expect(people.map((person) => person.name).sort()).toEqual([
+      'Avery Quill',
+      'Blake Marrow',
+      'Dana Okafor-Reyes',
+      'Rowan Vale',
+    ]);
+
+    // The directory's body size, on every seat of the council, as page evidence.
+    const facts = (await rows(bucket, 'facts', FactSchema)).filter(
+      (fact) => fact.field === 'body_size',
+    );
+    expect(facts.map((fact) => [fact.key, fact.value, fact.evidence.kind])).toEqual(
+      [1, 2, 3, 4].map((n) => [R_COUNCIL(n), 4, 'page']),
+    );
+
+    // The read is stored with its day; the unit's site is a discovery candidate.
+    const stored = await readRosterState(ctx, STATE, 'directories', StoredDirectoriesSchema);
+    expect(stored?.read_on).toBe('2026-11-26');
+    expect(await discoveryCandidates(ctx, STATE)).toEqual(
+      new Map([[R_CITY, [{ url: R_SITE, found_via: 'state_directory' }]]]),
+    );
+    const meta = await readStageMeta(bucket, 's09-local', STATE);
+    expect(meta?.datasets['wa-fixture-directory']).toMatchObject({
+      downloaded_on: '2026-11-26',
+      source_url: R_DIRECTORY,
+    });
+    expect(meta?.checks.find((check) => check.name === 'rosters')?.detail).toContain(
+      'roster_high=1',
+    );
+
+    // The next day re-matches the stored read and does not read the directory again.
+    const next = await setup('2026-11-27T03:17:00.000Z', bucket);
+    expect((await runStage(module, next.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(reads.count).toBe(1);
+    const again = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(
+      again.find((row) => row.office_key === R_COUNCIL(1))?.field_meta['person']?.confidence,
+    ).toBe('high');
+  });
+
+  it('two sources naming different people for one seat place neither', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const deps = rosterDeps({ count: 0 });
+    const module = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...deps,
+        directories: () =>
+          Promise.resolve([
+            {
+              ...DIRECTORY,
+              rows: [
+                directoryRow({
+                  officeTitle: 'City Council',
+                  seat: 'District 2',
+                  holder: holderName('Sam Other', 'Sam', 'Other'),
+                  quote: 'Fixture | City Council | District 2 | Sam Other',
+                }),
+              ],
+            },
+          ]),
+      },
+    });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    // District 2 has one seat and two sources name different people for it: neither is placed
+    // by guess, both are listed, and the other seats keep their holders.
+    expect(holders.filter((row) => row.office_key === R_COUNCIL(2))).toEqual([]);
+    expect(holders.filter((row) => row.office_key === R_COUNCIL(1))).toHaveLength(1);
+    const listed = await rows(bucket, 'listed_holders', ListedHolderRowSchema);
+    expect(
+      listed
+        .filter((row) => row.reason === 'over_seats')
+        .map((row) => [row.office_key, row.name, row.source])
+        .sort(),
+    ).toEqual([
+      [R_COUNCIL(2), 'Blake Marrow', 'body_page'],
+      [R_COUNCIL(2), 'Sam Other', 'directory'],
+    ]);
+  });
+  it('a directory whose reader failed keeps its stored rows until it reads again', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const deps = rosterDeps({ count: 0 });
+    const first = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: deps,
+    });
+    expect((await runStage(first, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+
+    // A week later the directory is due again, and its reader stops on an error.
+    const later = await setup('2026-12-03T03:17:00.000Z', bucket);
+    const failing = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...deps,
+        directories: () =>
+          Promise.resolve([{ kind: 'failed', directory: 'wa-fixture-directory' } as const]),
+      },
+    });
+    expect((await runStage(failing, later.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const stored = await readRosterState(later.ctx, STATE, 'directories', StoredDirectoriesSchema);
+    expect(stored?.read_on).toBe('2026-12-03');
+    expect(stored?.payload.outcomes).toEqual({ 'wa-fixture-directory': 'failed' });
+    expect(stored?.payload.rows.length).toBeGreaterThan(0);
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(holders.find((row) => row.office_key === R_COUNCIL(4))?.person_key).toBe(
+      `roster:${R_COUNCIL(4)}:rowan vale`,
+    );
+  });
+});
+
+describe('stage 9 beside stage 9b (B4)', () => {
+  const page = 'https://www.fixturecity.example.gov/council';
+  const holderRow = (name: string, office: string, extra: Partial<HolderRow> = {}): HolderRow => ({
+    office_key: office,
+    name,
+    unit_sha256: 'a'.repeat(64),
+    url: page,
+    quote: `${name}, Council Member`,
+    evidence_kind: 'page',
+    checked_at: '2026-11-25T06:00:00.000Z',
+    ...extra,
+  });
+  const rosterPerson = (office: string, key: string, name: string) =>
+    BPersonSchema.parse({
+      source_key: `roster:${office}:${key}`,
+      slug: `fixture-${key.replace(' ', '-')}`,
+      name,
+      first_name: name.split(' ')[0],
+      middle_name: null,
+      last_name: name.split(' ')[1],
+      suffix: null,
+      party: null,
+      photo: null,
+      website: null,
+      roster_only: false,
+      origin: { created_by: 'bundle', key: `roster:${office}:${key}`, datasets: ['crawl'] },
+    });
+  const rosterHolder = (office: string, key: string) =>
+    BOfficeholderSchema.parse({
+      source_key: `${office}|roster:${office}:${key}|`,
+      office_key: office,
+      person_key: `roster:${office}:${key}`,
+      seat_label: null,
+      since: null,
+      until: null,
+      seat_up_next: null,
+      term_limited: null,
+      not_running: null,
+      cash_on_hand_cents: null,
+      cash_as_of: null,
+      cash_source_url: null,
+    });
+
+  it('leaves a holder stage 9b holds to it and gives the others their page seat and term end', () => {
+    const built: HoldersOutput = {
+      people: [
+        rosterPerson(R_COUNCIL(1), 'avery quill', 'Avery Quill'),
+        rosterPerson(R_COUNCIL(2), 'blake marrow', 'Blake Marrow'),
+      ],
+      aliases: [],
+      officeholders: [
+        rosterHolder(R_COUNCIL(1), 'avery quill'),
+        rosterHolder(R_COUNCIL(2), 'blake marrow'),
+      ],
+      committees: [],
+      committeeMemberships: [],
+      candidates: [],
+      counts: {},
+      conflicts: [],
+      partyEvidence: new Map(),
+    };
+    const out = applyLocalRosters({
+      state: STATE,
+      built,
+      holderRows: [
+        holderRow('Avery Quill', R_COUNCIL(1)),
+        holderRow('Blake Marrow', R_COUNCIL(2), {
+          seat_label: 'District 2',
+          seat_quote: 'Blake Marrow, District 2',
+          term_end: '2029-01-04',
+          term_end_quote: 'Blake Marrow, term ends January 4, 2029',
+        }),
+      ],
+      officeRefs: [1, 2].map((n) =>
+        officeRef(R_COUNCIL(n), { jurisdiction_key: R_CITY, jurisdiction_kind: 'city' }),
+      ),
+      local: new Map([
+        [R_COUNCIL(1), { names: new Set(['avery quill']), people: new Set(['legistar:x:1']) }],
+      ]),
+    });
+    expect(out.officeholders.map((row) => row.office_key)).toEqual([R_COUNCIL(2)]);
+    expect(out.people.map((person) => person.name)).toEqual(['Blake Marrow']);
+    expect(out.officeholders[0]).toMatchObject({
+      seat_label: 'District 2',
+      term_end: '2029-01-04',
+    });
+    expect(out.officeholders[0]?.field_meta['term_end']).toMatchObject({
+      source_url: page,
+      quote: 'Blake Marrow, term ends January 4, 2029',
+      confidence: 'medium',
+    });
+    expect(out.counts).toMatchObject({ roster_in_local: 1, roster_detailed: 1 });
+  });
+
+  it('leaves a statewide roster holder stage 9b holds to it and keeps the other unchanged', () => {
+    const court = (n: number) => `wa-fixture-court-of-appeals-division-${String(n)}`;
+    const built: HoldersOutput = {
+      people: [
+        rosterPerson(court(1), 'avery quill', 'Avery Quill'),
+        rosterPerson(court(2), 'blake marrow', 'Blake Marrow'),
+      ],
+      aliases: [],
+      officeholders: [
+        rosterHolder(court(1), 'avery quill'),
+        rosterHolder(court(2), 'blake marrow'),
+      ],
+      committees: [],
+      committeeMemberships: [],
+      candidates: [],
+      counts: {},
+      conflicts: [],
+      partyEvidence: new Map(),
+    };
+    const out = applyLocalRosters({
+      state: STATE,
+      built,
+      holderRows: [holderRow('Blake Marrow', court(2), { term_end: '2029-01-04' })],
+      officeRefs: [1, 2].map((n) =>
+        officeRef(court(n), { jurisdiction_key: `state:${STATE}`, jurisdiction_kind: 'state' }),
+      ),
+      // Stage 9b placed the first court's judge from the court administrator's directory.
+      local: new Map([
+        [
+          court(1),
+          { names: new Set(['avery quill']), people: new Set([`roster:${court(1)}:avery quill`]) },
+        ],
+      ]),
+    });
+    expect(out.officeholders).toEqual([rosterHolder(court(2), 'blake marrow')]);
+    expect(out.people.map((person) => person.name)).toEqual(['Blake Marrow']);
+    expect(out.counts).toMatchObject({ roster_in_local: 1, roster_detailed: 0 });
+  });
+
+  it('cuts a page quote before its contact value and uses none that cannot be cleared', () => {
+    // Every name, address, number and email here is made up.
+    const built: HoldersOutput = {
+      people: [
+        rosterPerson(R_COUNCIL(1), 'avery quill', 'Avery Quill'),
+        rosterPerson(R_COUNCIL(2), 'blake marrow', 'Blake Marrow'),
+      ],
+      aliases: [],
+      officeholders: [
+        rosterHolder(R_COUNCIL(1), 'avery quill'),
+        rosterHolder(R_COUNCIL(2), 'blake marrow'),
+      ],
+      committees: [],
+      committeeMemberships: [],
+      candidates: [],
+      counts: {},
+      conflicts: [],
+      partyEvidence: new Map(),
+    };
+    const out = applyLocalRosters({
+      state: STATE,
+      built,
+      holderRows: [
+        holderRow('Avery Quill', R_COUNCIL(1), {
+          quote: 'Council Member Avery Quill, 12 Fixture Court, (555) 010-0199',
+          seat_label: 'District 1',
+          term_end: '2029-01-04',
+          term_end_quote: 'Office hours: 555-010-0188. Avery Quill, term ends January 4, 2029',
+        }),
+        holderRow('Blake Marrow', R_COUNCIL(2), {
+          quote: 'Email council2@fixture.example.test to reach Blake Marrow',
+        }),
+      ],
+      officeRefs: [1, 2].map((n) =>
+        officeRef(R_COUNCIL(n), { jurisdiction_key: R_CITY, jurisdiction_kind: 'city' }),
+      ),
+      local: new Map(),
+    });
+    const quill = out.officeholders.find((row) => row.office_key === R_COUNCIL(1));
+    expect(quill?.field_meta['person']?.quote).toBe('Council Member Avery Quill');
+    // The term end's quote names the holder only after a phone number, so the term end is unused.
+    expect(quill?.term_end).toBeNull();
+    expect(quill?.field_meta['term_end']).toBeUndefined();
+    expect(quill?.seat_label).toBe('District 1');
+    const marrow = out.officeholders.find((row) => row.office_key === R_COUNCIL(2));
+    expect(marrow?.field_meta['person']).toBeUndefined();
+    const check = personalDataCheck({
+      people: [...out.people],
+      person_aliases: [...out.aliases],
+      officeholders: [...out.officeholders],
+    });
+    expect(check).toMatchObject({ passed: true, detail: 'matches=0' });
+  });
+});
+
+describe('contact values in roster holdings (D-084)', () => {
+  // Every name, address, number and email here is made up.
+  const page = 'https://www.fixturecity.example.gov/clerk';
+  const proofOf = (quote: string) => ({
+    source_url: page,
+    quote,
+    confidence: 'medium' as const,
+    checked_at: '2026-11-25T06:00:00.000Z',
+  });
+  const holding = (officeKey: string, quote: string, extra: Partial<RosterHolding> = {}) =>
+    ({
+      kind: 'roster_page',
+      officeKey,
+      name: 'Avery Quill',
+      first: 'Avery',
+      middle: null,
+      last: 'Quill',
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      proof: proofOf(quote),
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+      ...extra,
+    }) satisfies RosterHolding;
+
+  it('keeps a holding with no contact value as it is', () => {
+    const clean = holding(R_COUNCIL(1), 'Town Clerk Avery Quill');
+    expect(withoutContactData(clean)).toBe(clean);
+  });
+
+  it('cuts the quote before its contact value and leaves out a seat or page holding one', () => {
+    const out = withoutContactData(
+      holding(R_COUNCIL(1), 'Town Clerk Avery Quill, P.O. Box 77, clerk@fixture.example.test', {
+        seatLabel: 'Call 555-010-0199',
+        website: 'https://www.fixturecity.example.gov/staff/5550100199',
+        termEnd: '2029-01-04',
+        termEndProof: proofOf('Avery Quill, term ends January 4, 2029'),
+      }),
+    );
+    expect(out).toMatchObject({
+      proof: proofOf('Town Clerk Avery Quill'),
+      seatLabel: null,
+      website: null,
+      termEnd: '2029-01-04',
+    });
+  });
+
+  it('refuses a holding whose name or only proof holds a contact value, and drops such a date', () => {
+    expect(withoutContactData(holding(R_COUNCIL(1), 'Reach 555-010-0199: Avery Quill'))).toBeNull();
+    expect(
+      withoutContactData(
+        holding(R_COUNCIL(1), 'Avery Quill', { name: 'Avery Quill 555-010-0199' }),
+      ),
+    ).toBeNull();
+    const dated = withoutContactData(
+      holding(R_COUNCIL(1), 'Town Clerk Avery Quill', {
+        termEnd: '2029-01-04',
+        termEndProof: proofOf('Phone 555-010-0199; Avery Quill serves to January 4, 2029'),
+      }),
+    );
+    expect(dated).toMatchObject({ termEnd: null, termEndProof: null });
+  });
+
+  it('merges only holdings whose rows pass the bundle personal-data check', () => {
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(R_COUNCIL(1), 'Town Clerk Avery Quill'),
+        holding(R_COUNCIL(2), 'Town Clerk Avery Quill (555) 010-0199'),
+        holding(R_COUNCIL(3), 'clerk@fixture.example.test or Avery Quill'),
+      ],
+      seats: new Map(),
+      derived: [],
+    });
+    expect(merged.counts).toMatchObject({
+      roster_new: 2,
+      roster_personal: 1,
+      roster_contact_trimmed: 1,
+    });
+    expect(merged.officeholders.map((row) => row.office_key)).toEqual([R_COUNCIL(1), R_COUNCIL(2)]);
+    const check = personalDataCheck({
+      people: [...merged.people],
+      person_aliases: [],
+      officeholders: [...merged.officeholders],
+    });
+    expect(check).toMatchObject({ passed: true, detail: 'matches=0' });
   });
 });

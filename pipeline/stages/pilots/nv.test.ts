@@ -618,3 +618,207 @@ describe('Nevada, the merged template', () => {
     }
   });
 });
+
+describe('Nevada statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed, each reading on the merged
+  // expansion over that family's saved units one value the family wrote, worked by hand from its
+  // fragment and the section it quotes. The party fragment is unchanged by the pass.
+  const NRS = (chapter: string) => `https://www.leg.state.nv.us/NRS/NRS-${chapter}.html`;
+  const CONSTITUTION = 'https://www.leg.state.nv.us/Const/NvConst.html';
+  const CHARTERS = 'https://www.leg.state.nv.us/CityCharters/';
+
+  type PowerRow = [string, number, string | null, string | null];
+  type PowerSource = [string, number, string | null];
+
+  /** The office's power rows as the expansion writes them, by power id. */
+  function powersOf(run: PilotRun, jurisdictionKey: string, title: string): PowerRow[] {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byFirst);
+  }
+
+  function sourcesOf(run: PilotRun, jurisdictionKey: string, title: string): PowerSource[] {
+    return powersOf(run, jurisdictionKey, title).map((r): PowerSource => [r[0], r[1], r[3]]);
+  }
+
+  function payOf(run: PilotRun, jurisdictionKey: string, title: string) {
+    const office = officeByTitle(run, jurisdictionKey, title);
+    return [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_max_cents];
+  }
+
+  it("statewide: the Governor's veto and appointments, and the chambers' job restriction", () => {
+    // Nev. Const. art. 4, sec. 35 (the veto, 2); NRS 355.045 (a seat on the State Board of
+    // Finance, 2); NRS 286.120(1) and 703.030(1) (appoints the deciding body, 1).
+    const statewide = capture('statewide');
+    expect(sourcesOf(statewide, STATE, 'Governor of Nevada')).toEqual([
+      ['pension-investment', 1, NRS('286')],
+      ['public-fund-investment', 2, NRS('355')],
+      ['state-legislation', 2, CONSTITUTION],
+      ['utility-rates', 1, NRS('703')],
+    ]);
+    expect(powersOf(statewide, STATE, 'Governor of Nevada')[3]?.[2]).toBe(
+      'The Commission consists of three Commissioners appointed by the Governor for terms of 4 years.',
+    );
+    // The State Board of Finance seat is the Controller's only row: no pension-investment default.
+    expect(sourcesOf(statewide, STATE, 'Nevada State Controller')).toEqual([
+      ['public-fund-investment', 2, NRS('355')],
+    ]);
+    // Nev. Const. art. 3, sec. 1(1), on both chambers.
+    for (const chamber of statewide.template.template.legislature) {
+      expect(
+        chamber.job_restrictions.map((r) => [r.kind, r.source_url, r.citation]),
+        chamber.office_type,
+      ).toEqual([['outside_employment_ban', CONSTITUTION, 'Nev. Const. art. 3, § 1(1)']]);
+    }
+  });
+
+  it("counties: Clark's board and sheriff, and Carson City's charter officers", () => {
+    // The board's nine rows in every county, with NRS 244.164(1) (a county of 100,000 or more may
+    // appoint a registrar of voters, 1) and NRS 450.090(1) (a county of 700,000 or more: the board
+    // is the hospital trustees, 3).
+    expect(
+      sourcesOf(capture('counties/large'), CLARK, 'Clark County Commissioner, District A'),
+    ).toEqual([
+      ['assessment-appeals', 1, NRS('361')],
+      ['building-energy-codes', 2, NRS('278')],
+      ['election-administration', 1, NRS('244')],
+      ['local-transport-funding', 2, NRS('244')],
+      ['police-jail-budget', 2, NRS('211')],
+      ['property-tax-levy', 2, NRS('244')],
+      ['public-employee-bargaining', 2, NRS('288')],
+      ['public-fund-investment', 2, NRS('355')],
+      ['public-health-programs', 3, NRS('244')],
+      ['public-hospital-governance', 3, NRS('450')],
+      ['zoning-land-use', 3, NRS('278')],
+    ]);
+    // Esmeralda's three-member board takes the nine rows only.
+    expect(
+      sourcesOf(
+        capture('counties/small'),
+        ESMERALDA,
+        'Esmeralda County Board of County Commissioners',
+      ),
+    ).toHaveLength(9);
+    // Carson City Charter, Sec. 3.045(2)(a): the Treasurer's investments, 2.
+    expect(sourcesOf(capture('counties/large'), CARSON_CITY, 'Carson City Treasurer')).toEqual([
+      ['public-fund-investment', 2, `${CHARTERS}CtyCCCC.html`],
+    ]);
+    // A recorder: no default and no statute power.
+    expect(powersOf(capture('counties/large'), CLARK, 'Clark County Recorder')).toEqual([]);
+  });
+
+  it("municipal: a charter council-member mayor and a general-law mayor's veto", () => {
+    const municipal = capture('municipal');
+    // Las Vegas City Charter 2.210(1)(a) and 9.010(1); the Mayor sits on the City Council (2.010(1)).
+    expect(powersOf(municipal, LAS_VEGAS, 'Las Vegas city Mayor')).toEqual([
+      [
+        'property-tax-levy',
+        3,
+        'The City Council shall annually, at the time which is prescribed by law for the levying of taxes for State and County purposes, levy a tax upon the assessed value of all of the real and personal property within the City which is made taxable by law.',
+        `${CHARTERS}CtyLasVegasCC.html`,
+      ],
+      [
+        'zoning-land-use',
+        3,
+        'The City Council may: (a) Divide the City into districts and regulate and restrict the erection, construction, reconstruction, alteration, repair or use of buildings, structures or land within those districts.',
+        `${CHARTERS}CtyLasVegasCC.html`,
+      ],
+    ]);
+    // NRS 266.200(2): a general-law mayor votes only on a tie and holds the veto, 2 on each.
+    const veto =
+      'The mayor may exercise the right of veto upon all matters passed by the city council.';
+    expect(powersOf(municipal, FALLON, 'Fallon city Mayor')).toEqual([
+      ['property-tax-levy', 2, veto, NRS('266')],
+      ['zoning-land-use', 2, veto, NRS('266')],
+    ]);
+    // The council placeholder's list reaches no office (PIPE-expand step 2).
+    expect(powersOf(municipal, FALLON, 'Fallon city Council')).toEqual([]);
+  });
+
+  it("schools: Clark's trustees, the State Board and the Regents", () => {
+    const schools = capture('schools');
+    const district = 'Clark County School District Board of Trustees, District A';
+    // NRS 391.120(1) and 391.110(1)(a); NRS 386.320(3): $750 a month, no maximum.
+    expect(sourcesOf(schools, CLARK_SCHOOLS, district)).toEqual([
+      ['public-employee-bargaining', 2, NRS('391')],
+      ['school-governance', 3, NRS('391')],
+    ]);
+    expect(payOf(schools, CLARK_SCHOOLS, district)).toEqual(['salary', 75000, 'month', null]);
+    // NRS 385.114(1); NRS 385.050(1) is a ceiling the State Board fixes within: no pay figure.
+    const statewide = capture('statewide');
+    expect(sourcesOf(statewide, STATE, 'State Board of Education, District 1')).toEqual([
+      ['state-education-policy', 2, NRS('385')],
+    ]);
+    expect(payOf(statewide, STATE, 'State Board of Education, District 1')).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+    // NRS 396.280 (the Regents fix the academic staff's salaries); NRS 396.070(1): $80 a meeting.
+    expect(sourcesOf(statewide, STATE, 'Board of Regents, District 7')).toEqual([
+      ['public-employee-bargaining', 2, NRS('396')],
+    ]);
+    expect(payOf(statewide, STATE, 'Board of Regents, District 7')).toEqual([
+      'per_meeting',
+      8000,
+      'meeting',
+      null,
+    ]);
+  });
+
+  it("special districts: a water district's rates and a conservation board's plans", () => {
+    const sd = capture('special-districts/units');
+    const gid = 'Sun Valley General Improvement District Board of Trustees';
+    // NRS 318.197(1), 318.230(1) and 318.185; NRS 318.085(7): pay as the board votes, so no figure.
+    expect(sourcesOf(sd, SUN_VALLEY_GID, gid)).toEqual([
+      ['property-tax-levy', 3, `${NRS('318')}#NRS318Sec230`],
+      ['public-employee-bargaining', 3, `${NRS('318')}#NRS318Sec185`],
+      ['water-supply-rates', 3, `${NRS('318')}#NRS318Sec197`],
+    ]);
+    expect(payOf(sd, SUN_VALLEY_GID, gid)).toEqual([null, null, null, null]);
+    // A general improvement district with other functions: the levy and the staff, no rates.
+    expect(
+      sourcesOf(sd, KINGSBURY_GID, 'Kingsbury General Improvement District Board of Trustees').map(
+        (r) => r[0],
+      ),
+    ).toEqual(['property-tax-levy', 'public-employee-bargaining']);
+    // NRS 548.375(1) and 548.315(2); NRS 548.310: no compensation.
+    const board = 'Washoe-storey Conservation District Board of Supervisors';
+    expect(powersOf(sd, WASHOE_STOREY_CD, board)[1]).toEqual([
+      'soil-water-conservation',
+      3,
+      'a district and the supervisors thereof shall have the power: 1. To develop comprehensive plans for the conservation of renewable natural resources within the district',
+      `${NRS('548')}#NRS548Sec375`,
+    ]);
+    expect(payOf(sd, WASHOE_STOREY_CD, board)).toEqual(['none', 0, 'year', null]);
+  });
+
+  it('courts: bail and sentencing on the appellate and district benches', () => {
+    const courts = capture('courts');
+    // NRS 178.488(3): bail pending appeal, shared with the district court, 2.
+    expect(powersOf(courts, STATE, 'Justice of the Nevada Supreme Court, Seat B')).toEqual([
+      [
+        'bail-and-sentencing',
+        2,
+        'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.',
+        NRS('178'),
+      ],
+    ]);
+    // NRS 176.063 (felony and gross misdemeanor sentences, 3) and 40.253(5)(a) (evictions, shared
+    // with the justice court, 2), on a named department and on a district's single entry.
+    for (const title of [
+      'Nevada District Court Judge, Eighth Judicial District, Department 1',
+      'Nevada District Court Judge, Fifth Judicial District',
+    ]) {
+      expect(sourcesOf(courts, STATE, title), title).toEqual([
+        ['bail-and-sentencing', 3, NRS('176')],
+        ['housing-court', 2, NRS('040')],
+      ]);
+    }
+    // The justice of the peace placeholder keeps its NRS 4.370(3) list off the office.
+    expect(powersOf(courts, CLARK, 'Clark County Justice of the Peace')).toEqual([]);
+  });
+});

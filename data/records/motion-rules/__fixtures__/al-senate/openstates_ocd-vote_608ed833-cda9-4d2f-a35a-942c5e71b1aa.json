@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:31:57.211347+00",
+      "2026-10-30 23:31:57.211365+00",
+      "{}",
+      "ocd-vote/608ed833-cda9-4d2f-a35a-942c5e71b1aa",
+      "",
+      "Petition To Close Debate- Adopted Roll Call 996",
+      "{}",
+      "2026-03-31",
+      "pass",
+      "ocd-bill/290a23e4-572c-44e1-9018-7a31012874c9",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "0",
+      "HB466#upper#996"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9dbb676b-7758-4b88-82e5-317261de4b89",
+        "yes",
+        "27",
+        "ocd-vote/608ed833-cda9-4d2f-a35a-942c5e71b1aa"
+      ],
+      [
+        "1573dd00-1298-4077-9775-28d95338d927",
+        "no",
+        "6",
+        "ocd-vote/608ed833-cda9-4d2f-a35a-942c5e71b1aa"
+      ],
+      [
+        "9e7d35cb-2a20-4fcd-9329-5f5505fbec9b",
+        "abstain",
+        "0",
+        "ocd-vote/608ed833-cda9-4d2f-a35a-942c5e71b1aa"
+      ],
+      [
+        "2f4e2776-96ac-4217-920d-69e3292ebb81",
+        "not voting",
+        "2",
+        "ocd-vote/608ed833-cda9-4d2f-a35a-942c5e71b1aa"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-18 00:25:09.241803+00",
+      "2026-07-09 22:30:51.596582+00",
+      "{\"AL_BILL_ID\": \"23916973\"}",
+      "ocd-bill/290a23e4-572c-44e1-9018-7a31012874c9",
+      "HB 466",
+      "Firefighters; to include Parkinson's Disease in occupational diseases to be compensated for death and disability",
+      "{bill}",
+      "{\"Elderly & Disabled Persons\"}",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-02-17T05:00:00+00:00",
+      "2026-04-06T04:00:00+00:00",
+      "Enacted",
+      "2026-03-31T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "77c62da1-0ddd-4de4-8a91-ec7db4f20bbd",
+        "Introduced",
+        "",
+        "ocd-bill/290a23e4-572c-44e1-9018-7a31012874c9",
+        "{}",
+        ""
+      ],
+      [
+        "6f54a087-e6df-44b7-b14e-3032ff22fd7a",
+        "Engrossed",
+        "",
+        "ocd-bill/290a23e4-572c-44e1-9018-7a31012874c9",
+        "{}",
+        ""
+      ],
+      [
+        "d1480ae7-b7b2-4efd-935c-cff54f4e56fe",
+        "Enrolled",
+        "",
+        "ocd-bill/290a23e4-572c-44e1-9018-7a31012874c9",
+        "{}",
+        ""
+      ],
+      [
+        "ff702fa4-5324-423c-86fa-f9064d1b2f23",
+        "Motion to Adopt - Adopted Roll Call 840",
+        "",
+        "ocd-bill/290a23e4-572c-44e1-9018-7a31012874c9",
+        "{}",
+        ""
+      ],
+      [
+        "3a8a1e11-81e5-4e75-bc75-24a26fe8ffb1",
+        "Motion to Adopt - Adopted Roll Call 839",
+        "",
+        "ocd-bill/290a23e4-572c-44e1-9018-7a31012874c9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

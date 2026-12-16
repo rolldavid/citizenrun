@@ -1,0 +1,24 @@
+form_id: nd-local-campaign-disclosure-statement
+sha256: 3180b74905a3deeb38786d48922c5ecaf9b9b1618298a9412cf2b63c83f6d39c
+flatten: true
+rows_per_sheet: null
+# The candidate signs on paper; the signature date is never filled. The contributions are the candidate's own.
+never_fill:
+  - 'form1[0].page1[0].signatureDate[0]'
+fields:
+  - {
+      pdf_name: 'form1[0].page1[0].candidateName[0]',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: '"Name of candidate seeking or holding office".',
+    }
+  - {
+      pdf_name: 'form1[0].page1[0].candidateOffice[0]',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: '"Office candidate is seeking or currently holding".',
+    }

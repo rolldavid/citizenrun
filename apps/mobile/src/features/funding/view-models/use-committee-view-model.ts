@@ -10,10 +10,10 @@ import { links } from '@/platform/links';
 import { useCommitteeQuery } from '../data/committee';
 import { useFundingLinkShare } from '../data/share';
 
-import { buildCommittee } from './committee.build';
+import { buildCommittee, topicListHref } from './committee.build';
 import type { CommitteeViewModel } from './committee.types';
 
-/** SCR-committees-id: one committee's facts, with no person named. */
+/** SCR-committees-id: one committee's facts and topic lists, with no person named. */
 export function useCommitteeViewModel(input: {
   fecId: string;
   focus: ItemFocus;
@@ -61,6 +61,7 @@ export function useCommitteeViewModel(input: {
     error: query.error,
     bind: {
       focus: input.focus,
+      topicListHref,
       report,
       share: onSharePage,
       shareMenu: share.menu,

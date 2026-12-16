@@ -614,6 +614,38 @@ describe('Cropper', () => {
     ]);
   });
 
+  it('a stage that changes width keeps the crop', () => {
+    // An earlier crop off the middle and clear of every edge: a photo that was moved and enlarged.
+    const earlier = { x: 235, y: 1372, width: 1500, height: 1875 };
+    const props: CropperProps = {
+      ...STATES.portrait,
+      image: { ...STATES.portrait.image, width: 3000, height: 4000 },
+      initialCrop: earlier,
+    };
+    for (const [from, to] of [
+      [240, 294],
+      [402, 294],
+      [360, 402],
+    ] as const) {
+      const { stage, onChange } = draw(props, {}, from);
+      expect(reports(onChange), `at ${String(from)}`).toEqual([earlier]);
+      // The stage is laid out again, narrower or wider: the same rectangle of the photo is under
+      // the frame, at the same zoom.
+      layOut(props.testID, to);
+      expect(reports(onChange).at(-1), `${String(from)} to ${String(to)}`).toEqual(earlier);
+      expect(stage.getAttribute('aria-valuenow'), `${String(from)} to ${String(to)}`).toBe('2');
+      // And back: nothing was lost on the way.
+      layOut(props.testID, from);
+      expect(reports(onChange).at(-1), `${String(to)} to ${String(from)}`).toEqual(earlier);
+    }
+
+    // A photo that was moved by hand keeps its place as well.
+    const { onChange } = draw(STATES.wide);
+    const before = reports(onChange).at(-1);
+    layOut(STATES.wide.testID, 240);
+    expect(reports(onChange).at(-1)).toEqual(before);
+  });
+
   it('nothing on the photo', () => {
     for (const state of STATE_NAMES) {
       const props = ALL[state];

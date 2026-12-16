@@ -13,6 +13,7 @@ import {
   BMeasureSponsorSchema,
   BMemberVoteSchema,
   BodyKeySchema as BundleBodyKeySchema,
+  OfficeKeySchema,
   PartyTallySchema,
   PersonKeySchema,
   RecordScopeSchema,
@@ -34,24 +35,97 @@ import { z } from 'zod';
 
 export { PartyTallySchema, PersonKeySchema, RecordScopeSchema, Sha256Schema };
 
-// Keys: the bundle's grammar where it has one, and always the L-record-keys parser.
+// Keys: the bundle's grammar where it has one, and always the L-record-keys parser; a local key
+// (12a section 1.3: `legistar:<client>`, `legistar:<client>:<matter id>`,
+// `legistar:<client>:<event item id>`, a version `<measure key>@t<12 hex>`) by the local forms
+// below, which the L-record-keys parsers do not read yet.
+
+const CLIENT_SLUG = '[a-z0-9]+(?:-[a-z0-9]+)*';
+const LOCAL_BODY_KEY = new RegExp(`^legistar:${CLIENT_SLUG}$`);
+const LOCAL_ITEM_KEY = new RegExp(`^legistar:${CLIENT_SLUG}:[0-9]{1,15}$`);
+const LOCAL_VERSION_KEY = new RegExp(`^legistar:${CLIENT_SLUG}:[0-9]{1,15}@t[0-9a-f]{12}$`);
+const LOCAL_CLIENT = new RegExp(`^${CLIENT_SLUG}$`);
+const LOCAL_ID = /^[0-9]{1,15}$/;
+const LOCAL_KEY_MAX = 600;
 
 export const BodyKeySchema = BundleBodyKeySchema.refine(
-  (key) => parseBodyKey(key) !== null,
+  (key) => parseBodyKey(key) !== null || LOCAL_BODY_KEY.test(key),
   'not a body key',
 );
 export const RollCallKeySchema = z
   .string()
   .max(600)
-  .refine((key) => parseRollCallKey(key) !== null, 'not a roll-call key');
+  .refine(
+    (key) => parseRollCallKey(key) !== null || LOCAL_ITEM_KEY.test(key),
+    'not a roll-call key',
+  );
 export const MeasureKeySchema = z
   .string()
   .max(600)
-  .refine((key) => parseMeasureKey(key) !== null, 'not a measure key');
+  .refine((key) => parseMeasureKey(key) !== null || LOCAL_ITEM_KEY.test(key), 'not a measure key');
 export const MeasureVersionKeySchema = z
   .string()
   .max(600)
-  .refine((key) => parseMeasureVersionKey(key) !== null, 'not a measure-version key');
+  .refine(
+    (key) => parseMeasureVersionKey(key) !== null || LOCAL_VERSION_KEY.test(key),
+    'not a measure-version key',
+  );
+
+function localKey(key: string, form: RegExp, what: string): string {
+  if (key.length > LOCAL_KEY_MAX || !form.test(key)) {
+    throw new RangeError(`not a local ${what} key`);
+  }
+  return key;
+}
+
+function localPart(value: string, form: RegExp, what: string): string {
+  if (!form.test(value)) {
+    throw new RangeError(`not a local ${what}`);
+  }
+  return value;
+}
+
+/** `legistar:<client>`: a local body (12a section 1.3), whatever source reads it. */
+export function localBodyKey(client: string): string {
+  return localKey(
+    `legistar:${localPart(client, LOCAL_CLIENT, 'client slug')}`,
+    LOCAL_BODY_KEY,
+    'body',
+  );
+}
+
+/** `legistar:<client>:<matter id>`, the id digits only. */
+export function localMeasureKey(client: string, matterId: string): string {
+  return localKey(
+    `${localBodyKey(client)}:${localPart(matterId, LOCAL_ID, 'matter id')}`,
+    LOCAL_ITEM_KEY,
+    'measure',
+  );
+}
+
+/** `legistar:<client>:<event item id>`, the id digits only. */
+export function localRollCallKey(client: string, itemId: string): string {
+  return localKey(
+    `${localBodyKey(client)}:${localPart(itemId, LOCAL_ID, 'item id')}`,
+    LOCAL_ITEM_KEY,
+    'roll-call',
+  );
+}
+
+/** `<local measure key>@t<12 hex>`. */
+export function localVersionKey(measureKey: string, versionCode: string): string {
+  return localKey(`${measureKey}@${versionCode}`, LOCAL_VERSION_KEY, 'measure-version');
+}
+
+/** The item id a local roll-call key ends in; null for any other key. */
+export function localItemIdOf(rollCallKey: string): string | null {
+  return LOCAL_ITEM_KEY.test(rollCallKey) ? (rollCallKey.split(':')[2] ?? null) : null;
+}
+
+/** The matter id a local measure key ends in; null for any other key. */
+export function localMatterIdOf(measureKey: string): string | null {
+  return LOCAL_ITEM_KEY.test(measureKey) ? (measureKey.split(':')[2] ?? null) : null;
+}
 
 // The value lists of 12a section 1.4 and T-roll_calls.
 
@@ -75,6 +149,11 @@ export const RECORDS_INGEST_FILES = {
   selection: 'selection',
   clerkChecks: 'clerk_checks',
   congressCounts: 'congress_counts',
+  sourceItems: 'source_items',
+  sourceVotes: 'source_votes',
+  sourceMatters: 'source_matters',
+  bodyStatus: 'body_status',
+  personMatches: 'person_matches',
 } as const;
 export type RecordsIngestFile = (typeof RECORDS_INGEST_FILES)[keyof typeof RECORDS_INGEST_FILES];
 
@@ -106,7 +185,15 @@ export const RecordsRollCallRowSchema = z.strictObject({
   result: text(200),
   passed: z.boolean().nullable(),
   source_url: SafeUrlSchema,
-  cross_check: z.enum(['clerk', 'senate_lis', 'voteview_only', 'openstates']),
+  cross_check: z.enum([
+    'clerk',
+    'senate_lis',
+    'voteview_only',
+    'openstates',
+    'legistar',
+    'civicclerk',
+    'socrata',
+  ]),
   checked_at: IsoInstantSchema,
   // Set by the records method before the file is written.
   kind: MotionKindSchema,
@@ -130,7 +217,12 @@ export const RecordsMemberServiceRowSchema = z.strictObject({
   person_key: PersonKeySchema,
   first_day: IsoDateSchema,
   last_day: IsoDateSchema.nullable(),
-  basis: z.enum(['voteview_membership', 'chamber_membership', 'linked_roll_calls']),
+  basis: z.enum([
+    'voteview_membership',
+    'chamber_membership',
+    'linked_roll_calls',
+    'office_records',
+  ]),
 });
 export type RecordsMemberServiceRow = z.infer<typeof RecordsMemberServiceRowSchema>;
 
@@ -160,6 +252,16 @@ export const DatedVersionSchema = z.strictObject({
   note: text(200).nullable(),
 });
 
+/**
+ * The most division texts one version keeps (PIPE-version-match rule 5: one unit per division,
+ * title part or cut part). The contract sets no number; the largest bill read, H.R. 2617 of the
+ * 117th Congress (divisions A to MM), splits into 42 units with the division headings of its
+ * quoted blocks, and the drafting sequence A to Z, AA to ZZ, AAA to ZZZ names 78 divisions. A
+ * version past this keeps no text and is counted, never cut short (records-congress
+ * `version_invalid`).
+ */
+export const DIVISION_TEXTS_MAX = 200;
+
 export const RecordsVersionRowSchema = z.strictObject({
   source_key: MeasureVersionKeySchema,
   measure_key: MeasureKeySchema,
@@ -181,7 +283,7 @@ export const RecordsVersionRowSchema = z.strictObject({
   text_sha256: Sha256Schema.nullable(),
   text_chars: z.int().min(1).nullable(),
   /** A larger bill's division texts. */
-  division_text_sha256: z.array(Sha256Schema).max(40),
+  division_text_sha256: z.array(Sha256Schema).max(DIVISION_TEXTS_MAX),
   /** True when the units were cut from the CRS summary (PIPE-version-match rule 5). */
   units_from_summary: z.boolean(),
   /** PIPE-version-match rule 6, set with text_basis. */
@@ -203,7 +305,7 @@ export const VersionMapRowSchema = z
     version_key: MeasureVersionKeySchema.nullable(),
     text_basis: TextBasisSchema.nullable(),
     text_sha256: Sha256Schema.nullable(),
-    division_text_sha256: z.array(Sha256Schema).max(40),
+    division_text_sha256: z.array(Sha256Schema).max(DIVISION_TEXTS_MAX),
     full_text_sha256: Sha256Schema.nullable(),
     raw_sha256: Sha256Schema.nullable(),
     reason: z.enum(['no_version', 'awaiting_text', 'text_changed']).nullable(),
@@ -226,7 +328,22 @@ export const SelectionRowSchema = z.strictObject({
   body_key: BodyKeySchema,
   measure_key: MeasureKeySchema,
   selected: z.boolean(),
-  basis: z.enum(['non_unanimous_deciding', 'procedural_only', 'contested_floor']).nullable(),
+  basis: z
+    .enum([
+      'non_unanimous_deciding',
+      'procedural_only',
+      'contested_floor',
+      'local_dissent',
+      'local_salience',
+      'sponsorship',
+      'executive',
+    ])
+    .nullable(),
+  /**
+   * PIPE-records-select: the first rule that selected the measure (`vote` for rules 1 to 5, then
+   * rules 6 and 7); absent on a row written before rules 6 and 7, which reads as `vote`.
+   */
+  reason: z.enum(['vote', 'sponsorship', 'executive']).optional(),
   lopsided_only: z.boolean(),
   /** Null at ingest; records-build sets it. */
   screen: z.enum(['not_screened', 'pending', 'keyword', 'model', 'both', 'dropped']).nullable(),
@@ -243,7 +360,7 @@ export const ClerkCheckRowSchema = z.strictObject({
 export type ClerkCheckRow = z.infer<typeof ClerkCheckRowSchema>;
 
 export const CongressCountRowSchema = z.strictObject({
-  congress: z.int().min(118).max(200),
+  congress: z.int().min(115).max(200),
   chamber: z.enum(['house', 'senate']),
   roll_calls: z.int().min(0),
 });
@@ -265,7 +382,7 @@ export type DumpCursor = z.infer<typeof DumpCursorSchema>;
 const CODE = /^[a-z0-9_]+$/;
 
 export const RecordsIngestReportSchema = z.strictObject({
-  stage: z.enum(['s13-records-congress', 's13-records-openstates']),
+  stage: z.enum(['s13-records-congress', 's13-records-openstates', 's13-records-local']),
   scope: z.string().regex(/^(US|[A-Z]{2})$/),
   run_id: z.string().max(80),
   transport: z.enum(['fetch', 'restore']),
@@ -294,6 +411,107 @@ export const RecordsIngestReportSchema = z.strictObject({
 });
 export type RecordsIngestReport = z.infer<typeof RecordsIngestReportSchema>;
 
+// The local stage's files (PIPE-records-legistar): the cumulative snapshot of what each source
+// published, each body's status and the person-match proposals. Names as the governments publish
+// them are kept only here and in the review queues, never in a bundle.
+
+export const ClientSlugSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/); // record_bodies_legistar_client_check
+export const DigitsSchema = z.string().regex(/^[0-9]{1,15}$/);
+const LocalSourceSchema = z.enum(['legistar', 'civicclerk', 'socrata']);
+
+export const LocalSourceItemRowSchema = z.strictObject({
+  client: ClientSlugSchema,
+  source: LocalSourceSchema,
+  item_id: DigitsSchema,
+  event_id: DigitsSchema,
+  event_date: IsoDateSchema,
+  body_id: text(40).nullable(),
+  action_name: text(500).nullable(),
+  passed: z.boolean().nullable(),
+  result_text: text(200).nullable(),
+  matter_id: DigitsSchema.nullable(),
+  matter_file: text(200).nullable(),
+  matter_title: text(10_000).nullable(),
+  matter_version: text(40).nullable(),
+  agenda_number: text(80).nullable(),
+  event_url: SafeUrlSchema.nullable(),
+  last_modified: IsoInstantSchema.nullable(),
+  fetched_at: IsoInstantSchema,
+});
+export type LocalSourceItemRow = z.infer<typeof LocalSourceItemRowSchema>;
+
+export const LocalSourceVoteRowSchema = z.strictObject({
+  client: ClientSlugSchema,
+  item_id: DigitsSchema,
+  person_id: text(40).nullable(),
+  person_name: text(200),
+  /** As written, trimmed; blank when the client left it blank (the item is then dropped). */
+  value: z.union([z.literal(''), text(80)]),
+});
+export type LocalSourceVoteRow = z.infer<typeof LocalSourceVoteRowSchema>;
+
+export const LocalSourceMatterRowSchema = z.strictObject({
+  client: ClientSlugSchema,
+  matter_id: DigitsSchema,
+  version: text(40).nullable(),
+  full_text_sha256: Sha256Schema.nullable(),
+  full_text_chars: z.int().min(1).nullable(),
+  source_url: SafeUrlSchema,
+  fetched_at: IsoInstantSchema,
+});
+export type LocalSourceMatterRow = z.infer<typeof LocalSourceMatterRowSchema>;
+
+export const LOCAL_FAILURE_REASONS = [
+  'adapter_error',
+  'token_required',
+  'not_a_client',
+  'events_not_public',
+  'paging_ignored',
+  'no_recent_events',
+  'not_refreshed',
+  'main_body_unknown',
+] as const;
+
+export const LocalBodyStatusRowSchema = z
+  .strictObject({
+    body_key: BodyKeySchema,
+    client: ClientSlugSchema,
+    source: LocalSourceSchema,
+    status: z.enum(['ok', 'failed']),
+    reason: z.enum(LOCAL_FAILURE_REASONS).nullable(),
+    main_body_id: text(40).nullable(),
+    last_event_on: IsoDateSchema.nullable(),
+    processed_on: IsoDateSchema.nullable(),
+    backfill_before: IsoDateSchema.nullable(),
+    backfill_done: z.boolean(),
+    counts: z.record(z.string().regex(/^[a-z0-9_]+$/), z.int().min(0)),
+    /** Vote values the table does not know, as written; never a name. */
+    unknown_values: z.array(z.union([z.literal(''), text(80)])).max(50),
+  })
+  .refine((row) => (row.status === 'ok') === (row.reason === null), {
+    path: ['reason'],
+    message: 'an ok status has no reason and a failed one has one',
+  });
+export type LocalBodyStatusRow = z.infer<typeof LocalBodyStatusRowSchema>;
+
+export const PersonMatchProposalRowSchema = z.strictObject({
+  body_key: BodyKeySchema,
+  source_name: text(200),
+  source_person_id: text(40).nullable(),
+  service: z.strictObject({ from: IsoDateSchema.nullable(), to: IsoDateSchema.nullable() }),
+  votes: z.int().min(0),
+  candidates: z
+    .array(
+      z.strictObject({
+        person: PersonKeySchema,
+        office: OfficeKeySchema,
+        shared_tokens: z.array(z.string().max(40)).max(10),
+      }),
+    )
+    .max(10),
+});
+export type PersonMatchProposalRow = z.infer<typeof PersonMatchProposalRowSchema>;
+
 /** Each ingest file's row schema. */
 export const RECORDS_INGEST_ROW_SCHEMAS = {
   roll_calls: RecordsRollCallRowSchema,
@@ -306,4 +524,9 @@ export const RECORDS_INGEST_ROW_SCHEMAS = {
   selection: SelectionRowSchema,
   clerk_checks: ClerkCheckRowSchema,
   congress_counts: CongressCountRowSchema,
+  source_items: LocalSourceItemRowSchema,
+  source_votes: LocalSourceVoteRowSchema,
+  source_matters: LocalSourceMatterRowSchema,
+  body_status: LocalBodyStatusRowSchema,
+  person_matches: PersonMatchProposalRowSchema,
 } as const satisfies { readonly [F in RecordsIngestFile]: z.ZodType };

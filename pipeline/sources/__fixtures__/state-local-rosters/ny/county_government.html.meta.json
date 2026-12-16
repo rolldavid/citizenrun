@@ -1,0 +1,10 @@
+{
+  "url": "https://video.dos.ny.gov/lg/handbook/html/county_government.html",
+  "fetchedAt": "2026-12-14T16:40:00.000Z",
+  "sha256": "631e46e1ccbaabb2428d28b1c8ea1e073e483c68697a57a0be7cfc67002d7336",
+  "contentType": "text/html",
+  "originalSha256": "ed7b007d556cb179ad86d87922f9d91253bbc9c4629fdc422c4bd488f610f94c",
+  "transformations": [
+    "cut to the chapter's table counties_table, with the page title"
+  ]
+}

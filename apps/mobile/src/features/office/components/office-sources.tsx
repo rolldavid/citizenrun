@@ -4,7 +4,6 @@ import type { ViewStyle } from 'react-native';
 
 import { Button } from '@/ui/components/button';
 import { SectionHeader } from '@/ui/components/section-header';
-import { SourceLink } from '@/ui/components/source-link';
 import { space } from '@/ui/tokens';
 
 import { useOfficeSheets } from './office-sheets';
@@ -15,7 +14,7 @@ import { presentPageSources } from './present-office';
 const REPORT: ViewStyle = { alignItems: 'flex-start', marginTop: space.x4 };
 
 /**
- * Block 14: every source of the page, each row opening them all, and for a signed-in person the
+ * Block 14: one way into the complete source list, and for a signed-in person the
  * way to report a mistake. A report is a write, so its button waits for a connection.
  */
 export function OfficeSources({
@@ -30,17 +29,17 @@ export function OfficeSources({
   return (
     <View>
       <SectionHeader label={t('office:section.sources')} />
-      {sources.map((source, index) => (
-        <SourceLink
-          key={source.id}
-          confidence={source.confidence}
-          text={source.line}
+      {sources.length === 0 ? null : (
+        <Button
+          variant="secondary"
+          icon="layers"
+          label={t('office:sources.view', { count: sources.length })}
           onPress={() => {
             page.openSources(title, sources);
           }}
-          testID={`${OFFICE_TEST_IDS.sourcesOpen}-${String(index + 1)}`}
+          testID={`${OFFICE_TEST_IDS.sourcesOpen}-1`}
         />
-      ))}
+      )}
       {data.fieldReport === null ? null : (
         <View style={REPORT}>
           <Button

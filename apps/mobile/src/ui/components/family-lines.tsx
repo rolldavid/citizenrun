@@ -111,8 +111,8 @@ export function FamilyLines({
               key={index}
               ref={sideLine}
               role="button"
-              label={sideRule.label}
-              hint={line}
+              // Its name opens with the line it shows, so the name holds the visible text (D-875).
+              label={`${line} ${sideRule.label}`}
               state={{ expanded: open }}
               drawn={SIDE_LINE_DRAWN}
               onPress={() => {

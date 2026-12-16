@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadSixMembers } from './claims.fixtures.ts';
 import {
   buildBodyMembers,
+  buildBodyMembersCounted,
   completeShare,
   serviceFromVotes,
   type MembersInput,
@@ -134,11 +135,22 @@ describe('buildBodyMembers', () => {
       service: serviceFromVotes(calls, [...votes(A, range(1, 10)), ...votes(B, range(1, 4))]),
       current: new Map([[A, 'us-house-zz-01']]),
     });
-    expect(rows.map((row) => row.source_key)).toEqual([`us-house|${A}`, `us-house|${B}`]);
-    const [a, b] = rows;
+    // B is a former member with no reviewed earlier-office link: no row (DATA-records-prior-office).
+    expect(rows.map((row) => row.source_key)).toEqual([`us-house|${A}`]);
+    const [a] = rows;
     expect(a?.is_current).toBe(true);
     expect(a?.last_day).toBeNull();
     expect(a?.office_key).toBe('us-house-zz-01');
+    // With a link the former member's row is the earlier row, ending with the service.
+    const linked = buildBodyMembers({
+      body: BODY,
+      chamberRollCalls: calls,
+      votes: [...votes(A, range(1, 10)), ...votes(B, range(1, 4))],
+      service: serviceFromVotes(calls, [...votes(A, range(1, 10)), ...votes(B, range(1, 4))]),
+      current: new Map([[A, 'us-house-zz-01']]),
+      priorOffice: new Map([[B, { from: '2025-01-03', to: '2026-12-31' }]]),
+    });
+    const b = linked.find((row) => row.person_key === B);
     expect(b?.is_current).toBe(false);
     expect(b?.last_day).toBe(calls[3]?.date);
     expect(b?.office_key).toBeNull();
@@ -146,23 +158,108 @@ describe('buildBodyMembers', () => {
     expect(b?.complete).toBe(true);
   });
 
-  it('a former member with no service dates ends at the last linked roll call', () => {
+  it('a former member without a reviewed link gets no row (DATA-records-prior-office)', () => {
+    // Replaces the earlier rule that gave a former member a row ending at the last linked roll
+    // call: from now on only a recorded earlier-office link writes a row with is_current false.
     const calls = rollCalls(10);
+    const input: MembersInput = {
+      body: BODY,
+      chamberRollCalls: calls,
+      votes: [...votes(A, range(1, 10)), ...votes(B, [2, 5])],
+      service: [{ personKey: B, firstDay: '2025-01-03', lastDay: '2025-02-05' }],
+      current: new Map([[A, 'us-house-zz-01']]),
+    };
+    expect(one(input, B)).toBeUndefined();
+    expect(one({ ...input, priorOffice: new Map() }, B)).toBeUndefined();
+    // A link for someone else gives B nothing either.
+    expect(
+      one({ ...input, priorOffice: new Map([[A, { from: '2025-01-03', to: '2025-12-31' }]]) }, B),
+    ).toBeUndefined();
+    // With no current member at all, a body of former members has no rows.
+    expect(buildBodyMembers({ ...input, current: new Map() })).toEqual([]);
+  });
+
+  it('a reviewed link gives an earlier row', () => {
+    const calls = rollCalls(10); // 2025-02-01 to 2025-02-10
     const member = one(
       {
         body: BODY,
         chamberRollCalls: calls,
-        votes: votes(B, [2, 5]),
-        service: [],
-        current: new Map(),
+        votes: [...votes(A, range(1, 10)), ...votes(B, range(1, 6))],
+        service: [{ personKey: B, firstDay: '2025-01-03', lastDay: '2025-02-08' }],
+        current: new Map([[A, 'us-house-zz-01']]),
+        priorOffice: new Map([[B, { from: '2025-02-03', to: '2025-02-07' }]]),
       },
       B,
     );
-    expect(member?.first_day).toBe(calls[1]?.date);
-    expect(member?.last_day).toBe(calls[4]?.date);
-    expect(member?.roll_calls_in_service).toBe(4);
-    expect(member?.roll_calls_linked).toBe(2);
-    expect(member?.complete).toBe(false);
+    expect(member).toEqual({
+      source_key: `us-house|${B}`,
+      body_key: 'us-house',
+      person_key: B,
+      office_key: null,
+      first_day: '2025-02-03',
+      last_day: '2025-02-07',
+      is_current: false,
+      // Roll calls 3 to 7 are in the window; B has rows on 3 to 6: 4 of 5 is under 95%.
+      roll_calls_in_service: 5,
+      roll_calls_linked: 4,
+      complete: false,
+      votes_cast: 4,
+    });
+    // A link reaching before the body's window starts at the window; with no service end the
+    // link's end is the last day.
+    const early = one(
+      {
+        body: BODY,
+        chamberRollCalls: calls,
+        votes: votes(B, range(1, 10)),
+        service: [{ personKey: B, firstDay: '2021-01-03', lastDay: null }],
+        current: new Map(),
+        priorOffice: new Map([[B, { from: '2021-01-03', to: '2025-02-05' }]]),
+      },
+      B,
+    );
+    expect(early?.first_day).toBe('2025-01-03');
+    expect(early?.last_day).toBe('2025-02-05');
+    expect(early?.roll_calls_in_service).toBe(5);
+    expect(early?.complete).toBe(true);
+    // A link wholly before the body's window gives no row.
+    expect(
+      one(
+        {
+          body: BODY,
+          chamberRollCalls: calls,
+          votes: votes(B, range(1, 10)),
+          service: [],
+          current: new Map(),
+          priorOffice: new Map([[B, { from: '2021-01-03', to: '2022-12-31' }]]),
+        },
+        B,
+      ),
+    ).toBeUndefined();
+  });
+
+  it('a link to the current body counts as current', () => {
+    const calls = rollCalls(10);
+    const input: MembersInput = {
+      body: BODY,
+      chamberRollCalls: calls,
+      votes: votes(A, range(1, 10)),
+      service: [{ personKey: A, firstDay: '2025-01-03', lastDay: null }],
+      current: new Map([[A, 'us-house-zz-01']]),
+    };
+    const withLink = buildBodyMembersCounted({
+      ...input,
+      priorOffice: new Map([[A, { from: '2023-01-03', to: '2025-02-04' }]]),
+    });
+    expect(withLink.counts.prior_office_current).toBe(1);
+    expect(withLink.members).toEqual(buildBodyMembers(input));
+    const [a] = withLink.members;
+    expect(a?.is_current).toBe(true);
+    expect(a?.last_day).toBeNull();
+    expect(a?.office_key).toBe('us-house-zz-01');
+    expect(a?.roll_calls_in_service).toBe(10);
+    expect(buildBodyMembersCounted(input).counts.prior_office_current).toBe(0);
   });
 
   it('first day never before the window', () => {
@@ -228,12 +325,27 @@ describe('buildBodyMembers', () => {
             : [],
         ),
       );
+      // The fixture's former members (is_current false) stand for reviewed earlier-office links:
+      // only such a link writes their row (DATA-records-prior-office).
+      const priorOffice = new Map(
+        expected.flatMap((member) =>
+          member.is_current
+            ? []
+            : [
+                [
+                  member.person_key,
+                  { from: body.window_from ?? '2023-01-03', to: '2026-12-31' },
+                ] as const,
+              ],
+        ),
+      );
       const built = buildBodyMembers({
         body: { key: body.source_key, windowFrom: body.window_from ?? '2023-01-03' },
         chamberRollCalls: calls,
         votes: linked,
         service: serviceFromVotes(calls, linked),
         current,
+        priorOffice,
       });
       expect(built).toEqual(expected);
     }

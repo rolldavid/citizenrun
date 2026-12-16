@@ -10,7 +10,7 @@ import {
 } from '@citizenrun/db/testing';
 import type { CapturedLine } from '@citizenrun/db/testing';
 import { BRAND, brandVariant, createI18n, createLogger } from '@citizenrun/shared';
-import { FakeClock } from '@citizenrun/shared/testing';
+import { FakeClock, seededRandom } from '@citizenrun/shared/testing';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { PgBoss } from 'pg-boss';
 import { afterAll } from 'vitest';
@@ -21,6 +21,7 @@ import { createLifecycle } from '../lib/lifecycle.ts';
 import type { Lifecycle } from '../lib/lifecycle.ts';
 import { isCaptureMailer } from '../lib/mailer.ts';
 import { devMailboxEnabled } from '../routes/dev/index.ts';
+import { createModelCache } from '../services/feed/model-cache.ts';
 import { loadLegalDocuments } from '../web/documents/load.ts';
 import type { LegalDocumentPages } from '../web/documents/load.ts';
 import type { CapturedMailbox } from '../lib/mailer.ts';
@@ -43,6 +44,8 @@ export type TestAppOverrides = {
   lifecycle?: Lifecycle;
   /** Replaces the legal pages rendered from the committed documents with every contact as brand.json has it. */
   documents?: LegalDocumentPages;
+  /** Replaces the seeded random source of the feed build. */
+  rng?: () => number;
 };
 
 /** The fakes behind a test app's dependencies, for a test to read and drive. */
@@ -103,6 +106,9 @@ async function testEnqueue(): Promise<Enqueue> {
   return createEnqueue(boss);
 }
 
+// The seed of a test app's random source (TEST-harness-clock).
+const TEST_RNG_SEED = 20261116;
+
 // The committed documents, and the origin of the test environment (TEST-harness-app).
 const DOCUMENTS_DIR = fileURLToPath(new URL('../../assets/documents/', import.meta.url));
 const TEST_DOCUMENTS_PUBLIC_URL = 'https://app.example.test';
@@ -134,9 +140,12 @@ afterAll(async () => {
  * The API under test (TEST-harness-app): `createApp(deps)` on this worker's database, with the
  * development mailbox when the environment allows it, a fake
  * clock, the API's capture mailer fake behind the email counters, the worker's media bucket, a
- * send-only pg-boss, a fake outbound fetch with no routes, the fake sign-in key sets and the log
- * capture. No port is opened; `request` calls the app in process. Every message the mailer holds is
- * read by the always-on privacy scan until the next test (D-855), so make the app inside the test.
+ * send-only pg-boss, a fake outbound fetch with no routes, the fake sign-in key sets, the log
+ * capture, the feed model cache over the test database and the fake clock, and
+ * `seededRandom(20261116)` as the random source unless `overrides.rng` is given. The model cache is
+ * never started: a test reads it with `deps.modelCache.reload()` or `ensureFresh`. No port is
+ * opened; `request` calls the app in process. Every message the mailer holds is read by the
+ * always-on privacy scan until the next test (D-855), so make the app inside the test.
  */
 export async function createTestApp(overrides: TestAppOverrides = {}): Promise<TestApp> {
   const media = await getTestBucket('media');
@@ -172,6 +181,8 @@ export async function createTestApp(overrides: TestAppOverrides = {}): Promise<T
     outbound: outbound.fetch,
     identityKeys: identity.keys,
     documents: overrides.documents ?? testDocuments(),
+    modelCache: createModelCache({ db, log: logger, clock }),
+    rng: overrides.rng ?? seededRandom(TEST_RNG_SEED),
   };
   const app = createApp(deps, { devMailbox: devMailboxEnabled(env) });
   const resetStatementCount = (): void => {

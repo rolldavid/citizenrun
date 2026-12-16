@@ -1,7 +1,9 @@
 // Stage 3b (PIPE-contest-inventory, D-942 O-B): the state's local contest inventory, built from the
 // LOCAL rows of every MEDSL year the pipeline reads and the contests of every stored state results
 // export, placed by the published rules of data/local-contests.yaml. A contest the rules do not
-// place is listed with its reason, never guessed.
+// place is listed with its reason, never guessed. Every run counts its groups per year. History mode
+// (`--from <year>`) reads what any run reads: the inventory asks no source for anything, and a run
+// that read from a year on would drop the older contests a scheduled run had placed.
 import { BJurisdictionSchema, text } from '@citizenrun/shared';
 import type { StateCode } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -11,7 +13,12 @@ import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { readMedslLocalRows } from '../sources/medsl-local.ts';
-import { MEDSL_YEARS, MedslFormatError, loadMedslYear } from '../sources/medsl.ts';
+import {
+  MEDSL_YEARS,
+  MedslFormatError,
+  MedslHeaderError,
+  loadMedslYear,
+} from '../sources/medsl.ts';
 import type { MedslYear, MedslYearSource } from '../sources/medsl.ts';
 import { kindFromSource } from '../sources/state-results/contest.ts';
 import { STATE_RESULTS_SOURCES } from '../sources/state-results/index.ts';
@@ -64,6 +71,20 @@ export const CONTESTS_COUNTS = [
   'export_unreadable',
 ] as const;
 export type ContestsCount = (typeof CONTESTS_COUNTS)[number];
+
+/** A stage module that also runs in history mode (`--from <year>`). */
+export type HistoryStageModule = StageModule & {
+  /**
+   * The same stage, also asking its sources for every archived election from 1 January of
+   * `fromYear` on. Its output never holds less than the stage's own run would write.
+   */
+  readonly withFrom: (fromYear: number) => StageModule;
+};
+
+/** True for a stage module with a history mode. */
+export function hasHistoryMode(module: StageModule): module is HistoryStageModule {
+  return 'withFrom' in module && typeof module.withFrom === 'function';
+}
 
 /** One unplaced group, as `unplaced.ndjson.gz` holds it: no candidate name, no vote count. */
 export const UnplacedRowSchema = z.strictObject({
@@ -329,6 +350,34 @@ export function contestsCheck(counts: Readonly<Record<ContestsCount, number>>): 
   };
 }
 
+/**
+ * One non-blocking `contests:<YYYY>` check per year with groups: `groups=<n> placed=<n>
+ * unplaced=<n>`, the unplaced counted by every reason.
+ */
+export function contestsYearChecks(
+  groups: readonly Pick<ContestGroup, 'electionDate'>[],
+  unplaced: readonly { readonly group: Pick<ContestGroup, 'electionDate'> }[],
+): { name: string; passed: boolean; detail: string }[] {
+  const years = new Map<string, { groups: number; unplaced: number }>();
+  for (const group of groups) {
+    const year = group.electionDate.slice(0, 4);
+    const known = years.get(year) ?? { groups: 0, unplaced: 0 };
+    known.groups += 1;
+    years.set(year, known);
+  }
+  for (const item of unplaced) {
+    const known = years.get(item.group.electionDate.slice(0, 4));
+    if (known !== undefined) known.unplaced += 1;
+  }
+  return [...years]
+    .sort(([a], [b]) => byteOrder(a, b))
+    .map(([year, counts]) => ({
+      name: `${CONTESTS_CHECK}:${year}`,
+      passed: true,
+      detail: `groups=${String(counts.groups)} placed=${String(counts.groups - counts.unplaced)} unplaced=${String(counts.unplaced)}`,
+    }));
+}
+
 /** The `inventory_valid` gate: every row parses and keys are unique. */
 function inventoryValid(rows: readonly unknown[]): {
   name: string;
@@ -357,7 +406,7 @@ function inventoryValid(rows: readonly unknown[]): {
 }
 
 /** Stage 3b with `deps` in place of the default rules, MEDSL loader, sources and stage 1 reads. */
-export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): StageModule {
+export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): HistoryStageModule {
   const deps: S03ContestsDeps = { ...DEFAULT_S03_CONTESTS_DEPS, ...overrides };
   return {
     id: 's03-contests',
@@ -392,6 +441,18 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Stage
               year,
               status: 'failed',
               line: error.line,
+            });
+            counts.medsl_year_failed += 1;
+            continue;
+          }
+          // A file without a column the LOCAL reader needs (Wisconsin's 2018 file, in an older
+          // layout) gives that year no group, as in stage 7; the other years still count.
+          if (error instanceof MedslHeaderError) {
+            ctx.log.warn('contests.medsl_year', {
+              state,
+              year,
+              status: 'header',
+              missing: error.missing.join(','),
             });
             counts.medsl_year_failed += 1;
             continue;
@@ -435,8 +496,17 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Stage
         await opts.out.writeRows(S03_CONTESTS_FILES.unplaced, unplacedRows),
       ];
       const check = contestsCheck(counts);
+      const yearChecks = contestsYearChecks(groups, unplaced);
       ctx.log.info('contests.counts', { state, ...counts });
-      return { files, checks: [inventoryValid(rows), check], datasets: {} };
+      for (const year of yearChecks) {
+        ctx.log.info('contests.year', { state, year: year.name.slice(-4), counts: year.detail });
+      }
+      return { files, checks: [inventoryValid(rows), check, ...yearChecks], datasets: {} };
+    },
+    // The results stage asks for the archived elections from the year on; the inventory then
+    // reads them with everything else stored.
+    withFrom(): StageModule {
+      return makeS03Contests(overrides);
     },
   };
 }

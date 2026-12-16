@@ -1,0 +1,12 @@
+{
+  "url": "https://nm.elstats.civera.com/api/download_search.csv?search=%7B%22global%22%3A%7B%22events%22%3A%5B30%5D%7D%2C%22ballotQuestions%22%3A%7B%22text%22%3A%22%22%2C%22types%22%3A%5B%5D%2C%22number%22%3A%22%22%2C%22divisions%22%3A%5B%5D%7D%2C%22contests%22%3A%7B%22candidates%22%3A%5B%5D%2C%22divisions%22%3A%5B%5D%2C%22offices%22%3A%5B%5D%7D%2C%22specialElectionsOnly%22%3Afalse%2C%22voterStats%22%3Afalse%2C%22stages%22%3A%5B%5D%7D",
+  "fetchedAt": "2026-12-14T15:22:00.000Z",
+  "sha256": "fc0a6ba6ee84d70b95dca0b678179c19681d9ad29c992188c34cd482637a9d99",
+  "contentType": "text/csv",
+  "originalSha256": "c0df798cf21461ad43ead46b40aae8735c42b134a7e74268a0160c82faff6df7",
+  "transformations": [
+    "kept the header line and the County rows of five contests, unchanged and in file order",
+    "contests 14639 (State Senate 1, Republican), 14611 (County Commissioner, Bernalillo - 2, Democratic) and 14530 (County Commissioner, Chaves - 2, Republican)",
+    "contests 14434 and 14433 (United States Representative 2, Republican and Democratic)"
+  ]
+}

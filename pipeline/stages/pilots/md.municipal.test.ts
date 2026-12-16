@@ -11,9 +11,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { mdRules } from '@citizenrun/rules/states/md';
 import { mdMunicipalPart } from '@citizenrun/rules/states/md/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -324,5 +326,396 @@ describe('Maryland municipal family', () => {
       ['independent', '2028-08-07', '17:00', '2028-08-07'],
       ['write_in', '2028-10-19', '17:00', null],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942): the merged template `data/templates/md` expanded with the
+// registered module over the same saved units. Every list below is written by hand from the
+// sections the fragment quotes: the Baltimore City Charter (Arts. II, III, IV and VI) and Tax-Property
+// § 6-302(a); the Frederick, Gaithersburg, Rockville, Bowie and Hagerstown charters as the
+// Department of Legislative Services publishes them; and Land Use § 4-201(a) for Gaithersburg's
+// zoning, whose charter names none. Maryland has no township government, so no township case is
+// written.
+const MERGED = join(repoRoot(), 'data', 'templates', 'md');
+const CHARTERS = 'https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/';
+const FREDERICK_CHARTER = `${CHARTERS}2024-municipal-charter-frederick.pdf`;
+const GAITHERSBURG_CHARTER = `${CHARTERS}2022-municipal-charter-gaithersburg.pdf`;
+const ROCKVILLE_CHARTER = `${CHARTERS}2024-municipal-charter-Rockville.pdf`;
+const BOWIE_CHARTER = `${CHARTERS}2022-municipal-charter-bowie.pdf`;
+const HAGERSTOWN_CHARTER = `${CHARTERS}2024-municipal-charter-hagerstown.pdf`;
+const BALTIMORE_CHARTER = 'https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/';
+const BALTIMORE_II = `${BALTIMORE_CHARTER}II/index.full.html`;
+const BALTIMORE_III = `${BALTIMORE_CHARTER}III/index.full.html`;
+const BALTIMORE_IV = `${BALTIMORE_CHARTER}IV/index.full.html`;
+const BALTIMORE_VI = `${BALTIMORE_CHARTER}VI/index.full.html`;
+const STATUTE = 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?';
+const LAND_USE_4_201 = `${STATUTE}article=glu&section=4-201&enactments=false`;
+const TAX_PROPERTY_6_302 = `${STATUTE}article=gtp&section=6-302&enactments=false`;
+
+type PassRow = readonly [power: string, relevance: number, sourceUrl: string | null];
+type QuotedRow = readonly [
+  power: string,
+  relevance: number,
+  sourceUrl: string | null,
+  quote: string | null,
+];
+
+function byPower(a: readonly [string, ...unknown[]], b: readonly [string, ...unknown[]]): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+describe('Maryland statute pass, municipal', () => {
+  let merged: PilotRun;
+  let mergedHagerstown: PilotRun;
+
+  beforeAll(async () => {
+    const run = async (folder: string) =>
+      runPilotExpansion({
+        templatePath: MERGED,
+        rules: mdRules,
+        units: await loadPilotUnits(join(FIXTURES, folder)),
+        today: TODAY,
+        now: NOW,
+      });
+    merged = await run('main');
+    mergedHagerstown = await run('hagerstown');
+  }, 120_000);
+
+  function entry(key: string) {
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === 'municipality')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function quoted(key: string): QuotedRow[] {
+    return entry(key)
+      .powers.map((p): QuotedRow => [p.power, p.relevance, p.source_url, p.quote])
+      .sort(byPower);
+  }
+
+  function rowsOf(run: PilotRun, unit: string, title: string): QuotedRow[] {
+    const slug = office(run, unit, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): QuotedRow => [p.power_id, p.relevance, p.source_url, p.quote])
+      .sort(byPower);
+  }
+
+  const ids = (rows: readonly QuotedRow[]): PassRow[] => rows.map((r) => [r[0], r[1], r[2]]);
+
+  it('statute powers carry their quotes', () => {
+    // Each office's rows are its entry's list, quote for quote, in place of the type's defaults.
+    const expected: [run: PilotRun, unit: string, title: string, key: string, rows: PassRow[]][] = [
+      [
+        merged,
+        BALTIMORE,
+        'Baltimore city Mayor',
+        'baltimore-mayor',
+        [
+          ['police-jail-budget', 2, BALTIMORE_VI],
+          ['property-tax-levy', 2, BALTIMORE_IV],
+          ['public-employee-bargaining', 2, BALTIMORE_II],
+        ],
+      ],
+      [
+        merged,
+        BALTIMORE,
+        'Baltimore city City Council President',
+        'baltimore-council-president',
+        [
+          ['police-jail-budget', 2, BALTIMORE_III],
+          ['property-tax-levy', 2, BALTIMORE_III],
+          ['public-employee-bargaining', 2, BALTIMORE_III],
+        ],
+      ],
+      [
+        merged,
+        BALTIMORE,
+        'Baltimore city City Council Member, District 7',
+        'baltimore-council',
+        [
+          ['police-jail-budget', 2, BALTIMORE_VI],
+          ['property-tax-levy', 2, TAX_PROPERTY_6_302],
+          ['public-employee-bargaining', 2, BALTIMORE_II],
+        ],
+      ],
+      [
+        merged,
+        FREDERICK,
+        'Frederick city Mayor',
+        'frederick-mayor',
+        [
+          ['police-jail-budget', 2, FREDERICK_CHARTER],
+          ['property-tax-levy', 2, FREDERICK_CHARTER],
+          ['zoning-land-use', 2, FREDERICK_CHARTER],
+        ],
+      ],
+      [
+        merged,
+        FREDERICK,
+        'Frederick city Board of Aldermen',
+        'frederick-aldermen',
+        [
+          ['police-jail-budget', 2, FREDERICK_CHARTER],
+          ['property-tax-levy', 3, FREDERICK_CHARTER],
+          ['public-employee-bargaining', 2, FREDERICK_CHARTER],
+          ['tax-abatements', 3, FREDERICK_CHARTER],
+          ['zoning-land-use', 3, FREDERICK_CHARTER],
+        ],
+      ],
+      [
+        merged,
+        GAITHERSBURG,
+        'Gaithersburg city Mayor',
+        'gaithersburg-mayor',
+        [
+          ['property-tax-levy', 2, GAITHERSBURG_CHARTER],
+          ['zoning-land-use', 2, GAITHERSBURG_CHARTER],
+        ],
+      ],
+      [
+        merged,
+        GAITHERSBURG,
+        'Gaithersburg city Council',
+        'gaithersburg-council',
+        [
+          ['police-jail-budget', 2, GAITHERSBURG_CHARTER],
+          ['property-tax-levy', 3, GAITHERSBURG_CHARTER],
+          ['zoning-land-use', 3, LAND_USE_4_201],
+        ],
+      ],
+      [
+        merged,
+        ROCKVILLE,
+        'Rockville city Mayor',
+        'rockville-mayor',
+        [
+          ['property-tax-levy', 2, ROCKVILLE_CHARTER],
+          ['zoning-land-use', 2, ROCKVILLE_CHARTER],
+        ],
+      ],
+      [
+        merged,
+        ROCKVILLE,
+        'Rockville city Council',
+        'rockville-council',
+        [
+          ['police-jail-budget', 2, ROCKVILLE_CHARTER],
+          ['property-tax-levy', 3, ROCKVILLE_CHARTER],
+          ['zoning-land-use', 3, ROCKVILLE_CHARTER],
+        ],
+      ],
+      [
+        merged,
+        BOWIE,
+        'Bowie city Mayor',
+        'bowie-mayor',
+        [
+          ['property-tax-levy', 2, BOWIE_CHARTER],
+          ['zoning-land-use', 2, BOWIE_CHARTER],
+        ],
+      ],
+      [
+        merged,
+        BOWIE,
+        'Bowie city Council Members At Large',
+        'bowie-council-at-large',
+        [
+          ['property-tax-levy', 3, BOWIE_CHARTER],
+          ['public-employee-bargaining', 3, BOWIE_CHARTER],
+          ['zoning-land-use', 3, BOWIE_CHARTER],
+        ],
+      ],
+      [
+        merged,
+        BOWIE,
+        'Bowie city Council Member, District 3',
+        'bowie-council',
+        [
+          ['property-tax-levy', 3, BOWIE_CHARTER],
+          ['public-employee-bargaining', 3, BOWIE_CHARTER],
+          ['zoning-land-use', 3, BOWIE_CHARTER],
+        ],
+      ],
+      [
+        mergedHagerstown,
+        HAGERSTOWN,
+        'Hagerstown city Mayor',
+        'hagerstown-mayor',
+        [
+          ['property-tax-levy', 2, HAGERSTOWN_CHARTER],
+          ['zoning-land-use', 2, HAGERSTOWN_CHARTER],
+        ],
+      ],
+      [
+        mergedHagerstown,
+        HAGERSTOWN,
+        'Hagerstown city Council',
+        'hagerstown-council',
+        [
+          ['police-jail-budget', 2, HAGERSTOWN_CHARTER],
+          ['property-tax-levy', 3, HAGERSTOWN_CHARTER],
+          ['zoning-land-use', 3, HAGERSTOWN_CHARTER],
+        ],
+      ],
+    ];
+    for (const [run, unit, title, key, rows] of expected) {
+      const found = rowsOf(run, unit, title);
+      expect(ids(found), title).toEqual(rows);
+      expect(found, title).toEqual(quoted(key));
+      for (const row of found) {
+        expect(row[3]?.trim(), `${title} ${row[0]}`).toBeTruthy();
+      }
+    }
+
+    // Two quotes in full: the Council's cuts to the Ordinance of Estimates (Art. VI § 4(a)(2)) and
+    // Frederick's zoning (Art. XIV § 4).
+    expect(
+      rowsOf(merged, BALTIMORE, 'Baltimore city City Council Member, District 1').find(
+        (r) => r[0] === 'police-jail-budget',
+      )?.[3],
+    ).toBe(
+      'By a majority vote of its members, the City Council may reduce or eliminate any of the amounts in the proposed Ordinance of Estimates',
+    );
+    expect(
+      rowsOf(merged, FREDERICK, 'Frederick city Board of Aldermen').find(
+        (r) => r[0] === 'zoning-land-use',
+      )?.[3],
+    ).toBe(
+      'The Board of Aldermen may divide the City into districts and zones in accordance with the Land Use Article of the Annotated Code of Maryland.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No mayor or council entry keeps a national default: rent rules, wage standards and the
+    // other defaults no charter read grants are not carried, and no row is unquoted.
+    for (const [run, unit] of [
+      [merged, BALTIMORE],
+      [merged, FREDERICK],
+      [merged, GAITHERSBURG],
+      [merged, ROCKVILLE],
+      [merged, BOWIE],
+      [mergedHagerstown, HAGERSTOWN],
+    ] as const) {
+      for (const o of officesOf(run, unit)) {
+        // The merged template also gives Baltimore City other families' offices; only this
+        // family's mayors and councils are read here.
+        if (o.office_type_id !== 'mayor' && o.office_type_id !== 'city-council') continue;
+        const rows = rowsOf(run, unit, o.title);
+        expect(rows.length, o.title).toBeGreaterThan(0);
+        expect(
+          rows.filter((r) => r[3] === null || r[0] === 'rent-tenant-rules'),
+          o.title,
+        ).toEqual([]);
+      }
+    }
+    // The Comptroller is not a core type: its entry has no list, so it keeps its type's default,
+    // unquoted.
+    expect(entry('baltimore-comptroller').powers).toEqual([]);
+    expect(rowsOf(merged, BALTIMORE, 'Baltimore city Comptroller')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+    // An unread municipality's placeholder body has no power rows (PIPE-expand step 2).
+    expect(entry('municipal-legislative-body').powers).toEqual([]);
+    expect(rowsOf(merged, WALKERSVILLE, 'Walkersville town Legislative Body')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Frederick Art. III § 1 and Art. II § 1: the second Thursday in December of the election year.
+    const frederick = {
+      month: 12,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'thu' },
+      year_offset: 0,
+    };
+    // After an election on the first Tuesday after the first Monday in November (Gaithersburg
+    // § 31, Bowie §§ 29 and 30, Hagerstown § 504), the first Monday is always the second Monday of
+    // November (Gaithersburg §§ 3 and 14), the second Monday the third (Bowie §§ 3 and 14) and the
+    // third Monday the fourth (Hagerstown §§ 201 and 301).
+    const nthMonday = (n: number) => ({
+      month: 11,
+      day: null,
+      nth_weekday: { n, weekday: 'mon' },
+      year_offset: 0,
+    });
+    const rules: [key: string, value: object, url: string, citation: string][] = [
+      [
+        'frederick-mayor',
+        frederick,
+        FREDERICK_CHARTER,
+        'Charter of the City of Frederick, Art. III, § 1',
+      ],
+      [
+        'frederick-aldermen',
+        frederick,
+        FREDERICK_CHARTER,
+        'Charter of the City of Frederick, Art. II, § 1',
+      ],
+      ['gaithersburg-mayor', nthMonday(2), GAITHERSBURG_CHARTER, 'Gaithersburg City Charter, § 14'],
+      [
+        'gaithersburg-council',
+        nthMonday(2),
+        GAITHERSBURG_CHARTER,
+        'Gaithersburg City Charter, § 3',
+      ],
+      ['bowie-mayor', nthMonday(3), BOWIE_CHARTER, 'Bowie City Charter, § 14'],
+      ['bowie-council-at-large', nthMonday(3), BOWIE_CHARTER, 'Bowie City Charter, § 3'],
+      ['bowie-council', nthMonday(3), BOWIE_CHARTER, 'Bowie City Charter, § 3'],
+      [
+        'hagerstown-mayor',
+        nthMonday(4),
+        HAGERSTOWN_CHARTER,
+        'Charter of the City of Hagerstown, § 301',
+      ],
+      [
+        'hagerstown-council',
+        nthMonday(4),
+        HAGERSTOWN_CHARTER,
+        'Charter of the City of Hagerstown, § 201',
+      ],
+    ];
+    for (const [key, value, url, citation] of rules) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.source_url, start?.citation], key).toEqual([
+        value,
+        url,
+        citation,
+      ]);
+    }
+    const day = (key: string, year: number) => {
+      const start = entry(key).term_start;
+      if (start === null) {
+        throw new Error(`no term start on ${key}`);
+      }
+      return termStartDate(start.value, year);
+    };
+    // Frederick 2025: Thursday 11 December. Gaithersburg 2025: elected Tuesday 4 November, in office
+    // Monday 10 November; 2033: elected Tuesday 8 November, in office Monday 14 November. Bowie
+    // 2027: elected Tuesday 2 November, in office on the second Monday after, 15 November.
+    // Hagerstown 2028: elected Tuesday 7 November, in office on the third Monday after, 27 November.
+    expect(day('frederick-mayor', 2025)).toBe('2025-12-11');
+    expect(day('gaithersburg-mayor', 2025)).toBe('2025-11-10');
+    expect(day('gaithersburg-council', 2033)).toBe('2033-11-14');
+    expect(day('bowie-mayor', 2027)).toBe('2027-11-15');
+    expect(day('hagerstown-council', 2028)).toBe('2028-11-27');
+    // No rule the schema holds: Baltimore City's terms begin on the Tuesday (Mayor, Comptroller) or
+    // Thursday (Council) next after the first Monday in December, which is no fixed nth weekday;
+    // Rockville's charter fixes no day; each unread charter sets its own.
+    for (const key of [
+      'baltimore-mayor',
+      'baltimore-comptroller',
+      'baltimore-council-president',
+      'baltimore-council',
+      'rockville-mayor',
+      'rockville-council',
+      'municipal-legislative-body',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
   });
 });

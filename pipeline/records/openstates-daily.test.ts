@@ -190,6 +190,7 @@ const DUMP: Partial<Record<DumpTableName, CopyTable>> = {
       'subject',
       'from_organization_id',
       'legislative_session_id',
+      'first_action_date',
     ],
     rows: [
       [
@@ -200,6 +201,7 @@ const DUMP: Partial<Record<DumpTableName, CopyTable>> = {
         '{"FIXTURE; SUBJECT","Fixture \\"quoted\\" subject"}',
         HOUSE_ORG,
         SESSION_UUID,
+        '2026-12-01',
       ],
     ],
   },

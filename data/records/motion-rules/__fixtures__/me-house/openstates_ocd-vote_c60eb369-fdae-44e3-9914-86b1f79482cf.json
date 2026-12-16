@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-12 00:09:12.682086+00",
+      "2026-10-17 07:27:47.582044+00",
+      "{}",
+      "ocd-vote/c60eb369-fdae-44e3-9914-86b1f79482cf",
+      "H-RC 19",
+      "Adoption",
+      "{passage}",
+      "2025-03-11",
+      "pass",
+      "ocd-bill/582caae8-d91d-4e7b-8972-18f9946cb15b",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280097158&chamber=House&serialnumber=19"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "956c7eae-3e1a-4c1a-a87d-0dbd46b7c5c0",
+        "yes",
+        "75",
+        "ocd-vote/c60eb369-fdae-44e3-9914-86b1f79482cf"
+      ],
+      [
+        "b465f8a7-970b-4bf3-a84e-9841c20e0850",
+        "no",
+        "64",
+        "ocd-vote/c60eb369-fdae-44e3-9914-86b1f79482cf"
+      ],
+      [
+        "9795e64d-7f56-4632-ab0d-1c51b659f5e5",
+        "other",
+        "11",
+        "ocd-vote/c60eb369-fdae-44e3-9914-86b1f79482cf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-04 18:10:25.34231+00",
+      "2026-05-09 07:02:56.074688+00",
+      "{}",
+      "ocd-bill/582caae8-d91d-4e7b-8972-18f9946cb15b",
+      "SP 382",
+      "Joint Resolution Commemorating Women'S History Month And International Women'S Day",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-03-04",
+      "2025-03-11",
+      "In concurrence. ORDERED SENT FORTHWITH.",
+      "2025-03-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9f0f1f09-10c8-4add-a8c0-1ce657cb9e79",
+        "LD 0 SP 382",
+        "",
+        "ocd-bill/582caae8-d91d-4e7b-8972-18f9946cb15b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

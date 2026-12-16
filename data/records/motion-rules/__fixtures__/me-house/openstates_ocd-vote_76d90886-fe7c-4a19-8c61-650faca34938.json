@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 04:33:18.975508+00",
+      "2024-10-03 15:46:38.1893+00",
+      "{}",
+      "ocd-vote/76d90886-fe7c-4a19-8c61-650faca34938",
+      "",
+      "DISPENSE WITH THE READING",
+      "{passage}",
+      "2024-01-18",
+      "fail",
+      "ocd-bill/26e19a86-4e0a-4ab0-9e8c-0ad859dea986",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280091678&chamber=House&serialnumber=360"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2f93834d-d572-4518-9dc8-7e226153da3d",
+        "yes",
+        "58",
+        "ocd-vote/76d90886-fe7c-4a19-8c61-650faca34938"
+      ],
+      [
+        "addabc87-ffe1-4787-a9fe-cd29f490d404",
+        "no",
+        "73",
+        "ocd-vote/76d90886-fe7c-4a19-8c61-650faca34938"
+      ],
+      [
+        "372b73eb-cbbd-4930-935e-239ba5cfd07f",
+        "other",
+        "19",
+        "ocd-vote/76d90886-fe7c-4a19-8c61-650faca34938"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-16 18:08:10.15038+00",
+      "2024-01-23 18:12:45.018121+00",
+      "{}",
+      "ocd-bill/26e19a86-4e0a-4ab0-9e8c-0ad859dea986",
+      "HP 1390",
+      "Joint Resolution Affirming The Legislature'S Ongoing Commitment To The Goals Of The Paris Climate Agreement And Support Of The Fossil Fuel Non-Proliferation Treaty",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2024-01-18",
+      "2024-01-23",
+      "Roll Call Ordered Roll Call Number 503 Yeas 23 - Nays 10 - Excused 2 - Absent 0",
+      "2024-01-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2efbec04-5080-49d0-b240-f0887d2debf6",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/26e19a86-4e0a-4ab0-9e8c-0ad859dea986",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

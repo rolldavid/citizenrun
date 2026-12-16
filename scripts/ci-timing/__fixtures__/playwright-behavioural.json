@@ -1,0 +1,63 @@
+{
+  "suites": [
+    {
+      "title": "journeys/office.spec.ts",
+      "specs": [
+        {
+          "title": "the office page",
+          "file": "journeys/office.spec.ts",
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "unexpected",
+              "results": [
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  120 pixels (ratio 0.01 of all image pixels) are different."
+                    }
+                  ]
+                },
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  120 pixels (ratio 0.01 of all image pixels) are different."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "the follow button",
+          "file": "journeys/office.spec.ts",
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "unexpected",
+              "results": [
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  120 pixels (ratio 0.01 of all image pixels) are different."
+                    },
+                    {
+                      "message": "Error: expect(locator).toBeVisible() failed"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "suites": []
+    }
+  ],
+  "errors": [],
+  "stats": {}
+}

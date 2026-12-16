@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-01-16 23:09:24.53726+00",
+      "2024-12-11 21:42:44.703065+00",
+      "{}",
+      "ocd-vote/0e852eb8-6c11-4501-b94d-bae75ccd347a",
+      "11",
+      "passed 3rd reading",
+      "{passage}",
+      "2024-01-16",
+      "pass",
+      "ocd-bill/8cef25d5-9f01-474f-9a3d-f1b8e51c2201",
+      null,
+      "10f5dc78-4162-4655-b579-17fce723051c",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "43b73480-3ffb-4a39-bfb5-af3c1adcebef",
+        "yes",
+        "74",
+        "ocd-vote/0e852eb8-6c11-4501-b94d-bae75ccd347a"
+      ],
+      [
+        "b897a635-6f25-432b-b719-e37d59296a28",
+        "no",
+        "0",
+        "ocd-vote/0e852eb8-6c11-4501-b94d-bae75ccd347a"
+      ],
+      [
+        "f3eb4e45-0761-45d6-97f6-139e9f28cb1f",
+        "other",
+        "1",
+        "ocd-vote/0e852eb8-6c11-4501-b94d-bae75ccd347a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-20 00:57:01.577226+00",
+      "2024-04-13 10:21:20.028324+00",
+      "{}",
+      "ocd-bill/8cef25d5-9f01-474f-9a3d-f1b8e51c2201",
+      "HB 23",
+      "Division of Outdoor Recreation Advisory Council Sunset Extension",
+      "{bill}",
+      "{Boating,\"Department of Natural Resources\",\"Division of Recreation\",\"Natural Resources\",\"Outdoor Recreation\",Transportation}",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "10f5dc78-4162-4655-b579-17fce723051c",
+      "2023-12-19",
+      "2024-03-18",
+      "Governor Signed",
+      "2024-02-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1bb8882b-0d0e-471e-a6c6-52e035989074",
+        "Introduced",
+        "",
+        "ocd-bill/8cef25d5-9f01-474f-9a3d-f1b8e51c2201",
+        "{}",
+        ""
+      ],
+      [
+        "86fe60a9-d9ad-491d-a573-188b8079de51",
+        "Enrolled",
+        "",
+        "ocd-bill/8cef25d5-9f01-474f-9a3d-f1b8e51c2201",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

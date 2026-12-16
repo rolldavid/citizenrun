@@ -1,0 +1,421 @@
+// Kansas's counties fragment, alone (D-950): checked as a fragment and expanded over two captures of
+// stage 1 rows: Sedgwick (20173, a five-district board no official page read cites, so the default
+// three; the 18th judicial district's district attorney), Wallace (20199, the least populous),
+// Johnson (20091, the home rule charter's nonpartisan chair and six districts, no elected clerk,
+// treasurer or register of deeds) and Riley (20161, consolidated law enforcement, no sheriff); then
+// Douglas (20045, five commissioners, the 7th district's district attorney), Reno (20155, the 27th
+// district's district attorney) and the two unified governments the listing holds as city units:
+// Kansas City (the 29th district's district attorney) and Greeley County (its county officers and
+// its board of supervisors on the placeholder entry). The counties part is composed alone on the
+// federal holiday list. Every expected value is written by hand from the fragment, the cited
+// sections and the captures' listing rows; only this family's offices are asserted.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import {
+  KS_COUNTY_NONPARTISAN,
+  KS_COUNTY_PARTISAN,
+  ksCountiesPart,
+} from '@citizenrun/rules/states/ks/counties';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-11-16';
+const NOW = new Date('2026-11-16T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ks', 'counties.yaml');
+const FIXTURES = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ks', 'counties');
+
+const SEDGWICK = 'census:164658'; // population 536,081
+const WALLACE = 'census:104660'; // population 1,472
+const JOHNSON = 'census:208083'; // population 632,276
+const RILEY = 'census:164655'; // population 72,557
+const DOUGLAS = 'census:164630'; // population 121,989
+const RENO = 'census:104655'; // population 61,417
+const KANSAS_CITY = 'census:164911'; // Kansas City city, population 156,752
+const GREELEY = 'census:164742'; // Greeley County unified government, population 1,152
+
+const federal = (year: number) => ({ state: 'KS', year, holidays: federalHolidays(year) });
+
+/**
+ * The sections fragmentTemplateForTest takes from the fixture template name ids with the state's
+ * prefix that no Kansas part exports yet. A test-only part declares those ids, and only those,
+ * with no contests, so the merged template validates while every id of this fragment must be one
+ * the counties part exports.
+ */
+function withStubbedIds(template: StateTemplate): StateRules {
+  const own = new Set(['county', 'city']);
+  const offices: { schedule: string; track_set: string }[] = [
+    ...template.statewide,
+    ...template.legislature,
+    ...Object.values(template.federal),
+    ...template.special_districts.flatMap((block) => block.offices),
+    ...template.party_committee.offices,
+    ...template.government_types.filter((t) => !own.has(t.key)).flatMap((t) => t.offices),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed sections',
+    schedules: [...new Set(offices.map((o) => o.schedule))].filter(
+      (id) => !ksCountiesPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(offices.map((o) => o.track_set))].filter(
+      (id) => !ksCountiesPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({ state: 'KS', holidays: federal, parts: [ksCountiesPart, stubs] });
+}
+
+let fragmentText: string;
+let template: StateTemplate;
+let rules: StateRules;
+let runs: PilotRun[];
+let tmp: string;
+
+beforeAll(async () => {
+  fragmentText = await readFile(FRAGMENT, 'utf8');
+  const whole = await fragmentTemplateForTest(FRAGMENT);
+  template = whole.template;
+  rules = withStubbedIds(whole.template);
+  tmp = await mkdtemp(join(tmpdir(), 'ks-counties-'));
+  const templatePath = join(tmp, 'ks.yaml');
+  await writeFile(templatePath, whole.text);
+  runs = [];
+  for (const folder of ['four', 'unified']) {
+    runs.push(
+      await runPilotExpansion({
+        templatePath,
+        rules,
+        units: await loadPilotUnits(join(FIXTURES, folder)),
+        today: TODAY,
+        now: NOW,
+      }),
+    );
+  }
+}, 120_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
+
+function runOf(key: string): PilotRun {
+  const found = runs.find((run) => officesOf(run, key).length > 0);
+  if (found === undefined) {
+    throw new Error(`no run holds offices of ${key}`);
+  }
+  return found;
+}
+
+function byTitle(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+type Row = [string, string, number, boolean];
+
+/** The unit's offices as [title, office type, seats, placeholder], by title. */
+function unitOffices(key: string): Row[] {
+  return officesOf(runOf(key), key)
+    .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder])
+    .sort(byTitle);
+}
+
+function officeByTitle(key: string, title: string) {
+  const found = officesOf(runOf(key), key).filter((o) => o.title === title);
+  if (found.length !== 1 || found[0] === undefined) {
+    throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+  }
+  return found[0];
+}
+
+type Election = [string, string, string | null];
+
+function electionDates(key: string, title: string): Election[] {
+  const run = runOf(key);
+  return electionsOf(run, officeByTitle(key, title).slug).map((e): Election => [
+    e.election_date,
+    e.kind,
+    e.party,
+  ]);
+}
+
+// 25-203 and 25-101(a): each party's primary on the first Tuesday of August and the general on the
+// Tuesday after the first Monday in November. The window from 400 days before 16 November 2026 to
+// 1,095 days after it holds the elections of 2026 and 2028.
+const PARTISAN_2026: Election[] = [
+  ['2026-08-04', 'primary', 'democratic'],
+  ['2026-08-04', 'primary', 'republican'],
+  ['2026-11-03', 'general', null],
+];
+const PARTISAN_2028: Election[] = [
+  ['2028-08-01', 'primary', 'democratic'],
+  ['2028-08-01', 'primary', 'republican'],
+  ['2028-11-07', 'general', null],
+];
+
+/** A board of `n` commissioners elected by district. */
+function board(county: string, n: number): Row[] {
+  return Array.from({ length: n }, (_, i): Row => [
+    `${county} Commissioner, District ${String(i + 1)}`,
+    'county-commission',
+    1,
+    false,
+  ]);
+}
+
+/** The county officers of 25-101(a)(10) that a county elects, by row. */
+function officers(county: string, names: readonly string[]): Row[] {
+  const types: Record<string, string> = {
+    Attorney: 'district-attorney',
+    Clerk: 'county-clerk',
+    'Register of Deeds': 'county-row-other',
+    Sheriff: 'sheriff',
+    Treasurer: 'county-treasurer',
+  };
+  return names.map((name): Row => [`${county} ${name}`, types[name] ?? '', 1, false]);
+}
+
+function sorted(rows: Row[]): Row[] {
+  return [...rows].sort(byTitle);
+}
+
+describe('Kansas counties fragment', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(fragmentText, 'counties', { officeTypeIds }, { state: 'KS' })).toEqual({
+      ok: true,
+    });
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const result = validateTemplateText(whole.text, {
+      state: 'KS',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it("the fragment names every id of the part, and only the part's", () => {
+    const offices = template.government_types
+      .filter((t) => t.key === 'county' || t.key === 'city')
+      .flatMap((t) => t.offices);
+    expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(
+      [KS_COUNTY_NONPARTISAN, KS_COUNTY_PARTISAN].sort(),
+    );
+    expect([...new Set(offices.map((o) => o.track_set))].sort()).toEqual(
+      [KS_COUNTY_NONPARTISAN, KS_COUNTY_PARTISAN].sort(),
+    );
+    expect(template.county_pay).toBe('local');
+    expect(ksCountiesPart.countyPay).toBeUndefined();
+    expect(offices.map((o) => o.pay)).toEqual(offices.map(() => ({ local: true })));
+    expect(fragmentText).not.toContain('registered_voter');
+  });
+
+  it('a county takes the default board unless cited otherwise', () => {
+    expect(sorted(unitOffices(WALLACE))).toEqual(
+      sorted([
+        ...board('Wallace County', 3),
+        ...officers('Wallace County', [
+          'Attorney',
+          'Clerk',
+          'Register of Deeds',
+          'Sheriff',
+          'Treasurer',
+        ]),
+      ]),
+    );
+    expect(sorted(unitOffices(RENO))).toEqual(
+      sorted([
+        ...board('Reno County', 3),
+        ...officers('Reno County', ['Clerk', 'Register of Deeds', 'Sheriff', 'Treasurer']),
+        ['District Attorney, 27th Judicial District', 'district-attorney', 1, false],
+      ]),
+    );
+    // Douglas County's page: "a five-member group of elected officials".
+    expect(sorted(unitOffices(DOUGLAS))).toEqual(
+      sorted([
+        ...board('Douglas County', 5),
+        ...officers('Douglas County', ['Clerk', 'Register of Deeds', 'Sheriff', 'Treasurer']),
+        ['District Attorney, 7th Judicial District', 'district-attorney', 1, false],
+      ]),
+    );
+    // Sedgwick's five districts are a local exception no page read cites: the default three.
+    expect(sorted(unitOffices(SEDGWICK))).toEqual(
+      sorted([
+        ...board('Sedgwick County', 3),
+        ...officers('Sedgwick County', ['Clerk', 'Register of Deeds', 'Sheriff', 'Treasurer']),
+        ['District Attorney, 18th Judicial District', 'district-attorney', 1, false],
+      ]),
+    );
+  });
+
+  it("Johnson County's charter: a nonpartisan chair and six districts, three offices appointed", () => {
+    expect(sorted(unitOffices(JOHNSON))).toEqual(
+      sorted([
+        ['Johnson County Board of County Commissioners Chair', 'county-commission', 1, false],
+        ...board('Johnson County', 6),
+        ['Johnson County Sheriff', 'sheriff', 1, false],
+        ['District Attorney, 10th Judicial District', 'district-attorney', 1, false],
+      ]),
+    );
+    const chair = officeByTitle(JOHNSON, 'Johnson County Board of County Commissioners Chair');
+    expect([chair.partisan, chair.body_size]).toEqual([false, 1]);
+    // § 2.02: the chair was elected in November 2002, then every four years: 2026.
+    expect(electionDates(JOHNSON, chair.title)).toEqual([
+      ['2026-08-04', 'primary', null],
+      ['2026-11-03', 'general', null],
+    ]);
+    // § 2.02 elects three districts in 2004 and four in 2006 without naming them: a district's
+    // years are not known until a result gives its cycle (D-942 O-A), and none is guessed.
+    expect(electionDates(JOHNSON, 'Johnson County Commissioner, District 4')).toEqual([]);
+  });
+
+  it('a county under consolidated law enforcement elects no sheriff', () => {
+    expect(sorted(unitOffices(RILEY))).toEqual(
+      sorted([
+        ...board('Riley County', 3),
+        ...officers('Riley County', ['Attorney', 'Clerk', 'Register of Deeds', 'Treasurer']),
+      ]),
+    );
+  });
+
+  it('the unified governments take their county offices', () => {
+    expect(unitOffices(KANSAS_CITY)).toEqual([
+      ['District Attorney, 29th Judicial District', 'district-attorney', 1, false],
+    ]);
+    expect(sorted(unitOffices(GREELEY))).toEqual(
+      sorted([
+        ['Greeley County Board of Supervisors', 'county-commission', 1, true],
+        ...officers('Greeley County', [
+          'Attorney',
+          'Clerk',
+          'Register of Deeds',
+          'Sheriff',
+          'Treasurer',
+        ]),
+      ]),
+    );
+  });
+
+  it("a unit with no sourced count gets the placeholder entry's office", () => {
+    const supervisors = officeByTitle(GREELEY, 'Greeley County Board of Supervisors');
+    expect([
+      supervisors.placeholder,
+      supervisors.office_type_id,
+      supervisors.seats,
+      supervisors.seats_up_next,
+      supervisors.partisan,
+      supervisors.pay_annual_cents,
+    ]).toEqual([true, 'county-commission', 1, null, true, null]);
+    const run = runOf(GREELEY);
+    expect(run.expand.officePowers.filter((p) => p.office_key === supervisors.slug)).toEqual([]);
+    expect(electionDates(GREELEY, supervisors.title)).toEqual([...PARTISAN_2026, ...PARTISAN_2028]);
+    // No step 3 placeholder beside the fixed officers.
+    expect(
+      officesOf(run, GREELEY).filter((o) => o.title === 'Greeley County unified government'),
+    ).toEqual([]);
+    // A cited board keeps its count and gets no placeholder office.
+    expect(officesOf(runOf(DOUGLAS), DOUGLAS).filter((o) => o.placeholder)).toEqual([]);
+  });
+
+  it('county officers are elected every fourth year from 1976', () => {
+    // 19-301, 19-501, 19-1201, 19-701, 19-801a: 1976 and every four years: 2028 in the window.
+    for (const name of ['Clerk', 'Treasurer', 'Register of Deeds', 'Attorney', 'Sheriff']) {
+      expect(electionDates(WALLACE, `Wallace County ${name}`), name).toEqual(PARTISAN_2028);
+    }
+    expect(electionDates(SEDGWICK, 'District Attorney, 18th Judicial District')).toEqual(
+      PARTISAN_2028,
+    );
+    // A commissioner district is elected when its four-year term ends (25-101(a)(11)), staggered so
+    // no more than a simple majority is elected at once (19-202(c)); the code names no district's
+    // years, so they wait for a result's cycle (D-942 O-A) and none is guessed.
+    expect(electionDates(WALLACE, 'Wallace County Commissioner, District 2')).toEqual([]);
+  });
+
+  it('a county filer files by noon on June 1 with the county election officer', () => {
+    const run = runOf(WALLACE);
+    const sheriff = officeByTitle(WALLACE, 'Wallace County Sheriff');
+    const primary = electionsOf(run, sheriff.slug).find((e) => e.kind === 'primary');
+    // June 1, 2028 is a Thursday.
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [t.track, t.closes_on, t.closes_time]),
+    ).toEqual([
+      ['party_primary', '2028-06-01', '12:00'],
+      ['write_in', '2028-07-10', '12:00'],
+    ]);
+    const general = electionsOf(run, sheriff.slug).find((e) => e.kind === 'general');
+    expect(tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.closes_on])).toEqual([
+      ['independent', '2028-07-31'],
+      ['write_in', '2028-10-16'],
+    ]);
+  });
+
+  it('elections follow the schedules', () => {
+    for (const run of runs) {
+      for (const office of run.expand.offices) {
+        for (const election of electionsOf(run, office.slug)) {
+          expect(['2026-08-04', '2026-11-03', '2028-08-01', '2028-11-07'], office.title).toContain(
+            election.election_date,
+          );
+        }
+      }
+    }
+  });
+
+  it('every county government of the listing has its offices', () => {
+    // The full-state check for this family's kind: the default board, clerk, treasurer, register
+    // of deeds, sheriff and county attorney narrow only by the named exceptions, each of which has
+    // its own entry, so none of the 103 county units of the base load is left uncovered.
+    const county = template.government_types.find((t) => t.key === 'county');
+    const patterns = (county?.offices ?? []).map((o) => [
+      o.key,
+      o.applies_to?.name_pattern ?? null,
+    ]);
+    expect(patterns).toEqual([
+      ['johnson-county-commission-chair', '^Johnson County$'],
+      ['johnson-county-commissioners', '^Johnson County$'],
+      ['douglas-county-commissioners', '^Douglas County$'],
+      ['leavenworth-county-commissioners', '^Leavenworth County$'],
+      ['county-commissioners', '^(?!(Johnson|Douglas|Leavenworth) County$).*$'],
+      ['county-clerk', '^(?!Johnson County$).*$'],
+      ['county-treasurer', '^(?!Johnson County$).*$'],
+      ['register-of-deeds', '^(?!Johnson County$).*$'],
+      ['sheriff', '^(?!Riley County$).*$'],
+      ['county-attorney', '^(?!(Johnson|Sedgwick|Shawnee|Douglas|Reno) County$).*$'],
+      ['district-attorney-3rd-district', '^Shawnee County$'],
+      ['district-attorney-7th-district', '^Douglas County$'],
+      ['district-attorney-10th-district', '^Johnson County$'],
+      ['district-attorney-18th-district', '^Sedgwick County$'],
+      ['district-attorney-27th-district', '^Reno County$'],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    const entries = template.government_types.flatMap((t) => t.offices);
+    const start = (key: string) => {
+      const rule = entries.find((o) => o.key === key)?.term_start;
+      if (rule === undefined || rule === null) {
+        throw new Error(`no term start on ${key}`);
+      }
+      return [termStartDate(rule.value, 2028), rule.citation];
+    };
+    // A holder elected at the 7 November 2028 general election begins on this day.
+    expect(start('county-commissioners')).toEqual(['2029-01-08', 'K.S.A. 19-202(d)']);
+    expect(start('county-clerk')).toEqual(['2029-01-08', 'K.S.A. 25-313(a)']);
+    expect(start('county-treasurer')).toEqual(['2029-10-09', 'K.S.A. 19-501']);
+    expect(start('district-attorney-18th-district')).toEqual(['2029-01-08', 'K.S.A. 22a-101(a)']);
+  });
+});

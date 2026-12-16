@@ -1,0 +1,49 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "65eb0f67-2a3d-4207-8cb1-96d5869feb13",
+  "prevIds": [
+    "ecbf8800-c671-427f-974a-142e1e03a0fa",
+    "991eeda6-a891-4e5c-b2e6-f151dd28d8b2",
+    "0ab9d8f7-7f67-4e3f-862a-88d8e2822bda"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "elections",
+        "elects_outright"
+      ],
+      "writes": [
+        "s|col|public.elections.elects_outright",
+        "n|col|public.elections.elects_outright",
+        "e|col|public.elections.elects_outright"
+      ],
+      "reads": [
+        "n|tbl|public.elections",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elections",
+        "name": "elects_outright",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

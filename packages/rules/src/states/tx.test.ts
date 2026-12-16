@@ -1,12 +1,29 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { TX_FIXTURES } from '../__fixtures__/tx/index.ts';
+import { TX_COURTS_FIXTURES } from '../__fixtures__/tx/courts/index.ts';
+import { TX_MUNICIPAL_FIXTURES } from '../__fixtures__/tx/municipal/index.ts';
+import { MUNICIPAL_OFFICES } from '../__fixtures__/tx/municipal/offices.ts';
+import { TX_PARTY_FIXTURES } from '../__fixtures__/tx/party/index.ts';
+import { TX_SCHOOLS_FIXTURES } from '../__fixtures__/tx/schools/index.ts';
+import { TX_SPECIAL_DISTRICTS_FIXTURES } from '../__fixtures__/tx/special-districts/index.ts';
+import { TX_STATEWIDE_FIXTURES } from '../__fixtures__/tx/statewide/index.ts';
 import { fixture as primary2026 } from '../__fixtures__/tx/2026-primary.fixtures.ts';
 import { daysBefore, FRIDAY, isBusinessDay, MONDAY, roll, SATURDAY, weekdayOf } from '../dates.ts';
-import { runStateRulesSuite } from '../testing/check-fixtures.ts';
+import { fixtureOffice, runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { RuleDeclaration } from '../testing/check-fixtures.ts';
-import type { ContestRef, OfficeRef } from '../types.ts';
+import type { ContestRef, OfficeRef, TrackKind, TrackOut } from '../types.ts';
+import { assertRunPlanTemplate } from './run-plan-table.ts';
+import { TX_RUN_PLANS } from './tx.run-plan.ts';
 import { txRules } from './tx.ts';
+import { txBaseRules } from './tx/base.ts';
+import { txCountiesPart } from './tx/counties.ts';
+import { txCourtsPart } from './tx/courts.ts';
+import { txHolidays } from './tx/holidays.ts';
+import { txMunicipalPart } from './tx/municipal.ts';
+import { txSchoolsPart } from './tx/schools.ts';
+import { txSpecialDistrictsPart } from './tx/special-districts.ts';
+import { txStatewidePart } from './tx/statewide.ts';
 import {
   PROBE_CYCLES,
   contestsByYear,
@@ -61,6 +78,51 @@ const declaredRules: readonly RuleDeclaration[] = [
         'county and precinct chairs file by the primary deadline of § 172.023(a), the second Monday in December, a day no holiday of § 1.006 reaches',
     },
   },
+  // The family parts' rules (D-950), as the courts and schools family tests declare them.
+  {
+    id: 'tx.tx_court_partisan.party_primary',
+    trackSet: 'tx_court_partisan',
+    track: 'party_primary',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'Election Code § 172.023(a) closes the filing on the second Monday in December (8 to 14 December), a day no holiday of § 1.006 reaches',
+    },
+  },
+  {
+    id: 'tx.tx_court_partisan.independent',
+    trackSet: 'tx_court_partisan',
+    track: 'independent',
+    rolled: {
+      never: true,
+      fields: ['closesOn', 'petitionDue'],
+      reason:
+        'the declaration closes on the second Monday in December (§§ 142.002, 172.023) and the petition is due the 30th day after the fourth Tuesday in May, a Thursday from 21 to 27 June (§ 142.006): no holiday of § 1.006 falls on either',
+    },
+  },
+  {
+    id: 'tx.tx_school_sboe_partisan.party_primary',
+    trackSet: 'tx_school_sboe_partisan',
+    track: 'party_primary',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'Election Code § 172.023(a) closes the filing on the second Monday in December (8 to 14 December), a day no holiday of § 1.006 reaches',
+    },
+  },
+  {
+    id: 'tx.tx_school_sboe_partisan.independent',
+    trackSet: 'tx_school_sboe_partisan',
+    track: 'independent',
+    rolled: {
+      never: true,
+      fields: ['closesOn', 'petitionDue'],
+      reason:
+        'the declaration closes on the second Monday in December (§§ 142.002, 172.023) and the petition is due the 30th day after the fourth Tuesday in May, a Thursday from 21 to 27 June (§ 142.006): no holiday of § 1.006 falls on either',
+    },
+  },
 ];
 
 /** The office types Texas nominates at party primaries (§ 172.001); the two party office types are left out. */
@@ -92,7 +154,15 @@ runStateRulesSuite({
   rules: txRules,
   fixtures: TX_FIXTURES,
   declaredRules,
-  officialHosts: ['sos.texas.gov', 'statutes.capitol.texas.gov'],
+  // The Secretary of State and the Legislature, and the city clerks whose calendars the municipal
+  // family reproduces (Houston, San Antonio).
+  officialHosts: [
+    'sos.texas.gov',
+    'statutes.capitol.texas.gov',
+    'tcss.legis.texas.gov',
+    'houstontx.gov',
+    'sa.gov',
+  ],
   partisanOfficeTypes,
   partyPrimaryExempt: false,
 });
@@ -156,16 +226,64 @@ const NO_ELECTION = office({
   trackSet: 'tx_local',
 });
 
+// The family parts' schedules (D-950): one fixture office of each, as the fragments write them.
+const HOUSTON_MAYOR = office({
+  templateKey: 'houston-mayor',
+  officeTypeId: 'mayor',
+  schedule: 'tx_muni_charter_november',
+  trackSet: 'tx_local',
+});
+const CITY_GOVERNING_BODY = office({
+  templateKey: 'city-governing-body',
+  schedule: 'tx_muni_local_date',
+  trackSet: 'tx_local',
+});
+const STATE_BOARD_MEMBER = office({
+  templateKey: 'state-board-of-education-district-1',
+  officeTypeId: 'state-education-board',
+  jurisdictionKind: 'state',
+  partisan: true,
+  schedule: 'tx_school_sboe',
+  trackSet: 'tx_school_sboe_partisan',
+});
+const MUD_DIRECTORS = office({
+  templateKey: 'municipal-utility-district-directors',
+  officeTypeId: 'water-district-board',
+  jurisdictionKind: 'special_district',
+  schedule: 'tx_district_may_even',
+  trackSet: 'tx_local',
+});
+const ODD_YEAR_DRAINAGE = office({
+  templateKey: 'drainage-district-directors-odd-years',
+  officeTypeId: 'water-district-board',
+  jurisdictionKind: 'special_district',
+  schedule: 'tx_district_may_odd',
+  trackSet: 'tx_local',
+});
+const LIBRARY_TRUSTEES = office({
+  templateKey: 'library-district-trustees',
+  officeTypeId: 'special-district-other',
+  jurisdictionKind: 'special_district',
+  schedule: 'tx_district_board_choice',
+  trackSet: 'tx_local',
+});
+
 /** A fixture office of each schedule's kind, with the track sets that serve it. */
 const SCHEDULE_OFFICES: Readonly<
   Record<string, { office: OfficeRef; trackSets: readonly string[] }>
 > = {
-  tx_state_general: { office: STATE_REP, trackSets: ['tx_partisan'] },
+  tx_state_general: { office: STATE_REP, trackSets: ['tx_partisan', 'tx_court_partisan'] },
   tx_county_general: { office: SHERIFF, trackSets: ['tx_partisan'] },
   tx_uniform_may: { office: CITY_MAY, trackSets: ['tx_local'] },
   tx_uniform_november: { office: CITY_NOVEMBER, trackSets: ['tx_local'] },
   tx_party_primary: { office: PRECINCT_CHAIR, trackSets: ['tx_party_office'] },
   tx_no_public_election: { office: NO_ELECTION, trackSets: [] },
+  tx_muni_local_date: { office: CITY_GOVERNING_BODY, trackSets: ['tx_local'] },
+  tx_muni_charter_november: { office: HOUSTON_MAYOR, trackSets: ['tx_local'] },
+  tx_school_sboe: { office: STATE_BOARD_MEMBER, trackSets: ['tx_school_sboe_partisan'] },
+  tx_district_may_even: { office: MUD_DIRECTORS, trackSets: ['tx_local'] },
+  tx_district_may_odd: { office: ODD_YEAR_DRAINAGE, trackSets: ['tx_local'] },
+  tx_district_board_choice: { office: LIBRARY_TRUSTEES, trackSets: ['tx_local'] },
 };
 
 function entryFor(schedule: string): { office: OfficeRef; trackSets: readonly string[] } {
@@ -722,6 +840,184 @@ describe('result-derived cycles (D-942)', () => {
           contestsByYear(txRules, cited, years),
         );
       }
+    });
+  });
+});
+
+// The module composed from the base and the family parts (D-950, D-951). Expected values are
+// written by hand from the family records and the cited sections.
+const PARTS = [
+  txStatewidePart,
+  txCountiesPart,
+  txMunicipalPart,
+  txSchoolsPart,
+  txSpecialDistrictsPart,
+  txCourtsPart,
+] as const;
+
+/** Every track the composed module gives for each fixture case and each fixture contest. */
+function everyTrack(): { readonly id: string; readonly tracks: readonly TrackOut[] }[] {
+  const out: { id: string; tracks: readonly TrackOut[] }[] = [];
+  for (const fixture of TX_FIXTURES) {
+    for (const fixtureCase of fixture.cases) {
+      const target = fixtureOffice('TX', fixtureCase.office, fixtureCase.id);
+      out.push({
+        id: fixtureCase.id,
+        tracks: txRules.filingTracks({ office: target, contest: fixtureCase.contest }),
+      });
+    }
+    for (const fixtureContest of fixture.contests) {
+      const target = fixtureOffice('TX', fixtureContest.office, fixtureContest.id);
+      for (const found of txRules.contests({ office: target, year: fixtureContest.year })) {
+        out.push({
+          id: fixtureContest.id,
+          tracks: txRules.filingTracks({
+            office: target,
+            contest: { date: found.date, kind: found.kind, party: found.party },
+          }),
+        });
+      }
+    }
+  }
+  return out;
+}
+
+describe('TX composed module (D-950)', () => {
+  it("every family's fixtures reproduce the published calendars", () => {
+    // The suite above runs these through the composed module; here, that each family's list is in
+    // the state's: milestone 2's seven files, then statewide 3, counties 0, municipal 3, schools 3,
+    // special districts 4, courts 3 and party 3.
+    for (const family of [
+      TX_STATEWIDE_FIXTURES,
+      TX_MUNICIPAL_FIXTURES,
+      TX_SCHOOLS_FIXTURES,
+      TX_SPECIAL_DISTRICTS_FIXTURES,
+      TX_COURTS_FIXTURES,
+      TX_PARTY_FIXTURES,
+    ]) {
+      for (const fixture of family) {
+        expect(TX_FIXTURES).toContain(fixture);
+      }
+    }
+    expect(TX_FIXTURES).toHaveLength(26);
+  });
+
+  it('the schedules and track sets are the base and the parts in order', () => {
+    expect(txRules.schedules).toEqual([
+      ...txBaseRules.schedules,
+      ...PARTS.flatMap((part) => part.schedules),
+    ]);
+    expect(txRules.trackSets).toEqual([
+      ...txBaseRules.trackSets,
+      ...PARTS.flatMap((part) => part.trackSets),
+    ]);
+    for (const id of [
+      'tx_muni_local_date',
+      'tx_muni_charter_november',
+      'tx_school_sboe',
+      'tx_district_may_even',
+      'tx_district_may_odd',
+      'tx_district_board_choice',
+      'tx_party_primary',
+    ]) {
+      expect(txRules.schedules, id).toContain(id);
+    }
+    for (const id of ['tx_court_partisan', 'tx_school_sboe_partisan', 'tx_party_office']) {
+      expect(txRules.trackSets, id).toContain(id);
+    }
+  });
+
+  it("the state's holidays serve every family", async () => {
+    await eachZone(() => {
+      for (const year of [2022, 2026, 2028]) {
+        expect(txRules.holidays(year)).toEqual(txHolidays(year));
+        expect(txRules.holidays(year)).toEqual(txBaseRules.holidays(year));
+      }
+    });
+  });
+
+  it("the state's holidays move the cases the families left", async () => {
+    await eachZone(() => {
+      // No family left a case for a state holiday (each family test ran with these holidays).
+      // The municipal record names one for the state test: San Antonio's City Clerk publishes the
+      // 2029 filing period, "Candidate Filings will officially begin Saturday, July 21, 2029 and
+      // end Monday, August 20, 2029", the 78th day before 6 November 2029 at 5 p.m. (§ 143.007).
+      const mayor = fixtureOffice('TX', MUNICIPAL_OFFICES.sanAntonioMayor, 'san-antonio');
+      const [general] = txRules.contests({ office: mayor, year: 2029 });
+      expect([general?.date, general?.kind]).toEqual(['2029-11-06', 'general']);
+      const tracks = txRules.filingTracks({
+        office: mayor,
+        contest: { date: '2029-11-06', kind: 'general', party: null },
+      });
+      expect(
+        tracks.map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.closesTime?.value]),
+      ).toEqual([['nonpartisan', '2029-07-21', '2029-08-20', '17:00']]);
+    });
+  });
+
+  it('one track of each kind', async () => {
+    await eachZone(() => {
+      const all = everyTrack();
+      for (const { id, tracks } of all) {
+        const kinds = tracks.map((t) => t.track);
+        expect(new Set(kinds).size, id).toBe(kinds.length);
+      }
+      expect(all.length).toBeGreaterThan(100);
+    });
+  });
+
+  it('party chairs are elected outright at the primary, never at the runoff (D-1009)', async () => {
+    await eachZone(() => {
+      // Election Code § 171.022(a): each chair is elected at the general primary by majority
+      // vote, and § 171.022(b) holds a runoff only when no candidate has one.
+      for (const chair of [PRECINCT_CHAIR, COUNTY_CHAIR]) {
+        const rows = txRules
+          .contests({ office: chair, year: 2026 })
+          .map((c) => [c.date, c.kind, c.party, c.electsOutright]);
+        expect(rows).toEqual([
+          ['2026-03-03', 'primary', 'democratic', true],
+          ['2026-03-03', 'primary', 'republican', true],
+          [RUNOFF_2026, 'primary_runoff', 'democratic', false],
+          [RUNOFF_2026, 'primary_runoff', 'republican', false],
+        ]);
+      }
+      // Every other primary still leaves the office to the general.
+      for (const c of txRules.contests({ office: STATE_REP, year: 2026 })) {
+        expect(c.electsOutright).toBe(false);
+      }
+    });
+  });
+
+  it('run plans pass the state-template rules', async () => {
+    await eachZone(() => {
+      const tracks: readonly (TrackKind | null)[] = [
+        'party_primary',
+        'independent',
+        'nonpartisan',
+        'write_in',
+        null,
+      ];
+      const baseTypes = TX_RUN_PLANS.flatMap((row) =>
+        row.officeTypes === 'all' ? ['state-house', 'sheriff', 'trial-judge'] : row.officeTypes,
+      );
+      const officeTypes = [
+        ...new Set([...baseTypes, ...PARTS.flatMap((part) => part.runPlanOfficeTypes)]),
+      ];
+      let templates = 0;
+      for (const officeTypeId of officeTypes) {
+        for (const on of ['2025-11-20', '2026-01-15', '2027-12-01', '2028-02-01']) {
+          for (const kind of tracks) {
+            const template = txRules.runPlan(officeTypeId, kind, on);
+            if (template !== null) {
+              assertRunPlanTemplate(template, 'TX');
+              templates += 1;
+            }
+          }
+        }
+      }
+      expect(templates).toBeGreaterThan(40);
+      // The statewide family's pension trustees file nothing the Election Code sets out.
+      expect(txRules.runPlan('pension-board', 'nonpartisan', '2026-01-15')).toBeNull();
     });
   });
 });

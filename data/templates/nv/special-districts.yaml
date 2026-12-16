@@ -61,8 +61,23 @@ special_districts:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
           quote: 'The office of trustee is a nonpartisan office.'
           citation: 'NRS 318.095(2)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec197'
+            quote: 'The board may fix, and from time to time increase or decrease, electric energy, cemetery, swimming pool, other recreational facilities, television, FM radio, sewer, water, storm drainage, flood control, snow removal, lighting, garbage or refuse rates, tolls or charges other than special assessments'
+            citation: 'NRS 318.197(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec230'
+            quote: 'To levy and collect taxes, the board shall determine, in each year, the amount of money necessary to be raised by taxation, taking into consideration other sources of revenue of the district, and shall fix a rate of levy'
+            citation: 'NRS 318.230(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec185'
+            quote: 'The board shall have the power to prescribe the duties of officers, agents, employees and servants, and fix their compensation.'
+            citation: 'NRS 318.185'
+        pay: { local: true }
         pay_range: null
         benefits: null
         eligibility:
@@ -167,7 +182,17 @@ special_districts:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec285'
           quote: 'The county clerk of the county in which a conservation district is situated, or the county clerk’s designee, shall conduct a biennial nonpartisan election for the replacement of any supervisors whose terms are about to expire and shall pay all costs of that election from county funds.'
           citation: 'NRS 548.285(1)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec375'
+            quote: 'a district and the supervisors thereof shall have the power: 1. To develop comprehensive plans for the conservation of renewable natural resources within the district'
+            citation: 'NRS 548.375(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec315'
+            quote: 'The supervisors may employ a secretary, technical experts, and such other officers, agents and employees, permanent and temporary, as they may require, and shall determine their qualifications, duties and compensation.'
+            citation: 'NRS 548.315(2)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -249,8 +274,18 @@ special_districts:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
           quote: 'The office of trustee is a nonpartisan office.'
           citation: 'NRS 318.095(2)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec230'
+            quote: 'To levy and collect taxes, the board shall determine, in each year, the amount of money necessary to be raised by taxation, taking into consideration other sources of revenue of the district, and shall fix a rate of levy'
+            citation: 'NRS 318.230(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec185'
+            quote: 'The board shall have the power to prescribe the duties of officers, agents, employees and servants, and fix their compensation.'
+            citation: 'NRS 318.185'
+        pay: { local: true }
         pay_range: null
         benefits: null
         eligibility:

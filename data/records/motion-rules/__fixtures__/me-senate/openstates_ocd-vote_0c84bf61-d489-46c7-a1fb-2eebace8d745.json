@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-11 05:06:49.784935+00",
+      "2024-05-11 05:06:49.784962+00",
+      "{}",
+      "ocd-vote/0c84bf61-d489-46c7-a1fb-2eebace8d745",
+      "",
+      "Reconsideration - Veto",
+      "{passage}",
+      "2024-05-10",
+      "fail",
+      "ocd-bill/5a932c28-2255-4c58-9656-a912caf3053c",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280085650&chamber=Senate&serialnumber=796"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e24c9f6b-ac9c-401c-9552-6d3fd13b6843",
+        "yes",
+        "21",
+        "ocd-vote/0c84bf61-d489-46c7-a1fb-2eebace8d745"
+      ],
+      [
+        "5cb68fc9-7fed-437c-9d56-ecb94d988c9d",
+        "no",
+        "13",
+        "ocd-vote/0c84bf61-d489-46c7-a1fb-2eebace8d745"
+      ],
+      [
+        "60447b45-5e8f-4cf0-9f15-2dc593d55b74",
+        "other",
+        "1",
+        "ocd-vote/0c84bf61-d489-46c7-a1fb-2eebace8d745"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-30 18:27:49.989872+00",
+      "2024-05-11 05:06:46.625457+00",
+      "{\"ld_number\": \"LD 373\"}",
+      "ocd-bill/5a932c28-2255-4c58-9656-a912caf3053c",
+      "LD 373",
+      "An Act To Improve Labor Conditions For Maine Workers",
+      "{bill}",
+      "{\"EMPLOYMENT PRACTICES\",\"LABOR CONDITIONS\",OTHER}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-01-31",
+      "2024-05-10",
+      "Placed in Legislative Files (DEAD)",
+      "2024-04-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "83afc387-2962-4dab-a66a-4a8a1e589efc",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/5a932c28-2255-4c58-9656-a912caf3053c",
+        "{}",
+        ""
+      ],
+      [
+        "e17fcc6c-dd06-45dd-b1da-cff58cb676a2",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/5a932c28-2255-4c58-9656-a912caf3053c",
+        "{}",
+        ""
+      ],
+      [
+        "03fc7891-a05f-47bf-afe8-67f804bcf748",
+        "Final Disposition",
+        "",
+        "ocd-bill/5a932c28-2255-4c58-9656-a912caf3053c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

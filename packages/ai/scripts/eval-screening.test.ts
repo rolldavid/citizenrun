@@ -195,6 +195,7 @@ describe('eval:screening', () => {
           written.set(path, body);
           return Promise.resolve();
         },
+        isDirectory: (path) => path === 'fixture-out',
       },
     );
     expect(fetch.calls).toHaveLength(60);
@@ -223,5 +224,52 @@ describe('eval:screening', () => {
     // Every hold example was answered with the threat file, so only the 7 threats pass.
     expect(lines.at(-1)).toBe('passed 31 of 60');
     expect(code).toBe(1);
+  });
+
+  it('a relative record folder is read from where pnpm was run', async () => {
+    const files = EXAMPLES.map((example) =>
+      example.expect.decision === 'allow' ? 'screen-allow.json' : 'screen-hold-threat.json',
+    );
+    const written: string[] = [];
+    const code = await main(
+      ['--record', 'packages/ai/src/__fixtures__/responses'],
+      { ANTHROPIC_API_KEY: FIXTURE_KEY, INIT_CWD: '/repo' },
+      {
+        fetch: fakeFetchFrom(files),
+        write: () => undefined,
+        writeError: () => undefined,
+        writeFile: (path) => {
+          written.push(path);
+          return Promise.resolve();
+        },
+        isDirectory: (path) => path === '/repo/packages/ai/src/__fixtures__/responses',
+      },
+    );
+    expect(code).toBe(1);
+    expect(written.sort()).toEqual([
+      '/repo/packages/ai/src/__fixtures__/responses/screen-allow.json',
+      '/repo/packages/ai/src/__fixtures__/responses/screen-hold-threat.json',
+    ]);
+  });
+
+  it('a record folder that does not exist is refused before any call', async () => {
+    const fetch = fakeFetchFrom(['screen-allow.json']);
+    const errors: string[] = [];
+    const code = await main(
+      ['--record', 'packages/ai/src/__fixtures__/responses'],
+      { ANTHROPIC_API_KEY: FIXTURE_KEY, INIT_CWD: '/repo/packages/ai' },
+      {
+        fetch,
+        write: () => undefined,
+        writeError: (line) => errors.push(line),
+        writeFile: () => Promise.reject(new Error('nothing is written')),
+        isDirectory: () => false,
+      },
+    );
+    expect(code).toBe(2);
+    expect(fetch.calls).toHaveLength(0);
+    expect(errors).toEqual([
+      'eval:screening --record needs a folder that exists; nothing was sent',
+    ]);
   });
 });

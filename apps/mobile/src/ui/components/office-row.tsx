@@ -2,6 +2,7 @@ import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useLargerText } from './crowded-beside';
 import { DeadlineLine } from './deadline-line';
 import { ListRow, RowNameContext } from './list-row';
 import type { ListRowProps } from './list-row';
@@ -56,8 +57,10 @@ function withoutFullStop(sentence: string | null): string | null {
 /**
  * C-OfficeRow: an office as one row of a list of many. The office's tile, its title over two lines
  * at most, the row line, the last result where one is known, and under it the closing date after a
- * flag at seven days or fewer; at the right the action, else the tag, else a chevron. It never
- * carries a Run button, a meter, a canvas or a photo, and never a day count without its date.
+ * flag at seven days or fewer; at the right the action, else the tag, else a chevron. On a narrow
+ * screen with larger text the action stands under the words, so the title keeps its words whole.
+ * It never carries a Run button, a meter, a canvas or a photo, and never a day count without its
+ * date.
  */
 export function OfficeRow({
   illustration,
@@ -71,6 +74,9 @@ export function OfficeRow({
   href,
   testID,
 }: OfficeRowProps): JSX.Element {
+  // The row line is one line at the default text size; with larger text it wraps, so a place and
+  // its pay are never cut short.
+  const lineCut = useLargerText() ? {} : { numberOfLines: 1 };
   const trailing: ListRowProps['trailing'] =
     action !== null
       ? { kind: 'action', node: action }
@@ -95,7 +101,7 @@ export function OfficeRow({
         subtitle={
           <View>
             <WordSpace />
-            <Text role="caption" tone="secondary" numberOfLines={1}>
+            <Text role="caption" tone="secondary" {...lineCut}>
               {line}
             </Text>
             {result === null ? null : (

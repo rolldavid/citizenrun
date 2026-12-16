@@ -29,22 +29,42 @@ import {
 } from './batch-files.ts';
 import { RESULT_INVALID, runCollect } from './collect.ts';
 import type { CollectDeps } from './collect.ts';
-import { readFindings } from './findings-file.ts';
+import { readFindings, writeFindings } from './findings-file.ts';
 import { readLedgerObjects } from './ledger.ts';
 import { customIdFor, requestForEntry } from './prompts.ts';
-import { readQueue, writeQueue } from './queue.ts';
+import { readQueue, writeIncoming, writeQueue } from './queue.ts';
 import type { QueueEntry } from './queue.ts';
-import { FIXTURE_NOW, fixtureContext, storedEntry } from './queue.fixtures.ts';
+import {
+  FIXTURE_NOW,
+  FIXTURE_URL,
+  fixtureContext,
+  fixtureFindingsFile,
+  storedEntry,
+} from './queue.fixtures.ts';
+import { S06_CRAWL_FILES, UnitRowSchema } from './stage6-files.ts';
+import type { UnitRow } from './stage6-files.ts';
+import { runStage } from '../lib/runner.ts';
+import type { StageModule } from '../lib/runner.ts';
 import {
   FixtureLabels,
   QUOTE_DIRECTION,
+  QUOTE_RENT,
   fixtureMeasure,
   labelContext,
   labelEntry,
   submitDeps,
 } from '../records/label-queue.fixtures.ts';
+import { readTagFindings } from '../records/label-collect.ts';
 import { customIdForLabel, runLabelSubmit, writeLabelQueue } from '../records/label-queue.ts';
 import { runSubmit } from './submit.ts';
+import { DONOR_PROMPT_VERSION, donorCustomId, donorUserText } from '@citizenrun/ai';
+import { loadCategoryFiles } from '../lib/data-files-categories.ts';
+import { categoryInputHash, readCategoryCache } from '../money/categories/cache.ts';
+import {
+  readCategoryQueue,
+  runDonorSubmit,
+  writeCategoryQueue,
+} from '../money/categories/queue.ts';
 
 const MONTH = '2026-11';
 const COLLECT_NOW = new Date('2026-11-20T18:00:00.000Z');
@@ -639,6 +659,44 @@ describe('collect', () => {
     expect(await bucket.head(bucketKeys.aiLabelsTotal(MONTH))).not.toBeNull();
   });
 
+  it('collect writes T.json', async () => {
+    const bucket = createMemoryBucket();
+    const labels = new FixtureLabels();
+    const sha = await labels.addMatter(bucket);
+    const entry = labelEntry('tag_only', sha);
+    await writeLabelQueue(bucket, [entry]);
+    const ai = fakeAi();
+    ai.scriptTagOnly(sha, {
+      kind: 'tags',
+      tags: [{ issue: 'rent-housing', quote: QUOTE_RENT }],
+      usage: { inputTokens: 1200, outputTokens: 40 },
+    });
+    const submitted = await runLabelSubmit(labelContext(bucket), submitDeps(labels, ai));
+    expect(submitted.batches).toHaveLength(1);
+    ai.endAllBatches();
+    const { log, lines } = captureLogger();
+    const report = await runCollect(labelContext(bucket, { now: COLLECT_NOW, log }), {
+      ai,
+      budgetUsd: 42,
+      rebuildStates: () => Promise.resolve(),
+    });
+    expect(report).toMatchObject({ ended: 1, items: 1, exitCode: 0 });
+    expect(await bucket.head(`labels/findings/${sha}/T.json`)).not.toBeNull();
+    expect(await readTagFindings(labelContext(bucket), sha)).toMatchObject({
+      kind: 'tag_only',
+      version_key: entry.version_key,
+      stop: 'end_turn',
+      tags: [{ issue: 'rent-housing', quote: QUOTE_RENT }],
+    });
+    const objects = await readLedgerObjects(bucket, MONTH);
+    const settle = objects.flatMap((object) => object.entries).find((e) => e.kind === 'settle');
+    expect(settle).toMatchObject({ line: 'labels', input_tokens: 1200, output_tokens: 40 });
+    expect(lines.find((line) => line.parsed.event === 'ai_collect.done')?.parsed).toMatchObject({
+      labelItems: 1,
+    });
+    expect(await listOpenMarkers(bucket)).toEqual([]);
+  });
+
   it('a page batch is unchanged: its entries settle on pages and no labels total without the cap', async () => {
     const bucket = createMemoryBucket();
     const [entry] = await seed(bucket, [PAGE]);
@@ -681,6 +739,68 @@ describe('collect', () => {
   });
 });
 
+/** The crawl's units file of ZZ, one unit per entry with the page kind given. */
+async function writeUnits(
+  bucket: DataBucket,
+  units: readonly (readonly [QueueEntry, UnitRow['page_kind']])[],
+): Promise<void> {
+  const rows: UnitRow[] = units.map(([entry, kind], i) => ({
+    unit_sha256: entry.text_sha256,
+    page_text_sha256: entry.text_sha256,
+    url: `${FIXTURE_URL}/${String(i)}`,
+    jurisdiction_key: 'census:000001',
+    page_kind: kind,
+    content: 'text',
+    part: 1,
+    parts: 1,
+  }));
+  const crawl: StageModule = {
+    id: 's06-crawl',
+    milestone: 3,
+    blockingChecks: [],
+    states: () => Promise.resolve(['ZZ']),
+    async run(_ctx, _state, opts) {
+      const file = await opts.out.writeRows(
+        S06_CRAWL_FILES.units,
+        rows.map((row) => UnitRowSchema.parse(row)),
+      );
+      return { files: [file], checks: [], datasets: {} };
+    },
+  };
+  const ctx = fixtureContext(bucket, { runId: 'crawl-1' });
+  expect((await runStage(crawl, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+}
+
+describe('re-extraction under the current prompt version', () => {
+  it('old-version notices are queued again', async () => {
+    const bucket = createMemoryBucket();
+    const notice = await storedEntry(bucket, 'Notice of election. Candidates: Fixture Person One.');
+    const site = await storedEntry(bucket, PAGE);
+    await writeUnits(bucket, [
+      [notice, 'notice'],
+      [site, 'site'],
+    ]);
+    // Both texts have pass A findings from `extract-v1`.
+    await writeFindings(bucket, fixtureFindingsFile(notice));
+    await writeFindings(bucket, fixtureFindingsFile(site));
+    await writeIncoming(bucket, 'ZZ', 'crawl-2', [notice, site]);
+    const ai = fakeAi();
+    expect((await runCollect(collectCtx(bucket), collectDeps(ai))).exitCode).toBe(0);
+    // The notice text is sent again under `extract-v4`; the site page is not.
+    expect((await readQueue(bucket)).map((entry) => [entry.text_sha256, entry.pass])).toEqual([
+      [notice.text_sha256, 'A'],
+    ]);
+    // Once: a file of the current version is current.
+    await writeQueue(bucket, []);
+    await writeFindings(bucket, { ...fixtureFindingsFile(notice), prompt_version: 'extract-v4' });
+    await writeIncoming(bucket, 'ZZ', 'crawl-3', [notice, site]);
+    expect(
+      (await runCollect(collectCtx(bucket, { runId: 'collect-2' }), collectDeps(ai))).exitCode,
+    ).toBe(0);
+    expect(await readQueue(bucket)).toEqual([]);
+  });
+});
+
 /** A batch created at the fake provider, its manifest and marker written with the batch-file functions. */
 async function writeBatch(
   bucket: DataBucket,
@@ -714,3 +834,86 @@ async function writeBatch(
   });
   return batchId;
 }
+
+describe('donor category batches', () => {
+  it('donor items settle on the donors line', async () => {
+    const files = await loadCategoryFiles();
+    const bucket = createMemoryBucket();
+    const text = 'FIXTURE HOSPITAL GROUP 1';
+    const hash = categoryInputHash(
+      files.scheme.scheme_version,
+      DONOR_PROMPT_VERSION,
+      'employer',
+      text,
+    );
+    await writeCategoryQueue(bucket, [
+      {
+        hash,
+        field: 'employer',
+        text,
+        cents: 5000,
+        scheme_version: files.scheme.scheme_version,
+        prompt_version: DONOR_PROMPT_VERSION,
+        attempt: 1,
+        batch_id: null,
+        enqueued_on: '2026-11-20',
+      },
+    ]);
+    // A page entry rides in the same run, in its own batch.
+    const [page] = await seed(bucket, [PAGE]);
+    if (page === undefined) throw new Error('expected a page entry');
+    const ai = fakeAi();
+    const customId = donorCustomId(donorUserText([{ n: 1, field: 'employer', text }]));
+    ai.script(customId, {
+      kind: 'json',
+      value: { items: [{ n: 1, code: 'naics-622', quote: 'Hospital' }] },
+    });
+    const withDonors = (ctx: RunContext): RunContext => ({
+      ...ctx,
+      env: { ...ctx.env, AI_DONORS_BUDGET_USD: 10 },
+    });
+    const submitted = await runDonorSubmit(
+      withDonors(fixtureContext(bucket, { runId: 'submit-donors' })),
+      { ai, budgetUsd: 42, donorsBudgetUsd: 10, files, cache: false, workflow: 'ai-submit' },
+    );
+    const [donorBatch] = submitted.batches;
+    if (donorBatch === undefined) throw new Error('expected a donor batch');
+    await submit(bucket, ai, [[page, { kind: 'findings', findings: [PAY] }]], {
+      runId: 'submit-pages',
+    });
+    ai.endAllBatches();
+    const { log, lines } = captureLogger();
+    const report = await runCollect(withDonors(fixtureContext(bucket, { now: COLLECT_NOW, log })), {
+      ai,
+      budgetUsd: 42,
+      rebuildStates: () => Promise.resolve(),
+      categoryFiles: () => Promise.resolve(files),
+    });
+    expect(report).toMatchObject({ ended: 2, items: 2, exitCode: 0 });
+    const objects = await readLedgerObjects(bucket, MONTH);
+    const settles = objects.flatMap((o) => o.entries).filter((e) => e.kind === 'settle');
+    const reserves = objects.flatMap((o) => o.entries).filter((e) => e.kind === 'reserve');
+    const lineOf = (id: string) => {
+      const reserve = reserves.find((e) => e.custom_id === id);
+      return settles.find((e) => e.reservation_id === reserve?.reservation_id)?.line;
+    };
+    expect(lineOf(customId)).toBe('donors');
+    expect(lineOf(customIdFor(page))).toBe('pages');
+    expect(settles.find((e) => e.line === 'donors')?.micro_usd).toBeGreaterThan(0);
+    // Grounded into the cache with the quote's offsets; the text leaves the queue.
+    expect((await readCategoryCache(bucket)).get(hash)).toMatchObject({
+      code: 'naics-622',
+      quote_start: 8,
+      quote_end: 16,
+    });
+    expect(await readCategoryQueue(bucket)).toEqual([]);
+    // The answers quote a private text, so a donor batch's results are not stored.
+    expect(await bucket.head(bucketKeys.aiBatchResults(donorBatch))).toBeNull();
+    expect(await listOpenMarkers(bucket)).toEqual([]);
+    expect(await bucket.head('ai-ledger/2026-11/donors-total.json')).not.toBeNull();
+    expect(lines.find((line) => line.parsed.event === 'ai_collect.done')?.parsed).toMatchObject({
+      donorItems: 1,
+    });
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain(text);
+  });
+});

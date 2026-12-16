@@ -1,0 +1,27 @@
+{
+  "state": "TX",
+  "counties": [
+    "48057",
+    "48061",
+    "48091",
+    "48121"
+  ],
+  "captured_at": "2026-12-09T09:12:08.633Z",
+  "stage1_finished_at": "2026-12-06T18:20:15.376Z",
+  "stage2_finished_at": "2026-12-04T11:39:18.423Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 14,
+    "districts": 18,
+    "district_fallbacks": 13,
+    "geometry": 18,
+    "listing": 13,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 13 special districts of the counties 48057, 48061, 48091 and 48121 and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none.",
+    "Set every listing row title to null: the listing names contact people there."
+  ]
+}

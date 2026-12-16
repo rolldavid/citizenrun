@@ -8,6 +8,11 @@
 # The state committee's members are elected from the units of representation the state committee's
 # rules provide (§ 2-102(1)), the assembly districts: the party block makes its offices once per
 # county, so a member elected by a legislative district is not written here.
+# Statute pass (D-941, D-942): a county committee member holds office until the next election of the
+# committee (§ 2-106(4)), and the new committee takes up its authority at the end of an organization
+# meeting it holds on a day of its choosing from 17 September to 6 October (§ 2-112(1)(b)), so the
+# code fixes no day on which a term begins and the entry has no term_start (O-D). Section 6-122 adds
+# the one qualification of a party position that section 2-104(1) does not state.
 schema_version: 1
 state: 'NY'
 party_committee:
@@ -76,6 +81,11 @@ party_committee:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN2-104/'
           quote: 'Each member of a county committee shall be an enrolled voter of the party residing in the county and the assembly district from which or in the assembly district containing the election district in which such member is elected'
           citation: 'N.Y. Election Law § 2-104(1)'
+        - kind: 'other'
+          value: 'a citizen of the state of New York'
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-122/'
+          quote: 'A person shall not be designated or nominated for a public office or party position who (1) is not a citizen of the state of New York'
+          citation: 'N.Y. Election Law § 6-122(1)'
       job_restrictions: []
       district: null
       wikidata_position: null

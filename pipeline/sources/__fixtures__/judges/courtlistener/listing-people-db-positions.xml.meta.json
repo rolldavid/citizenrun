@@ -1,0 +1,11 @@
+{
+  "url": "https://com-courtlistener-storage.s3-us-west-2.amazonaws.com/?list-type=2&prefix=bulk-data/people-db-positions",
+  "fetchedAt": "2026-12-14T15:01:43.000Z",
+  "sha256": "576d2b80af90cd217f4674546aa99dd1b99695a32ecb3554e987f12c6974af6f",
+  "contentType": "application/xml",
+  "originalSha256": "c5e430a0b3a09fce0ade98379d016736f3ad6181163c1faa4a38c03980657313",
+  "transformations": [
+    "kept the last three Contents entries",
+    "set KeyCount to 3"
+  ]
+}

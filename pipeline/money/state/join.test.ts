@@ -1,0 +1,504 @@
+import { describe, expect, it } from 'vitest';
+import type { StatePerson } from './inputs.ts';
+import { filerNameVariants, givenNameRule, nicknameHit, proposeLinks, usedLinks } from './join.ts';
+import type { LinkProposal } from './join.ts';
+import type {
+  Chamber,
+  JoinTier,
+  LinksFileEntry,
+  StateAdapterProfile,
+  StateFiler,
+  StateWindowRule,
+} from './types.ts';
+
+const TODAY = '2026-03-01';
+const NO_PAIRS: ReadonlySet<string> = new Set();
+const PAIRS: ReadonlySet<string> = new Set(['andrew|andy']);
+
+function profile(tiers: readonly JoinTier[]): StateAdapterProfile {
+  return {
+    classes: {},
+    tiers,
+    chamberOf: (officeText) =>
+      officeText === 'State Representative'
+        ? 'house'
+        : officeText === 'State Senator'
+          ? 'senate'
+          : null,
+    termYears: null,
+    duplicateRule: 'none',
+    reportUrl: () => null,
+    nameFormat: 'first_last',
+    stateNameTokens: ['FIXTURE'],
+    datasets: [],
+  };
+}
+
+const WA_LIKE = profile(['chamber_district_family']);
+
+function person(
+  key: string,
+  first: string,
+  last: string,
+  extra: Partial<StatePerson> = {},
+): StatePerson {
+  return {
+    personKey: key,
+    role: 'officeholder',
+    name: `${first} ${last}`,
+    firstName: first,
+    lastName: last,
+    officeKey: 'zz-house-3',
+    chamber: 'house',
+    district: 3,
+    raceKey: null,
+    electionKey: null,
+    electionYear: null,
+    ...extra,
+  };
+}
+
+function filer(
+  filerId: string,
+  candidateName: string,
+  electionYear: number | null,
+  chamber: Chamber = 'house',
+  district = '3',
+): StateFiler {
+  return {
+    filerId,
+    officeText: chamber === 'house' ? 'State Representative' : 'State Senator',
+    district,
+    candidateName,
+    electionYear,
+  };
+}
+
+function propose(
+  persons: readonly StatePerson[],
+  filers: readonly StateFiler[],
+  options: {
+    profile?: StateAdapterProfile;
+    pairs?: ReadonlySet<string>;
+    rule?: StateWindowRule;
+  } = {},
+): { proposals: LinkProposal[]; noFiler: string[] } {
+  return proposeLinks({
+    persons,
+    filers,
+    profile: options.profile ?? WA_LIKE,
+    rule: options.rule ?? 'latest_campaign',
+    pairs: options.pairs ?? NO_PAIRS,
+    today: TODAY,
+  });
+}
+
+function entry(
+  personKey: string,
+  filerId: string,
+  cycle: number,
+  decision: 'link' | 'no_link',
+  scope = 'ZZ',
+): LinksFileEntry {
+  return {
+    person: personKey,
+    scope,
+    decision,
+    cycle,
+    fec_candidate_id: null,
+    fec_committee_id: null,
+    state_filer_id: filerId,
+    link_kind: 'campaign',
+    decided_on: '2026-02-01',
+  };
+}
+
+function use(
+  proposed: { proposals: LinkProposal[]; noFiler: string[] },
+  filers: readonly StateFiler[],
+  entries: readonly LinksFileEntry[] = [],
+  options: { state?: string; rule?: StateWindowRule } = {},
+): ReturnType<typeof usedLinks> {
+  return usedLinks({
+    state: options.state ?? 'ZZ',
+    rule: options.rule ?? 'latest_campaign',
+    proposals: proposed.proposals,
+    noFiler: proposed.noFiler,
+    entries,
+    filers: new Map(filers.map((f) => [f.filerId, f])),
+  });
+}
+
+const JANE = person('openstates:ocd-person/zz-jane', 'Jane', 'Fixture');
+
+describe('the join of persons to state filers', () => {
+  it('a filer whose family name matches and whose given name does not, and is no listed nickname, is queued, not linked', () => {
+    const filers = [filer('F1', 'John Fixture', 2024)];
+    const proposed = propose([JANE], filers, { pairs: PAIRS });
+    expect(proposed.proposals).toHaveLength(1);
+    expect(proposed.proposals[0]).toMatchObject({
+      filerId: 'F1',
+      outcome: 'given_name_disagrees',
+      tier: 'chamber_district_family',
+      evidence: { givenNameRule: 'none' },
+    });
+    const used = use(proposed, filers);
+    expect(used.links).toEqual([]);
+    expect(used.queue.map((q) => q.kind)).toEqual(['state_given_name_disagrees']);
+  });
+
+  it('a given name that is a listed nickname agrees', () => {
+    const andy = person('openstates:ocd-person/zz-andy', 'Andy', 'Fixture');
+    const withSecondName = [filer('F1', 'Andrew Fixture (Andy Fixture)', 2024)];
+    expect(propose([andy], withSecondName, { pairs: PAIRS }).proposals[0]?.outcome).toBe(
+      'proposed',
+    );
+    const plain = [filer('F2', 'Andrew Fixture', 2024)];
+    const listed = propose([andy], plain, { pairs: PAIRS }).proposals[0];
+    expect(listed?.outcome).toBe('proposed');
+    expect(listed?.evidence.givenNameRule).toBe('nickname');
+    expect(propose([andy], plain, { pairs: NO_PAIRS }).proposals[0]?.outcome).toBe(
+      'given_name_disagrees',
+    );
+    // Two nicknames of one name agree too, and an equal name is not a nickname hit.
+    expect(nicknameHit('Andy', 'Drew', null, null, new Set(['andrew|andy', 'andrew|drew']))).toBe(
+      true,
+    );
+    expect(nicknameHit('Andy', 'andy', null, null, PAIRS)).toBe(false);
+  });
+
+  it('a parenthetical second name on the filer is read as a second variant', () => {
+    const variants = filerNameVariants('Andrew Fixture (Andy Fixture)', 'first_last');
+    expect(variants).toHaveLength(2);
+    expect(variants[0]).toMatchObject({ first: 'Andrew', last: 'Fixture' });
+    expect(variants[1]).toMatchObject({ first: 'Andy', last: 'Fixture' });
+    expect(variants[1]?.tokens).toEqual(['ANDREW', 'FIXTURE', 'ANDY', 'FIXTURE']);
+    expect(givenNameRule('Andy', variants, NO_PAIRS)).toBe('exact');
+    // A one-word nickname is no second variant, but still agrees as a quoted nickname.
+    const quoted = filerNameVariants('Andrew (Andy) Fixture', 'first_last');
+    expect(quoted).toHaveLength(1);
+    expect(givenNameRule('Andy', quoted, NO_PAIRS)).toBe('nickname');
+    // The last_first form reads the same way.
+    expect(filerNameVariants('FIXTURE, ANDREW (ANDY FIXTURE)', 'last_first')[1]).toMatchObject({
+      first: 'ANDY',
+      last: 'FIXTURE',
+    });
+  });
+
+  it('family names match as whole tokens: Lee does not match Leeson', () => {
+    const lee = person('openstates:ocd-person/zz-lee', 'Pat', 'Lee');
+    const leeson = [filer('F1', 'Pat Leeson', 2024)];
+    expect(propose([lee], leeson)).toEqual({
+      proposals: [],
+      noFiler: ['openstates:ocd-person/zz-lee'],
+    });
+    const both = [...leeson, filer('F2', 'Pat Lee', 2024)];
+    expect(propose([lee], both).proposals.map((p) => [p.filerId, p.outcome])).toEqual([
+      ['F2', 'proposed'],
+    ]);
+  });
+
+  it('every campaign since 2018 for the seat held is proposed, each of its own year; a 2016 campaign is not', () => {
+    const filers = [
+      filer('F2016', 'Jane Fixture', 2016),
+      filer('F2020', 'Jane Fixture', 2020),
+      filer('F2024', 'Jane Fixture', 2024),
+    ];
+    const { proposals } = propose([JANE], filers);
+    expect(proposals.map((p) => [p.filerId, p.cycle, p.outcome])).toEqual([
+      ['F2020', 2020, 'proposed'],
+      ['F2024', 2024, 'proposed'],
+    ]);
+    // A person whose only campaign is before 2018 has no filer.
+    expect(propose([JANE], [filer('F2016', 'Jane Fixture', 2016)]).noFiler).toEqual([
+      JANE.personKey,
+    ]);
+  });
+
+  it('a 2024 filer and a registered 2028 filer give the 2024 filer while the current year is before 2028', () => {
+    const filers = [filer('F2024', 'Jane Fixture', 2024), filer('F2028', 'Jane Fixture', 2028)];
+    const { proposals, noFiler } = propose([JANE], filers);
+    expect(proposals.map((p) => [p.filerId, p.cycle, p.outcome])).toEqual([
+      ['F2024', 2024, 'proposed'],
+    ]);
+    expect(noFiler).toEqual([]);
+  });
+
+  it('a campaign of the current year is a campaign for the seat held', () => {
+    const filers = [filer('F2022', 'Jane Fixture', 2022), filer('F2026', 'Jane Fixture', 2026)];
+    expect(propose([JANE], filers).proposals.map((p) => [p.filerId, p.cycle])).toEqual([
+      ['F2022', 2022],
+      ['F2026', 2026],
+    ]);
+  });
+
+  it('a person whose only campaign is registered for a later election has no filer', () => {
+    const { proposals, noFiler } = propose([JANE], [filer('F2028', 'Jane Fixture', 2028)]);
+    expect(proposals).toEqual([]);
+    expect(noFiler).toEqual([JANE.personKey]);
+  });
+
+  it('a filed candidate for a later election is still matched to that election year', () => {
+    const candidate = person('filing:zz-sos|2028|fixture', 'Jane', 'Fixture', {
+      role: 'candidate',
+      electionYear: 2028,
+    });
+    const filers = [filer('F2024', 'Jane Fixture', 2024), filer('F2028', 'Jane Fixture', 2028)];
+    expect(propose([candidate], filers).proposals.map((p) => [p.filerId, p.cycle])).toEqual([
+      ['F2028', 2028],
+    ]);
+  });
+
+  it('two campaigns of one year for one person are ambiguous', () => {
+    const filers = [filer('FA', 'Jane Fixture', 2024), filer('FB', 'Jane Fixture', 2024)];
+    const { proposals } = propose([JANE], filers);
+    expect(proposals.map((p) => [p.filerId, p.outcome])).toEqual([
+      ['FA', 'ambiguous'],
+      ['FB', 'ambiguous'],
+    ]);
+  });
+
+  it('one filer that is the only match of two people is ambiguous for both', () => {
+    const first = person('openstates:ocd-person/zz-jane-1', 'Jane', 'Fixture', { district: 1 });
+    const second = person('openstates:ocd-person/zz-jane-2', 'Jane', 'Fixture', { district: 2 });
+    const filers = [filer('F1', 'Jane Fixture', 2024, 'house', '5')];
+    const { proposals } = propose([second, first], filers, {
+      profile: profile(['chamber_full_name']),
+    });
+    expect(proposals.map((p) => [p.personKey, p.filerId, p.outcome])).toEqual([
+      ['openstates:ocd-person/zz-jane-1', 'F1', 'ambiguous'],
+      ['openstates:ocd-person/zz-jane-2', 'F1', 'ambiguous'],
+    ]);
+    expect(use({ proposals, noFiler: [] }, filers).links).toEqual([]);
+  });
+
+  it("tiers are tried in the profile's order and the first tier with a match decides", () => {
+    const seat = filer('FSEAT', 'Jane Fixture', 2022, 'house', '3');
+    const senate = filer('FSEN', 'Jane Fixture', 2024, 'senate', '9');
+    const districtFirst = propose([JANE], [seat, senate], {
+      profile: profile(['chamber_district_family', 'full_name']),
+    }).proposals;
+    expect(districtFirst.map((p) => [p.filerId, p.tier])).toEqual([
+      ['FSEAT', 'chamber_district_family'],
+    ]);
+    const nameFirst = propose([JANE], [seat, senate], {
+      profile: profile(['full_name', 'chamber_district_family']),
+    }).proposals;
+    expect(nameFirst.map((p) => [p.filerId, p.tier])).toEqual([
+      ['FSEAT', 'full_name'],
+      ['FSEN', 'full_name'],
+    ]);
+    // A tier with no match passes to the next.
+    const fallThrough = propose([JANE], [senate], {
+      profile: profile(['chamber_district_family', 'full_name']),
+    }).proposals;
+    expect(fallThrough.map((p) => p.tier)).toEqual(['full_name']);
+  });
+
+  it('a filed candidate is matched only to a campaign of its election year or of none', () => {
+    const candidate = person('filing:zz-sos|2026|fixture', 'Jane', 'Fixture', {
+      role: 'candidate',
+      electionYear: 2026,
+    });
+    const filers = [filer('F2024', 'Jane Fixture', 2024), filer('FNULL', 'Jane Fixture', null)];
+    expect(propose([candidate], filers).proposals.map((p) => [p.filerId, p.cycle])).toEqual([
+      ['FNULL', null],
+    ]);
+    // Under two_year_dated a filer with no year proposes the period that holds today.
+    expect(
+      propose([candidate], filers, { rule: 'two_year_dated' }).proposals.map((p) => p.cycle),
+    ).toEqual([2026]);
+  });
+
+  it('name_office_district_unique: a name matching two filers gives no link and no row; one three-way match gives a name_match link', () => {
+    const unique = profile(['name_office_district_unique']);
+    const pat = person('openstates:ocd-person/la-pat', 'Pat', 'Fixture');
+    const two = [filer('L1', 'Pat Fixture', 2023), filer('L2', 'Pat Fixture', 2019)];
+    const ambiguous = propose([pat], two, { profile: unique });
+    expect(ambiguous.proposals.map((p) => [p.filerId, p.outcome])).toEqual([
+      ['L1', 'ambiguous'],
+      ['L2', 'ambiguous'],
+    ]);
+    const none = use(ambiguous, two, [], { state: 'LA' });
+    expect(none.links).toEqual([]);
+    expect(none.queue.map((q) => [q.filerId, q.kind])).toEqual([
+      ['L1', 'state_ambiguous'],
+      ['L2', 'state_ambiguous'],
+    ]);
+
+    // A filer of another district, or whose given name disagrees, does not count.
+    const one = [
+      filer('L1', 'Pat Fixture', 2023),
+      filer('L3', 'Pat Fixture', 2023, 'house', '4'),
+      filer('L4', 'Sam Fixture', 2023),
+    ];
+    const matched = propose([pat], one, { profile: unique });
+    expect(matched.proposals).toHaveLength(1);
+    expect(matched.proposals[0]).toMatchObject({
+      filerId: 'L1',
+      outcome: 'unique_name_match',
+      evidence: { givenNameRule: 'exact' },
+    });
+    const linked = use(matched, one, [], { state: 'LA' });
+    expect(linked.links).toEqual([
+      {
+        personKey: 'openstates:ocd-person/la-pat',
+        filerId: 'L1',
+        cycle: 2023,
+        method: 'name_match',
+        reviewedOn: null,
+        committeeName: 'Pat Fixture',
+      },
+    ]);
+    expect(linked.queue).toEqual([]);
+    expect(linked.counts.name_match).toBe(1);
+  });
+
+  it('an unreviewed proposal is never used; a reviewed links.yaml entry is used as state_rule with reviewed_on its decided_on; a no_link entry removes a name_match link', () => {
+    const filers = [filer('F1', 'Jane Fixture', 2024)];
+    const proposed = propose([JANE], filers);
+    expect(proposed.proposals[0]?.outcome).toBe('proposed');
+    const unreviewed = use(proposed, filers);
+    expect(unreviewed.links).toEqual([]);
+    expect(unreviewed.queue.map((q) => q.kind)).toEqual(['state_link_proposed']);
+
+    const reviewed = use(proposed, filers, [
+      entry(JANE.personKey, 'F1', 2024, 'link'),
+      entry(JANE.personKey, 'F1', 2024, 'link', 'federal'),
+    ]);
+    expect(reviewed.links).toEqual([
+      {
+        personKey: JANE.personKey,
+        filerId: 'F1',
+        cycle: 2024,
+        method: 'state_rule',
+        reviewedOn: '2026-02-01',
+        committeeName: 'Jane Fixture',
+      },
+    ]);
+    expect(reviewed.queue).toEqual([]);
+    expect(reviewed.counts.state_rule).toBe(1);
+
+    const unique = profile(['name_office_district_unique']);
+    const matched = propose([JANE], filers, { profile: unique });
+    expect(use(matched, filers).links).toHaveLength(1);
+    const removed = use(matched, filers, [entry(JANE.personKey, 'F1', 2024, 'no_link')]);
+    expect(removed.links).toEqual([]);
+    expect(removed.queue).toEqual([]);
+    expect(removed.counts.no_link_removed).toBe(1);
+  });
+
+  it('a link with no cycle, or an odd cycle under two_year_dated, is not used', () => {
+    const unique = profile(['name_office_district_unique']);
+    const noYear = [filer('F1', 'Jane Fixture', null)];
+    const missing = use(propose([JANE], noYear, { profile: unique }), noYear);
+    expect(missing.links).toEqual([]);
+    expect(missing.counts.link_cycle_missing).toBe(1);
+
+    const odd = [filer('F2', 'Jane Fixture', 2025)];
+    const invalid = use(
+      propose([JANE], odd, { profile: unique, rule: 'two_year_dated' }),
+      odd,
+      [entry(JANE.personKey, 'F2', 2025, 'link')],
+      { rule: 'two_year_dated' },
+    );
+    expect(invalid.links).toEqual([]);
+    expect(invalid.counts.link_cycle_invalid).toBe(1);
+  });
+
+  it('a reviewed entry whose filer the adapter does not list is not used and is queued state_reviewed_filer_absent', () => {
+    const filers = [filer('F1', 'Jane Fixture', 2024)];
+    const used = use({ proposals: [], noFiler: [] }, filers, [
+      entry(JANE.personKey, 'GONE', 2024, 'link'),
+    ]);
+    expect(used.links).toEqual([]);
+    expect(used.queue).toEqual([
+      {
+        kind: 'state_reviewed_filer_absent',
+        personKey: JANE.personKey,
+        cycle: 2024,
+        filerId: 'GONE',
+        evidence: {
+          officeText: null,
+          district: null,
+          tier: null,
+          givenNameRule: null,
+          agreeingTokenCount: 0,
+        },
+      },
+    ]);
+  });
+
+  it('the queue holds no name: only keys, ids, office text, district, tier, rule and a token count', () => {
+    const lee = person('openstates:ocd-person/zz-lee', 'Pat', 'Leeworth', { district: 8 });
+    const filers = [
+      filer('F1', 'Johnathan Fixture', 2024),
+      filer('F2', 'Jane Fixture', 2024),
+      filer('F3', 'Jane Fixture', 2024),
+    ];
+    const proposed = propose([JANE, lee], filers.slice(0, 1));
+    const used = use(proposed, filers, [entry(JANE.personKey, 'GONE', 2024, 'link')]);
+    expect(used.queue.map((q) => q.kind).sort()).toEqual([
+      'state_given_name_disagrees',
+      'state_no_filer',
+      'state_reviewed_filer_absent',
+    ]);
+    const text = JSON.stringify(used.queue);
+    for (const name of [
+      'Jane',
+      'JANE',
+      'Johnathan',
+      'JOHNATHAN',
+      'Fixture',
+      'FIXTURE',
+      'Pat',
+      'Leeworth',
+    ]) {
+      expect(text).not.toContain(name);
+    }
+    for (const item of used.queue) {
+      expect(Object.keys(item).sort()).toEqual([
+        'cycle',
+        'evidence',
+        'filerId',
+        'kind',
+        'personKey',
+      ]);
+      expect(Object.keys(item.evidence).sort()).toEqual([
+        'agreeingTokenCount',
+        'district',
+        'givenNameRule',
+        'officeText',
+        'tier',
+      ]);
+    }
+    const disagree = used.queue.find((q) => q.kind === 'state_given_name_disagrees');
+    expect(disagree?.evidence.agreeingTokenCount).toBe(1);
+  });
+
+  it('every list is sorted by person key, then filer id, then cycle', () => {
+    const b = person('openstates:ocd-person/zz-b', 'Jane', 'Fixture', { district: 4 });
+    const a = person('openstates:ocd-person/zz-a', 'Jane', 'Fixture');
+    const filers = [
+      filer('F9', 'Jane Fixture', 2024),
+      filer('F1', 'Jane Fixture', 2024),
+      filer('F5', 'Jane Fixture', 2024, 'house', '4'),
+    ];
+    const proposed = propose([b, a], filers);
+    expect(proposed.proposals.map((p) => [p.personKey, p.filerId])).toEqual([
+      ['openstates:ocd-person/zz-a', 'F1'],
+      ['openstates:ocd-person/zz-a', 'F9'],
+      ['openstates:ocd-person/zz-b', 'F5'],
+    ]);
+    const used = use(proposed, filers, [
+      entry(b.personKey, 'F5', 2024, 'link'),
+      entry(a.personKey, 'F9', 2022, 'link'),
+      entry(a.personKey, 'F1', 2024, 'link'),
+    ]);
+    expect(used.links.map((l) => [l.personKey, l.filerId, l.cycle])).toEqual([
+      ['openstates:ocd-person/zz-a', 'F1', 2024],
+      ['openstates:ocd-person/zz-a', 'F9', 2022],
+      ['openstates:ocd-person/zz-b', 'F5', 2024],
+    ]);
+  });
+});

@@ -1,3 +1,5 @@
+import { districtMapStyle } from '@/lib/view-models/district-map';
+import type { DistrictMapStyle } from '@/lib/view-models/district-map';
 // SCR-dev-screens: draws a capture fixture's map from the running stack. A fixture cannot hold the
 // stack's MapMeta (its style and tile addresses name the stack's own port), so a fixture that draws
 // the map carries a sentinel tile version, and this wrapper puts the stack's own MapMeta, Coverage and
@@ -157,4 +159,25 @@ export function withLiveRevealMap<VM>(
     );
   }
   return LiveRevealMap;
+}
+
+type FixtureView<VM> = (props: { vm: VM }) => JSX.Element;
+
+export function withDistrictStyle<VM>(
+  Screen: FixtureView<VM>,
+  read: (vm: VM) => DistrictMapStyle | null,
+  write: (vm: VM, style: DistrictMapStyle | null) => VM,
+): FixtureView<VM> {
+  function Live({ vm }: { vm: VM }): JSX.Element {
+    const { meta } = useMapResources();
+    return <Screen vm={write(vm, districtMapStyle(meta))} />;
+  }
+  return function DistrictPreview({ vm }) {
+    if (read(vm)?.styleUrl !== FIXTURE_LIVE_STYLE_URL) return <Screen vm={vm} />;
+    return (
+      <QueryClientProvider client={queryClient.get()}>
+        <Live vm={vm} />
+      </QueryClientProvider>
+    );
+  };
 }

@@ -1,0 +1,2569 @@
+schema_version: 1
+state: 'AL'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://jeffcoprobatecourt.com/elections/scheduled-elections/'
+    scope: 'county'
+    notes: 'Probate Court of Jefferson County: scheduled elections'
+  - url: 'https://jeffcoprobatecourt.com/elections/legal-notices/'
+    scope: 'county'
+    notes: 'Probate Court of Jefferson County: election legal notices'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    offices:
+      - key: 'county-commission'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Commission'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_county_partisan'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+            quote: 'Sheriff 4 x x x'
+            citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Sheriff 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Sheriff 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        term_limit_terms: null
+        schedule: 'al_county_partisan'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'circuit-clerk'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Circuit Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+            quote: 'Circuit Clerk 6 x x'
+            citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Circuit Clerk 6 x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2030
+        term_years:
+          value: 6
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Circuit Clerk 6 x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        term_limit_terms: null
+        schedule: 'al_county_partisan'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+            quote: 'Coroner 4 x x x'
+            citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Coroner 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Coroner 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        term_limit_terms: null
+        schedule: 'al_county_partisan'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'revenue-commissioner'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^(?!(Bibb|Dallas|Escambia|Hale|Jefferson|Lowndes|Madison|Shelby|Sumter|Tuscaloosa|Wilcox) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Revenue Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+            quote: 'Revenue Commissioner 6 x x'
+            citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Revenue Commissioner 6 x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2026
+        term_years:
+          value: 6
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Revenue Commissioner 6 x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        term_limit_terms: null
+        schedule: 'al_county_partisan'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'tax-assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^(Dallas|Escambia|Hale|Jefferson|Lowndes|Madison|Sumter|Tuscaloosa|Wilcox) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Tax Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+            quote: 'Tax Assessor 6 x x'
+            citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Tax Assessor 6 x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2026
+        term_years:
+          value: 6
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Tax Assessor 6 x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        term_limit_terms: null
+        schedule: 'al_county_partisan'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'tax-collector'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(Dallas|Escambia|Hale|Jefferson|Lowndes|Madison|Sumter|Tuscaloosa|Wilcox) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Tax Collector'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+            quote: 'Tax Collector 6 x x'
+            citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Tax Collector 6 x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2026
+        term_years:
+          value: 6
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Tax Collector 6 x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        term_limit_terms: null
+        schedule: 'al_county_partisan'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'license-commissioner'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Calhoun|Clarke|Dallas|Lauderdale|Limestone|Morgan|Russell|Tuscaloosa) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} License Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+            quote: 'License Commissioner * 6 x x'
+            citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'License Commissioner * 6 x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2030
+        term_years:
+          value: 6
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'License Commissioner * 6 x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        term_limit_terms: null
+        schedule: 'al_county_partisan'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'mobile-license-commissioner'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Mobile County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} License Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+            quote: 'License Commissioner * 6 x x'
+            citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'License Commissioner * 6 x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: '*Mobile County License Commissioner serves a 4 year term.'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        term_limit_terms: null
+        schedule: 'al_county_partisan'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+county_sets:
+  - id: 'da-circuit-1'
+    name: '1st Judicial Circuit'
+    counties:
+      - '01025'
+      - '01023'
+      - '01129'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '01st Judicial Circuit - Clarke, Choctaw and Washington Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-2'
+    name: '2nd Judicial Circuit'
+    counties:
+      - '01013'
+      - '01041'
+      - '01085'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '02nd Judicial Circuit - Butler, Crenshaw and Lowndes Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-3'
+    name: '3rd Judicial Circuit'
+    counties:
+      - '01005'
+      - '01011'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '03rd Judicial Circuit - Barbour and Bullock Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-4'
+    name: '4th Judicial Circuit'
+    counties:
+      - '01007'
+      - '01047'
+      - '01065'
+      - '01131'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '04th Judicial Circuit - Bibb, Dallas, Hale and Wilcox Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-5'
+    name: '5th Judicial Circuit'
+    counties:
+      - '01017'
+      - '01087'
+      - '01111'
+      - '01123'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '05th Judicial Circuit - Chambers, Macon, Randolph and Tallapoosa Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-6'
+    name: '6th Judicial Circuit'
+    counties:
+      - '01125'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '06th Judicial Circuit - Tuscaloosa County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-7'
+    name: '7th Judicial Circuit'
+    counties:
+      - '01015'
+      - '01029'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '07th Judicial Circuit - Calhoun and Cleburne Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-8'
+    name: '8th Judicial Circuit'
+    counties:
+      - '01103'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '08th Judicial Circuit - Morgan County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-9'
+    name: '9th Judicial Circuit'
+    counties:
+      - '01019'
+      - '01049'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '09th Judicial Circuit - Cherokee and DeKalb Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-11'
+    name: '11th Judicial Circuit'
+    counties:
+      - '01077'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '11th Judicial Circuit - Lauderdale County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-12'
+    name: '12th Judicial Circuit'
+    counties:
+      - '01031'
+      - '01109'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '12th Judicial Circuit - Coffee and Pike Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-13'
+    name: '13th Judicial Circuit'
+    counties:
+      - '01097'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '13th Judicial Circuit - Mobile County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-14'
+    name: '14th Judicial Circuit'
+    counties:
+      - '01127'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '14th Judicial Circuit - Walker County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-15'
+    name: '15th Judicial Circuit'
+    counties:
+      - '01101'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '15th Judicial Ciruit - Montgomery County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-16'
+    name: '16th Judicial Circuit'
+    counties:
+      - '01055'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '16th Judicial Circuit - Etowah County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-17'
+    name: '17th Judicial Circuit'
+    counties:
+      - '01063'
+      - '01091'
+      - '01119'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '17th Judicial Circuit - Greene, Marengo and Sumter Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-18'
+    name: '18th Judicial Circuit'
+    counties:
+      - '01117'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '18th Judicial Circuit - Shelby County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-19'
+    name: '19th Judicial Circuit'
+    counties:
+      - '01001'
+      - '01021'
+      - '01051'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '19th Judicial Circuit - Autauga, Chilton and Elmore Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-20'
+    name: '20th Judicial Circuit'
+    counties:
+      - '01067'
+      - '01069'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '20th Judicial Circuit - Henry and Houston Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-21'
+    name: '21st Judicial Circuit'
+    counties:
+      - '01053'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '21st Judicial Circuit - Escambia County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-22'
+    name: '22nd Judicial Circuit'
+    counties:
+      - '01039'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '22nd Judicial Circuit - Covington County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-23'
+    name: '23rd Judicial Circuit'
+    counties:
+      - '01089'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '23rd Judicial Circuit - Madison County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-24'
+    name: '24th Judicial Circuit'
+    counties:
+      - '01057'
+      - '01075'
+      - '01107'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '24th Judicial Circuit - Fayette, Lamar and Pickens Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-25'
+    name: '25th Judicial Circuit'
+    counties:
+      - '01093'
+      - '01133'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '25th Judicial Circuit - Marion and Winston Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-26'
+    name: '26th Judicial Circuit'
+    counties:
+      - '01113'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '26th Judicial Circuit - Russell County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-27'
+    name: '27th Judicial Circuit'
+    counties:
+      - '01095'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '27th Judicial Circuit - Marshall County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-28'
+    name: '28th Judicial Circuit'
+    counties:
+      - '01003'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '28th Judicial Circuit - Baldwin County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-29'
+    name: '29th Judicial Circuit'
+    counties:
+      - '01121'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '29th Judicial Circuit - Talladega County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-30'
+    name: '30th Judicial Circuit'
+    counties:
+      - '01115'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '30th Judicial Circuit - St. Clair County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-31'
+    name: '31st Judicial Circuit'
+    counties:
+      - '01033'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '31st Judicial Circuit - Colbert County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-32'
+    name: '32nd Judicial Circuit'
+    counties:
+      - '01043'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '32nd Judicial Circuit - Cullman County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-33'
+    name: '33rd Judicial Circuit'
+    counties:
+      - '01045'
+      - '01061'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '33rd Judicial Circuit - Dale and Geneva Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-34'
+    name: '34th Judicial Circuit'
+    counties:
+      - '01059'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '34th Judicial Circuit - Franklin County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-35'
+    name: '35th Judicial Circuit'
+    counties:
+      - '01035'
+      - '01099'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '35th Judicial Circuit - Conecuh and Monroe Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-36'
+    name: '36th Judicial Circuit'
+    counties:
+      - '01079'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '36th Judicial Circuit - Lawrence County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-37'
+    name: '37th Judicial Circuit'
+    counties:
+      - '01081'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '37th Judicial Circuit - Lee County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-38'
+    name: '38th Judicial Circuit'
+    counties:
+      - '01071'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '38th Judicial Circuit - Jackson County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-39'
+    name: '39th Judicial Circuit'
+    counties:
+      - '01083'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '39th Judicial Circuit - Limestone County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-40'
+    name: '40th Judicial Circuit'
+    counties:
+      - '01027'
+      - '01037'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '40th Judicial Circuit - Clay and Coosa Counties'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+  - id: 'da-circuit-41'
+    name: '41st Judicial Circuit'
+    counties:
+      - '01009'
+    source_url: 'https://archives.alabama.gov/manage/docs/annual_report_log_DA.pdf'
+    quote: '41st Judicial Circuit - Blount County'
+    citation: 'Alabama Department of Archives and History, District Attorney Annual Reports Submitted (as of 4/06/2026)'
+statewide:
+  - key: 'district-attorney-circuit-1'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 1st Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-1'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-2'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 2nd Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-2'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-3'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 3rd Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-3'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-4'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 4th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-4'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-5'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 5th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-5'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-6'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 6th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-6'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-7'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 7th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-7'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-8'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 8th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-8'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-9'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 9th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-9'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-11'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 11th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-11'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-12'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 12th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-12'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-13'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 13th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-13'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-14'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 14th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-14'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-15'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 15th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-15'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-16'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 16th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-16'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-17'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 17th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-17'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-18'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 18th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-18'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-19'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 19th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-19'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-20'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 20th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-20'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-21'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 21st Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-21'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-22'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 22nd Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-22'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-23'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 23rd Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-23'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-24'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 24th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-24'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-25'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 25th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-25'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-26'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 26th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-26'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-27'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 27th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-27'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-28'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 28th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-28'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-29'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 29th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-29'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-30'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 30th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-30'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-31'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 31st Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-31'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-32'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 32nd Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-32'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-33'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 33rd Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-33'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-34'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 34th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-34'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-35'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 35th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-35'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-36'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 36th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-36'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-37'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 37th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-37'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-38'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 38th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-38'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-39'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 39th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-39'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-40'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 40th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-40'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-circuit-41'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, 41st Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+        quote: 'District Attorney 6 x x'
+        citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+    term_years:
+      value: 6
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+      quote: 'District Attorney 6 x x'
+      citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+    term_limit_terms: null
+    schedule: 'al_county_partisan'
+    track_set: 'al_county_circuit'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+      citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: 'da-circuit-41'
+    wikidata_position: null
+    roster_url: null

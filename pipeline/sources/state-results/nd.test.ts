@@ -1,0 +1,572 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { filingParty } from '../../filings/status-map.ts';
+import type { ContestOffice, ParseContext } from '../../filings/types.ts';
+import type { PipelineEnv } from '../../env.ts';
+import { bucketKeys } from '../../lib/bucket.ts';
+import type { DataBucket } from '../../lib/bucket.ts';
+import { PartiesFileSchema, loadSources } from '../../lib/data-files.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { dataDir } from '../../lib/paths.ts';
+import { createRunContext } from '../../lib/runner.ts';
+import { parseYamlWith } from '../../lib/yaml.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { ND_RESULTS_RULES, ndContestText, resolveOffice } from './contest-maps/nd.ts';
+import { contestRow } from './contest.ts';
+import { carriesCertifiedLabel } from './history.ts';
+import {
+  ND_CERTIFIED_LABEL,
+  ND_EXPORT_CONTROL,
+  ND_FORMAT_CHOICE,
+  ND_RESULTS_COLUMNS,
+  createNdResults,
+  ndArea,
+  ndExportPageUrl,
+  ndPageElection,
+  ndResults,
+  parseNdText,
+} from './nd.ts';
+import type { NdResultsSession } from './nd.ts';
+import { decodeText } from './read.ts';
+import { ResultsFetchError, ResultsFormatError } from './types.ts';
+import type { ContestTally } from './types.ts';
+
+const DIR = join(import.meta.dirname, '../../__fixtures__/state-results/nd');
+const CSV = 'all-contests-2022-11-08-cut.csv';
+const PAGE = 'export-2022-11-08-cut.html';
+const PAGE_URL = 'https://results.sos.nd.gov/ResultsExport.aspx?eid=vxUYQ0lrpP4.';
+
+function bytes(file: string): Uint8Array {
+  return new Uint8Array(readFileSync(join(DIR, file)));
+}
+
+function contest(list: readonly ContestTally[], name: string, area: string | null) {
+  const found = list.filter(
+    (t) => t.contestName === name && (t.districtText === area || t.jurisdictionText === area),
+  );
+  if (found.length !== 1) throw new Error(`not one contest ${name} ${String(area)}`);
+  return found[0] as ContestTally;
+}
+
+describe('nd-results parse', () => {
+  it('parses the certified file', async () => {
+    const list = await ndResults.parse(bytes(CSV), '2022-11-08');
+    expect(list).toHaveLength(17);
+    // Hand-checked against the fixture: the export's rows are the contests' totals.
+    const house = contest(list, 'State Representative', 'District 9A');
+    expect(house).toMatchObject({ jurisdictionText: null, magnitude: 1, writeInTotal: 4 });
+    expect(house.candidates.map((c) => [c.name, c.partyText, c.votes])).toEqual([
+      ['Brenda Malo', 'REP', 476],
+      ['Jayme M Davis', 'DEM', 1049],
+    ]);
+    const sheriff = contest(list, 'County Sheriff', 'Billings');
+    expect(sheriff).toMatchObject({ districtText: null, writeInTotal: 0 });
+    expect(sheriff.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Dean Wyckoff', 334],
+      ['John Tczap', 191],
+    ]);
+    const commissioner = contest(list, 'County Commissioner', 'Benson');
+    expect(commissioner.districtText).toBe('District 1');
+    // A contest name the export breaks over two lines reads as one line.
+    const levy = contest(
+      list,
+      'Continuation of Previously Authorized Mill Levy for NDSU Extension Activities',
+      'McIntosh',
+    );
+    expect(levy.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['No', 416],
+      ['Yes', 659],
+    ]);
+  });
+
+  it('an unknown header fails', () => {
+    const text = decodeText(bytes(CSV)).replace('ContestName', 'Contest');
+    expect(() => parseNdText(text)).toThrow(ResultsFormatError);
+  });
+
+  it('a county breakdown is not read as totals', () => {
+    const text = `${ND_RESULTS_COLUMNS.join(',')}\n"County Sheriff","NON","Billings","Fixture Person",1,10,100.00%,1/1,Billings\n`;
+    expect(() => parseNdText(text)).toThrow(ResultsFormatError);
+  });
+
+  it('reads an area as a district and a place', () => {
+    expect(ndArea('District 09a')).toEqual({ districtText: 'District 9A', jurisdictionText: null });
+    expect(ndArea('Benson - District 1')).toEqual({
+      districtText: 'District 1',
+      jurisdictionText: 'Benson',
+    });
+    expect(ndArea('26 - McIntosh')).toEqual({ districtText: null, jurisdictionText: 'McIntosh' });
+    expect(ndArea('Northeast')).toEqual({ districtText: null, jurisdictionText: 'Northeast' });
+    expect(ndArea('')).toEqual({ districtText: null, jurisdictionText: null });
+  });
+
+  it('party labels are known to the party register', async () => {
+    const list = await ndResults.parse(bytes(CSV), '2022-11-08');
+    const register = parseYamlWith(
+      readFileSync(join(dataDir(), 'parties.yaml'), 'utf8'),
+      'parties.yaml',
+      PartiesFileSchema,
+    );
+    const known = new Set(Object.keys(register.aliases));
+    const labels = new Set(list.flatMap((t) => t.candidates.map((c) => c.partyText)));
+    expect(
+      [...labels].filter((label) => {
+        const key = filingParty(label);
+        return key !== null && !known.has(key);
+      }),
+    ).toEqual([]);
+  });
+});
+
+const ENV: PipelineEnv = Object.freeze({
+  DATA_BUCKET: 'fixture',
+  DATA_ENDPOINT: 'http://localhost:8333',
+  DATA_REGION: 'us-east-1',
+  DATA_ACCESS_KEY_ID: 'fixture',
+  DATA_SECRET_ACCESS_KEY: 'fixture',
+  S3_FORCE_PATH_STYLE: true,
+  LOG_LEVEL: 'error',
+  PIPELINE_RUN_ID: 'fixture-run',
+  FEC_API_KEY: null,
+  PIPELINE_SCRATCH_URL: null,
+  ANTHROPIC_API_KEY: null,
+  AI_BUDGET_USD: null,
+  AI_LABELS_BUDGET_USD: null,
+  isCi: false,
+});
+
+/** A fetcher that answers every page request with `page`. */
+function pageFetcher(bucket: DataBucket, page: Uint8Array): Fetcher & { urls: string[] } {
+  const urls: string[] = [];
+  return {
+    urls,
+    async fetch(req) {
+      urls.push(req.url);
+      const sha256 = createHash('sha256').update(page).digest('hex');
+      const cacheKey = bucketKeys.rawCache(sha256, 'html');
+      await bucket.putBytes(cacheKey, page, 'text/html');
+      return {
+        kind: 'ok',
+        finalUrl: req.url,
+        status: 200,
+        contentType: 'text/html',
+        etag: null,
+        lastModified: null,
+        sha256,
+        bytes: page.byteLength,
+        cacheKey,
+      };
+    },
+    download: () => Promise.reject(new Error('the export is pressed, not downloaded')),
+    stream: () => Promise.reject(new Error('the export streams nothing')),
+  };
+}
+
+/** A session that answers the export with `csv` and records its steps. */
+function fakeSession(csv: Uint8Array) {
+  const steps: unknown[] = [];
+  let closed = 0;
+  const session: NdResultsSession = {
+    exportAfterChoices(opts) {
+      steps.push(opts);
+      return Promise.resolve({
+        bytes: csv,
+        suggestedName: 'All Contests.csv',
+        finalUrl: opts.pageUrl,
+        status: 200,
+      });
+    },
+    close() {
+      closed += 1;
+      return Promise.resolve();
+    },
+  };
+  return { session, steps, closed: () => closed };
+}
+
+describe('nd-results fetch', () => {
+  it('names each recorded election’s export page', () => {
+    expect(ndExportPageUrl('2022-11-08')).toBe(PAGE_URL);
+    expect(ndExportPageUrl('2024-11-05')).toBe('https://results.sos.nd.gov/ResultsExport.aspx');
+    expect(ndExportPageUrl('2022-06-14')).toBeNull();
+    expect(ndPageElection(decodeText(bytes(PAGE)))).toEqual({
+      type: 'General',
+      date: '2022-11-08',
+    });
+  });
+
+  it('presses the CSV export of every contest and stores it', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = pageFetcher(bucket, bytes(PAGE));
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-15T15:00:00Z'),
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    });
+    const fake = fakeSession(bytes(CSV));
+    const source = createNdResults({ openSession: () => Promise.resolve(fake.session) });
+    const stored = await source.fetchDate(ctx, '2022-11-08', null);
+    expect(fetcher.urls).toEqual([PAGE_URL]);
+    expect(fake.steps).toEqual([
+      {
+        pageUrl: PAGE_URL,
+        state: 'ND',
+        choices: [],
+        presses: [ND_FORMAT_CHOICE],
+        buttonText: ND_EXPORT_CONTROL,
+      },
+    ]);
+    expect(fake.closed()).toBe(1);
+    expect(stored?.url).toBe(PAGE_URL);
+    expect(stored?.objectKey).toBe(
+      'datasets/nd-results-20221108/2026-12-15/all-contests-2022-11-08.csv',
+    );
+    const saved = await bucket.getBytes(stored?.objectKey ?? '');
+    expect(saved).toEqual(bytes(CSV));
+    // The same answer again is not stored again.
+    await expect(source.fetchDate(ctx, '2022-11-08', stored)).resolves.toBeNull();
+  });
+
+  it('a page of another election is refused before the export', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-15T15:00:00Z'),
+      bucket,
+      fetcher: pageFetcher(bucket, bytes(PAGE)),
+      log: captureLogger().log,
+    });
+    const fake = fakeSession(bytes(CSV));
+    const source = createNdResults({ openSession: () => Promise.resolve(fake.session) });
+    await expect(source.fetchDate(ctx, '2024-11-05', null)).rejects.toThrow(ResultsFetchError);
+    expect(fake.steps).toEqual([]);
+  });
+});
+
+describe('nd-results certified label', () => {
+  it('the certified label sets certified for a past election', async () => {
+    const entry = (await loadSources()).find((source) => source.id === 'nd-results');
+    expect(entry?.certified_label).toBe(ND_CERTIFIED_LABEL);
+    expect(ndResults.certifiedLabel).toBe(entry?.certified_label);
+    // The export page's heading: `<h1><span>Official</span> 2022 General Election Results</h1>`.
+    expect(carriesCertifiedLabel(bytes(PAGE), ND_CERTIFIED_LABEL)).toBe(true);
+    expect(carriesCertifiedLabel(bytes(CSV), ND_CERTIFIED_LABEL)).toBe(false);
+    const stored = {
+      date: '2022-11-08',
+      objectKey: 'datasets/nd-results-20221108/2026-12-15/all-contests-2022-11-08.csv',
+      url: PAGE_URL,
+      sha256: 'a'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-15T00:00:00.000Z',
+    };
+    expect(ndResults.certifiedLabelUrl?.(stored)).toBe(PAGE_URL);
+  });
+});
+
+/** An office written for this test: North Dakota has no template yet, so no saved context holds one. */
+function office(
+  slug: string,
+  title: string,
+  officeTypeId: string,
+  jurisdictionKey: string,
+  districtKey: string,
+): ContestOffice {
+  return { slug, title, jurisdictionKey, districtKey, officeTypeId, seats: 1, placeholder: false };
+}
+
+const FIXTURE_COUNTY = 'census:fixture-adams';
+
+/** A North Dakota context written for this test, with the keys the expansion gives its offices. */
+const ndContext: ParseContext = {
+  state: 'ND',
+  today: '2026-12-15',
+  checkedAt: '2026-12-15T00:00:00.000Z',
+  jurisdictions: [
+    { key: 'state:ND', kind: 'state', name: 'North Dakota', parentKey: null },
+    { key: FIXTURE_COUNTY, kind: 'county', name: 'Adams County', parentKey: null },
+    { key: 'census:fixture-gladstone', kind: 'city', name: 'Gladstone city', parentKey: null },
+  ],
+  districts: [],
+  offices: [
+    office(
+      'nd-fixture-us-senate',
+      'Fixture U.S. Senator',
+      'us-senate',
+      'state:ND',
+      'tiger:state:38',
+    ),
+    office(
+      'nd-fixture-us-house',
+      'Fixture U.S. Representative',
+      'us-house',
+      'state:ND',
+      'tiger:cd:3800',
+    ),
+    office(
+      'nd-fixture-sos',
+      'Fixture Secretary of State',
+      'secretary-of-state',
+      'state:ND',
+      'tiger:state:38',
+    ),
+    office(
+      'nd-fixture-ag',
+      'Fixture Attorney General',
+      'attorney-general',
+      'state:ND',
+      'tiger:state:38',
+    ),
+    office(
+      'nd-fixture-agriculture',
+      'Fixture Agriculture Commissioner',
+      'statewide-executive-other',
+      'state:ND',
+      'tiger:state:38',
+    ),
+    office(
+      'nd-fixture-tax',
+      'Fixture Tax Commissioner',
+      'statewide-executive-other',
+      'state:ND',
+      'tiger:state:38',
+    ),
+    office(
+      'nd-fixture-psc',
+      'Fixture Public Service Commissioner',
+      'utility-commission',
+      'state:ND',
+      'tiger:state:38',
+    ),
+    office(
+      'nd-fixture-justice',
+      'Fixture Justice of the Supreme Court',
+      'state-appellate-judge',
+      'state:ND',
+      'tiger:state:38',
+    ),
+    office(
+      'nd-fixture-senate-10',
+      'Fixture State Senate District 10',
+      'state-senate',
+      'state:ND',
+      'tiger:sldu:38010',
+    ),
+    office(
+      'nd-fixture-house-9a',
+      'Fixture State House Subdistrict 9A',
+      'state-house',
+      'state:ND',
+      'tiger:sldl:3809A',
+    ),
+    office(
+      'nd-fixture-sheriff',
+      'Fixture Adams County Sheriff',
+      'sheriff',
+      FIXTURE_COUNTY,
+      'tiger:county:38001',
+    ),
+    office(
+      'nd-fixture-sa',
+      "Fixture Adams County State's Attorney",
+      'district-attorney',
+      FIXTURE_COUNTY,
+      'tiger:county:38001',
+    ),
+    office(
+      'nd-fixture-aud-treas',
+      'Fixture Adams County Auditor/Treasurer',
+      'county-clerk',
+      FIXTURE_COUNTY,
+      'tiger:county:38001',
+    ),
+    office(
+      'nd-fixture-treas-rec-clerk',
+      'Fixture Adams County Treasurer/Recorder/Clerk of District Court',
+      'county-row-other',
+      FIXTURE_COUNTY,
+      'tiger:county:38001',
+    ),
+    office(
+      'nd-fixture-commission-at-large',
+      'Fixture Adams County Commission, At Large',
+      'county-commission',
+      FIXTURE_COUNTY,
+      'tiger:county:38001',
+    ),
+    office(
+      'nd-fixture-commission-1',
+      'Fixture Adams County Commission, District 1',
+      'county-commission',
+      FIXTURE_COUNTY,
+      `parent_fallback:${FIXTURE_COUNTY}:district-1`,
+    ),
+    office(
+      'nd-fixture-council',
+      'Fixture Gladstone City Council',
+      'city-council',
+      'census:fixture-gladstone',
+      'tiger:place:3800000',
+    ),
+  ],
+  elections: [],
+  tracks: [],
+  officeholders: [],
+};
+
+/**
+ * One case per rule: the export's contest name and area and the slug it places. The county rules
+ * whose title-only test is a part of a combined office's are checked on a context of their own.
+ */
+const CASES: readonly { rule: string; name: string; area: string; slug: string }[] = [
+  { rule: 'us-senate', name: 'United States Senator', area: '', slug: 'nd-fixture-us-senate' },
+  { rule: 'us-house', name: 'Representative in Congress', area: '', slug: 'nd-fixture-us-house' },
+  { rule: 'secretary-of-state', name: 'Secretary of State', area: '', slug: 'nd-fixture-sos' },
+  { rule: 'attorney-general', name: 'Attorney General', area: '', slug: 'nd-fixture-ag' },
+  {
+    rule: 'agriculture-commissioner',
+    name: 'Agriculture Commissioner',
+    area: '',
+    slug: 'nd-fixture-agriculture',
+  },
+  { rule: 'tax-commissioner', name: 'Tax Commissioner', area: '', slug: 'nd-fixture-tax' },
+  {
+    rule: 'public-service-commissioner',
+    name: 'Public Service Commissioner Unexpired 4-Year Term',
+    area: '',
+    slug: 'nd-fixture-psc',
+  },
+  {
+    rule: 'supreme-court-justice',
+    name: 'Justice of the Supreme Court',
+    area: '',
+    slug: 'nd-fixture-justice',
+  },
+  {
+    rule: 'state-senate',
+    name: 'State Senator Unexpired 2-Year Term',
+    area: 'District 10',
+    slug: 'nd-fixture-senate-10',
+  },
+  {
+    rule: 'state-house',
+    name: 'State Representative',
+    area: 'District 09a',
+    slug: 'nd-fixture-house-9a',
+  },
+  { rule: 'county-sheriff', name: 'County Sheriff', area: 'Adams', slug: 'nd-fixture-sheriff' },
+  {
+    rule: 'county-states-attorney',
+    name: "County State's Attorney",
+    area: 'Adams',
+    slug: 'nd-fixture-sa',
+  },
+  {
+    rule: 'county-auditor-treasurer',
+    name: 'County Auditor/Treasurer',
+    area: 'Adams',
+    slug: 'nd-fixture-aud-treas',
+  },
+  {
+    rule: 'county-treasurer-recorder-clerk',
+    name: 'County Treasurer/Recorder/Clerk of District Court',
+    area: 'Adams',
+    slug: 'nd-fixture-treas-rec-clerk',
+  },
+  {
+    rule: 'county-treasurer-recorder',
+    name: 'County Treasurer/Recorder',
+    area: 'Adams',
+    slug: 'nd-fixture-single',
+  },
+  {
+    rule: 'county-recorder-clerk',
+    name: 'County Recorder/Clerk of District Court',
+    area: 'Adams',
+    slug: 'nd-fixture-single',
+  },
+  { rule: 'county-auditor', name: 'County Auditor', area: 'Adams', slug: 'nd-fixture-single' },
+  { rule: 'county-treasurer', name: 'County Treasurer', area: 'Adams', slug: 'nd-fixture-single' },
+  { rule: 'county-recorder', name: 'County Recorder', area: 'Adams', slug: 'nd-fixture-single' },
+  {
+    rule: 'county-clerk-of-district-court',
+    name: 'County Clerk of District Court',
+    area: 'Adams',
+    slug: 'nd-fixture-single',
+  },
+  {
+    rule: 'county-commissioner',
+    name: 'County Commissioner',
+    area: 'Adams - District 1',
+    slug: 'nd-fixture-commission-1',
+  },
+  { rule: 'city-council', name: 'Council Member', area: 'Gladstone', slug: 'nd-fixture-council' },
+];
+
+/** The fixture context with one office of a single county role, titled as the rule reads it. */
+function singleOffice(title: string): ParseContext {
+  return {
+    ...ndContext,
+    offices: [
+      office(
+        'nd-fixture-single',
+        `Fixture Adams County ${title}`,
+        'county-row-other',
+        FIXTURE_COUNTY,
+        'tiger:county:38001',
+      ),
+    ],
+  };
+}
+
+const SINGLE_TITLES: Readonly<Record<string, string>> = {
+  'county-treasurer-recorder': 'Treasurer/Recorder',
+  'county-recorder-clerk': 'Recorder/Clerk of District Court',
+  'county-auditor': 'Auditor',
+  'county-treasurer': 'Treasurer',
+  'county-recorder': 'Recorder',
+  'county-clerk-of-district-court': 'Clerk of District Court',
+};
+
+function rowOf(name: string, area: string) {
+  const tally: ContestTally = {
+    contestName: name,
+    ...ndArea(area),
+    partyText: null,
+    electionLabel: 'General',
+    magnitude: 1,
+    candidates: [{ name: 'Fixture Person', partyText: null, votes: 1, writeIn: false }],
+    writeInTotal: 0,
+  };
+  return contestRow('ND', tally, '2022-11-08', PAGE_URL);
+}
+
+describe('nd-results contest map', () => {
+  it('contest names map to offices', () => {
+    expect(CASES.map((c) => c.rule)).toEqual(ND_RESULTS_RULES.map((rule) => rule.id));
+    for (const { rule, name, area, slug } of CASES) {
+      const single = SINGLE_TITLES[rule];
+      const ctx = single === undefined ? ndContext : singleOffice(single);
+      expect({ rule, slug: resolveOffice(rowOf(name, area), ctx) }).toEqual({ rule, slug });
+    }
+  });
+
+  it('a commissioner at large is the county’s seat without a district', () => {
+    expect(resolveOffice(rowOf('County Commissioner at Large', 'Adams'), ndContext)).toBe(
+      'nd-fixture-commission-at-large',
+    );
+  });
+
+  it('a contest no rule places gets null', () => {
+    expect(ndContestText('State Senator Unexpired 2-Year Term')).toBe('state senator');
+    expect(
+      resolveOffice(rowOf('Judge of the District Court No. 1', 'Northeast'), ndContext),
+    ).toBeNull();
+    expect(resolveOffice(rowOf('County Sheriff', 'Billings'), ndContext)).toBeNull();
+  });
+});

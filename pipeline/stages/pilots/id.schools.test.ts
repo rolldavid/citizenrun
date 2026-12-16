@@ -9,11 +9,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { idRules } from '@citizenrun/rules/states/id';
 import { idSchoolsPart } from '@citizenrun/rules/states/id/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -24,6 +28,8 @@ import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'id', 'schools.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'id', 'schools');
+const MERGED = join(repoRoot(), 'data', 'templates', 'id');
+const LEG = 'https://legislature.idaho.gov/statutesrules/';
 const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 
@@ -364,5 +370,216 @@ describe('ID school and education boards', () => {
         ['write_in', null, '2026-03-06', '17:00', null],
       ],
     ]);
+  });
+});
+
+describe('Idaho statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same saved units of Ada, Canyon and Owyhee counties and the state.
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: idRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'id'));
+    entries = new Map(
+      [...template.government_types.flatMap((g) => g.offices), ...template.statewide].map((o) => [
+        o.key,
+        o,
+      ]),
+    );
+  }, 120_000);
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const office = officesOf(merged, jurisdictionKey).find((o) => o.title === title);
+    expect(office, title).toBeDefined();
+    return office;
+  }
+
+  function powerRows(slug: string | undefined) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]);
+  }
+
+  function listed(key: string) {
+    return (entries.get(key)?.powers ?? []).map((p) => [
+      p.power,
+      p.relevance,
+      p.quote,
+      p.source_url,
+    ]);
+  }
+
+  // Idaho Code 33-801, 33-802 and 33-1271(1): the budget, the levies and the negotiation agreement
+  // of every school district's board, the elementary districts' included. No section read gives a
+  // board a part in a tax abatement, so that default is not carried.
+  const trusteePowers = [
+    [
+      'school-governance',
+      3,
+      'the board of trustees of each school district shall have prepared a budget, in form prescribed by the state superintendent of public instruction, and shall have called and caused to be held a public hearing thereon, and at such public hearing, or at a special meeting held no later than fourteen (14) days after the public hearing, shall adopt a budget for the ensuing year.',
+      `${LEG}idstat/Title33/T33CH8/SECT33-801/`,
+    ],
+    [
+      'property-tax-levy',
+      2,
+      'The board of trustees shall determine the levies upon each dollar of taxable property in the district for the ensuing fiscal year as follows:',
+      `${LEG}idstat/Title33/T33CH8/SECT33-802/`,
+    ],
+    [
+      'public-employee-bargaining',
+      2,
+      'The board of trustees of each school district, including specially chartered districts, or designated representatives of such district, is hereby empowered to and shall, upon its own initiative or upon the request of a local education organization representing a majority of the professional employees, enter into a negotiation agreement with the local education organization or designated representatives of such organization.',
+      `${LEG}idstat/Title33/T33CH12/SECT33-1271/`,
+    ],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    expect(listed('school-board')).toEqual(trusteePowers);
+    expect(listed('elementary-school-board')).toEqual(trusteePowers);
+    const melba = mergedOffice(
+      MELBA_SCHOOLS,
+      'Melba Joint School District 136 Board of Trustees, Zone 3',
+    );
+    // The expand stage writes an office's rows in power-id order.
+    const trusteeRows = [trusteePowers[1], trusteePowers[2], trusteePowers[0]];
+    expect(powerRows(melba?.slug)).toEqual(trusteeRows);
+    const pleasantValley = mergedOffice(
+      PLEASANT_VALLEY,
+      'Pleasant Valley Elementary School District 364 Board of Trustees, Zone 1',
+    );
+    expect(powerRows(pleasantValley?.slug)).toEqual(trusteeRows);
+    // Boise's charter board is a placeholder office, which carries no powers (PIPE-expand step 3).
+    const boise = mergedOffice(BOISE_SCHOOLS, 'Boise City Independent School District 1');
+    expect(boise?.placeholder).toBe(true);
+    expect(powerRows(boise?.slug)).toEqual([]);
+    // Idaho Code 33-2107(1), 33-2111 and 33-2109: the college board's policies, its levy within
+    // the .125% limit (a supplemental levy needs the electors) and the salaries it fixes. The type
+    // has no national default.
+    const college = mergedOffice(
+      WESTERN_IDAHO_COLLEGE,
+      'College of Western Idaho Board of Trustees',
+    );
+    expect(powerRows(college?.slug)).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        'the board of trustees may levy upon the taxable property within the district a tax not to exceed one hundred twenty-five thousandths percent (.125%) of the market value for assessment purposes on all taxable property within the district.',
+        `${LEG}idstat/Title33/T33CH21/SECT33-2111/`,
+      ],
+      [
+        'public-employee-bargaining',
+        3,
+        'The board of trustees shall elect a president of the college and, upon his recommendation, appoint such officers, instructors, specialists, clerks and other personnel as it may deem necessary; fix their salaries, and prescribe their duties.',
+        `${LEG}idstat/Title33/T33CH21/SECT33-2109/`,
+      ],
+      [
+        'school-governance',
+        3,
+        'The board of trustees of each community college district shall have the power: (1) To adopt policies and regulations for its own government and the government of the college;',
+        `${LEG}idstat/Title33/T33CH21/SECT33-2107/`,
+      ],
+    ]);
+    // Const. art. IX, § 2: the State Board of Education holds the general supervision and the
+    // superintendent sits on it ex officio, one member of several.
+    const superintendent = mergedOffice('state:ID', 'Superintendent of Public Instruction');
+    expect(powerRows(superintendent?.slug)).toEqual([
+      [
+        'state-education-policy',
+        2,
+        'The general supervision of the state educational institutions and public school system of the state of Idaho, shall be vested in a state board of education, the membership, powers and duties of which shall be prescribed by law. The state superintendent of public instruction shall be ex officio member of said board.',
+        `${LEG}idconst/ArtIX/Sect2/`,
+      ],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Idaho Code 33-501(1): "beginning at noon on January 1 next succeeding his election".
+    for (const key of ['school-board', 'elementary-school-board']) {
+      const rule = entries.get(key)?.term_start;
+      expect(rule?.value, key).toEqual({ month: 1, day: 1, nth_weekday: null, year_offset: 1 });
+      expect(rule?.citation, key).toBe('Idaho Code § 33-501(1)');
+      if (rule) {
+        expect(termStartDate(rule.value, 2025)).toBe('2026-01-01');
+        expect(termStartDate(rule.value, 2027)).toBe('2028-01-01');
+      }
+    }
+    // Const. art. IV, § 1: "beginning on the first Monday in January next after his election".
+    const superintendent = entries.get('superintendent-of-public-instruction')?.term_start;
+    expect(superintendent?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect(superintendent?.citation).toBe('Idaho Const. art. IV, § 1');
+    if (superintendent) {
+      // 1 January 2027 is a Friday; 1 January 2031 is a Wednesday.
+      expect(termStartDate(superintendent.value, 2026)).toBe('2027-01-04');
+      expect(termStartDate(superintendent.value, 2030)).toBe('2031-01-06');
+    }
+    // A college trustee's term ends "at the regular meeting of the trustees next following the
+    // election" (33-2106(1)(d)): a day each board sets, so no rule.
+    expect(entries.get('community-college-trustees')?.term_start).toBeNull();
+  });
+
+  it('school and district pay and ceilings', () => {
+    // Idaho Code 33-507(1) forbids a trustee to "accept any reward or compensation for services
+    // rendered as a trustee"; 33-2106(8) limits the college trustees the same way. No statute read
+    // sets a maximum, so no office has one.
+    for (const key of ['school-board', 'elementary-school-board', 'community-college-trustees']) {
+      const pay = entries.get(key)?.pay ?? null;
+      expect(
+        pay !== null && 'kind' in pay
+          ? [pay.kind, pay.amount_cents, pay.period, pay.source_url, pay.citation]
+          : pay,
+        key,
+      ).toEqual([
+        'none',
+        0,
+        'year',
+        `${LEG}idstat/Title33/T33CH5/SECT33-507/`,
+        key === 'community-college-trustees'
+          ? 'Idaho Code § 33-507(1), applied to community college trustees by § 33-2106(8)'
+          : 'Idaho Code § 33-507(1)',
+      ]);
+    }
+    for (const [key, title] of [
+      [MELBA_SCHOOLS, 'Melba Joint School District 136 Board of Trustees, Zone 1'],
+      [PLEASANT_VALLEY, 'Pleasant Valley Elementary School District 364 Board of Trustees, Zone 2'],
+      [WESTERN_IDAHO_COLLEGE, 'College of Western Idaho Board of Trustees'],
+    ] as const) {
+      const office = mergedOffice(key, title);
+      expect(
+        [
+          office?.pay_kind,
+          office?.pay_amount_cents,
+          office?.pay_period,
+          office?.pay_max_cents,
+          office?.pay_max_period,
+        ],
+        title,
+      ).toEqual(['none', 0, 'year', null, null]);
+    }
+    // Boise's placeholder carries no act-on value, and the superintendent's salary is not written
+    // (59-501(1)'s amounts end in January 2027).
+    for (const [key, title] of [
+      [BOISE_SCHOOLS, 'Boise City Independent School District 1'],
+      ['state:ID', 'Superintendent of Public Instruction'],
+    ] as const) {
+      const office = mergedOffice(key, title);
+      expect([office?.pay_kind, office?.pay_amount_cents, office?.pay_max_cents], title).toEqual([
+        null,
+        null,
+        null,
+      ]);
+    }
   });
 });

@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nmRules } from '@citizenrun/rules/states/nm';
 import {
   NM_COUNTY_COMMISSION,
   NM_COUNTY_DISTRICT_ATTORNEY,
@@ -22,10 +23,12 @@ import {
 } from '@citizenrun/rules/states/nm/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -423,5 +426,278 @@ describe('New Mexico counties fragment', () => {
         }
       }
     }
+  });
+});
+
+// The statute pass (D-942): powers and term starts of the county offices, read on the merged
+// template (data/templates/nm/) and expanded with the composed New Mexico module over the same
+// saved units. Every expected value is written by hand from the fragment and the cited sections.
+describe('New Mexico statute pass, county', () => {
+  const NMSA = (item: number) =>
+    `https://nmonesource.com/nmos/nmsa-unanno/en/${String(item)}/1/document.do`;
+  const CONSTITUTION =
+    'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf';
+  /** N.M. Const. art. XX, § 3(A): the first day of January next after the officer's election. */
+  const JANUARY_FIRST = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+  /** The board of county commissioners' powers, in the order the entries list them. */
+  const COMMISSION_POWERS: [string, number, string, string][] = [
+    ['zoning-land-use', 3, NMSA(18504), 'NMSA 1978, § 3-21-2(A)'],
+    ['building-energy-codes', 2, NMSA(18504), 'NMSA 1978, § 3-21-13(A)'],
+    ['tax-abatements', 3, NMSA(18447), 'NMSA 1978, § 5-10-9(A)'],
+    ['police-jail-budget', 2, NMSA(18533), 'NMSA 1978, § 33-3-1(A)'],
+    ['public-health-programs', 2, NMSA(18527), 'NMSA 1978, § 27-5-6(A)'],
+    ['local-transport-funding', 2, NMSA(18570), 'NMSA 1978, § 67-4-3'],
+    ['property-tax-levy', 2, NMSA(18505), 'NMSA 1978, § 4-38-17'],
+    ['public-employee-bargaining', 2, NMSA(18505), 'NMSA 1978, § 4-38-19(A)'],
+    ['public-fund-investment', 2, NMSA(18506), 'NMSA 1978, § 6-10-8'],
+    ['election-administration', 2, NMSA(18502), 'NMSA 1978, § 1-3-7(B)'],
+  ];
+  const COMMISSION_KEYS = [
+    'county-commission-bernalillo',
+    'county-commission-chaves',
+    'county-commission-dona-ana',
+    'county-commission-eddy',
+    'county-commission-lincoln',
+    'county-commission-roosevelt',
+    'county-commission-san-juan',
+    'county-commission-sandoval',
+    'county-commission-santa-fe',
+    'county-commission-taos',
+    'county-commission',
+  ];
+  const DISTRICT_ATTORNEY_KEYS = [
+    ...Array.from({ length: 10 }, (_, i) => `district-attorney-${String(i + 1)}`),
+    'district-attorney-11-1',
+    'district-attorney-11-2',
+    'district-attorney-12',
+    'district-attorney-13',
+  ];
+  const TEMPLATE_FOLDER = join(repoRoot(), 'data', 'templates', 'nm');
+
+  let merged: StateTemplate;
+  let statuteRun: PilotRun;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE_FOLDER);
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(text, {
+      state: 'NM',
+      officeTypeIds,
+      powerIds,
+      rules: nmRules,
+      isFixture: false,
+    });
+    if (!result.ok) {
+      throw new Error(result.errors.map((e) => `${e.path} ${e.message}`).join('\n'));
+    }
+    merged = result.template;
+    statuteRun = await runPilotExpansion({
+      templatePath: TEMPLATE_FOLDER,
+      rules: nmRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string) {
+    const found = merged.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return only;
+  }
+
+  const byPower = (a: readonly unknown[], b: readonly unknown[]) =>
+    String(a[0]).localeCompare(String(b[0]));
+
+  /** The office of the unit with this title (the first, for a board elected by district). */
+  function statuteOffice(unit: string, title: string) {
+    const found = officesOf(statuteRun, unit).find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return found;
+  }
+
+  /** The power rows the expansion wrote for one office, as `[power, relevance, quote, source]`. */
+  function rowsOfOffice(slug: string) {
+    return statuteRun.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  /** The entry's powers in the same shape and order. */
+  function entryRows(key: string) {
+    return mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Every board of county commissioners carries the same ten sections, in the order written.
+    for (const key of COMMISSION_KEYS) {
+      expect(
+        mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        key,
+      ).toEqual(COMMISSION_POWERS);
+    }
+    // Each commissioner of Bernalillo's and Santa Fe's five districts carries its entry's rows.
+    for (const [unit, key] of [
+      [BERNALILLO, 'county-commission-bernalillo'],
+      [SANTA_FE, 'county-commission-santa-fe'],
+    ] as const) {
+      const commissioners = officesOf(statuteRun, unit).filter(
+        (o) => o.office_type_id === 'county-commission',
+      );
+      expect(commissioners, key).toHaveLength(5);
+      for (const office of commissioners) {
+        expect(rowsOfOffice(office.slug), office.district_key).toEqual(entryRows(key));
+      }
+    }
+    // One office of each other core type of the family.
+    const single: [string, string, string, string, number, string][] = [
+      [HARDING, 'Harding County Sheriff', 'sheriff', 'jail-and-patrol', 3, NMSA(18505)],
+      [
+        HARDING,
+        'Harding County Treasurer',
+        'county-treasurer',
+        'public-fund-investment',
+        2,
+        NMSA(18506),
+      ],
+      [
+        HARDING,
+        'Harding County Assessor',
+        'county-assessor',
+        'property-assessment',
+        3,
+        NMSA(18507),
+      ],
+      [
+        SANTA_FE,
+        'District Attorney, 1st Judicial District',
+        'district-attorney-1',
+        'charging-decisions',
+        3,
+        NMSA(18536),
+      ],
+      [
+        BERNALILLO,
+        'District Attorney, 2nd Judicial District',
+        'district-attorney-2',
+        'charging-decisions',
+        3,
+        NMSA(18536),
+      ],
+    ];
+    for (const [unit, title, key, power, relevance, source] of single) {
+      const rows = rowsOfOffice(statuteOffice(unit, title).slug);
+      expect(
+        rows.map(([id, rel, , url]) => [id, rel, url]),
+        title,
+      ).toEqual([[power, relevance, source]]);
+      expect(rows, title).toEqual(entryRows(key));
+    }
+    // The clerk prepares the ballots with the Secretary of State's help (1-10-2) and appoints the
+    // election boards alone (1-2-6(A)).
+    const clerk = rowsOfOffice(statuteOffice(HARDING, 'Harding County Clerk').slug);
+    expect(clerk.map(([id, rel, , url]) => [id, rel, url])).toEqual([
+      ['election-administration', 2, NMSA(18502)],
+      ['poll-worker-appointments', 3, NMSA(18502)],
+    ]);
+    expect(clerk).toEqual(entryRows('county-clerk'));
+    // The district attorney's row quotes 36-1-18(A)(1) itself, and every district carries it.
+    const attorney = rowsOfOffice(
+      statuteOffice(SANTA_FE, 'District Attorney, 1st Judicial District').slug,
+    );
+    expect(attorney[0]?.[2]).toBe(
+      'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;',
+    );
+    for (const key of DISTRICT_ATTORNEY_KEYS) {
+      expect(
+        mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.citation]),
+        key,
+      ).toEqual([['charging-decisions', 3, 'NMSA 1978, § 36-1-18(A)(1)']]);
+    }
+    // A quote that names a body sharing the power is never relevance 3: the jails are the
+    // sheriff's or an administrator's the board hires (33-3-1(A)).
+    expect(
+      mergedEntry('county-commission').powers.find((p) => p.power === 'police-jail-budget')?.quote,
+    ).toBe(
+      'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Los Alamos County Council's powers are its charter's, which is not on the county's own
+    // host: the entry lists none, so the type's national defaults apply, at low with no quote.
+    expect(mergedEntry('los-alamos-county-council').powers).toEqual([]);
+    const council = statuteOffice(LOS_ALAMOS, 'Los Alamos County Council');
+    expect(
+      statuteRun.expand.officePowers
+        .filter((p) => p.office_key === council.slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence])
+        .sort(byPower),
+    ).toEqual(
+      [...(defaults.get('county-commission') ?? [])]
+        .map(([power, relevance]) => [power, relevance, null, null, 'low'])
+        .sort(byPower),
+    );
+    // A board's default no section read grants (a local minimum wage) is not carried, and every
+    // row it keeps has its quote.
+    const bernalillo = officesOf(statuteRun, BERNALILLO).find(
+      (o) => o.office_type_id === 'county-commission',
+    );
+    const board = rowsOfOffice(bernalillo?.slug ?? '');
+    expect(board).toHaveLength(10);
+    expect(board.map(([id]) => id)).not.toContain('local-wage-labor-standards');
+    expect(board.every(([, , quote]) => quote !== null)).toBe(true);
+    // The clerk's list replaces the type's two defaults: election-rules-enforcement is the
+    // Secretary of State's (1-2-1), so it is not carried.
+    const clerk = rowsOfOffice(statuteOffice(SANTA_FE, 'Santa Fe County Clerk').slug);
+    expect(clerk.map(([id]) => id)).toEqual([
+      'election-administration',
+      'poll-worker-appointments',
+    ]);
+    // A placeholder office carries no powers, whatever its entry lists (PIPE-expand).
+    expect(mergedEntry('county-commission').powers).toHaveLength(10);
+    const placeholder = officesOf(statuteRun, HARDING).filter((o) => o.placeholder);
+    expect(placeholder).toHaveLength(1);
+    expect(rowsOfOffice(placeholder[0]?.slug ?? '')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // N.M. Const. art. XX, § 3(A): every county or district officer's term begins on the first day
+    // of January next after the election; the district attorneys are district officers. Every
+    // entry of this fragment carries it (the courts family's county entries are its own).
+    const keys = COUNTY_ENTRIES().map((o) => o.key);
+    expect(keys).toHaveLength(30);
+    for (const key of keys) {
+      const start = mergedEntry(key).term_start;
+      expect([start?.value, start?.citation, start?.source_url], key).toEqual([
+        JANUARY_FIRST,
+        'N.M. Const. art. XX, § 3(A)',
+        CONSTITUTION,
+      ]);
+    }
+    // The 2026 general elects Bernalillo's sheriff; the term begins on 1 January 2027.
+    const sheriff = mergedEntry('sheriff').term_start;
+    expect(sheriff === null ? null : termStartDate(sheriff.value, 2026)).toBe('2027-01-01');
+    expect(
+      electionsOf(statuteRun, statuteOffice(BERNALILLO, 'Bernalillo County Sheriff').slug).find(
+        (e) => e.kind === 'general',
+      )?.election_date,
+    ).toBe('2026-11-03');
+    // The district attorneys elected in 2028 take office on 1 January 2029.
+    const attorney = mergedEntry('district-attorney-1').term_start;
+    expect(attorney === null ? null : termStartDate(attorney.value, 2028)).toBe('2029-01-01');
   });
 });

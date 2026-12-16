@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
+import { scRules } from '@citizenrun/rules/states/sc';
 import {
   SC_MUNI_LOCAL_DATE,
   SC_MUNI_LOCAL_FILING,
@@ -324,5 +325,175 @@ describe('South Carolina municipal family', () => {
         expect(electionsOf(run, office.slug), office.title).toEqual([]);
       }
     }
+  });
+});
+
+// The statute pass (D-941, D-942): the merged template `data/templates/sc` expanded with the
+// registered module over the same saved units. Every list below is written by hand from the
+// sections the fragment quotes: the council's powers from S.C. Code §§ 6-29-720(A), 5-7-260(3),
+// 5-21-140, 5-7-280, 5-7-110 and 5-27-120, the mayor's as a voting member of the council in every
+// form (§§ 5-9-30(3), 5-11-30, 5-13-30), and the commissioners' from § 5-31-250. South Carolina has
+// no township government, so no township case is written.
+const MERGED = join(repoRoot(), 'data', 'templates', 'sc');
+const CODE = 'https://www.scstatehouse.gov/code/';
+const CH7 = `${CODE}t05c007.php`;
+const CH21 = `${CODE}t05c021.php`;
+const CH27 = `${CODE}t05c027.php`;
+const CH31 = `${CODE}t05c031.php`;
+const PLANNING_ACT = `${CODE}t06c029.php`;
+
+type QuotedRow = readonly [
+  power: string,
+  relevance: number,
+  sourceUrl: string | null,
+  quote: string | null,
+];
+
+function byPower(a: QuotedRow, b: QuotedRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+describe('South Carolina statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: scRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string) {
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === 'municipality')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    expect(found, key).toBeDefined();
+    return found;
+  }
+
+  function quoted(key: string): QuotedRow[] {
+    return (entry(key)?.powers ?? [])
+      .map((p): QuotedRow => [p.power, p.relevance, p.source_url, p.quote])
+      .sort(byPower);
+  }
+
+  function rowsOf(slug: string): QuotedRow[] {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): QuotedRow => [p.power_id, p.relevance, p.source_url, p.quote])
+      .sort(byPower);
+  }
+
+  function office(unit: string, title: string) {
+    const found = officesOf(merged, unit).find((o) => o.title === title);
+    expect(found, title).toBeDefined();
+    return found;
+  }
+
+  const ids = (rows: readonly QuotedRow[]) => rows.map((r) => [r[0], r[1], r[2]]);
+
+  it('statute powers carry their quotes', () => {
+    // A council the fragment names: zoning and the levy are the council's to decide; the state
+    // sets the building codes (§ 6-9-10) and the county the larger incentives, so those are shared.
+    const council = [
+      ['building-energy-codes', 2, CH7],
+      ['local-transport-funding', 2, CH27],
+      ['police-jail-budget', 2, CH7],
+      ['property-tax-levy', 3, CH7],
+      ['tax-abatements', 2, CH21],
+      ['zoning-land-use', 3, PLANNING_ACT],
+    ];
+    for (const [unit, key, title] of [
+      [CHARLESTON, 'charleston-council', 'Charleston city City Council, District 1'],
+      [
+        NORTH_CHARLESTON,
+        'north-charleston-council',
+        'North Charleston city City Council, District 7',
+      ],
+      [COLUMBIA, 'columbia-council-district', 'Columbia city City Council, District 4'],
+      [COLUMBIA, 'columbia-council-at-large', 'Columbia city City Council, At-Large'],
+    ] as const) {
+      const rows = rowsOf(office(unit, title)?.slug ?? '');
+      expect(ids(rows), title).toEqual(council);
+      expect(rows, title).toEqual(quoted(key));
+    }
+    const levy = rowsOf(
+      office(CHARLESTON, 'Charleston city City Council, District 1')?.slug ?? '',
+    ).find((r) => r[0] === 'property-tax-levy');
+    expect(levy?.[3]).toBe(
+      'Adopt budgets, levy taxes, except as otherwise provided with respect to the property tax levied by adoption of a budget, pursuant to public notice;',
+    );
+
+    // Every municipality's mayor holds the council's zoning and levy as one of its members.
+    for (const [unit, name] of [
+      [CHARLESTON, 'Charleston city'],
+      [NORTH_CHARLESTON, 'North Charleston city'],
+      [MCCLELLANVILLE, 'McClellanville town'],
+      [COLUMBIA, 'Columbia city'],
+    ] as const) {
+      const rows = rowsOf(office(unit, `${name} Mayor`)?.slug ?? '');
+      expect(ids(rows), name).toEqual([
+        ['property-tax-levy', 2, CH7],
+        ['zoning-land-use', 2, PLANNING_ACT],
+      ]);
+      expect(rows, name).toEqual(quoted('mayor'));
+    }
+    expect(quoted('mayor').find((r) => r[0] === 'zoning-land-use')?.[3]).toBe(
+      'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.',
+    );
+
+    // Charleston's commissioners of public works set the rates of the water they supply.
+    const cpw = rowsOf(
+      office(CHARLESTON, 'Charleston city Commissioner of Public Works')?.slug ?? '',
+    );
+    expect(cpw).toEqual([
+      [
+        'water-supply-rates',
+        3,
+        CH31,
+        'It may supply and furnish water to citizens of the city or town and also electric, gas or other light and may require payment of such rates, tolls and charges as it may establish for the use of water and light.',
+      ],
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No municipal office keeps a national default: rent rules are barred to every municipality
+    // (§ 27-39-60), and no row is unquoted.
+    for (const unit of [CHARLESTON, NORTH_CHARLESTON, MCCLELLANVILLE, COLUMBIA]) {
+      for (const o of officesOf(merged, unit)) {
+        const rows = rowsOf(o.slug);
+        expect(
+          rows.filter((r) => r[3] === null || r[0] === 'rent-tenant-rules'),
+          o.title,
+        ).toEqual([]);
+      }
+    }
+    // The placeholder council keeps its list in the template, for every municipality's council,
+    // but its office has no power rows (PIPE-expand step 2).
+    expect(ids(quoted('city-council-placeholder'))).toEqual([
+      ['building-energy-codes', 2, CH7],
+      ['local-transport-funding', 2, CH7],
+      ['police-jail-budget', 2, CH7],
+      ['property-tax-levy', 3, CH7],
+      ['tax-abatements', 2, CH21],
+      ['zoning-land-use', 3, PLANNING_ACT],
+    ]);
+    const placeholder = officesOf(merged, MCCLELLANVILLE).find((o) => o.placeholder);
+    expect(placeholder?.office_type_id).toBe('city-council');
+    expect(rowsOf(placeholder?.slug ?? '')).toEqual([]);
+  });
+
+  it('no municipal term start is fixed by statute', () => {
+    // § 5-15-120(B) lets each governing body set by ordinance when its officers' terms begin,
+    // so no municipal entry carries a term start.
+    const entries = merged.template.template.government_types
+      .filter((t) => t.key === 'municipality')
+      .flatMap((t) => t.offices);
+    expect(entries.length).toBe(7);
+    expect(entries.filter((o) => o.term_start !== null).map((o) => o.key)).toEqual([]);
   });
 });

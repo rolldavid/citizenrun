@@ -1,0 +1,241 @@
+# Oregon's official candidate forms (PIPE-forms, D-334): the Secretary of State's own files under
+# https://sos.oregon.gov/elections/Documents/, as its State Candidate Manual and its County, City, and
+# District Candidate Manual list them. County, city and district candidates file the same forms with
+# their county or city elections official. A form named in the manuals that is not at a file on that host
+# (the SEL 140 write-in acceptance for a primary nominee and the SEL 180 residence address exemption
+# request) is not listed.
+- id: or-sel-101
+  kind: declaration
+  title: Candidate Filing - Major Political Party or Nonpartisan (SEL 101)
+  office_types:
+    - governor
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - labor-commissioner
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - county-executive
+    - county-clerk
+    - county-assessor
+    - county-treasurer
+    - sheriff
+    - district-attorney
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.oregon.gov/elections/Documents/SEL101.pdf
+  field_map: data/forms/or/or-sel-101.fieldmap.yaml
+- id: or-sel-190
+  kind: declaration
+  title: Candidate Filing - District (SEL 190)
+  office_types:
+    - school-board
+    - community-college-board
+    - fire-district-board
+    - hospital-district-board
+    - public-power-board
+    - transit-board
+    - water-district-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.oregon.gov/elections/Documents/SEL190.pdf
+  field_map: data/forms/or/or-sel-190.fieldmap.yaml
+- id: or-sel-105
+  kind: declaration
+  title: Candidate Filing - Precinct Committeeperson (SEL 105)
+  office_types:
+    - party-precinct-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.oregon.gov/elections/Documents/SEL105.pdf
+  field_map: data/forms/or/or-sel-105.fieldmap.yaml
+- id: or-sel-105d
+  kind: declaration
+  title: Write-In Candidate Declaration - Precinct Committeeperson (SEL 105D)
+  office_types:
+    - party-precinct-committee
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://sos.oregon.gov/elections/Documents/SEL105D.pdf
+  field_map: data/forms/or/or-sel-105d.fieldmap.yaml
+- id: or-sel-105n
+  kind: other
+  title: Write-In Candidate Nomination - Precinct Committeeperson (SEL 105N)
+  office_types:
+    - party-precinct-committee
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://sos.oregon.gov/elections/Documents/SEL105N.pdf
+  field_map: data/forms/or/or-sel-105n.fieldmap.yaml
+- id: or-sel-110
+  kind: declaration
+  title: Candidate Filing - Minor Political Party (SEL 110)
+  office_types:
+    - governor
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - county-commission
+    - county-executive
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.oregon.gov/elections/Documents/SEL110.pdf
+  field_map: data/forms/or/or-sel-110.fieldmap.yaml
+- id: or-sel-114
+  kind: declaration
+  title: Candidate Filing - Individual Electors-Nonaffiliated (SEL 114)
+  office_types:
+    - governor
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - county-commission
+    - county-executive
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sos.oregon.gov/elections/Documents/SEL114.pdf
+  field_map: data/forms/or/or-sel-114.fieldmap.yaml
+- id: or-sel-115
+  kind: declaration
+  title: Candidate Filing - Assembly of Electors-Nonaffiliated (SEL 115)
+  office_types:
+    - governor
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - county-commission
+    - county-executive
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sos.oregon.gov/elections/Documents/SEL115.pdf
+  field_map: data/forms/or/or-sel-115.fieldmap.yaml
+- id: or-sel-102
+  kind: petition
+  title: Candidate Signature Sheet - Major Party (SEL 102)
+  office_types:
+    - governor
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - county-commission
+    - county-executive
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.oregon.gov/elections/Documents/SEL102.pdf
+  field_map: data/forms/or/or-sel-102.fieldmap.yaml
+- id: or-sel-121
+  kind: petition
+  title: Candidate Signature Sheet - Nonpartisan (SEL 121)
+  office_types:
+    - labor-commissioner
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - county-executive
+    - county-clerk
+    - county-assessor
+    - county-treasurer
+    - sheriff
+    - district-attorney
+    - mayor
+    - city-council
+    - city-officer
+    - school-board
+    - community-college-board
+    - fire-district-board
+    - hospital-district-board
+    - public-power-board
+    - transit-board
+    - water-district-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.oregon.gov/elections/Documents/SEL121.pdf
+  field_map: data/forms/or/or-sel-121.fieldmap.yaml
+- id: or-sel-122
+  kind: petition
+  title: Candidate Signature Sheet - Individual Electors (SEL 122)
+  office_types:
+    - governor
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - county-commission
+    - county-executive
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sos.oregon.gov/elections/Documents/SEL122.pdf
+  field_map: data/forms/or/or-sel-122.fieldmap.yaml
+- id: or-sel-116
+  kind: petition
+  title: Candidate Signature Sheet - Assembly of Electors (SEL 116)
+  office_types:
+    - governor
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - county-commission
+    - county-executive
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sos.oregon.gov/elections/Documents/SEL116.pdf
+  field_map: data/forms/or/or-sel-116.fieldmap.yaml
+- id: or-sel-338
+  kind: other
+  title: Petition Submission - Candidate, Voters' Pamphlet (SEL 338)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.oregon.gov/elections/Documents/SEL338.pdf
+  field_map: data/forms/or/or-sel-338.fieldmap.yaml
+- id: or-sel-141
+  kind: declaration
+  title: Candidate Filing - Write-In Acceptance Form (SEL 141)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://sos.oregon.gov/elections/Documents/SEL141.pdf
+  field_map: data/forms/or/or-sel-141.fieldmap.yaml
+- id: or-sel-150
+  kind: other
+  title: Candidate Filing - Withdrawal (SEL 150)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.oregon.gov/elections/Documents/SEL150.pdf
+  field_map: data/forms/or/or-sel-150.fieldmap.yaml
+- id: or-sel-220
+  kind: finance_registration
+  title: Statement of Organization for a Candidate Committee (SEL 220)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.oregon.gov/elections/Documents/SEL220.pdf
+  field_map: data/forms/or/or-sel-220.fieldmap.yaml
+- id: or-pc-7
+  kind: finance_registration
+  title: Certificate of Limited Contributions and Expenditures (PC 7)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.oregon.gov/elections/Documents/PC7.pdf
+  field_map: null

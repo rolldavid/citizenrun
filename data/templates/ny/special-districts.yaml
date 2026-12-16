@@ -63,10 +63,30 @@ special_districts:
           quote: 'At each subsequent election of fire district officers a commissioner shall be elected for the full term of five years.'
           citation: 'N.Y. Town Law § 174(2)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'The term of office of an elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law.'
+          citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire_july'
         track_set: 'ny_district_fire_other_day'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN181/'
+            quote: 'the board of supervisors shall assess and levy upon the taxable real property within the several fire districts the amounts to be raised by tax for the purposes of the respective districts as specified in such annual fire district budget'
+            citation: 'N.Y. Town Law § 181(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN176/'
+            quote: 'May employ such persons as may be necessary to effectuate the objects and purposes of the district. Persons may be employed as paid firefighters, however, only after a public hearing in relation to such employment. Any such hearing shall be held by the board of fire commissioners and the notice of the hearing shall state the time when and place in the district where the hearing will be held, the number of paid firefighters to be employed and the total annual amount to be spent for the salaries or other compensation of such firefighters.'
+            citation: 'N.Y. Town Law § 176(18-a)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN177/'
+            quote: 'The board of fire commissioners shall designate in the manner provided by section ten of the general municipal law the depositaries in which the fire district treasurer shall, within ten days, deposit and secure all moneys coming into his or her hands by virtue of his or her office.'
+            citation: 'N.Y. Town Law § 177'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -121,10 +141,20 @@ special_districts:
           quote: 'The fire district treasurer shall be elected for a term of three years.'
           citation: 'N.Y. Town Law § 174(2)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'The term of office of an elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law.'
+          citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire_july'
         track_set: 'ny_district_fire_other_day'
         partisan: null
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GMU11/'
+            quote: 'The governing board of any local government or, if the governing board so delegates, the chief fiscal officer or other officer having custody of the moneys may temporarily invest moneys not required for immediate expenditure'
+            citation: 'N.Y. General Municipal Law § 11(2)(a) (a fire district is a district corporation, Town Law § 174(7), so a local government by § 10(1)(a); its treasurer is its fiscal officer with custody of its funds, Town Law § 177)'
         pay:
           local: true
         pay_range: null
@@ -211,10 +241,30 @@ special_districts:
           quote: 'At each subsequent election of fire district officers a commissioner shall be elected for the full term of five years.'
           citation: 'N.Y. Town Law § 174(2)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'The term of office of an elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law.'
+          citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire_november'
         track_set: 'ny_district_fire_other_day'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN181/'
+            quote: 'the board of supervisors shall assess and levy upon the taxable real property within the several fire districts the amounts to be raised by tax for the purposes of the respective districts as specified in such annual fire district budget'
+            citation: 'N.Y. Town Law § 181(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN176/'
+            quote: 'May employ such persons as may be necessary to effectuate the objects and purposes of the district. Persons may be employed as paid firefighters, however, only after a public hearing in relation to such employment. Any such hearing shall be held by the board of fire commissioners and the notice of the hearing shall state the time when and place in the district where the hearing will be held, the number of paid firefighters to be employed and the total annual amount to be spent for the salaries or other compensation of such firefighters.'
+            citation: 'N.Y. Town Law § 176(18-a)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN177/'
+            quote: 'The board of fire commissioners shall designate in the manner provided by section ten of the general municipal law the depositaries in which the fire district treasurer shall, within ten days, deposit and secure all moneys coming into his or her hands by virtue of his or her office.'
+            citation: 'N.Y. Town Law § 177'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -269,10 +319,20 @@ special_districts:
           quote: 'The fire district treasurer shall be elected for a term of three years.'
           citation: 'N.Y. Town Law § 174(2)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'The term of office of an elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law.'
+          citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire_november'
         track_set: 'ny_district_fire_other_day'
         partisan: null
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GMU11/'
+            quote: 'The governing board of any local government or, if the governing board so delegates, the chief fiscal officer or other officer having custody of the moneys may temporarily invest moneys not required for immediate expenditure'
+            citation: 'N.Y. General Municipal Law § 11(2)(a) (a fire district is a district corporation, Town Law § 174(7), so a local government by § 10(1)(a); its treasurer is its fiscal officer with custody of its funds, Town Law § 177)'
         pay:
           local: true
         pay_range: null
@@ -359,10 +419,30 @@ special_districts:
           quote: 'At each subsequent election of fire district officers a commissioner shall be elected for the full term of five years.'
           citation: 'N.Y. Town Law § 174(2)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'The term of office of an elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law.'
+          citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire_belfast'
         track_set: 'ny_district_fire_other_day'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN181/'
+            quote: 'the board of supervisors shall assess and levy upon the taxable real property within the several fire districts the amounts to be raised by tax for the purposes of the respective districts as specified in such annual fire district budget'
+            citation: 'N.Y. Town Law § 181(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN176/'
+            quote: 'May employ such persons as may be necessary to effectuate the objects and purposes of the district. Persons may be employed as paid firefighters, however, only after a public hearing in relation to such employment. Any such hearing shall be held by the board of fire commissioners and the notice of the hearing shall state the time when and place in the district where the hearing will be held, the number of paid firefighters to be employed and the total annual amount to be spent for the salaries or other compensation of such firefighters.'
+            citation: 'N.Y. Town Law § 176(18-a)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN177/'
+            quote: 'The board of fire commissioners shall designate in the manner provided by section ten of the general municipal law the depositaries in which the fire district treasurer shall, within ten days, deposit and secure all moneys coming into his or her hands by virtue of his or her office.'
+            citation: 'N.Y. Town Law § 177'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -417,10 +497,20 @@ special_districts:
           quote: 'The fire district treasurer shall be elected for a term of three years.'
           citation: 'N.Y. Town Law § 174(2)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'The term of office of an elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law.'
+          citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire_belfast'
         track_set: 'ny_district_fire_other_day'
         partisan: null
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GMU11/'
+            quote: 'The governing board of any local government or, if the governing board so delegates, the chief fiscal officer or other officer having custody of the moneys may temporarily invest moneys not required for immediate expenditure'
+            citation: 'N.Y. General Municipal Law § 11(2)(a) (a fire district is a district corporation, Town Law § 174(7), so a local government by § 10(1)(a); its treasurer is its fiscal officer with custody of its funds, Town Law § 177)'
         pay:
           local: true
         pay_range: null
@@ -508,10 +598,30 @@ special_districts:
           quote: 'At each subsequent election of fire district officers a commissioner shall be elected for the full term of five years.'
           citation: 'N.Y. Town Law § 174(2)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'The term of office of an elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law.'
+          citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire'
         track_set: 'ny_district_fire'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN181/'
+            quote: 'the board of supervisors shall assess and levy upon the taxable real property within the several fire districts the amounts to be raised by tax for the purposes of the respective districts as specified in such annual fire district budget'
+            citation: 'N.Y. Town Law § 181(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN176/'
+            quote: 'May employ such persons as may be necessary to effectuate the objects and purposes of the district. Persons may be employed as paid firefighters, however, only after a public hearing in relation to such employment. Any such hearing shall be held by the board of fire commissioners and the notice of the hearing shall state the time when and place in the district where the hearing will be held, the number of paid firefighters to be employed and the total annual amount to be spent for the salaries or other compensation of such firefighters.'
+            citation: 'N.Y. Town Law § 176(18-a)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN177/'
+            quote: 'The board of fire commissioners shall designate in the manner provided by section ten of the general municipal law the depositaries in which the fire district treasurer shall, within ten days, deposit and secure all moneys coming into his or her hands by virtue of his or her office.'
+            citation: 'N.Y. Town Law § 177'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -566,10 +676,20 @@ special_districts:
           quote: 'The fire district treasurer shall be elected for a term of three years.'
           citation: 'N.Y. Town Law § 174(2)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'The term of office of an elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law.'
+          citation: 'N.Y. Public Officers Law § 4(1)'
         schedule: 'ny_district_fire'
         track_set: 'ny_district_fire'
         partisan: null
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GMU11/'
+            quote: 'The governing board of any local government or, if the governing board so delegates, the chief fiscal officer or other officer having custody of the moneys may temporarily invest moneys not required for immediate expenditure'
+            citation: 'N.Y. General Municipal Law § 11(2)(a) (a fire district is a district corporation, Town Law § 174(7), so a local government by § 10(1)(a); its treasurer is its fiscal officer with custody of its funds, Town Law § 177)'
         pay:
           local: true
         pay_range: null

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-21 03:16:46.429546+00",
+      "2025-12-05 10:14:12.699607+00",
+      "{}",
+      "ocd-vote/6662f7fb-a35c-4a4b-8fc6-9ae3cd7c2c8f",
+      "",
+      "Withdraw",
+      "{passage}",
+      "2025-03-20T10:20:55-04:00",
+      "fail",
+      "ocd-bill/5edd0f37-0791-4a6d-82f3-23ad8cebbe4e",
+      null,
+      "646c1839-7bde-4c66-8204-e281b45a42e0",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2025H75"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "707a6766-c809-4bd3-a0f5-93f3bbb6a834",
+        "yes",
+        "160",
+        "ocd-vote/6662f7fb-a35c-4a4b-8fc6-9ae3cd7c2c8f"
+      ],
+      [
+        "9d6da0e9-8e24-4487-9964-54678c491997",
+        "no",
+        "207",
+        "ocd-vote/6662f7fb-a35c-4a4b-8fc6-9ae3cd7c2c8f"
+      ],
+      [
+        "eb7f9d70-8fc2-444d-80ff-6c868d5840a7",
+        "other",
+        "31",
+        "ocd-vote/6662f7fb-a35c-4a4b-8fc6-9ae3cd7c2c8f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-11 04:04:24.177036+00",
+      "2025-12-03 03:05:05.450789+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/5edd0f37-0791-4a6d-82f3-23ad8cebbe4e",
+      "HB 431",
+      "establishing a commission to study the costs of special education.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "646c1839-7bde-4c66-8204-e281b45a42e0",
+      "2025-01-10",
+      "2025-11-19",
+      "Committee Report: Inexpedient to Legislate; Vote 5-0; CC; 01/07/2026;",
+      "2025-03-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a5df7190-ca62-40a3-88e4-06afbadebd1b",
+        "Amendment #2025-0724h",
+        "",
+        "ocd-bill/5edd0f37-0791-4a6d-82f3-23ad8cebbe4e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

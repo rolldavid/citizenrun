@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { azRules } from '@citizenrun/rules/states/az';
 import { azMunicipalPart } from '@citizenrun/rules/states/az/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
@@ -285,5 +286,184 @@ describe('Arizona municipal family', () => {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
+  });
+});
+
+// The statute pass (D-942): the merged template, the folder data/templates/az/, expanded with the
+// registered module over the same saved units. Each power below is written by hand from the
+// section the fragment cites; the quote of each row is the fragment entry's own. A city has the
+// powers of a town (9-499.01) and its own (9-276); the mayors of Phoenix, Glendale and Scottsdale
+// sit on the council that holds them.
+const MERGED = join(repoRoot(), 'data', 'templates', 'az');
+const ARS = 'https://www.azleg.gov/ars/';
+const ZONING = `${ARS}9/00462-01.htm`;
+const LEVY = `${ARS}42/17151.htm`;
+const WATER_RATES = `${ARS}9/00511-01.htm`;
+const UTILITY_WORKS = `${ARS}9/00511.htm`;
+const CITY_POWERS_9_276 = `${ARS}9/00276.htm`;
+const TOWN_POWERS_9_240 = `${ARS}9/00240.htm`;
+const HOSPITALS = `${ARS}9/00242.htm`;
+const MINIMUM_WAGE = `${ARS}23/00364.htm`;
+const CAMPAIGN_DISCLOSURE = `${ARS}16/00978.htm`;
+const OFFICERS_PAY = `${ARS}9/00239.htm`;
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string];
+
+const byPower = (a: PowerRow, b: PowerRow): number => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
+/** A city council's powers, charter or general law (Titles 9, 16, 23 and 42). */
+const CITY_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, ZONING],
+  ['property-tax-levy', 3, LEVY],
+  ['water-supply-rates', 3, WATER_RATES],
+  ['public-power-governance', 2, UTILITY_WORKS],
+  ['local-transport-funding', 2, CITY_POWERS_9_276],
+  ['building-energy-codes', 2, CITY_POWERS_9_276],
+  ['police-jail-budget', 2, TOWN_POWERS_9_240],
+  ['public-hospital-governance', 2, HOSPITALS],
+  ['local-wage-labor-standards', 2, MINIMUM_WAGE],
+  ['local-campaign-finance', 2, CAMPAIGN_DISCLOSURE],
+  ['public-employee-bargaining', 2, OFFICERS_PAY],
+];
+
+/** A town council's powers: the streets of 9-240(B)(3)(a) in place of 9-276, and no building code. */
+const TOWN_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, ZONING],
+  ['property-tax-levy', 3, LEVY],
+  ['water-supply-rates', 3, WATER_RATES],
+  ['public-power-governance', 2, UTILITY_WORKS],
+  ['local-transport-funding', 2, TOWN_POWERS_9_240],
+  ['police-jail-budget', 2, TOWN_POWERS_9_240],
+  ['public-hospital-governance', 2, HOSPITALS],
+  ['local-wage-labor-standards', 2, MINIMUM_WAGE],
+  ['local-campaign-finance', 2, CAMPAIGN_DISCLOSURE],
+  ['public-employee-bargaining', 2, OFFICERS_PAY],
+];
+
+describe('Arizona statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: azRules,
+      units: await savedUnits(),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function municipalEntries() {
+    return merged.template.template.government_types
+      .filter((t) => t.key === 'municipality')
+      .flatMap((t) => t.offices);
+  }
+
+  function entry(key: string) {
+    const found = municipalEntries().find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  /**
+   * The office's rows as [power, relevance, source] in power order, and each row's quote equal to
+   * its entry's.
+   */
+  function expectPowers(
+    jurisdictionKey: string,
+    title: string,
+    entryKey: string,
+    expected: readonly PowerRow[],
+  ): void {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    expect(
+      powersOf(slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.source_url ?? ''])
+        .sort(byPower),
+      title,
+    ).toEqual([...expected].sort(byPower));
+    const quotes = new Map(entry(entryKey).powers.map((p) => [p.power, p.quote]));
+    for (const row of powersOf(slug)) {
+      expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+      expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+    }
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Charter cities: every Phoenix council district and its mayor, who with the council sets
+    // policy (the City Clerk's page); Scottsdale's council of a Mayor and six (its handbook).
+    for (let n = 1; n <= 8; n += 1) {
+      expectPowers(
+        PHOENIX,
+        `Phoenix city Council, District ${String(n)}`,
+        'phoenix-council',
+        CITY_POWERS,
+      );
+    }
+    expectPowers(PHOENIX, 'Phoenix city Mayor', 'phoenix-mayor', CITY_POWERS);
+    expectPowers(SCOTTSDALE, 'Scottsdale city Council', 'scottsdale-council', CITY_POWERS);
+    expectPowers(SCOTTSDALE, 'Scottsdale city Mayor', 'scottsdale-mayor', CITY_POWERS);
+    // A general-law city and two general-law towns of seven and five members (9-231(B)).
+    expectPowers(TOLLESON, 'Tolleson city Council', 'city-council', CITY_POWERS);
+    expectPowers(GILA_BEND, 'Gila Bend town Council', 'town-council-seven', TOWN_POWERS);
+    expectPowers(DUNCAN, 'Duncan town Council', 'town-council-five', TOWN_POWERS);
+    expect(
+      powersOf(mergedOffice(TOLLESON, 'Tolleson city Council').slug).find(
+        (p) => p.power_id === 'zoning-land-use',
+      )?.quote,
+    ).toBe(
+      'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.',
+    );
+    expect(
+      powersOf(mergedOffice(DUNCAN, 'Duncan town Council').slug).find(
+        (p) => p.power_id === 'property-tax-levy',
+      )?.quote,
+    ).toBe(
+      'On or before the third Monday in August each year, the governing body of each county, city, town, community college district and school district shall: 1. Fix, levy and assess the amount to be raised from primary property taxation and secondary property taxation.',
+    );
+  });
+
+  it('no rent rule and no utility rate reach a city or town', () => {
+    // 33-1329(A) preempts rent control; a regulated utility's service is not a city's to restrict
+    // (9-810(A)). Neither default is carried by an entry with powers.
+    for (const office of municipalEntries()) {
+      const ids = office.powers.map((p) => p.power);
+      expect(ids, office.key).not.toContain('rent-tenant-rules');
+      expect(ids, office.key).not.toContain('utility-rates');
+    }
+  });
+
+  it('a mayor no source read places on the council writes no powers', () => {
+    // Tucson's and Mesa's pages read give no sentence on the mayor's seat on the council, so their
+    // entries write none and their offices keep the type's defaults (D-319); Glendale's page puts
+    // its mayor on the seven-member council.
+    expect(entry('tucson-mayor').powers).toEqual([]);
+    expect(entry('mesa-mayor').powers).toEqual([]);
+    expect(entry('glendale-mayor').powers.map((p) => p.power)).toEqual(
+      CITY_POWERS.map(([power]) => power),
+    );
+  });
+
+  it('no municipal entry carries a term start no statute fixes', () => {
+    // Title 9 fixes no day a city or town term begins; 16-204(C) did so only for elections before
+    // 2014, and a charter sets its own.
+    expect(municipalEntries().map((o) => [o.key, o.term_start])).toEqual(
+      municipalEntries().map((o) => [o.key, null]),
+    );
   });
 });

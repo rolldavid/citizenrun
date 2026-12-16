@@ -1,0 +1,61 @@
+appId: ${APP_ID}
+tags:
+  - district-map
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+# Seed user 01 signs in with the email code; an account that exists goes straight in.
+- extendedWaitUntil:
+    visible:
+      id: 'auth.welcome-start'
+    timeout: 30000
+- tapOn:
+    id: 'auth.welcome-start'
+- tapOn:
+    id: 'auth.email-option'
+- tapOn:
+    id: 'auth.email-field'
+- inputText: seed_user_01@example.test
+- hideKeyboard
+- tapOn:
+    id: 'auth.email-continue'
+# The code is sent before the code step shows.
+- extendedWaitUntil:
+    visible:
+      id: 'auth.code-field'
+    timeout: 15000
+- runScript:
+    file: scripts/read-code.js
+    env:
+      EMAIL: seed_user_01@example.test
+- tapOn:
+    id: 'auth.code-field'
+# The field sends the code at the sixth digit.
+- inputText: ${output.code}
+- openLink: ${APP_SCHEME}://office/${officeWithDeadline}
+# The iOS simulator asks before it opens a link in the app.
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'office.deal-line'
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: 'office.mini-map'
+    direction: DOWN
+- tapOn:
+    id: 'office.mini-map'
+- extendedWaitUntil:
+    visible:
+      id: 'explore.map-sheet'
+    timeout: 30000
+- tapOn:
+    id: 'explore.map-sheet-close'
+- assertNotVisible:
+    id: 'explore.map-sheet'
+- back
+- assertVisible:
+    id: 'office.mini-map'

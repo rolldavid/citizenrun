@@ -1,0 +1,779 @@
+schema_version: 1
+state: 'OK'
+calendar_pages:
+  - url: 'https://oklahoma.gov/elections/elections-results/next-election/2026-statutory-election-dates-and-deadlines.html'
+    scope: 'state'
+    notes: 'State Election Board: the 2026 statutory election dates and deadlines, with the April filing period, the Primary, the Runoff Primary and the General Election'
+  - url: 'https://oklahoma.gov/elections/candidates/candidate-filing.html'
+    scope: 'state'
+    notes: 'State Election Board: candidate filing, with the filing packets, the fees and the petition signatures by office'
+parties_with_primaries:
+  - 'democratic'
+  - 'libertarian'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Oklahoma'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
+        citation: 'Okla. Const. art. VI, § 1(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
+      citation: 'Okla. Const. art. VI, § 1(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    schedule: 'ok_quadrennial'
+    track_set: 'ok_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
+      citation: '26 O.S. § 1-102'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 14700000
+      period: 'year'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os74.pdf'
+      quote: '1. The Governor shall receive a salary of One Hundred Forty-seven Thousand Dollars ($147,000.00);'
+      citation: '74 O.S. § 250.4(A)(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '31'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer or Superintendent of Public Instruction except a citizen of the United States of the age of not less than thirty-one (31) years and who shall have been ten (10) years next preceding his or her election, or appointment, a qualified elector of this state.'
+        citation: 'Okla. Const. art. VI, § 3'
+      - kind: 'residency'
+        value: 'a citizen of the United States and a qualified elector of Oklahoma for the ten years before the election'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer or Superintendent of Public Instruction except a citizen of the United States of the age of not less than thirty-one (31) years and who shall have been ten (10) years next preceding his or her election, or appointment, a qualified elector of this state.'
+        citation: 'Okla. Const. art. VI, § 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Oklahoma'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
+        citation: 'Okla. Const. art. VI, § 1(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
+      citation: 'Okla. Const. art. VI, § 1(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    schedule: 'ok_quadrennial'
+    track_set: 'ok_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
+      citation: '26 O.S. § 1-102'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 11471300
+      period: 'year'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os74.pdf'
+      quote: '2. The Lieutenant Governor shall receive a salary of One Hundred Fourteen Thousand Seven Hundred Thirteen Dollars ($114,713.00);'
+      citation: '74 O.S. § 250.4(A)(2)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '31'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer or Superintendent of Public Instruction except a citizen of the United States of the age of not less than thirty-one (31) years and who shall have been ten (10) years next preceding his or her election, or appointment, a qualified elector of this state.'
+        citation: 'Okla. Const. art. VI, § 3'
+      - kind: 'residency'
+        value: 'a citizen of the United States and a qualified elector of Oklahoma for the ten years before the election'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer or Superintendent of Public Instruction except a citizen of the United States of the age of not less than thirty-one (31) years and who shall have been ten (10) years next preceding his or her election, or appointment, a qualified elector of this state.'
+        citation: 'Okla. Const. art. VI, § 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Oklahoma'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
+        citation: 'Okla. Const. art. VI, § 1(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
+      citation: 'Okla. Const. art. VI, § 1(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    schedule: 'ok_quadrennial'
+    track_set: 'ok_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
+      citation: '26 O.S. § 1-102'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 13282500
+      period: 'year'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os74.pdf'
+      quote: '3. The Attorney General shall receive a salary of One Hundred Thirty-two Thousand Eight Hundred Twenty-five Dollars ($132,825.00);'
+      citation: '74 O.S. § 250.4(A)(3)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '31'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer or Superintendent of Public Instruction except a citizen of the United States of the age of not less than thirty-one (31) years and who shall have been ten (10) years next preceding his or her election, or appointment, a qualified elector of this state.'
+        citation: 'Okla. Const. art. VI, § 3'
+      - kind: 'residency'
+        value: 'a citizen of the United States and a qualified elector of Oklahoma for the ten years before the election'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer or Superintendent of Public Instruction except a citizen of the United States of the age of not less than thirty-one (31) years and who shall have been ten (10) years next preceding his or her election, or appointment, a qualified elector of this state.'
+        citation: 'Okla. Const. art. VI, § 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'State Treasurer of Oklahoma'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
+        citation: 'Okla. Const. art. VI, § 1(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
+      citation: 'Okla. Const. art. VI, § 1(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    schedule: 'ok_quadrennial'
+    track_set: 'ok_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
+      citation: '26 O.S. § 1-102'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 11471300
+      period: 'year'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os74.pdf'
+      quote: '6. The State Treasurer shall receive a salary of One Hundred Fourteen Thousand Seven Hundred Thirteen Dollars ($114,713.00);'
+      citation: '74 O.S. § 250.4(A)(6)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '31'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer or Superintendent of Public Instruction except a citizen of the United States of the age of not less than thirty-one (31) years and who shall have been ten (10) years next preceding his or her election, or appointment, a qualified elector of this state.'
+        citation: 'Okla. Const. art. VI, § 3'
+      - kind: 'residency'
+        value: 'a citizen of the United States and a qualified elector of Oklahoma for the ten years before the election'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer or Superintendent of Public Instruction except a citizen of the United States of the age of not less than thirty-one (31) years and who shall have been ten (10) years next preceding his or her election, or appointment, a qualified elector of this state.'
+        citation: 'Okla. Const. art. VI, § 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://oklahoma.gov/treasurer.html'
+  - key: 'state-auditor-and-inspector'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'State Auditor and Inspector of Oklahoma'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
+        citation: 'Okla. Const. art. VI, § 1(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
+      citation: 'Okla. Const. art. VI, § 1(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    schedule: 'ok_quadrennial'
+    track_set: 'ok_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
+      citation: '26 O.S. § 1-102'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 11471300
+      period: 'year'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os74.pdf'
+      quote: '7. The State Auditor and Inspector shall receive a salary of One Hundred Fourteen Thousand Seven Hundred Thirteen Dollars ($114,713.00);'
+      citation: '74 O.S. § 250.4(A)(7)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '31'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer or Superintendent of Public Instruction except a citizen of the United States of the age of not less than thirty-one (31) years and who shall have been ten (10) years next preceding his or her election, or appointment, a qualified elector of this state.'
+        citation: 'Okla. Const. art. VI, § 3'
+      - kind: 'residency'
+        value: 'a citizen of the United States and a qualified elector of Oklahoma for the ten years before the election'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer or Superintendent of Public Instruction except a citizen of the United States of the age of not less than thirty-one (31) years and who shall have been ten (10) years next preceding his or her election, or appointment, a qualified elector of this state.'
+        citation: 'Okla. Const. art. VI, § 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.sai.ok.gov/'
+  - key: 'commissioner-of-labor'
+    office_type: 'labor-commissioner'
+    applies_to: null
+    title: 'Commissioner of Labor of Oklahoma'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
+        citation: 'Okla. Const. art. VI, § 1(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
+      citation: 'Okla. Const. art. VI, § 1(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    schedule: 'ok_quadrennial'
+    track_set: 'ok_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
+      citation: '26 O.S. § 1-102'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 10505300
+      period: 'year'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os74.pdf'
+      quote: '9. The Commissioner of Labor shall receive a salary of One Hundred Five Thousand Fifty-three Dollars ($105,053.00).'
+      citation: '74 O.S. § 250.4(A)(9)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://oklahoma.gov/labor.html'
+  - key: 'insurance-commissioner'
+    office_type: 'insurance-commissioner'
+    applies_to: null
+    title: 'Insurance Commissioner of Oklahoma'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        quote: 'There shall be elected by the qualified electors of the State, at the first general election, a chief officer of the Insurance Department, who shall be styled the "Insurance Commissioner", whose term of office shall be four years:'
+        citation: 'Okla. Const. art. VI, § 23(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      quote: 'There shall be elected by the qualified electors of the State, at the first general election, a chief officer of the Insurance Department, who shall be styled the "Insurance Commissioner", whose term of office shall be four years:'
+      citation: 'Okla. Const. art. VI, § 23(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      quote: 'There shall be elected by the qualified electors of the State, at the first general election, a chief officer of the Insurance Department, who shall be styled the "Insurance Commissioner", whose term of office shall be four years:'
+      citation: 'Okla. Const. art. VI, § 23(A)'
+    term_limit_terms: null
+    schedule: 'ok_quadrennial'
+    track_set: 'ok_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
+      citation: '26 O.S. § 1-102'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 11471300
+      period: 'year'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os74.pdf'
+      quote: '8. The State Insurance Commissioner shall receive a salary of One Hundred Fourteen Thousand Seven Hundred Thirteen Dollars ($114,713.00);'
+      citation: '74 O.S. § 250.4(A)(8)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os36.pdf'
+        quote: "The Insurance Commissioner of this state shall be at least twenty-five (25) years of age and a resident of this state for at least five (5) years, and have had at least five (5) years' experience in the insurance industry in administration, sales, servicing or regulation."
+        citation: '36 O.S. § 302'
+      - kind: 'residency'
+        value: 'a resident of Oklahoma for at least five years'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os36.pdf'
+        quote: "The Insurance Commissioner of this state shall be at least twenty-five (25) years of age and a resident of this state for at least five (5) years, and have had at least five (5) years' experience in the insurance industry in administration, sales, servicing or regulation."
+        citation: '36 O.S. § 302'
+      - kind: 'other'
+        value: 'at least five years of experience in the insurance industry in administration, sales, servicing or regulation'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os36.pdf'
+        quote: "The Insurance Commissioner of this state shall be at least twenty-five (25) years of age and a resident of this state for at least five (5) years, and have had at least five (5) years' experience in the insurance industry in administration, sales, servicing or regulation."
+        citation: '36 O.S. § 302'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no financial interest in an insurer, agency or other entity the Insurance Department regulates, except as a policyholder or claimant'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os36.pdf'
+        quote: 'The Insurance Commissioner shall not be financially interested, directly or indirectly, in any insurer, agency, insurance transaction, or other entity that is regulated by the Insurance Department, except as a policyholder or claimant under a policy.'
+        citation: '36 O.S. § 302'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.oid.ok.gov/'
+  - key: 'corporation-commission'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Corporation Commissioner'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc9.rtf'
+        quote: 'A Corporation Commission is hereby created, to be composed of three persons, who shall be elected by the people at a general election for State officers, and their terms of office shall be six (6) years.'
+        citation: 'Okla. Const. art. IX, § 15(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc9.rtf'
+      quote: 'A Corporation Commission is hereby created, to be composed of three persons, who shall be elected by the people at a general election for State officers, and their terms of office shall be six (6) years.'
+      citation: 'Okla. Const. art. IX, § 15(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2022
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2024
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2026
+    term_years:
+      value: 6
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc9.rtf'
+      quote: 'A Corporation Commission is hereby created, to be composed of three persons, who shall be elected by the people at a general election for State officers, and their terms of office shall be six (6) years.'
+      citation: 'Okla. Const. art. IX, § 15(A)'
+    term_limit_terms: null
+    schedule: 'ok_corporation_commission'
+    track_set: 'ok_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
+      citation: '26 O.S. § 1-102'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 11471300
+      period: 'year'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os74.pdf'
+      quote: '5. Each member of the Corporation Commission shall receive a salary of One Hundred Fourteen Thousand Seven Hundred Thirteen Dollars ($114,713.00);'
+      citation: '74 O.S. § 250.4(A)(5)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc9.rtf'
+        quote: 'To be resident citizens of this State for over two years next preceding the election, and qualified voters under the Constitution and laws, and not less than thirty years of age;'
+        citation: 'Okla. Const. art. IX, § 16'
+      - kind: 'residency'
+        value: 'a resident citizen of Oklahoma for over two years before the election'
+        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc9.rtf'
+        quote: 'To be resident citizens of this State for over two years next preceding the election, and qualified voters under the Constitution and laws, and not less than thirty years of age;'
+        citation: 'Okla. Const. art. IX, § 16'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other federal or state office and no occupation or business inconsistent with the duties of a commissioner'
+        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc9.rtf'
+        quote: 'Nor shall any such commissioner hold any other office under the government of the United States, or of this State, or any other state government, and shall not, while such Commissioner, engage in any occupation or business inconsistent with his duties as such commissioner.'
+        citation: 'Okla. Const. art. IX, § 16'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://oklahoma.gov/occ/about/commissioners.html'
+  - key: 'police-pension-board-elected-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Oklahoma Police Pension and Retirement Board, members elected by the members of the system'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf'
+        quote: '1. Seven members shall be elected as follows:'
+        citation: '11 O.S. § 50-103.1(A)(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 13
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf'
+      quote: 'A. There shall be an Oklahoma Police Pension and Retirement Board which shall be composed of thirteen (13) members as follows:'
+      citation: '11 O.S. § 50-103.1(A)'
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf'
+      quote: 'The term of office of the elected members shall be three (3) years.'
+      citation: '11 O.S. § 50-103.1(A)(1)'
+    term_limit_terms: null
+    schedule: 'ok_pension_board'
+    track_set: 'ok_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'for State Board Districts 1 to 6, an active member of the system working for a participating municipality whose police department is in the district; for District 7, a retired member'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf'
+        quote: 'The members elected to represent State Board Districts 1 through 6 shall be active members of the System and work for a participating municipality whose police department is physically located within the State Board District. The member elected to represent State Board District 7 shall be a retired member of the System.'
+        citation: '11 O.S. § 50-103.1(A)(1)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'law-enforcement-retirement-board-elected-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Oklahoma Law Enforcement Retirement Board, members elected by the members of the system'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os47.pdf'
+        quote: 'two members of the Highway Patrol Division and one member of the Communication Division of the Department of Public Safety, one member of the Oklahoma State Bureau of Investigation, one member of the Oklahoma State Bureau of Narcotics and Dangerous Drugs Control and one member of the Alcoholic Beverage Laws Enforcement Commission, elected by and from the membership of the System.'
+        citation: '47 O.S. § 2-303(A)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os47.pdf'
+      quote: 'Members subsequently elected shall serve for terms of three (3) years.'
+      citation: '47 O.S. § 2-303(A)'
+    term_limit_terms: null
+    schedule: 'ok_pension_board'
+    track_set: 'ok_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member of the system from the division or agency the seat represents, elected by the membership of the system'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os47.pdf'
+        quote: 'two members of the Highway Patrol Division and one member of the Communication Division of the Department of Public Safety, one member of the Oklahoma State Bureau of Investigation, one member of the Oklahoma State Bureau of Narcotics and Dangerous Drugs Control and one member of the Alcoholic Beverage Laws Enforcement Commission, elected by and from the membership of the System.'
+        citation: '47 O.S. § 2-303(A)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'even'
+        every: 4
+        first: 2022
+      - group: 'B'
+        districts: 'odd'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc5.rtf'
+      quote: 'Each senatorial district, whether single county or multi-county, shall be entitled to one senator, who shall hold office for four years;'
+      citation: 'Okla. Const. art. V, § 9A'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
+      citation: '26 O.S. § 1-102'
+    pay: null
+    schedule: 'ok_legislature'
+    track_set: 'ok_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/state-representative-filing-packet.pdf'
+        quote: 'Members of the Senate shall be at least twenty-five years of age, and members of the House of Representatives twenty-one years of age at the time of their election.'
+        citation: 'Okla. Const. art. V, § 17'
+      - kind: 'residency'
+        value: 'a qualified elector of the district, residing in it during the term'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/state-representative-filing-packet.pdf'
+        quote: 'They shall be qualified electors in their respective counties or districts and shall reside in their respective counties or districts during their term of office.'
+        citation: 'Okla. Const. art. V, § 17'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an officer of the United States or state government, or receive compensation as one, while serving'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/state-representative-filing-packet.pdf'
+        quote: 'No person shall serve as a member of the Legislature who is, at the time of such service, an officer of the United States or State government, or is receiving compensation as such;'
+        citation: 'Okla. Const. art. V, § 18'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc5.rtf'
+      quote: 'Each Representative nominated and elected shall hold office for two years.'
+      citation: 'Okla. Const. art. V, § 10A'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
+      citation: '26 O.S. § 1-102'
+    pay: null
+    schedule: 'ok_legislature'
+    track_set: 'ok_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/state-representative-filing-packet.pdf'
+        quote: 'Members of the Senate shall be at least twenty-five years of age, and members of the House of Representatives twenty-one years of age at the time of their election.'
+        citation: 'Okla. Const. art. V, § 17'
+      - kind: 'residency'
+        value: 'a qualified elector of the district, residing in it during the term'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/state-representative-filing-packet.pdf'
+        quote: 'They shall be qualified electors in their respective counties or districts and shall reside in their respective counties or districts during their term of office.'
+        citation: 'Okla. Const. art. V, § 17'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an officer of the United States or state government, or receive compensation as one, while serving'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/state-representative-filing-packet.pdf'
+        quote: 'No person shall serve as a member of the Legislature who is, at the time of such service, an officer of the United States or State government, or is receiving compensation as such;'
+        citation: 'Okla. Const. art. V, § 18'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
+      citation: '26 O.S. § 1-102'
+    schedule: 'ok_biennial'
+    track_set: 'ok_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
+      citation: '26 O.S. § 1-102'
+    schedule: 'ok_biennial'
+    track_set: 'ok_partisan'
+eligibility_common:
+  - kind: 'party_member'
+    value: 'a party candidate: registered in that party for the six months before the filing period opens'
+    source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+    quote: 'To file as a candidate for nomination by a political party to any state or county office, a person must have been a registered voter of that party for the six-month period immediately preceding the first day of the filing period prescribed by law and, under oath, so state.'
+    citation: '26 O.S. § 5-105(A)'
+  - kind: 'registered_voter'
+    value: 'an independent candidate: registered as an independent for the six months before the filing period opens'
+    source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+    quote: 'To file as an independent candidate for any state or county office, a person must have been registered to vote as an independent for the six-month period immediately preceding the first day of the filing period prescribed by law and, under oath, so state.'
+    citation: '26 O.S. § 5-105(B)'
+  - kind: 'other'
+    value: 'not a candidate for fifteen years after completing a sentence for a felony or a misdemeanor involving embezzlement, unless pardoned'
+    source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+    quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence or during the pendency of an appeal of such conviction or plea.'
+    citation: '26 O.S. § 5-105a(A)'

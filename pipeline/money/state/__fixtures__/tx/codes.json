@@ -1,0 +1,24 @@
+{
+  "contributorPersentTypeCd": {
+    "": 74,
+    "ENTITY": 1382614,
+    "INDIVIDUAL": 38567257
+  },
+  "filerTypeCd": {
+    "ASIFSPAC": 167,
+    "CEC": 146,
+    "COH": 6928,
+    "DCE": 355,
+    "GPAC": 5508,
+    "JCOH": 3971,
+    "JSPC": 116,
+    "LEG": 75,
+    "MCEC": 3,
+    "MPAC": 900,
+    "PTYCORP": 779,
+    "SCC": 445,
+    "SCPC": 11,
+    "SPAC": 1483,
+    "SPK": 54
+  }
+}

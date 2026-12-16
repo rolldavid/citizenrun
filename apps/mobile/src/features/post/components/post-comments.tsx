@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { CommentEntry, PostData } from '@/features/post/view-models/post.types';
 import { Avatar } from '@/ui/components/avatar';
@@ -14,6 +15,7 @@ import { Notice } from '@/ui/components/notice';
 import { OfficeTile } from '@/ui/components/office-tile';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { rule, space } from '@/ui/tokens';
 
@@ -23,7 +25,9 @@ import type { CommentItem } from './present-comment';
 import { errorSentence, usePostT, usePresentContext } from './use-post-t';
 
 const NONE: ViewStyle = { paddingVertical: space.x2 };
-const SIGN_IN: ViewStyle = { paddingVertical: space.x3, borderTopWidth: rule.hairline };
+const SIGN_IN: ViewStyle = { paddingTop: space.x3, borderTopWidth: rule.hairline };
+// The section starts under the card or the tags with the room a section keeps above its head.
+const HEADING: ViewStyle = { paddingTop: space.x6 };
 const ERROR: ViewStyle = { paddingBottom: space.x2 };
 
 /** Nothing is typed in a composer that is closed. */
@@ -121,7 +125,7 @@ export function CommentsHeading({ data }: { data: PostData }): JSX.Element {
   const { comments } = data.entry.post.counts;
   const empty = data.comments.items.length === 0 && data.comments.status === 'end';
   return (
-    <View>
+    <View style={HEADING}>
       <SectionHeader
         label={t('post:comments.title')}
         trailing={
@@ -149,6 +153,8 @@ export function CommentsHeading({ data }: { data: PostData }): JSX.Element {
 export function PostComposer({ data }: { data: PostData }): JSX.Element {
   const { t } = usePostT();
   const theme = useTheme();
+  const layout = useBreakpoint();
+  const insets = useSafeAreaInsets();
   const { composer } = data;
   const [value, setValue] = useState('');
   // The field is cleared each time a comment is accepted.
@@ -162,7 +168,18 @@ export function PostComposer({ data }: { data: PostData }): JSX.Element {
 
   if (composer.mode === 'signedOut') {
     return (
-      <View style={[SIGN_IN, { borderTopColor: theme.color.ruleSoft }]}>
+      <View
+        style={[
+          SIGN_IN,
+          {
+            // The bar keeps the gutter and the room under it that the composer's bar keeps.
+            paddingHorizontal: layout.gutter,
+            paddingBottom: space.x3 + insets.bottom,
+            borderTopColor: theme.color.ruleSoft,
+            backgroundColor: theme.color.bg,
+          },
+        ]}
+      >
         <Text role="caption" tone="secondary">
           <Link href={composer.signInHref} testID="post.sign-in">
             {t('post:comments.signIn')}
@@ -177,7 +194,7 @@ export function PostComposer({ data }: { data: PostData }): JSX.Element {
   return (
     <View>
       {composer.errorCode === null || closed ? null : (
-        <View style={ERROR}>
+        <View style={[ERROR, { paddingHorizontal: layout.gutter }]}>
           <Notice
             kind="error"
             text={errorSentence(composer.errorCode, t)}

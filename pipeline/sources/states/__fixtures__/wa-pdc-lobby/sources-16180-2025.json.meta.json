@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/9nnw-c693.json?$select=id,report_number,type,filing_period,employer_id,employer_name,compensation,total_expenses,url&$where=employer_id%20in%20(%2716180%27)%20AND%20filing_period%20between%20%272025-01-01%27%20and%20%272025-12-31%27&$order=id&$limit=20&$offset=0",
+  "fetchedAt": "2026-12-14T05:10:34.452Z",
+  "sha256": "2c135d8e228b9304a17758670c804804f13be1c28c0b51fec8cef9ef4d1355c5",
+  "contentType": "application/json;charset=utf-8"
+}

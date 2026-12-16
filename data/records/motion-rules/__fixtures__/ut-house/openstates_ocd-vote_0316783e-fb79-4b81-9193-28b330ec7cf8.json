@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-17 00:00:54.707802+00",
+      "2026-06-17 00:00:54.707833+00",
+      "{}",
+      "ocd-vote/0316783e-fb79-4b81-9193-28b330ec7cf8",
+      "807-H",
+      "House/ floor amendment",
+      "{passage}",
+      "2026-02-24T22:36:13+00:00",
+      "pass",
+      "ocd-bill/3bab70e0-3c2d-4960-b480-2722acc6aa26",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c5b85bb7-e70e-4686-b796-354d54cc965d",
+        "yes",
+        "43",
+        "ocd-vote/0316783e-fb79-4b81-9193-28b330ec7cf8"
+      ],
+      [
+        "0237dfe8-e0a9-4dd5-81f7-de0a5d59c386",
+        "no",
+        "24",
+        "ocd-vote/0316783e-fb79-4b81-9193-28b330ec7cf8"
+      ],
+      [
+        "a5804697-4872-4f71-b2fd-33d3879f9245",
+        "other",
+        "8",
+        "ocd-vote/0316783e-fb79-4b81-9193-28b330ec7cf8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-13 19:32:27.698937+00",
+      "2026-10-27 13:44:32.82112+00",
+      "{}",
+      "ocd-bill/3bab70e0-3c2d-4960-b480-2722acc6aa26",
+      "HB 559",
+      "Pregnancy and Infant Loss Amendments",
+      "{bill}",
+      "{\"Administrative Rulemaking\",\"Administrative Rulemaking and Procedures\",\"Department of Health and Human Services\",\"Health Care\",\"Health Care Facilities\",\"Health Care Professionals\",\"Health and Human Services\",\"Labor and Employment\",\"New Rulemaking Authority\",\"Occupational and Professional Licensing\",\"Office of Licensing and Background Checks\"}",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2026-02-13T16:22:57+00:00",
+      "2026-03-18T16:29:00+00:00",
+      "Governor Signed",
+      "2026-03-06T22:35:35+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"63G-1-401\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-1-401\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9161ed41-53d9-4643-ab26-81e5251a542e",
+        "Introduced",
+        "",
+        "ocd-bill/3bab70e0-3c2d-4960-b480-2722acc6aa26",
+        "{}",
+        ""
+      ],
+      [
+        "6366f598-b89c-4b93-baa8-1c859be02e87",
+        "Enrolled",
+        "",
+        "ocd-bill/3bab70e0-3c2d-4960-b480-2722acc6aa26",
+        "{}",
+        ""
+      ],
+      [
+        "8029afb8-c500-42d1-8994-fb448e4a3b0b",
+        "Amended 2/26/2026 08:02:456",
+        "",
+        "ocd-bill/3bab70e0-3c2d-4960-b480-2722acc6aa26",
+        "{}",
+        ""
+      ],
+      [
+        "dd2992ad-5ecc-43d9-8de4-a10c19b8a711",
+        "Amended Excerpts 2/26/2026 08:02:456",
+        "",
+        "ocd-bill/3bab70e0-3c2d-4960-b480-2722acc6aa26",
+        "{}",
+        ""
+      ],
+      [
+        "b1435f8f-4647-4592-bf99-86d961ce3f27",
+        "Comparison to Original Bill",
+        "",
+        "ocd-bill/3bab70e0-3c2d-4960-b480-2722acc6aa26",
+        "{}",
+        ""
+      ],
+      [
+        "748bcf4c-8e1a-4df5-a6bf-60b8979f5c46",
+        "House Amendment 1",
+        "",
+        "ocd-bill/3bab70e0-3c2d-4960-b480-2722acc6aa26",
+        "{}",
+        ""
+      ],
+      [
+        "b334a077-2b65-4811-9431-78df93dfcfb7",
+        "Substitute #1",
+        "",
+        "ocd-bill/3bab70e0-3c2d-4960-b480-2722acc6aa26",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

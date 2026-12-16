@@ -1,6 +1,8 @@
 import { z } from 'zod';
+import { DonorCategoryKindSchema } from '../bundle/money-schemas.ts';
 import { ISSUE_IDS } from '../design/issues.ts';
 import { InstantSchema, pageSchema } from './common.ts';
+import { MoneySourcesSchema } from './funding-sources.ts';
 import {
   CorrectionItemSchema,
   ReceiptLinkSchema,
@@ -168,6 +170,8 @@ export const MoneyPeriodSchema = z
     typeBreakdownRows: LinesSchema,
     registrantTotal: RenderedLineSchema.nullable(),
     individualsTotal: RenderedLineSchema.nullable(),
+    // D-946: where the money comes from in this period; null when neither giver row exists.
+    sources: MoneySourcesSchema.nullable(),
     groups: z.array(MoneyGroupSchema),
     ieNone: RenderedLineSchema.nullable(),
     noneItemUrls: z.object({
@@ -181,6 +185,39 @@ export const MoneyPeriodSchema = z
   })
   .meta({ id: 'MoneyPeriod' });
 export type MoneyPeriod = z.infer<typeof MoneyPeriodSchema>;
+
+const LobbyingYearSchema = z.number().int().min(2000).max(2100);
+
+/** One of an official's state lobbying records in a state scope (D-942; INV-77: no vote). */
+export const StateLobbyingLineSchema = z
+  .strictObject({
+    key: z.string(),
+    kind: z.enum(['official_employment', 'official_benefit']),
+    year: LobbyingYearSchema,
+    employerName: z.string(),
+    roleText: z.string().nullable(),
+    benefitKind: z.enum(['employment', 'entertainment', 'gift', 'travel', 'other']),
+    amountCents: CentsSchema.nullable(),
+    amountText: z.string().nullable(),
+    sourceUrl: z.string(),
+    checkedAt: InstantSchema,
+  })
+  .meta({ id: 'StateLobbyingLine' });
+export type StateLobbyingLine = z.infer<typeof StateLobbyingLineSchema>;
+
+/** One employer year linked by review to a committee's entity (`CommitteeDetail.stateLobbying`). */
+export const CommitteeStateLobbyingSchema = z.strictObject({
+  scope: z.string().regex(/^[A-Z]{2}$/),
+  year: LobbyingYearSchema,
+  employerName: z.string(),
+  compensationCents: CentsSchema.nullable(),
+  expensesCents: CentsSchema.nullable(),
+  crossCheck: z.enum(['agrees', 'conflict', 'single_source']),
+  crossCheckCents: CentsSchema.nullable(),
+  sourceUrl: z.string(),
+  checkedAt: InstantSchema,
+});
+export type CommitteeStateLobbying = z.infer<typeof CommitteeStateLobbyingSchema>;
 
 /** The Funding section of one person (E-FND-01). */
 export const PersonMoneySchema = z
@@ -205,6 +242,7 @@ export const PersonMoneySchema = z
     stateSummary: RenderedLineSchema.nullable(),
     asFiled: z.boolean(),
     stateSiteUrl: z.string().nullable(),
+    lobbying: z.array(StateLobbyingLineSchema),
     footer: RenderedLineSchema,
     itemUrl: z.string(),
   })
@@ -296,6 +334,9 @@ export const CommitteeDetailSchema = z
     registrant: z
       .object({ name: z.string(), issueCodes: z.array(z.string()).nullable() })
       .nullable(),
+    // D-946: the committee's own receipts by the givers' category per cycle, newest first.
+    sources: z.array(z.strictObject({ cycle: PeriodSchema, ...MoneySourcesSchema.shape })),
+    stateLobbying: z.array(CommitteeStateLobbyingSchema),
     links: z.array(ReceiptLinkSchema),
     changes: z.array(CorrectionItemSchema),
     itemUrl: z.string(),
@@ -358,6 +399,33 @@ export const MoneyMethodSchema = z
       )
       .nullable(),
     loaded: z.object({ version: z.string(), loadedAt: InstantSchema }).nullable(),
+    // D-946: the published donor scheme in sort order and each scope's split; null before a bundle carries it.
+    donorCategories: z
+      .object({
+        schemeVersion: z.string(),
+        categories: z.array(
+          z.object({
+            code: z.string(),
+            kind: DonorCategoryKindSchema,
+            name: z.string(),
+            basisCode: z.string(),
+            basisUrl: z.string(),
+          }),
+        ),
+        split: z.array(
+          z.object({
+            scope: MoneyScopeSchema,
+            cycle: PeriodSchema,
+            givers: z.enum(['individuals', 'committees']),
+            ruleBp: CountSchema,
+            modelBp: CountSchema,
+            reviewBp: CountSchema,
+            filedCodeBp: CountSchema,
+            notClassifiedBp: CountSchema,
+          }),
+        ),
+      })
+      .nullable(),
   })
   .meta({ id: 'MoneyMethod' });
 export type MoneyMethod = z.infer<typeof MoneyMethodSchema>;

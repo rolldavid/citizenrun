@@ -1,0 +1,15 @@
+--
+-- Fixture: synthetic rows in the restored-table form. Not real data.
+--
+
+COPY public.opencivicdata_votesource (id, vote_event_id, url) FROM stdin;
+1	ocd-vote/00000000-0000-4000-8000-0000000000e7	https://legislature.example/zz/votes/7
+2	ocd-vote/00000000-0000-4000-8000-0000000000e3	https://legislature.example/zz/votes/3
+3	ocd-vote/00000000-0000-4000-8000-0000000000e1	https://legislature.example/zz/votes/1
+4	ocd-vote/00000000-0000-4000-8000-0000000000e5	https://legislature.example/zz/votes/5
+5	ocd-vote/00000000-0000-4000-8000-0000000000e8	https://legislature.example/zz/votes/8
+6	ocd-vote/00000000-0000-4000-8000-0000000000e2	https://legislature.example/zz/votes/2
+7	ocd-vote/00000000-0000-4000-8000-0000000000e6	https://legislature.example/zz/votes/6
+8	ocd-vote/00000000-0000-4000-8000-0000000000e4	https://legislature.example/zz/votes/4
+9	ocd-vote/00000000-0000-4000-8000-0000000000e6	
+\.

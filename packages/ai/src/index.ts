@@ -17,6 +17,8 @@ export * from './ledger.ts';
 export * from './extraction.ts';
 export * from './prompts/extract-v1.ts';
 export * from './prompts/second-pass-v1.ts';
+export * from './prompts/extract-v4.ts';
+export * from './prompts/second-pass-v2.ts';
 export * from './labels.ts';
 export { LABEL_B_REJECTIONS, type LabelBRejection } from './label-b-lines.ts';
 export * from './prompts/label-v1.ts';
@@ -36,6 +38,27 @@ export {
   type OwnWordsInput,
   type OwnWordsParse,
 } from './own-words.ts';
+export {
+  TAG_ONLY_MAX_TOKENS,
+  TAG_ONLY_PROMPT_VERSION,
+  TAG_ONLY_RULES_V1,
+  TagOnlyInputSchema,
+  buildTagOnlyRequest,
+  parseTagOnlyResult,
+  splitTagDocument,
+  tagDocument,
+  tagOnlyCustomId,
+  tagOnlyFixedBlock,
+  tagOnlyJsonSchema,
+  tagOnlyOutputSchema,
+  tagOnlyUserText,
+  toTagOnlyInput,
+  type ScreenIssueLine,
+  type TagOnlyInput,
+  type TagOnlyParse,
+} from './tag-only.ts';
+export * from './donor-categories.ts';
+export * from './prompts/donor-category-v1.ts';
 export * from './screening.ts';
 export {
   MODERATION_POLICY_LINE,

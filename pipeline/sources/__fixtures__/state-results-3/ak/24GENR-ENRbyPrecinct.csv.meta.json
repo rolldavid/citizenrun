@@ -1,0 +1,12 @@
+{
+  "url": "https://www.elections.alaska.gov/results/24GENR/ENRbyPrecinct.csv",
+  "fetchedAt": "2026-12-14T16:53:00.000Z",
+  "sha256": "17939d2e43cfc1985183fe4ba8c9607fa56408e02a77718b593993f10bab09a1",
+  "contentType": "text/csv",
+  "originalSha256": "aca7ab6e949d1319b48692ab8e8b694835ff6a9bd862fc9efbac91550c25f957",
+  "transformations": [
+    "kept the header and, unchanged and in file order, every row of the contests House District 1, House District 6, Senate District B, District Court JD1 - Pickrell",
+    "(209 rows); the other contests' rows were dropped",
+    "wrote each line ending as LF in place of CRLF"
+  ]
+}

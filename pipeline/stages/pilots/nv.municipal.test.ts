@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
+import { nvRules } from '@citizenrun/rules/states/nv';
 import {
   CITED_KEYS,
   IN_PART_KEYS,
@@ -23,6 +24,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -360,5 +362,224 @@ describe('Nevada municipal family', () => {
     for (const key of [LAS_VEGAS, BOULDER_CITY, RENO, CARSON_CITY, FALLON]) {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
+  });
+});
+
+// The statute pass (D-942) on the merged template, with the state's composed rules, over the same
+// saved units. Nevada has no township government, so no township officer case is written.
+const MERGED = join(repoRoot(), 'data', 'templates', 'nv');
+const LEG = 'https://www.leg.state.nv.us';
+const NRS_266 = `${LEG}/NRS/NRS-266.html`;
+const NRS_278 = `${LEG}/NRS/NRS-278.html`;
+const LAS_VEGAS_CHARTER = `${LEG}/CityCharters/CtyLasVegasCC.html`;
+const RENO_CHARTER = `${LEG}/CityCharters/CtyRCC.html`;
+const BOULDER_CITY_CHARTER = `${LEG}/CityCharters/CtyBCC.html`;
+const CARSON_CITY_CHARTER = `${LEG}/CityCharters/CtyCCCC.html`;
+const NORTH_LAS_VEGAS_CHARTER = `${LEG}/CityCharters/CtyNLVCC.html`;
+const YERINGTON_CHARTER = `${LEG}/CityCharters/CtyYCC.html`;
+const ELKO_CHARTER = `${LEG}/CityCharters/CtyECC.html`;
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string];
+
+const byPower = (a: PowerRow, b: PowerRow): number => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
+describe('Nevada statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nvRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string) {
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === 'city')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  /**
+   * The office's rows as [power, relevance, source] in power order, and each row's quote equal to
+   * its entry's.
+   */
+  function expectPowers(
+    jurisdictionKey: string,
+    title: string,
+    entryKey: string,
+    expected: readonly PowerRow[],
+  ): void {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    const rows = powersOf(slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url ?? ''])
+      .sort(byPower);
+    expect(rows, title).toEqual([...expected].sort(byPower));
+    const quotes = new Map(entry(entryKey).powers.map((p) => [p.power, p.quote]));
+    for (const row of powersOf(slug)) {
+      expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+      expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+    }
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Las Vegas: the City Council, of the Mayor and one Council Member from each ward (Charter
+    // 2.010(1)), zones (2.210(1)(a)) and levies the city tax (9.010(1)).
+    const lasVegas: readonly PowerRow[] = [
+      ['zoning-land-use', 3, LAS_VEGAS_CHARTER],
+      ['property-tax-levy', 3, LAS_VEGAS_CHARTER],
+    ];
+    expectPowers(LAS_VEGAS, 'Las Vegas city Mayor', 'las-vegas-mayor', lasVegas);
+    for (let n = 1; n <= 6; n += 1) {
+      expectPowers(
+        LAS_VEGAS,
+        `Las Vegas city Council Member, Ward ${String(n)}`,
+        `las-vegas-council-ward-${String(n)}`,
+        lasVegas,
+      );
+    }
+    expect(
+      powersOf(mergedOffice(LAS_VEGAS, 'Las Vegas city Mayor').slug).find(
+        (p) => p.power_id === 'property-tax-levy',
+      )?.quote,
+    ).toBe(
+      'The City Council shall annually, at the time which is prescribed by law for the levying of taxes for State and County purposes, levy a tax upon the assessed value of all of the real and personal property within the City which is made taxable by law.',
+    );
+    // Reno's charter has no zoning section: the zoning power is NRS 278.020(1)'s, given to the
+    // governing bodies of cities; the levy is the charter's (8.010(1)).
+    const reno: readonly PowerRow[] = [
+      ['zoning-land-use', 3, NRS_278],
+      ['property-tax-levy', 3, RENO_CHARTER],
+    ];
+    expectPowers(RENO, 'Reno city Mayor', 'reno-mayor', reno);
+    expectPowers(RENO, 'Reno city Council Member, Ward 4', 'reno-council-ward-4', reno);
+    // Boulder City: the Mayor serves as a member of the City Council (Charter 7(1)(a)).
+    const boulderCity: readonly PowerRow[] = [
+      ['zoning-land-use', 3, BOULDER_CITY_CHARTER],
+      ['property-tax-levy', 3, BOULDER_CITY_CHARTER],
+    ];
+    expectPowers(BOULDER_CITY, 'Boulder City city Council', 'boulder-city-council', boulderCity);
+    expectPowers(BOULDER_CITY, 'Boulder City city Mayor', 'boulder-city-mayor', boulderCity);
+    // Carson City: the Board of Supervisors, five Supervisors including the Mayor (2.010(1)).
+    const carsonCity: readonly PowerRow[] = [
+      ['zoning-land-use', 3, CARSON_CITY_CHARTER],
+      ['property-tax-levy', 3, CARSON_CITY_CHARTER],
+    ];
+    expectPowers(
+      CARSON_CITY,
+      'Carson City Board of Supervisors',
+      'carson-city-board-of-supervisors',
+      carsonCity,
+    );
+    expectPowers(CARSON_CITY, 'Carson City Mayor', 'carson-city-mayor', carsonCity);
+    // A general-law mayor votes only on a tie and shares the council's decisions by the veto
+    // (NRS 266.200(1)(b), (2)).
+    expectPowers(FALLON, 'Fallon city Mayor', 'mayor', [
+      ['zoning-land-use', 2, NRS_266],
+      ['property-tax-levy', 2, NRS_266],
+    ]);
+    expect(powersOf(mergedOffice(FALLON, 'Fallon city Mayor').slug)[0]?.quote).toBe(
+      'The mayor may exercise the right of veto upon all matters passed by the city council.',
+    );
+  });
+
+  it("a placeholder council keeps its entry's powers out of the expansion", () => {
+    // The general-law council cites the statute's powers (NRS 278.020(1), 266.605(1)); its
+    // office is a placeholder (PIPE-expand step 2) and carries none.
+    expect(
+      entry('city-council').powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+    ).toEqual([
+      ['zoning-land-use', 3, NRS_278],
+      ['property-tax-levy', 3, NRS_266],
+    ]);
+    expect(powersOf(mergedOffice(FALLON, 'Fallon city Council').slug)).toEqual([]);
+  });
+
+  it('entries outside the saved units carry their charters', () => {
+    // North Las Vegas: the City Council recognizes employee organizations and the City Manager
+    // directs the bargaining (Charter 9.030(1), (2)), so the council shares the power.
+    expect(
+      entry('north-las-vegas-council-ward-1').powers.map((p): PowerRow => [
+        p.power,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([
+      ['zoning-land-use', 3, NRS_278],
+      ['property-tax-levy', 3, NORTH_LAS_VEGAS_CHARTER],
+      ['public-employee-bargaining', 2, NORTH_LAS_VEGAS_CHARTER],
+    ]);
+    // Yerington's Mayor presides and votes only on a tie, with a veto (Charter 3.010(2)(b), (c)).
+    expect(
+      entry('yerington-mayor').powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+    ).toEqual([
+      ['zoning-land-use', 2, YERINGTON_CHARTER],
+      ['property-tax-levy', 2, YERINGTON_CHARTER],
+    ]);
+    // The elected city attorneys are not of a core type: no powers are written for them.
+    expect(entry('reno-city-attorney').powers).toEqual([]);
+    expect(entry('sparks-city-attorney').powers).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Carson City Charter 2.010(4)(a): "Begins at midnight on the first Monday in January
+    // following the general election".
+    const januaryAfter = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    for (const key of ['carson-city-mayor', 'carson-city-board-of-supervisors']) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.source_url, start?.citation], key).toEqual([
+        januaryAfter,
+        CARSON_CITY_CHARTER,
+        'Carson City Charter § 2.010(4)(a)',
+      ]);
+    }
+    const carsonCity = entry('carson-city-board-of-supervisors').term_start?.value;
+    expect(carsonCity === undefined ? null : termStartDate(carsonCity, 2026)).toBe('2027-01-04');
+    // Elko Charter 5.090(3)(b): its November officers enter upon their duties on the first
+    // Monday in January next following.
+    const elko = entry('elko-mayor').term_start;
+    expect([elko?.value, elko?.source_url, elko?.citation]).toEqual([
+      januaryAfter,
+      ELKO_CHARTER,
+      'Elko City Charter § 5.090(3)(b)',
+    ]);
+    expect(elko === null ? null : termStartDate(elko.value, 2028)).toBe('2029-01-01');
+    // Yerington Charter 5.090(3): "the 1st Monday of the month following their election", its
+    // elections being held in November (5.010(2), (3)).
+    const yerington = entry('yerington-city-council').term_start;
+    expect([yerington?.value, yerington?.citation]).toEqual([
+      { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 },
+      'Yerington City Charter § 5.090(3)',
+    ]);
+    expect(yerington === null ? null : termStartDate(yerington.value, 2026)).toBe('2026-12-07');
+    // A term that begins at a council meeting has no rule: Las Vegas (Charter 5.100(3)) and the
+    // general-law cities (NRS 293C.387(8)).
+    expect(entry('las-vegas-mayor').term_start).toBeNull();
+    expect(entry('mayor').term_start).toBeNull();
   });
 });

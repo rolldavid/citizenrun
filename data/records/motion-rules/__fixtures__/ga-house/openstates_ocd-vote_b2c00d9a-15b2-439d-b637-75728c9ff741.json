@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-26 08:32:25.492073+00",
+      "2026-11-19 09:52:44.294943+00",
+      "{}",
+      "ocd-vote/b2c00d9a-15b2-439d-b637-75728c9ff741",
+      "House Vote #566 - 2025-2026 Regular Session",
+      "PASSAGE",
+      "{passage}",
+      "2026-02-25",
+      "pass",
+      "ocd-bill/5b184d7c-7d9c-4495-95a9-06e5f23997e8",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "HB 1185 in 2025_26#2026-02-25#House Vote #566 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3202fc2d-2610-45b1-8ae5-e9a4ba974815",
+        "yes",
+        "104",
+        "ocd-vote/b2c00d9a-15b2-439d-b637-75728c9ff741"
+      ],
+      [
+        "c3ad6e82-5507-499c-a984-ddc393a6a07e",
+        "no",
+        "66",
+        "ocd-vote/b2c00d9a-15b2-439d-b637-75728c9ff741"
+      ],
+      [
+        "e44ac239-80b8-4e0b-a8ce-3b9626d16ccd",
+        "other",
+        "7",
+        "ocd-vote/b2c00d9a-15b2-439d-b637-75728c9ff741"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-05 07:34:02.986703+00",
+      "2026-11-19 09:08:00.522582+00",
+      "{\"guid\": 72827}",
+      "ocd-bill/5b184d7c-7d9c-4495-95a9-06e5f23997e8",
+      "HB 1185",
+      "Courts; certain shareholder claims to be brought before the Georgia State-wide Business Court; provide",
+      "{bill}",
+      "{\"CORPORATIONS, PARTNERSHIPS, AND ASSOCIATIONS\",COURTS}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2026-02-04",
+      "2026-07-01",
+      "Effective Date",
+      "2026-03-27",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 460\", \"effective\": null, \"publication\": \"Acts of Georgia, 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e519100a-90fa-4fe7-8048-cf90bf595ef4",
+        "HB 1185/AP*",
+        "",
+        "ocd-bill/5b184d7c-7d9c-4495-95a9-06e5f23997e8",
+        "{\"_version_id\": 11, \"_internal_document_id\": 248645}",
+        ""
+      ],
+      [
+        "fd3447a3-79a6-42e8-b0c0-e6a5725e18f1",
+        "LC 62 0291-EC/a",
+        "",
+        "ocd-bill/5b184d7c-7d9c-4495-95a9-06e5f23997e8",
+        "{\"_version_id\": 10, \"_internal_document_id\": 241479}",
+        ""
+      ],
+      [
+        "d1a1518d-4c9f-4d7e-99bb-27da7bf9e824",
+        "Sen Floor Amend 4",
+        "",
+        "ocd-bill/5b184d7c-7d9c-4495-95a9-06e5f23997e8",
+        "{\"_version_id\": 8, \"_internal_document_id\": 248109}",
+        ""
+      ],
+      [
+        "a12558af-18da-4fa4-8abb-ad7250f3dd41",
+        "Sen Floor Amend 3",
+        "",
+        "ocd-bill/5b184d7c-7d9c-4495-95a9-06e5f23997e8",
+        "{\"_version_id\": 7, \"_internal_document_id\": 247562}",
+        ""
+      ],
+      [
+        "deb2b1e6-328a-4995-90a4-5efab0bf42b7",
+        "Sen Floor Amend 3A",
+        "",
+        "ocd-bill/5b184d7c-7d9c-4495-95a9-06e5f23997e8",
+        "{\"_version_id\": 6, \"_internal_document_id\": 247561}",
+        ""
+      ],
+      [
+        "2e218271-f24b-4248-8d3c-eca0a0b5ef5e",
+        "Sen Floor Amend 2 AM 49 0325",
+        "",
+        "ocd-bill/5b184d7c-7d9c-4495-95a9-06e5f23997e8",
+        "{\"_version_id\": 5, \"_internal_document_id\": 247480}",
+        ""
+      ],
+      [
+        "03c03826-3dd8-454e-bd9a-bf0070b4f024",
+        "Sen Floor Amend 2A",
+        "",
+        "ocd-bill/5b184d7c-7d9c-4495-95a9-06e5f23997e8",
+        "{\"_version_id\": 4, \"_internal_document_id\": 247569}",
+        ""
+      ],
+      [
+        "157834a2-e0d6-47e4-a09a-3c48874863f1",
+        "Sen Floor Amend 1",
+        "",
+        "ocd-bill/5b184d7c-7d9c-4495-95a9-06e5f23997e8",
+        "{\"_version_id\": 3, \"_internal_document_id\": 247533}",
+        ""
+      ],
+      [
+        "f102e32a-85b9-439a-99ce-a6ad96765fcd",
+        "Sen Floor Amend 1A",
+        "",
+        "ocd-bill/5b184d7c-7d9c-4495-95a9-06e5f23997e8",
+        "{\"_version_id\": 2, \"_internal_document_id\": 247579}",
+        ""
+      ]
+    ]
+  }
+}

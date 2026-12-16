@@ -1,9 +1,9 @@
 // City and county payroll datasets on Socrata portals, listed in data/pay/socrata-payroll.yaml
-// (PIPE-pay). Each dataset is read by one SoQL request that selects only its title, amount and year
-// columns and filters to its mapped titles, so no name, employee id or department column is ever
-// requested (D-084, D-116). The answer is stored as `datasets/<dataset id>/<edition>/answer.json`
-// through the fetcher with a conditional request (D-945); an answer that holds any other column is
-// refused.
+// (PIPE-pay). Each dataset is read by one SoQL request a year (each of its `year_values`, D-1024) that
+// selects only its title, amount and year columns and filters to its mapped titles and that year, so
+// no name, employee id or department column is ever requested (D-084, D-116). Each answer is stored
+// as `datasets/<dataset id>/<year>/answer.json` through the fetcher with a conditional request
+// (D-945); an answer that holds any other column is refused.
 import { bucketKeys } from '../../lib/bucket.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { PIPELINE_STATES } from '../../lib/states.ts';
@@ -71,6 +71,27 @@ export function selectedColumns(dataset: SocrataPayrollDataset): string[] {
   return columns;
 }
 
+/** The years a dataset is read for, oldest first; empty with no year column. */
+export function yearsOf(dataset: SocrataPayrollDataset): readonly number[] {
+  return dataset.year_column === null ? [] : (dataset.year_values ?? []);
+}
+
+/**
+ * The year a request is filtered to: `year`, else the newest of the dataset's years. Throws for a
+ * dataset with a year column and no years, or for a year it does not list.
+ */
+function requestYear(dataset: SocrataPayrollDataset, year: number | undefined): number {
+  const years = yearsOf(dataset);
+  const newest = years[years.length - 1];
+  if (newest === undefined) {
+    throw new SocrataPayrollError('year_column_without_year');
+  }
+  if (year !== undefined && !years.includes(year)) {
+    throw new SocrataPayrollError('year_not_listed');
+  }
+  return year ?? newest;
+}
+
 /** The distinct titles the request filters to, as the dataset writes them. */
 function mappedTitles(dataset: SocrataPayrollDataset): string[] {
   return [...new Set(dataset.positions.map((row) => row.position))].sort();
@@ -79,24 +100,22 @@ function mappedTitles(dataset: SocrataPayrollDataset): string[] {
 /**
  * The `$where` of a request: the title column in the mapped titles and, with a year column, the
  * column compared as text with the year (`::text`), so a text column ('2027') and a number column
- * (2026) are filtered alike.
+ * (2026) are filtered alike. The year is `year`, else the dataset's newest.
  */
-export function payrollWhere(dataset: SocrataPayrollDataset): string {
+export function payrollWhere(dataset: SocrataPayrollDataset, year?: number): string {
   const title = fieldName(dataset.title_column);
   const where = `${title} in(${mappedTitles(dataset).map(soqlText).join(', ')})`;
   if (dataset.year_column === null) {
     return where;
   }
-  if (dataset.year_value === null) {
-    throw new SocrataPayrollError('year_column_without_year');
-  }
-  return `${where} and ${fieldName(dataset.year_column)}::text = ${soqlText(String(dataset.year_value))}`;
+  const filtered = requestYear(dataset, year);
+  return `${where} and ${fieldName(dataset.year_column)}::text = ${soqlText(String(filtered))}`;
 }
 
-/** The one request of a dataset (SoQL `$select`, `$where`, `$limit`). */
-export function payrollUrl(dataset: SocrataPayrollDataset): string {
+/** The request of a dataset for one year, by default its newest (SoQL `$select`, `$where`, `$limit`). */
+export function payrollUrl(dataset: SocrataPayrollDataset, year?: number): string {
   const select = encodeURIComponent(selectedColumns(dataset).join(','));
-  const where = encodeURIComponent(payrollWhere(dataset));
+  const where = encodeURIComponent(payrollWhere(dataset, year));
   return `https://${dataset.domain}/resource/${dataset.dataset_id}.json?$select=${select}&$where=${where}&$limit=${String(PAYROLL_LIMIT)}`;
 }
 
@@ -105,11 +124,12 @@ export function resourceUrl(dataset: SocrataPayrollDataset): string {
   return `https://${dataset.domain}/resource/${dataset.dataset_id}.json`;
 }
 
-/** The edition a dataset's answer is stored under: its year, or `current` with no year column. */
-export function editionOf(dataset: SocrataPayrollDataset): string {
-  return dataset.year_column === null || dataset.year_value === null
-    ? CURRENT_EDITION
-    : String(dataset.year_value);
+/**
+ * The editions a dataset's answers are stored under, oldest first: one per year it is read for, or
+ * `current` with no year column.
+ */
+export function editionsOf(dataset: SocrataPayrollDataset): readonly string[] {
+  return dataset.year_column === null ? [CURRENT_EDITION] : yearsOf(dataset).map(String);
 }
 
 /** The dataset's positions as a title map (PIPE-pay step 3). */
@@ -138,8 +158,8 @@ function cellText(value: unknown): string | null {
 }
 
 /**
- * The records of one stored answer. The answer must be a JSON array of objects holding only the
- * selected columns; any other column, a year other than the requested one, or another shape
+ * The records of one stored answer, the answer of `year`. The answer must be a JSON array of
+ * objects holding only the selected columns; any other column, a year other than `year`, or another shape
  * refuses the whole answer. A row whose title is not a mapped title (after `normalizePosition`) is
  * skipped. An amount of 0, or one that is not a number, states no pay. With `rate_kind: rate` the amount is the position's rate (`salary`, the dataset's
  * period); with `paid` it is the amount paid in the year (ruling R2), which only a yearly dataset
@@ -169,7 +189,7 @@ export function parsePayrollAnswer(
     }
     if (dataset.year_column !== null) {
       const stated = cellText(cells[dataset.year_column]);
-      if (stated === null || stated.trim() !== String(dataset.year_value)) {
+      if (stated === null || stated.trim() !== String(year)) {
         throw new SocrataPayrollError('unexpected_year');
       }
     }
@@ -204,56 +224,67 @@ export function parsePayrollAnswer(
   return records;
 }
 
-/** The year of a dataset's records: its year, or the year its current answer was downloaded. */
-async function recordYear(ctx: RunContext, dataset: SocrataPayrollDataset): Promise<number | null> {
-  if (dataset.year_column !== null && dataset.year_value !== null) {
-    return dataset.year_value;
+/** The year of an edition's records: the edition's year, or the year its current answer was downloaded. */
+async function recordYear(
+  ctx: RunContext,
+  dataset: SocrataPayrollDataset,
+  edition: string,
+): Promise<number | null> {
+  if (edition !== CURRENT_EDITION) {
+    return Number(edition);
   }
   const record = await readEditionRecord(ctx, dataset.id, CURRENT_EDITION);
   return record === null ? null : Number(record.downloaded_on.slice(0, 4));
 }
 
 /**
- * PIPE-pay step 1 for one dataset: its request, conditional on the stored answer's validators,
- * into `datasets/<dataset id>/<edition>/answer.json`. A refusal, a challenge, an error or an answer
- * that is not JSON keeps the stored edition and gives null.
+ * PIPE-pay step 1 for one dataset: one request a year it is read for (or its one request without a
+ * year column), each conditional on its stored answer's validators, into
+ * `datasets/<dataset id>/<edition>/answer.json`. A refusal, a challenge, an error or an answer that
+ * is not JSON keeps that edition as it was stored. Gives the newest edition the requests confirmed
+ * or stored, or null when none did.
  */
 export async function fetchDataset(
   ctx: RunContext,
   dataset: SocrataPayrollDataset,
 ): Promise<RegisterEdition | null> {
-  const edition = editionOf(dataset);
-  const result = await ensureDatasetFile(ctx, {
-    dataset: dataset.id,
-    edition,
-    url: payrollUrl(dataset),
-    file: ANSWER_FILE,
-    class: 'api',
-    maxBytes: PAYROLL_MAX_BYTES,
-    expectContentType: JSON_TYPE,
-    sourceUrl: resourceUrl(dataset),
-  });
-  if (!('key' in result)) {
-    ctx.log.warn('socrata_payroll.fetch_failed', {
-      register: dataset.id,
-      reason: 'failed' in result ? result.failed : 'needs_seed',
+  let newest: RegisterEdition | null = null;
+  for (const edition of editionsOf(dataset)) {
+    const result = await ensureDatasetFile(ctx, {
+      dataset: dataset.id,
+      edition,
+      url: edition === CURRENT_EDITION ? payrollUrl(dataset) : payrollUrl(dataset, Number(edition)),
+      file: ANSWER_FILE,
+      class: 'api',
+      maxBytes: PAYROLL_MAX_BYTES,
+      expectContentType: JSON_TYPE,
+      sourceUrl: resourceUrl(dataset),
     });
-    return null;
+    if (!('key' in result)) {
+      ctx.log.warn('socrata_payroll.fetch_failed', {
+        register: dataset.id,
+        edition,
+        reason: 'failed' in result ? result.failed : 'needs_seed',
+      });
+      continue;
+    }
+    const record = await readEditionRecord(ctx, dataset.id, edition);
+    if (record !== null) {
+      newest = {
+        edition: record.edition,
+        downloaded_on: record.downloaded_on,
+        source_url: record.source_url,
+      };
+    }
   }
-  const record = await readEditionRecord(ctx, dataset.id, edition);
-  if (record === null) {
-    return null;
-  }
-  return {
-    edition: record.edition,
-    downloaded_on: record.downloaded_on,
-    source_url: record.source_url,
-  };
+  return newest;
 }
 
 /**
- * The records of one dataset for a state: none when the dataset's unit is not one of the state's
- * or no answer is stored; the stored answer's records otherwise (a refused answer throws).
+ * The records of one dataset for a state: none when the dataset's unit is not one of the state's;
+ * otherwise the records of the stored answer of each year the dataset is read for, oldest first. A
+ * year with no stored answer, or one the list does not name, gives no record; a refused answer
+ * throws.
  */
 export async function datasetRecords(
   ctx: RunContext,
@@ -263,23 +294,25 @@ export async function datasetRecords(
   if (unitByPid6(units, dataset.jurisdiction_key.slice('census:'.length)) === null) {
     return [];
   }
-  const bytes = await ctx.bucket.getBytes(
-    bucketKeys.dataset(dataset.id, editionOf(dataset), ANSWER_FILE),
-  );
-  if (bytes === null) {
-    return [];
+  const records: RegisterRecord[] = [];
+  for (const edition of editionsOf(dataset)) {
+    const bytes = await ctx.bucket.getBytes(bucketKeys.dataset(dataset.id, edition, ANSWER_FILE));
+    if (bytes === null) {
+      continue;
+    }
+    const year = await recordYear(ctx, dataset, edition);
+    if (year === null) {
+      continue;
+    }
+    let json: unknown;
+    try {
+      json = JSON.parse(Buffer.from(bytes).toString('utf8'));
+    } catch {
+      throw new SocrataPayrollError('not_json');
+    }
+    appendAll(records, parsePayrollAnswer(dataset, json, year));
   }
-  const year = await recordYear(ctx, dataset);
-  if (year === null) {
-    return [];
-  }
-  let json: unknown;
-  try {
-    json = JSON.parse(Buffer.from(bytes).toString('utf8'));
-  } catch {
-    throw new SocrataPayrollError('not_json');
-  }
-  return parsePayrollAnswer(dataset, json, year);
+  return records;
 }
 
 async function* yieldAll(

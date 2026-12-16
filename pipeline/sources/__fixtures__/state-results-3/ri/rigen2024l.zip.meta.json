@@ -1,0 +1,13 @@
+{
+  "url": "https://www.ri.gov/election/results/2024/general_election/data/rigen2024l.zip",
+  "fetchedAt": "2026-12-14T15:57:00.000Z",
+  "sha256": "211bae4acdf33162bac99d9c708725da1a6ed791af62e921e3fc82239275004d",
+  "contentType": "application/zip",
+  "originalSha256": "a2fd599d247e1e7b5d5e0d8de1dcf43491500532f47310284df548ac9848e444",
+  "transformations": [
+    "rewrote the zip with four of its six entries, each with its own date: the folder rigen2024l/, its results file",
+    "rigen2024l/rigen2024l_results.txt cut to its first two lines, its __MACOSX metadata entry emptied, and rigen2024l.txt",
+    "rigen2024l.txt keeps, unchanged and in file order, every line of contests 0011, 0118, 0119 and 0129 and the first four",
+    "lines of referendum contest 0328; the setup file and the other __MACOSX entry were dropped"
+  ]
+}

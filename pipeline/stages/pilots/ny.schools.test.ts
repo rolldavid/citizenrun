@@ -8,9 +8,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nyRules } from '@citizenrun/rules/states/ny';
 import { nySchoolsPart } from '@citizenrun/rules/states/ny/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, TermStartRule } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -21,6 +27,7 @@ import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ny', 'schools.yaml');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ny', 'schools');
+const MERGED = join(repoRoot(), 'data', 'templates', 'ny');
 const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 /** The saved units, from the counties 36001, 36029, 36059 and 36083. */
@@ -342,5 +349,197 @@ describe('NY school and education boards', () => {
     // Common districts and Rensselaer: no track is written.
     expect(tracksOn(NORTH_GREENBUSH, '2027-05-18')).toEqual([]);
     expect(tracksOn(RENSSELAER, '2027-05-18')).toEqual([]);
+  });
+});
+
+describe('New York statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same saved school district units.
+  const LAW = 'https://legislation.nysenate.gov/pdf/laws/';
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nyRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'ny'));
+    entries = new Map(
+      [
+        ...template.government_types.flatMap((g) => g.offices),
+        ...template.statewide,
+        ...template.special_districts.flatMap((b) => b.offices),
+      ].map((o) => [o.key, o]),
+    );
+  }, 120_000);
+
+  /** The expansion keeps rows in source-key order; the cases compare them by power id. */
+  function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+    return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  function listed(key: string) {
+    return (entries.get(key)?.powers ?? [])
+      .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  function cited(key: string) {
+    return (entries.get(key)?.powers ?? []).map((p) => [
+      p.power,
+      p.relevance,
+      p.source_url,
+      p.citation,
+    ]);
+  }
+
+  /** The four powers of a city school district outside Article 52. */
+  const CITY = [
+    ['school-governance', 3, `${LAW}EDN2503/`, 'N.Y. Educ. Law § 2503(3)'],
+    ['school-tax-abatements', 2, `${LAW}RPT485-B/`, 'N.Y. Real Prop. Tax Law § 485-b(7)'],
+    ['property-tax-levy', 2, `${LAW}EDN416/`, 'N.Y. Educ. Law § 416(4)'],
+    ['public-employee-bargaining', 2, `${LAW}CVS201/`, 'N.Y. Civ. Serv. Law § 201(11)'],
+  ];
+  /** Article 52's boards: the city acts on the estimate and levies the tax (§§ 2576, 416(7)), and
+   * RPTL § 485-b(7) leaves their districts out. */
+  const LARGE_CITY = [
+    ['school-governance', 2, `${LAW}EDN2552/`, 'N.Y. Educ. Law § 2552'],
+    ['public-employee-bargaining', 2, `${LAW}CVS201/`, 'N.Y. Civ. Serv. Law § 201(11)'],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    expect(cited('board-of-education')).toEqual([
+      ['school-governance', 3, `${LAW}EDN1709/`, 'N.Y. Educ. Law § 1709(13)'],
+      ['school-tax-abatements', 2, `${LAW}RPT485-B/`, 'N.Y. Real Prop. Tax Law § 485-b(7)'],
+      ['property-tax-levy', 2, `${LAW}EDN416/`, 'N.Y. Educ. Law § 416(4)'],
+      ['public-employee-bargaining', 2, `${LAW}CVS201/`, 'N.Y. Civ. Serv. Law § 201(11)'],
+      ['public-fund-investment', 2, `${LAW}EDN1723-A/`, 'N.Y. Educ. Law § 1723-a'],
+    ]);
+    expect(cited('common-school-trustees')).toEqual([
+      ['school-governance', 3, `${LAW}EDN1604/`, 'N.Y. Educ. Law § 1604(30)'],
+      ['school-tax-abatements', 2, `${LAW}RPT485-B/`, 'N.Y. Real Prop. Tax Law § 485-b(7)'],
+      ['property-tax-levy', 2, `${LAW}EDN416/`, 'N.Y. Educ. Law § 416(4)'],
+      ['public-employee-bargaining', 2, `${LAW}EDN1604/`, 'N.Y. Educ. Law § 1604(8)'],
+    ]);
+    for (const key of [
+      'albany-board-of-education',
+      'rensselaer-board-of-education',
+      'city-board-of-education',
+    ]) {
+      expect(cited(key), key).toEqual(CITY);
+    }
+    for (const key of [
+      'buffalo-board-at-large',
+      'buffalo-board-subdistrict',
+      'rochester-board-of-education',
+      'syracuse-board-of-education',
+    ]) {
+      expect(cited(key), key).toEqual(LARGE_CITY);
+    }
+
+    // Each saved board of an entry of its own carries the entry's rows, quotes and URLs.
+    for (const [unit, key] of [
+      [ALBANY, 'albany-board-of-education'],
+      [RENSSELAER, 'rensselaer-board-of-education'],
+    ] as const) {
+      const offices = officesOf(merged, unit);
+      expect(offices.length, unit).toBe(1);
+      expect(powersOf(offices[0]?.slug ?? ''), unit).toEqual(listed(key));
+    }
+    const albany = powersOf(officesOf(merged, ALBANY)[0]?.slug ?? '');
+    expect(albany.find((p) => p[0] === 'school-governance')?.[2]).toBe(
+      'Shall have in all respects the superintendence, management and control of the educational affairs of the district',
+    );
+    expect(albany.find((p) => p[0] === 'property-tax-levy')?.[2]).toBe(
+      'whenever a tax for any of the objects hereinbefore specified shall be legally voted, the board of trustees or board of education shall make out their tax list, and attach their warrant thereto',
+    );
+    const buffalo = officesOf(merged, BUFFALO);
+    expect(buffalo.length).toBe(7);
+    for (const office of buffalo) {
+      expect(powersOf(office.slug), office.title).toEqual(listed('buffalo-board-at-large'));
+    }
+    // A placeholder entry's office has no powers (PIPE-expand step 2): the union free, central,
+    // common and small city boards keep the entry's cited list in the template only.
+    for (const unit of [WYNANTSKILL, BETHLEHEM, NORTH_GREENBUSH, COHOES]) {
+      const offices = officesOf(merged, unit);
+      expect(
+        offices.map((o) => o.placeholder),
+        unit,
+      ).toEqual([true]);
+      expect(powersOf(offices[0]?.slug ?? ''), unit).toEqual([]);
+    }
+    // Article 52's districts are neither levy nor abatement bodies.
+    expect(powersOf(buffalo[0]?.slug ?? '').map((p) => p[0])).toEqual([
+      'public-employee-bargaining',
+      'school-governance',
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Rensselaer, § 2502(9-a)(n): "commencing on the first day of July following his election";
+    // Rochester, § 2553(9)(e): "commencing on the first day of January following his election".
+    const july: TermStartRule = { month: 7, day: 1, nth_weekday: null, year_offset: 0 };
+    const january: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const termStarts = merged.template.template.government_types
+      .filter((g) => g.kind === 'school_district')
+      .flatMap((g) => g.offices)
+      .filter((o) => o.term_start !== null)
+      .map((o) => [o.key, o.term_start?.value, o.term_start?.citation]);
+    expect(termStarts).toEqual([
+      ['rensselaer-board-of-education', july, 'N.Y. Educ. Law § 2502(9-a)(n)'],
+      ['rochester-board-of-education', january, 'N.Y. Educ. Law § 2553(9)(e)'],
+    ]);
+    // Members elected on 18 May 2027 take office on 1 July 2027; Rochester's members elected in
+    // November 2025 took office on 1 January 2026.
+    expect(termStartDate(july, 2027)).toBe('2027-07-01');
+    expect(termStartDate(january, 2025)).toBe('2026-01-01');
+  });
+
+  it('school pay and ceilings: no statute read fixes or caps a member pay', () => {
+    // No section read fixes a board member's pay or a maximum, so every board's pay stays "not
+    // known yet" and no ceiling is written (O-C).
+    const school = merged.template.template.government_types
+      .filter((g) => g.kind === 'school_district')
+      .flatMap((g) => g.offices);
+    expect(school.map((o) => [o.key, o.pay, o.pay_range])).toEqual(
+      school.map((o) => [o.key, null, null]),
+    );
+    for (const unit of [WYNANTSKILL, NORTH_GREENBUSH, COHOES, ALBANY, RENSSELAER, BUFFALO]) {
+      for (const office of officesOf(merged, unit)) {
+        expect(
+          [office.pay_kind, office.pay_amount_cents, office.pay_max_cents, office.pay_max_period],
+          office.title,
+        ).toEqual([null, null, null, null]);
+      }
+    }
+  });
+
+  it('New York elects no superintendent, regent, state board or college trustee', () => {
+    // The Regents are elected by the Legislature (§ 202(1)), the Commissioner by the Regents
+    // (§ 302); district superintendents are appointed (§§ 1711(1), 2204, 2503(5), 2554(2)); State
+    // and City University trustees are appointed (§§ 353(1), 6204(2)(a)); community college
+    // trustees are appointed (§ 6306(1)).
+    const notElected = new Set([
+      'school-superintendent',
+      'university-regent',
+      'state-education-board',
+      'community-college-board',
+    ]);
+    expect([...entries.values()].filter((o) => notElected.has(o.office_type))).toEqual([]);
+    expect(merged.expand.offices.filter((o) => notElected.has(o.office_type_id))).toEqual([]);
+    for (const unit of [HUDSON_VALLEY_CC, ERIE_CC, SEWANHAKA]) {
+      expect(officesOf(merged, unit), unit).toEqual([]);
+    }
   });
 });

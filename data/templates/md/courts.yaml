@@ -772,7 +772,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -839,7 +849,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -906,7 +926,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -973,7 +1003,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1040,7 +1080,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1107,7 +1157,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1174,7 +1234,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1241,7 +1311,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1308,7 +1388,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1375,7 +1465,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1442,7 +1542,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1509,7 +1619,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1576,7 +1696,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1643,7 +1773,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1710,7 +1850,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1777,7 +1927,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1844,7 +2004,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1911,7 +2081,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -1978,7 +2158,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -2045,7 +2235,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -2112,7 +2312,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -2179,7 +2389,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -2246,7 +2466,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null
@@ -3319,7 +3549,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
           citation: Md. Code, Election Law § 9-210(g)(3)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=1-501&enactments=false
+            quote: Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county
+            citation: Md. Code, Courts and Judicial Proceedings § 1-501
+          - power: housing-court
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
+            quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
+            citation: Md. Code, Real Property § 8-401(i)(1)
         pay: null
         pay_range: null
         benefits: null

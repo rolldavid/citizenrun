@@ -1,6 +1,7 @@
 // TEST-records-motion-rules: every body's rule file against its saved records, and the ten
 // walked roll calls (PIPE-motion-rules "Fixtures"; D-783).
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type {
@@ -12,10 +13,29 @@ import type {
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadMotionRulesSync } from '../lib/data-files-records.ts';
 import { repoRoot } from '../lib/paths.ts';
+import { writeSavedSample } from '../testing/saved-sample.ts';
+import { writeLocalDataTree } from './__fixtures__/local/zz-local.ts';
+import { runLocalActionFixtures } from './local-fixtures.ts';
 import { motionRulesPass, runMotionRuleFixtures } from './motion-rules.fixtures.ts';
 import type { FixtureResult } from './motion-rules.fixtures.ts';
 
-const BODIES = ['us-house', 'us-senate', 'wa-house'] as const;
+const BODIES = [
+  'al-house',
+  'al-senate',
+  'ga-house',
+  'ga-senate',
+  'ma-house',
+  'ma-senate',
+  'me-house',
+  'me-senate',
+  'nh-house',
+  'nh-senate',
+  'us-house',
+  'us-senate',
+  'ut-house',
+  'ut-senate',
+  'wa-house',
+] as const;
 
 type Walked = {
   readonly body: (typeof BODIES)[number];
@@ -309,4 +329,123 @@ describe('TEST-records-motion-rules', () => {
   it('a body whose every case passes passes', async () => {
     expect(await motionRulesPass(repoRoot(), 'us-senate')).toBe(true);
   }, 60_000);
+});
+
+// --- a local client's action table ---
+
+const LEGISTAR_SAVED = join(repoRoot(), 'pipeline', 'sources', '__fixtures__', 'legistar');
+const CASE = 'legistar_fixture-city_81003';
+const UNANIMOUS = 'legistar_fixture-city_81004';
+
+/** A copy of a reader fixture, unchanged, with the sidecar a capture writes beside it. */
+async function savedCopy(from: string, to: string): Promise<void> {
+  const bytes = await readFile(join(LEGISTAR_SAVED, from));
+  await writeSavedSample(to, new Uint8Array(bytes), {
+    url: 'https://webapi.legistar.com/v1/fixture-city/Events',
+    fetchedAt: '2025-12-20T12:00:00.000Z',
+    contentType: 'application/json; charset=utf-8',
+  });
+}
+
+/** A fixture repository root with the local data tree and fixture-city's two cases. */
+async function localFixtureRoot(expected: string | null): Promise<string> {
+  const root = mkdtempSync(join(tmpdir(), 'zz-local-fixtures-'));
+  writeLocalDataTree(root);
+  const dir = join(
+    root,
+    'data',
+    'records',
+    'motion-rules',
+    '__fixtures__',
+    'legistar_fixture-city',
+  );
+  mkdirSync(dir, { recursive: true });
+  for (const name of [CASE, UNANIMOUS]) {
+    await savedCopy('zz-seattle-eventitems.json', join(dir, `${name}.items.json`));
+    await savedCopy('zz-seattle-events.json', join(dir, `${name}.event.json`));
+  }
+  await savedCopy('zz-seattle-votes-split.json', join(dir, `${CASE}.votes.json`));
+  await savedCopy('zz-seattle-votes-unanimous.json', join(dir, `${UNANIMOUS}.votes.json`));
+  if (expected !== null) writeFileSync(join(dir, 'expected.yaml'), expected);
+  return root;
+}
+
+const LOCAL_EXPECTED = [
+  '- roll_call: legistar:fixture-city:81003',
+  '  kind: passage',
+  '  yes_relation: for_measure',
+  '  not_counted_reason: null',
+  '- roll_call: legistar:fixture-city:81004',
+  '  kind: unknown',
+  '  yes_relation: none',
+  '  not_counted_reason: motion_kind',
+  '',
+].join('\n');
+
+describe('TEST-records-motion-rules: local action tables', () => {
+  it("a local client's fixtures pass", async () => {
+    const root = await localFixtureRoot(LOCAL_EXPECTED);
+    try {
+      const results = await runLocalActionFixtures(root, 'fixture-city');
+      expect(results.map(describeFailure).filter((_, i) => results[i]?.pass !== true)).toEqual([]);
+      expect(results.map((r) => r.rollCall)).toEqual([
+        'legistar:fixture-city:81003',
+        'legistar:fixture-city:81004',
+      ]);
+      expect(results[0]?.decided?.version_key).toBe('legistar:fixture-city:17002@tfixture');
+      expect(await runMotionRuleFixtures(root)).toEqual(results);
+      expect(await motionRulesPass(root, 'legistar:fixture-city')).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('a wrong expected kind fails', async () => {
+    const root = await localFixtureRoot(
+      LOCAL_EXPECTED.replace(
+        '  kind: unknown\n  yes_relation: none',
+        '  kind: passage\n  yes_relation: none',
+      ),
+    );
+    try {
+      const results = await runLocalActionFixtures(root, 'fixture-city');
+      const wrong = results.find((r) => r.rollCall === 'legistar:fixture-city:81004');
+      expect(wrong).toMatchObject({ pass: false, got: { kind: 'unknown' } });
+      expect(await motionRulesPass(root, 'legistar:fixture-city')).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('a client with no fixtures does not pass', async () => {
+    const root = await localFixtureRoot(null);
+    try {
+      expect(await runLocalActionFixtures(root, 'fixture-city')).toEqual([]);
+      expect(await motionRulesPass(root, 'legistar:fixture-city')).toBe(false);
+      expect(await motionRulesPass(root, 'legistar:seattle')).toBe(false);
+      expect(await motionRulesPass(root, 'legistar:not-a-client')).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('a saved file that differs from its sidecar fails its case', async () => {
+    const root = await localFixtureRoot(LOCAL_EXPECTED);
+    try {
+      const dir = join(
+        root,
+        'data',
+        'records',
+        'motion-rules',
+        '__fixtures__',
+        'legistar_fixture-city',
+      );
+      writeFileSync(join(dir, `${CASE}.votes.json`), '[]');
+      const results = await runLocalActionFixtures(root, 'fixture-city');
+      expect(results.find((r) => r.file === CASE)).toMatchObject({ pass: false });
+      expect(await motionRulesPass(root, 'legistar:fixture-city')).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

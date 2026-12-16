@@ -45,6 +45,8 @@ export const jurisdictions = pgTable(
     timezone: text('timezone'),
     budgetCents: bigint('budget_cents', { mode: 'number' }),
     budgetYear: integer('budget_year'),
+    governmentEmployeesFte: integer('government_employees_fte'), // Census ASPEP
+    governmentEmployeesYear: integer('government_employees_year'),
     censusActive: boolean('census_active'),
     labelPoint: point4326('label_point'),
     fieldMeta: jsonb('field_meta').$type<Record<string, unknown>>().notNull().default({}),

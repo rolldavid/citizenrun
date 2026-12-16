@@ -386,8 +386,11 @@ describe('New York, the merged template', () => {
   });
 
   it('an unread city gets a placeholder', () => {
+    // The mayor and council are placeholders; the city court is the courts family's fixed entry
+    // (Uniform City Court Act § 2104(d): "21 Ithaca, two full-time;").
     const place = 'tiger:place:3638077';
     expect(rows(capture('municipal'), ITHACA)).toEqual([
+      ['City Court Judge of Ithaca city', 'trial-judge', 2, false, place],
       ['Ithaca city Council', 'city-council', 1, true, place],
       ['Ithaca city Mayor', 'mayor', 1, true, place],
     ]);
@@ -506,5 +509,206 @@ describe('New York, the merged template', () => {
         [],
       );
     }
+  });
+});
+
+// The statute pass (D-942, D-950) on the merged folder: one value each family wrote in its fragment,
+// read on the merged expansion over that family's saved units. Every expected value is written by
+// hand from the fragments and the cited sections, all on the Senate's Open Legislation host.
+describe('New York statute pass, merged', () => {
+  const LAW = 'https://legislation.nysenate.gov/pdf/laws/';
+  const JANUARY_FIRST_AFTER = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+  type PowerRow = [string, number, string | null];
+
+  /** The office's power rows as `[power, relevance, source]`, by power id. */
+  function powersOf(run: PilotRun, slug: string): PowerRow[] {
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url])
+      .sort(byFirst);
+  }
+
+  function quoteOf(run: PilotRun, slug: string, power: string): string | null | undefined {
+    return run.expand.officePowers.find((p) => p.office_key === slug && p.power_id === power)
+      ?.quote;
+  }
+
+  /** The template output's entry of that key, wherever the fragment put it. */
+  function entryOf(run: PilotRun, key: string) {
+    const { template } = run.template;
+    const found = [
+      ...template.government_types.flatMap((g) => g.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((b) => b.offices),
+    ].filter((e) => e.key === key);
+    expect(found, key).toHaveLength(1);
+    return found[0];
+  }
+
+  it("statewide: the Comptroller's powers and the teacher members' term start", () => {
+    // State Finance Law § 98 and Retirement and Social Security Law § 13(b); the teacher members'
+    // term from the first day of February following the election (Education Law § 505(9)).
+    const run = capture('statewide');
+    const comptroller = officeByTitle(run, STATE, 'New York State Comptroller');
+    expect(powersOf(run, comptroller.slug)).toEqual([
+      ['pension-investment', 3, `${LAW}RSS13/`],
+      ['public-fund-investment', 3, `${LAW}STF98/`],
+    ]);
+    expect(quoteOf(run, comptroller.slug, 'pension-investment')).toBe(
+      'The comptroller shall be trustee of the several funds of the retirement system. Such funds shall be invested by the comptroller in securities in which he is authorized by law to invest the funds of the state',
+    );
+    const teachers = entryOf(run, 'nystrs-teacher-members');
+    expect([teachers?.term_start?.value, teachers?.term_start?.citation]).toEqual([
+      { month: 2, day: 1, nth_weekday: null, year_offset: 1 },
+      'N.Y. Education Law § 505(9)',
+    ]);
+  });
+
+  it("counties: Erie County's sheriff and district attorney", () => {
+    // Correction Law § 500-c(1) and County Law § 700(1); the sheriff's term from the first day of
+    // January next succeeding the election (County Law § 400(1)).
+    const run = capture('counties');
+    const sheriff = officeByTitle(run, ERIE, 'Erie County Sheriff');
+    expect(powersOf(run, sheriff.slug)).toEqual([['jail-and-patrol', 3, `${LAW}COR500-C`]]);
+    expect(quoteOf(run, sheriff.slug, 'jail-and-patrol')).toBe(
+      'Except as provided in subdivision two of this section, the sheriff of each county shall have custody of the county jail of such county.',
+    );
+    const da = officeByTitle(run, ERIE, 'Erie County District Attorney');
+    expect(powersOf(run, da.slug)).toEqual([['charging-decisions', 3, `${LAW}CNT700`]]);
+    const entry = entryOf(run, 'sheriff');
+    expect([entry?.term_start?.value, entry?.term_start?.citation]).toEqual([
+      JANUARY_FIRST_AFTER,
+      'N.Y. County Law § 400(1)',
+    ]);
+  });
+
+  it("municipal: a town supervisor's powers and term start", () => {
+    // Town Law §§ 261 and 64(1); the term from the first day of January next succeeding the
+    // election (§ 24).
+    const run = capture('municipal');
+    const supervisor = officeByTitle(run, DRYDEN_TOWN, 'Dryden town Supervisor');
+    expect(powersOf(run, supervisor.slug)).toEqual([
+      ['public-fund-investment', 3, `${LAW}TWN64/`],
+      ['zoning-land-use', 3, `${LAW}TWN261/`],
+    ]);
+    const entry = entryOf(run, 'town-supervisor');
+    expect([entry?.term_start?.value, entry?.term_start?.citation]).toEqual([
+      JANUARY_FIRST_AFTER,
+      'N.Y. Town Law § 24',
+    ]);
+  });
+
+  it("schools: Albany's board powers, and none on a placeholder board", () => {
+    // Education Law §§ 2503(3) and 416(4), Real Property Tax Law § 485-b(7), Civil Service Law
+    // § 201(11); a placeholder entry's office has no power rows (PIPE-expand step 2).
+    const run = capture('schools');
+    const albany = officeByTitle(
+      run,
+      ALBANY_SCHOOLS,
+      'Albany City School District Board of Education',
+    );
+    expect(powersOf(run, albany.slug)).toEqual([
+      ['property-tax-levy', 2, `${LAW}EDN416/`],
+      ['public-employee-bargaining', 2, `${LAW}CVS201/`],
+      ['school-governance', 3, `${LAW}EDN2503/`],
+      ['school-tax-abatements', 2, `${LAW}RPT485-B/`],
+    ]);
+    const wynantskill = officeByTitle(
+      run,
+      WYNANTSKILL,
+      'Wynantskill Union Free School District Board of Education',
+    );
+    expect(powersOf(run, wynantskill.slug)).toEqual([]);
+  });
+
+  it("special districts: Copake's fire commissioners and treasurer", () => {
+    // Town Law §§ 181(4), 176(18-a) and 177; General Municipal Law § 11(2)(a) for the treasurer;
+    // the term from the first day of January next after the election (Public Officers Law § 4(1)).
+    const run = capture('special-districts');
+    const board = officeByTitle(
+      run,
+      COPAKE_FIRE,
+      'Copake Fire District Board of Fire Commissioners',
+    );
+    expect(powersOf(run, board.slug)).toEqual([
+      ['property-tax-levy', 2, `${LAW}TWN181/`],
+      ['public-employee-bargaining', 3, `${LAW}TWN176/`],
+      ['public-fund-investment', 3, `${LAW}TWN177/`],
+    ]);
+    const treasurer = officeByTitle(run, COPAKE_FIRE, 'Copake Fire District Treasurer');
+    expect(powersOf(run, treasurer.slug)).toEqual([['public-fund-investment', 2, `${LAW}GMU11/`]]);
+    const entry = entryOf(run, 'fire-district-commissioners');
+    expect([entry?.term_start?.value, entry?.term_start?.citation]).toEqual([
+      JANUARY_FIRST_AFTER,
+      'N.Y. Public Officers Law § 4(1)',
+    ]);
+  });
+
+  it("courts: the Eighth District's justices and Ithaca's city court judges", () => {
+    // Real Property Tax Law § 702(1) and Criminal Procedure Law § 530.40 for the Supreme Court;
+    // Criminal Procedure Law § 530.20 and Real Property Actions Law § 701(1) for a city court,
+    // whose two full-time judges (Uniform City Court Act § 2104(d)) serve ten years (§ 2104(b)(3)).
+    const justices = officeByTitle(
+      capture('courts'),
+      STATE,
+      'Justice of the Supreme Court, Eighth Judicial District',
+    );
+    expect(powersOf(capture('courts'), justices.slug)).toEqual([
+      ['assessment-appeals', 2, `${LAW}RPT702`],
+      ['bail-and-sentencing', 3, `${LAW}CPL530.40`],
+    ]);
+    const run = capture('municipal');
+    const city = officeByTitle(run, ITHACA, 'City Court Judge of Ithaca city');
+    expect([city.office_type_id, city.seats, city.term_years, city.placeholder]).toEqual([
+      'trial-judge',
+      2,
+      10,
+      false,
+    ]);
+    expect(powersOf(run, city.slug)).toEqual([
+      ['bail-and-sentencing', 3, `${LAW}CPL530.20`],
+      ['housing-court', 2, `${LAW}RPA701`],
+    ]);
+    expect(
+      (city.eligibility ?? [])
+        .filter((e) => e.source_url === `${LAW}UCT2104`)
+        .map((e) => [e.kind, e.value])
+        .sort(byFirst),
+    ).toEqual([
+      ['other', 'admitted to practice law in New York for at least five years'],
+      [
+        'outside_employment_ban',
+        'no practice of law, arbitration or other interfering professional business',
+      ],
+      ['residency', 'resident of the city'],
+    ]);
+  });
+
+  it("party: the county committee member's citizenship row", () => {
+    // Election Law § 6-122(1); §§ 2-106(4) and 2-112(1)(b) fix no day a term begins.
+    const PARTY_NAMES: Readonly<Record<(typeof PARTIES)[number], string>> = {
+      conservative: 'Conservative',
+      democratic: 'Democratic',
+      republican: 'Republican',
+      working_families: 'Working Families',
+    };
+    const run = capture('party');
+    for (const party of PARTIES) {
+      const office = officeByTitle(
+        run,
+        `party:NY:36029:${party}`,
+        `Erie County ${PARTY_NAMES[party]} Party County Committee Member`,
+      );
+      expect(
+        (office.eligibility ?? [])
+          .filter((e) => e.source_url === `${LAW}ELN6-122/`)
+          .map((e) => [e.kind, e.value]),
+        party,
+      ).toEqual([['other', 'a citizen of the state of New York']]);
+    }
+    expect(run.template.template.party_committee.offices.map((e) => [e.key, e.term_start])).toEqual(
+      [['county-committee-member', null]],
+    );
   });
 });

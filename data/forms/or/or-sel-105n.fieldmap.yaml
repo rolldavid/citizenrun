@@ -1,0 +1,18 @@
+form_id: or-sel-105n
+sha256: 0d168c6f945bc42b8b243bd41fcab7bdc70136b6cb6793adfc76aa29997ecacb
+flatten: true
+rows_per_sheet: null
+# The signature of the person making the nomination and the date beside it. That person's own name
+# and address are theirs to write, and the nominee's name is split into first, middle and last boxes.
+never_fill:
+  - Signature of Person Making the Nomination
+  - Date
+fields:
+  - {
+      pdf_name: Residence Address street city state zip,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: "The nominee's residence address: street, city, state and zip on one line.",
+    }

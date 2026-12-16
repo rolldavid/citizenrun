@@ -56,6 +56,7 @@ export type ExploreMapSheet = {
 };
 
 export type ExploreMap = {
+  clearedSeq: number;
   status: 'loading' | 'ready' | 'error' | 'unsupported';
   props: Omit<OfficeMapProps, 'ref' | 'testID' | 'insets'> | null;
   sheet: ExploreMapSheet | null; // null: nothing selected

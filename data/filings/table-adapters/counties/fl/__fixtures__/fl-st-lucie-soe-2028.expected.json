@@ -1,0 +1,183 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-st-lucie-soe-2028|2028-11-07|county commissioner, district 1|James Clasby",
+      "election_kind": "general",
+      "row": {
+        "name": "James Clasby",
+        "first_name": "James",
+        "middle_name": null,
+        "last_name": "Clasby",
+        "suffix": null,
+        "office_text": "County Commissioner, District 1",
+        "district_text": "1",
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=stlucie&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-st-lucie-soe-2028|2028-11-07|county commissioner, district 1|Rolin Dorsainvil",
+      "election_kind": "general",
+      "row": {
+        "name": "Rolin Dorsainvil",
+        "first_name": "Rolin",
+        "middle_name": null,
+        "last_name": "Dorsainvil",
+        "suffix": null,
+        "office_text": "County Commissioner, District 1",
+        "district_text": "1",
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=stlucie&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-st-lucie-soe-2028|2028-11-07|county commissioner, district 3|Indony Jean Baptiste",
+      "election_kind": "general",
+      "row": {
+        "name": "Indony Jean Baptiste",
+        "first_name": "Indony",
+        "middle_name": "Jean",
+        "last_name": "Baptiste",
+        "suffix": null,
+        "office_text": "County Commissioner, District 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=stlucie&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-st-lucie-soe-2028|2028-11-07|county commissioner, district 5|Fritz Masson-Alexandre",
+      "election_kind": "general",
+      "row": {
+        "name": "Fritz Masson-Alexandre",
+        "first_name": "Fritz",
+        "middle_name": null,
+        "last_name": "Masson-Alexandre",
+        "suffix": null,
+        "office_text": "County Commissioner, District 5",
+        "district_text": "5",
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=stlucie&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-st-lucie-soe-2028|2028-11-07|clerk of the circuit court|Michelle R. Miller",
+      "election_kind": "general",
+      "row": {
+        "name": "Michelle R. Miller",
+        "first_name": "Michelle",
+        "middle_name": "R.",
+        "last_name": "Miller",
+        "suffix": null,
+        "office_text": "Clerk of the Circuit Court",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=stlucie&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-st-lucie-soe-2028|2028-11-07|property appraiser|Michelle R Franklin",
+      "election_kind": "general",
+      "row": {
+        "name": "Michelle R Franklin",
+        "first_name": "Michelle",
+        "middle_name": "R",
+        "last_name": "Franklin",
+        "suffix": null,
+        "office_text": "Property Appraiser",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=stlucie&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-st-lucie-soe-2028|2028-11-07|supervisor of elections|Cathy Townsend",
+      "election_kind": "general",
+      "row": {
+        "name": "Cathy Townsend",
+        "first_name": "Cathy",
+        "middle_name": null,
+        "last_name": "Townsend",
+        "suffix": null,
+        "office_text": "Supervisor of Elections",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=stlucie&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-st-lucie-soe-2028|2028-11-07|school board, district 2|Terissa C. Aronson",
+      "election_kind": "general",
+      "row": {
+        "name": "Terissa C. Aronson",
+        "first_name": "Terissa",
+        "middle_name": "C.",
+        "last_name": "Aronson",
+        "suffix": null,
+        "office_text": "School Board, District 2",
+        "district_text": "2",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=stlucie&election=28"
+      }
+    },
+    {
+      "filing_key": "FL|fl-st-lucie-soe-2028|2028-11-07|city of fort pierce mayor|Marshall Theodore Sterling",
+      "election_kind": "general",
+      "row": {
+        "name": "Marshall Theodore Sterling",
+        "first_name": "Marshall",
+        "middle_name": "Theodore",
+        "last_name": "Sterling",
+        "suffix": null,
+        "office_text": "City of Fort Pierce Mayor",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=stlucie&election=28"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "DEM",
+    "REP"
+  ],
+  "statusLabels": [
+    "Filed"
+  ]
+}

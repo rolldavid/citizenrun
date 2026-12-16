@@ -1,0 +1,124 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-27 11:03:52.195966+00",
+      "2026-11-30 17:06:02.296017+00",
+      "{}",
+      "ocd-vote/cea0373b-b711-418f-80c8-4a998f03e988",
+      "52",
+      "Reconsideration",
+      "{passage}",
+      "2026-03-26T00:00:00-04:00",
+      "pass",
+      "ocd-bill/dbcb0dd9-17ad-4ef9-8363-d0e2c711fcc3",
+      null,
+      "12bf1a92-df05-4962-ae48-ae665e0f01ef",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2026S52"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f801a096-a65f-4068-be11-78d0a54af097",
+        "yes",
+        "15",
+        "ocd-vote/cea0373b-b711-418f-80c8-4a998f03e988"
+      ],
+      [
+        "d12c6212-a625-484c-af1a-96fa86b0c952",
+        "no",
+        "9",
+        "ocd-vote/cea0373b-b711-418f-80c8-4a998f03e988"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-09 21:09:56.73203+00",
+      "2026-10-31 10:51:06.541216+00",
+      "{\"LSR\": \"2222\", \"_code\": \"\"}",
+      "ocd-bill/dbcb0dd9-17ad-4ef9-8363-d0e2c711fcc3",
+      "SB 459",
+      "exempting classification of individuals based on biological sex from the definition of an unlawful discriminatory practice in certain limited circumstances.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "12bf1a92-df05-4962-ae48-ae665e0f01ef",
+      "2025-11-21",
+      "2026-04-23",
+      "Inexpedient to Legislate: MA VV 04/23/2026  HJ 11  P. 10",
+      "2026-03-26",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8efe532e-697c-408e-b778-1035d606b6fd",
+        "Introduced",
+        "",
+        "ocd-bill/dbcb0dd9-17ad-4ef9-8363-d0e2c711fcc3",
+        "{}",
+        ""
+      ],
+      [
+        "6fbeac0e-8d8a-4e96-b73f-27e2b8f6b07b",
+        "As Amended by the Senate",
+        "",
+        "ocd-bill/dbcb0dd9-17ad-4ef9-8363-d0e2c711fcc3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

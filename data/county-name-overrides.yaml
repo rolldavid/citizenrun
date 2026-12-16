@@ -3,6 +3,15 @@
   eia_name: Matanuska Susitna
   geoids: ['02170']
 - state: AK
+  eia_name: Prince of Wales Ketchikan
+  geoids: ['02130', '02198']
+- state: AK
+  eia_name: Skagway Hoonah Angoon
+  geoids: ['02230']
+- state: AK
+  eia_name: Wrangell Petersburg
+  geoids: ['02195', '02275']
+- state: AK
   eia_name: Yukon Koyukuk
   geoids: ['02290']
 - state: FL

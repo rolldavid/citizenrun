@@ -303,22 +303,28 @@ describe('keptFindings', () => {
     expect(FindingsFileSchema.safeParse(file).success).toBe(true);
   });
 
-  it('on a multi-seat office it is dropped and counted', () => {
+  // 7.2's vacancy rule places a two-pass vacancy on its office in the extract output; collect keeps
+  // any grounded vacancy within the office's seats.
+  it('on a multi-seat office it is kept for the extract output to place', () => {
     const text = 'Two seats on the council are vacant. The mayor seat is vacant (1).';
     const kept = keptFindings(
       passA([
         { field: 'o1.vacant_seats', value: '2', quote: 'Two seats on the council are vacant.' },
-        // An office the state's refs do not hold has no known seat count either.
+        // An office the state's refs do not hold has no known seat count: at least 1 is plausible.
         { field: 'o2.vacant_seats', value: '1', quote: 'The mayor seat is vacant (1).' },
       ]),
       'A',
       text,
       context([officeRef('fixture-council')]),
     );
-    expect(kept).toEqual({ findings: [], dropped: { vacancy_seat_unknown: 2 } });
+    expect(kept.findings.map((f) => [f.ref, f.field, f.value])).toEqual([
+      ['o1', 'vacant_seats', 2],
+      ['o2', 'vacant_seats', 1],
+    ]);
+    expect(kept.dropped).toEqual({});
   });
 
-  it('a value of 2 on a single seat is capped at 1', () => {
+  it("a value above the office's seats is implausible", () => {
     const text = 'There are 2 vacant seats on the fixture board.';
     const kept = keptFindings(
       passA([{ field: 'o2.vacant_seats', value: '2', quote: 'There are 2 vacant seats' }]),
@@ -326,8 +332,8 @@ describe('keptFindings', () => {
       text,
       context([officeRef('fixture-mayor', { seats: 1, body_size: 1 })]),
     );
-    expect(kept.findings.map((f) => [f.field, f.value])).toEqual([['vacant_seats', 1]]);
-    expect(kept.dropped).toEqual({});
+    expect(kept.findings).toEqual([]);
+    expect(kept.dropped).toEqual({ 'implausible:vacant_seats': 1 });
   });
 
   it('a resignation that does not say the seat is vacant states no vacancy', () => {
@@ -346,8 +352,9 @@ describe('keptFindings', () => {
       context(offices),
     );
     expect(kept.findings).toEqual([]);
+    // Grounding needs a vacancy word in the quote (PIPE-grounding step 3).
     expect(kept.dropped).toEqual({
-      vacancy_not_stated: 1,
+      value_not_in_quote: 1,
       not_grounded: 1,
       value_format: 1,
     });
@@ -363,5 +370,124 @@ describe('keptFindings', () => {
     expect(kept.findings).toEqual([
       { ref: 'o1', field: 'seats', value: 5, quote: 'five seats', scanned: true },
     ]);
+  });
+
+  describe("a holder's seat and term end", () => {
+    const ROSTER = [
+      'Council members',
+      'Ann Fixture, District 1, term ends December 31, 2027',
+      'Bea Fixture, District 2, term ends December 2029',
+    ].join('\n');
+    const ANN = 'Ann Fixture, District 1, term ends December 31, 2027';
+    const BEA = 'Bea Fixture, District 2, term ends December 2029';
+
+    it('grounded values whose quote names a holder of the ref are kept', () => {
+      const kept = keptFindings(
+        passA([
+          { field: 'o1.holder_name', value: 'Ann Fixture', quote: ANN },
+          { field: 'o1.holder_name', value: 'Bea Fixture', quote: BEA },
+          { field: 'o1.holder_seat', value: 'District 1', quote: ANN },
+          { field: 'o1.holder_term_end', value: '2027-12-31', quote: ANN },
+          { field: 'o1.holder_seat', value: 'District 2', quote: BEA },
+          { field: 'o1.holder_term_end', value: '2029-12', quote: BEA },
+        ]),
+        'A',
+        ROSTER,
+        context([officeRef('fixture-council')]),
+      );
+      expect(kept.findings.map((f) => [f.field, f.value])).toEqual([
+        ['holder_name', 'Ann Fixture'],
+        ['holder_name', 'Bea Fixture'],
+        ['holder_seat', 'District 1'],
+        ['holder_term_end', '2027-12-31'],
+        ['holder_seat', 'District 2'],
+        ['holder_term_end', '2029-12'],
+      ]);
+      expect(kept.dropped).toEqual({});
+      expect(OFFICE_COLUMN.holder_seat).toBeUndefined();
+      expect(OFFICE_COLUMN.holder_term_end).toBeUndefined();
+    });
+
+    it('an ungrounded term end is dropped', () => {
+      const kept = keptFindings(
+        passA([
+          { field: 'o1.holder_name', value: 'Ann Fixture', quote: ANN },
+          {
+            field: 'o1.holder_term_end',
+            value: '2031-12-31',
+            quote: 'Ann Fixture, District 1, term ends December 31, 2031',
+          },
+          // A year the quote does not state.
+          { field: 'o1.holder_term_end', value: '2027-12-31', quote: 'term ends December 31' },
+        ]),
+        'A',
+        ROSTER,
+        context([officeRef('fixture-council')]),
+      );
+      expect(kept.findings.map((f) => f.field)).toEqual(['holder_name']);
+      expect(kept.dropped).toEqual({ not_grounded: 1, value_not_in_quote: 1 });
+    });
+
+    it('a value whose quote names no holder of the ref, or two, is dropped', () => {
+      const both = `${ANN}\n${BEA}`;
+      const kept = keptFindings(
+        passA([
+          { field: 'o1.holder_name', value: 'Ann Fixture', quote: ANN },
+          { field: 'o1.holder_name', value: 'Bea Fixture', quote: BEA },
+          { field: 'o1.holder_seat', value: 'District 1', quote: 'District 1' },
+          { field: 'o1.holder_seat', value: 'District 1', quote: both },
+          // Ann is o1's holder, not o2's.
+          { field: 'o2.holder_seat', value: 'District 1', quote: ANN },
+        ]),
+        'A',
+        ROSTER,
+        context([officeRef('fixture-council')]),
+      );
+      expect(kept.findings.map((f) => f.field)).toEqual(['holder_name', 'holder_name']);
+      expect(kept.dropped).toEqual({ holder_not_named: 3 });
+    });
+
+    it("a term end past the office's next election is dropped", () => {
+      const text = 'Ann Fixture, District 1, term ends December 31, 2036';
+      const kept = keptFindings(
+        passA([
+          { field: 'o1.holder_name', value: 'Ann Fixture', quote: text },
+          { field: 'o1.holder_term_end', value: '2036-12-31', quote: text },
+        ]),
+        'A',
+        text,
+        context([officeRef('fixture-council', { term_years: 4 })]),
+      );
+      expect(kept.findings.map((f) => f.field)).toEqual(['holder_name']);
+      expect(kept.dropped).toEqual({ 'implausible:date_in_range': 1 });
+      // A ten-year term reaches that far.
+      const judge = keptFindings(
+        passA([
+          { field: 'o1.holder_name', value: 'Ann Fixture', quote: text },
+          { field: 'o1.holder_term_end', value: '2036-12-31', quote: text },
+        ]),
+        'A',
+        text,
+        context([officeRef('fixture-council', { term_years: 10 })]),
+      );
+      expect(judge.findings.map((f) => f.field)).toEqual(['holder_name', 'holder_term_end']);
+    });
+
+    it('pass B keeps a cited seat and term end; they are tied to a holder when the facts are built', () => {
+      const parsed: SecondPassParse = {
+        kind: 'lines',
+        lines: [
+          { ref: 'o1', field: 'holder_seat', value: 'District 1', citedTexts: [ANN] },
+          { ref: 'o1', field: 'holder_term_end', value: '2027-12-31', citedTexts: [ANN] },
+          { ref: 'o1', field: 'holder_term_end', value: '2027-12-30', citedTexts: [ANN] },
+        ],
+      };
+      const kept = keptFindings(parsed, 'B', ROSTER, context([officeRef('fixture-council')]));
+      expect(kept.findings.map((f) => [f.field, f.value, f.quote])).toEqual([
+        ['holder_seat', 'District 1', ANN],
+        ['holder_term_end', '2027-12-31', ANN],
+      ]);
+      expect(kept.dropped).toEqual({ value_not_in_quote: 1 });
+    });
   });
 });

@@ -12,11 +12,11 @@ import {
   BOfficeSchema,
   BPersonSchema,
   SOURCE_URL_MAX,
-  nameKey,
   officeSlugBase,
   parseName,
   parseSafeUrl,
   personSlug,
+  sourceKeyName,
 } from '@citizenrun/shared';
 import type {
   BDistrict,
@@ -757,7 +757,8 @@ export async function buildCoops(input: CoopsInput): Promise<CoopsOutput> {
     if (p.board === null) continue;
     for (const director of p.board.board.directors) {
       const parts = parseName(director.name, 'auto');
-      const key = nameKey(parts.first, parts.last);
+      // The person source key keeps its first form, so ids and slugs stay stable (D-1016).
+      const key = sourceKeyName(parts.first, parts.last);
       if (key === null) {
         counts.add('director_unnamed');
         continue;

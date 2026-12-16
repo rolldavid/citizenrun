@@ -62,6 +62,8 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     }
     throw error;
   }
+  // The feed models are read once now and every minute after (L-model-cache).
+  runtime.modelCache.start();
   // Started means listening (D-807): the line is written once the port is bound, and a failed
   // bind ends in `api.start_failed`.
   const server = serve({ fetch: app.fetch, port: env.PORT, hostname: '0.0.0.0' }, () => {
@@ -83,6 +85,7 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     logger.info('api.stopping', { signal });
     runtime.lifecycle.beginDrain();
     await drainServer(server, { hardStopMs: API_HARD_STOP_MS, logger });
+    runtime.modelCache.stop();
     await runtime.close();
     logger.info('api.stopped');
     process.exit(0);

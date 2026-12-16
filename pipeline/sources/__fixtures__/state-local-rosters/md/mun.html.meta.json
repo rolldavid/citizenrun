@@ -1,0 +1,10 @@
+{
+  "url": "https://msa.maryland.gov/msa/mdmanual/01glance/html/mun.html",
+  "fetchedAt": "2026-12-14T15:05:10.000Z",
+  "sha256": "6e4ed06378bdb4b39db9f11fa7f2506ce6aa242b5b299fc30fbbb0bcfa487a12",
+  "contentType": "text/html",
+  "originalSha256": "03cabb17c786b870725de629c96dffa32383313734a6106a80d63e62092bfd77",
+  "transformations": [
+    "cut to the title and the links to Aberdeen, Accident, Annapolis and Barclay"
+  ]
+}

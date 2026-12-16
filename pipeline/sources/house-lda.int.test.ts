@@ -14,6 +14,7 @@ import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from './dataset.ts';
 import {
   HOUSE_LDA_DATASET,
+  HOUSE_LDA_FIRST_YEAR,
   HOUSE_LDA_FORMAT,
   HOUSE_LDA_LISTS,
   refreshHouseLda,
@@ -28,7 +29,7 @@ const LD_ZIP_MODIFIED = 'Tue, 08 Dec 2026 06:01:47 GMT';
 /** The latest half-year and quarter the stored lists name. */
 const LC_ZIP = 'https://disclosurespreview.house.gov/data/LC/2026_YearEnd_XML.zip';
 const LD_ZIP = 'https://disclosurespreview.house.gov/data/LD/2026_4thQuarter_XML.zip';
-const PERSON_VALUES = ['Fixture Lobbyist', '123 Fixture St', 'Testville'];
+const PERSON_VALUES = ['Fixture Lobbyist', 'Fixture Prefix', '123 Fixture St', 'Testville'];
 
 beforeEach(async () => {
   await resetStorage();
@@ -86,16 +87,29 @@ class FakeClerk {
   }
 }
 
+/**
+ * The stored list cut to the entries of the years before the reader's floor and the one zip this
+ * clerk serves, so a run reads that zip alone (every listed zip from 2018 is read).
+ */
+async function listServing(name: string, zipUrl: string): Promise<Buffer> {
+  const served = zipUrl.slice(zipUrl.lastIndexOf('/') + 1);
+  const entries = JSON.parse((await saved(name)).toString('utf8')) as { file: string }[];
+  const kept = entries.filter(
+    (entry) => entry.file === served || Number(entry.file.slice(0, 4)) < HOUSE_LDA_FIRST_YEAR,
+  );
+  return Buffer.from(JSON.stringify(kept, null, 2));
+}
+
 async function clerkWithFixtures(): Promise<FakeClerk> {
   const clerk = new FakeClerk();
   const json = 'application/json';
   clerk.files.set(HOUSE_LDA_LISTS.LD, {
-    body: await saved('LdSearchPastFilings.json'),
+    body: await listServing('LdSearchPastFilings.json', LD_ZIP),
     lastModified: LISTED,
     contentType: json,
   });
   clerk.files.set(HOUSE_LDA_LISTS.LC, {
-    body: await saved('LcSearchPastFilings.json'),
+    body: await listServing('LcSearchPastFilings.json', LC_ZIP),
     lastModified: LISTED,
     contentType: json,
   });
@@ -276,7 +290,7 @@ describe('refreshHouseLda', () => {
     clerk.files.set(LD_ZIP, { status: 404 });
     const { read } = await run(bucket, clerk, 'lda-5', '2026-12-10T12:00:00.000Z');
     expect(read.ld2).toBeNull();
-    expect(read.faults).toEqual(['house_lda_zip_failed:ld2:http_status']);
+    expect(read.faults).toEqual(['house_lda_zip_failed:ld2:2026_4thQuarter_XML.zip:http_status']);
     expect(read.ld203?.reports).toHaveLength(3);
     expect(read.dataset).toEqual({
       edition: '20261207T060554Z',

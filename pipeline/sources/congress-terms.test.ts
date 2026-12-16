@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
@@ -6,10 +7,15 @@ import { readSavedSample } from '../testing/saved-sample.ts';
 import {
   CONGRESS_TERMS_DATASET,
   CongressTermsUnreadableError,
+  LEGISLATORS_HISTORICAL_URL,
   LEGISLATORS_YAML_URL,
+  PAST_TERMS_FROM,
   loadCongressTerms,
+  loadPastCongress,
   memberTerms,
   parseCongressTerms,
+  parsePastCongress,
+  pastTerms,
 } from './congress-terms.ts';
 import type { CongressMember } from './congress-terms.ts';
 import { DatasetUnavailableError } from './dataset.ts';
@@ -241,6 +247,174 @@ describe('loadCongressTerms', () => {
     const broken = createMemoryBucket();
     await expect(
       loadCongressTerms(
+        s09Context(
+          broken,
+          scriptFetcher(broken, () => ({ body: 'id: Z000001\n', contentType: 'text/yaml' })),
+        ),
+      ),
+    ).rejects.toBeInstanceOf(CongressTermsUnreadableError);
+  });
+});
+
+const HISTORY_FIXTURES = join(
+  import.meta.dirname,
+  '..',
+  'stages',
+  'people',
+  '__fixtures__',
+  'history',
+);
+
+function historyFixture(name: string): Promise<string> {
+  return readFile(join(HISTORY_FIXTURES, name), 'utf8');
+}
+
+describe('parsePastCongress', () => {
+  it('keeps the members with a term ending on or after the floor, with those terms only', async () => {
+    const parsed = parsePastCongress(await historyFixture('zz-legislators-historical.yaml'));
+    if (!parsed.ok) throw new Error('the fixture does not parse');
+    // Z000090 left in 2011 and is skipped unread; Z000104's FEC id does not match.
+    expect(parsed.invalid).toBe(1);
+    expect(parsed.members.map((m) => m.bioguide)).toEqual(['Z000101', 'Z000103', 'Z000105']);
+    const [left, resigned] = parsed.members;
+    expect(left).toEqual({
+      bioguide: 'Z000101',
+      terms: [
+        {
+          type: 'rep',
+          start: '2015-01-06',
+          end: '2017-01-03',
+          state: 'ZZ',
+          district: 2,
+          senateClass: null,
+        },
+        {
+          type: 'rep',
+          start: '2017-01-03',
+          end: '2019-01-03',
+          state: 'ZZ',
+          district: 2,
+          senateClass: null,
+        },
+      ],
+      parties: ['Democrat', 'Republican'],
+      name: {
+        first: 'Fixture',
+        middle: 'Q.',
+        last: 'Leftin',
+        suffix: 'Jr.',
+        full: 'Fixture Q. Leftin, Jr.',
+      },
+      ids: { lis: 'S901', fec: ['H4ZZ00101', 'S8ZZ00101'], icpsr: 90101 },
+    });
+    // An unquoted date is the same calendar date; official_full is the full name when present.
+    expect(resigned?.terms).toEqual([
+      {
+        type: 'sen',
+        start: '2013-01-03',
+        end: '2018-01-02',
+        state: 'ZZ',
+        district: null,
+        senateClass: 1,
+      },
+    ]);
+    expect(resigned?.name.full).toBe('Fixture Resigned Senator');
+    expect(resigned?.ids).toEqual({ lis: null, fec: [], icpsr: 90103 });
+  });
+
+  it('drops biographies and every contact key', async () => {
+    const parsed = parsePastCongress(await historyFixture('zz-legislators-historical.yaml'));
+    const text = JSON.stringify(parsed);
+    for (const dropped of ['202-555', 'Fixture Building', 'contact', '1960-02-02', 'appointment']) {
+      expect(text).not.toContain(dropped);
+    }
+  });
+
+  it('a file that is not a list of members does not parse', () => {
+    expect(parsePastCongress('id: Z000001\n')).toEqual({ ok: false });
+    expect(parsePastCongress('- [unclosed\n')).toEqual({ ok: false });
+  });
+});
+
+describe('pastTerms', () => {
+  it("a current member's runs before the current one are past; the current run is not", async () => {
+    const parsed = parseCongressTerms(await historyFixture('zz-legislators-current.yaml'));
+    if (!parsed.ok) throw new Error('the fixture does not parse');
+    const byId = new Map(parsed.members.map((m) => [m.bioguide, m]));
+    const mover = byId.get('Z000201');
+    const senator = byId.get('Z000001');
+    if (mover === undefined || senator === undefined) throw new Error('missing fixture member');
+    // Moved from the House to the Senate in 2021: both House terms are past.
+    expect(pastTerms(mover, true).map((t) => [t.type, t.start, t.end])).toEqual([
+      ['rep', '2017-01-03', '2019-01-03'],
+      ['rep', '2019-01-03', '2021-01-03'],
+    ]);
+    // Two unbroken Senate terms: the current holding covers both.
+    expect(pastTerms(senator, true)).toEqual([]);
+  });
+
+  it('an earlier run in the same seat, broken by a gap, is past; one ended before the floor is not', () => {
+    const term = (start: string, end: string) => ({
+      type: 'rep' as const,
+      start,
+      end,
+      state: 'ZZ',
+      district: 3,
+      senateClass: null,
+    });
+    const member: CongressMember = {
+      bioguide: 'Z000301',
+      terms: [
+        term('2013-01-03', '2015-01-03'),
+        term('2015-01-06', '2017-01-03'),
+        term('2017-01-03', '2019-01-03'),
+        term('2023-01-03', '2025-01-03'),
+        term('2025-01-03', '2027-01-03'),
+      ],
+    };
+    expect(pastTerms(member, true).map((t) => t.start)).toEqual(['2015-01-06', '2017-01-03']);
+    // A member of the historical file holds nothing today: every term since the floor is past.
+    expect(pastTerms(member, false).map((t) => t.start)).toEqual([
+      '2015-01-06',
+      '2017-01-03',
+      '2023-01-03',
+      '2025-01-03',
+    ]);
+    expect(PAST_TERMS_FROM).toBe('2017-01-03');
+  });
+});
+
+describe('loadPastCongress', () => {
+  it('downloads legislators-historical.yaml once per run under the run date', async () => {
+    const bucket = createMemoryBucket();
+    const text = await historyFixture('zz-legislators-historical.yaml');
+    const fetcher = scriptFetcher(bucket, (req) =>
+      req.url === LEGISLATORS_HISTORICAL_URL ? { body: text, contentType: 'text/yaml' } : undefined,
+    );
+    const ctx = s09Context(bucket, fetcher);
+    const loaded = await loadPastCongress(ctx);
+    expect(loaded.key).toBe(
+      `datasets/${CONGRESS_TERMS_DATASET}/2026-11-26/legislators-historical.yaml`,
+    );
+    expect([...loaded.members.keys()]).toEqual(['Z000101', 'Z000103', 'Z000105']);
+    expect(loaded.invalid).toBe(1);
+    await loadPastCongress(ctx);
+    expect(fetcher.requests.map((r) => r.req.url)).toEqual([LEGISLATORS_HISTORICAL_URL]);
+  });
+
+  it('a refused download is unavailable and an unreadable file is refused', async () => {
+    const refused = createMemoryBucket();
+    await expect(
+      loadPastCongress(
+        s09Context(
+          refused,
+          scriptFetcher(refused, () => ({ kind: 'disallowed', reason: 'blocked_host' })),
+        ),
+      ),
+    ).rejects.toBeInstanceOf(DatasetUnavailableError);
+    const broken = createMemoryBucket();
+    await expect(
+      loadPastCongress(
         s09Context(
           broken,
           scriptFetcher(broken, () => ({ body: 'id: Z000001\n', contentType: 'text/yaml' })),

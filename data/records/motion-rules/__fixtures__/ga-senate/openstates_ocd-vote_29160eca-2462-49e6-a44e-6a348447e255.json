@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-07 07:26:39.033453+00",
+      "2026-11-19 09:56:39.450534+00",
+      "{}",
+      "ocd-vote/29160eca-2462-49e6-a44e-6a348447e255",
+      "Senate Vote #190 - 2025-2026 Regular Session",
+      "ADOPTION OF THE AMENDMENT BY THE SEN FROM THE 14TH AS AMENDED",
+      "{amendment}",
+      "2025-03-06",
+      "fail",
+      "ocd-bill/aebb0ed0-1d93-4cb3-a425-e2999663c7dd",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "SB 291 in 2025_26#2025-03-06#Senate Vote #190 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e1aa82bb-3625-4ae5-af9e-1b0b0dae0dd8",
+        "yes",
+        "24",
+        "ocd-vote/29160eca-2462-49e6-a44e-6a348447e255"
+      ],
+      [
+        "900a7999-2d00-4f1d-b56b-5ea6a6fbf812",
+        "no",
+        "32",
+        "ocd-vote/29160eca-2462-49e6-a44e-6a348447e255"
+      ],
+      [
+        "eeeaa4ab-5212-4fa3-a0e0-d16f586ee01c",
+        "other",
+        "0",
+        "ocd-vote/29160eca-2462-49e6-a44e-6a348447e255"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-27 07:00:06.885397+00",
+      "2026-11-19 08:49:26.523848+00",
+      "{\"guid\": 70916}",
+      "ocd-bill/aebb0ed0-1d93-4cb3-a425-e2999663c7dd",
+      "SB 291",
+      "Special License Plates; establish an \"America First\" specialty license plate",
+      "{bill}",
+      "{\"MOTOR VEHICLES AND TRAFFIC\"}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-02-26",
+      "2026-01-01",
+      "Effective Date",
+      "2025-04-02",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 301\", \"effective\": null, \"publication\": \"Acts of Georgia, 2025\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "37438e38-b39f-4782-84a0-5f31b0963b29",
+        "SB 291/AP*",
+        "",
+        "ocd-bill/aebb0ed0-1d93-4cb3-a425-e2999663c7dd",
+        "{\"_version_id\": 11, \"_internal_document_id\": 239537}",
+        ""
+      ],
+      [
+        "5458e8b0-837a-41f3-a97e-dede9b9ffe45",
+        "LC 39 4743S/hss",
+        "",
+        "ocd-bill/aebb0ed0-1d93-4cb3-a425-e2999663c7dd",
+        "{\"_version_id\": 9, \"_internal_document_id\": 235954}",
+        ""
+      ],
+      [
+        "8ed8e605-a1c5-4afa-918b-5a4b818a1ca3",
+        "As Passed Senate",
+        "",
+        "ocd-bill/aebb0ed0-1d93-4cb3-a425-e2999663c7dd",
+        "{\"_version_id\": 7, \"_internal_document_id\": 235562}",
+        ""
+      ],
+      [
+        "749735db-e508-46ac-8004-30654d8c4be8",
+        "Committee sub LC 39 4711S",
+        "",
+        "ocd-bill/aebb0ed0-1d93-4cb3-a425-e2999663c7dd",
+        "{\"_version_id\": 6, \"_internal_document_id\": 234760}",
+        ""
+      ],
+      [
+        "89a5748a-f6b2-45ff-aae3-e5b7a2c9173d",
+        "Floor Amend 1",
+        "",
+        "ocd-bill/aebb0ed0-1d93-4cb3-a425-e2999663c7dd",
+        "{\"_version_id\": 4, \"_internal_document_id\": 235560}",
+        ""
+      ],
+      [
+        "6a607ca9-7177-4dae-a549-2b71863ce687",
+        "Floor Amend 1A",
+        "",
+        "ocd-bill/aebb0ed0-1d93-4cb3-a425-e2999663c7dd",
+        "{\"_version_id\": 3, \"_internal_document_id\": 235561}",
+        ""
+      ],
+      [
+        "361e854e-0a59-4455-a1ac-8686bf0fdf6f",
+        "As Introduced LC 39 4643",
+        "",
+        "ocd-bill/aebb0ed0-1d93-4cb3-a425-e2999663c7dd",
+        "{\"_version_id\": 2, \"_internal_document_id\": 234217}",
+        ""
+      ]
+    ]
+  }
+}

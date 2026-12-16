@@ -1,0 +1,348 @@
+import type { Db } from '@citizenrun/db';
+import {
+  FIXTURE_BREAKDOWN_URL,
+  insertDonorCategory,
+  insertMoneyCategoryBreakdown,
+  insertMoneyScope,
+  insertStateLobbyingRow,
+} from '@citizenrun/db/testing';
+import { PersonMoneySchema, StateLobbyingLineSchema } from '@citizenrun/shared';
+import { findForbiddenKeys } from '@citizenrun/shared/record';
+import type { StateLobbyingLine } from '@citizenrun/shared';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createTestApp } from '../../testing/app.ts';
+import type { TestApp } from '../../testing/app.ts';
+import { resetRecordContextCache, resolveRecordContext } from '../records/context.ts';
+import { personLobbyingLines } from './lobbying.ts';
+import { buildPersonMoney } from './person-money.ts';
+import type { FundingReadContext } from './rows.ts';
+import { earlyInMinute, expectEnvelope, keysOf, okBody } from './testing/routes.ts';
+import {
+  insertFederalScope,
+  insertFundedPerson,
+  insertOfficial,
+  turnFundingOn,
+} from './testing/worked-examples.ts';
+
+// E-FND-01's `lobbying` (D-942): an official's state lobbying lines in a loaded state scope. Fixture
+// rows in the made-up scope ZZ, employers `Fixture Employer <n>`; no real lobbying record.
+
+const STATE = 'ZZ';
+const HOSTS = ['data.example.test'];
+const SPELLING_MARKER = 'ZQXLOBBYISTMARKER';
+const LINE_KEYS = [
+  'key',
+  'kind',
+  'year',
+  'employerName',
+  'roleText',
+  'benefitKind',
+  'amountCents',
+  'amountText',
+  'sourceUrl',
+  'checkedAt',
+];
+
+let testApp: TestApp;
+
+beforeEach(async () => {
+  testApp = await createTestApp();
+  earlyInMinute(testApp);
+  await insertFederalScope(testApp.deps.db);
+});
+
+async function loadStateScope(db: Db): Promise<void> {
+  await insertMoneyScope(db, {
+    scope: STATE,
+    windowRule: 'latest_campaign',
+    ruleM: null,
+    officialHosts: HOSTS,
+    stateSiteUrl: 'https://data.example.test/search',
+    cycles: [2025],
+    currentCycle: 2025,
+  });
+}
+
+async function readContext(): Promise<FundingReadContext> {
+  resetRecordContextCache();
+  const record = await resolveRecordContext(testApp.deps, testApp.deps.clock.now());
+  return { ...record, log: testApp.deps.logger };
+}
+
+async function official(slug = 'fixture-legislator') {
+  return (await insertOfficial(testApp.deps.db, 'Fixture Legislator', slug)).person;
+}
+
+async function linesOf(personId: string, scope = STATE): Promise<StateLobbyingLine[]> {
+  const lines = await personLobbyingLines(testApp.deps.db, await readContext(), personId, scope);
+  return lines.map((l) => StateLobbyingLineSchema.parse(l));
+}
+
+describe("a person's state lobbying lines", () => {
+  it("a state scope sends the person's lobbying lines newest year first", async () => {
+    const db = testApp.deps.db;
+    await loadStateScope(db);
+    await turnFundingOn(testApp);
+    const person = await official();
+    const other = await official('fixture-other');
+    await insertStateLobbyingRow(db, {
+      personId: person.id,
+      sourceKey: 'lobby:ZZ:zz-fixture:b-2023',
+      year: 2023,
+    });
+    await insertStateLobbyingRow(db, {
+      personId: person.id,
+      sourceKey: 'lobby:ZZ:zz-fixture:c-2025',
+      year: 2025,
+      kind: 'official_benefit',
+      benefitKind: 'travel',
+      officialRoleText: 'State Senator',
+      amountCents: null,
+      amountText: 'Travel and lodging',
+    });
+    await insertStateLobbyingRow(db, {
+      personId: person.id,
+      sourceKey: 'lobby:ZZ:zz-fixture:a-2025',
+      year: 2025,
+    });
+    await insertStateLobbyingRow(db, { personId: other.id, sourceKey: 'lobby:ZZ:zz-fixture:o' });
+    await insertStateLobbyingRow(db, { sourceKey: 'lobby:ZZ:zz-fixture:employer' });
+
+    const lines = await linesOf(person.id);
+    expect(lines.map((l) => l.key)).toEqual([
+      'lobby:ZZ:zz-fixture:a-2025',
+      'lobby:ZZ:zz-fixture:c-2025',
+      'lobby:ZZ:zz-fixture:b-2023',
+    ]);
+    expect(lines[1]).toEqual({
+      key: 'lobby:ZZ:zz-fixture:c-2025',
+      kind: 'official_benefit',
+      year: 2025,
+      employerName: expect.stringMatching(/^Fixture Employer \d+$/) as unknown,
+      roleText: 'State Senator',
+      benefitKind: 'travel',
+      amountCents: null,
+      amountText: 'Travel and lodging',
+      sourceUrl: 'https://data.example.test/resource/zz-fixture.json',
+      checkedAt: expect.stringMatching(/Z$/) as unknown,
+    });
+    expect(lines[0]).toMatchObject({ amountCents: 500_000, amountText: '$5,000' });
+  });
+
+  it('federal sends an empty list', async () => {
+    const db = testApp.deps.db;
+    await loadStateScope(db);
+    await turnFundingOn(testApp);
+    const uncovered = await official();
+    const funded = await insertFundedPerson(db, {
+      name: 'Fixture Funded',
+      slug: 'fixture-funded',
+      campaign: {
+        fecId: 'C99020001',
+        name: 'FIXTURE FUNDED FOR CONGRESS',
+        candidateId: 'H9ZZ02001',
+        group: 'house',
+      },
+    });
+    for (const person of [uncovered, funded.person]) {
+      await insertStateLobbyingRow(db, { personId: person.id });
+      expect(await linesOf(person.id, 'federal')).toEqual([]);
+      const money = PersonMoneySchema.parse(
+        await okBody(await testApp.request.get(`/v1/people/${person.id}/money`)),
+      );
+      expect(money.scope).toBe('federal');
+      expect(money.lobbying).toEqual([]);
+    }
+    const built = await buildPersonMoney(db, await readContext(), funded.person.id, {});
+    expect(built === 'not_found' ? null : built.coverage).toBe('covered');
+    expect(built === 'not_found' ? null : built.lobbying).toEqual([]);
+  });
+
+  it('a state without a loaded money scope sends nothing for that state (404 as today)', async () => {
+    const db = testApp.deps.db;
+    await turnFundingOn(testApp);
+    const person = await official();
+    await insertStateLobbyingRow(db, { personId: person.id });
+
+    expect(await linesOf(person.id)).toEqual([]);
+    await expectEnvelope(
+      await testApp.request.get(`/v1/people/${person.id}/money?scope=${STATE}`),
+      'not_found',
+    );
+  });
+
+  it('a loaded state scope sends nothing while funding is off', async () => {
+    const db = testApp.deps.db;
+    await loadStateScope(db);
+    const person = await official();
+    await insertStateLobbyingRow(db, { personId: person.id });
+    expect(await linesOf(person.id)).toEqual([]);
+  });
+
+  it('no line carries a vote key or a lobbyist marker', async () => {
+    const db = testApp.deps.db;
+    await loadStateScope(db);
+    await turnFundingOn(testApp);
+    const person = await official();
+    await insertStateLobbyingRow(db, {
+      personId: person.id,
+      employerDisplayName: 'Fixture Employer Reviewed',
+      employerNamesAsFiled: [`${SPELLING_MARKER} AND ASSOCIATES`, 'FIXTURE EMPLOYER REVIEWED'],
+    });
+
+    const lines = await linesOf(person.id);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.employerName).toBe('Fixture Employer Reviewed');
+    expect(JSON.stringify(lines).toUpperCase()).not.toContain(SPELLING_MARKER);
+    expect([...keysOf(lines)].sort()).toEqual([...LINE_KEYS].sort());
+    expect([...keysOf(lines)].filter((k) => /vote|roll|position|label|claim/i.test(k))).toEqual([]);
+    expect(findForbiddenKeys(lines)).toEqual([]);
+  });
+
+  it('a line whose link fails is left out and logged with its key only', async () => {
+    const db = testApp.deps.db;
+    await loadStateScope(db);
+    await turnFundingOn(testApp);
+    const person = await official();
+    await insertStateLobbyingRow(db, {
+      personId: person.id,
+      sourceKey: 'lobby:ZZ:zz-fixture:kept',
+    });
+    await insertStateLobbyingRow(db, {
+      personId: person.id,
+      sourceKey: 'lobby:ZZ:zz-fixture:elsewhere',
+      sourceUrl: 'https://elsewhere.example.org/resource/zz-fixture.json',
+    });
+
+    expect((await linesOf(person.id)).map((l) => l.key)).toEqual(['lobby:ZZ:zz-fixture:kept']);
+    const logged = testApp.logs.filter((l) => l.parsed['event'] === 'funding.link_invalid');
+    expect(logged.map((l) => l.parsed['key'])).toEqual(['lobby:ZZ:zz-fixture:elsewhere']);
+    for (const line of logged) {
+      expect(line.raw).not.toContain('elsewhere.example.org');
+    }
+  });
+});
+
+describe("a period's sources", () => {
+  const CAMPAIGN = {
+    fecId: 'C99040001',
+    name: 'FIXTURE SOURCES FOR CONGRESS',
+    candidateId: 'H9ZZ04001',
+    group: 'house',
+  };
+
+  async function moneyOf(personId: string) {
+    return PersonMoneySchema.parse(
+      await okBody(await testApp.request.get(`/v1/people/${personId}/money`)),
+    );
+  }
+
+  it('a period carries sources under the same visibility', async () => {
+    const db = testApp.deps.db;
+    const industry = await insertDonorCategory(db, { code: 'naics-11', sort: 10 });
+    const group = await insertDonorCategory(db, {
+      code: 'ig-labor',
+      kind: 'interest_group',
+      sort: 20,
+    });
+    const funded = await insertFundedPerson(db, {
+      name: 'Fixture Sources',
+      slug: 'fixture-sources',
+      campaign: CAMPAIGN,
+    });
+    const person = { id: funded.person.id, sourceKey: funded.person.sourceKey };
+    await insertMoneyCategoryBreakdown(db, { person });
+    await insertMoneyCategoryBreakdown(db, {
+      person,
+      givers: 'committees',
+      baseCents: 4_000,
+      lines: [
+        { code: 'naics-11', cents: 1_000 },
+        { code: 'ig-labor', cents: 3_000 },
+      ],
+      smallerCents: null,
+      notClassifiedCents: 0,
+      agreement: 'agrees',
+      secondSourceCents: 4_010,
+    });
+    await insertMoneyCategoryBreakdown(db, { person, cycle: 2024 });
+    await insertMoneyCategoryBreakdown(db, { person, scope: STATE });
+
+    // Funding off: nothing is sent.
+    await expectEnvelope(await testApp.request.get(`/v1/people/${person.id}/money`), 'not_found');
+
+    await turnFundingOn(testApp);
+    const money = await moneyOf(person.id);
+    expect(money.periods.map((p) => p.cycle)).toEqual([2026]);
+    expect(money.periods[0]?.sources).toEqual({
+      individuals: {
+        givers: 'individuals',
+        baseCents: 1_250,
+        lines: [
+          { code: 'naics-11', kind: 'industry', name: industry.name, cents: 900, shareBp: 7200 },
+        ],
+        smallerCents: 350,
+        smallerIncludesNotClassified: false,
+        notClassifiedCents: 0,
+        classifiedShareBp: 10_000,
+        agreement: 'no_second_source',
+        secondSourceCents: null,
+      },
+      individualsWithheld: null,
+      committees: {
+        givers: 'committees',
+        baseCents: 4_000,
+        lines: [
+          { code: 'naics-11', kind: 'industry', name: industry.name, cents: 1_000, shareBp: 2500 },
+          {
+            code: 'ig-labor',
+            kind: 'interest_group',
+            name: group.name,
+            cents: 3_000,
+            shareBp: 7500,
+          },
+        ],
+        smallerCents: null,
+        smallerIncludesNotClassified: false,
+        notClassifiedCents: 0,
+        classifiedShareBp: 10_000,
+        agreement: 'agrees',
+        secondSourceCents: 4_010,
+      },
+      schemeVersion: 'fixture-1',
+      sourceUrl: FIXTURE_BREAKDOWN_URL,
+      checkedAt: expect.stringMatching(/Z$/) as unknown,
+    });
+    expect(findForbiddenKeys(money)).toEqual([]);
+  });
+
+  it('a period with no breakdown sends null, and a withheld one sends no amount', async () => {
+    const db = testApp.deps.db;
+    await insertDonorCategory(db, { code: 'naics-11', sort: 10 });
+    await turnFundingOn(testApp);
+    const plain = await insertFundedPerson(db, {
+      name: 'Fixture Plain',
+      slug: 'fixture-plain',
+      campaign: CAMPAIGN,
+    });
+    expect((await moneyOf(plain.person.id)).periods[0]?.sources).toBeNull();
+
+    const few = await insertFundedPerson(db, {
+      name: 'Fixture Few',
+      slug: 'fixture-few',
+      campaign: { ...CAMPAIGN, fecId: 'C99040002', candidateId: 'H9ZZ04002' },
+    });
+    await insertMoneyCategoryBreakdown(db, {
+      person: { id: few.person.id, sourceKey: few.person.sourceKey },
+      withheld: 'few_contributors',
+      baseCents: null,
+      lines: [],
+      smallerCents: null,
+      notClassifiedCents: null,
+    });
+    const sources = (await moneyOf(few.person.id)).periods[0]?.sources;
+    expect(sources?.individuals).toBeNull();
+    expect(sources?.individualsWithheld).toBe('few_contributors');
+    expect(sources?.committees).toBeNull();
+  });
+});
