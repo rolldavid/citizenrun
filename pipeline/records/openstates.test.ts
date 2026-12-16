@@ -28,6 +28,7 @@ import {
   readStateDumpRows,
 } from './openstates.ts';
 import { sha256Of } from './openstates-build.ts';
+import { textToLabel } from './versions.ts';
 import {
   FIXTURE_BODIES,
   excerptDump,
@@ -735,6 +736,27 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
     expect(rollCalls.find((r) => r.measure_key === `openstates:${HB562}`)?.version_key).toBe(
       version?.source_key,
     );
+  });
+
+  it('writes a mixed version with embedded COPY controls without changing the source text', async () => {
+    const evidence = 'The prior appropriation is rescinded.';
+    const { ctx, excerpts } = await run({
+      method: { ...selecting(HB562), textToLabel },
+      mutate: (tables) => {
+        const bills = excerptOf(tables, 'opencivicdata_searchablebill');
+        setField(
+          bills,
+          has(bills, 'bill_id', HB562),
+          'raw_text',
+          'Section 1\\t' + evidence + '\\rNext section',
+        );
+      },
+    });
+    const raw = rawTextOf(excerpts, HB562);
+    expect(raw).toBe('Section 1\t' + evidence + '\rNext section');
+    const [version] = await rows(ctx, 'NC', 'measure_versions', RecordsVersionRowSchema);
+    expect(version?.text_sha256).toBe(sha256Of(raw));
+    expect(version?.code_half).toEqual({ mixed: true, quote: evidence });
   });
 
   it('title version when no text', async () => {

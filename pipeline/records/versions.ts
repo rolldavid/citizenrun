@@ -483,17 +483,43 @@ function sha256Text(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
-/** The first line of `text` that makes the code half mixed, trimmed and cut to 600 characters. */
+/**
+ * A verbatim span around the signal. The version row's text(600) counts UTF-16 units
+ * and forbids C0 controls and DEL. Stop at those boundaries instead of joining words
+ * across them or rewriting the source that the unit hash covers.
+ */
+function quoteAt(line: string, signal: number): string | null {
+  const printable = (index: number) => {
+    const code = line.charCodeAt(index);
+    return code > 0x1f && code !== 0x7f;
+  };
+  let start = signal;
+  let end = signal;
+  while (start > 0 && signal - start < QUOTE_MAX && printable(start - 1)) start -= 1;
+  while (end < line.length && end - signal < QUOTE_MAX && printable(end)) end += 1;
+  if (end - start > QUOTE_MAX) {
+    // Keep context on both sides of a late match, without cutting a surrogate pair.
+    start = Math.max(start, Math.min(signal - QUOTE_MAX / 2, end - QUOTE_MAX));
+    end = start + QUOTE_MAX;
+  }
+  const first = line.charCodeAt(start);
+  const last = line.charCodeAt(end - 1);
+  if (first >= 0xdc00 && first <= 0xdfff) start += 1;
+  if (last >= 0xd800 && last <= 0xdbff) end -= 1;
+  return line.slice(start, end).trim() || null;
+}
+
+/** The first matching line, keeping the actual marker even on a long dump line. */
 function firstMixedLine(text: string | null, summary: boolean): string | null {
   if (text === null) return null;
-  const lines = text.split('\n');
   const division = summary ? /\bdivision [a-z]{1,3}\b\s*[—–-]/iu : TEXT_DIVISION;
   const title = summary ? /\btitle [ivxlcdm]+\b\s*[—–-]/iu : TEXT_TITLE;
-  const found = lines.find(
-    (line) => division.test(line) || title.test(line) || RESCISSION.test(line),
-  );
-  if (found === undefined) return null;
-  return Array.from(found.trim()).slice(0, QUOTE_MAX).join('');
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    const match = RESCISSION.exec(line) ?? division.exec(line) ?? title.exec(line);
+    if (match) return quoteAt(line, match.index);
+  }
+  return null;
 }
 
 /** Rule 6's quote: the first matching line of the text, else of the summary or abstract. */
@@ -543,7 +569,7 @@ export function textToLabel(input: TextToLabelInput): TextToLabel {
     const quote =
       codeHalfQuote(summary, text) ??
       (label.basis === 'capped'
-        ? (label.parts.find((p) => p.heading !== null)?.heading ?? null)
+        ? quoteAt(label.parts.find((p) => p.heading !== null)?.heading ?? '', 0)
         : null);
     return {
       basis: label.basis,
