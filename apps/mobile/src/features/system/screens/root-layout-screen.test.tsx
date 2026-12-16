@@ -34,6 +34,12 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+// Exercise the shell with the real Home fixture synchronously, independent of route chunk timing.
+vi.mock(
+  '@/features/feed/screens/home-screen',
+  () => import('@/features/feed/screens/home-feed-screen'),
+);
+
 const FIXTURE_NAMES = [
   'rootStarting',
   'rootSignedOut',
@@ -185,7 +191,7 @@ describe('RootLayoutScreenView', () => {
     const shown = screen.getByTestId('feed.screen');
     expect(screen.getByRole('main').contains(shown)).toBe(true);
     expect(within(shown).getByTestId('feed.list')).toBeTruthy();
-    expect(within(shown).getAllByTestId('feed.office-card').length).toBeGreaterThan(0);
+    expect(within(shown).getAllByTestId('feed.item').length).toBeGreaterThan(0);
     expect(within(shown).getAllByText(HOME_REASON).length).toBeGreaterThan(0);
   });
 
@@ -264,7 +270,7 @@ describe('RootLayoutScreenView', () => {
       ]);
       // Home's cards are drawn under it, and none of their links can be reached.
       const hidden = screen.getByTestId('feed.screen');
-      expect(within(hidden).getAllByTestId('feed.office-card').length).toBeGreaterThan(0);
+      expect(within(hidden).getAllByTestId('feed.item').length).toBeGreaterThan(0);
       expect(within(hidden).queryAllByRole('link')).toHaveLength(0);
       expect(within(hidden).queryAllByRole('button')).toHaveLength(0);
     }
@@ -298,7 +304,7 @@ describe('RootLayoutScreenView', () => {
     const home = screen.getByTestId('feed.screen');
     // Home is whole under the sheet: its list of office cards, each with its reason.
     expect(within(home).getByTestId('feed.list')).toBeTruthy();
-    expect(within(home).getAllByTestId('feed.office-card').length).toBeGreaterThan(0);
+    expect(within(home).getAllByTestId('feed.item').length).toBeGreaterThan(0);
     expect(within(home).getAllByText(HOME_REASON).length).toBeGreaterThan(0);
     // The stack keeps its place and its chrome: the sheet is modal by itself.
     const stack = stackBox(home);

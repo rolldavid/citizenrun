@@ -64,6 +64,7 @@ export type ActionRowProps =
       kind: 'location';
       partTestIDs?: Partial<Record<'primary' | 'secondary', string>>;
       primaryLabel: string;
+      primaryDisabled?: boolean;
       onPrimary: () => void;
       secondaryLabel: string;
       onSecondary: () => void;
@@ -516,6 +517,7 @@ function SingleAction({ label, onPress, href, testID }: SingleRowProps): JSX.Ele
 function LocationActions({
   partTestIDs,
   primaryLabel,
+  primaryDisabled = false,
   onPrimary,
   secondaryLabel,
   onSecondary,
@@ -528,6 +530,7 @@ function LocationActions({
         <Button
           variant="primary"
           label={primaryLabel}
+          disabled={primaryDisabled}
           fullWidth={true}
           onPress={onPrimary}
           testID={partTestIDs?.primary ?? `${testID}-primary`}

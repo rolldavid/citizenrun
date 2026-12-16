@@ -1,5 +1,6 @@
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode, FeedItem, OfficeSummary } from '@citizenrun/shared';
+import { onlineManager } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -92,6 +93,7 @@ export function useHomeViewModel(): HomeViewModel {
   const [blockedUserIds, setBlockedUserIds] = useState<ReadonlySet<string>>(NO_BLOCKED);
   const [whyItemId, setWhyItemId] = useState<string | null>(null);
   const [openMenuItemId, setOpenMenuItemId] = useState<string | null>(null);
+  const [shareItemId, setShareItemId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<DeleteState | null>(null);
   const [deletedPostIds, setDeletedPostIds] = useState<ReadonlySet<string>>(NO_DELETED);
   const [toast, setToast] = useState<HomeToast | null>(null);
@@ -132,6 +134,10 @@ export function useHomeViewModel(): HomeViewModel {
   const { showsRightColumn } = useBreakpoint();
   const upload = usePostUpload();
   const own = useOwnRecentPosts();
+  const onRefresh = useCallback(() => {
+    pullRefresh();
+    for (const source of own.sources) void source.refetch();
+  }, [pullRefresh, own.sources]);
 
   // 5. The items and the map the callbacks look them up in.
   const flat = useMemo(() => flattenFeed(pages), [pages]);
@@ -139,18 +145,18 @@ export function useHomeViewModel(): HomeViewModel {
 
   // 9. Opening an item: its open event and the feed origin; the link navigates.
   const open = useCallback(
-    (item: FeedItem, pageOfficeId: string | null) => {
+    (item: FeedItem, pageOfficeId: string | null, destination?: string) => {
       const action = openActionFor(item, pageOfficeId);
       if (action === null) return;
       if (action.reportOpen) record(item, pageOfficeId, 'open');
-      rememberFeedOrigin(action.origin, action.path);
+      rememberFeedOrigin(action.origin, destination ?? action.path);
     },
     [record],
   );
   const onOpenItem = useCallback(
-    (itemId: string, pageOfficeId: string | null) => {
+    (itemId: string, pageOfficeId: string | null, destination?: string) => {
       const item = byId.get(itemId);
-      if (item !== undefined) open(item, pageOfficeId);
+      if (item !== undefined) open(item, pageOfficeId, destination);
     },
     [byId, open],
   );
@@ -177,6 +183,7 @@ export function useHomeViewModel(): HomeViewModel {
     (item: FeedItem) => {
       setOpenMenuItemId(null);
       setWhyItemId(null);
+      if (!onlineManager.isOnline()) return;
       void sendHide({
         snapshotId: item.snapshotId,
         position: item.position,
@@ -191,11 +198,12 @@ export function useHomeViewModel(): HomeViewModel {
   // 12. Delete (E-POST-03).
   const askDelete = useCallback((postId: string, itemKey: string | null) => {
     setOpenMenuItemId(null);
+    if (!onlineManager.isOnline()) return;
     setDeleting({ postId, status: 'idle', errorCode: null, itemKey });
   }, []);
   const { send: sendDelete } = deleteFeedPost;
   const onConfirmDelete = useCallback(() => {
-    if (deleting === null || deleting.status === 'sending') return;
+    if (!onlineManager.isOnline() || deleting === null || deleting.status === 'sending') return;
     const { postId, itemKey } = deleting;
     setDeleting({ ...deleting, status: 'sending', errorCode: null });
     void sendDelete(postId, itemKey).then((result) => {
@@ -216,6 +224,7 @@ export function useHomeViewModel(): HomeViewModel {
   const removeTag = useCallback(
     (postId: string) => {
       setOpenMenuItemId(null);
+      if (!onlineManager.isOnline()) return;
       void sendRemoveTag(postId, viewerId).then((result) => {
         if (!result.ok) showToast(toastForError(result.code));
       });
@@ -228,6 +237,7 @@ export function useHomeViewModel(): HomeViewModel {
   const shareItem = useCallback(
     (target: ShareTarget, item: FeedItem | null) => {
       setOpenMenuItemId(null);
+      setShareItemId(item?.id ?? (target.kind === 'post' ? 'own:' + target.post.id : null));
       const feedOrigin = item === null ? null : originFor(item, null);
       if (target.kind === 'office') {
         const office = target.office;
@@ -275,7 +285,7 @@ export function useHomeViewModel(): HomeViewModel {
   // 20. The prompt cards' device location; its success asks for a new snapshot (D-616).
   const { run: runLocation } = feedLocation;
   const onUseDevice = useCallback(() => {
-    if (!pending.start('locating')) return;
+    if (!onlineManager.isOnline() || !pending.start('locating')) return;
 
     setLocationFailure(null);
     void runLocation(setLocationStatus).then((outcome) => {
@@ -453,10 +463,12 @@ export function useHomeViewModel(): HomeViewModel {
   const data = useMemo<HomeData>(
     () => ({
       kind: 'feed',
+      snapshotId: first?.snapshotId ?? null,
       items,
       listStatus,
       endOfFeed,
       staleSnapshot,
+      shareItemId,
       viewerIssueIds,
       // The messages badge is hidden until counts are available.
       unreadMessages: 0,
@@ -467,7 +479,7 @@ export function useHomeViewModel(): HomeViewModel {
       report,
       block,
       shareMenu: share.vm,
-      onRefresh: feed.pullRefresh,
+      onRefresh,
       onEndReached: fetchNext,
       onRetryMore: retryNext,
       onVisibleChange,
@@ -490,6 +502,7 @@ export function useHomeViewModel(): HomeViewModel {
       listStatus,
       endOfFeed,
       staleSnapshot,
+      shareItemId,
       viewerIssueIds,
       muted,
       why,
@@ -497,7 +510,8 @@ export function useHomeViewModel(): HomeViewModel {
       report,
       block,
       share.vm,
-      feed.pullRefresh,
+      first?.snapshotId,
+      onRefresh,
       fetchNext,
       retryNext,
       onVisibleChange,

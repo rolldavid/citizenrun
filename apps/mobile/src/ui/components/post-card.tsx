@@ -9,7 +9,7 @@ import { ActionRow } from './action-row';
 import type { ActionRowProps } from './action-row';
 import { Avatar } from './avatar';
 import { CardShell } from './card-shell';
-import { Link } from './link';
+import { Pressable } from './pressable';
 import { LinkifiedText } from './linkified-text';
 import { ListRow } from './list-row';
 import { OfficeTile } from './office-tile';
@@ -31,6 +31,7 @@ export type PostCardProps = {
   href: string | null;
   /** Called when the box or the author's header link is activated, before either is followed. */
   onOpen?: () => void;
+  onOpenAuthor?: () => void;
   /** Null while the post is processing: no action row is drawn (D-642). */
   actions: Extract<ActionRowProps, { kind: 'post' }> | null;
   caption: string | null;
@@ -109,6 +110,7 @@ export function PostCard({
   media,
   href,
   onOpen,
+  onOpenAuthor,
   actions,
   caption,
   captionLines,
@@ -159,6 +161,7 @@ export function PostCard({
         ),
         title: author.name ?? handle,
         titleHref: author.href,
+        ...(onOpenAuthor === undefined ? {} : { onOpenTitle: onOpenAuthor }),
         subtitle,
         onOpenMenu,
       }}
@@ -222,14 +225,17 @@ export function PostCard({
               {href === null ? (
                 comments
               ) : (
-                <Link
-                  variant="bare"
+                <Pressable
+                  role="link"
+                  feedback="none"
+                  hover="none"
+                  {...(onOpen === undefined ? {} : { onPress: onOpen })}
                   href={href}
                   label={commentsLabel ?? ''}
                   testID={`${testID}-comments`}
                 >
                   {comments}
-                </Link>
+                </Pressable>
               )}
               <Text role="caption" tone="secondary">
                 {DOT}

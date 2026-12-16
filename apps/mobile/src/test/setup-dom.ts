@@ -43,6 +43,7 @@ vi.mock('expo-router', async () => {
   const { routerModule } = await import('./router-mock');
   return {
     Link: TestLink,
+    useRouter: () => routerModule.router,
     useIsFocused: useTestIsFocused,
     useNavigation: useTestNavigation,
     useFocusEffect: (effect: Parameters<typeof routerModule.useFocusEffect>[0]): void => {

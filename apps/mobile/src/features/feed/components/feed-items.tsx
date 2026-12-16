@@ -117,6 +117,7 @@ export function Suggestions({
 }
 type Props = {
   row: Row;
+  offline: boolean;
   data: HomeData;
   canPlay: boolean;
   t: TFunction;
@@ -173,6 +174,7 @@ function PostMedia({
 
 export function FeedItemView({
   row,
+  offline,
   data,
   canPlay,
   t,
@@ -200,6 +202,9 @@ export function FeedItemView({
       <PostCard
         {...props}
         onOpen={onOpen}
+        onOpenAuthor={() => {
+          if (row.kind === 'post') data.onOpenItem(key, null, row.post.authorHref);
+        }}
         repost={repost ? { text: repostHeaderLine(repost, t), testID: 'feed.repost-header' } : null}
         note={
           repost?.repostCount === 1 && first?.note
@@ -223,8 +228,12 @@ export function FeedItemView({
         testID="feed.item"
         actions={{
           kind: 'location',
-          primaryLabel:
-            row.device.status === 'idle' ? t('feed:prompt.useDevice') : t('feed:prompt.locating'),
+          primaryDisabled: offline || row.device.status !== 'idle',
+          primaryLabel: offline
+            ? t('common:states.offlineAction')
+            : row.device.status === 'idle'
+              ? t('feed:prompt.useDevice')
+              : t('feed:prompt.locating'),
           onPrimary: row.onUseDevice,
           secondaryLabel: t('feed:prompt.typeAddress'),
           onSecondary: () => {

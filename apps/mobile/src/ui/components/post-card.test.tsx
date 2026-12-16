@@ -617,11 +617,23 @@ describe('PostCard', () => {
     fireEvent.click(screen.getByTestId('gallery.post-card-photo-header'));
     expect(onOpen).toHaveBeenCalledTimes(2);
     expect(pressOrder).toEqual(['follow /u/dana.okafor']);
-    // The menu, the actions, the tagged office and the comments line open nothing of the item.
+    // The menu and tagged office do not open the post. View all comments does.
     fireEvent.click(screen.getByTestId('gallery.post-card-photo-menu'));
     fireEvent.click(screen.getByTestId('gallery.post-card-photo-office'));
-    fireEvent.click(screen.getByTestId('gallery.post-card-photo-comments'));
     expect(onOpen).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByTestId('gallery.post-card-photo-comments'));
+    expect(onOpen).toHaveBeenCalledTimes(3);
+  });
+
+  it('uses the author destination independently of the post and comments', () => {
+    const onOpen = vi.fn();
+    const onOpenAuthor = vi.fn();
+    draw({ ...STATES.photo, onOpen, onOpenAuthor });
+    fireEvent.click(screen.getByTestId('gallery.post-card-photo-header'));
+    expect(onOpenAuthor).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('gallery.post-card-photo-comments'));
+    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
   it('one press opens the post', () => {

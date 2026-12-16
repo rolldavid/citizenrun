@@ -834,12 +834,15 @@ describe('List', () => {
     expect(flash.scrollToOffset).not.toHaveBeenCalled();
   });
 
-  it('reports the keys of the items in view at the threshold of the video module', () => {
+  it('reports half-visible items immediately without changing video activation', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
     const onVisibleChange = vi.fn();
     draw(<List<Row> {...STATES.ready} onVisibleChange={onVisibleChange} />);
-    expect(handed().viewabilityConfig).toEqual({ itemVisiblePercentThreshold: 60 });
+    expect(handed().viewabilityConfig).toEqual({
+      itemVisiblePercentThreshold: 50,
+      minimumViewTime: 0,
+    });
     expect(video.visibleThreshold).toBe(60);
     const rows = STATES.ready.items;
     see(

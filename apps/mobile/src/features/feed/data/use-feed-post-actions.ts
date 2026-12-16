@@ -1,7 +1,7 @@
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode, FeedItem, PostView } from '@citizenrun/shared';
 import { useDeletePost, useRemoveMyTag } from '@citizenrun/shared/api';
-import { useQueryClient } from '@tanstack/react-query';
+import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { feedQueryKey, updateFeedItems } from '@/lib/optimistic-feed';
@@ -55,9 +55,10 @@ export function useDeleteFeedPost(): {
   send: (postId: string, itemKey: string | null) => Promise<PostActionResult>;
 } {
   const client = useQueryClient();
-  const { mutateAsync } = useDeletePost();
+  const { mutateAsync } = useDeletePost({ mutation: { networkMode: 'always', retry: false } });
   const send = useCallback(
     async (postId: string, itemKey: string | null): Promise<PostActionResult> => {
+      if (!onlineManager.isOnline()) return { ok: false, code: 'internal' };
       try {
         await mutateAsync({ id: postId });
       } catch (caught) {
@@ -81,9 +82,10 @@ export function useRemoveFeedTag(): {
   send: (postId: string, viewerId: string) => Promise<PostActionResult>;
 } {
   const client = useQueryClient();
-  const { mutateAsync } = useRemoveMyTag();
+  const { mutateAsync } = useRemoveMyTag({ mutation: { networkMode: 'always', retry: false } });
   const send = useCallback(
     async (postId: string, viewerId: string): Promise<PostActionResult> => {
+      if (!onlineManager.isOnline()) return { ok: false, code: 'internal' };
       try {
         await mutateAsync({ id: postId });
       } catch (caught) {

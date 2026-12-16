@@ -71,6 +71,7 @@ export type HomeViewModel = ViewState<{
   items: readonly HomeItem[]; // unknown FeedItem types are dropped by the builder
   listStatus: 'ready' | 'loadingMore' | 'moreFailed' | 'end';
   endOfFeed: boolean; // FeedPage.endOfFeed (R-005)
+  snapshotId: string | null;
   staleSnapshot: boolean; // snapshotCreatedAt is more than 24 hours old (D-179)
   viewerIssueIds: readonly string[];
   unreadMessages: number; // the compact app bar's badge
@@ -85,6 +86,7 @@ export type HomeViewModel = ViewState<{
   } | null;
   report: ReportFlow;
   block: BlockFlow;
+  shareItemId: string | null;
   shareMenu: ShareMenuViewModel; // the open share menu, or its closed state
   onRefresh: () => void; // pull-to-refresh, which sends refresh=1; its one other caller is a prompt card after E-ME-13 answers 200
   onEndReached: () => void;
@@ -106,7 +108,7 @@ export type HomeViewModel = ViewState<{
   onConfirmDelete: () => void; // E-POST-03
   onCancelDelete: () => void;
   onLoadNewer: () => void; // the first page with no cursor and no refresh (D-533): the stale-snapshot refetch and the pill
-  onOpenItem: (itemId: string, pageOfficeId: string | null) => void; // a press on an item's box or header title, before its link navigates
+  onOpenItem: (itemId: string, pageOfficeId: string | null, destination?: Href) => void; // a press on an item's box or header title, before its link navigates
 }>;
 
 export type HomeData = Extract<HomeViewModel, { status: 'ready' }>['data'];

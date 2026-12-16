@@ -17,6 +17,7 @@ import { SourcesSheet } from '@/ui/components/sources-sheet';
 import { showToast } from '@/ui/components/toast';
 import { presentSources } from '@/ui/present';
 import type { SourceEntry } from '@/ui/present';
+import { useOnReselect } from '@/ui/shells/reselect';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size } from '@/ui/tokens';
 import { FeedItemView, rowKey, rowVideo, useFeedCanvases } from '../components/feed-items';
@@ -101,8 +102,12 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
   const [atTop, setAtTop] = useState(true);
   const [scrollRequest, setScrollRequest] = useState(0);
   const requested = useRef<string | null>(null);
-  const snapshot = data.items[0]?.item.snapshotId ?? null;
+  const snapshot = data.snapshotId;
   const { staleSnapshot, onLoadNewer, toast } = data;
+  // Reselect scrolls the list, but must not acknowledge the new-posts pill by loading a page.
+  useOnReselect('home', () => {
+    if (staleSnapshot && !atTop) requested.current = snapshot;
+  });
   const lastToast = useRef<number | null>(null);
   useEffect(() => {
     if (toast !== null && toast.seq !== lastToast.current) {
@@ -111,11 +116,14 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
     }
   }, [toast, t]);
   useEffect(() => {
-    if (newSnapshotAction(staleSnapshot, atTop, requested.current === snapshot) === 'loadNow') {
+    if (
+      focused &&
+      newSnapshotAction(staleSnapshot, atTop, requested.current === snapshot) === 'loadNow'
+    ) {
       requested.current = snapshot;
       onLoadNewer();
     }
-  }, [atTop, staleSnapshot, snapshot, onLoadNewer]);
+  }, [atTop, focused, staleSnapshot, snapshot, onLoadNewer]);
   const rows = useMemo<readonly Row[]>(
     () => (data.ownNewPost ? [{ kind: 'own', post: data.ownNewPost }, ...data.items] : data.items),
     [data.items, data.ownNewPost],
@@ -125,6 +133,15 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
     [rows],
   );
   const fallback = useRef<ViewInstance>(null);
+  // Share preparation outlives the item menu. A recycled row can disappear before measurement.
+  const shareAnchor = useMemo(
+    () => ({
+      get current() {
+        return anchors.get(data.shareItemId ?? '')?.current ?? fallback.current;
+      },
+    }),
+    [anchors, data.shareItemId],
+  );
   const selected = rows.find((row) => rowKey(row) === data.openMenuItemId);
   const overlay = !!(
     sources?.open ||
@@ -148,11 +165,16 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
           : null
       }
       offline={vm.stale}
-      onRetry={data.onRefresh}
+      onRetry={data.onLoadNewer}
       aside={aside}
       testID="feed.screen"
     >
       <View style={{ flex: 1 }} testID="feed.home">
+        <View
+          ref={fallback}
+          collapsable={false}
+          style={{ position: 'absolute', right: 0, top: 0 }}
+        />
         <List
           items={rows}
           keyOf={rowKey}
@@ -167,6 +189,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
               <View {...(row.kind === 'own' ? { testID: 'feed.own-post' } : {})}>
                 <FeedItemView
                   row={row}
+                  offline={vm.stale}
                   data={data}
                   canPlay={focused && !overlay}
                   ctx={ctx}
@@ -223,6 +246,8 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
       <HomeOverlays
         data={data}
         row={selected}
+        offline={vm.stale}
+        shareAnchor={shareAnchor}
         anchor={anchors.get(data.openMenuItemId ?? '') ?? fallback}
         t={t}
       />

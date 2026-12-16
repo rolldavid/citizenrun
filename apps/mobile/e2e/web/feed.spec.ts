@@ -1,4 +1,5 @@
 /// <reference lib="dom" />
+import { parseFeedCursor } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import { z } from 'zod';
 import { SELECTORS } from '../selectors.ts';
@@ -38,6 +39,10 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
   expect(first.items.length).toBeGreaterThan(0);
   expect(first.items.length).toBeLessThanOrEqual(12);
   await expect(cards.first()).toBeVisible();
+  const firstCard = cards.first();
+  await expect(
+    firstCard.getByTestId(feed.itemLike).or(firstCard.getByTestId(feed.itemRun.id('run'))),
+  ).toHaveCount(1);
   const box = page.getByTestId(feed.itemMedia).or(page.getByTestId(feed.canvas)).first();
   await expect(box).toBeVisible();
   await expect
@@ -49,6 +54,12 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
   await expectNoA11yViolations(page);
   await shot(page, 'feed-top');
   const received = { done: false };
+  const pagingRequest = page.waitForRequest((request) => {
+    const url = new URL(request.url());
+    return (
+      request.method() === 'GET' && url.pathname === '/v1/feed' && url.searchParams.has('cursor')
+    );
+  });
   const next = nextFeedPage(page, { cursor: true }).then((result) => {
     received.done = true;
     return result;
@@ -56,6 +67,11 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
   await list.hover();
   for (let index = 0; index < 30 && !received.done; index += 1) await page.mouse.wheel(0, 1200);
   const continuation = await next;
+  const cursor = parseFeedCursor(
+    new URL((await pagingRequest).url()).searchParams.get('cursor') ?? '',
+  );
+  expect(cursor.s).toBe(first.snapshotId);
+  expect(cursor.o).toBeGreaterThanOrEqual(first.items.length);
   expect(continuation.snapshotId).toBe(first.snapshotId);
   expect(continuation.items.length).toBeGreaterThan(0);
   await expectNoA11yViolations(page);
@@ -132,6 +148,8 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
     await expect(page.getByTestId(feed.rightColumn)).toBeVisible();
     expect((await deadlines).ok()).toBe(true);
     expect((await people).ok()).toBe(true);
+    await expect(page.getByTestId(feed.asideDeadlines)).toBeVisible();
+    await expect(page.getByTestId(feed.asidePeople)).toBeVisible();
     await expectNoA11yViolations(page);
   }
 });

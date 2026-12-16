@@ -1,6 +1,6 @@
 import type { LocationResult } from '@citizenrun/shared';
 import { getGetMeQueryKey, useSetLocation } from '@citizenrun/shared/api';
-import { useQueryClient } from '@tanstack/react-query';
+import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { location } from '@/platform/location';
@@ -17,15 +17,20 @@ export function useFeedLocation(): {
   supported: boolean;
 } {
   const client = useQueryClient();
-  const { mutateAsync, reset } = useSetLocation({ mutation: { gcTime: 0, retry: false } });
+  const { mutateAsync, reset } = useSetLocation({
+    mutation: { gcTime: 0, retry: false, networkMode: 'always' },
+  });
 
   const run = useCallback(
     async (onStatus: (s: 'asking' | 'locating') => void): Promise<FeedLocationOutcome> => {
+      if (!onlineManager.isOnline()) return { kind: 'failure', failure: 'failed' };
       const setLocation = async (body: {
         lat: number;
         lng: number;
         precision: 'exact' | 'approx';
       }): Promise<LocationResult> => {
+        // A permission prompt may outlive the connection. Never pause or replay coordinates.
+        if (!onlineManager.isOnline()) throw new Error('offline');
         try {
           return await mutateAsync({ data: body });
         } finally {

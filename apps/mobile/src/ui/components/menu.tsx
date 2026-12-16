@@ -26,6 +26,7 @@ export type MenuProps = {
     label: string;
     icon?: IconName;
     destructive?: boolean;
+    disabled?: boolean;
     onSelect: () => void;
   }[];
   /** The accessible name of the menu. */
@@ -138,6 +139,7 @@ export function Menu({
             }}
             role="menuitem"
             label={item.label}
+            disabled={item.disabled ?? false}
             hover="fill"
             feedback="fill"
             radius={radius.small}

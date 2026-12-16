@@ -95,7 +95,9 @@ export type ListProps<T> = {
 type Status = ListProps<unknown>['status'];
 type LoadingShape = NonNullable<ListProps<unknown>['loadingShape']>;
 
-const VIEWABILITY = { itemVisiblePercentThreshold: video.visibleThreshold };
+const VIDEO_VISIBILITY = { itemVisiblePercentThreshold: video.visibleThreshold };
+// The feed tracker times its own continuous second. FlashList otherwise delays each change.
+const ITEM_VISIBILITY = { itemVisiblePercentThreshold: 50, minimumViewTime: 0 };
 
 const LOADING_COUNT = 3;
 const LOADING_MORE_COUNT = 2;
@@ -178,7 +180,7 @@ function useVideoActivation<T>(
     hasVideo
       ? [
           {
-            viewabilityConfig: VIEWABILITY,
+            viewabilityConfig: VIDEO_VISIBILITY,
             onViewableItemsChanged: ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
               const indices: number[] = [];
               for (const token of viewableItems) {
@@ -539,7 +541,7 @@ export function List<T>({
       onEndReached={() => {
         if (canLoadMore(status)) onEndReached?.();
       }}
-      viewabilityConfig={VIEWABILITY}
+      viewabilityConfig={ITEM_VISIBILITY}
       onViewableItemsChanged={
         onVisibleChange === undefined
           ? null

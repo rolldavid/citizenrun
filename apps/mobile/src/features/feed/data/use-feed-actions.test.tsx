@@ -12,6 +12,9 @@ import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stu
 import type { ApiStub } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
 import { useDeleteFeedPost, useRemoveFeedTag } from './use-feed-post-actions';
+import { location } from '@/platform/location';
+import { queryClientFake } from '@/test/platform/query-client';
+import { useFeedLocation } from './use-feed-location';
 import { useFeedRun } from './use-feed-run';
 let stub: ApiStub;
 beforeEach(() => {
@@ -19,6 +22,7 @@ beforeEach(() => {
   configureTestApiClient();
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 it('removes every instance of a deleted post after acceptance', async () => {
@@ -75,6 +79,53 @@ it('keeps the run refusal code and does not mutate the feed', async () => {
     expect(await hook.result.current.run(office)).toEqual({
       ok: false,
       code: 'office_not_runnable',
+    });
+  });
+  expect(hook.client.getQueryData(feedQueryKey())).toBe(feed);
+});
+
+it('never sends or retains a position acquired after the connection drops', async () => {
+  const hook = renderHookWithClient(() => useFeedLocation());
+  vi.spyOn(location, 'getCurrentPosition').mockImplementation(() => {
+    queryClientFake.setOnline(false);
+    return Promise.resolve({ kind: 'position', lat: 0, lng: 0, precision: 'exact' });
+  });
+  await act(async () => {
+    expect(await hook.result.current.run(vi.fn())).toEqual({ kind: 'failure', failure: 'failed' });
+    queryClientFake.setOnline(true);
+  });
+  expect(hook.client.getMutationCache().getAll()).toHaveLength(0);
+  expect(stub.requests).toHaveLength(0);
+});
+
+it('never queues offline account changes for reconnection', async () => {
+  const hook = renderHookWithClient(() => ({
+    deletePost: useDeleteFeedPost(),
+    remove: useRemoveFeedTag(),
+    run: useFeedRun(),
+  }));
+  const post = fixtureFeedPost(2);
+  await act(async () => {
+    queryClientFake.setOnline(false);
+    expect((await hook.result.current.deletePost.send(post.id, null)).ok).toBe(false);
+    expect((await hook.result.current.remove.send(post.id, 'viewer')).ok).toBe(false);
+    expect((await hook.result.current.run.run(fixtureFeedOffice(2))).ok).toBe(false);
+    queryClientFake.setOnline(true);
+  });
+  expect(stub.requests).toHaveLength(0);
+  expect(hook.client.getMutationCache().getAll()).toHaveLength(0);
+});
+
+it('keeps a post visible after a refused delete', async () => {
+  const post = fixtureFeedPost(2);
+  const hook = renderHookWithClient(() => useDeleteFeedPost());
+  const feed = fixtureFeedData([fixtureFeedPage([postItem(0, post)])]);
+  hook.client.setQueryData(feedQueryKey(), feed);
+  stub.use([{ method: 'DELETE', path: '/v1/posts/' + post.id, reply: apiError(403, 'forbidden') }]);
+  await act(async () => {
+    expect(await hook.result.current.send(post.id, 'post:' + post.id)).toEqual({
+      ok: false,
+      code: 'forbidden',
     });
   });
   expect(hook.client.getQueryData(feedQueryKey())).toBe(feed);

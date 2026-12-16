@@ -29,6 +29,7 @@ export type CardShellProps = {
     title: string;
     /** Where the leading element and the two lines go, as one link named by the title and the subtitle's words. */
     titleHref?: string;
+    onOpenTitle?: () => void;
     /** A post: the handle, then the context. A card: the issue match. */
     subtitle: ReactNode;
     onOpenMenu: (() => void) | null;
@@ -182,6 +183,7 @@ export function CardShell({
   // The card is as wide as its canvas: the feed gap inside each edge of a phone, the feed column's
   // width from medium up. Its header and its meta rows keep the card's own padding.
   const width = layout.canvasWidth;
+  const openTitle = header.onOpenTitle ?? onOpen;
   const sides = space.cardPadding;
   const placed: ViewStyle = {
     width,
@@ -309,7 +311,7 @@ export function CardShell({
             <Pressable
               role="link"
               href={header.titleHref}
-              {...(onOpen === undefined ? {} : { onPress: onOpen })}
+              {...(openTitle === undefined ? {} : { onPress: openTitle })}
               label={[header.title, wordsOf(header.subtitle)]
                 .filter((part) => part !== '')
                 .join(' ')}

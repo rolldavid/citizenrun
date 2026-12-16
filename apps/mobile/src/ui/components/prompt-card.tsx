@@ -37,7 +37,7 @@ export function PromptCard({
         onOpenMenu: null,
       }}
       box={{ kind: 'canvas', canvas, altText }}
-      onOpen={actions.onPrimary}
+      {...(actions.primaryDisabled ? {} : { onOpen: actions.onPrimary })}
       actions={<ActionRow {...actions} />}
       meta={null}
       testID={testID}

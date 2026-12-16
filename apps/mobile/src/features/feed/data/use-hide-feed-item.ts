@@ -1,7 +1,7 @@
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { useHideFeedItem as useHideFeedItemMutation } from '@citizenrun/shared/api';
-import { useQueryClient } from '@tanstack/react-query';
+import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 
 import type { FeedOrigin } from '@/lib/navigation';
@@ -22,12 +22,15 @@ export function useHideFeedItem(): {
   pendingKeys: ReadonlySet<string>;
 } {
   const client = useQueryClient();
-  const { mutateAsync } = useHideFeedItemMutation();
+  const { mutateAsync } = useHideFeedItemMutation({
+    mutation: { networkMode: 'always', retry: false },
+  });
   const inFlight = useRef(new Map<string, Promise<HideResult>>());
   const [pendingKeys, setPendingKeys] = useState<ReadonlySet<string>>(() => new Set());
 
   const hide = useCallback(
     (target: FeedOrigin): Promise<HideResult> => {
+      if (!onlineManager.isOnline()) return Promise.resolve({ ok: false, code: 'internal' });
       const { snapshotId, position, itemKey } = target;
       const pending = inFlight.current.get(itemKey);
       if (pending !== undefined) {

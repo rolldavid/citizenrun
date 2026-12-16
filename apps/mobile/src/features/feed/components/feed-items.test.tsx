@@ -37,6 +37,7 @@ function Item({ row }: { row: Row }) {
   const canvases = useFeedCanvases(data.items, t, ctx);
   return (
     <FeedItemView
+      offline={false}
       row={row}
       data={data}
       t={t}
@@ -79,4 +80,16 @@ it('exposes the visibility controls in order and closes the menu before acting',
   expect(presentReasonLabel({ ...row.item.reason, labelKey: 'future' }, t)).toBe(
     t('feed:why.popular'),
   );
+});
+
+it('disables write actions offline without disabling the explanation or share action', () => {
+  const row = data.items.find((item) => item.kind === 'post');
+  if (!row) throw new Error('missing post');
+  const close = vi.fn();
+  const menu = menuFor(row, t, close, true);
+  expect(menu.find((item) => item.id === 'hide')?.disabled).toBe(true);
+  expect(menu.find((item) => item.id === 'why')?.disabled).toBe(false);
+  expect(menu.find((item) => item.id === 'share')?.disabled).toBe(false);
+  for (const item of menu) if (item.disabled) item.onSelect();
+  expect(close).not.toHaveBeenCalled();
 });
