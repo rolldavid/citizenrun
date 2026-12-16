@@ -384,8 +384,8 @@ export async function federalScope(db: Db | Tx): Promise<MoneyScopeRow | null> {
 export async function personScopes(db: Db | Tx, personId: string): Promise<string[]> {
   // index: money_person_cycles_person_key (its person_id prefix)
   const rows = await db.execute<{ scope: string }>(
-    sql`select distinct scope from money_person_cycles where person_id = ${personId}::uuid
-        order by scope`,
+    sql`select distinct scope collate "C" as scope from money_person_cycles where person_id = ${personId}::uuid
+        order by 1`,
     'objects',
   );
   return rows.map((row) => row.scope);
