@@ -1,10 +1,16 @@
 {
-  "url": "https://www2.census.gov/programs-surveys/gus/datasets/2026/gov_units_2026.zip",
-  "fetchedAt": "2026-12-15T00:00:00.000Z",
-  "sha256": "95b10a8616b2b5ed2a47bda73fca159eadc1ec0d31b861fd2e74f1f3ebe7ef0c",
+  "kind": "derived",
+  "sha256": "9d2144c245e9bc8e74202e7de87476eb6093edd018f1c49d01fd99ffac28da1b",
   "contentType": "application/x-ndjson",
-  "transformations": [
-    "the original is stage 1's jurisdictions output stage-out/s01-base/CT/jurisdictions.ndjson.gz (finished 2026-12-14T04:59:50.715Z, 762 rows) joined by census_id to the parsed Census listing datasets/census-gus/2026/parsed.ndjson.gz",
-    "kept the 179 rows of kind city or township, each with key, kind, name and the listing's UNIT_TYPE, FUNCTION_NAME and POPULATION (null for the one unit whose census_id has no listing row), one JSON object per line, in key order"
-  ]
+  "description": "Connecticut's city and township units of stage 1 (stage-out/s01-base/CT/jurisdictions, 179 rows) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "d52fc07355b2cee3b74e167d1fc77ef304a95ffd",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
 }
