@@ -464,7 +464,7 @@ describe('runSeed', () => {
       steps: [sanity, users, loadsNothing, loadsNoMoney],
     });
     const counts = await rowCounts(db);
-    expect(RECORD_TABLES).toHaveLength(14);
+    expect(RECORD_TABLES).toHaveLength(15);
     for (const name of [...CIVIC_TABLES, ...MONEY_TABLES, ...RECORD_TABLES]) {
       expect(counts[name] ?? 0, name).toBe(0);
     }
