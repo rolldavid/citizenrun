@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FEC_HOSTS, allowedHostsFor, hostAllowed } from './source-hosts.ts';
+import { hostMatchesPattern } from '../bundle/kinds-common.ts';
+import { FEC_HOSTS, allowedHostsFor, hostAllowed, hostMatches } from './source-hosts.ts';
 
 const FACTS = {
   bodyHosts: ['clerk.example.test'],
@@ -116,5 +117,76 @@ describe('hostAllowed', () => {
 
   it('allows a URL with a port by its host', () => {
     expect(hostAllowed('https://www.fec.gov:443/x', FEC_HOSTS)).toBe(true);
+  });
+});
+
+describe('state money hosts', () => {
+  const STATE = { ...FACTS, stateMoneyHosts: ['cf.example.test', '*.ethics.example.test'] };
+
+  it("a money row's hosts add the state's hosts after the FEC's", () => {
+    expect(allowedHostsFor('money_row', STATE)).toEqual([
+      ...FEC_HOSTS,
+      'cf.example.test',
+      '*.ethics.example.test',
+    ]);
+    const hosts = allowedHostsFor('money_row', STATE);
+    expect(hostAllowed('https://cf.example.test/report/1001', hosts)).toBe(true);
+    expect(hostAllowed('https://reports.ethics.example.test/1001', hosts)).toBe(true);
+    expect(hostAllowed('https://docquery.fec.gov/x', hosts)).toBe(true);
+    expect(hostAllowed('https://other.example.test/x', hosts)).toBe(false);
+  });
+
+  it('a state host appears once', () => {
+    const repeated = {
+      ...FACTS,
+      stateMoneyHosts: [
+        'cf.example.test',
+        'CF.Example.Test',
+        'docquery.fec.gov',
+        'cf.example.test',
+      ],
+    };
+    expect(allowedHostsFor('finance_link', repeated)).toEqual([...FEC_HOSTS, 'cf.example.test']);
+  });
+
+  it("a federal row with no state hosts keeps the FEC's alone", () => {
+    for (const target of ['money_row', 'finance_link', 'topic_line'] as const) {
+      expect(allowedHostsFor(target, FEDERAL)).toEqual([...FEC_HOSTS]);
+    }
+    expect(allowedHostsFor('funding_none', STATE)).toEqual([...FEC_HOSTS]);
+  });
+});
+
+describe('hostMatches', () => {
+  const CASES: ReadonlyArray<[string, string, boolean]> = [
+    ['*.ethics.example.test', 'cf.ethics.example.test', true],
+    ['*.ethics.example.test', 'ethics.example.test', false],
+    ['*.ethics.example.test', 'ethics.example.test.evil.test', false],
+    ['*.ethics.example.test', 'CF.Ethics.Example.Test', true],
+    ['cf.example.test', 'cf.example.test', true],
+    ['cf.example.test', 'www.cf.example.test', false],
+  ];
+
+  it('hostMatches follows the wildcard rule', () => {
+    for (const [pattern, host, expected] of CASES) {
+      expect(hostMatches(host, [pattern]), `${pattern} ${host}`).toBe(expected);
+    }
+    expect(hostMatches('cf.ethics.example.test', ['*.ETHICS.example.test'])).toBe(true);
+    expect(hostMatches('cf.ethics.example.test', [])).toBe(false);
+    expect(hostMatches('ethics.example.test', ['nope.test', '*.ethics.example.test'])).toBe(false);
+    expect(
+      hostMatches('ethics.example.test', ['*.ethics.example.test', 'ethics.example.test']),
+    ).toBe(true);
+  });
+
+  it('hostMatches agrees with hostMatchesPattern', () => {
+    for (const [pattern, host] of CASES) {
+      expect(hostMatches(host, [pattern])).toBe(
+        hostMatchesPattern(pattern.toLowerCase(), host.toLowerCase()),
+      );
+    }
+    for (const [pattern, host] of CASES.filter(([, h]) => h === h.toLowerCase())) {
+      expect(hostMatches(host, [pattern])).toBe(hostMatchesPattern(pattern, host));
+    }
   });
 });
