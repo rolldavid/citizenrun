@@ -10,7 +10,7 @@ export type TopicMoneyListItemsItem = {
   fecId: string;
   name: string;
   basis: TopicBasis;
-  line: RenderedLine | null;
+  line: RenderedLine;
   reviewedOn: string;
   underReview: boolean;
   itemUrl: string;

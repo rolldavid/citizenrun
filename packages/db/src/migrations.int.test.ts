@@ -34,6 +34,8 @@ import {
   insertForm,
   insertIssueFamily,
   insertJurisdiction,
+  insertMoneyPersonCycle,
+  insertMoneyWinBenchmark,
   insertNotification,
   insertOffice,
   insertOfficePower,
@@ -4335,5 +4337,132 @@ describe('the office pay years migration', () => {
     });
     expect(result.status).toBe('rejected');
     expect(await rows(sql`select 1 from office_pay_years`)).toEqual([]);
+  });
+});
+
+describe('the win benchmarks migration', () => {
+  const MIGRATION = '_add_money_win_benchmarks';
+
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('applies on a database at the previous head', { timeout: 60_000 }, async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    const own = join(folder, ours[0] ?? '');
+    const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+    scratchFolders.push(held);
+    cpSync(own, held, { recursive: true });
+    rmSync(own, { recursive: true, force: true });
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const table = `select count(*)::int as n from information_schema.tables
+                     where table_name = 'money_win_benchmarks'`;
+      expect((await client.query<{ n: number }>(table)).rows[0]?.n).toBe(0);
+      cpSync(held, own, { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      expect((await client.query<{ n: number }>(table)).rows[0]?.n).toBe(1);
+      const found = await client.query<{ name: string }>(
+        `select conname as name from pg_constraint
+         where conrelid = 'money_win_benchmarks'::regclass order by conname`,
+      );
+      expect(found.rows.map((row) => row.name)).toEqual(
+        [
+          'money_win_benchmarks_pkey',
+          'money_win_benchmarks_source_key_key',
+          'money_win_benchmarks_group_key',
+          'money_win_benchmarks_scope_check',
+          'money_win_benchmarks_group_check',
+          'money_win_benchmarks_median_check',
+          'money_win_benchmarks_cycles_check',
+          'money_win_benchmarks_office_type_id_fkey',
+        ].sort(),
+      );
+      const columns = await client.query<{ name: string; nullable: string }>(
+        `select column_name as name, is_nullable as nullable from information_schema.columns
+         where table_name = 'money_person_cycles'
+           and column_name in ('candidate_contributions_cents', 'candidate_loans_cents')
+         order by column_name`,
+      );
+      expect(columns.rows).toEqual([
+        { name: 'candidate_contributions_cents', nullable: 'YES' },
+        { name: 'candidate_loans_cents', nullable: 'YES' },
+      ]);
+    } finally {
+      await client.end();
+    }
+  });
+
+  it("the previous code's person cycle insert, which names neither column, stores both as null", async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const id = newId();
+    await db.execute(
+      sql`insert into money_person_cycles (id, source_key, person_id, scope, cycle, role, window_first_cycle,
+                                           linked_committees, candidate_ids, candidate_ids_checked,
+                                           campaign_report_filed, coverage, checked_at)
+          values (${id}::uuid, ${`${person.sourceKey}|federal|2026`}, ${person.id}::uuid, 'federal', 2026,
+                  'officeholder', 2026, '[]'::jsonb, '{}'::text[], false, false, 'no_committee_link', now())`,
+    );
+    expect(
+      await rows<{ c: unknown; l: unknown }>(
+        sql`select candidate_contributions_cents as c, candidate_loans_cents as l
+            from money_person_cycles where id = ${id}::uuid`,
+      ),
+    ).toEqual([{ c: null, l: null }]);
+    expect(await violation(insertMoneyPersonCycle(db, { candidateLoansCents: -1 }))).toEqual({
+      code: '23514',
+      constraint: 'money_person_cycles_own_check',
+    });
+  });
+
+  it('money_win_benchmarks stores a state and a national row, and every check rejects a bad one', async () => {
+    const db = getTestDb();
+    await insertMoneyWinBenchmark(db);
+    await insertMoneyWinBenchmark(db, {
+      state: null,
+      sample: 4,
+      medianReceiptsCents: null,
+      cycles: [2026],
+    });
+    const bad: [Parameters<typeof insertMoneyWinBenchmark>[1], string][] = [
+      [{ state: 'YY', sample: 4 }, 'money_win_benchmarks_median_check'],
+      [{ state: 'YY', medianReceiptsCents: null }, 'money_win_benchmarks_median_check'],
+      [{ state: 'YY', medianReceiptsCents: -1 }, 'money_win_benchmarks_median_check'],
+      [{ state: 'YY', groupLevel: 'national' }, 'money_win_benchmarks_group_check'],
+      [{ state: 'YY', groupLevel: 'county' }, 'money_win_benchmarks_group_check'],
+      [{ state: 'YY', cycles: [] }, 'money_win_benchmarks_cycles_check'],
+      [{ state: 'YY', cycles: [2026, 2024, 2022] }, 'money_win_benchmarks_cycles_check'],
+      [{ state: 'YY', scope: 'zz' }, 'money_win_benchmarks_scope_check'],
+      [
+        { state: 'ZZ', sourceKey: 'federal|us-house|ZZ|2026|again' },
+        'money_win_benchmarks_group_key',
+      ],
+      [
+        { state: 'YY', officeTypeId: 'zz-no-such-type' },
+        'money_win_benchmarks_office_type_id_fkey',
+      ],
+    ];
+    for (const [overrides, constraint] of bad) {
+      const found = (await violation(insertMoneyWinBenchmark(db, overrides))) as {
+        constraint?: unknown;
+      } | null;
+      expect(found?.constraint).toBe(constraint);
+    }
   });
 });

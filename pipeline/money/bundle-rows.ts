@@ -134,7 +134,12 @@ export type FundingOutput = {
   readonly rows: MoneyRows;
   readonly facts: readonly FilingFact[];
   readonly reports: readonly BuildReport[];
+  /** PIPE-money-win-benchmarks' rows as objects (D-943), checked by money_gate_17; null for an output built before they were. */
+  readonly winBenchmarks: readonly Record<string, unknown>[] | null;
 };
+
+/** The output file of PIPE-money-win-benchmarks. */
+export const WIN_BENCHMARKS_OUTPUT_FILE = 'money_win_benchmarks';
 
 /** An s07-funding output that is missing, incomplete or does not match its `_meta.json`. */
 export class FundingOutputMissing extends Error {
@@ -194,7 +199,10 @@ export async function readFundingOutput(ctx: RunContext, meta: StageMeta): Promi
         });
       }
     }
-    return { meta, rows, facts, reports };
+    const winBenchmarks = names.has(WIN_BENCHMARKS_OUTPUT_FILE)
+      ? await allRows(ctx, FUNDING_STAGE, WIN_BENCHMARKS_OUTPUT_FILE, LooseRowSchema)
+      : null;
+    return { meta, rows, facts, reports, winBenchmarks };
   } catch (error) {
     if (error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError) {
       throw new FundingOutputMissing('a file of its _meta.json');

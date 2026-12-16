@@ -39,6 +39,7 @@ export const FEATURE_TABLES: readonly string[] = [
   'state_lobbying_rows',
   'donor_categories',
   'money_category_breakdowns',
+  'money_win_benchmarks',
   'person_quotes',
   'person_replies',
   'record_scope_rules',
