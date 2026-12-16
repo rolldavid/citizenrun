@@ -187,6 +187,7 @@ import {
 } from './sources/legistar-discover.ts';
 import { spikeLabelsCommand } from './spike/22/commands.ts';
 import { summaryMeasureCommand } from './records/summary-measure.ts';
+import { summariesDueCommand } from './records/summary-due.ts';
 import { spikeDonorsCommand } from './spike/donor-categories/commands.ts';
 import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
@@ -5646,6 +5647,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     }),
     spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     summaryMeasureCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    summariesDueCommand(),
     spikeDonorsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     spikeFecSelftestCommand(),
     ...moneyCommands(),

@@ -276,6 +276,7 @@ describe('the command line', () => {
         'spike-donors',
         'spike-fec-selftest',
         'summary-measure',
+        'summaries-due',
         'reachability',
         'browser-probe',
         'fetch',

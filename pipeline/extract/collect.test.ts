@@ -7,7 +7,7 @@ import {
   costMicroUsd,
 } from '@citizenrun/ai';
 import type { AiBatchItem } from '@citizenrun/ai';
-import { AiMonthTotalSchema } from '@citizenrun/shared';
+import { AiMonthTotalSchema, AiSummariesTotalSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { textSha256 } from '../crawlers/text-store.ts';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -30,7 +30,7 @@ import {
 import { RESULT_INVALID, runCollect } from './collect.ts';
 import type { CollectDeps } from './collect.ts';
 import { readFindings, writeFindings } from './findings-file.ts';
-import { readLedgerObjects } from './ledger.ts';
+import { aiSummariesTotalKey, readLedgerObjects } from './ledger.ts';
 import { customIdFor, requestForEntry } from './prompts.ts';
 import { readQueue, writeIncoming, writeQueue } from './queue.ts';
 import type { QueueEntry } from './queue.ts';
@@ -68,6 +68,15 @@ import {
 import { readMinutesFindings } from './minutes-collect.ts';
 import { runMinutesSubmit } from './minutes-submit.ts';
 import { runSubmit } from './submit.ts';
+import {
+  fixtureOutputs as fixtureSummaryOutputs,
+  fixtureTierOf,
+} from '../records/__fixtures__/summaries/zz-outputs.ts';
+import { readSummaryFindings } from '../records/summary-collect.ts';
+import { runSummariesDue } from '../records/summary-due.ts';
+import type { MeasureSource } from '../records/summary-measure.ts';
+import { currentPairs, runSummarySubmit } from '../records/summary-queue.ts';
+import type { SummaryTiersFile } from '../records/summary-tiers.ts';
 import { DONOR_PROMPT_VERSION, donorCustomId, donorUserText } from '@citizenrun/ai';
 import { loadCategoryFiles } from '../lib/data-files-categories.ts';
 import { categoryInputHash, readCategoryCache } from '../money/categories/cache.ts';
@@ -1084,5 +1093,133 @@ describe('donor category batches', () => {
       donorItems: 1,
     });
     expect(lines.map((line) => line.raw).join('\n')).not.toContain(text);
+  });
+});
+
+describe('position summary batches', () => {
+  const TIERS_ON: SummaryTiersFile = {
+    version: 'fixture-1',
+    enabled: true,
+    tiers: [
+      {
+        tier: 1,
+        on: true,
+        max_items: 40,
+        max_output_tokens: 400,
+        max_sentences: 4,
+        min_regen_days: 0,
+      },
+      {
+        tier: 2,
+        on: true,
+        max_items: 25,
+        max_output_tokens: 300,
+        max_sentences: 3,
+        min_regen_days: 0,
+      },
+      {
+        tier: 3,
+        on: true,
+        max_items: 15,
+        max_output_tokens: 220,
+        max_sentences: 2,
+        min_regen_days: 14,
+      },
+      {
+        tier: 4,
+        on: true,
+        max_items: 10,
+        max_output_tokens: 160,
+        max_sentences: 2,
+        min_regen_days: 30,
+      },
+    ],
+  };
+  const SOURCE: MeasureSource = {
+    outputs: fixtureSummaryOutputs(),
+    holds: new Set(),
+    tierOf: fixtureTierOf,
+    topicNameOf: (issue) => (issue === 'rent-housing' ? 'Rent and housing costs' : null),
+    tiers: TIERS_ON,
+  };
+
+  it('a summary batch is routed to the summary collect and settled on the summaries line', async () => {
+    const bucket = createMemoryBucket();
+    const withCap = (ctx: RunContext): RunContext => ({
+      ...ctx,
+      env: { ...ctx.env, AI_LABELS_BUDGET_USD: 5, AI_SUMMARY_BUDGET_USD: 3 },
+    });
+    const submitCtx = withCap(fixtureContext(bucket, { runId: 'submit-1' }));
+    await runSummariesDue(submitCtx, { source: () => Promise.resolve(SOURCE) });
+    const [current] = currentPairs(SOURCE);
+    if (current === undefined) throw new Error('the fixture has a pair');
+    const customId = `P${current.hash.slice(0, 40)}`;
+    const ai = fakeAi();
+    ai.script(customId, {
+      kind: 'json',
+      value: {
+        sentences: [
+          { text: 'The member voted no on the Fixture Rent Relief Act.', cites: ['i1'] },
+          { text: 'The member is a radical.', cites: ['i1'] },
+        ],
+      },
+    });
+    // A page entry rides in the same run, in its own batch.
+    const [page] = await seed(bucket, [PAGE]);
+    if (page === undefined) throw new Error('expected a page entry');
+    await submit(bucket, ai, [[page, { kind: 'findings', findings: [PAY] }]]);
+    const report = await runSummarySubmit(submitCtx, {
+      ai,
+      budgetUsd: 42,
+      summariesBudgetUsd: 3,
+      source: () => Promise.resolve(SOURCE),
+    });
+    const [batchId] = report.batches;
+    if (batchId === undefined) throw new Error('a summary batch was created');
+    ai.endAllBatches();
+
+    const { log, lines } = captureLogger();
+    const collected = await runCollect(
+      withCap(fixtureContext(bucket, { now: COLLECT_NOW, runId: 'collect-1', log })),
+      { ...collectDeps(ai), summaryBannedTerms: () => Promise.resolve(['radical']) },
+    );
+    expect(collected).toMatchObject({ ended: 2, items: 2, exitCode: 0 });
+    const findings = await readSummaryFindings(bucket, current.hash);
+    expect(findings?.sentences).toEqual([
+      {
+        text: 'The member voted no on the Fixture Rent Relief Act.',
+        cites: [current.recordKeys.get('i1')],
+      },
+    ]);
+    expect(findings?.dropped).toEqual({ banned_term: 1 });
+    // The page batch is collected as before.
+    expect(await readFindings(bucket, page.text_sha256, 'A')).not.toBeNull();
+    const reserves = (await readLedgerObjects(bucket, MONTH))
+      .flatMap((object) => object.entries)
+      .filter((e) => e.kind === 'reserve');
+    const reserve = reserves.find((e) => e.custom_id === customId);
+    const settle = (await settles(bucket)).find(
+      (e) => e.reservation_id === reserve?.reservation_id,
+    );
+    expect(settle?.line).toBe('summaries');
+    expect(settle?.micro_usd).toBeGreaterThan(0);
+    expect(await listOpenMarkers(bucket)).toEqual([]);
+    expect(await bucket.head(bucketKeys.aiBatchResults(batchId))).not.toBeNull();
+    expect(await bucket.getJson(aiSummariesTotalKey(MONTH), AiSummariesTotalSchema)).toMatchObject({
+      reserved_micro_usd: 0,
+      settled_micro_usd: settle?.micro_usd,
+    });
+    expect(lines.find((line) => line.parsed.event === 'ai_collect.done')?.parsed).toMatchObject({
+      summaryItems: 1,
+      summariesWritten: 1,
+    });
+    // No log line holds a sentence or an item.
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('Fixture');
+
+    // The next due check finds the pair unchanged.
+    const due = await runSummariesDue(withCap(fixtureContext(bucket, { now: COLLECT_NOW })), {
+      source: () => Promise.resolve(SOURCE),
+    });
+    expect(due.report.tiers['1']).toMatchObject({ unchanged: 1, due: 0 });
   });
 });
