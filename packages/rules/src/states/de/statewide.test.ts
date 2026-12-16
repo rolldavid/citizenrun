@@ -173,7 +173,36 @@ describe('DE statewide part', () => {
       expect(deHolidays(2022).holidays.map((h) => h.date)).toContain('2022-12-26');
       // 2021: Juneteenth is not yet a legal holiday (83 Del. Laws, c. 257).
       expect(deHolidays(2021).holidays.map((h) => h.name)).not.toContain('Juneteenth');
-      expect(() => deHolidays(2020)).toThrow(RangeError);
+      // 2021 spans three texts of § 501: each holiday cites the one in force on its day.
+      const cited2021 = deHolidays(2021).holidays.map((h) => `${h.date} ${h.citation.citation}`);
+      expect(cited2021).toContain('2021-04-02 1 Del. C. § 501(a) (before 83 Del. Laws, c. 37)');
+      expect(cited2021).toContain('2021-05-31 1 Del. C. § 501(b) (before 83 Del. Laws, c. 257)');
+      expect(cited2021).toContain(
+        '2021-07-05 1 Del. C. § 501(a) (as amended by 83 Del. Laws, c. 37)',
+      );
+      expect(cited2021).toContain('2021-11-11 1 Del. C. § 501');
+      // 2016, the first year served: the same days, no Juneteenth; Christmas is a Sunday, kept on
+      // Monday 26 December; the General Election is 8 November.
+      expect(deHolidays(2016).holidays.map((h) => `${h.date} ${h.name}`)).toEqual([
+        '2016-01-01 New Year’s Day',
+        '2016-01-18 Martin Luther King, Jr. Day',
+        '2016-03-25 Good Friday',
+        '2016-05-30 Memorial Day',
+        '2016-07-04 Independence Day',
+        '2016-09-05 Labor Day',
+        '2016-11-08 General Election Day',
+        '2016-11-11 Veterans Day',
+        '2016-11-24 Thanksgiving Day',
+        '2016-11-25 The Friday following Thanksgiving Day',
+        '2016-12-26 Christmas (observed)',
+      ]);
+      for (const holiday of deHolidays(2016).holidays) {
+        expect(holiday.citation.validFrom <= holiday.date, holiday.name).toBe(true);
+        expect(holiday.citation.validTo === null || holiday.date <= holiday.citation.validTo).toBe(
+          true,
+        );
+      }
+      expect(() => deHolidays(2015)).toThrow(RangeError);
       expect(() => deHolidays(2101)).toThrow(RangeError);
     });
   });
