@@ -585,6 +585,7 @@ export async function insertM16FundingFixture(db: Db): Promise<M16FundingFixture
       fileNumber,
       filerCommitteeId: 'C99999811',
       form: 'F3L',
+      reportCode: 'MY',
       reportName: 'Fixture Form 3L',
       coverageFrom: from,
       coverageThrough: through,
