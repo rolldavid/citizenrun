@@ -1,8 +1,19 @@
 {
-  "stage_output": "stage-out/s01-base/VT/jurisdictions.ndjson.gz",
-  "listing": "datasets/census-gus/2026/parsed.ndjson.gz",
-  "stage1_finished_at": "2026-12-14T05:06:23.426Z",
-  "rows": 122,
+  "kind": "derived",
   "sha256": "9c68ee82dfe176d406c83e68c2b4418d1474369b467d657a595fa35c46072dd6",
-  "transformations": "Kept the school_district jurisdictions; joined each to its listing row by PID6 for UNIT_TYPE, FUNCTION_NAME, POPULATION and SCHOOL_LEVEL_DESCRIPTION."
+  "contentType": "application/json",
+  "description": "Vermont's school_district units of stage 1 (stage-out/s01-base/VT/jurisdictions, 122 rows) joined by PID6 to the Census listing for UNIT_TYPE, FUNCTION_NAME, POPULATION and SCHOOL_LEVEL_DESCRIPTION",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "06caade93da91b4883470451e403d167fce5c90f",
+    "paths": [
+      "pipeline/stages/s01-base.ts",
+      "pipeline/stages/pilots/harness.ts"
+    ]
+  }
 }
