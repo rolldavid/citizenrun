@@ -16,7 +16,10 @@ import {
 } from './daily-file.ts';
 import type { DailyParserId } from './daily-file.ts';
 
-const ELEVEN = ['AL', 'GA', 'LA', 'MA', 'ME', 'NC', 'NH', 'TX', 'UT', 'VA', 'WA'];
+const STATES = [
+  ...['AL', 'AZ', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'IA', 'ID', 'IL'],
+  ...['IN', 'KS', 'LA', 'MA', 'ME', 'NC', 'NH', 'TX', 'UT', 'VA', 'WA'],
+];
 const PILOTS = ['NC', 'WA', 'TX', 'LA', 'VA'];
 
 /** The repository files are read with the parser ids of A4 as the modules; the disk check is tested on its own below. */
@@ -93,8 +96,8 @@ afterEach(() => {
 describe('data/records/daily/', () => {
   const files = loadDailyFiles(repoRoot(), { parserModuleExists: knownParser });
 
-  it('the eleven files parse', () => {
-    expect([...files.keys()].sort()).toEqual(ELEVEN);
+  it('every daily file parses', () => {
+    expect([...files.keys()].sort()).toEqual(STATES);
   });
 
   it('Washington and North Carolina name their parsers; the others a reason', () => {
@@ -135,7 +138,7 @@ describe('data/records/daily/', () => {
   });
 
   it('a session id is a quoted string in every file, never a number', () => {
-    for (const state of ELEVEN) {
+    for (const state of STATES) {
       const path = join(repoRoot(), 'data', DAILY_DIR, `${state.toLowerCase()}.yaml`);
       const raw = parseYaml(readFileSync(path, 'utf8'), path) as {
         openstates: { sessions: { id: unknown }[] };

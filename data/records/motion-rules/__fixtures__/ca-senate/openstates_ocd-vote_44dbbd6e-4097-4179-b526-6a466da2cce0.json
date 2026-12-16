@@ -1,0 +1,218 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-08-29 10:00:14.7492+00",
+      "2026-08-29 10:00:14.749228+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/44dbbd6e-4097-4179-b526-6a466da2cce0",
+      "",
+      "That the Assembly amendments be concurred in",
+      "{}",
+      "2026-08-28T07:00:00+00:00",
+      "pass",
+      "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260SB685#8"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5b0ae6f2-ca87-4b5a-afbd-fd0023b34454",
+        "yes",
+        "5",
+        "ocd-vote/44dbbd6e-4097-4179-b526-6a466da2cce0"
+      ],
+      [
+        "dbe19a18-d90a-498f-a4c9-ec2637fdcf98",
+        "no",
+        "1",
+        "ocd-vote/44dbbd6e-4097-4179-b526-6a466da2cce0"
+      ],
+      [
+        "8db353a5-e452-4cbe-9ef7-f8a1a2f77bf6",
+        "other",
+        "1",
+        "ocd-vote/44dbbd6e-4097-4179-b526-6a466da2cce0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-22 05:54:01.14283+00",
+      "2026-11-11 09:11:35.637924+00",
+      "{\"tags\": [\"fiscal committee\", \"local program\"], \"impact_clause\": \"An act to amend Sections 33050, 44237, 44415, 48645.5, 48853, 48853.5, 48854, 48856, 48911.5, 48986, 49001, 51225.2, 52052, 56001, 56028, 56034, 56035, 56040.6, 56042, 56101, 56124, 56157, 56168, 56170, 56195.8, 56205, 56325, 56326.5, 56342.1, 56345, 56361, 56361.5, 56365, 56366, 56366.1, 56366.4, 56366.45, 56366.5, 56366.6, 56366.8, 56366.9, 56366.10, 56366.11, 56366.12, 56383, 56430, 56441.8, 56505, 56505.2, 56521.2, 56836.20, 56836.21, 56847, 56856, and 56857 of, to amend the heading of Article 4 (commencing with Section 56836.20) of Chapter 7.2 of Part 30 of Division 4 of Title 2 of, to add Section 56359 to, and to repeal and add Section 56366.2 of, the Education Code, and to amend Sections 7575 and 7579 of the Government Code, relating to special education.\"}",
+      "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+      "SB 685",
+      "Special education: nonpublic schools and agencies.",
+      "{bill}",
+      "{Specialeducation,nonpublicschoolsandagencies}",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2025-02-21",
+      "2026-09-30",
+      "Chaptered by Secretary of State. Chapter 975, Statutes of 2026.",
+      "2026-08-26",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4064b63f-e618-424e-a45d-8eabca65e541",
+        "SB685",
+        "",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ],
+      [
+        "1137bfb3-0410-4732-8917-5a545354ff9f",
+        "02/21/25 - Introduced",
+        "2025-02-21",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ],
+      [
+        "2f06a667-f84f-433f-a9a5-e0b7da7994c3",
+        "03/26/25 - Amended Senate",
+        "2025-03-26",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ],
+      [
+        "b9cb4074-9f7e-4cba-ae81-e642b7425a76",
+        "04/10/25 - Amended Senate",
+        "2025-04-10",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ],
+      [
+        "5041f994-c695-4314-b413-f469cc11c104",
+        "04/22/25 - Amended Senate",
+        "2025-04-22",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ],
+      [
+        "8b1fbed0-6fdd-47e8-babb-6c56c293b95c",
+        "06/26/25 - Amended Assembly",
+        "2025-06-26",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ],
+      [
+        "41a6b35e-1e08-4c49-b5f7-5faab74bf346",
+        "06/11/26 - Amended Assembly",
+        "2026-06-11",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ],
+      [
+        "384ac573-567d-42f6-b06e-1938e2b95173",
+        "06/22/26 - Amended Assembly",
+        "2026-06-22",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ],
+      [
+        "9189bf67-c6bd-4dd4-ad10-a036889b50fa",
+        "07/02/26 - Amended Assembly",
+        "2026-07-02",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ],
+      [
+        "698b8bdd-e629-4159-a12f-ff4f213d648a",
+        "08/17/26 - Amended Assembly",
+        "2026-08-17",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ],
+      [
+        "0630caeb-387e-4b04-9946-f2d2153826de",
+        "08/21/26 - Amended Assembly",
+        "2026-08-21",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ],
+      [
+        "6b8c57e9-92af-4e24-b865-08fed13c849d",
+        "09/01/26 - Enrolled",
+        "2026-09-01",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ],
+      [
+        "cc8d94d1-004e-49ad-9701-2ce7e1a5d82c",
+        "09/30/26 - Chaptered",
+        "2026-09-30",
+        "ocd-bill/a8d6ad77-853f-4a86-8e22-1973e90b2845",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

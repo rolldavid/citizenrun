@@ -1,0 +1,93 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. A committee's vote carries a sentence that states its motion
+# ("Refer House Bill 26-1001 to the Committee of the Whole.", "Adopt amendment L.001",
+# "Postpone House Bill 26-1062 indefinitely."); a floor roll call carries the chamber's short motion
+# code ("BILL", "REPASS", "CONCUR", "AMD (H.001)"), whatever calendar it was taken on.
+body: co-house
+version: '2026.1'
+rules:
+  - id: co-house-committee-refer
+    match: { question_pattern: '^Refer\b.*\bto the Committee\b.*$' }
+    kind: committee
+  - id: co-house-committee-refer-to-full-chamber
+    match: { question_pattern: '^(Amended, )?referred to Full (House|Senate)\b.*$' }
+    kind: committee
+  - id: co-house-committee-postpone
+    match: { question_pattern: '^Postpone\b.*$' }
+    kind: committee
+  - id: co-house-committee-lay-over
+    match:
+      {
+        question_pattern: '^(Lay over the bill\b|Lay [A-Z]+ ?[0-9]+-[0-9]+ on the table\b|Move to Lay Over\b).*$',
+      }
+    kind: committee
+  - id: co-house-committee-amendment
+    match:
+      {
+        question_pattern: '^(Adopt (a )?(conceptual )?amendment\b|Amendment [A-Z]\.[0-9]+\b|This is a conceptual amendmen).*$',
+      }
+    kind: committee
+  - id: co-house-committee-reconsider
+    match: { question_pattern: '^Reconsider( (motion|previous vote)\b.*| [SH]B ?[0-9]+-[0-9]+)?$' }
+    kind: committee
+  - id: co-house-committee-conference
+    match:
+      {
+        question_pattern: '^((Approve|Adopt) the first\b.*\bconference committee\b|Direct staff to prepare the conference committee report\b|Start with the (Senate|House) version of the bill\b).*$',
+      }
+    kind: committee
+  - id: co-house-amendment
+    match: { question_pattern: '^(AMD|AMEND)( \(.*\))?$' }
+    kind: amendment
+  - id: co-house-amendment-number
+    match: { question_pattern: '^[HS]\.[0-9]+$' }
+    kind: amendment
+  - id: co-house-committee-of-the-whole-amendment
+    match: { question_pattern: '^COW \*( \(.*\))?$' }
+    kind: amendment
+  - id: co-house-third-reading-amendment-consent
+    match: { question_pattern: '^PERM$' }
+    kind: amendment
+  - id: co-house-previous-question-limit-debate
+    match: { question_pattern: '^(PREV \?|LIMIT)$' }
+    kind: procedure
+  - id: co-house-refer-or-lay-over
+    match: { question_pattern: '^(REREFER|REFER|LO|LAY OVER)( \(.*\))?$' }
+    kind: procedure
+  - id: co-house-reconsider-recall
+    match: { question_pattern: '^(RECON|RECONSIDERATION|RECONSIDER [A-Z ]+|RECALL)$' }
+    kind: procedure
+  - id: co-house-not-concur-adhere-recede
+    match: { question_pattern: '^(NOT CNCR|NOT CONCUR|NOT CONCUR APPT CC|ADHERE|RECEDE)$' }
+    kind: procedure
+  - id: co-house-conference-procedure
+    match:
+      {
+        question_pattern: '^(REJECT|BYD SCP|BEYOND SCOPE|2nd COMM|2nd COMMITTEE|REQUEST FOR CONFERENCE C[IO]MMITTEE|DISSOLVE CONF COM)$',
+      }
+    kind: procedure
+  - id: co-house-committee-report
+    match: { question_pattern: '^(ADOPT REPORT|COMM REPORT( \(.*\))?)$' }
+    kind: procedure
+  - id: co-house-suspend-rules
+    match: { question_pattern: '^SUSPEND RULES$' }
+    kind: procedure
+  - id: co-house-third-reading
+    match: { question_pattern: '^BILL$' }
+    kind: passage
+  - id: co-house-third-reading-time-only
+    match: { question_pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$' }
+    kind: passage
+  - id: co-house-concur
+    match: { question_pattern: '^CONCUR$' }
+    kind: passage
+  - id: co-house-repass
+    match: { question_pattern: '^REPASS$' }
+    kind: passage
+  - id: co-house-conference-report
+    match: { question_pattern: '^ADOPT( CCR)?$' }
+    kind: passage
+  - id: co-house-resolution
+    match: { question_pattern: '^(RES|RESOLUTION|CNCRNT RES|CONCURRENT RESOLUTION|MEM|MEMORIAL)$' }
+    kind: passage
+default: unknown

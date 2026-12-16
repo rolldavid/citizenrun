@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-30 00:19:45.978884+00",
+      "2026-06-01 00:20:02.704589+00",
+      "{}",
+      "ocd-vote/09a929d0-52ee-43e7-9976-43036acc0eb1",
+      "",
+      "Motion to temporarily postpone, Second Reading",
+      "{passage}",
+      "2026-04-29T10:24:00-04:00",
+      "fail",
+      "ocd-bill/1dd35664-9e20-47b9-8c7c-541f05fe01a4",
+      null,
+      "9b27fcfa-7ae2-4cb7-9b30-41d204ff6f70",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a803c40e-e8b2-42d6-9bd8-9637a1cc9874",
+        "yes",
+        "12",
+        "ocd-vote/09a929d0-52ee-43e7-9976-43036acc0eb1"
+      ],
+      [
+        "1eaaeea4-0e80-468b-9f36-d9a2e0ff5dc0",
+        "no",
+        "23",
+        "ocd-vote/09a929d0-52ee-43e7-9976-43036acc0eb1"
+      ],
+      [
+        "a87de6f5-26d3-4c0f-8e7d-397316328a50",
+        "not voting",
+        "5",
+        "ocd-vote/09a929d0-52ee-43e7-9976-43036acc0eb1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-04-28 00:19:06.497426+00",
+      "2026-04-30 00:19:43.589936+00",
+      "{}",
+      "ocd-bill/1dd35664-9e20-47b9-8c7c-541f05fe01a4",
+      "SB 8D",
+      "Establishing the Congressional Districts of the State",
+      "{bill}",
+      "{\"state organization\"}",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "9b27fcfa-7ae2-4cb7-9b30-41d204ff6f70",
+      "2026-04-27",
+      "2026-04-29",
+      "Laid on Table, refer to HB 1-D",
+      null,
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2025/8.0002\", \"expires\": null, \"citation\": \"8.0002\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2025/8.031\", \"expires\": null, \"citation\": \"8.031\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2025/8.051\", \"expires\": null, \"citation\": \"8.051\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2025/8.0611\", \"expires\": null, \"citation\": \"8.0611\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2025/8.07\", \"expires\": null, \"citation\": \"8.07\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "11feb240-85fc-434e-9bf0-d0bea1fe1425",
+        "S 8D Filed",
+        "",
+        "ocd-bill/1dd35664-9e20-47b9-8c7c-541f05fe01a4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

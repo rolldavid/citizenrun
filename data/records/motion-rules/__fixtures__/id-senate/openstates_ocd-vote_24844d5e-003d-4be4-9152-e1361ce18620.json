@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-27 12:03:06.461223+00",
+      "2023-02-14 02:21:06.845162+00",
+      "{}",
+      "ocd-vote/24844d5e-003d-4be4-9152-e1361ce18620",
+      "",
+      "Read third time in full –",
+      "{passage}",
+      "2023-01-26",
+      "pass",
+      "ocd-bill/95fd00b4-a9f6-46b7-82c2-1bdd1ab63c60",
+      null,
+      "6eaad726-3942-45f6-863b-f2bb057fe184",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "80a9c36e-714c-426c-b84c-5db5955358c7",
+        "yes",
+        "34",
+        "ocd-vote/24844d5e-003d-4be4-9152-e1361ce18620"
+      ],
+      [
+        "6cf0abe6-ab26-4885-a015-f019e77339de",
+        "no",
+        "0",
+        "ocd-vote/24844d5e-003d-4be4-9152-e1361ce18620"
+      ],
+      [
+        "6324fd38-af83-4ce0-8878-89829cda4c1c",
+        "absent",
+        "1",
+        "ocd-vote/24844d5e-003d-4be4-9152-e1361ce18620"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-14 12:01:47.866275+00",
+      "2023-02-07 22:20:01.789658+00",
+      "{}",
+      "ocd-bill/95fd00b4-a9f6-46b7-82c2-1bdd1ab63c60",
+      "S 1001",
+      "DEPARTMENT OF ADMINISTRATION – Repeals existing law relating to procedures for state-owned dwellings.",
+      "{bill}",
+      "{\"ADMINISTRATION DEPARTMENT\",GOVERNMENT}",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "6eaad726-3942-45f6-863b-f2bb057fe184",
+      "2023-01-13",
+      "2023-01-27",
+      "Read First Time, Referred to State Affairs",
+      "2023-01-26",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d109a8e6-e659-460a-a0b3-14a0393f2608",
+        "Bill Text",
+        "",
+        "ocd-bill/95fd00b4-a9f6-46b7-82c2-1bdd1ab63c60",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

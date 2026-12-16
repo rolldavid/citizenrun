@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 10:02:10.592436+00",
+      "2026-10-14 10:02:10.592453+00",
+      "{}",
+      "ocd-vote/e11d7d05-2593-40a9-8aa4-428069d8af25",
+      "",
+      "RECEDE",
+      "{passage}",
+      "2026-05-13",
+      "pass",
+      "ocd-bill/12c62b52-584d-42c2-8d8b-9cecb1a1e9af",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8f2bc742-a6e7-4a44-a6f0-eafd3fd2175f",
+        "yes",
+        "18",
+        "ocd-vote/e11d7d05-2593-40a9-8aa4-428069d8af25"
+      ],
+      [
+        "44831396-55a6-40ba-9d90-ffa17af600d2",
+        "no",
+        "17",
+        "ocd-vote/e11d7d05-2593-40a9-8aa4-428069d8af25"
+      ],
+      [
+        "e806bd82-abb8-476c-95de-2ab0b5fa1828",
+        "other",
+        "0",
+        "ocd-vote/e11d7d05-2593-40a9-8aa4-428069d8af25"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-20 17:02:38.01564+00",
+      "2026-07-30 18:12:55.642191+00",
+      "{}",
+      "ocd-bill/12c62b52-584d-42c2-8d8b-9cecb1a1e9af",
+      "HB 1274",
+      "State Agency Payments to Grant Recipients",
+      "{bill}",
+      "{\"State Government\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-02-19",
+      "2026-06-04",
+      "Governor Signed",
+      "2026-06-03",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/HB26-1274/385/download\", \"expires\": null, \"citation\": \"Chapter: 385 State Agency Payments to Grant Recipients\", \"effective\": \"2026-08-12\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "58f63303-7399-4980-8df6-725b473d4ce8",
+        "Signed Act",
+        "2026-06-04",
+        "ocd-bill/12c62b52-584d-42c2-8d8b-9cecb1a1e9af",
+        "{}",
+        ""
+      ],
+      [
+        "c98d628b-f31d-4ec1-8202-1c4748de40de",
+        "Final Act",
+        "2026-06-02",
+        "ocd-bill/12c62b52-584d-42c2-8d8b-9cecb1a1e9af",
+        "{}",
+        ""
+      ],
+      [
+        "1f037ad2-1720-499c-8059-4c3cee61f5c6",
+        "Rerevised",
+        "2026-05-12",
+        "ocd-bill/12c62b52-584d-42c2-8d8b-9cecb1a1e9af",
+        "{}",
+        ""
+      ],
+      [
+        "8900dcc9-8129-4bd9-9adf-c400c5ea5fce",
+        "Revised",
+        "2026-05-11",
+        "ocd-bill/12c62b52-584d-42c2-8d8b-9cecb1a1e9af",
+        "{}",
+        ""
+      ],
+      [
+        "b8fd76c9-0351-49c1-babb-90e697720d8a",
+        "Reengrossed",
+        "2026-05-09",
+        "ocd-bill/12c62b52-584d-42c2-8d8b-9cecb1a1e9af",
+        "{}",
+        ""
+      ],
+      [
+        "e8ee126b-5c17-4255-8614-e16d3e26ad7e",
+        "Engrossed",
+        "2026-05-08",
+        "ocd-bill/12c62b52-584d-42c2-8d8b-9cecb1a1e9af",
+        "{}",
+        ""
+      ],
+      [
+        "d169c3ce-6d5e-450c-9191-7ea9bc67dcc6",
+        "Introduced",
+        "2026-02-19",
+        "ocd-bill/12c62b52-584d-42c2-8d8b-9cecb1a1e9af",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

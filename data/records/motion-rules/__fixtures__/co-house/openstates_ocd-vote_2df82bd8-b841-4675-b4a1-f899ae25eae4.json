@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-03 20:52:36.885099+00",
+      "2026-10-13 09:38:17.596484+00",
+      "{}",
+      "ocd-vote/2df82bd8-b841-4675-b4a1-f899ae25eae4",
+      "",
+      "RES",
+      "{passage}",
+      "2026-02-03",
+      "pass",
+      "ocd-bill/e378a71f-74b9-4533-b66c-ff559abd1f0a",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2ffdabad-9012-457c-9daa-0322a6a68aae",
+        "yes",
+        "40",
+        "ocd-vote/2df82bd8-b841-4675-b4a1-f899ae25eae4"
+      ],
+      [
+        "89490030-d867-47e4-8657-c855bdf40590",
+        "no",
+        "20",
+        "ocd-vote/2df82bd8-b841-4675-b4a1-f899ae25eae4"
+      ],
+      [
+        "2145fff9-ed26-440f-b347-c11b40b23d74",
+        "other",
+        "5",
+        "ocd-vote/2df82bd8-b841-4675-b4a1-f899ae25eae4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-29 20:50:42.669891+00",
+      "2026-07-17 02:17:19.033824+00",
+      "{}",
+      "ocd-bill/e378a71f-74b9-4533-b66c-ff559abd1f0a",
+      "SJR 6",
+      "Coloradans Navigating Complex United States Immigration System",
+      "{bill}",
+      "{}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-29",
+      "2026-02-04",
+      "Signed by the President of the Senate",
+      "2026-02-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3f584e19-4e5b-476e-95b7-5903a02ea0a1",
+        "Signed Act",
+        "2026-02-04",
+        "ocd-bill/e378a71f-74b9-4533-b66c-ff559abd1f0a",
+        "{}",
+        ""
+      ],
+      [
+        "395f0853-8a94-4f97-bcfe-434207de7490",
+        "Resolution/Memorial",
+        "2026-02-04",
+        "ocd-bill/e378a71f-74b9-4533-b66c-ff559abd1f0a",
+        "{}",
+        ""
+      ],
+      [
+        "800ac210-ca4a-4373-9781-b856e44d4c5e",
+        "Revised",
+        "2026-02-03",
+        "ocd-bill/e378a71f-74b9-4533-b66c-ff559abd1f0a",
+        "{}",
+        ""
+      ],
+      [
+        "0282089b-b6a2-4bcc-8b23-9c517f0094b8",
+        "Engrossed",
+        "2026-02-02",
+        "ocd-bill/e378a71f-74b9-4533-b66c-ff559abd1f0a",
+        "{}",
+        ""
+      ],
+      [
+        "46740d32-9cad-4573-aa9c-5ebdf707c2f9",
+        "Introduced",
+        "2026-01-29",
+        "ocd-bill/e378a71f-74b9-4533-b66c-ff559abd1f0a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

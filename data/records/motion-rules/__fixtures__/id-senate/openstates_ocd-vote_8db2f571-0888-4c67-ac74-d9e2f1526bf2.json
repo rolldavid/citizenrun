@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-04 02:46:17.191092+00",
+      "2026-11-19 05:18:53.658785+00",
+      "{}",
+      "ocd-vote/8db2f571-0888-4c67-ac74-d9e2f1526bf2",
+      "",
+      "Rules Suspended: Ayes 69 Nays 0 Abs/Excd 1, read in full as required –",
+      "{passage}",
+      "2025-04-03",
+      "pass",
+      "ocd-bill/7abcc6f5-5676-4aa7-89f9-35541dbe9ae2",
+      null,
+      "60d45927-4cd6-476b-bfe7-7dfd728311e5",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4acf9395-bdeb-4b56-94f0-a6bf15190ba2",
+        "yes",
+        "45",
+        "ocd-vote/8db2f571-0888-4c67-ac74-d9e2f1526bf2"
+      ],
+      [
+        "037522be-a8e5-4742-83fa-d847fbd48a1e",
+        "no",
+        "24",
+        "ocd-vote/8db2f571-0888-4c67-ac74-d9e2f1526bf2"
+      ],
+      [
+        "f3e31fd7-871d-49a7-82d4-413822742ec0",
+        "absent",
+        "1",
+        "ocd-vote/8db2f571-0888-4c67-ac74-d9e2f1526bf2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-20 18:33:58.937202+00",
+      "2026-11-19 05:11:47.406641+00",
+      "{}",
+      "ocd-bill/7abcc6f5-5676-4aa7-89f9-35541dbe9ae2",
+      "S 1180",
+      "TRANSPORTATION – Amends and adds to existing law to establish provisions regarding the use of automated license plate readers and their data and to provide for vehicles equipped with front license plate mounting brackets.",
+      "{bill}",
+      "{GOVERNMENT,\"LAW ENFORCEMENT\",\"LICENSE PLATES\",\"MOTOR VEHICLES\",TRANSPORTATION}",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "60d45927-4cd6-476b-bfe7-7dfd728311e5",
+      "2025-03-20",
+      "2025-04-04",
+      "Signed by Governor on 04/04/25    Session Law Chapter 316    Effective: 07/01/2025",
+      "2025-04-04",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 316\", \"effective\": \"2025-07-01\", \"publication\": \"Idaho Session Laws 2025\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c729bfc2-19fb-49f4-9725-02fd8a2f5134",
+        "Bill Text",
+        "",
+        "ocd-bill/7abcc6f5-5676-4aa7-89f9-35541dbe9ae2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-22 05:54:08.355159+00",
+      "2023-02-22 05:54:08.355176+00",
+      "{}",
+      "ocd-vote/dfc43dbc-9820-471f-a41a-872efcda13aa",
+      "",
+      "HB 1024 - Torr - 3rd Reading",
+      "{passage}",
+      "2023-02-21T18:01:57-05:00",
+      "pass",
+      "ocd-bill/6aa75d07-3a55-4a84-a57b-c7af89a1fd24",
+      null,
+      "8121d749-5356-4364-be42-9e9266a7c0c5",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6332a2fc-210a-40e5-9bb6-49ec46fea3c6",
+        "yes",
+        "52",
+        "ocd-vote/dfc43dbc-9820-471f-a41a-872efcda13aa"
+      ],
+      [
+        "8f2530a9-18f4-4561-8e0d-ed6b5ec5becd",
+        "no",
+        "39",
+        "ocd-vote/dfc43dbc-9820-471f-a41a-872efcda13aa"
+      ],
+      [
+        "9a8ab84a-e568-46d4-a30a-dfdea34492a6",
+        "excused",
+        "8",
+        "ocd-vote/dfc43dbc-9820-471f-a41a-872efcda13aa"
+      ],
+      [
+        "e8cbde8e-b80d-41a3-8316-b30c4fb4477f",
+        "not voting",
+        "1",
+        "ocd-vote/dfc43dbc-9820-471f-a41a-872efcda13aa"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-05 18:28:53.095152+00",
+      "2023-04-05 21:48:21.46662+00",
+      "{}",
+      "ocd-bill/6aa75d07-3a55-4a84-a57b-c7af89a1fd24",
+      "HB 1024",
+      "Public works projects.",
+      "{bill}",
+      "{CONSTRUCTION,\"LOCAL GOVERNMENT\",\"PUBLIC WORKS AND IMPROVEMENTS; PUBLIC BUILDINGS; PUBLIC PROPERTY\",\"STATE GOVERNMENT\"}",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "8121d749-5356-4364-be42-9e9266a7c0c5",
+      "2023-01-09",
+      "2023-03-28",
+      "Senator Perfect added as cosponsor",
+      "2023-02-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "af1d932a-0448-46d6-91c6-b660f0708c3d",
+        "House Bill (H)",
+        "2023-02-16",
+        "ocd-bill/6aa75d07-3a55-4a84-a57b-c7af89a1fd24",
+        "{}",
+        ""
+      ],
+      [
+        "685bc018-d60c-4a87-ab4b-bd542da2651d",
+        "Introduced House Bill (H)",
+        "2023-01-05",
+        "ocd-bill/6aa75d07-3a55-4a84-a57b-c7af89a1fd24",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

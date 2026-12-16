@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-10 01:57:25.775265+00",
+      "2024-01-10 09:00:27.723169+00",
+      "{}",
+      "ocd-vote/143b748f-cc93-4745-adc7-0e605e27665d",
+      "",
+      "Consent Calendar Passed",
+      "{passage}",
+      "2023-02-09",
+      "pass",
+      "ocd-bill/9a349d85-680b-46d2-be36-a667d804aca6",
+      null,
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "http://www.kslegislature.org/li/b2023_24/measures/vote_view/je_20230209162949_416200/"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e5994180-78c2-494d-b1a2-9eab381f7c18",
+        "yes",
+        "39",
+        "ocd-vote/143b748f-cc93-4745-adc7-0e605e27665d"
+      ],
+      [
+        "4300be07-de9d-4b41-9535-29af81a0dc3f",
+        "no",
+        "0",
+        "ocd-vote/143b748f-cc93-4745-adc7-0e605e27665d"
+      ],
+      [
+        "11f318d6-7744-4f73-8d66-3015c30dd738",
+        "abstain",
+        "0",
+        "ocd-vote/143b748f-cc93-4745-adc7-0e605e27665d"
+      ],
+      [
+        "c19f63af-bafd-4b9e-bf9e-e5ae3c15327f",
+        "absent",
+        "1",
+        "ocd-vote/143b748f-cc93-4745-adc7-0e605e27665d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-06 07:03:37.875579+00",
+      "2024-09-05 09:06:44.769647+00",
+      "{\"status\": \"enacted\", \"date_effective\": \"2023-03-16\"}",
+      "ocd-bill/9a349d85-680b-46d2-be36-a667d804aca6",
+      "SB 11",
+      "Reauthorizing the placement of a life-size version of the \"Ad Astra\" sculpture on state capitol grounds, transferring the approval authority to the capitol preservation committee and making appropriations for the department of administration for FY 2023.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "2023-01-09",
+      "2023-03-13",
+      "Approved by Governor on Monday, March 13, 2023",
+      "2023-02-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "90bb4084-d16d-43bf-bdbc-eea3ad01f68f",
+        "As introduced",
+        "",
+        "ocd-bill/9a349d85-680b-46d2-be36-a667d804aca6",
+        "{}",
+        ""
+      ],
+      [
+        "b8e9a683-eb75-46a1-acea-dd08f7974939",
+        "Enrolled - Law effective March 16, 2023",
+        "",
+        "ocd-bill/9a349d85-680b-46d2-be36-a667d804aca6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -8831,6 +8831,262 @@
               "subjectType",
               "subjectId"
             ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "new_registration"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "candidacyId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "candidacyId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "new_vote"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "voteDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "rollCallCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "issueIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "vote": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "measureNumber": {
+                    "type": "string"
+                  },
+                  "measureTitle": {
+                    "type": "string"
+                  },
+                  "option": {
+                    "type": "string"
+                  },
+                  "itemUrl": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "measureNumber",
+                  "measureTitle",
+                  "option",
+                  "itemUrl"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "voteDate",
+              "rollCallCount",
+              "issueIds",
+              "vote"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "new_money"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "scope": {
+                "type": "string",
+                "pattern": "^(federal|[A-Z]{2})$"
+              },
+              "cycle": {
+                "type": "integer",
+                "minimum": 1976,
+                "maximum": 2100
+              },
+              "totalReceiptsCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "asOf": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "sourceUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "scope",
+              "cycle",
+              "totalReceiptsCents",
+              "asOf",
+              "sourceUrl"
+            ]
           }
         ]
       },
@@ -15714,6 +15970,9 @@
           "new_filing",
           "public_declaration",
           "claim_prompt",
+          "new_registration",
+          "new_vote",
+          "new_money",
           "deadline_reminder",
           "deadline_changed",
           "claim_decision",
@@ -16658,7 +16917,7 @@
                 "type"
               ]
             },
-            "maxItems": 16
+            "maxItems": 19
           },
           "messagePreviews": {
             "type": "boolean"

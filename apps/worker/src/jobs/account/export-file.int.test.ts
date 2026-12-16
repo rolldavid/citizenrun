@@ -426,7 +426,7 @@ describe('the export file', () => {
     const plain = await buildExportFile(db, media, empty.id, now, NO_FEATURE_ROWS);
 
     const settings = file.account.notificationSettings;
-    expect(settings.items).toHaveLength(16);
+    expect(settings.items).toHaveLength(19);
     expect(settings.items.map((item) => item.type)).toEqual(
       defaults.items.map((item) => item.type),
     );

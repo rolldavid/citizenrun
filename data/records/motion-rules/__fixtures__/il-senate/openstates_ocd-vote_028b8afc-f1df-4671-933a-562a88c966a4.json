@@ -1,0 +1,131 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-07-26 09:03:09.133661+00",
+      "2026-10-14 00:29:09.494303+00",
+      "{}",
+      "ocd-vote/028b8afc-f1df-4671-933a-562a88c966a4",
+      "",
+      "Third Reading",
+      "{}",
+      "2025-02-26",
+      "pass",
+      "ocd-bill/47e824c7-4b8d-4c33-94b8-4e0dca08dcb3",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/senate/10400AM1030403_02262025_005000.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fe5afac7-1362-4375-a001-562c8fd74738",
+        "yes",
+        "43",
+        "ocd-vote/028b8afc-f1df-4671-933a-562a88c966a4"
+      ],
+      [
+        "c7392ea2-7579-48b8-b103-3e10e411512f",
+        "no",
+        "9",
+        "ocd-vote/028b8afc-f1df-4671-933a-562a88c966a4"
+      ],
+      [
+        "e8ee9332-1e99-4a4c-b2f0-dae1fee93769",
+        "other",
+        "0",
+        "ocd-vote/028b8afc-f1df-4671-933a-562a88c966a4"
+      ],
+      [
+        "c0a43492-870a-443f-946d-f071d39600b3",
+        "excused",
+        "0",
+        "ocd-vote/028b8afc-f1df-4671-933a-562a88c966a4"
+      ],
+      [
+        "0c16d5b6-d295-413c-af25-4dac23c266cc",
+        "absent",
+        "0",
+        "ocd-vote/028b8afc-f1df-4671-933a-562a88c966a4"
+      ],
+      [
+        "e8898e16-fd51-41a4-99e3-1721cb0a5c8e",
+        "not voting",
+        "6",
+        "ocd-vote/028b8afc-f1df-4671-933a-562a88c966a4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-23 18:08:39.939311+00",
+      "2026-10-28 00:21:22.941386+00",
+      "{}",
+      "ocd-bill/47e824c7-4b8d-4c33-94b8-4e0dca08dcb3",
+      "AM 1030403",
+      "APPOINT-DOUGLAS P. SCOTT",
+      "{appointment}",
+      "{}",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2025-01-23",
+      "2025-02-26",
+      "Appointment Confirmed",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

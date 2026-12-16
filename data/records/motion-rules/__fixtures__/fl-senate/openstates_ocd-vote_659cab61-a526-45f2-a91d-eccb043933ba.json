@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-12 14:10:56.479798+00",
+      "2024-01-10 06:35:41.841181+00",
+      "{}",
+      "ocd-vote/659cab61-a526-45f2-a91d-eccb043933ba",
+      "",
+      "Third Reading",
+      "{passage}",
+      "2023-04-11T05:34:00-04:00",
+      "pass",
+      "ocd-bill/3ef6de79-dbd0-4b2b-a594-6f8c266a693e",
+      null,
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "22087292-6ccb-456e-ae32-d516e50af899",
+        "yes",
+        "37",
+        "ocd-vote/659cab61-a526-45f2-a91d-eccb043933ba"
+      ],
+      [
+        "07c45234-272a-48e4-97eb-e019b068618c",
+        "no",
+        "2",
+        "ocd-vote/659cab61-a526-45f2-a91d-eccb043933ba"
+      ],
+      [
+        "cd75b4d4-d0e0-4836-b32d-695cc15a6aa0",
+        "not voting",
+        "1",
+        "ocd-vote/659cab61-a526-45f2-a91d-eccb043933ba"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-11-30 06:03:24.636839+00",
+      "2024-01-10 06:06:34.414389+00",
+      "{}",
+      "ocd-bill/3ef6de79-dbd0-4b2b-a594-6f8c266a693e",
+      "SB 50",
+      "Public Records/Judicial Assistants",
+      "{bill}",
+      "{\"subject index\"}",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "2022-11-29",
+      "2023-05-26",
+      "Chapter No. 2023-131",
+      "2023-04-19",
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2022/119.071\", \"expires\": null, \"citation\": \"119.071\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0d7794ff-15e6-49bb-9f98-0bda48b25c25",
+        "S 50 Filed",
+        "",
+        "ocd-bill/3ef6de79-dbd0-4b2b-a594-6f8c266a693e",
+        "{}",
+        ""
+      ],
+      [
+        "a8ae39f3-4bf6-4a97-bf9a-653cafbf52c7",
+        "S 50 c1",
+        "",
+        "ocd-bill/3ef6de79-dbd0-4b2b-a594-6f8c266a693e",
+        "{}",
+        ""
+      ],
+      [
+        "3e060916-a502-49e6-b207-af275937756a",
+        "S 50 er",
+        "",
+        "ocd-bill/3ef6de79-dbd0-4b2b-a594-6f8c266a693e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

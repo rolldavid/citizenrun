@@ -1,0 +1,26 @@
+# DATA-records-daily (Arizona). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-15. Own source: the
+# legislature's bill status service, opened 2026-12-15.
+state: AZ
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:az/government'
+  sessions:
+    - id: '57th-1st-regular'
+      name: '57th Legislature - First Regular Session'
+      start: 2025-01-13
+      end: 2025-04-26
+    - id: '57th-2nd-regular'
+      name: '57th Legislature - Second Regular Session'
+      start: 2026-01-12
+      end: 2026-04-25
+    - id: '58th-1st-regular'
+      name: '58th Legislature - First Regular Session'
+      start: 2027-01-11
+      end: 2027-05-27
+own_source:
+  host: apps.azleg.gov
+  listing_url: 'https://apps.azleg.gov/api/BillStatusFloorAction'
+  format: json
+  parser: null
+  reason: "needs a search: the legislature posts no roll-call listing; each floor action's votes are a JSON record of its bill status service, reached per bill"
+chambers: [az-house, az-senate]

@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-21 21:51:08.060491+00",
+      "2026-10-13 09:28:54.650629+00",
+      "{}",
+      "ocd-vote/1a49503e-7868-463d-a589-ff3525d11fe8",
+      "",
+      "REREFER (2nd)",
+      "{passage}",
+      "2026-03-09",
+      "fail",
+      "ocd-bill/2c8bb0f3-5b55-4a93-ad8e-467bcd4f0236",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4a904ad1-0a3d-427b-b0c9-7dece7e71611",
+        "yes",
+        "19",
+        "ocd-vote/1a49503e-7868-463d-a589-ff3525d11fe8"
+      ],
+      [
+        "85619a4e-c85c-453e-b291-32897a19ce07",
+        "no",
+        "43",
+        "ocd-vote/1a49503e-7868-463d-a589-ff3525d11fe8"
+      ],
+      [
+        "a4253978-93b1-4b13-80e5-651be0aff82e",
+        "other",
+        "3",
+        "ocd-vote/1a49503e-7868-463d-a589-ff3525d11fe8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-04 16:52:47.73971+00",
+      "2026-08-26 08:13:10.901071+00",
+      "{}",
+      "ocd-bill/2c8bb0f3-5b55-4a93-ad8e-467bcd4f0236",
+      "HB 1110",
+      "Vulnerable Adult Financial Exploitation Banking",
+      "{bill}",
+      "{\"Financial Services & Commerce\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-02-03",
+      "2026-05-26",
+      "Governor Signed",
+      "2026-05-20",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/HB26-1110/150/download\", \"expires\": null, \"citation\": \"Chapter: 150 Vulnerable Adult Financial Exploitation Banking\", \"effective\": \"2026-08-12\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f94b87f6-9ff1-45bf-ac43-7a0346471df3",
+        "Signed Act",
+        "2026-05-27",
+        "ocd-bill/2c8bb0f3-5b55-4a93-ad8e-467bcd4f0236",
+        "{}",
+        ""
+      ],
+      [
+        "558df7e3-7ecf-4204-a9c8-51cf6b115002",
+        "Final Act",
+        "2026-05-19",
+        "ocd-bill/2c8bb0f3-5b55-4a93-ad8e-467bcd4f0236",
+        "{}",
+        ""
+      ],
+      [
+        "112b1686-0289-4b03-9573-252db15679b7",
+        "Rerevised",
+        "2026-04-20",
+        "ocd-bill/2c8bb0f3-5b55-4a93-ad8e-467bcd4f0236",
+        "{}",
+        ""
+      ],
+      [
+        "7cf6ddc6-3886-48a2-975d-c8cb76ec95df",
+        "Revised",
+        "2026-04-17",
+        "ocd-bill/2c8bb0f3-5b55-4a93-ad8e-467bcd4f0236",
+        "{}",
+        ""
+      ],
+      [
+        "66607689-9a88-487d-8e91-6f092ce7ea35",
+        "Reengrossed",
+        "2026-03-09",
+        "ocd-bill/2c8bb0f3-5b55-4a93-ad8e-467bcd4f0236",
+        "{}",
+        ""
+      ],
+      [
+        "caab929d-c34c-4250-8f80-80538dc7429e",
+        "Engrossed",
+        "2026-03-06",
+        "ocd-bill/2c8bb0f3-5b55-4a93-ad8e-467bcd4f0236",
+        "{}",
+        ""
+      ],
+      [
+        "b2514b8d-28d2-4a31-9cc2-8268285e2a6b",
+        "Introduced",
+        "2026-02-03",
+        "ocd-bill/2c8bb0f3-5b55-4a93-ad8e-467bcd4f0236",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

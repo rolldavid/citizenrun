@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-15 09:42:01.300602+00",
+      "2026-04-15 09:42:01.300626+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/f6445d11-a6ed-4032-bae4-f80abab614e8",
+      "",
+      "Reconsideration.",
+      "{}",
+      "2026-04-14T07:00:00+00:00",
+      "fail",
+      "ocd-bill/933c5a6d-341c-42f8-9b41-d30e2c522250",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260AB1852#1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c642122e-3336-4e46-9171-82089e174a1a",
+        "yes",
+        "2",
+        "ocd-vote/f6445d11-a6ed-4032-bae4-f80abab614e8"
+      ],
+      [
+        "09f6c3e5-f40b-49a6-85a5-ecbaf9215ac5",
+        "no",
+        "2",
+        "ocd-vote/f6445d11-a6ed-4032-bae4-f80abab614e8"
+      ],
+      [
+        "511e6fba-1d6b-4b98-a81e-51c74793534a",
+        "other",
+        "6",
+        "ocd-vote/f6445d11-a6ed-4032-bae4-f80abab614e8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-12 08:32:01.226562+00",
+      "2026-11-26 01:00:28.951434+00",
+      "{\"tags\": [\"fiscal committee\"], \"impact_clause\": \"An act to add Chapter 7 (commencing with Section 99310) to Part 65 of Division 14 of Title 3 of the Education Code, relating to medical education.\"}",
+      "ocd-bill/933c5a6d-341c-42f8-9b41-d30e2c522250",
+      "AB 1852",
+      "Kern Medical Education Authority.",
+      "{bill}",
+      "{KernMedicalEducationAuthority}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2026-02-11",
+      "2026-04-14",
+      "From committee: Without further action pursuant to Joint Rule 62(a).",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5a99fc22-f469-4d29-b2b7-26110e602a6a",
+        "AB1852",
+        "",
+        "ocd-bill/933c5a6d-341c-42f8-9b41-d30e2c522250",
+        "{}",
+        ""
+      ],
+      [
+        "27c745f5-7f5a-4299-9324-d585f3c12670",
+        "02/11/26 - Introduced",
+        "2026-02-11",
+        "ocd-bill/933c5a6d-341c-42f8-9b41-d30e2c522250",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

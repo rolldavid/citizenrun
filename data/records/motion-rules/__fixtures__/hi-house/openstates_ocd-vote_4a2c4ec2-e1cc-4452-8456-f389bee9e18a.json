@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-31 07:21:38.434506+00",
+      "2026-10-31 07:21:38.43453+00",
+      "{}",
+      "ocd-vote/4a2c4ec2-e1cc-4452-8456-f389bee9e18a",
+      "",
+      "Reconsider: Passed Third Reading as amended in HD 2.",
+      "{passage}",
+      "2026-03-10",
+      "pass",
+      "ocd-bill/e616b682-525d-40f9-b406-f2c8fcd1368b",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "0",
+      "25#HB1875#2026-03-10#Passed Third Reading as amended in HD 2 with Representative(s) Kila, Matsumoto, Reyes Oda, Souza voting aye with reservations; Representative(s) Alcos, Garcia, Gedeon, Kong, Pierick, Shimizu voting no (6) and none excused (0).  Transmitted to Senate."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a96f578f-0886-463d-aca1-5fd8cac9e444",
+        "yes",
+        "44",
+        "ocd-vote/4a2c4ec2-e1cc-4452-8456-f389bee9e18a"
+      ],
+      [
+        "66e38075-18ec-41d3-bc35-09b2bb5601e1",
+        "no",
+        "6",
+        "ocd-vote/4a2c4ec2-e1cc-4452-8456-f389bee9e18a"
+      ],
+      [
+        "8f9dd481-82ae-450d-96d5-93a861224d1b",
+        "not voting",
+        "0",
+        "ocd-vote/4a2c4ec2-e1cc-4452-8456-f389bee9e18a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-24 02:10:22.498675+00",
+      "2026-11-26 06:23:23.255329+00",
+      "{\"current_referral\": \"HHS/CPN, JDC\"}",
+      "ocd-bill/e616b682-525d-40f9-b406-f2c8fcd1368b",
+      "HB 1875",
+      "RELATING TO HEALTH CARE.",
+      "{bill}",
+      "{\"Abusive Litigation\",\"Covered Entities\",\"Gender-Affirming Health Care Services\",\"Health Carriers\",\"Medical Malpractice Insurance\",\"Protected Health Information\",Protections,\"Reproductive Health Care Services\"}",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-23",
+      "2026-05-29",
+      "Act 059, 05/29/2026 (Gov. Msg. No. 1159).",
+      "2026-04-23",
+      "[{\"url\": \"https://capitol.hawaii.gov/sessions/session2026/bills/GM1159_.PDF\", \"expires\": null, \"citation\": \"59\", \"effective\": null, \"publication\": \"Hawaii 2026 Acts\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "41bfa633-2f94-4535-b1ed-e16af50d06cb",
+        "HB1875_SD2",
+        "",
+        "ocd-bill/e616b682-525d-40f9-b406-f2c8fcd1368b",
+        "{}",
+        ""
+      ],
+      [
+        "034faf42-34b9-49f1-81e1-3c3662d914ef",
+        "HB1875_HD2",
+        "",
+        "ocd-bill/e616b682-525d-40f9-b406-f2c8fcd1368b",
+        "{}",
+        ""
+      ],
+      [
+        "fc1f3913-46a1-40e0-b143-95d27376a4a5",
+        "HB1875_SD1",
+        "",
+        "ocd-bill/e616b682-525d-40f9-b406-f2c8fcd1368b",
+        "{}",
+        ""
+      ],
+      [
+        "c5a269b7-7086-40ea-a5b6-0749f5a9e5f3",
+        "HB1875_HD1",
+        "",
+        "ocd-bill/e616b682-525d-40f9-b406-f2c8fcd1368b",
+        "{}",
+        ""
+      ],
+      [
+        "3f97481c-7ec2-4287-88d9-15130be20b9f",
+        "HB1875",
+        "",
+        "ocd-bill/e616b682-525d-40f9-b406-f2c8fcd1368b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

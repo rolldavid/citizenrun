@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-28 01:15:12.465153+00",
+      "2024-01-10 09:00:34.171643+00",
+      "{}",
+      "ocd-vote/119feae2-80c1-4da8-91e3-624118135b6f",
+      "",
+      "Motion to divide the question - Part Two retained.",
+      "{passage}",
+      "2023-03-27",
+      "pass",
+      "ocd-bill/eabcdfb5-4633-4290-b793-805fdaa280e8",
+      null,
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "http://www.kslegislature.org/li/b2023_24/measures/vote_view/je_20230327164558_620915/"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ea7dbaf1-3402-41e9-9435-a518e6db35f3",
+        "yes",
+        "26",
+        "ocd-vote/119feae2-80c1-4da8-91e3-624118135b6f"
+      ],
+      [
+        "06904cfe-1c17-4089-8090-72d83aa9d94a",
+        "no",
+        "12",
+        "ocd-vote/119feae2-80c1-4da8-91e3-624118135b6f"
+      ],
+      [
+        "84e771a3-fa18-41a1-a275-a34f4c4bab5a",
+        "abstain",
+        "0",
+        "ocd-vote/119feae2-80c1-4da8-91e3-624118135b6f"
+      ],
+      [
+        "95829f2c-6bec-4030-b0b6-27405d043e8a",
+        "absent",
+        "2",
+        "ocd-vote/119feae2-80c1-4da8-91e3-624118135b6f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-01 18:36:00.579987+00",
+      "2024-09-05 09:23:26.996575+00",
+      "{\"status\": \"dead\"}",
+      "ocd-bill/eabcdfb5-4633-4290-b793-805fdaa280e8",
+      "HB 2263",
+      "Authorizing pharmacy technicians to administer certain vaccines, creating a civil cause of action against a physician and requiring revocation of a physician's license who performs a childhood gender reassignment service.",
+      "{bill}",
+      "{}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "2023-02-01",
+      "2024-04-30",
+      "Died in Committee",
+      "2023-03-28",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d9ca013d-5667-46d1-bad0-066bfd15ec33",
+        "As introduced",
+        "",
+        "ocd-bill/eabcdfb5-4633-4290-b793-805fdaa280e8",
+        "{}",
+        ""
+      ],
+      [
+        "8a0f502b-0477-4870-89fe-5f60295557f6",
+        "As Amended by House Committee",
+        "",
+        "ocd-bill/eabcdfb5-4633-4290-b793-805fdaa280e8",
+        "{}",
+        ""
+      ],
+      [
+        "6a3eb17b-426c-40b6-bdae-e9579edf7404",
+        "As Amended by Senate Committee",
+        "",
+        "ocd-bill/eabcdfb5-4633-4290-b793-805fdaa280e8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

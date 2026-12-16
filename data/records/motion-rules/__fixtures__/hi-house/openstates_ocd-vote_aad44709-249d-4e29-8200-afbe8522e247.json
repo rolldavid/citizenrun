@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-31 07:17:21.988739+00",
+      "2026-10-31 07:17:21.988761+00",
+      "{}",
+      "ocd-vote/aad44709-249d-4e29-8200-afbe8522e247",
+      "",
+      "Failed to pass Third Reading.",
+      "{passage}",
+      "2026-03-10",
+      "fail",
+      "ocd-bill/941fbef3-c21c-4458-8716-0da77e0351b4",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "0",
+      "0#HB1919#2026-03-10#Failed to pass Third Reading with Representative(s) Amato, Grandinetti, Iwamoto, Perruso voting aye with reservations; Representative(s) Belatti, Chun, Cochran, Garrett, Gedeon, Hartsfield, Hashem, Ilagan, Keohokapu-Lee Loy, Kitagawa, Kong, Lee, M., Marten, Matayoshi, Muraoka, Olds, Poepoe, Reyes Od"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6831b473-3d08-45df-a471-fb608b82f465",
+        "yes",
+        "25",
+        "ocd-vote/aad44709-249d-4e29-8200-afbe8522e247"
+      ],
+      [
+        "70647e9d-11b0-4875-b452-f2aee6e71b61",
+        "no",
+        "25",
+        "ocd-vote/aad44709-249d-4e29-8200-afbe8522e247"
+      ],
+      [
+        "a83a8462-dc9f-4abe-a234-364fddad125e",
+        "not voting",
+        "0",
+        "ocd-vote/aad44709-249d-4e29-8200-afbe8522e247"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-24 06:14:31.986724+00",
+      "2026-10-27 06:19:39.178832+00",
+      "{\"current_referral\": \"HSG, WAL, JHA\"}",
+      "ocd-bill/941fbef3-c21c-4458-8716-0da77e0351b4",
+      "HB 1919",
+      "RELATING TO DEVELOPMENT STANDARDS.",
+      "{bill}",
+      "{Counties,\"Minimum Parking Mandates\",Prohibitions}",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-23",
+      "2026-03-10",
+      "Failed to pass Third Reading with Representative(s) Amato, Grandinetti, Iwamoto, Perruso voting aye with reservations; Representative(s) Belatti, Chun, Cochran, Garrett, Gedeon, Hartsfield, Hashem, Ilagan, Keohokapu-Lee Loy, Kitagawa, Kong, Lee, M., Marten, Matayoshi, Muraoka, Olds, Poepoe, Reyes Oda, Sayama, Souza, Takayama, Takenouchi, Tam, Templo, Yamashita voting no (25) and none excused (0).",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e8ca5ee5-879d-4c11-81cc-afb0c48cf328",
+        "HB1919_HD3",
+        "",
+        "ocd-bill/941fbef3-c21c-4458-8716-0da77e0351b4",
+        "{}",
+        ""
+      ],
+      [
+        "7ce11509-823d-4ed6-a54f-77603461f2cf",
+        "HB1919_HD1",
+        "",
+        "ocd-bill/941fbef3-c21c-4458-8716-0da77e0351b4",
+        "{}",
+        ""
+      ],
+      [
+        "2e708c49-dcb8-4fba-b006-7e11c6d7a786",
+        "HB1919_HD2",
+        "",
+        "ocd-bill/941fbef3-c21c-4458-8716-0da77e0351b4",
+        "{}",
+        ""
+      ],
+      [
+        "e0bf7931-6991-491f-bc38-aaf1a9b9d8bd",
+        "HB1919",
+        "",
+        "ocd-bill/941fbef3-c21c-4458-8716-0da77e0351b4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

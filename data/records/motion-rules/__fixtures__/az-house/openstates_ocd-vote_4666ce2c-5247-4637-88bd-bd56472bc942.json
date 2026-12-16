@@ -1,0 +1,148 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-11 23:03:09.105954+00",
+      "2026-10-20 22:48:58.271723+00",
+      "{}",
+      "ocd-vote/4666ce2c-5247-4637-88bd-bd56472bc942",
+      "",
+      "failed to pass",
+      "{passage}",
+      "2026-02-11",
+      "fail",
+      "ocd-bill/53e280d2-059f-4ad3-b18c-3b40a6c01605",
+      null,
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "ocd-organization/b00585a8-0bd5-4a6b-bde1-1c96400f882f",
+      "0",
+      "https://apps.azleg.gov/api/BillStatusFloorAction?billStatusId=84496&billStatusActionId=241050&includeVotes=true1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5dfb0f67-d265-4f90-9649-64239515cb72",
+        "yes",
+        "24",
+        "ocd-vote/4666ce2c-5247-4637-88bd-bd56472bc942"
+      ],
+      [
+        "4fad7933-a09c-4b8b-be52-0085cb67c898",
+        "no",
+        "32",
+        "ocd-vote/4666ce2c-5247-4637-88bd-bd56472bc942"
+      ],
+      [
+        "182bb9be-95a1-4650-9890-298b072cf380",
+        "other",
+        "0",
+        "ocd-vote/4666ce2c-5247-4637-88bd-bd56472bc942"
+      ],
+      [
+        "5f2f9f66-a28d-4804-b854-8720d1e3d6b7",
+        "absent",
+        "0",
+        "ocd-vote/4666ce2c-5247-4637-88bd-bd56472bc942"
+      ],
+      [
+        "6bdd9bdb-dd50-42f8-9584-68d5d9eb3cc0",
+        "excused",
+        "0",
+        "ocd-vote/4666ce2c-5247-4637-88bd-bd56472bc942"
+      ],
+      [
+        "60691c47-84d6-47c8-a81d-7b0b482196c7",
+        "not voting",
+        "4",
+        "ocd-vote/4666ce2c-5247-4637-88bd-bd56472bc942"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-16 01:43:10.527212+00",
+      "2026-03-18 01:16:35.212075+00",
+      "{}",
+      "ocd-bill/53e280d2-059f-4ad3-b18c-3b40a6c01605",
+      "HB 2689",
+      "hospitals; patient immigration status; reporting.",
+      "{bill}",
+      "{}",
+      "ocd-organization/b00585a8-0bd5-4a6b-bde1-1c96400f882f",
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "2026-01-20",
+      "2026-02-11",
+      "FAILED",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fd1f9e4f-80a7-4a56-b9d8-d25e9f28d8d2",
+        "Introduced Version",
+        "",
+        "ocd-bill/53e280d2-059f-4ad3-b18c-3b40a6c01605",
+        "{}",
+        ""
+      ],
+      [
+        "cb6b657e-74ee-484e-afb6-737b43286c12",
+        "House Engrossed Version",
+        "",
+        "ocd-bill/53e280d2-059f-4ad3-b18c-3b40a6c01605",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

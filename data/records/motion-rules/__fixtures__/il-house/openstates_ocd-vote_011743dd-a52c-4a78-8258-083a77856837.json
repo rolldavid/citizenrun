@@ -1,0 +1,204 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-07-26 09:15:46.173674+00",
+      "2026-11-22 07:43:43.809639+00",
+      "{}",
+      "ocd-vote/011743dd-a52c-4a78-8258-083a77856837",
+      "",
+      "Concurrence, Amendment 1",
+      "{}",
+      "2025-05-31",
+      "pass",
+      "ocd-bill/41cb04fd-d282-4cda-b4dc-73a48fa4c42c",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/house/10400HB2568sam001_05312025_031000C.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1c2fd74f-315c-4583-bc48-4a6b42fb9f23",
+        "yes",
+        "77",
+        "ocd-vote/011743dd-a52c-4a78-8258-083a77856837"
+      ],
+      [
+        "53dcf538-259d-4b74-bb3a-921ced719acb",
+        "no",
+        "40",
+        "ocd-vote/011743dd-a52c-4a78-8258-083a77856837"
+      ],
+      [
+        "000ae93d-5ed6-4c9d-9858-f0fe1c2e80fa",
+        "other",
+        "0",
+        "ocd-vote/011743dd-a52c-4a78-8258-083a77856837"
+      ],
+      [
+        "f206e0e7-1adc-4a11-a284-4cafa58c1554",
+        "excused",
+        "1",
+        "ocd-vote/011743dd-a52c-4a78-8258-083a77856837"
+      ],
+      [
+        "88d93be8-53b3-41ba-be2e-0510935fd1ca",
+        "absent",
+        "0",
+        "ocd-vote/011743dd-a52c-4a78-8258-083a77856837"
+      ],
+      [
+        "68555578-cf71-486e-b796-9c5f7edbd2ce",
+        "not voting",
+        "0",
+        "ocd-vote/011743dd-a52c-4a78-8258-083a77856837"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-04 21:48:38.51437+00",
+      "2026-10-28 07:11:55.793665+00",
+      "{}",
+      "ocd-bill/41cb04fd-d282-4cda-b4dc-73a48fa4c42c",
+      "HB 2568",
+      "TRUST CODE-UNCLAIMED PROPERTY",
+      "{bill}",
+      "{}",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2025-02-04",
+      "2025-12-12",
+      "Public Act . . . . . . . . . 104-0448",
+      "2025-05-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cd5351d0-8637-49a2-b53c-7bd491a831e4",
+        "Introduced",
+        "",
+        "ocd-bill/41cb04fd-d282-4cda-b4dc-73a48fa4c42c",
+        "{}",
+        ""
+      ],
+      [
+        "1c40b6d3-18db-4712-a38c-d8a72e1c4514",
+        "Engrossed",
+        "",
+        "ocd-bill/41cb04fd-d282-4cda-b4dc-73a48fa4c42c",
+        "{}",
+        ""
+      ],
+      [
+        "9571ea94-e2ed-41fd-a4f3-65bb005fe4ca",
+        "Enrolled",
+        "",
+        "ocd-bill/41cb04fd-d282-4cda-b4dc-73a48fa4c42c",
+        "{}",
+        ""
+      ],
+      [
+        "a3e36c43-9f4b-47f7-b4d0-5988e2826934",
+        "Re-Enrolled",
+        "",
+        "ocd-bill/41cb04fd-d282-4cda-b4dc-73a48fa4c42c",
+        "{}",
+        ""
+      ],
+      [
+        "0d63d7e6-49d6-4d12-923d-2e152d3f9381",
+        "House Amendment 001",
+        "",
+        "ocd-bill/41cb04fd-d282-4cda-b4dc-73a48fa4c42c",
+        "{}",
+        ""
+      ],
+      [
+        "24f2fa79-f2d6-49a6-9cf7-a0fcec1ba2b4",
+        "House Amendment 002",
+        "",
+        "ocd-bill/41cb04fd-d282-4cda-b4dc-73a48fa4c42c",
+        "{}",
+        ""
+      ],
+      [
+        "394a2e71-b439-4f01-bdda-eaa44010abdf",
+        "House Amendment 003",
+        "",
+        "ocd-bill/41cb04fd-d282-4cda-b4dc-73a48fa4c42c",
+        "{}",
+        ""
+      ],
+      [
+        "d65ec6c7-a832-4995-9cbe-630bbff4fa22",
+        "Senate Amendment 001",
+        "",
+        "ocd-bill/41cb04fd-d282-4cda-b4dc-73a48fa4c42c",
+        "{}",
+        ""
+      ],
+      [
+        "79671f9b-469e-4f7a-863f-8a3c6f3425c4",
+        "Senate Amendment 002",
+        "",
+        "ocd-bill/41cb04fd-d282-4cda-b4dc-73a48fa4c42c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

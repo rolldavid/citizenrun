@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-08 23:17:15.457982+00",
+      "2024-09-30 12:06:04.66116+00",
+      "{}",
+      "ocd-vote/c7f9f2b6-2be5-44f4-a343-1dd430dfe814",
+      "",
+      "C - 851895, Conference Committee Report, Passage",
+      "{passage}",
+      "2024-03-08T01:46:00-05:00",
+      "pass",
+      "ocd-bill/0e42c2d7-7244-4285-a3be-11f62cbc40a4",
+      null,
+      "f8d53096-2623-49df-a91d-614714a4ceef",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c19458e5-2631-4756-b6de-933e7062be45",
+        "yes",
+        "105",
+        "ocd-vote/c7f9f2b6-2be5-44f4-a343-1dd430dfe814"
+      ],
+      [
+        "9b438c0e-5e21-4d04-94c5-16b951a450f9",
+        "no",
+        "3",
+        "ocd-vote/c7f9f2b6-2be5-44f4-a343-1dd430dfe814"
+      ],
+      [
+        "e6b4981d-62af-4bc0-92df-3994c769847a",
+        "not voting",
+        "12",
+        "ocd-vote/c7f9f2b6-2be5-44f4-a343-1dd430dfe814"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-01 14:48:47.573096+00",
+      "2024-07-10 15:18:04.095307+00",
+      "{}",
+      "ocd-bill/0e42c2d7-7244-4285-a3be-11f62cbc40a4",
+      "HB 5003",
+      "Implementing the 2024-2025 General Appropriations Act",
+      "{bill}",
+      "{\"construction of statutes\",\"executive branch\",insurance,\"military affairs and related matters\",\"public lands and property\",\"public transportation\",\"reclamation, and use\",\"subject index\"}",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "f8d53096-2623-49df-a91d-614714a4ceef",
+      "2024-02-01",
+      "2024-06-13",
+      "Chapter No. 2024-228; companion bill(s) passed, see HB 5001 (Ch. 2024-231)",
+      "2024-03-08",
+      "[{\"url\": \"http://laws.flrules.org/2017/232\", \"expires\": null, \"citation\": \"2017-232\", \"effective\": null, \"publication\": \"Florida Chapter Law\", \"citation_type\": \"chapter\"}, {\"url\": \"http://laws.flrules.org/2022/272\", \"expires\": null, \"citation\": \"2022-272\", \"effective\": null, \"publication\": \"Florida Chapter Law\", \"citation_type\": \"chapter\"}, {\"url\": \"http://laws.flrules.org/2023/240\", \"expires\": null, \"citation\": \"2023-240\", \"effective\": null, \"publication\": \"Florida Chapter Law\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c8da7367-3494-4a8a-aa1b-d711984750c9",
+        "H 5003 Filed",
+        "",
+        "ocd-bill/0e42c2d7-7244-4285-a3be-11f62cbc40a4",
+        "{}",
+        ""
+      ],
+      [
+        "1a1c7ef6-6429-44c5-978b-1221d2d560fa",
+        "H 5003 e1",
+        "",
+        "ocd-bill/0e42c2d7-7244-4285-a3be-11f62cbc40a4",
+        "{}",
+        ""
+      ],
+      [
+        "86d4baaa-0ded-45bf-8f43-71d5d7aaa7b2",
+        "H 5003 er",
+        "",
+        "ocd-bill/0e42c2d7-7244-4285-a3be-11f62cbc40a4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+# DATA-records-motion-rules fixtures: what the rules give on each saved record.
+openstates_ocd-vote_073e555f-bb66-4cd3-91cf-aa19427372bd.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_0f200310-bb54-4a1f-8fa1-43fded087a55.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_1fc76e65-2077-4c29-8759-3daeca460bd6.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+openstates_ocd-vote_22acf107-1cc7-490b-988d-ae319a0e123d.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_294cc9ec-6e0e-4389-887b-da91d769144f.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_430e1f0b-e12d-4a79-90c0-231221cbbfa2.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_537e0bf6-6129-4c87-920f-a707874b38ee.json:
+  kind: killing
+  yes_relation: stopped_measure
+  not_counted_reason: motion_kind
+openstates_ocd-vote_5c1425b8-b94e-4840-915c-6596e85f545d.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+openstates_ocd-vote_651925d0-142a-47ec-8175-6b4e5fc3c76f.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_6c355eb9-c5de-4df4-a426-7a7587aac5d4.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_7c6a4925-d509-4a03-af2e-65abc263603c.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_88a0fbb2-471d-4741-a45a-cba13add0853.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_c2fbb0ed-c507-4128-93fd-82f7fcdcb72e.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_e14e63ac-3ca2-40a1-9a71-7b28701ba1f5.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version

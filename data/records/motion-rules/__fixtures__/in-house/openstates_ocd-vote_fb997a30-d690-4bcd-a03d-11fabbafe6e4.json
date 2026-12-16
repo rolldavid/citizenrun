@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-13 19:27:22.32089+00",
+      "2025-11-18 06:47:28.935386+00",
+      "{}",
+      "ocd-vote/fb997a30-d690-4bcd-a03d-11fabbafe6e4",
+      "",
+      "House Rule 126.4 Recommit",
+      "{passage}",
+      "2025-03-13T11:20:25-04:00",
+      "fail",
+      "ocd-bill/9b9044c4-03c0-46ca-88e6-a5a09b1f95a2",
+      null,
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "df9a505e-fd05-410d-beb0-8a3811a84fd0",
+        "yes",
+        "26",
+        "ocd-vote/fb997a30-d690-4bcd-a03d-11fabbafe6e4"
+      ],
+      [
+        "626d5c25-b7c0-4f5b-9644-5b3fe2730571",
+        "no",
+        "58",
+        "ocd-vote/fb997a30-d690-4bcd-a03d-11fabbafe6e4"
+      ],
+      [
+        "d1e5b721-e1fb-40b5-a971-3a56829e247f",
+        "excused",
+        "13",
+        "ocd-vote/fb997a30-d690-4bcd-a03d-11fabbafe6e4"
+      ],
+      [
+        "02b26175-38f4-48fc-940c-08ced642a40c",
+        "not voting",
+        "3",
+        "ocd-vote/fb997a30-d690-4bcd-a03d-11fabbafe6e4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-10 20:43:25.254+00",
+      "2025-10-08 06:35:53.110437+00",
+      "{}",
+      "ocd-bill/9b9044c4-03c0-46ca-88e6-a5a09b1f95a2",
+      "SB 287",
+      "School board matters.",
+      "{bill}",
+      "{\"EDUCATION; Local School Boards\",\"ELECTIONS; Generally\",\"ELECTIONS; Political Parties\",\"ELECTIONS; Vacancies\",\"LOCAL ELECTED OFFICIALS; Generally\",\"LOCAL GOVERNMENT; Generally\",\"SCHOOLS; Funds and Budgets\"}",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "2025-01-13",
+      "2025-05-06",
+      "Signed by the Governor",
+      "2025-04-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fc316ffe-115d-4b3f-9896-33356fb3eb65",
+        "Enrolled Senate Bill (S)",
+        "",
+        "ocd-bill/9b9044c4-03c0-46ca-88e6-a5a09b1f95a2",
+        "{}",
+        ""
+      ],
+      [
+        "197f4a21-8fdf-437b-a4ce-bf138c198574",
+        "Engrossed Senate Bill (S)",
+        "",
+        "ocd-bill/9b9044c4-03c0-46ca-88e6-a5a09b1f95a2",
+        "{}",
+        ""
+      ],
+      [
+        "3d448b66-de2b-438b-8f2c-2185f6481871",
+        "Senate Bill (H)",
+        "",
+        "ocd-bill/9b9044c4-03c0-46ca-88e6-a5a09b1f95a2",
+        "{}",
+        ""
+      ],
+      [
+        "80562718-151b-4bc2-911b-8eaed0ee7f06",
+        "Introduced Senate Bill (S)",
+        "",
+        "ocd-bill/9b9044c4-03c0-46ca-88e6-a5a09b1f95a2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-28 20:50:42.496732+00",
+      "2026-11-23 10:01:13.806776+00",
+      "{}",
+      "ocd-vote/ca8e80ee-6eb5-4b7d-8975-6424636f3b43",
+      "",
+      "Referred to Full Senate for final action and with a recommendation that it be placed on the consent calendar.",
+      "{passage}",
+      "2026-01-28",
+      "pass",
+      "ocd-bill/cf97d16a-ac8e-4c77-be54-238a198433ed",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dea29ba5-4408-4492-8023-5efc92f73eb8",
+        "yes",
+        "6",
+        "ocd-vote/ca8e80ee-6eb5-4b7d-8975-6424636f3b43"
+      ],
+      [
+        "8d812bbb-bd19-44b8-9376-2a5164f14d35",
+        "no",
+        "0",
+        "ocd-vote/ca8e80ee-6eb5-4b7d-8975-6424636f3b43"
+      ],
+      [
+        "9cc0f30f-922f-4243-a654-d98a38b03e79",
+        "other",
+        "1",
+        "ocd-vote/ca8e80ee-6eb5-4b7d-8975-6424636f3b43"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 00:49:10.140166+00",
+      "2026-07-17 02:11:38.928493+00",
+      "{}",
+      "ocd-bill/cf97d16a-ac8e-4c77-be54-238a198433ed",
+      "SJR 1",
+      "Water Projects Eligibility Lists",
+      "{bill}",
+      "{\"General Assembly\"}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-14",
+      "2026-03-13",
+      "Governor Signed",
+      "2026-03-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "71f5e63d-8a3f-457b-b76a-d0655c61db8f",
+        "Signed Act",
+        "2026-03-11",
+        "ocd-bill/cf97d16a-ac8e-4c77-be54-238a198433ed",
+        "{}",
+        ""
+      ],
+      [
+        "f0c0e251-26ff-4cf9-bb3d-f367e8be845c",
+        "Resolution/Memorial",
+        "2026-03-11",
+        "ocd-bill/cf97d16a-ac8e-4c77-be54-238a198433ed",
+        "{}",
+        ""
+      ],
+      [
+        "516fb4a9-c6f1-4979-a2ba-91ed2620d88f",
+        "Revised",
+        "2026-03-11",
+        "ocd-bill/cf97d16a-ac8e-4c77-be54-238a198433ed",
+        "{}",
+        ""
+      ],
+      [
+        "f2663c05-a8c0-42ca-b27c-c4288197494a",
+        "Engrossed",
+        "2026-02-02",
+        "ocd-bill/cf97d16a-ac8e-4c77-be54-238a198433ed",
+        "{}",
+        ""
+      ],
+      [
+        "6c4bd595-f3b8-47d3-9e53-f646cffdafb6",
+        "Introduced",
+        "2026-01-14",
+        "ocd-bill/cf97d16a-ac8e-4c77-be54-238a198433ed",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
