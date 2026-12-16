@@ -18,6 +18,7 @@ import {
   isRecordsLiveStatement,
   loadM16Bundles,
   resetDb,
+  setOfficeIssues,
   setRecordScopeRule,
   setUserDistricts,
   setUserIssues,
@@ -28,7 +29,7 @@ import type {
   MoneySurfaceFixture,
   RecordSurfaceFixture,
 } from '@citizenrun/db/testing';
-import { SearchResultSchema } from '@citizenrun/shared';
+import { CONFIDENCE_FACTOR, RECORD_ACTIVITY_MIN, SearchResultSchema } from '@citizenrun/shared';
 import type { OfficeWinLine } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -454,6 +455,66 @@ const RECORD_PATHS: readonly Path[] = [
   },
 ];
 
+/**
+ * The office values the body-level record count moves (D-948): `offices.record_activity`,
+ * the relevance basis and confidence factor J-score.offices derives from it, and the combined rank
+ * they weight (`overall`, and the stored `overall_base` its sort reads).
+ */
+const RECORD_ACTIVITY_KEYS: readonly string[] = [
+  'recordActivity',
+  'relevanceBasis',
+  'confidenceFactor',
+  'overallBase',
+  'overall',
+];
+
+/** Whether a dotted path ends at a value the body-level record count moves. */
+function isRecordActivityPath(path: string): boolean {
+  return RECORD_ACTIVITY_KEYS.includes(path.split('.').at(-1) ?? '');
+}
+
+/** The value with every value the body-level record count moves set to null. */
+function maskRecordActivity(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(maskRecordActivity);
+  }
+  if (typeof value !== 'object' || value === null) {
+    return value;
+  }
+  return Object.fromEntries(
+    Object.entries(value).map(([key, child]) => [
+      key,
+      RECORD_ACTIVITY_KEYS.includes(key) ? null : maskRecordActivity(child),
+    ]),
+  );
+}
+
+/** Every office score a body carries, in the order the body lists the offices. */
+function scoresOf(value: unknown): unknown[] {
+  if (Array.isArray(value)) {
+    return value.flatMap(scoresOf);
+  }
+  if (typeof value !== 'object' || value === null) {
+    return [];
+  }
+  const row = value as Record<string, unknown>;
+  const own =
+    'opportunity' in row
+      ? [
+          [
+            row['id'] ?? row['officeId'],
+            row['ease'],
+            row['easeConfidence'],
+            row['impact'],
+            row['opportunity'],
+            row['overall'],
+            row['votesToWin'],
+          ],
+        ]
+      : [];
+  return [...own, ...Object.values(row).flatMap(scoresOf)];
+}
+
 /** The surface shapes of the document that carry no record key outside the win line (12c 13.2 item 4). */
 const RECORD_SURFACE_SCHEMAS = [
   'OfficeSummary',
@@ -478,6 +539,30 @@ describe('the API ranking paths read records only through the card path and the 
       await districtOf(app.deps.db, record.officeId),
     ]);
   });
+
+  /**
+   * The record office scored as J-score.offices would score it with `activity` as its body-level
+   * count (null: the bundle carries none), on one of the viewer's issues, so its combined rank is
+   * known and moves with the count.
+   */
+  async function scoreRecordOffice(activity: number | null): Promise<void> {
+    const db = app.deps.db;
+    const [issue] = await db.execute<{ issue_id: string }>(
+      sql`select issue_id from user_issues where user_id = ${userId}::uuid order by issue_id limit 1`,
+      'objects',
+    );
+    expect(issue).toBeDefined();
+    await setOfficeIssues(db, record.officeId, [{ issueId: issue?.issue_id ?? '', relevance: 3 }]);
+    const basis =
+      activity !== null && activity >= RECORD_ACTIVITY_MIN ? 'record_activity' : 'default';
+    const factor = CONFIDENCE_FACTOR[basis];
+    await db.execute(
+      sql`update offices set scale = 1, pivot = 1, term_factor = 1, ease = 50, rank_base = 0.5,
+            pay_factor = 0.8, record_activity = ${activity}, relevance_basis = ${basis},
+            confidence_factor = ${factor}, overall_base = ${0.5 * 0.8 * factor}
+          where id = ${record.officeId}::uuid`,
+    );
+  }
 
   /** The holder up next of each fixture office. */
   function holderOf(officeId: unknown): string | undefined {
@@ -565,21 +650,28 @@ describe('the API ranking paths read records only through the card path and the 
     }
   });
 
-  it("the same output with the record tables emptied, the featured officeholder and the win line's items aside", async () => {
+  it("the same output with the record tables emptied, the featured officeholder, the win line's items and the record count's values aside", async () => {
+    // Filled, the office's body has a count at the threshold; emptied, the next bundle carries
+    // none and J-score.offices rescores it (D-948).
+    await scoreRecordOffice(RECORD_ACTIVITY_MIN);
+    settle();
     const filled = await readEach(RECORD_PATHS);
     await clearRecordTables(app.deps.db);
+    await scoreRecordOffice(null);
     settle();
     const emptied = await readEach(RECORD_PATHS);
+    const masked = (body: unknown) => withoutWinLineItems(maskFeatured(maskRecordActivity(body)));
     for (const { name } of RECORD_PATHS) {
-      expect(withoutWinLineItems(maskFeatured(emptied.get(name)?.body)), name).toEqual(
-        withoutWinLineItems(maskFeatured(filled.get(name)?.body)),
-      );
+      expect(masked(emptied.get(name)?.body), name).toEqual(masked(filled.get(name)?.body));
     }
   });
 
-  it("before masking the only differences are the featured officeholder and the win line's items", async () => {
+  it("before masking the only differences are the featured officeholder, the win line's items and the record count's values", async () => {
+    await scoreRecordOffice(RECORD_ACTIVITY_MIN);
+    settle();
     const filled = await readEach(RECORD_PATHS);
     await clearRecordTables(app.deps.db);
+    await scoreRecordOffice(null);
     settle();
     const emptied = await readEach(RECORD_PATHS);
     const differing: string[] = [];
@@ -594,14 +686,57 @@ describe('the API ranking paths read records only through the card path and the 
     // emptied, it shows the holder and no item.
     expect(differing.some((path) => path.endsWith('.featuredOfficeholder'))).toBe(true);
     expect(differing.some((path) => path.endsWith('.winLine.record'))).toBe(true);
-    expect(differing.filter((path) => !isFeaturedPath(path) && !isWinLineItemPath(path))).toEqual(
-      [],
-    );
+    // The combined rank moves with the count: the confidence factor of record_activity, then of default.
+    expect(differing.some((path) => path.endsWith('.overall'))).toBe(true);
+    expect(
+      differing.filter(
+        (path) => !isFeaturedPath(path) && !isWinLineItemPath(path) && !isRecordActivityPath(path),
+      ),
+    ).toEqual([]);
     const nation = filled.get(NATION)?.body;
     expect(JSON.stringify(nation)).toContain(record.officeId);
     // The live body's card names its holder only inside the win line.
     expect(JSON.stringify(withoutWinLineItems(nation))).not.toContain(record.holderId);
     expect(JSON.stringify(emptied.get(NATION)?.body)).toContain(record.holderId);
+  });
+
+  it("changing any member's vote, option or party leaves every score unchanged (D-948)", async () => {
+    const db = app.deps.db;
+    await scoreRecordOffice(RECORD_ACTIVITY_MIN);
+    settle();
+    const before = await readEach(RECORD_PATHS);
+    const votes = await db.execute<{ person_id: string }>(
+      sql`select person_id from member_votes`,
+      'objects',
+    );
+    expect(votes.length).toBeGreaterThan(0);
+    // Every option flipped, every member's party changed, every roll call's tallies changed.
+    await db.execute(
+      sql`update member_votes set option = case when option = 'yes' then 'no' else 'yes' end`,
+    );
+    await db.execute(
+      sql`update people set party = case when party = 'zz_fixture_other' then 'zz_fixture_party'
+                                         else 'zz_fixture_other' end
+          where id in (select person_id from member_votes)`,
+    );
+    await db.execute(
+      sql`update roll_calls set party_tallies = ${JSON.stringify([
+        { party: 'zz_fixture_other', yes: 0, no: 1 },
+      ])}::jsonb`,
+    );
+    settle();
+    const changed = await readEach(RECORD_PATHS);
+    // A member's vote removed.
+    await db.execute(sql`delete from member_votes`);
+    settle();
+    const removed = await readEach(RECORD_PATHS);
+    const scores = scoresOf(before.get(NATION)?.body);
+    expect(JSON.stringify(scores)).toContain(record.officeId);
+    expect(scores.some((row) => Array.isArray(row) && row[5] !== null)).toBe(true);
+    for (const { name } of RECORD_PATHS) {
+      expect(scoresOf(changed.get(name)?.body), name).toEqual(scoresOf(before.get(name)?.body));
+      expect(scoresOf(removed.get(name)?.body), name).toEqual(scoresOf(before.get(name)?.body));
+    }
   });
 
   it("a hold on the holder's vote takes the record item off every path (INV-82)", async () => {

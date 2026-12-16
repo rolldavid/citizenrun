@@ -1,0 +1,75 @@
+# Delaware: party offices and precinct seats, one fragment of the state template
+# (PIPE-template-schema, D-950). Title 15 of the Delaware Code puts no party office on a public
+# ballot: a primary election determines only a major party's "nominees ... for offices at a general
+# election" (15 Del. C. § 101(11)c.), and "The method of nominating candidates ... for offices within
+# a particular political party ... may be by convention" (§ 3113). A party is an organization that
+# "elects a state committee and officers of a state committee, by a state convention composed of
+# delegates elected from each representative district" (§ 101(21), renumbered (24) from July 1,
+# 2027). The code names each party's county committee, "the regularly organized and constituted
+# county committee or governing authority of a political party" (§ 101(9)), and gives it standing
+# duties: the county executive committee sets the filing fee of county and General Assembly
+# candidates (§ 3103(a)(2)), and the county committee certifies the party's nominations for those
+# offices (§ 3301(d)). It sets no number of members, no term and no qualification, and names no
+# election-district (precinct) committee. The county committee member is therefore the office,
+# chosen at the party's own meetings and conventions with no election and no filing (D-318); the
+# state committee, the state convention's delegates and the city committees are recorded in the
+# family record, not written here.
+schema_version: 1
+state: 'DE'
+party_committee:
+  selection:
+    value: 'party_meeting'
+    source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+    quote: 'The method of nominating candidates for the national Electoral College, for offices within a particular political party and for formulation of the party platform may be by convention.'
+    citation: '15 Del. C. § 3113'
+  unit: 'county'
+  seats_rule:
+    value: "a county committee of each party in each county; the code sets no number of members, and the party's own organization constitutes it"
+    source_url: 'https://delcode.delaware.gov/title15/c001/index.html'
+    quote: 'means the regularly organized and constituted county committee or governing authority of a political party.'
+    citation: '15 Del. C. § 101(9)'
+  # No section of Title 15 states a term for a county committee member.
+  term_years: null
+  # The major parties, "the Democratic and Republican Parties" on the Department of Elections'
+  # "Getting on the Ballot" page (15 Del. C. § 101(21)a.), whose county committees the code gives
+  # duties in every general election year (§§ 3103(a)(2), 3106(a)(2), 3301(d)(1)). The minor
+  # parties' ballot status is decided again before each general election (§ 3001); they are listed in
+  # the family record.
+  parties:
+    - 'democratic'
+    - 'republican'
+  offices:
+    # The number of members is the party's to set (§ 101(9)): no count is written.
+    - key: 'county-committee-member'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} County Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      # O-D: no section of Title 15 fixes when a county committee member's term begins.
+      term_start: null
+      schedule: 'de_party_county_committee'
+      track_set: 'de_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://delcode.delaware.gov/title15/c033/index.html'
+        quote: 'The presiding officer and secretary of the county committee of each political party eligible to place candidates on the ballot shall submit a certificate of nomination for candidates for the General Assembly and county and municipal offices to the Department office for the county in which the candidate resides, as follows:'
+        citation: '15 Del. C. § 3301(d)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      # Title 15 states no qualification for a county committee member.
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

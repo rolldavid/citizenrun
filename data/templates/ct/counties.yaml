@@ -1,0 +1,8 @@
+# Connecticut has had no county government since October 1, 1960 (Conn. Gen. Stat. § 6-2a), and
+# its TIGER county-equivalents are planning regions, which elect no one. So this fragment writes no
+# government type, no county set and no county-scope calendar page. It carries the one key of the
+# counties family the merged template requires (D-317): no statute fixes the pay of a county office,
+# because the state has none.
+schema_version: 1
+state: 'CT'
+county_pay: 'local'

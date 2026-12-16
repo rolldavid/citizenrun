@@ -1,8 +1,14 @@
 import { localDateTimeIn } from '../time/days-until.ts';
 import { filingWindowState } from '../time/filing-window.ts';
 import { decidedIn, dominantParty } from './decided-in.ts';
-import { ease, easeConfidence, type EaseProofs } from './ease.ts';
-import type { EaseInputRow } from './ease-inputs.ts';
+import {
+  cashAdvantageOf,
+  ease,
+  easeConfidence,
+  type CashBenchmark,
+  type EaseProofs,
+} from './ease.ts';
+import { EASE_INPUT_KEYS, type EaseInputRow } from './ease-inputs.ts';
 import type { EaseWeights } from './ease-weights.ts';
 import { effort, type Effort } from './effort.ts';
 import { isElectoralOfficeType } from './electoral.ts';
@@ -10,8 +16,17 @@ import { entrenched } from './entrenched.ts';
 import { pivot, scale, termFactor } from './factors.ts';
 import { holdersUpNext, type ScoringHolder } from './holders.ts';
 import { rankBase } from './opportunity.ts';
+import { overallBase } from './overall.ts';
+import { effectiveHourlyCents, termPayCents } from './pay.ts';
+import { payFactor, paySort } from './pay-rank.ts';
+import {
+  CONFIDENCE_FACTOR,
+  relevanceBasis,
+  type RelevanceBasis,
+  type RelevancePower,
+} from './relevance-confidence.ts';
 import { targetElection, type ScoringElection } from './target-election.ts';
-import { stageResults, votesToWin, type ScoringResult } from './votes.ts';
+import { stageResults, votesToWin, type MeasuredTurnout, type ScoringResult } from './votes.ts';
 
 /** Everything one office is scored from. */
 export type OfficeScoringInput = {
@@ -44,6 +59,24 @@ export type OfficeScoringInput = {
   holders: readonly ScoringHolder[];
   zone: string | null;
   proofs: EaseProofs;
+  /** districts.registered_voters of the office's district (D-943); absent reads as null. */
+  registeredVoters?: number | null | undefined;
+  /** The measured turnout of the target's class (L-votes-to-win rule 6a); absent reads as null. */
+  measuredTurnout?: MeasuredTurnout | null | undefined;
+  /** offices.pay_annual_cents; absent reads as null. */
+  payAnnualCents?: number | null | undefined;
+  /** offices.pay_kind; absent reads as null. */
+  payKind?: string | null | undefined;
+  /** offices.pay_max_annual_cents, the statutory "up to" yearly maximum; absent reads as null. */
+  payMaxAnnualCents?: number | null | undefined;
+  /** offices.hours_per_week; absent reads as null. */
+  hoursPerWeek?: number | null | undefined;
+  /** The office's powers with their quotes and issues (L-relevance-confidence); absent reads as none. */
+  powers?: readonly RelevancePower[] | undefined;
+  /** offices.record_activity, the body-level roll-call count; absent reads as null. */
+  recordActivity?: number | null | undefined;
+  /** The office group's benchmarks and whether money is shown for its scope, for cash_advantage (D-949); absent reads as null (not known). */
+  cashBenchmark?: CashBenchmark | null | undefined;
 };
 
 /** Every stored score of one office: the columns J-score.offices writes. */
@@ -66,7 +99,65 @@ export type OfficeScores = {
   nextElectionId: string | null;
   nextFilingDeadline: string | null;
   scoredElectionId: string | null;
+  /** True when the office's only coming elections are retention elections (L-target-election rule 1a). */
+  retentionOnly: boolean;
+  /** The pay the pay sort and the combined rank use (L-pay-rank). */
+  paySortCents: number | null;
+  paySortBasis: 'annual' | 'up_to' | null;
+  /** L-pay-derived of pay_annual_cents, never of an "up to" figure. */
+  termPayCents: number | null;
+  effectiveHourlyCents: number | null;
+  payFactor: number;
+  relevanceBasis: RelevanceBasis;
+  confidenceFactor: number;
+  /** rank_base × pay factor × confidence factor; null when rank_base is null (L-overall). */
+  overallBase: number | null;
 };
+
+/** Pay, relevance and the combined rank's office part (L-score-office step 8), for every office. */
+type RankPart = Pick<
+  OfficeScores,
+  | 'paySortCents'
+  | 'paySortBasis'
+  | 'termPayCents'
+  | 'effectiveHourlyCents'
+  | 'payFactor'
+  | 'relevanceBasis'
+  | 'confidenceFactor'
+>;
+
+function rankPart(input: OfficeScoringInput): RankPart {
+  const payAnnualCents = input.payAnnualCents ?? null;
+  const pay = paySort(payAnnualCents, input.payKind ?? null, input.payMaxAnnualCents ?? null);
+  const basis = relevanceBasis(input.powers ?? [], input.recordActivity ?? null);
+  return {
+    paySortCents: pay.cents,
+    paySortBasis: pay.basis,
+    termPayCents: termPayCents(payAnnualCents, input.termYears),
+    effectiveHourlyCents: effectiveHourlyCents(payAnnualCents, input.hoursPerWeek ?? null),
+    payFactor: payFactor(pay),
+    relevanceBasis: basis,
+    confidenceFactor: CONFIDENCE_FACTOR[basis],
+  };
+}
+
+/** The stored rows of an office whose only coming elections are retention elections: every row not known, votes to win noting why (L-target-election rule 1a). */
+function retentionOnlyRows(): EaseInputRow[] {
+  return EASE_INPUT_KEYS.map((key) => {
+    const row: EaseInputRow = {
+      key,
+      value: null,
+      known: false,
+      source_url: null,
+      checked_at: null,
+      contribution: 0,
+    };
+    if (key === 'votes_to_win') {
+      row.note = 'retention_only';
+    }
+    return row;
+  });
+}
 
 /**
  * The President and the Vice President: Impact's factors only. Their votes to win is the electoral
@@ -80,8 +171,15 @@ function scoreElectoralOffice(
   t: number,
   now: Date,
 ): OfficeScores {
-  const { nextFileable } = targetElection(input.elections, 'general', null, input.zone, now);
+  const { nextFileable, retentionOnly } = targetElection(
+    input.elections,
+    'general',
+    null,
+    input.zone,
+    now,
+  );
   return {
+    ...rankPart(input),
     scale: s,
     pivot: p,
     termFactor: t,
@@ -99,10 +197,12 @@ function scoreElectoralOffice(
     nextElectionId: nextFileable?.id ?? null,
     nextFilingDeadline: nextFileable?.filingDeadline ?? null,
     scoredElectionId: null,
+    retentionOnly,
+    overallBase: null,
   };
 }
 
-/** Every stored score of one office at `now`; with no election to score, Ease, its inputs, confidence, entrenched, effort, rank_base and votes are null. A placeholder is scored like any office. */
+/** Every stored score of one office at `now`; with no election to score, Ease, its inputs (all rows not known for a retention-only office), confidence, entrenched, effort, rank_base, overall_base and votes are null. Pay and relevance confidence are computed for every office. A placeholder is scored like any office. */
 export function scoreOffice(
   input: OfficeScoringInput,
   weights: EaseWeights,
@@ -117,7 +217,7 @@ export function scoreOffice(
   const primaryElects = input.primaryElects ?? false;
   const decided = decidedIn(input.partisan, input.leanPoints, primaryElects);
   const party = dominantParty(input.partisan, input.leanPoints, primaryElects);
-  const { nextFileable, target, filingClosed } = targetElection(
+  const { nextFileable, target, filingClosed, retentionOnly } = targetElection(
     input.elections,
     decided,
     party,
@@ -131,8 +231,11 @@ export function scoreOffice(
     electorateCount: input.electorateCount,
     population18: input.population18,
     geometryQuality: input.geometryQuality,
+    registeredVoters: input.registeredVoters ?? null,
+    measuredTurnout: input.measuredTurnout ?? null,
   });
   const scores: OfficeScores = {
+    ...rankPart(input),
     scale: s,
     pivot: p,
     termFactor: t,
@@ -150,12 +253,18 @@ export function scoreOffice(
     nextElectionId: nextFileable?.id ?? null,
     nextFilingDeadline: nextFileable?.filingDeadline ?? null,
     scoredElectionId: target?.id ?? null,
+    retentionOnly,
+    overallBase: null,
   };
   // An office with no election to score shows "not known yet" (L-score-office).
   if (target === null) {
+    if (retentionOnly) {
+      scores.easeInputs = retentionOnlyRows();
+    }
     return scores;
   }
   const holders = holdersUpNext(input.holders, input.seats, input.bodySize);
+  const measured = input.measuredTurnout ?? null;
   let window = filingWindowState(
     {
       opensOn: target.filingOpens,
@@ -179,6 +288,11 @@ export function scoreOffice(
       window,
       proofs: input.proofs,
       lean: { points: input.leanPoints, basis: input.leanBasis },
+      cashAdvantage: cashAdvantageOf(holders, input.cashBenchmark ?? null),
+      turnoutProof:
+        votes.turnout?.measured === true && measured !== null
+          ? { sourceUrl: measured.sourceUrl, checkedAt: measured.checkedAt }
+          : null,
     },
     weights,
   );
@@ -203,5 +317,6 @@ export function scoreOffice(
     input.requiredAdsCents,
   );
   scores.rankBase = rankBase(s, p, t, result.ease);
+  scores.overallBase = overallBase(scores.rankBase, scores.payFactor, scores.confidenceFactor);
   return scores;
 }

@@ -30,38 +30,44 @@
       "date": "2026-12-09",
       "question": "O-30, server rendering for the public routes",
       "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +319 bytes from four state results source credits (1010023 bytes), +1127 bytes from the focus, larger text and crop fixes (1011150 bytes)"
+    },
+    "p/[id]": {
+      "bytes": 965000,
+      "date": "2026-12-16",
+      "question": "O-30, server rendering for the public routes",
+      "note": "measured 2026-12-16 at 963992 bytes: +7682 bytes from the feed cache patches, the feed origin, the repost header and the share image items on the post page (D-1053, ceiling 970000); re-measured 2026-12-16: +115 bytes from the card header link's name (964107 bytes)"
     }
   },
   "baseline": {
     "(tabs)/index": {
-      "entry": 330606,
-      "common": 697845,
+      "entry": 323973,
+      "common": 705826,
       "route": 554,
-      "total": 1029005
+      "total": 1030353
     },
     "office/[slug]/index": {
-      "entry": 330606,
-      "common": 678387,
-      "route": 564,
-      "total": 1009557
+      "entry": 323973,
+      "common": 696815,
+      "route": 567,
+      "total": 1021355
     },
     "c/[slug]/index": {
-      "entry": 330606,
-      "common": 619317,
-      "route": 568,
-      "total": 950491
+      "entry": 323973,
+      "common": 633200,
+      "route": 567,
+      "total": 957740
     },
     "u/[handle]": {
-      "entry": 330606,
-      "common": 626097,
-      "route": 572,
-      "total": 957275
+      "entry": 323973,
+      "common": 635438,
+      "route": 575,
+      "total": 959986
     },
     "p/[id]": {
-      "entry": 330606,
-      "common": 620821,
-      "route": 564,
-      "total": 951991
+      "entry": 323973,
+      "common": 640358,
+      "route": 565,
+      "total": 964896
     }
   }
 }

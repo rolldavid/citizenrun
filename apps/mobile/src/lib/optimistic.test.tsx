@@ -3,7 +3,9 @@ import {
   getGetOfficeQueryKey,
   getListOfficesInfiniteQueryKey,
   getListOfficesQueryKey,
+  getListSuggestionsQueryKey,
 } from '@citizenrun/shared/api';
+import type { Page, SuggestionView } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
 import type { QueryClient, QueryFilters, QueryKey } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
@@ -11,6 +13,16 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
+import {
+  deadlineItem,
+  fixtureFeedData,
+  fixtureFeedOffice,
+  fixtureFeedPage,
+  officeSuggestion,
+  runAgainstItem,
+} from '@/lib/optimistic-feed.fixtures';
+import { feedCachePlaces, feedQueryKey, suggestionsQueryKeyPrefix } from '@/lib/optimistic-feed';
+import type { FeedInfiniteData } from '@/lib/optimistic-feed';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 
@@ -247,5 +259,80 @@ describe('useOptimisticToggle', () => {
     });
     expect(hook.client.getQueryState(LIST)?.isInvalidated).toBe(true);
     expect(failures).toEqual([]);
+  });
+
+  it('a follow patches the cached feed and restores it on error', async () => {
+    const feedOffice = fixtureFeedOffice(1);
+    let fail: () => void = () => undefined;
+    const hook = renderHookWithClient(() =>
+      useOptimisticToggle<null>({
+        mutationFn: () =>
+          new Promise<never>((_resolve, reject) => {
+            fail = () => {
+              reject(new ApiError('internal'));
+            };
+          }),
+        action: () => 'follow',
+        places: () => [
+          ...PLACES,
+          ...feedCachePlaces({ entity: 'office', id: feedOffice.id, following: true }),
+        ],
+        invalidate: () => [OFFICES],
+      }),
+    );
+    seed(hook.client);
+    const feed = fixtureFeedData([
+      fixtureFeedPage([runAgainstItem(0, feedOffice)], 'next'),
+      fixtureFeedPage([deadlineItem(1, feedOffice)]),
+    ]);
+    const suggestions: Page<SuggestionView> = {
+      items: [officeSuggestion(feedOffice)],
+      nextCursor: null,
+    };
+    const suggestionsKey = getListSuggestionsQueryKey({ limit: 3 });
+    hook.client.setQueryData(feedQueryKey(), feed);
+    hook.client.setQueryData(suggestionsKey, suggestions);
+    const feedFollowing = (): boolean[] => {
+      const data = hook.client.getQueryData<FeedInfiniteData>(feedQueryKey());
+      return (data?.pages ?? []).flatMap((page) =>
+        page.items.map((item) =>
+          item.type === 'run_against' || item.type === 'deadline'
+            ? item.office.viewer.following
+            : false,
+        ),
+      );
+    };
+    const suggestionFollowing = (): boolean => {
+      const first = hook.client.getQueryData<Page<SuggestionView>>(suggestionsKey)?.items[0];
+      return first?.targetType === 'office' && first.office.viewer.following;
+    };
+
+    act(() => {
+      hook.result.current.toggle(null);
+    });
+
+    await waitFor(() => {
+      expect(feedFollowing()).toEqual([true, true]);
+    });
+    expect(suggestionFollowing()).toBe(true);
+    expect(followingIn(hook.client)).toEqual([true, true, true, true]);
+
+    await act(async () => {
+      fail();
+      await Promise.resolve();
+    });
+
+    await waitFor(() => {
+      expect(failures).toHaveLength(1);
+    });
+    expect(hook.client.getQueryData(feedQueryKey())).toEqual(feed);
+    expect(hook.client.getQueryData(suggestionsKey)).toEqual(suggestions);
+    // The feed and the suggestions are never invalidated (D-179); the office's other places are.
+    await waitFor(() => {
+      expect(hook.client.getQueryState(BY_SLUG)?.isInvalidated).toBe(true);
+    });
+    expect(hook.client.getQueryState(feedQueryKey())?.isInvalidated).toBe(false);
+    expect(hook.client.getQueryState(suggestionsKey)?.isInvalidated).toBe(false);
+    expect(suggestionsQueryKeyPrefix()).toEqual(getListSuggestionsQueryKey());
   });
 });

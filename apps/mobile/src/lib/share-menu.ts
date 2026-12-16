@@ -1,31 +1,78 @@
 import { assertNever } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { reportFeedOriginEvent } from '@/lib/navigation';
+import type { FeedOrigin } from '@/lib/navigation';
 import type { ShareMenuItemId, ShareMenuViewModel } from '@/lib/view-models/common.types';
 import { share } from '@/platform/share';
 import type { PreparedShare, ShareOutcome, ShareRequest } from '@/platform/share';
 
-type Menu = { open: boolean; items: readonly ShareMenuItemId[] };
+export type ShareMenuFlags = {
+  nativeSheetSupported: boolean;
+  copySupported: boolean;
+  downloadSupported: boolean;
+};
 
-const CLOSED: Menu = { open: false, items: [] };
+/** What an opener may pass with its request. */
+export type ShareMenuOpenOptions = {
+  /** The feed item the share started from, or the one the page was opened from. */
+  feedOrigin?: FeedOrigin | null;
+};
 
-/** The link items the device can offer, in the menu's order; read from the capability flags only. */
-function linkItems(): readonly ShareMenuItemId[] {
+export const SHARE_IMAGE_WAIT_MS = 1_000; // share menu: how long it waits for an office image before opening
+
+/** The menu's items in the share menu's order; later items are appended after these. */
+export function shareMenuItemIds(
+  image: PreparedShare | null,
+  flags: ShareMenuFlags,
+): readonly ShareMenuItemId[] {
+  const hasImage = image?.hasImage === true;
   const items: ShareMenuItemId[] = [];
-  if (share.nativeSheetSupported) items.push('shareLink');
-  if (share.copySupported) items.push('copyLink');
+  if (hasImage && flags.nativeSheetSupported) items.push('shareImage');
+  if (flags.nativeSheetSupported) items.push('shareLink');
+  if (flags.copySupported) items.push('copyLink');
+  if (hasImage && flags.downloadSupported) items.push('downloadImage');
   return items;
 }
 
+/** The module's capability flags, read from the module, never from a platform name. */
+function moduleFlags(): ShareMenuFlags {
+  return {
+    nativeSheetSupported: share.nativeSheetSupported,
+    copySupported: share.copySupported,
+    downloadSupported: share.downloadSupported,
+  };
+}
+
+type Menu = { open: boolean; items: readonly ShareMenuItemId[] };
+type Phase = 'closed' | 'opening' | 'open';
+
+const CLOSED: Menu = { open: false, items: [] };
+
+/** The link request of a share: an office's page link travels beside its image. */
+function linkRequestOf(request: ShareRequest): ShareRequest {
+  return request.kind === 'link'
+    ? request
+    : { kind: 'link', url: request.url, title: request.title };
+}
+
 /**
- * The share menu over PM-share's link members (D-541): `open` prepares the share and then opens the
- * menu; an item runs on the prepared share before any await, while the tap's activation is live
- * (D-184); closing, a second opening and unmounting release what was prepared.
+ * The share menu over PM-share and PM-share-image (D-541): `open` prepares the share and then opens
+ * the menu, for an office waiting up to SHARE_IMAGE_WAIT_MS for its image; an item runs on the
+ * prepared share before any await, while the tap's activation is live (D-184); a `share` feed event
+ * is reported here for an origin it was given; closing and unmounting release what was prepared.
  */
-export function useShareMenu(): { vm: ShareMenuViewModel; open: (request: ShareRequest) => void } {
+export function useShareMenu(): {
+  vm: ShareMenuViewModel;
+  open: (request: ShareRequest, options?: ShareMenuOpenOptions) => void;
+} {
   const [menu, setMenu] = useState<Menu>(CLOSED);
   const [notice, setNotice] = useState<ShareMenuViewModel['notice']>(null);
-  const prepared = useRef<PreparedShare | null>(null);
+  const phase = useRef<Phase>('closed');
+  const link = useRef<PreparedShare | null>(null);
+  const image = useRef<PreparedShare | null>(null);
+  const origin = useRef<FeedOrigin | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Rises at each opening and closing, so an answer that comes after either is not acted on.
   const opening = useRef(0);
   const mounted = useRef(true);
@@ -36,63 +83,132 @@ export function useShareMenu(): { vm: ShareMenuViewModel; open: (request: ShareR
   }, []);
 
   const releaseHeld = useCallback(() => {
-    const held = prepared.current;
-    prepared.current = null;
-    if (held !== null) share.release(held);
+    if (timer.current !== null) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+    const held = [link.current, image.current];
+    link.current = null;
+    image.current = null;
+    origin.current = null;
+    for (const each of held) {
+      if (each !== null) share.release(each);
+    }
   }, []);
 
   const close = useCallback(() => {
     opening.current += 1;
+    phase.current = 'closed';
     releaseHeld();
     if (mounted.current) setMenu(CLOSED);
   }, [releaseHeld]);
 
   const open = useCallback(
-    (request: ShareRequest) => {
-      opening.current += 1;
-      const ticket = opening.current;
-      releaseHeld();
-      setMenu(CLOSED);
-      const items = linkItems();
-      if (items.length === 0) {
+    (request: ShareRequest, options?: ShareMenuOpenOptions) => {
+      if (phase.current !== 'closed') return;
+      const flags = moduleFlags();
+      if (!flags.nativeSheetSupported && !flags.copySupported) {
         raise('failed');
         return;
       }
-      void share.prepare(request).then(
-        (made) => {
-          if (opening.current !== ticket || !mounted.current) {
-            share.release(made);
+      opening.current += 1;
+      const ticket = opening.current;
+      phase.current = 'opening';
+      origin.current = options?.feedOrigin ?? null;
+      const current = (): boolean => opening.current === ticket && mounted.current;
+      const show = (madeImage: PreparedShare | null): void => {
+        phase.current = 'open';
+        setMenu({ open: true, items: shareMenuItemIds(madeImage, flags) });
+      };
+
+      void share.prepare(linkRequestOf(request)).then(
+        (madeLink) => {
+          if (!current()) {
+            share.release(madeLink);
             return;
           }
-          prepared.current = made;
-          setMenu({ open: true, items });
+          link.current = madeLink;
+          if (request.kind !== 'office') {
+            show(null);
+            return;
+          }
+          // The image has until the wait ends; one that comes later adds no row under a finger.
+          let decided = false;
+          timer.current = setTimeout(() => {
+            timer.current = null;
+            if (decided || !current()) return;
+            decided = true;
+            show(null);
+          }, SHARE_IMAGE_WAIT_MS);
+          const settleImage = (madeImage: PreparedShare | null): void => {
+            if (decided || !current()) {
+              if (madeImage !== null) share.release(madeImage);
+              return;
+            }
+            decided = true;
+            if (timer.current !== null) {
+              clearTimeout(timer.current);
+              timer.current = null;
+            }
+            image.current = madeImage;
+            show(madeImage);
+          };
+          void share.prepare(request).then(settleImage, () => {
+            settleImage(null);
+          });
         },
         () => {
-          if (opening.current === ticket) raise('failed');
+          if (!current()) return;
+          phase.current = 'closed';
+          origin.current = null;
+          raise('failed');
         },
       );
     },
-    [raise, releaseHeld],
+    [raise],
   );
 
   const onSelect = useCallback(
     (id: ShareMenuItemId) => {
-      const held = prepared.current;
-      if (held === null) return;
+      const heldLink = link.current;
+      if (phase.current !== 'open' || heldLink === null) return;
+      const heldImage = image.current;
+      const feedOrigin = origin.current;
       const ticket = opening.current;
       // Called before any await: the browser accepts the share only within the tap (D-184).
-      const call = id === 'shareLink' ? share.shareLink(held) : share.copyLink(held);
+      let call: Promise<ShareOutcome>;
+      switch (id) {
+        case 'shareImage':
+          call = heldImage === null ? Promise.resolve('unsupported') : share.shareImage(heldImage);
+          break;
+        case 'shareLink':
+          call = share.shareLink(heldLink);
+          break;
+        case 'copyLink':
+          call = share.copyLink(heldLink);
+          break;
+        case 'downloadImage':
+          call =
+            heldImage === null ? Promise.resolve('unsupported') : share.downloadImage(heldImage);
+          break;
+        default:
+          assertNever(id);
+      }
       const answer = (outcome: ShareOutcome): void => {
-        const current = opening.current === ticket;
+        const stillOpen = opening.current === ticket;
         switch (outcome) {
           case 'shared':
-          case 'cancelled':
           case 'downloaded':
-            if (current) close();
+            reportFeedOriginEvent(feedOrigin, 'share');
+            if (stillOpen) close();
             return;
           case 'copied':
-            if (current) close();
+            reportFeedOriginEvent(feedOrigin, 'share');
+            if (stillOpen) close();
             raise('copied');
+            return;
+          case 'cancelled':
+            if (stillOpen) close();
             return;
           case 'unsupported':
           case 'failed':
@@ -114,6 +230,7 @@ export function useShareMenu(): { vm: ShareMenuViewModel; open: (request: ShareR
     return () => {
       mounted.current = false;
       opening.current += 1;
+      phase.current = 'closed';
       releaseHeld();
     };
   }, [releaseHeld]);

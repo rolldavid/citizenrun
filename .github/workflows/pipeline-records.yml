@@ -55,9 +55,13 @@ on:
 permissions:
   contents: read
 
+# One records run at a time, so each records output and the records pointer have one writer. A run
+# that waits for the group keeps its place (queue: max, as in pipeline-records-daily.yml, which
+# shares the group): a newer schedule or dispatch queues behind it and never replaces it.
 concurrency:
   group: pipeline-records
   cancel-in-progress: false
+  queue: max
 
 # The staging jobs read the staging Environment's data bucket and run once staging exists; the
 # production jobs run once production exists (D-561). A notice list is written straight into the
@@ -414,6 +418,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      # The federal judges' disclosures unpack CourtListener's bulk files with the system bzip2
+      # (pipeline/sources/judicial-disclosures.ts), which the Playwright image lacks.
+      - run: apt-get update && apt-get install -y --no-install-recommends bzip2
       # The change test (D-945): the scheduled run reads the scope only when its Clerk edition,
       # listing pages or datasets changed; a dispatch reads it whether or not it changed. Standard
       # output also carries the logger's lines; only changed= reaches the output. A scope that fails

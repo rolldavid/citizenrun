@@ -15,6 +15,7 @@ import type { PersonDetailRecord } from './personDetailRecord.ts';
 import type { PersonDetailSeatsItem } from './personDetailSeatsItem.ts';
 import type { PersonDetailTools } from './personDetailTools.ts';
 import type { PersonDetailViewer } from './personDetailViewer.ts';
+import type { PersonPosition } from './personPosition.ts';
 
 export interface PersonDetail {
   id: string;
@@ -55,6 +56,8 @@ export interface PersonDetail {
   record: PersonDetailRecord;
   /** @nullable */
   funding: PersonDetailFunding;
+  /** @nullable */
+  positions: PersonPosition[] | null;
   /** @nullable */
   claimedBy: null;
   /** @minimum 0 */

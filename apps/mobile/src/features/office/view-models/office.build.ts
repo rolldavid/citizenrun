@@ -8,7 +8,8 @@ import type {
   PublicDeclarationView,
 } from '@citizenrun/shared';
 
-import type { PersonEntry, UserEntry } from '@/lib/view-models/common.types';
+import type { FeedOriginEvent } from '@/lib/navigation';
+import type { OfficeActions, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
@@ -40,6 +41,25 @@ export type OfficeBuildInput = {
     onOpenMap: (slug: string) => void; // MAP-mini-map: opens Explore's map on the office's district
   };
 };
+
+/** The feed event an office action reports when the page was opened from a feed item; null when it reports none. */
+export function officeActionEvent(
+  action: 'follow' | 'bookmark' | 'run',
+  actions: Pick<OfficeActions, 'following' | 'bookmarked' | 'runState'>,
+): FeedOriginEvent | null {
+  switch (action) {
+    case 'follow':
+      // An unfollow reports nothing.
+      return actions.following ? null : 'follow';
+    case 'bookmark':
+      return actions.bookmarked ? null : 'bookmark';
+    case 'run':
+      // Pressing a running Run opens the plan and reports nothing.
+      return actions.runState === 'idle' ? 'run' : null;
+    default:
+      return null;
+  }
+}
 
 /** A person's row: a link to their page, or none for a person kept only on a roster. */
 function personEntry(person: PersonSummary): PersonEntry {

@@ -2,14 +2,16 @@ import {
   CardCanvas,
   buildRunAgainstModel,
   canvasColorsFrom,
+  feedCardCanvases,
   runAgainstAltText,
 } from '@citizenrun/cards';
-import type { CanvasPage, RunAgainstData } from '@citizenrun/cards';
-import type { OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { CanvasPage, FeedCanvasOptions, RunAgainstData } from '@citizenrun/cards';
+import type { FeedItem, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { useMemo } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getI18n } from '@/lib/i18n';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useFontsReady } from '@/ui/fonts';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -76,6 +78,7 @@ const KNOWN_OFFICE: OfficeSummary = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  paySort: { cents: null, basis: null },
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
   fullTime: false,
@@ -88,6 +91,7 @@ const KNOWN_OFFICE: OfficeSummary = {
   impactMode: 'personal',
   impactIssueId: null,
   opportunity: null,
+  overall: null,
   votesToWin: 2100,
   votesLow: 1800,
   votesHigh: 2400,
@@ -260,3 +264,68 @@ export const FIXTURE_ALT_TEXT: Readonly<Record<FixtureCanvasVariant, string>> = 
   allUnknown:
     'County Treasurer, Fixture Wren County, ZZ. Pay not known yet. Votes to win not known yet. Filing deadline not known yet.',
 };
+
+/** What every fixture canvas is built with: no sticker, and no photo (the photo slot is off). */
+const FIXTURE_CANVAS_OPTIONS: FeedCanvasOptions = {
+  stickerAllowed: false,
+  photoHrefFor: () => null,
+};
+/** The language the fixtures' own strings are written in. */
+const FIXTURE_LOCALE = 'en';
+
+/**
+ * The English `t` of the app, for the strings a fixture takes from the card builders outside any
+ * component: a header line, a button's label, an alt text.
+ */
+export function fixtureT(): TFunction {
+  // The typed t accepts catalog keys only; the builders pass each key as a plain string.
+  return getI18n().getFixedT(FIXTURE_LOCALE) as unknown as TFunction;
+}
+
+/**
+ * One canvas of a fixture feed item, as the feed builds it, in the active theme at the layout's
+ * canvas width. A page the item does not have draws the canvas skeleton.
+ */
+export function FixtureCanvas({
+  item,
+  pageIndex,
+}: {
+  item: FeedItem;
+  pageIndex: number;
+}): JSX.Element {
+  const theme = useTheme();
+  const { canvasWidth } = useBreakpoint();
+  const { t } = useTranslation();
+  const fontsReady = useFontsReady();
+
+  // One canvas for each theme and width (D-178).
+  const canvas = useMemo(() => {
+    // The typed t accepts catalog keys only; the builders pass each key as a plain string.
+    const translate = t as unknown as TFunction;
+    // A poster's white tiles take the light theme's text in both themes.
+    const colors = canvasColorsFrom(theme.name, theme.color, issue, color.light);
+    const page = feedCardCanvases(
+      item,
+      translate,
+      { locale: FIXTURE_LOCALE, now: FIXTURE_NOW },
+      FIXTURE_CANVAS_OPTIONS,
+    )[pageIndex];
+    return page === undefined ? null : (
+      <CardCanvas page={page} colors={colors} width={canvasWidth} />
+    );
+  }, [theme, canvasWidth, t, item, pageIndex]);
+
+  // A canvas is never drawn in a fallback face: its lines were placed for the four faces.
+  return fontsReady && canvas !== null ? canvas : <Skeleton shape="canvas" />;
+}
+
+/** The English alt text of that canvas, from the same builder; empty for a page the item does not have. */
+export function fixtureAltText(item: FeedItem, pageIndex: number): string {
+  const page = feedCardCanvases(
+    item,
+    fixtureT(),
+    { locale: FIXTURE_LOCALE, now: FIXTURE_NOW },
+    FIXTURE_CANVAS_OPTIONS,
+  )[pageIndex];
+  return page?.alt ?? '';
+}

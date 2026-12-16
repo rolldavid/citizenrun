@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:taxo="http://purl.org/rss/1.0/modules/taxonomy/">
+  <channel>
+    <title>PA House Roll Calls</title>
+    <link>https://www.palegis.us/house/roll-calls</link>
+    <description>Pennsylvania House of Representatives - Latest updates to House Roll Calls</description>
+    <pubDate>Thu, 12 Nov 2026 15:45:03 GMT</pubDate>
+<item>
+      <title>Tuesday, November 10, 2026  - MASTER ROLL CALL</title>
+      <link>https://www.palegis.us/house/roll-calls/summary?sessYr=2025&amp;sessInd=0&amp;rcNum=1624</link>
+      <description>202 YEAS *** 0 NAYS *** 1 LVE *** 0 N/V</description>
+      <pubDate>Tue, 10 Nov 2026 16:14:23 GMT</pubDate>
+      <guid isPermaLink="false">1624MASTER ROLL CALL20261110</guid>
+    </item>
+<item>
+      <title>Tuesday, November 10, 2026  - HR 654 PN 4051</title>
+      <link>https://www.palegis.us/house/roll-calls/summary?sessYr=2025&amp;sessInd=0&amp;rcNum=1625</link>
+      <description>200 YEAS *** 2 NAYS *** 1 LVE *** 0 N/V</description>
+      <pubDate>Tue, 10 Nov 2026 17:07:39 GMT</pubDate>
+      <guid isPermaLink="false">1625HR 654 PN 405120261110</guid>
+    </item>
+<item>
+      <title>Tuesday, November 10, 2026  - UNCONTESTED CALENDAR SUP A</title>
+      <link>https://www.palegis.us/house/roll-calls/summary?sessYr=2025&amp;sessInd=0&amp;rcNum=1626</link>
+      <description>202 YEAS *** 0 NAYS *** 1 LVE *** 0 N/V</description>
+      <pubDate>Tue, 10 Nov 2026 17:12:21 GMT</pubDate>
+      <guid isPermaLink="false">1626UNCONTESTED CALENDAR SUP A20261110</guid>
+    </item>
+</channel>
+</rss>

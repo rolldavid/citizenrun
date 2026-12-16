@@ -1,0 +1,26 @@
+{
+  "state": "CT",
+  "counties": [
+    "09110",
+    "09170",
+    "09180",
+    "09190"
+  ],
+  "captured_at": "2026-12-16T05:10:37.493Z",
+  "stage1_finished_at": "2026-12-14T04:59:50.715Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 21,
+    "districts": 25,
+    "district_fallbacks": 20,
+    "geometry": 25,
+    "listing": 20,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 20 special districts chosen by PID6 in four planning regions: blocks of the fragment and kinds no block classifies.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

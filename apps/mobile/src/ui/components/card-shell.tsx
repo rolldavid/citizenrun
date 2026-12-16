@@ -1,4 +1,5 @@
 import { useRecyclingState } from '@shopify/flash-list';
+import { Children, isValidElement } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -11,18 +12,22 @@ import { radius, size, space } from '@/ui/tokens';
 
 import { DoubleTapHeart } from './double-tap-heart';
 import { IconButton } from './icon-button';
-import { Link } from './link';
 import { MediaBoxContext } from './media-tap-layer';
 import { Pressable } from './pressable';
+import { RepostHeader } from './repost-header';
+import type { RepostHeaderProps } from './repost-header';
 import { Skeleton } from './skeleton';
 import { Text } from './text';
 
 export type CardShellProps = {
+  /** The line over a repost or a shared office, above the header row. */
+  repost?: RepostHeaderProps | null;
   header: {
     /** A C-Avatar of size sm for a post; a C-OfficeTile of size md for a generated card. */
     leading: ReactElement;
     /** A post: the author's name. A card: the reason it is shown. Never the office's name. */
     title: string;
+    /** Where the leading element and the two lines go, as one link named by the title and the subtitle's words. */
     titleHref?: string;
     /** A post: the handle, then the context. A card: the issue match. */
     subtitle: ReactNode;
@@ -30,10 +35,20 @@ export type CardShellProps = {
   };
   box:
     | { kind: 'canvas'; canvas: ReactElement; altText: string }
+    /**
+     * C-SpotlightCarousel only: its pager, in a group labelled with the position. The box is never
+     * pressable itself: `href` and `onOpen` do not apply to it, and the pager's pages own their presses.
+     */
+    | { kind: 'pager'; pager: ReactElement; label: string }
     /** A C-MediaCarousel, a C-VideoPlayer or a C-PostStateBlock. */
     | { kind: 'media'; media: ReactElement };
   /** Where a tap on the box goes. */
   href?: string;
+  /**
+   * Called when the box or the header's link is activated, before `href` or `titleHref` is
+   * followed. With no `href` the box is a button that calls it and does nothing else.
+   */
+  onOpen?: () => void;
   /** Posts: like. A media box alone takes it. */
   onDoubleTap?: () => void;
   /** A C-ActionRow. */
@@ -54,6 +69,38 @@ const HEADER: ViewStyle = {
   paddingVertical: space.x2,
 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0, marginLeft: space.x3 };
+// A header that goes somewhere: one target as high as the smallest one, with room for its fill
+// round the leading element and the lines, which stay where a plain header draws them.
+const HEADER_LINK_ROOM: ViewStyle = {
+  flex: 1,
+  minWidth: 0,
+  marginVertical: -space.x1,
+  marginLeft: -space.x2,
+};
+const HEADER_LINK: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  minHeight: size.target,
+  paddingVertical: space.x1,
+  paddingHorizontal: space.x2,
+};
+// The line over the card's header, clear of the card's top edge.
+const REPOST: ViewStyle = { paddingTop: space.x2 };
+/** The words a node draws, in order: the header link's name holds every word it shows (WCAG 2.5.3). */
+function wordsOf(node: ReactNode): string {
+  return Children.toArray(node)
+    .map((child) => {
+      if (typeof child === 'string' || typeof child === 'number') {
+        return String(child);
+      }
+      if (isValidElement<{ children?: ReactNode }>(child)) {
+        return wordsOf(child.props.children);
+      }
+      return '';
+    })
+    .join('');
+}
+
 const MENU: ViewStyle = { marginLeft: space.x2 };
 const META: ViewStyle = { rowGap: space.x2, paddingBottom: space.cardPadding };
 const CARD: ViewStyle = { borderRadius: radius.card };
@@ -64,6 +111,7 @@ type MediaBoxProps = {
   media: ReactElement;
   href: string | undefined;
   onDoubleTap: (() => void) | undefined;
+  onOpen: (() => void) | undefined;
   width: number;
   /** The card's own id: the box's press target is `<testID>-media`. */
   testID: string;
@@ -76,7 +124,7 @@ type MediaBoxProps = {
  * double tap stamps the large heart over the media, the only shape that ever crosses a photo
  * (MO-like). The box is not cut to its edges: a carousel's pager buttons stand outside it.
  */
-function MediaBox({ media, href, onDoubleTap, width, testID }: MediaBoxProps): JSX.Element {
+function MediaBox({ media, href, onDoubleTap, onOpen, width, testID }: MediaBoxProps): JSX.Element {
   const theme = useTheme();
   // Per-item state in a recycled cell (D-178): another post's box starts with no heart.
   const [heartKey, setHeartKey] = useRecyclingState<number | null>(null, [testID]);
@@ -91,7 +139,7 @@ function MediaBox({ media, href, onDoubleTap, width, testID }: MediaBoxProps): J
         value={{
           href: href ?? null,
           onDoubleTap: onDoubleTap === undefined ? null : handleDouble,
-          onOpen: null,
+          onOpen: onOpen ?? null,
           testID: `${testID}-media`,
         }}
       >
@@ -111,12 +159,17 @@ function MediaBox({ media, href, onDoubleTap, width, testID }: MediaBoxProps): J
  * to repeat. The card is a raised surface with rounded corners at every width; on a phone it
  * stands the feed gap inside each screen edge. Its box is cut to its own edges, nothing is drawn
  * over it and no rule runs round it. A post's box holds media in place of a canvas, and is no
- * press target itself.
+ * press target itself; neither is a carousel's, a group named by the position whose pages own
+ * their presses. A repost or a shared office has its one line above the header. The box and the
+ * header's link tell the screen they were opened before they go anywhere. The card is whole in its
+ * first frame: nothing in it fades or rises as it arrives (MO-feed-enter).
  */
 export function CardShell({
+  repost,
   header,
   box,
   href,
+  onOpen,
   onDoubleTap,
   actions,
   meta,
@@ -156,9 +209,24 @@ export function CardShell({
           media={box.media}
           href={href}
           onDoubleTap={onDoubleTap}
+          onOpen={onOpen}
           width={width}
           testID={testID}
         />
+      );
+    }
+    if (box.kind === 'pager') {
+      return (
+        // A group named by the position. What it holds is read as it is, and is not cut: a
+        // carousel's pager buttons stand outside the box's edges.
+        <View
+          style={{ width, aspectRatio: BOX_RATIO, backgroundColor: theme.color.surface }}
+          role="group"
+          aria-label={box.label}
+          testID={`${testID}-box`}
+        >
+          {box.pager}
+        </View>
       );
     }
     const ground: ViewStyle = {
@@ -179,7 +247,7 @@ export function CardShell({
         {box.canvas}
       </View>
     );
-    if (href === undefined) {
+    if (href === undefined && onOpen === undefined) {
       return (
         // `accessible` makes the box one element for the phone's screen reader.
         <View accessible={true} role="img" aria-label={box.altText} testID={`${testID}-box`}>
@@ -191,10 +259,12 @@ export function CardShell({
       <View>
         {canvas}
         <View style={OVER_BOX}>
-          {/* A card's box navigates without a press scale (MO-press). */}
+          {/* A card's box navigates without a press scale (MO-press). With nowhere to go it is a
+              button that tells the screen and does nothing else. */}
           <Pressable
-            role="link"
-            href={href}
+            role={href === undefined ? 'button' : 'link'}
+            {...(href === undefined ? {} : { href })}
+            {...(onOpen === undefined ? {} : { onPress: onOpen })}
             label={box.altText}
             feedback="none"
             hover="none"
@@ -220,18 +290,43 @@ export function CardShell({
       role="group"
       testID={testID}
     >
-      <View style={[HEADER, { paddingHorizontal: sides }]}>
-        {header.leading}
-        <View style={WORDS}>
-          {header.titleHref === undefined ? (
-            title
-          ) : (
-            <Link variant="bare" href={header.titleHref} testID={`${testID}-title`}>
-              {title}
-            </Link>
-          )}
-          {header.subtitle}
+      {repost === undefined || repost === null ? null : (
+        <View style={[REPOST, { paddingHorizontal: sides }]}>
+          <RepostHeader {...repost} testID={repost.testID ?? `${testID}-repost`} />
         </View>
+      )}
+      <View style={[HEADER, { paddingHorizontal: sides }]}>
+        {header.titleHref === undefined ? (
+          <>
+            {header.leading}
+            <View style={WORDS}>
+              {title}
+              {header.subtitle}
+            </View>
+          </>
+        ) : (
+          <View style={HEADER_LINK_ROOM}>
+            <Pressable
+              role="link"
+              href={header.titleHref}
+              {...(onOpen === undefined ? {} : { onPress: onOpen })}
+              label={[header.title, wordsOf(header.subtitle)]
+                .filter((part) => part !== '')
+                .join(' ')}
+              feedback="fill"
+              hover="fill"
+              testID={`${testID}-header`}
+            >
+              <View style={HEADER_LINK}>
+                {header.leading}
+                <View style={WORDS}>
+                  {title}
+                  {header.subtitle}
+                </View>
+              </View>
+            </Pressable>
+          </View>
+        )}
         {header.onOpenMenu === null ? null : (
           <View style={MENU}>
             <IconButton

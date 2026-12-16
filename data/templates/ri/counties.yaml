@@ -1,0 +1,8 @@
+# Rhode Island has no county government and elects no county office: its five counties are groups of
+# cities and towns named by statute (R.I. Gen. Laws §§ 42-3-1 to 42-3-5), with no officers, and its
+# sheriffs are appointed (§ 42-29-1). So this fragment writes no government type, no county set and
+# no county-scope calendar page. It carries the one key of the counties family the merged template
+# requires (D-317): no statute fixes the pay of a county office, because the state has none.
+schema_version: 1
+state: 'RI'
+county_pay: 'local'

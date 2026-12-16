@@ -1,0 +1,179 @@
+{"key":"census:101686","kind":"city","name":"Shelton city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":42805}
+{"key":"census:101692","kind":"city","name":"Litchfield borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":1211}
+{"key":"census:101696","kind":"city","name":"Waterbury city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":115908}
+{"key":"census:101700","kind":"city","name":"Danielson borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":4264}
+{"key":"census:101703","kind":"township","name":"Easton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":7815}
+{"key":"census:101706","kind":"township","name":"New Canaan town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":21160}
+{"key":"census:101709","kind":"township","name":"Trumbull town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":38073}
+{"key":"census:101713","kind":"township","name":"East Windsor town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":11301}
+{"key":"census:101716","kind":"township","name":"Marlborough town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6192}
+{"key":"census:101718","kind":"township","name":"Suffield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":15964}
+{"key":"census:101720","kind":"township","name":"Bridgewater town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1671}
+{"key":"census:101723","kind":"township","name":"Salisbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4279}
+{"key":"census:101725","kind":"township","name":"Durham town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":7230}
+{"key":"census:101726","kind":"township","name":"Middlefield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4274}
+{"key":"census:101727","kind":"township","name":"Bethany town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5324}
+{"key":"census:101730","kind":"township","name":"Oxford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":13264}
+{"key":"census:101732","kind":"township","name":"Wolcott town","UNIT_TYPE":null,"FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101741","kind":"township","name":"Sprague town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2948}
+{"key":"census:101746","kind":"township","name":"Stafford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":11692}
+{"key":"census:101750","kind":"township","name":"Scotland town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1598}
+{"key":"census:124038","kind":"city","name":"Bridgeport city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":151599}
+{"key":"census:124039","kind":"city","name":"Norwalk city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":93661}
+{"key":"census:124040","kind":"city","name":"Bantam borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":769}
+{"key":"census:124041","kind":"city","name":"Fenwick borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":43}
+{"key":"census:124042","kind":"city","name":"Meriden city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":60849}
+{"key":"census:124043","kind":"city","name":"Jewett City borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":3464}
+{"key":"census:124045","kind":"township","name":"Bethel town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":21490}
+{"key":"census:124046","kind":"township","name":"Stratford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":53610}
+{"key":"census:124047","kind":"township","name":"Wilton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":19255}
+{"key":"census:124048","kind":"township","name":"Bloomfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":22198}
+{"key":"census:124049","kind":"township","name":"Enfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":41140}
+{"key":"census:124050","kind":"township","name":"Newington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":31692}
+{"key":"census:124051","kind":"township","name":"Cornwall town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1585}
+{"key":"census:124052","kind":"township","name":"New Milford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":28745}
+{"key":"census:124053","kind":"township","name":"Roxbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2310}
+{"key":"census:124054","kind":"township","name":"Deep River town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4483}
+{"key":"census:124055","kind":"township","name":"Essex town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6847}
+{"key":"census:124056","kind":"township","name":"Old Saybrook town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":10689}
+{"key":"census:124057","kind":"township","name":"North Branford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":13551}
+{"key":"census:124058","kind":"township","name":"Prospect town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9573}
+{"key":"census:124059","kind":"township","name":"Wallingford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":44389}
+{"key":"census:124060","kind":"township","name":"Montville town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":17913}
+{"key":"census:124061","kind":"township","name":"Voluntown town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2650}
+{"key":"census:124062","kind":"township","name":"Somers town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":10905}
+{"key":"census:124063","kind":"township","name":"Tolland town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":14739}
+{"key":"census:124064","kind":"township","name":"Canterbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5222}
+{"key":"census:124065","kind":"township","name":"Hampton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1759}
+{"key":"census:124066","kind":"township","name":"Thompson town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9513}
+{"key":"census:161438","kind":"city","name":"Danbury city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":88692}
+{"key":"census:161439","kind":"city","name":"Newtown borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":1980}
+{"key":"census:161440","kind":"city","name":"Bristol city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":62195}
+{"key":"census:161441","kind":"city","name":"Hartford city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":122129}
+{"key":"census:161442","kind":"city","name":"New Britain city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":75871}
+{"key":"census:161443","kind":"city","name":"Torrington city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":35673}
+{"key":"census:161444","kind":"city","name":"Ansonia city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":19195}
+{"key":"census:161446","kind":"city","name":"Naugatuck borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":32116}
+{"key":"census:161447","kind":"city","name":"New Haven city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":137562}
+{"key":"census:161448","kind":"city","name":"West Haven city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":55379}
+{"key":"census:161449","kind":"city","name":"Woodmont borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":2392}
+{"key":"census:161451","kind":"city","name":"Groton city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":10160}
+{"key":"census:161452","kind":"city","name":"Stonington borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":1012}
+{"key":"census:161455","kind":"township","name":"Darien town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":22528}
+{"key":"census:161456","kind":"township","name":"Fairfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":65300}
+{"key":"census:161457","kind":"township","name":"Greenwich town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":64594}
+{"key":"census:161458","kind":"township","name":"Redding town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8830}
+{"key":"census:161459","kind":"township","name":"Ridgefield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":25300}
+{"key":"census:161460","kind":"township","name":"Sherman town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3601}
+{"key":"census:161461","kind":"township","name":"Weston town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":10490}
+{"key":"census:161462","kind":"township","name":"Westport town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":27996}
+{"key":"census:161463","kind":"township","name":"Avon town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":19106}
+{"key":"census:161464","kind":"township","name":"Canton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":10273}
+{"key":"census:161465","kind":"township","name":"East Granby town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5278}
+{"key":"census:161466","kind":"township","name":"East Hartford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":51127}
+{"key":"census:161467","kind":"township","name":"Farmington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":28189}
+{"key":"census:161468","kind":"township","name":"Glastonbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":35553}
+{"key":"census:161469","kind":"township","name":"Hartland town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1921}
+{"key":"census:161470","kind":"township","name":"Manchester town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":59948}
+{"key":"census:161471","kind":"township","name":"Plainville town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":17757}
+{"key":"census:161472","kind":"township","name":"Southington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":44197}
+{"key":"census:161473","kind":"township","name":"West Hartford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":64184}
+{"key":"census:161474","kind":"township","name":"Windsor Locks town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":12643}
+{"key":"census:161475","kind":"township","name":"Bethlehem town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3449}
+{"key":"census:161476","kind":"township","name":"Canaan town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1088}
+{"key":"census:161477","kind":"township","name":"Colebrook town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1370}
+{"key":"census:161478","kind":"township","name":"Harwinton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5688}
+{"key":"census:161479","kind":"township","name":"Kent town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3084}
+{"key":"census:161480","kind":"township","name":"Morris town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2290}
+{"key":"census:161481","kind":"township","name":"New Hartford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6710}
+{"key":"census:161482","kind":"township","name":"North Canaan town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3220}
+{"key":"census:161483","kind":"township","name":"Warren town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1378}
+{"key":"census:161484","kind":"township","name":"Watertown town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":22497}
+{"key":"census:161485","kind":"township","name":"Winchester town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":10309}
+{"key":"census:161486","kind":"township","name":"Clinton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":13467}
+{"key":"census:161487","kind":"township","name":"Cromwell town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":14388}
+{"key":"census:161488","kind":"township","name":"East Haddam town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9061}
+{"key":"census:161489","kind":"township","name":"East Hampton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":13109}
+{"key":"census:161490","kind":"township","name":"Killingworth town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6284}
+{"key":"census:161491","kind":"township","name":"Portland town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9478}
+{"key":"census:161492","kind":"township","name":"Westbrook town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6918}
+{"key":"census:161493","kind":"township","name":"Branford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":28448}
+{"key":"census:161494","kind":"township","name":"Cheshire town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":30610}
+{"key":"census:161495","kind":"township","name":"Guilford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":22264}
+{"key":"census:161496","kind":"township","name":"Hamden town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":61510}
+{"key":"census:161497","kind":"township","name":"North Haven town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":24844}
+{"key":"census:161498","kind":"township","name":"Southbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":20342}
+{"key":"census:161499","kind":"township","name":"Bozrah town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2426}
+{"key":"census:161500","kind":"township","name":"East Lyme town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":19004}
+{"key":"census:161501","kind":"township","name":"Franklin town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1900}
+{"key":"census:161502","kind":"township","name":"Groton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":38762}
+{"key":"census:161503","kind":"township","name":"Ledyard town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":15575}
+{"key":"census:161504","kind":"township","name":"North Stonington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5197}
+{"key":"census:161505","kind":"township","name":"Old Lyme town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":7721}
+{"key":"census:161506","kind":"township","name":"Preston town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4855}
+{"key":"census:161507","kind":"township","name":"Stonington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":18782}
+{"key":"census:161508","kind":"township","name":"Andover town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3177}
+{"key":"census:161509","kind":"township","name":"Coventry town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":12445}
+{"key":"census:161510","kind":"township","name":"Hebron town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9254}
+{"key":"census:161511","kind":"township","name":"Mansfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":27996}
+{"key":"census:161512","kind":"township","name":"Union town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":805}
+{"key":"census:161513","kind":"township","name":"Vernon town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":30895}
+{"key":"census:161514","kind":"township","name":"Willington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5609}
+{"key":"census:161515","kind":"township","name":"Ashford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4263}
+{"key":"census:161516","kind":"township","name":"Chaplin town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2179}
+{"key":"census:161517","kind":"township","name":"Eastford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1706}
+{"key":"census:161518","kind":"township","name":"Plainfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":15315}
+{"key":"census:161519","kind":"township","name":"Windham town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":24105}
+{"key":"census:183887","kind":"city","name":"Milford city (balance)","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":51004}
+{"key":"census:183888","kind":"city","name":"New London city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":28081}
+{"key":"census:183889","kind":"city","name":"Norwich city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":39993}
+{"key":"census:183939","kind":"township","name":"Beacon Falls town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6271}
+{"key":"census:183940","kind":"township","name":"Bolton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4895}
+{"key":"census:183941","kind":"township","name":"Burlington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9804}
+{"key":"census:183942","kind":"township","name":"Columbia town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5359}
+{"key":"census:183943","kind":"township","name":"Goshen town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3265}
+{"key":"census:183944","kind":"township","name":"Newtown town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":28029}
+{"key":"census:183945","kind":"township","name":"New Fairfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":13651}
+{"key":"census:183946","kind":"township","name":"Norfolk town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1601}
+{"key":"census:183947","kind":"township","name":"Orange town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":14431}
+{"key":"census:183948","kind":"township","name":"Plymouth town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":11879}
+{"key":"census:183949","kind":"township","name":"Salem town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4326}
+{"key":"census:183950","kind":"township","name":"Simsbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":25353}
+{"key":"census:183951","kind":"township","name":"Sterling town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3694}
+{"key":"census:183952","kind":"township","name":"Washington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3721}
+{"key":"census:183953","kind":"township","name":"Waterford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":19910}
+{"key":"census:183954","kind":"township","name":"Wethersfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":27372}
+{"key":"census:183955","kind":"township","name":"Windsor town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":29658}
+{"key":"census:183956","kind":"township","name":"Woodstock town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8434}
+{"key":"census:184662","kind":"city","name":"Derby city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":12915}
+{"key":"census:184676","kind":"township","name":"Griswold town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":11683}
+{"key":"census:184677","kind":"township","name":"Lyme town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2421}
+{"key":"census:184679","kind":"township","name":"Brooklyn town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8708}
+{"key":"census:189779","kind":"township","name":"Monroe town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":19269}
+{"key":"census:189780","kind":"township","name":"Thomaston town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":7566}
+{"key":"census:189781","kind":"township","name":"Putnam town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9407}
+{"key":"census:193131","kind":"city","name":"Middletown city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":48616}
+{"key":"census:193132","kind":"city","name":"Groton Long Point borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":520}
+{"key":"census:193133","kind":"township","name":"Brookfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":18186}
+{"key":"census:193134","kind":"township","name":"Berlin town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":20646}
+{"key":"census:193135","kind":"township","name":"South Windsor town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":27062}
+{"key":"census:193136","kind":"township","name":"Sharon town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2755}
+{"key":"census:193137","kind":"township","name":"Haddam town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8806}
+{"key":"census:193138","kind":"township","name":"Woodbridge town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9130}
+{"key":"census:193139","kind":"township","name":"Ellington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":16585}
+{"key":"census:201539","kind":"township","name":"Woodbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9960}
+{"key":"census:201542","kind":"township","name":"Middlebury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8025}
+{"key":"census:201543","kind":"township","name":"Killingly town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":18093}
+{"key":"census:204161","kind":"township","name":"Barkhamsted town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3717}
+{"key":"census:204162","kind":"township","name":"Litchfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8333}
+{"key":"census:204163","kind":"township","name":"Chester town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3748}
+{"key":"census:204164","kind":"township","name":"East Haven town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":27953}
+{"key":"census:204165","kind":"township","name":"Lebanon town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":7141}
+{"key":"census:207639","kind":"township","name":"Rocky Hill town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":21373}
+{"key":"census:207640","kind":"township","name":"Madison town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":17688}
+{"key":"census:207641","kind":"township","name":"Seymour town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":17139}
+{"key":"census:207642","kind":"township","name":"Lisbon town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4249}
+{"key":"census:207643","kind":"township","name":"Town of Pomfret","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4355}
+{"key":"census:211228","kind":"township","name":"Colchester town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":15752}
+{"key":"census:211229","kind":"township","name":"Granby town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":11751}
+{"key":"census:225767","kind":"city","name":"Stamford city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":139134}

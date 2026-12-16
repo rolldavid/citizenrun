@@ -1,0 +1,293 @@
+schema_version: 1
+state: 'NH'
+calendar_pages:
+  - url: 'https://www.sos.nh.gov/elections/2026-2027-political-calendar'
+    scope: 'state'
+    notes: 'Secretary of State, Elections Division: the political calendar of the cycle (RSA 652:21), with the state primary and general election deadlines'
+# The parties whose primaries the Secretary of State announced for 2026 ("Democratic and Republican
+# candidates running for the State Primary Election must file a Declaration of Candidacy", press
+# release of 4 May 2026, https://www.sos.nh.gov/, saved copy) and whose primary winners lists it
+# published (2026-sp-winners-democratic.pdf, 2026-sp-winners-republican.pdf).
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of New Hampshire'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+        quote: 'I. The governor by the voters of the state;'
+        citation: 'RSA 653:1, I'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+      quote: 'I. The governor by the voters of the state;'
+      citation: 'RSA 653:1, I'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+      quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
+      citation: 'RSA 653:1, I'
+    term_limit_terms: null
+    schedule: 'nh_state'
+    track_set: 'nh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+      quote: 'The name of any person shall not be printed upon the ballot of any party for a primary unless he or she is a registered member of that party'
+      citation: 'RSA 655:14'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 16502700
+      period: 'year'
+      source_url: 'https://gc.nh.gov/rsa/html/VI/94/94-1-a.htm'
+      quote: 'MM 0 0 0 0 0 0 165,027'
+      citation: 'RSA 94:1-a, I(a) (grade MM, the grade of the governor under I(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'I. (For use by candidate for governor): I, ___________________ , candidate for the office of governor, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 7 years immediately preceding the election for which I am a candidate, that I am a registered voter, that I will be at least 30 years of age on the day of said election'
+        citation: 'RSA 655:29, I'
+      - kind: 'residency'
+        value: 'domiciled in New Hampshire for at least 7 years immediately before the election'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'I. (For use by candidate for governor): I, ___________________ , candidate for the office of governor, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 7 years immediately preceding the election for which I am a candidate, that I am a registered voter, that I will be at least 30 years of age on the day of said election'
+        citation: 'RSA 655:29, I'
+      - kind: 'registered_voter'
+        value: 'a registered voter'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'I. (For use by candidate for governor): I, ___________________ , candidate for the office of governor, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 7 years immediately preceding the election for which I am a candidate, that I am a registered voter, that I will be at least 30 years of age on the day of said election'
+        citation: 'RSA 655:29, I'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+      quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
+      citation: 'RSA 653:1, III'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+      quote: 'The name of any person shall not be printed upon the ballot of any party for a primary unless he or she is a registered member of that party'
+      citation: 'RSA 655:14'
+    pay: null
+    schedule: 'nh_state'
+    track_set: 'nh_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'III. (For use by candidate for state senate): I, ________________ , candidate for the office of senator from the __________ district, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 7 years immediately preceding the election for which I am a candidate, that my domicile is in senatorial district no. _______________ at the present time, that I will be at least 30 years of age on the day of said election'
+        citation: 'RSA 655:29, III'
+      - kind: 'residency'
+        value: 'domiciled in New Hampshire for at least 7 years immediately before the election, and domiciled in the senatorial district'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'III. (For use by candidate for state senate): I, ________________ , candidate for the office of senator from the __________ district, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 7 years immediately preceding the election for which I am a candidate, that my domicile is in senatorial district no. _______________ at the present time, that I will be at least 30 years of age on the day of said election'
+        citation: 'RSA 655:29, III'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    seats_by_district:
+      - districts:
+          [
+            '2',
+            '102',
+            '103',
+            '104',
+            '106',
+            '206',
+            '210',
+            '301',
+            '305',
+            '405',
+            '514',
+            '515',
+            '516',
+            '517',
+            '518',
+            '519',
+            '520',
+            '521',
+            '522',
+            '523',
+            '524',
+            '525',
+            '526',
+            '528',
+            '533',
+            '535',
+            '536',
+            '603',
+            '604',
+            '605',
+            '607',
+            '612',
+            '613',
+            '705',
+            '709',
+            '712',
+            '714',
+            '715',
+            '718',
+            '724',
+            '730',
+            '801',
+          ]
+        count:
+          value: 2
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-mrg.htm'
+          quote: 'District No. 2 Meredith 2'
+          citation: 'RSA 662:5, I (Belknap County, District No. 2)'
+      - districts:
+          [
+            '7',
+            '101',
+            '401',
+            '408',
+            '503',
+            '504',
+            '505',
+            '506',
+            '507',
+            '508',
+            '509',
+            '510',
+            '511',
+            '530',
+            '532',
+            '534',
+            '542',
+            '608',
+            '701',
+            '702',
+            '704',
+            '710',
+            '720',
+            '802',
+            '804',
+            '811',
+            '903',
+            '906',
+          ]
+        count:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-mrg.htm'
+          quote: 'District No. 7 Alton Barnstead 3'
+          citation: 'RSA 662:5, I (Belknap County, District No. 7)'
+      - districts:
+          ['5', '6', '412', '501', '529', '543', '609', '610', '711', '717', '729', '810', '812']
+        count:
+          value: 4
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-mrg.htm'
+          quote: 'District No. 5 Laconia Ward 1 Laconia Ward 3 Laconia Ward 4 Laconia Ward 5 Laconia Ward 6 4'
+          citation: 'RSA 662:5, I (Belknap County, District No. 5)'
+      - districts: ['513']
+        count:
+          value: 6
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-mrg.htm'
+          quote: 'District No. 13 Hudson 6'
+          citation: 'RSA 662:5, VI (Hillsborough County, District No. 13)'
+      - districts: ['502', '716']
+        count:
+          value: 7
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-mrg.htm'
+          quote: 'District No. 2 Bedford 7'
+          citation: 'RSA 662:5, VI (Hillsborough County, District No. 2)'
+      - districts: ['512']
+        count:
+          value: 8
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-mrg.htm'
+          quote: 'District No. 12 Merrimack 8'
+          citation: 'RSA 662:5, VI (Hillsborough County, District No. 12)'
+      - districts: ['725']
+        count:
+          value: 9
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-mrg.htm'
+          quote: 'District No. 25 Salem 9'
+          citation: 'RSA 662:5, VIII (Rockingham County, District No. 25)'
+      - districts: ['713']
+        count:
+          value: 10
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-mrg.htm'
+          quote: 'District No. 13 Derry 10'
+          citation: 'RSA 662:5, VIII (Rockingham County, District No. 13)'
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm'
+      quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
+      citation: 'RSA 653:1, IV'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+      quote: 'The name of any person shall not be printed upon the ballot of any party for a primary unless he or she is a registered member of that party'
+      citation: 'RSA 655:14'
+    pay: null
+    schedule: 'nh_state'
+    track_set: 'nh_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'IV. (For use by candidate for state representative): I, _______________ , candidate for the office of representative from district no. __________ of __________ county, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 2 years immediately preceding the election for which I am a candidate, that I am now domiciled in district no. ____________ of ___________ county, the district I seek to represent, that I will be at least 18 years of age on the day of said election'
+        citation: 'RSA 655:29, IV'
+      - kind: 'residency'
+        value: 'domiciled in New Hampshire for at least 2 years immediately before the election, and domiciled in the district'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'IV. (For use by candidate for state representative): I, _______________ , candidate for the office of representative from district no. __________ of __________ county, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 2 years immediately preceding the election for which I am a candidate, that I am now domiciled in district no. ____________ of ___________ county, the district I seek to represent, that I will be at least 18 years of age on the day of said election'
+        citation: 'RSA 655:29, IV'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+      quote: 'The name of any person shall not be printed upon the ballot of any party for a primary unless he or she is a registered member of that party'
+      citation: 'RSA 655:14'
+    schedule: 'nh_state'
+    track_set: 'nh_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+      quote: 'The name of any person shall not be printed upon the ballot of any party for a primary unless he or she is a registered member of that party'
+      citation: 'RSA 655:14'
+    schedule: 'nh_state'
+    track_set: 'nh_partisan'
+eligibility_common: []

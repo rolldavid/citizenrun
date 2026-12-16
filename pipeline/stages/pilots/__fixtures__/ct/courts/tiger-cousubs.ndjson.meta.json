@@ -1,0 +1,11 @@
+{
+  "url": "https://www2.census.gov/geo/tiger/TIGER2026/COUSUB/tl_2026_09_cousub.zip",
+  "fetchedAt": "2026-12-15T00:00:00.000Z",
+  "sha256": "a1071c5d8955797f107c3c1f158a1b95fc211cd12b6ba4805630ea6be81d0e20",
+  "contentType": "application/x-ndjson",
+  "originalSha256": "12a8d846e1021257e9834ad57deb8aa4fef25e0e74b4f1932e3e6c35546ad7df",
+  "transformations": [
+    "the original is the TIGER/Line 2026 county subdivision file of Connecticut as the base load stores it (datasets/tiger/2026/tl_2026_09_cousub.zip)",
+    "kept GEOID and NAMELSAD of the 169 county subdivisions whose GEOID does not end in 00000 (areas not defined), in GEOID order"
+  ]
+}

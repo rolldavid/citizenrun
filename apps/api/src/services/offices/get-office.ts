@@ -28,6 +28,7 @@ import {
 } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
+import { personPositions } from '../people/positions.ts';
 import {
   countDeclaredRunners,
   DECLARED_RUNNERS_ON_OFFICE_PAGE,
@@ -473,6 +474,21 @@ export async function loadOfficeDetail(
       }),
     ]);
   });
+  // Every person listed gets positions on the viewer's issues, in one batch (D-949 item 4).
+  const positionsRead = Promise.all([people, viewerIssuesRead]).then(
+    ([[holderList, candidateList], issues]) =>
+      personPositions(deps, {
+        people: [
+          ...holderList.officeholders.map((holder) => holder.person),
+          ...candidateList.candidates.map((candidacy) => candidacy.person),
+        ].map((person) => ({ personId: person.id, slug: person.slug })),
+        viewerIssueIds: winIssueIds(summary, issues),
+        fallbackIssueId: summary.impactIssueId,
+        mode: 'row',
+        publicPage,
+        now,
+      }),
+  );
   const [
     row,
     powers,
@@ -487,6 +503,7 @@ export async function loadOfficeDetail(
     fundingPointer,
     financeReports,
     [winMoney, winRecord],
+    positions,
   ] = await Promise.all([
     readDetailRow(db, officeId),
     readPowers(db, officeId),
@@ -521,6 +538,7 @@ export async function loadOfficeDetail(
     ),
     loadFinanceReports(db, { ids: [officeId], now, ctx }),
     winParts,
+    positionsRead,
   ]);
   if (row === null) {
     return null;
@@ -560,6 +578,7 @@ export async function loadOfficeDetail(
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
       recordPointers,
+      positions,
       fundingPointer,
       declaredRunners: runners.items,
       declaredRunnersCount: runnersCount,

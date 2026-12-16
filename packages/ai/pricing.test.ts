@@ -4,6 +4,8 @@ import {
   EXPECTED_LABEL_INPUT_TOKENS_P95,
   EXPECTED_LABEL_OUTPUT_TOKENS_P95,
   EXPECTED_OUTPUT_TOKENS_P95,
+  EXPECTED_SUMMARY_INPUT_TOKENS_P95,
+  EXPECTED_SUMMARY_OUTPUT_TOKENS_P95,
   LABEL_CACHE,
   labelReservationMicroUsd,
   outputTokensFor,
@@ -161,5 +163,16 @@ describe('labelReservationMicroUsd', () => {
         cacheOn: false,
       }),
     ).toBe(Math.ceil((input * 50_000 + output * 250_000) / 1_000_000));
+  });
+});
+
+describe('the summary 95th percentiles', () => {
+  it('hold one figure per tier, a positive integer once measured or null until then', () => {
+    for (const record of [EXPECTED_SUMMARY_INPUT_TOKENS_P95, EXPECTED_SUMMARY_OUTPUT_TOKENS_P95]) {
+      expect(Object.keys(record).sort()).toEqual(['1', '2', '3', '4']);
+      for (const value of Object.values(record)) {
+        expect(value === null || (Number.isSafeInteger(value) && value > 0)).toBe(true);
+      }
+    }
   });
 });

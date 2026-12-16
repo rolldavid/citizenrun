@@ -1,8 +1,13 @@
 import { BRAND, brandVariant, routeClassOf, siteOrigin } from '@citizenrun/shared';
-import type { BrandVariantName, OnboardingStep, RouteClass } from '@citizenrun/shared';
+import type {
+  BrandVariantName,
+  FeedEventInput as FeedBatchEventInput,
+  OnboardingStep,
+  RouteClass,
+} from '@citizenrun/shared';
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { assertRouterPath } from '@/lib/router-path';
 import type { Href } from '@/lib/view-models/common.types';
@@ -436,11 +441,105 @@ export function useScreenFocused(): boolean {
   return focused;
 }
 
+// SCR-home: the origin of the feed item a page was opened from, held in memory only, never in a URL
+// or on the device (INV-40).
+export type FeedOrigin = { snapshotId: string; position: number; itemKey: string };
+// FeedBatchEventName: the app entry of the shared package carries the feed schemas as types only.
+type FeedBatchEventName = FeedBatchEventInput['event'];
+export type FeedOriginEvent = Exclude<FeedBatchEventName, 'impression' | 'dwell'>;
+export type FeedEventSink = (origin: FeedOrigin, event: FeedOriginEvent) => void;
+export const FEED_ORIGIN_CLAIM_MS = 10_000; // feed origin: a page opened from a feed item claims it within this
+
+let pendingOrigin: { pathKey: string | null; origin: FeedOrigin; at: number } | null = null;
+let feedEventSink: FeedEventSink | null = null;
+
+/** The path without '#…', '?…' and a trailing '/', so '/office/x#filing' and '/office/x' match. */
+export function originPathKey(path: string): string {
+  const cut = /[?#]/.exec(path);
+  let key = cut === null ? path : path.slice(0, cut.index);
+  while (key.length > 1 && key.endsWith('/')) {
+    key = key.slice(0, -1);
+  }
+  return key;
+}
+
+/** Records the origin of the feed item being opened; with path, only that page may claim it. */
+export function rememberFeedOrigin(origin: FeedOrigin, path?: string, now?: number): void {
+  pendingOrigin = {
+    pathKey: path === undefined ? null : originPathKey(path),
+    origin,
+    at: now ?? Date.now(),
+  };
+}
+
+/** The origin a page at path may claim at now, if any. Reads only. */
+export function peekFeedOrigin(path: string, now: number): FeedOrigin | null {
+  const pending = pendingOrigin;
+  if (pending === null || now - pending.at > FEED_ORIGIN_CLAIM_MS) {
+    return null;
+  }
+  return pending.pathKey === null || pending.pathKey === originPathKey(path)
+    ? pending.origin
+    : null;
+}
+
+/** Clears the remembered origin when it is still this one. */
+export function releaseFeedOrigin(origin: FeedOrigin): void {
+  if (pendingOrigin !== null && pendingOrigin.origin === origin) {
+    pendingOrigin = null;
+  }
+}
+
+/** Sets the one sink of feed-origin events; the returned function clears it while it is still this sink. */
+export function setFeedEventSink(sink: FeedEventSink): () => void {
+  feedEventSink = sink;
+  return () => {
+    if (feedEventSink === sink) {
+      feedEventSink = null;
+    }
+  };
+}
+
+export function reportFeedOriginEvent(origin: FeedOrigin | null, event: FeedOriginEvent): void {
+  const sink = feedEventSink;
+  if (origin === null || sink === null) {
+    return;
+  }
+  sink(origin, event);
+}
+
+/** The origin the page at path claimed when it mounted; held while it stays mounted. */
+export function useFeedOrigin(path: string): FeedOrigin | null {
+  const [origin] = useState(() => peekFeedOrigin(path, Date.now()));
+  useEffect(() => {
+    if (origin !== null) {
+      releaseFeedOrigin(origin);
+    }
+  }, [origin]);
+  return origin;
+}
+
+/** The page's origin and a reporter of the actions taken on its own subject. Reports nothing by itself. */
+export function useFeedOriginReporter(path: string): {
+  origin: FeedOrigin | null;
+  report: (event: FeedOriginEvent) => void;
+} {
+  const origin = useFeedOrigin(path);
+  const report = useCallback(
+    (event: FeedOriginEvent) => {
+      reportFeedOriginEvent(origin, event);
+    },
+    [origin],
+  );
+  return { origin, report };
+}
+
 /**
  * Restores every module default: the remembered next and tab, the tracked path, readiness, the held
- * navigation, the reveal flag and the search-focus request.
+ * navigation, the reveal flag, the search-focus request and the remembered feed origin.
  */
 export function resetNavigationState(): void {
+  pendingOrigin = null;
   revealShowing = false;
   searchFocusRequested = false;
   rememberedNext = null;

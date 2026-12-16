@@ -1,5 +1,6 @@
 import type { PostView, UserProfile, UserSummary } from '@citizenrun/shared';
 
+import type { FeedOriginEvent } from '@/lib/navigation';
 import type {
   BlockFlow,
   ItemMenu,
@@ -24,6 +25,12 @@ export type UserProfileHandlers = {
   onOpenFollowing: (() => void) | null;
   onRefresh: () => void;
 };
+
+/** The feed event a follow on this profile reports when the page was opened from a feed item; null when none. */
+export function userFollowEvent(profile: UserProfile): FeedOriginEvent | null {
+  // One's own profile cannot be followed, and an unfollow reports nothing.
+  return !profile.isSelf && !profile.viewer.following ? 'follow' : null;
+}
 
 /** The cells of a post grid: posts with a finished first media item (the author's processing posts have none). */
 export function postCells(posts: readonly PostView[]): PostCell[] {

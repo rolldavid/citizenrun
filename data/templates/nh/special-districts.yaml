@@ -1,0 +1,690 @@
+# New Hampshire: special districts (the special-districts fragment, D-950), in D-321's order. Village
+# districts and precincts (RSA 52), named so in the Census listing, elect a moderator, a clerk, three
+# commissioners and a treasurer at their annual meeting (RSA 670:2), held between January 1 and May 1
+# on a day each district sets (RSA 670:1): one block each for the fire, water and other kinds, all on
+# one schedule that gives no date. The conservation districts' supervisors (RSA 432:13), the housing
+# authorities' commissioners (RSA 203:5) and the boards of the two transit alliances (RSA 239:3,
+# 239-A:3) are appointed. A unit no block classifies (a fire or water district not named a village
+# district or precinct, a solid waste district whose agreement sets its committee) takes PIPE-expand
+# step 3's placeholder office.
+schema_version: 1
+state: 'NH'
+special_districts:
+  # Village districts and precincts the listing files under fire protection.
+  - key: 'village-fire-district'
+    enabling_statute:
+      value: 'RSA 52 (village districts)'
+      source_url: 'https://gc.nh.gov/rsa/html/III/52/52-mrg.htm'
+      quote: 'Upon the petition of 10 or more voters, persons domiciled in any village situated in one or more towns, the selectmen of the town or towns shall fix, by suitable boundaries, a district including such parts of the town or towns as may seem convenient, for any of the following purposes:'
+      citation: 'RSA 52:1, I'
+    elected:
+      value: true
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+      quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+      citation: 'RSA 670:2'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+        - '96 - FIRE PROTECTION AND WATER SUPPLY'
+      name_patterns:
+        - '\bvillage\b.*\bdistrict$'
+        - '\bprecinct$'
+    offices:
+      - key: 'village-fire-commissioners'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: 'Commissioner, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+            citation: 'RSA 670:2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_district_village_meeting'
+        track_set: 'nh_district_village_nomination'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: 'No village district may vote to adopt a partisan ballot system.'
+          citation: 'RSA 670:7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domicile in the village district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'To become a candidate for any village district office, a person must have a domicile in the village district.'
+            citation: 'RSA 670:4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'village-fire-moderator'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: 'Moderator, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+            citation: 'RSA 670:2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_district_village_meeting'
+        track_set: 'nh_district_village_nomination'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: 'No village district may vote to adopt a partisan ballot system.'
+          citation: 'RSA 670:7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domicile in the village district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'To become a candidate for any village district office, a person must have a domicile in the village district.'
+            citation: 'RSA 670:4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'village-fire-clerk'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: 'Clerk, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+            citation: 'RSA 670:2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_district_village_meeting'
+        track_set: 'nh_district_village_nomination'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: 'No village district may vote to adopt a partisan ballot system.'
+          citation: 'RSA 670:7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domicile in the village district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'To become a candidate for any village district office, a person must have a domicile in the village district.'
+            citation: 'RSA 670:4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'village-fire-treasurer'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: 'Treasurer, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+            citation: 'RSA 670:2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_district_village_meeting'
+        track_set: 'nh_district_village_nomination'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: 'No village district may vote to adopt a partisan ballot system.'
+          citation: 'RSA 670:7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domicile in the village district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'To become a candidate for any village district office, a person must have a domicile in the village district.'
+            citation: 'RSA 670:4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Village districts and precincts the listing files under water supply.
+  - key: 'village-water-district'
+    enabling_statute:
+      value: 'RSA 52 (village districts)'
+      source_url: 'https://gc.nh.gov/rsa/html/III/52/52-mrg.htm'
+      quote: 'Upon the petition of 10 or more voters, persons domiciled in any village situated in one or more towns, the selectmen of the town or towns shall fix, by suitable boundaries, a district including such parts of the town or towns as may seem convenient, for any of the following purposes:'
+      citation: 'RSA 52:1, I'
+    elected:
+      value: true
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+      quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+      citation: 'RSA 670:2'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+      name_patterns:
+        - '\bvillage\b.*\bdistrict$'
+        - '\bprecinct$'
+    offices:
+      - key: 'village-water-commissioners'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: 'Commissioner, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+            citation: 'RSA 670:2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_district_village_meeting'
+        track_set: 'nh_district_village_nomination'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: 'No village district may vote to adopt a partisan ballot system.'
+          citation: 'RSA 670:7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domicile in the village district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'To become a candidate for any village district office, a person must have a domicile in the village district.'
+            citation: 'RSA 670:4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'village-water-moderator'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: 'Moderator, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+            citation: 'RSA 670:2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_district_village_meeting'
+        track_set: 'nh_district_village_nomination'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: 'No village district may vote to adopt a partisan ballot system.'
+          citation: 'RSA 670:7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domicile in the village district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'To become a candidate for any village district office, a person must have a domicile in the village district.'
+            citation: 'RSA 670:4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'village-water-clerk'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: 'Clerk, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+            citation: 'RSA 670:2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_district_village_meeting'
+        track_set: 'nh_district_village_nomination'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: 'No village district may vote to adopt a partisan ballot system.'
+          citation: 'RSA 670:7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domicile in the village district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'To become a candidate for any village district office, a person must have a domicile in the village district.'
+            citation: 'RSA 670:4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'village-water-treasurer'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: 'Treasurer, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+            citation: 'RSA 670:2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_district_village_meeting'
+        track_set: 'nh_district_village_nomination'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: 'No village district may vote to adopt a partisan ballot system.'
+          citation: 'RSA 670:7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domicile in the village district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'To become a candidate for any village district office, a person must have a domicile in the village district.'
+            citation: 'RSA 670:4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # The county conservation districts: supervisors appointed by the state conservation committee.
+  - key: 'conservation-district'
+    enabling_statute:
+      value: 'RSA 432:12 (conservation districts)'
+      source_url: 'https://gc.nh.gov/rsa/html/XL/432/432-mrg.htm'
+      quote: 'There are hereby established, as governmental subdivisions of this state and public bodies corporate and politic, 10 conservation districts as follows: (1) each of the 10 counties within the state is hereby incorporated into a conservation district;'
+      citation: 'RSA 432:12'
+    elected:
+      value: false
+      source_url: 'https://gc.nh.gov/rsa/html/XL/432/432-mrg.htm'
+      quote: 'The governing body of the district shall consist of 5 supervisors appointed by the state conservation committee, who shall be land occupiers in the district.'
+      citation: 'RSA 432:13'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns: []
+    offices: []
+  # Every other village district and precinct of the listing (lighting, sewer, roads, recreation,
+  # impoundment of water and districts of several purposes).
+  - key: 'village-district'
+    enabling_statute:
+      value: 'RSA 52 (village districts)'
+      source_url: 'https://gc.nh.gov/rsa/html/III/52/52-mrg.htm'
+      quote: 'Upon the petition of 10 or more voters, persons domiciled in any village situated in one or more towns, the selectmen of the town or towns shall fix, by suitable boundaries, a district including such parts of the town or towns as may seem convenient, for any of the following purposes:'
+      citation: 'RSA 52:1, I'
+    elected:
+      value: true
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+      quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+      citation: 'RSA 670:2'
+    classifier:
+      function_names:
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '80 - SEWERAGE'
+        - '44 - HIGHWAYS'
+        - '61 - PARKS AND RECREATION'
+        - '63 - FLOOD CONTROL'
+      name_patterns:
+        - '\bvillage\b.*\bdistrict$'
+        - '\bprecinct$'
+    offices:
+      - key: 'village-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: 'Commissioner, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+            citation: 'RSA 670:2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_district_village_meeting'
+        track_set: 'nh_district_village_nomination'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: 'No village district may vote to adopt a partisan ballot system.'
+          citation: 'RSA 670:7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domicile in the village district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'To become a candidate for any village district office, a person must have a domicile in the village district.'
+            citation: 'RSA 670:4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'village-moderator'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: 'Moderator, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+            citation: 'RSA 670:2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_district_village_meeting'
+        track_set: 'nh_district_village_nomination'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: 'No village district may vote to adopt a partisan ballot system.'
+          citation: 'RSA 670:7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domicile in the village district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'To become a candidate for any village district office, a person must have a domicile in the village district.'
+            citation: 'RSA 670:4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'village-clerk'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: 'Clerk, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+            citation: 'RSA 670:2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_district_village_meeting'
+        track_set: 'nh_district_village_nomination'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: 'No village district may vote to adopt a partisan ballot system.'
+          citation: 'RSA 670:7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domicile in the village district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'To become a candidate for any village district office, a person must have a domicile in the village district.'
+            citation: 'RSA 670:4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'village-treasurer'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: 'Treasurer, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+            citation: 'RSA 670:2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: "The voters of each village district shall, at each annual village district election, elect a moderator, a clerk, 3 commissioners, a treasurer, and such other officers as may be directed by law or as the voters thereof may judge necessary for managing the district's affairs."
+          citation: 'RSA 670:2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_district_village_meeting'
+        track_set: 'nh_district_village_nomination'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+          quote: 'No village district may vote to adopt a partisan ballot system.'
+          citation: 'RSA 670:7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domicile in the village district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'To become a candidate for any village district office, a person must have a domicile in the village district.'
+            citation: 'RSA 670:4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Housing authorities and housing and redevelopment authorities: commissioners appointed by the
+  # mayor or, in a town, the selectmen.
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'RSA 203 (housing authorities)'
+      source_url: 'https://gc.nh.gov/rsa/html/XVII/203/203-mrg.htm'
+      quote: 'In each municipality, as herein defined, of the state there is hereby created a public body corporate and politic to be known as the housing authority of the municipality;'
+      citation: 'RSA 203:4'
+    elected:
+      value: false
+      source_url: 'https://gc.nh.gov/rsa/html/XVII/203/203-mrg.htm'
+      quote: 'Upon receiving such notice, the mayor shall appoint 5 persons as commissioners of the authority created for said municipality.'
+      citation: 'RSA 203:5'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - 'housing (and redevelopment )?authority$'
+    offices: []
+  # COAST: directors appointed by the entities the chapter names.
+  - key: 'cooperative-alliance-for-seacoast-transportation'
+    enabling_statute:
+      value: 'RSA 239 (Cooperative Alliance for Seacoast Transportation)'
+      source_url: 'https://gc.nh.gov/rsa/html/XX/239/239-mrg.htm'
+      quote: 'There is hereby established a public body corporate and politic having a distinct legal existence separate from the state and not constituting a department or agency of the state government to be known as the Cooperative Alliance for Seacoast Transportation, also known as COAST.'
+      citation: 'RSA 239:2'
+    elected:
+      value: false
+      source_url: 'https://gc.nh.gov/rsa/html/XX/239/239-mrg.htm'
+      quote: 'Each entity in paragraph I of this section may appoint an alternate who will serve if the primary board member is absent.'
+      citation: 'RSA 239:3, II'
+    classifier:
+      function_names:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns:
+        - '^cooperative alliance for seacoast transportation$'
+    offices: []
+  # CART (the listing cuts its name): directors identified and appointed by the entities the
+  # chapter names.
+  - key: 'greater-derry-salem-cooperative-alliance-for-regional-transportation'
+    enabling_statute:
+      value: 'RSA 239-A (Greater Derry-Salem Cooperative Alliance for Regional Transportation)'
+      source_url: 'https://gc.nh.gov/rsa/html/XX/239-A/239-A-mrg.htm'
+      quote: 'There is hereby established a public body corporate and politic having a distinct legal existence separate from the state and not constituting a department or agency of the state government to be known as the greater Derry-Salem cooperative alliance for regional transportation, also known as CART.'
+      citation: 'RSA 239-A:2'
+    elected:
+      value: false
+      source_url: 'https://gc.nh.gov/rsa/html/XX/239-A/239-A-mrg.htm'
+      quote: 'It is the responsibility of the entities described above to identify and appoint the members.'
+      citation: 'RSA 239-A:3, II'
+    classifier:
+      function_names:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns:
+        - '^greater derry-salem cooperative alliance for regional transporta'
+    offices: []

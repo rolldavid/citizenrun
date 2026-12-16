@@ -18,6 +18,7 @@ import {
   FILINGS_COLUMNS,
   KNOWN_FIGURES,
   SELFTEST_COMMITTEES,
+  bulkStoreFailure,
   cycleOf,
   dailyZipUrl,
   fallbackFor,
@@ -352,5 +353,27 @@ describe('the self-test core', () => {
     expect(statusLabel({ kind: 'challenge', status: 403 })).toBe('403');
     expect(statusLabel({ kind: 'disallowed', reason: 'daily_cap' })).toBe('disallowed:daily_cap');
     expect(statusLabel({ kind: 'not_modified', finalUrl: 'https://www.fec.gov/' })).toBe('304');
+  });
+});
+
+describe('bulkStoreFailure', () => {
+  it('names a timeout or an abort while a bulk file streams store_timeout', () => {
+    expect(bulkStoreFailure(new DOMException('timed out', 'TimeoutError'))).toBe('store_timeout');
+    expect(bulkStoreFailure(new DOMException('aborted', 'AbortError'))).toBe('store_timeout');
+  });
+
+  it('names a store answer or a broken connection store_error', () => {
+    const answered = Object.assign(new Error('slow down'), { $metadata: { httpStatusCode: 503 } });
+    const reset = Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' });
+    const closed = Object.assign(new Error('closed'), { code: 'ERR_STREAM_PREMATURE_CLOSE' });
+    expect(bulkStoreFailure(answered)).toBe('store_error');
+    expect(bulkStoreFailure(reset)).toBe('store_error');
+    expect(bulkStoreFailure(closed)).toBe('store_error');
+  });
+
+  it('leaves every other error to end the run', () => {
+    expect(bulkStoreFailure(new Error('a reader fault'))).toBeNull();
+    expect(bulkStoreFailure(Object.assign(new Error('no file'), { code: 'ENOENT' }))).toBeNull();
+    expect(bulkStoreFailure('TimeoutError')).toBeNull();
   });
 });

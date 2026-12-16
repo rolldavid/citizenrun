@@ -82,4 +82,20 @@ describe('the office list cursor', () => {
     expect(readOfficeListCursor(made('pay', null), 'pay').k).toBeNull();
     expect(readOfficeListCursor(made('deadline', '2028-02-29'), 'deadline').k).toBe('2028-02-29');
   });
+
+  it('the pay sorts take whole cents and the combined rank any number', () => {
+    const made = (s: string, k: unknown): string => base64Url({ v: 1, s, k, id: ID, p: false });
+    for (const sort of ['pay_term', 'pay_hourly'] as const) {
+      expect(readOfficeListCursor(made(sort, 5_294_100), sort).k).toBe(5_294_100);
+      expect(readOfficeListCursor(made(sort, null), sort).k).toBeNull();
+      expectInvalidCursor(() => readOfficeListCursor(made(sort, 1.5), sort));
+      expectInvalidCursor(() => readOfficeListCursor(made(sort, '2027-03-19'), sort));
+    }
+    expect(readOfficeListCursor(made('overall', 60.134986438274076), 'overall').k).toBe(
+      60.134986438274076,
+    );
+    expectInvalidCursor(() => readOfficeListCursor(made('overall', '2027-03-19'), 'overall'));
+    // A cursor of one pay sort is refused by another.
+    expectInvalidCursor(() => readOfficeListCursor(made('pay', 500), 'pay_term'));
+  });
 });

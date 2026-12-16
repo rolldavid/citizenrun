@@ -53,3 +53,13 @@ export const AiDonorsTotalSchema = z.strictObject({
   updated_at: IsoInstantSchema,
 });
 export type AiDonorsTotal = z.infer<typeof AiDonorsTotalSchema>;
+
+/** ai-ledger/<yyyy-mm>/summaries-total.json: the summaries line's month to date and its cap (D-943); the labels total's form. */
+export const AiSummariesTotalSchema = z.strictObject({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+  settled_micro_usd: z.int().min(0),
+  reserved_micro_usd: z.int().min(0),
+  cap_micro_usd: z.int().min(0),
+  updated_at: IsoInstantSchema,
+});
+export type AiSummariesTotal = z.infer<typeof AiSummariesTotalSchema>;

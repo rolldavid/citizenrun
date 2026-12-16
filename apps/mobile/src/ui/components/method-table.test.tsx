@@ -28,6 +28,7 @@ const STATE_NAMES = ['ready', 'withLinks', 'empty', 'unknown', 'about'] as const
 const ALL: Readonly<Record<StateName, MethodTableProps>> = STATES;
 
 const COMPACT = [390, 844] as const;
+const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const UNKNOWN = 'not known yet';
@@ -243,6 +244,56 @@ describe('MethodTable', () => {
       expect(estimate.style.color, String(viewport[0])).toBe(exact.style.color);
       expect(estimate.style.color, String(viewport[0])).toBe(written(color.light.text));
       expect(within(root).queryByText('61'), String(viewport[0])).toBeNull();
+    }
+  });
+
+  it('stays a table past a phone, whatever its columns and the text size', () => {
+    // A committee's reported totals: a period, two amounts and the day each runs through.
+    const reported: MethodTableProps = {
+      caption: 'As the committee reported',
+      columns: [
+        { id: 'period', header: 'Period' },
+        { id: 'line23', header: 'Contributions to committees', numeric: true },
+        { id: 'through', header: 'Through' },
+        { id: 'independent', header: 'Independent spending', numeric: true },
+        { id: 'throughSpending', header: 'Spending through' },
+      ],
+      rows: [
+        {
+          id: '2026',
+          cells: {
+            period: { text: '2025-26', about: false },
+            line23: { text: '$1,845,000', about: false },
+            through: { text: 'Wednesday, September 30, 2026', about: false },
+            independent: { text: null, about: false },
+            throughSpending: { text: null, about: false },
+          },
+        },
+      ],
+      testID: 'gallery.method-table-reported',
+    };
+    expect(STATES.unknown.columns).toHaveLength(4);
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      for (const textScale of [1, 1.3]) {
+        const name = `${String(viewport[0])} ${String(textScale)}`;
+        const root = draw(reported, { textScale });
+        // Five columns are a table named by its caption: no row is a block.
+        expect(root.getAttribute('role'), name).toBe('table');
+        expect(root.getAttribute('aria-label'), name).toBe(reported.caption);
+        expect(within(root).queryAllByRole('listitem'), name).toHaveLength(0);
+        expect(within(root).getAllByRole('columnheader'), name).toHaveLength(5);
+        expect(within(root).getAllByRole('row'), name).toHaveLength(reported.rows.length + 1);
+        // An amount stands in its cell in the weight of every other value, never bold.
+        const amount = within(root).getByText('$1,845,000');
+        const day = within(root).getByText('Wednesday, September 30, 2026');
+        expect(amount.closest('[role="cell"]'), name).not.toBeNull();
+        expect(amount.style.fontFamily, name).toBe(day.style.fontFamily);
+        expect(amount.style.fontFamily, name).not.toContain('Bold');
+        expect(within(root).getAllByText(UNKNOWN), name).toHaveLength(2);
+        // Four columns are a table at larger text too.
+        expect(draw(STATES.unknown, { textScale }).getAttribute('role'), name).toBe('table');
+      }
     }
   });
 

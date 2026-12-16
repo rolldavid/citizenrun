@@ -103,14 +103,35 @@ async function emptyFeature(): Promise<void> {
   await resetStorage();
 }
 
+/** The statements of J-score.offices' one admitted money read (CTL-109, D-949). */
+const SCORE_MONEY_MARKER = '/* score-money */';
+
+/** The feature statements other than J-score.offices' money read, and the feature tables that read names. */
+function splitScoreMoney(statements: readonly string[]): { others: string[]; tables: string[] } {
+  const named = statementsNamingFeatureTables(statements);
+  const isMoney = (statement: string): boolean =>
+    statement.trimStart().startsWith(SCORE_MONEY_MARKER);
+  const tables = FEATURE_TABLES.filter((table) =>
+    named
+      .filter(isMoney)
+      .some((statement) => new RegExp(`(?<![A-Za-z0-9_])${table}(?![A-Za-z0-9_])`).test(statement)),
+  );
+  return { others: named.filter((statement) => !isMoney(statement)), tables: [...tables].sort() };
+}
+
 describe('J-score.offices and J-score.issues', () => {
-  it('reads no table of the feature', async () => {
-    const statements = [
-      ...(await runCaptured(scoreOffices, { scope: 'all', reason: 'nightly' })),
-      ...(await runCaptured(scoreIssues, { scope: 'all' })),
-    ];
-    expect(statements.length).toBeGreaterThan(0);
-    expect(statementsNamingFeatureTables(statements)).toEqual([]);
+  it("reads the feature only through J-score.offices' benchmark read", async () => {
+    const offices = await runCaptured(scoreOffices, { scope: 'all', reason: 'nightly' });
+    const issues = await runCaptured(scoreIssues, { scope: 'all' });
+    expect(offices.length).toBeGreaterThan(0);
+    expect(statementsNamingFeatureTables(issues)).toEqual([]);
+    const { others, tables } = splitScoreMoney(offices);
+    expect(others).toEqual([]);
+    // One read per batch, of the benchmarks and the scopes only: no person's receipts.
+    expect(
+      offices.filter((statement) => statement.trimStart().startsWith(SCORE_MONEY_MARKER)),
+    ).toHaveLength(1);
+    expect(tables).toEqual(['money_scopes', 'money_win_benchmarks']);
   });
 
   it("the same output with the feature's tables emptied", async () => {
@@ -212,7 +233,10 @@ describe('the worker paths read no record', () => {
       ...(await runCaptured(scoreIssues, { scope: 'all' })),
     ];
     expect(statements.length).toBeGreaterThan(0);
-    expect(statementsNamingFeatureTables(statements)).toEqual([]);
+    // The one admitted money read names the benchmarks and the scopes, never a record table.
+    const { others, tables } = splitScoreMoney(statements);
+    expect(others).toEqual([]);
+    expect(tables).toEqual(['money_scopes', 'money_win_benchmarks']);
     const filled = { scores: await officeScores(), issues: await officeIssues() };
     expect(JSON.stringify(filled.scores)).toContain(record.officeId);
     await emptyRecords();

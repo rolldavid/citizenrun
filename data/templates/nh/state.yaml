@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'NH'
+name: 'New Hampshire'
+rules_module: 'nh'
+notes: null

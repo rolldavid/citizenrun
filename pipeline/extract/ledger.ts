@@ -7,9 +7,16 @@ import {
   AiDonorsTotalSchema,
   AiLabelsTotalSchema,
   AiMonthTotalSchema,
+  AiSummariesTotalSchema,
   IsoInstantSchema,
 } from '@citizenrun/shared';
-import type { AiDonorsTotal, AiLabelsTotal, AiMonthTotal, Logger } from '@citizenrun/shared';
+import type {
+  AiDonorsTotal,
+  AiLabelsTotal,
+  AiMonthTotal,
+  AiSummariesTotal,
+  Logger,
+} from '@citizenrun/shared';
 import { MINUTES_BUDGET_DEFAULT_USD } from '../env.ts';
 import type { PipelineEnv } from '../env.ts';
 import { z } from 'zod';
@@ -92,6 +99,12 @@ export function donorsCapOf(env: PipelineEnv): number | null {
   return budget === null ? null : shareMicroUsd(budget);
 }
 
+/** The `summaries` sub-cap of a run in micro-USD, or null when AI_SUMMARY_BUDGET_USD is not set (D-943). */
+export function summariesCapOf(env: PipelineEnv): number | null {
+  const budget = env.AI_SUMMARY_BUDGET_USD ?? null;
+  return budget === null ? null : shareMicroUsd(budget);
+}
+
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 function ledgerDir(month: string): string {
@@ -126,13 +139,24 @@ export function aiDonorsStoppedKey(month: string): string {
   return `ai-ledger/${ledgerMonthOf(month)}/donors-stopped.json`;
 }
 
+/** `ai-ledger/<yyyy-mm>/summaries-total.json`: the `summaries` line's month to date and its cap (D-943). */
+export function aiSummariesTotalKey(month: string): string {
+  return `ai-ledger/${ledgerMonthOf(month)}/summaries-total.json`;
+}
+
+/** `ai-ledger/<yyyy-mm>/summaries-stopped.json`: the `summaries` sub-cap refused a reservation (D-943). */
+export function aiSummariesStoppedKey(month: string): string {
+  return `ai-ledger/${ledgerMonthOf(month)}/summaries-stopped.json`;
+}
+
 /**
  * The month's settled and open-reservation amounts of every line, written to `pipeline-total.json`
  * (P8-64); then, when the run knows the labels cap, the `labels` line's to `labels-total.json`
  * (PC12B-67), and when it knows the donors cap, the `donors` line's to `donors-total.json`
  * (D-946). Without a cap that line's total is not written and no cap is invented. When the minutes
  * cap is given and the month holds a `minutes` entry, the `minutes` line's goes to
- * `minutes-total.json` in the labels total's shape (D-942 O-Q).
+ * `minutes-total.json` in the labels total's shape (D-942 O-Q). When the summaries cap is given
+ * (the run has AI_SUMMARY_BUDGET_USD), the `summaries` line's goes to `summaries-total.json` (D-943).
  */
 export async function writeMonthTotal(
   bucket: DataBucket,
@@ -142,6 +166,7 @@ export async function writeMonthTotal(
   log?: Logger,
   donorsCapMicroUsd: number | null = null,
   minutesCapMicroUsd: number | null = null,
+  summariesCapMicroUsd: number | null = null,
 ): Promise<AiMonthTotal> {
   const objects = await readLedgerObjects(bucket, month);
   const state = monthState(objects);
@@ -186,6 +211,17 @@ export async function writeMonthTotal(
       updated_at: now.toISOString(),
     };
     await bucket.putJson(aiDonorsTotalKey(month), donorsTotal, AiDonorsTotalSchema);
+  }
+  if (summariesCapMicroUsd !== null) {
+    const summaries = monthState(objects, 'summaries');
+    const summariesTotal: AiSummariesTotal = {
+      month,
+      settled_micro_usd: summaries.settledMicroUsd,
+      reserved_micro_usd: summaries.reservedMicroUsd,
+      cap_micro_usd: summariesCapMicroUsd,
+      updated_at: now.toISOString(),
+    };
+    await bucket.putJson(aiSummariesTotalKey(month), summariesTotal, AiSummariesTotalSchema);
   }
   return total;
 }
@@ -287,6 +323,32 @@ export async function writeDonorsStopped(
     aiDonorsStoppedKey(month),
     { at: now.toISOString(), reason: 'donors_exhausted' },
     DonorsStoppedSchema,
+  );
+}
+
+/** `summaries-stopped.json`: the `summaries` sub-cap refused a reservation; only summary submissions stop (D-943). */
+export const SummariesStoppedSchema = z.strictObject({
+  at: IsoInstantSchema,
+  reason: z.literal('summaries_exhausted'),
+});
+export type SummariesStopped = z.infer<typeof SummariesStoppedSchema>;
+
+export async function readSummariesStopped(
+  bucket: DataBucket,
+  month: string,
+): Promise<SummariesStopped | null> {
+  return bucket.getJson(aiSummariesStoppedKey(month), SummariesStoppedSchema);
+}
+
+export async function writeSummariesStopped(
+  bucket: DataBucket,
+  month: string,
+  now: Date,
+): Promise<void> {
+  await bucket.putJson(
+    aiSummariesStoppedKey(month),
+    { at: now.toISOString(), reason: 'summaries_exhausted' },
+    SummariesStoppedSchema,
   );
 }
 

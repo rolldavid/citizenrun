@@ -1,0 +1,278 @@
+import { getGetFeedInfiniteQueryKey, getListSuggestionsQueryKey } from '@citizenrun/shared/api';
+import type { InfiniteData, QueryClient, QueryKey } from '@tanstack/react-query';
+import type {
+  FeedItem,
+  FeedPage,
+  OfficeSummary,
+  Page,
+  PersonSummary,
+  PostView,
+  SuggestionView,
+  UserSummary,
+} from '@citizenrun/shared';
+
+import type { CachePlace } from './optimistic';
+
+// The feed's cache shapes and the patches the optimistic toggles apply to them. The feed and the
+// suggestions are patched in place and never invalidated (D-179).
+
+export type FeedInfiniteData = InfiniteData<FeedPage, string | undefined>;
+
+export type FeedEntityPatch =
+  | { entity: 'office'; id: string; following?: boolean; bookmarked?: boolean; running?: boolean }
+  | { entity: 'post'; id: string; liked?: boolean; likesDelta?: number }
+  | { entity: 'user'; id: string; following: boolean }
+  | { entity: 'person'; id: string; following: boolean };
+
+/** The generated infinite query key of GET /v1/feed with no params: the feed's key and the prefix of every feed cache. */
+export function feedQueryKey(): QueryKey {
+  return getGetFeedInfiniteQueryKey();
+}
+
+/** The generated query key of GET /v1/suggestions with no params, used as a prefix. */
+export function suggestionsQueryKeyPrefix(): QueryKey {
+  return getListSuggestionsQueryKey();
+}
+
+/** The array with fn applied to each entry; the same array when no entry changed. */
+function mapKeeping<T>(items: readonly T[], fn: (item: T) => T): T[] | null {
+  const next = items.map(fn);
+  return next.some((item, index) => item !== items[index]) ? next : null;
+}
+
+function mapArray<T>(items: T[], fn: (item: T) => T): T[] {
+  return mapKeeping(items, fn) ?? items;
+}
+
+function patchPerson(person: PersonSummary, patch: FeedEntityPatch): PersonSummary {
+  if (
+    patch.entity !== 'person' ||
+    person.id !== patch.id ||
+    person.viewer.following === patch.following
+  ) {
+    return person;
+  }
+  return { ...person, viewer: { ...person.viewer, following: patch.following } };
+}
+
+function patchUser(user: UserSummary, patch: FeedEntityPatch): UserSummary {
+  if (
+    patch.entity !== 'user' ||
+    user.id !== patch.id ||
+    user.viewer.following === patch.following
+  ) {
+    return user;
+  }
+  return { ...user, viewer: { ...user.viewer, following: patch.following } };
+}
+
+function patchOfficeViewer(office: OfficeSummary, patch: FeedEntityPatch): OfficeSummary {
+  if (patch.entity !== 'office' || office.id !== patch.id) {
+    return office;
+  }
+  const viewer = { ...office.viewer };
+  if (patch.following !== undefined) viewer.following = patch.following;
+  if (patch.bookmarked !== undefined) viewer.bookmarked = patch.bookmarked;
+  if (patch.running !== undefined) viewer.running = patch.running;
+  const same =
+    viewer.following === office.viewer.following &&
+    viewer.bookmarked === office.viewer.bookmarked &&
+    viewer.running === office.viewer.running;
+  return same ? office : { ...office, viewer };
+}
+
+function patchOffice(office: OfficeSummary, patch: FeedEntityPatch): OfficeSummary {
+  const patched = patchOfficeViewer(office, patch);
+  const holder = patched.featuredOfficeholder;
+  if (holder === null) {
+    return patched;
+  }
+  const nextHolder = patchPerson(holder, patch);
+  return nextHolder === holder ? patched : { ...patched, featuredOfficeholder: nextHolder };
+}
+
+function patchOffices(offices: OfficeSummary[], patch: FeedEntityPatch): OfficeSummary[] {
+  return mapArray(offices, (office) => patchOffice(office, patch));
+}
+
+type RepostOriginal = NonNullable<PostView['repostOf']>;
+
+/** A post's own fields: its like, its author and its shared office. */
+function patchPostFields<P extends PostView | RepostOriginal>(post: P, patch: FeedEntityPatch): P {
+  let next = post;
+  if (patch.entity === 'post' && post.id === patch.id) {
+    const liked = patch.liked ?? post.viewer.liked;
+    const likes = Math.max(0, post.counts.likes + (patch.likesDelta ?? 0));
+    if (liked !== post.viewer.liked || likes !== post.counts.likes) {
+      next = {
+        ...next,
+        viewer: { ...post.viewer, liked },
+        counts: { ...post.counts, likes },
+      };
+    }
+  }
+  const author = patchUser(post.author, patch);
+  if (author !== post.author) {
+    next = { ...next, author };
+  }
+  if (post.sharedOffice !== null) {
+    const sharedOffice = patchOffice(post.sharedOffice, patch);
+    if (sharedOffice !== post.sharedOffice) {
+      next = { ...next, sharedOffice };
+    }
+  }
+  return next;
+}
+
+function patchPost(post: PostView, patch: FeedEntityPatch): PostView {
+  const next = patchPostFields(post, patch);
+  if (post.repostOf === null) {
+    return next;
+  }
+  const repostOf = patchPostFields(post.repostOf, patch);
+  return repostOf === post.repostOf ? next : { ...next, repostOf };
+}
+
+function patchSuggestion(suggestion: SuggestionView, patch: FeedEntityPatch): SuggestionView {
+  switch (suggestion.targetType) {
+    case 'user': {
+      const user = patchUser(suggestion.user, patch);
+      return user === suggestion.user ? suggestion : { ...suggestion, user };
+    }
+    case 'person': {
+      const person = patchPerson(suggestion.person, patch);
+      return person === suggestion.person ? suggestion : { ...suggestion, person };
+    }
+    case 'office': {
+      const office = patchOffice(suggestion.office, patch);
+      return office === suggestion.office ? suggestion : { ...suggestion, office };
+    }
+    default:
+      return suggestion; // a target type this build does not know passes through
+  }
+}
+
+/** Applies fn to every item of every page; an item fn returns unchanged keeps its page's identity. */
+export function updateFeedItems(
+  data: FeedInfiniteData,
+  fn: (item: FeedItem) => FeedItem,
+): FeedInfiniteData {
+  const pages = mapKeeping(data.pages, (page) => {
+    const items = mapKeeping(page.items, fn);
+    return items === null ? page : { ...page, items };
+  });
+  return pages === null ? data : { ...data, pages };
+}
+
+/** The item with the entity's viewer flags and counts patched wherever it appears; the same object when nothing matched. */
+export function patchFeedItem(item: FeedItem, patch: FeedEntityPatch): FeedItem {
+  switch (item.type) {
+    case 'post':
+    case 'office_share': {
+      const post = patchPost(item.post, patch);
+      return post === item.post ? item : { ...item, post };
+    }
+    case 'repost': {
+      const original = patchPost(item.original, patch);
+      const reposts = mapArray(item.reposts, (entry) => {
+        const author = patchUser(entry.author, patch);
+        return author === entry.author ? entry : { ...entry, author };
+      });
+      return original === item.original && reposts === item.reposts
+        ? item
+        : { ...item, original, reposts };
+    }
+    case 'run_against': {
+      const office = patchOffice(item.office, patch);
+      const featuredPerson =
+        item.featuredPerson === null ? null : patchPerson(item.featuredPerson, patch);
+      return office === item.office && featuredPerson === item.featuredPerson
+        ? item
+        : { ...item, office, featuredPerson };
+    }
+    case 'sleeper_win':
+    case 'results':
+    case 'deadline': {
+      const office = patchOffice(item.office, patch);
+      return office === item.office ? item : { ...item, office };
+    }
+    case 'new_filing': {
+      const office = patchOffice(item.office, patch);
+      const person = patchPerson(item.candidacy.person, patch);
+      if (office === item.office && person === item.candidacy.person) {
+        return item;
+      }
+      const candidacy =
+        person === item.candidacy.person ? item.candidacy : { ...item.candidacy, person };
+      return { ...item, office, candidacy };
+    }
+    case 'issue_spotlight':
+    case 'paid_offices':
+    case 'nationwide_story': {
+      const offices = patchOffices(item.offices, patch);
+      return offices === item.offices ? item : { ...item, offices };
+    }
+    case 'suggested_follows': {
+      const suggestions = mapArray(item.suggestions, (each) => patchSuggestion(each, patch));
+      return suggestions === item.suggestions ? item : { ...item, suggestions };
+    }
+    case 'set_location':
+    case 'confirm_districts':
+      return item;
+    default:
+      return item; // an item type this build does not know passes through
+  }
+}
+
+export function patchSuggestionsPage(
+  data: Page<SuggestionView>,
+  patch: FeedEntityPatch,
+): Page<SuggestionView> {
+  const items = mapKeeping(data.items, (each) => patchSuggestion(each, patch));
+  return items === null ? data : { ...data, items };
+}
+
+/** The feed and the suggestions as two cached places of the optimistic helper, each patched with this patch. */
+export function feedCachePlaces(patch: FeedEntityPatch): readonly CachePlace[] {
+  return [
+    {
+      filters: { queryKey: feedQueryKey() },
+      patch: (data) =>
+        data === undefined
+          ? data
+          : // the only value cached under the feed's key
+            updateFeedItems(data as FeedInfiniteData, (item) => patchFeedItem(item, patch)),
+    },
+    {
+      filters: { queryKey: suggestionsQueryKeyPrefix() },
+      patch: (data) =>
+        data === undefined
+          ? data
+          : // the only value cached under the suggestions' key
+            patchSuggestionsPage(data as Page<SuggestionView>, patch),
+    },
+  ];
+}
+
+/** Patches every cached feed and suggestions query in place; never invalidates. */
+export function applyFeedPatch(client: QueryClient, patch: FeedEntityPatch): void {
+  for (const place of feedCachePlaces(patch)) {
+    client.setQueriesData(place.filters, place.patch);
+  }
+}
+
+export type FeedCacheSnapshot = readonly (readonly [QueryKey, unknown])[];
+
+/** The current value of every cached feed and suggestions query, for a rollback. */
+export function snapshotFeedCaches(client: QueryClient): FeedCacheSnapshot {
+  return [
+    ...client.getQueriesData({ queryKey: feedQueryKey() }),
+    ...client.getQueriesData({ queryKey: suggestionsQueryKeyPrefix() }),
+  ];
+}
+
+export function restoreFeedCaches(client: QueryClient, snapshot: FeedCacheSnapshot): void {
+  for (const [key, data] of snapshot) {
+    client.setQueryData(key, data);
+  }
+}

@@ -5,7 +5,7 @@ import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
-import { buildOffice, declaredRunnerEntry } from './office.build';
+import { buildOffice, declaredRunnerEntry, officeActionEvent } from './office.build';
 import type { OfficeBuildInput } from './office.build';
 import * as officeFixtures from './office.fixtures';
 import { officeCandidates, officeReady, officeRecordPointer } from './office.fixtures';
@@ -241,5 +241,33 @@ describe('buildOffice', () => {
       office.candidates.map((each) => each.recordPointer),
     );
     expect(built.candidates.entries.map(({ candidacy }) => candidacy)).toEqual(office.candidates);
+  });
+});
+
+describe('officeActionEvent', () => {
+  const idle = { following: false, bookmarked: false, runState: 'idle' } as const;
+
+  it('follow reports only when it follows', () => {
+    expect(officeActionEvent('follow', idle)).toBe('follow');
+    expect(officeActionEvent('follow', { ...idle, following: true })).toBeNull();
+  });
+
+  it('bookmark reports only when it bookmarks', () => {
+    expect(officeActionEvent('bookmark', idle)).toBe('bookmark');
+    expect(officeActionEvent('bookmark', { ...idle, bookmarked: true })).toBeNull();
+  });
+
+  it('run reports only from an idle Run', () => {
+    expect(officeActionEvent('run', idle)).toBe('run');
+    expect(officeActionEvent('run', { ...idle, runState: 'running' })).toBeNull();
+    expect(officeActionEvent('run', { ...idle, runState: 'unavailable' })).toBeNull();
+  });
+
+  it('each action reads only its own state', () => {
+    const allOn = { following: true, bookmarked: true, runState: 'idle' } as const;
+    expect(officeActionEvent('run', allOn)).toBe('run');
+    expect(officeActionEvent('follow', { ...idle, bookmarked: true, runState: 'running' })).toBe(
+      'follow',
+    );
   });
 });

@@ -86,6 +86,18 @@ export const offices = pgTable(
     votesEstimated: boolean('votes_estimated'),
     effort: jsonb('effort').$type<Record<string, unknown>>(),
     rankBase: numeric('rank_base'),
+    // D-943 item 4: written by J-score.offices only.
+    paySortCents: bigint('pay_sort_cents', { mode: 'number' }),
+    paySortBasis: text('pay_sort_basis'),
+    termPayCents: bigint('term_pay_cents', { mode: 'number' }),
+    effectiveHourlyCents: bigint('effective_hourly_cents', { mode: 'number' }),
+    payFactor: numeric('pay_factor'),
+    relevanceBasis: text('relevance_basis'),
+    confidenceFactor: numeric('confidence_factor'),
+    overallBase: numeric('overall_base'),
+    retentionOnly: boolean('retention_only'),
+    // D-948: the body-level roll-call count, written by J-bundle.load from B-offices.
+    recordActivity: integer('record_activity'),
     nextElectionId: uuid('next_election_id'),
     nextFilingDeadline: date('next_filing_deadline', { mode: 'string' }),
     completeness: text('completeness'),
@@ -171,6 +183,11 @@ export const offices = pgTable(
       'offices_completeness_check',
       sql`${table.completeness} in ('complete', 'partial', 'minimal')`,
     ),
+    check('offices_pay_sort_basis_check', sql`${table.paySortBasis} in ('annual', 'up_to')`),
+    check(
+      'offices_relevance_basis_check',
+      sql`${table.relevanceBasis} in ('quoted', 'record_activity', 'default')`,
+    ),
     index('offices_search').using('gin', table.search),
     index('offices_title_trgm').using('gin', table.title.op('gin_trgm_ops')),
     index('offices_district').on(table.districtId),
@@ -195,6 +212,18 @@ export const offices = pgTable(
     index('offices_state_deadline')
       .on(table.state, table.nextFilingDeadline, table.id)
       .where(sql`${table.retiredAt} is null and ${table.nextFilingDeadline} is not null`),
+    index('offices_state_pay_sort')
+      .on(table.state, table.paySortCents.desc().nullsLast(), table.id)
+      .where(sql`${table.retiredAt} is null`),
+    index('offices_state_pay_term')
+      .on(table.state, table.termPayCents.desc().nullsLast(), table.id)
+      .where(sql`${table.retiredAt} is null`),
+    index('offices_state_pay_hourly')
+      .on(table.state, table.effectiveHourlyCents.desc().nullsLast(), table.id)
+      .where(sql`${table.retiredAt} is null`),
+    index('offices_state_overall')
+      .on(table.state, table.overallBase.desc().nullsLast(), table.id)
+      .where(sql`${table.retiredAt} is null and not ${table.placeholder}`),
   ],
 );
 
