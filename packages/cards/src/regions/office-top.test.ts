@@ -3,19 +3,10 @@ import { G, Image, Path, Rect } from '@citizenrun/cards/primitives';
 import { RUN_AGAINST_FIXTURES } from '../__fixtures__/office.fixtures.ts';
 import { CANVAS, PHOTO_BOX } from '../canvas.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
-import { runAgainstTop } from '../templates/run-against.tsx';
 import { layoutBigNumber } from './big-number.tsx';
-import { layoutOfficeTop, OfficeTopRegion, stickerWidth } from './office-top.tsx';
-import {
-  COLORS,
-  dataOf,
-  deadlineOn,
-  LABEL,
-  MEDIUM,
-  modelOf,
-  officeWith,
-  REGULAR,
-} from './testing/support.ts';
+import { layoutOfficeTop, OfficeTopRegion } from './office-top.tsx';
+import type { StickerPlacement } from './office-top.tsx';
+import { COLORS, LABEL, MEDIUM, modelOf, REGULAR } from './testing/support.ts';
 import { draw, elementsOf, lineWith, linesOf } from './testing/tree.ts';
 
 beforeAll(() => {
@@ -41,7 +32,7 @@ describe('the office top', () => {
       line1: { text: 'Carol Wynn', baseline: 512 },
       line2: { text: 'holder since 2019', baseline: 560 },
     });
-    expect(layout.sticker).toBeNull();
+    expect(layout.holderTop).toBe(476);
     // The whole drawing, 400 units square, ending at the right margin.
     expect(layout.art).toEqual({ id: 'county-treasurer', x: 614, y: 86, size: 400 });
     expect((layout.art?.x ?? 0) + (layout.art?.size ?? 0)).toBe(CANVAS.width - CANVAS.margin);
@@ -144,67 +135,106 @@ describe('the office top', () => {
     expect(layoutOfficeTop(model.top, Infinity).holder).toEqual({ line1: null, line2: null });
   });
 
-  it('a sticker stands in the holder slot as a coral pill', () => {
-    const model = { ...known.top, sticker: 'Open seat' };
-    const layout = layoutOfficeTop(model, knownCapTop);
-    expect(layout.sticker).toEqual({
-      text: 'OPEN SEAT',
-      box: { x: 66, y: 478, width: stickerWidth('Open seat'), height: 64 },
-      textX: 88,
-      baseline: 524,
-    });
-    // The name gives its slot to the sticker; the second line has no room over the tile.
-    expect(layout.holder).toEqual({ line1: null, line2: null });
-    expect(layout.bottom).toBe(542);
+  it("holderTop is the holder block's top", () => {
+    // Never higher than its own line: the known top ends early, and its holder lines sit at 512 and 560.
+    const layout = layoutOfficeTop(known.top, knownCapTop);
+    expect(layout.holderTop).toBe(476);
+    expect(layout.holder.line1?.baseline).toBe(476 + 36);
+    expect(layout.holder.line2?.baseline).toBe(476 + 84);
 
-    const drawn = draw(
-      OfficeTopRegion({ model, capTop: knownCapTop, colors: COLORS, gradientId: 'g' }),
-    );
-    const pill = drawn.find((node) => node.type === Rect && node.props.fill === 'c-highlight');
-    expect(pill?.props).toEqual({
-      x: 66,
-      y: 478,
-      width: Math.round(stickerWidth('Open seat') * 10) / 10,
-      height: 64,
-      fill: 'c-highlight',
-      rx: 32,
-    });
-    // Level, with no outline.
-    expect(pill?.props.transform).toBeUndefined();
-    expect(lineWith(drawn, 'OPEN SEAT').props).toEqual({
-      x: 88,
-      y: 524,
-      ...LABEL,
-      fontSize: 40,
-      fill: 'c-on-highlight',
-    });
-    expect(linesOf(drawn).map((line) => line.text)).not.toContain('Carol Wynn');
-
-    // With room below, the second holder line moves under the pill.
-    const roomy = layoutOfficeTop(model, Infinity);
-    expect(roomy.holder).toEqual({
-      line1: null,
-      line2: { text: 'holder since 2019', baseline: 592 },
-    });
-    expect(roomy.bottom).toBe(592);
+    // Under a longer text column it follows the election line, 34 units below it.
+    const long = modelOf(RUN_AGAINST_FIXTURES.longTitle);
+    const pushed = layoutOfficeTop(long.top, Infinity);
+    expect(pushed.election.baseline).toBe(519.7);
+    expect(pushed.holderTop).toBe(553.7);
+    // It is where the block would start, whether or not the block is drawn.
+    expect(pushed.holder).toEqual({ line1: null, line2: null });
+    expect(layoutOfficeTop({ ...known.top, holder: null }, knownCapTop).holderTop).toBe(476);
   });
 
-  it('a sticker gives way to the figure tile, to a photo and to a flag', () => {
-    const model = { ...known.top, sticker: 'Open seat' };
-    // The pill needs its clear line 40 units over the tile.
-    expect(layoutOfficeTop(model, 570).sticker).toBeNull();
-    expect(layoutOfficeTop(model, 571).sticker).not.toBeNull();
-    // A photo card draws the holder's name, never the sticker.
-    const withPhoto = layoutOfficeTop({ ...model, photoHref: 'https://media.example/p.jpg' }, 620);
-    expect(withPhoto.sticker).toBeNull();
-    expect(withPhoto.holder.line1).toEqual({ text: 'Carol Wynn', baseline: 512 });
-    // One coral block a canvas: beside the deadline flag the canvas leaves the sticker out.
-    const flagged = modelOf(dataOf(officeWith({ filingDeadline: deadlineOn('2026-11-20') })));
-    expect(flagged.facts[1]).toMatchObject({ flag: true });
-    expect(
-      runAgainstTop({ ...flagged, top: { ...flagged.top, sticker: 'Open seat' } }).sticker,
-    ).toBe(null);
-    expect(runAgainstTop({ ...known, top: model }).sticker).toBe('Open seat');
+  it('the sticker branch', () => {
+    const sticker: StickerPlacement = { x: 66, y: 478, text: 'OPEN SEAT' };
+    // The name gives its slot to the sticker; the second line has no room over the figure tile.
+    const layout = layoutOfficeTop(known.top, knownCapTop, sticker);
+    expect(layout.holderTop).toBe(476);
+    expect(layout.holder).toEqual({ line1: null, line2: null });
+    // The text column ends at the pill's foot.
+    expect(layout.bottom).toBe(478 + 64);
+
+    // With room below, the second holder line moves under the pill.
+    const roomy = layoutOfficeTop(known.top, Infinity, sticker);
+    expect(roomy.holder).toEqual({
+      line1: null,
+      line2: { text: 'holder since 2019', baseline: 476 + 116 },
+    });
+    expect(roomy.bottom).toBe(592);
+    // It needs its 40 units over what is below: 592 + 40.
+    expect(layoutOfficeTop(known.top, 632, sticker).holder.line2?.baseline).toBe(592);
+    expect(layoutOfficeTop(known.top, 631, sticker).holder.line2).toBeNull();
+
+    // The region leaves the slot free and draws no pill: that is its canvas's to draw.
+    const drawn = draw(
+      OfficeTopRegion({
+        model: known.top,
+        capTop: Infinity,
+        colors: COLORS,
+        gradientId: 'g',
+        sticker,
+      }),
+    );
+    expect(drawn.filter((node) => node.type === Rect && node.props.fill === 'c-highlight')).toEqual(
+      [],
+    );
+    const lines = linesOf(drawn).map((line) => line.text);
+    expect(lines).not.toContain('Carol Wynn');
+    expect(lines).not.toContain('OPEN SEAT');
+    expect(lineWith(drawn, 'holder since 2019').props).toEqual({
+      x: 66,
+      y: 592,
+      ...REGULAR,
+      fontSize: 40,
+      fill: 'c-text-secondary',
+    });
+  });
+
+  it('a sticker takes no slot a canvas has no holder block for', () => {
+    const sticker: StickerPlacement = { x: 66, y: 478, text: 'OPEN SEAT' };
+    // No holder block: nothing moves, and the column still ends at the election line.
+    const none = layoutOfficeTop({ ...known.top, holder: null }, Infinity, sticker);
+    expect(none.holder).toEqual({ line1: null, line2: null });
+    expect(none.bottom).toBe(432.5);
+    // Four title lines leave the block off, sticker or not.
+    const long = modelOf(RUN_AGAINST_FIXTURES.longTitle);
+    const four = layoutOfficeTop(long.top, Infinity, sticker);
+    expect(four.holder).toEqual({ line1: null, line2: null });
+    expect(four.bottom).toBe(four.election.baseline);
+  });
+
+  it('no sticker, no change', () => {
+    for (const [name, data] of Object.entries(RUN_AGAINST_FIXTURES)) {
+      const model = modelOf(data);
+      const capTop = layoutBigNumber(model.big).capTop;
+      expect(layoutOfficeTop(model.top, capTop, null), name).toEqual(
+        layoutOfficeTop(model.top, capTop),
+      );
+    }
+    // A status in the model places nothing by itself: without a placement the name stands.
+    const withStatus = { ...known.top, sticker: 'Open seat' };
+    expect(layoutOfficeTop(withStatus, knownCapTop)).toEqual(
+      layoutOfficeTop(known.top, knownCapTop),
+    );
+    const drawn = draw(
+      OfficeTopRegion({
+        model: withStatus,
+        capTop: knownCapTop,
+        colors: COLORS,
+        gradientId: 'g',
+      }),
+    );
+    expect(linesOf(drawn).map((line) => line.text)).toContain('Carol Wynn');
+    expect(drawn.filter((node) => node.type === Rect && node.props.fill === 'c-highlight')).toEqual(
+      [],
+    );
   });
 
   it('a place that folds to nothing leaves no line', () => {

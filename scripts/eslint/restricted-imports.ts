@@ -90,6 +90,17 @@ const FEATURE_TEST_GLOBS = [
   'apps/mobile/e2e/**',
 ];
 
+/** Modules that build fixtures without a fixture's name; only fixtures and tests import them (D-1053). */
+const FIXTURE_SUPPORT = [
+  'apps/mobile/src/features/*/view-models/*-fixture-builders.ts',
+  'apps/mobile/src/features/*/view-models/*.fixture-data.ts',
+  'apps/mobile/src/features/explore/view-models/live-map-sentinels.ts',
+  'apps/mobile/src/features/record/view-models/public-page-states.ts',
+  'apps/mobile/src/features/record/view-models/report-flow-states.ts',
+];
+const FIXTURE_SUPPORT_NAMES =
+  '[a-z-]+-fixture-builders|[a-z-]+\\.fixture-data|live-map-sentinels|public-page-states|report-flow-states';
+
 /** The server code of the records and funding feature, which reads its tables and logic (D-591). */
 const RECORDS_SERVER_FILES = [
   'apps/api/src/services/records/**',
@@ -367,6 +378,11 @@ export const ROWS: readonly RestrictedRow[] = [
           'The app imports only @citizenrun/shared (without ./storage) and @citizenrun/cards.',
       },
       {
+        regex: mod('@citizenrun/cards/server'),
+        message:
+          'The app never imports @citizenrun/cards/server: it holds what only the server draws (D-1052).',
+      },
+      {
         regex: '^@aws-sdk/',
         message: 'The app never holds storage credentials: no AWS SDK.',
       },
@@ -482,6 +498,29 @@ export const ROWS: readonly RestrictedRow[] = [
       {
         name: 'fetch',
         message: 'Visual code gets its data from the view-model; it never fetches.',
+      },
+    ],
+  },
+  {
+    // D-1053: no fixture reaches a route's bundle. Only the dev screens, fixtures and tests import one.
+    id: 'mobile-fixtures',
+    files: ['apps/mobile/src/**', 'apps/mobile/app/**'],
+    ignores: [
+      ...FEATURE_TEST_GLOBS,
+      'apps/mobile/src/features/*/fixtures.ts',
+      'apps/mobile/src/features/dev/**',
+      'apps/mobile/app/dev/**',
+      ...FIXTURE_SUPPORT,
+    ],
+    patterns: [
+      {
+        regex: `^@/features/[^/]+/fixtures$|(?:^|/)__fixtures__(?:/|$)|(?:^|[/.])fixtures$|(?:^|/)(?:${FIXTURE_SUPPORT_NAMES})$`,
+        message:
+          'Production code never imports a fixture (D-1053); the dev screens, fixtures and tests do.',
+      },
+      {
+        regex: mod('@citizenrun/cards/hello'),
+        message: 'Only the dev spike screen draws the hello card (D-1053).',
       },
     ],
   },
@@ -725,11 +764,12 @@ export function featureRows(features: readonly string[]): RestrictedRow[] {
       {
         regex:
           feature === 'office' || feature === 'profile'
-            ? `^@/features/(?!${feature}/|explore/map-entry$)[^/]+/`
+            ? `^@/features/(?!${feature}/|explore/map-entry$|[^/]+/fixtures$)[^/]+/`
             : feature === 'dev'
-              ? `^@/features/(?!${feature}/|office/preview$)[^/]+/`
-              : `^@/features/(?!${feature}/)[^/]+/`,
-        message: 'Import another feature only through its index: @/features/<name>.',
+              ? `^@/features/(?!${feature}/|office/preview$|[^/]+/fixtures$)[^/]+/`
+              : `^@/features/(?!${feature}/|[^/]+/fixtures$)[^/]+/`,
+        message:
+          'Import another feature only through its index, @/features/<name>, or its fixtures, @/features/<name>/fixtures.',
       },
     ],
   }));

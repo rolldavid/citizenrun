@@ -1,0 +1,164 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-07-26 09:18:51.961345+00",
+      "2026-11-25 10:52:35.631095+00",
+      "{}",
+      "ocd-vote/476af887-ba66-4ce4-9cac-56cf67d3cc52",
+      "",
+      "Agreed Bill List",
+      "{}",
+      "2025-04-09",
+      "pass",
+      "ocd-bill/e16f3a2d-58e5-496d-9d51-5b8c3fa647a3",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/senate/10400SB0026_04092025_001000G.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7d418d58-35ce-4e4b-ac14-e5e95915d2a7",
+        "yes",
+        "56",
+        "ocd-vote/476af887-ba66-4ce4-9cac-56cf67d3cc52"
+      ],
+      [
+        "11810f05-088e-44f3-8840-39e72aeede1b",
+        "no",
+        "0",
+        "ocd-vote/476af887-ba66-4ce4-9cac-56cf67d3cc52"
+      ],
+      [
+        "301abe99-dc62-4464-86b7-e5b8cb53762d",
+        "other",
+        "0",
+        "ocd-vote/476af887-ba66-4ce4-9cac-56cf67d3cc52"
+      ],
+      [
+        "e341aac9-922f-41f7-b864-5a5b0652509b",
+        "excused",
+        "0",
+        "ocd-vote/476af887-ba66-4ce4-9cac-56cf67d3cc52"
+      ],
+      [
+        "74b9f525-92a3-4629-af63-7d346274abe0",
+        "absent",
+        "0",
+        "ocd-vote/476af887-ba66-4ce4-9cac-56cf67d3cc52"
+      ],
+      [
+        "98bb2f73-1561-4509-afce-02169187c6f1",
+        "not voting",
+        "3",
+        "ocd-vote/476af887-ba66-4ce4-9cac-56cf67d3cc52"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-13 23:31:54.260156+00",
+      "2026-10-28 10:49:54.664176+00",
+      "{}",
+      "ocd-bill/e16f3a2d-58e5-496d-9d51-5b8c3fa647a3",
+      "SB 26",
+      "PARENTAGE ACT-SCOPE",
+      "{bill}",
+      "{}",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2025-01-13",
+      "2025-07-02",
+      "Pursuant to Senate Rule 3-9(b) / Referred to Assignments",
+      "2025-05-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0c9d56ae-485f-4289-84c1-7a698dd9eec5",
+        "Introduced",
+        "",
+        "ocd-bill/e16f3a2d-58e5-496d-9d51-5b8c3fa647a3",
+        "{}",
+        ""
+      ],
+      [
+        "a6166691-d7ff-4ecf-b577-5c431b925d5b",
+        "Engrossed",
+        "",
+        "ocd-bill/e16f3a2d-58e5-496d-9d51-5b8c3fa647a3",
+        "{}",
+        ""
+      ],
+      [
+        "59c91b3c-ba03-4f10-b2a4-a085be0fb9ce",
+        "House Amendment 001",
+        "",
+        "ocd-bill/e16f3a2d-58e5-496d-9d51-5b8c3fa647a3",
+        "{}",
+        ""
+      ],
+      [
+        "78a6fea5-e083-4062-8760-839de218b478",
+        "House Amendment 002",
+        "",
+        "ocd-bill/e16f3a2d-58e5-496d-9d51-5b8c3fa647a3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

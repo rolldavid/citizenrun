@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 09:55:21.464496+00",
+      "2026-10-14 09:55:21.464518+00",
+      "{}",
+      "ocd-vote/975a6494-76dd-4cc1-a72c-4327face561f",
+      "",
+      "BILL",
+      "{passage}",
+      "2026-02-10",
+      "pass",
+      "ocd-bill/f945032a-f472-4fd2-b318-8c5a545a05eb",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "122cee0c-d975-47e5-941f-a0398eab8e7d",
+        "yes",
+        "59",
+        "ocd-vote/975a6494-76dd-4cc1-a72c-4327face561f"
+      ],
+      [
+        "3bf85305-903a-4f1a-a651-5d90a054e0ad",
+        "no",
+        "6",
+        "ocd-vote/975a6494-76dd-4cc1-a72c-4327face561f"
+      ],
+      [
+        "d18f63a6-e1ab-432e-8b56-0af9f90cef89",
+        "other",
+        "0",
+        "ocd-vote/975a6494-76dd-4cc1-a72c-4327face561f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 00:49:25.96394+00",
+      "2026-08-04 18:21:59.457233+00",
+      "{}",
+      "ocd-bill/f945032a-f472-4fd2-b318-8c5a545a05eb",
+      "HB 1035",
+      "Enactment of Colorado Revised Statutes 2025",
+      "{bill}",
+      "{\"General Assembly\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-14",
+      "2026-03-26",
+      "Governor Signed",
+      "2026-03-17",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/HB26-1035/13/download\", \"expires\": null, \"citation\": \"Chapter: 13 Enactment of CRS 2025\", \"effective\": \"2026-03-26\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a2a7fd0b-c415-44fe-b263-ca9aa4adc39a",
+        "Signed Act",
+        "2026-03-27",
+        "ocd-bill/f945032a-f472-4fd2-b318-8c5a545a05eb",
+        "{}",
+        ""
+      ],
+      [
+        "361dee37-3597-4e10-a6fc-8ff93f1dc256",
+        "Final Act",
+        "2026-03-13",
+        "ocd-bill/f945032a-f472-4fd2-b318-8c5a545a05eb",
+        "{}",
+        ""
+      ],
+      [
+        "1a429f63-e579-456e-8928-80f398b2f5b3",
+        "Rerevised",
+        "2026-03-02",
+        "ocd-bill/f945032a-f472-4fd2-b318-8c5a545a05eb",
+        "{}",
+        ""
+      ],
+      [
+        "acdb3db3-50ec-4ebb-ad85-e93735e0d293",
+        "Revised",
+        "2026-02-26",
+        "ocd-bill/f945032a-f472-4fd2-b318-8c5a545a05eb",
+        "{}",
+        ""
+      ],
+      [
+        "9a77368b-6bcb-4033-9482-56ed9db9f502",
+        "Reengrossed",
+        "2026-02-10",
+        "ocd-bill/f945032a-f472-4fd2-b318-8c5a545a05eb",
+        "{}",
+        ""
+      ],
+      [
+        "70cc9ea4-dca7-4f34-8b44-32ecb598631f",
+        "Engrossed",
+        "2026-02-09",
+        "ocd-bill/f945032a-f472-4fd2-b318-8c5a545a05eb",
+        "{}",
+        ""
+      ],
+      [
+        "a0f56dee-c17b-4057-8642-b9d5c56d84dd",
+        "Introduced",
+        "2026-01-14",
+        "ocd-bill/f945032a-f472-4fd2-b318-8c5a545a05eb",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

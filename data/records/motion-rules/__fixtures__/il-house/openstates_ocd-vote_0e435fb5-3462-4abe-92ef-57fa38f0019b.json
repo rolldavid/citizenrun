@@ -1,0 +1,148 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-12-15 18:03:44.04256+00",
+      "2024-12-15 18:03:44.042584+00",
+      "{}",
+      "ocd-vote/0e435fb5-3462-4abe-92ef-57fa38f0019b",
+      "",
+      "Third Reading, Amendment 1",
+      "{}",
+      "2023-03-21",
+      "pass",
+      "ocd-bill/cf6d7df1-d658-4a1e-912f-42cc2303e834",
+      null,
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://beta.ilga.gov/Documents/legislation/votehistory/103/house/committeevotes/10300HB3380HFA1_36159.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ffc68d94-d551-44cf-94fc-2541b20393e6",
+        "yes",
+        "8",
+        "ocd-vote/0e435fb5-3462-4abe-92ef-57fa38f0019b"
+      ],
+      [
+        "b93a6d26-4e21-43a3-bcfc-109c5b8ea5f0",
+        "no",
+        "6",
+        "ocd-vote/0e435fb5-3462-4abe-92ef-57fa38f0019b"
+      ],
+      [
+        "4d8d0059-40a4-471f-aae7-2d48f8bd01ba",
+        "other",
+        "0",
+        "ocd-vote/0e435fb5-3462-4abe-92ef-57fa38f0019b"
+      ],
+      [
+        "ae215213-f41e-4107-abad-668daf2c9200",
+        "excused",
+        "0",
+        "ocd-vote/0e435fb5-3462-4abe-92ef-57fa38f0019b"
+      ],
+      [
+        "dee37ffe-bf23-4bf9-906d-a694c6a82cf2",
+        "absent",
+        "0",
+        "ocd-vote/0e435fb5-3462-4abe-92ef-57fa38f0019b"
+      ],
+      [
+        "ce711a46-2186-4645-bed8-6853a1c3f85e",
+        "not voting",
+        "1",
+        "ocd-vote/0e435fb5-3462-4abe-92ef-57fa38f0019b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-18 02:54:42.733098+00",
+      "2024-12-14 18:05:10.62304+00",
+      "{}",
+      "ocd-bill/cf6d7df1-d658-4a1e-912f-42cc2303e834",
+      "HB 3380",
+      "CD CORR&CIVIL PRO-RECIDIVISM",
+      "{bill}",
+      "{}",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "2023-02-17",
+      "2023-03-27",
+      "House Floor Amendment No. 1 Rule 19(c) / Re-referred to Rules Committee",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "398eadde-6746-4846-a81b-05a5652378a4",
+        "Introduced",
+        "",
+        "ocd-bill/cf6d7df1-d658-4a1e-912f-42cc2303e834",
+        "{}",
+        ""
+      ],
+      [
+        "6b848342-7c00-4142-94e3-12a5517ad249",
+        "House Amendment 001",
+        "",
+        "ocd-bill/cf6d7df1-d658-4a1e-912f-42cc2303e834",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

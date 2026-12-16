@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-28 01:14:23.184991+00",
+      "2026-02-28 01:14:23.185018+00",
+      "{}",
+      "ocd-vote/7401dde5-2011-4b2f-9d7d-4669f9c2b8f7",
+      "",
+      "HB 1003 - Bartels",
+      "{passage}",
+      "2026-02-27T17:43:38-05:00",
+      "pass",
+      "ocd-bill/4bace7d0-916f-434b-8a09-dc2cd9d57b85",
+      null,
+      "ecee0ef1-8579-47e3-8c71-1288d8e1bf46",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5d0cb6a5-0fe1-4630-ba01-190eafbf1756",
+        "yes",
+        "69",
+        "ocd-vote/7401dde5-2011-4b2f-9d7d-4669f9c2b8f7"
+      ],
+      [
+        "503084c3-d099-48da-b08e-9591a55a0d9d",
+        "no",
+        "28",
+        "ocd-vote/7401dde5-2011-4b2f-9d7d-4669f9c2b8f7"
+      ],
+      [
+        "eade4980-14b7-4223-bbe1-0ae89f347d50",
+        "excused",
+        "3",
+        "ocd-vote/7401dde5-2011-4b2f-9d7d-4669f9c2b8f7"
+      ],
+      [
+        "6c6ce641-1d0c-42ea-b706-b12705c5532a",
+        "not voting",
+        "0",
+        "ocd-vote/7401dde5-2011-4b2f-9d7d-4669f9c2b8f7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-08 16:45:44.570005+00",
+      "2026-11-08 05:07:16.984474+00",
+      "{}",
+      "ocd-bill/4bace7d0-916f-434b-8a09-dc2cd9d57b85",
+      "HB 1003",
+      "Boards and commissions.",
+      "{bill}",
+      "{\"AGENCIES; Department of Homeland Security (IDHS)\",\"AGENCIES; Professional Licensing Agency (PLA)\",\"BOARDS, COMMISSIONS, AND COUNCILS; Generally\",\"BUILDINGS AND BUILDING REGULATIONS\",\"GENERAL ASSEMBLY; Legislative Council\",\"HOMELAND SECURITY; Fire Prevention and Building Safety Regulations\"}",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "ecee0ef1-8579-47e3-8c71-1288d8e1bf46",
+      "2026-01-08",
+      "2026-03-12",
+      "Public Law 152",
+      "2026-03-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a4b2840d-fa69-4a0e-9134-3e5286a715a4",
+        "Enrolled House Bill (H)",
+        "",
+        "ocd-bill/4bace7d0-916f-434b-8a09-dc2cd9d57b85",
+        "{}",
+        ""
+      ],
+      [
+        "39a273eb-1c24-4e42-92f8-33ba466f5596",
+        "Engrossed House Bill (H)",
+        "",
+        "ocd-bill/4bace7d0-916f-434b-8a09-dc2cd9d57b85",
+        "{}",
+        ""
+      ],
+      [
+        "1dcce73f-dd54-46d0-85b7-1aae96511498",
+        "House Bill (S)",
+        "",
+        "ocd-bill/4bace7d0-916f-434b-8a09-dc2cd9d57b85",
+        "{}",
+        ""
+      ],
+      [
+        "5255846d-6f6c-4f30-842c-bf6c1780e881",
+        "Engrossed House Bill (S)",
+        "",
+        "ocd-bill/4bace7d0-916f-434b-8a09-dc2cd9d57b85",
+        "{}",
+        ""
+      ],
+      [
+        "5dec4f12-6e98-48ea-ac5d-6fc8ae343d7e",
+        "House Bill (H)",
+        "",
+        "ocd-bill/4bace7d0-916f-434b-8a09-dc2cd9d57b85",
+        "{}",
+        ""
+      ],
+      [
+        "bcd9e7a7-8509-494d-9760-e1e6433bed0c",
+        "Introduced House Bill (H)",
+        "",
+        "ocd-bill/4bace7d0-916f-434b-8a09-dc2cd9d57b85",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

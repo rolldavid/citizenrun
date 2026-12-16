@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-09-17 07:56:46.174768+00",
+      "2025-09-17 07:56:46.17487+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/d55b97b5-52ea-44e4-a04b-bc8515757add",
+      "",
+      "2nd Reading AB596 Ortega By Cervantes",
+      "{}",
+      "2025-09-12T07:00:00+00:00",
+      "pass",
+      "ocd-bill/fb3036e9-0371-44dd-8099-cea8a0b414c8",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260AB596#6"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a91fa1c1-ab02-4209-ae80-1df59f5c172e",
+        "yes",
+        "26",
+        "ocd-vote/d55b97b5-52ea-44e4-a04b-bc8515757add"
+      ],
+      [
+        "2c60613a-c701-432f-a3ea-44144308bf03",
+        "no",
+        "9",
+        "ocd-vote/d55b97b5-52ea-44e4-a04b-bc8515757add"
+      ],
+      [
+        "4e61d9fc-d2bf-4751-b212-ad454a901f91",
+        "other",
+        "5",
+        "ocd-vote/d55b97b5-52ea-44e4-a04b-bc8515757add"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-14 05:53:41.970696+00",
+      "2026-10-27 17:19:36.447431+00",
+      "{\"tags\": [\"fiscal committee\", \"local program\"], \"impact_clause\": \"An act to amend Section 9051 of the Elections Code, relating to elections.\"}",
+      "ocd-bill/fb3036e9-0371-44dd-8099-cea8a0b414c8",
+      "AB 596",
+      "Elections: ballot disclosures.",
+      "{bill}",
+      "{Elections,ballotdisclosures}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2025-02-13",
+      "2025-09-13",
+      "Motion to reconsider made by Assembly Member Ortega.",
+      "2025-09-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "21b0986a-ec1f-4c58-9cdd-8f987609c9cf",
+        "AB596",
+        "",
+        "ocd-bill/fb3036e9-0371-44dd-8099-cea8a0b414c8",
+        "{}",
+        ""
+      ],
+      [
+        "b77bb387-c0b6-43e2-8080-955623358e19",
+        "02/13/25 - Introduced",
+        "2025-02-13",
+        "ocd-bill/fb3036e9-0371-44dd-8099-cea8a0b414c8",
+        "{}",
+        ""
+      ],
+      [
+        "ce0e0955-0037-4e31-9fa4-66650b486163",
+        "03/10/25 - Amended Assembly",
+        "2025-03-10",
+        "ocd-bill/fb3036e9-0371-44dd-8099-cea8a0b414c8",
+        "{}",
+        ""
+      ],
+      [
+        "663041e1-3180-4a3a-a352-68a172dffe75",
+        "06/12/25 - Amended Senate",
+        "2025-06-12",
+        "ocd-bill/fb3036e9-0371-44dd-8099-cea8a0b414c8",
+        "{}",
+        ""
+      ],
+      [
+        "d0a0e8a5-5b25-48ef-82ad-434e3b02b0a1",
+        "09/09/25 - Amended Senate",
+        "2025-09-09",
+        "ocd-bill/fb3036e9-0371-44dd-8099-cea8a0b414c8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

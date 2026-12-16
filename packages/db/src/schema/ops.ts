@@ -208,3 +208,29 @@ export const appFlags = pgTable(
 
 export type AppFlagRow = typeof appFlags.$inferSelect;
 export type NewAppFlagRow = typeof appFlags.$inferInsert;
+
+/**
+ * Anonymous monthly tallies of the one opt-in question (T-survey_counts). `month` is the first
+ * day of the UTC month; no column ties an answer to a user.
+ */
+export const surveyCounts = pgTable(
+  'survey_counts',
+  {
+    month: date('month', { mode: 'string' }).notNull(),
+    question: text('question').notNull(),
+    answer: text('answer').notNull(),
+    n: integer('n').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'survey_counts_pkey',
+      columns: [table.month, table.question, table.answer],
+    }),
+    check('survey_counts_question_check', sql`${table.question} in ('filed_using_app')`),
+    check('survey_counts_answer_check', sql`${table.answer} in ('yes', 'no')`),
+  ],
+);
+
+export type SurveyCountRow = typeof surveyCounts.$inferSelect;
+export type NewSurveyCountRow = typeof surveyCounts.$inferInsert;

@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-08-07 10:19:29.32281+00",
+      "2026-08-07 10:19:29.322841+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/16357506-a009-44da-bef9-f36b97a54e77",
+      "",
+      "Be adopted. To third reading.",
+      "{}",
+      "2026-08-06T07:00:00+00:00",
+      "pass",
+      "ocd-bill/6054963c-c9e6-4df8-b9cd-3f2f55f48ece",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260HR132#0"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "65cfacaa-e57c-4bf3-ae5b-b00513c23fab",
+        "yes",
+        "6",
+        "ocd-vote/16357506-a009-44da-bef9-f36b97a54e77"
+      ],
+      [
+        "459559b6-efd3-452e-80e6-f8a3f1417329",
+        "no",
+        "2",
+        "ocd-vote/16357506-a009-44da-bef9-f36b97a54e77"
+      ],
+      [
+        "02baf60e-ba8a-420a-9184-0c677616dfa3",
+        "other",
+        "2",
+        "ocd-vote/16357506-a009-44da-bef9-f36b97a54e77"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-08-06 01:12:55.132311+00",
+      "2026-10-27 17:49:11.332871+00",
+      "{\"tags\": [], \"impact_clause\": null}",
+      "ocd-bill/6054963c-c9e6-4df8-b9cd-3f2f55f48ece",
+      "HR 132",
+      "Relative to Young Women's Reproductive Health Awareness Month.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2026-08-04",
+      "2026-08-13",
+      "Read. Adopted. (Page 6143.).",
+      "2026-08-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a7d17c02-643d-4ac2-a22e-388a50051ad7",
+        "HR132",
+        "",
+        "ocd-bill/6054963c-c9e6-4df8-b9cd-3f2f55f48ece",
+        "{}",
+        ""
+      ],
+      [
+        "003854b5-9408-4da5-b870-638a78e3d28b",
+        "08/04/26 - Introduced",
+        "2026-08-04",
+        "ocd-bill/6054963c-c9e6-4df8-b9cd-3f2f55f48ece",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

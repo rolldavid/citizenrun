@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-09-23 06:13:01.067704+00",
+      "2024-02-29 23:05:15.545354+00",
+      "{}",
+      "ocd-vote/6fd29253-08e4-4d77-921f-d881cb0d9ebe",
+      "",
+      "Passage, Third Reading",
+      "{passage}",
+      "2023-03-17T02:36:00-04:00",
+      "pass",
+      "ocd-bill/077f50a0-5b7f-4411-b7e0-57eb3bb054d6",
+      null,
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "eac0be90-0cac-4943-8c10-9321fdabe62e",
+        "yes",
+        "80",
+        "ocd-vote/6fd29253-08e4-4d77-921f-d881cb0d9ebe"
+      ],
+      [
+        "741ddd75-3b41-44a3-b7b5-a392eefb7366",
+        "no",
+        "29",
+        "ocd-vote/6fd29253-08e4-4d77-921f-d881cb0d9ebe"
+      ],
+      [
+        "7b63d932-ffe9-426b-a54e-c2b25f35ddfe",
+        "not voting",
+        "10",
+        "ocd-vote/6fd29253-08e4-4d77-921f-d881cb0d9ebe"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-18 00:13:25.449918+00",
+      "2024-01-10 06:05:19.34891+00",
+      "{}",
+      "ocd-bill/077f50a0-5b7f-4411-b7e0-57eb3bb054d6",
+      "HB 225",
+      "Interscholastic Activities",
+      "{bill}",
+      "{\"subject index\",torts}",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "2023-01-17",
+      "2023-05-18",
+      "Chapter No. 2023-97; companion bill(s) passed, see CS/SB 190 (Ch. 2023-113)",
+      "2023-05-04",
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2022/1002.20\", \"expires\": null, \"citation\": \"1002.20\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/1002.33\", \"expires\": null, \"citation\": \"1002.33\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/1006.15\", \"expires\": null, \"citation\": \"1006.15\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/1006.195\", \"expires\": null, \"citation\": \"1006.195\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/1006.20\", \"expires\": null, \"citation\": \"1006.20\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f76b2603-8b37-40d0-b7a5-400b75d34f7e",
+        "H 225 Filed",
+        "",
+        "ocd-bill/077f50a0-5b7f-4411-b7e0-57eb3bb054d6",
+        "{}",
+        ""
+      ],
+      [
+        "e3edf0df-0485-4bff-b244-ba110870b06e",
+        "H 225 c1",
+        "",
+        "ocd-bill/077f50a0-5b7f-4411-b7e0-57eb3bb054d6",
+        "{}",
+        ""
+      ],
+      [
+        "a2d8b51e-2305-44e3-bd3c-8fb4e131e623",
+        "H 225 c2",
+        "",
+        "ocd-bill/077f50a0-5b7f-4411-b7e0-57eb3bb054d6",
+        "{}",
+        ""
+      ],
+      [
+        "fc97080b-51f2-462d-a56c-8c705d65c7bf",
+        "H 225 e1",
+        "",
+        "ocd-bill/077f50a0-5b7f-4411-b7e0-57eb3bb054d6",
+        "{}",
+        ""
+      ],
+      [
+        "57fabfd4-662d-43f8-87d6-e1c5bdabdefe",
+        "H 225 er",
+        "",
+        "ocd-bill/077f50a0-5b7f-4411-b7e0-57eb3bb054d6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

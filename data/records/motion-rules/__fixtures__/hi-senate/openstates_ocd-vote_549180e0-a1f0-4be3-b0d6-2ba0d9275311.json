@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-25 15:06:15.437745+00",
+      "2026-11-30 07:03:17.859346+00",
+      "{}",
+      "ocd-vote/549180e0-a1f0-4be3-b0d6-2ba0d9275311",
+      "",
+      "Report Adopted; Passed Third Reading.",
+      "{passage}",
+      "2026-02-24",
+      "pass",
+      "ocd-bill/0e44d537-99e7-4a8d-b063-1e677df24ac9",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "0",
+      "7#SB2115#2026-02-24#Report Adopted; Passed Third Reading. Ayes, 24; Aye(s) with reservations: Senator(s) Moriwaki.  Noes, 0 (none).  Excused, 1 (Senator(s) Gabbard).  Transmitted to House."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ee20ef1e-780b-4d3c-86a8-31b31ef1b900",
+        "yes",
+        "24",
+        "ocd-vote/549180e0-a1f0-4be3-b0d6-2ba0d9275311"
+      ],
+      [
+        "4fab9876-2017-41ee-a60c-54d46b17933b",
+        "no",
+        "0",
+        "ocd-vote/549180e0-a1f0-4be3-b0d6-2ba0d9275311"
+      ],
+      [
+        "62d3e08a-a74c-4ab9-832d-a54e106fa217",
+        "not voting",
+        "1",
+        "ocd-vote/549180e0-a1f0-4be3-b0d6-2ba0d9275311"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-21 08:55:44.929433+00",
+      "2026-11-26 06:11:20.132685+00",
+      "{\"current_referral\": \"LAB, FIN\"}",
+      "ocd-bill/0e44d537-99e7-4a8d-b063-1e677df24ac9",
+      "SB 2115",
+      "RELATING TO COLLECTIVE BARGAINING.",
+      "{bill}",
+      "{Arbitration,\"Collective Bargaining in Public Employment\",\"Impasse Procedures\",Negotiations,\"Repricing of Classes\"}",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-14",
+      "2026-03-24",
+      "Reported from LAB (Stand. Com. Rep. No. 1362-26) as amended in HD 1, recommending passage on Second Reading and referral to FIN.",
+      "2026-02-24",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "46ebe8ef-08c2-4fc6-baa5-00e77b204352",
+        "SB2115_HD1",
+        "",
+        "ocd-bill/0e44d537-99e7-4a8d-b063-1e677df24ac9",
+        "{}",
+        ""
+      ],
+      [
+        "40c5b247-bc52-4ba6-90f3-a72f3bb222e5",
+        "SB2115_SD1",
+        "",
+        "ocd-bill/0e44d537-99e7-4a8d-b063-1e677df24ac9",
+        "{}",
+        ""
+      ],
+      [
+        "05e551ac-e1ff-497e-8599-ce08dab41e57",
+        "SB2115",
+        "",
+        "ocd-bill/0e44d537-99e7-4a8d-b063-1e677df24ac9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

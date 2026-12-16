@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 10:05:21.559017+00",
+      "2026-10-14 10:05:21.559034+00",
+      "{}",
+      "ocd-vote/689c19eb-d892-4e50-92d8-61fd8b3f2b84",
+      "",
+      "AMD (H.001)",
+      "{passage}",
+      "2026-02-02",
+      "fail",
+      "ocd-bill/54210ce0-5fc4-4c06-94f2-ed5e34ca9b61",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e9a068a0-3820-410c-9d75-3e7ca11ab3f9",
+        "yes",
+        "21",
+        "ocd-vote/689c19eb-d892-4e50-92d8-61fd8b3f2b84"
+      ],
+      [
+        "f2a067ee-635b-45a8-885f-a69d2cde50a8",
+        "no",
+        "38",
+        "ocd-vote/689c19eb-d892-4e50-92d8-61fd8b3f2b84"
+      ],
+      [
+        "4d38d924-8a71-4b90-ba61-199d7f4c8b8d",
+        "other",
+        "6",
+        "ocd-vote/689c19eb-d892-4e50-92d8-61fd8b3f2b84"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 00:49:02.396328+00",
+      "2026-07-21 02:12:51.031614+00",
+      "{}",
+      "ocd-bill/54210ce0-5fc4-4c06-94f2-ed5e34ca9b61",
+      "HB 1045",
+      "Disabilities Housing Protections",
+      "{bill}",
+      "{Housing,\"State Government\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-14",
+      "2026-05-28",
+      "Governor Signed",
+      "2026-05-19",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/HB26-1045/202/download\", \"expires\": null, \"citation\": \"Chapter: 202 Disab Housing Protections\", \"effective\": \"2026-08-12\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7c3f2bef-caa7-4875-a3cd-29c55d4f91e8",
+        "Signed Act",
+        "2026-05-29",
+        "ocd-bill/54210ce0-5fc4-4c06-94f2-ed5e34ca9b61",
+        "{}",
+        ""
+      ],
+      [
+        "b8ed0399-c109-4ba7-b4af-6e16c0c61058",
+        "Final Act",
+        "2026-05-19",
+        "ocd-bill/54210ce0-5fc4-4c06-94f2-ed5e34ca9b61",
+        "{}",
+        ""
+      ],
+      [
+        "34e98b66-8986-462f-9aa7-9c50e3e0ae2d",
+        "Rerevised",
+        "2026-04-14",
+        "ocd-bill/54210ce0-5fc4-4c06-94f2-ed5e34ca9b61",
+        "{}",
+        ""
+      ],
+      [
+        "fcaa9627-1582-4e2b-9c35-d3f252a02e3f",
+        "Revised",
+        "2026-04-13",
+        "ocd-bill/54210ce0-5fc4-4c06-94f2-ed5e34ca9b61",
+        "{}",
+        ""
+      ],
+      [
+        "794cd900-8fa3-4ce8-a094-9b9585700a54",
+        "Reengrossed",
+        "2026-02-04",
+        "ocd-bill/54210ce0-5fc4-4c06-94f2-ed5e34ca9b61",
+        "{}",
+        ""
+      ],
+      [
+        "8b7ad5ce-d711-4c38-b17c-8187ca46639b",
+        "Engrossed",
+        "2026-02-02",
+        "ocd-bill/54210ce0-5fc4-4c06-94f2-ed5e34ca9b61",
+        "{}",
+        ""
+      ],
+      [
+        "a028120e-ccf5-41fc-bb70-8c400804bade",
+        "Introduced",
+        "2026-01-14",
+        "ocd-bill/54210ce0-5fc4-4c06-94f2-ed5e34ca9b61",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

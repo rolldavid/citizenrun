@@ -268,4 +268,74 @@ export type NotificationView =
         | 'links_rejected';
       subjectType: 'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person';
       subjectId: string;
+    }
+  | {
+      id: string;
+      createdAt: string;
+      read: boolean;
+      pinned: boolean;
+      /** @minimum 1 */
+      count: number;
+      /** @maxItems 3 */
+      actors: UserSummary[];
+      /** @minimum 0 */
+      actorCount: number;
+      type: 'new_registration';
+      office: ActivityOfficeRef;
+      person: PersonSummary | null;
+      candidacyId: string;
+    }
+  | {
+      id: string;
+      createdAt: string;
+      read: boolean;
+      pinned: boolean;
+      /** @minimum 1 */
+      count: number;
+      /** @maxItems 3 */
+      actors: UserSummary[];
+      /** @minimum 0 */
+      actorCount: number;
+      type: 'new_vote';
+      office: ActivityOfficeRef;
+      person: PersonSummary | null;
+      voteDate: string;
+      /** @minimum 1 */
+      rollCallCount: number;
+      issueIds: string[];
+      /** @nullable */
+      vote: {
+        measureNumber: string;
+        measureTitle: string;
+        option: string;
+        itemUrl: string;
+      } | null;
+    }
+  | {
+      id: string;
+      createdAt: string;
+      read: boolean;
+      pinned: boolean;
+      /** @minimum 1 */
+      count: number;
+      /** @maxItems 3 */
+      actors: UserSummary[];
+      /** @minimum 0 */
+      actorCount: number;
+      type: 'new_money';
+      office: ActivityOfficeRef;
+      person: PersonSummary | null;
+      /** @pattern ^(federal|[A-Z]{2})$ */
+      scope: string;
+      /**
+       * @minimum 1976
+       * @maximum 2100
+       */
+      cycle: number;
+      /** @nullable */
+      totalReceiptsCents: number | null;
+      /** @nullable */
+      asOf: string | null;
+      /** @nullable */
+      sourceUrl: string | null;
     };

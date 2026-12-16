@@ -83,7 +83,10 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      per_precinct: true
     # The number of delegates is each party's (SDCL 12-5-17, 12-6-6): no count is written.
+    # A county's delegation, not a precinct seat (SDCL 12-5-18 weighs each delegate's vote by the
+    # delegates present from that county): no per_precinct, so one office per county and party.
     - key: 'state-convention-delegate'
       office_type: 'party-precinct-committee'
       applies_to: null

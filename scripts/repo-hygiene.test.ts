@@ -23,6 +23,8 @@ function repositoryFiles(): string[] {
   return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
     cwd: ROOT,
     encoding: 'utf8',
+    // The file list outgrew the default 1 MB output buffer.
+    maxBuffer: 64 * 1024 * 1024,
   })
     .split('\0')
     .filter((path) => path !== '');

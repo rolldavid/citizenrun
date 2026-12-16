@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-26 00:34:24.427174+00",
+      "2024-10-16 07:39:14.576701+00",
+      "{}",
+      "ocd-vote/8be695d9-fb58-4f4e-93f9-7f8f93ab685b",
+      "",
+      "Read third time in full as amended in Senate –",
+      "{passage}",
+      "2024-03-25",
+      "pass",
+      "ocd-bill/e61623c9-ac52-4e2d-8164-712e3f884948",
+      null,
+      "d89cc39f-92ba-4cbc-86ae-7dcf73c2a8c8",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a97f79e1-5e65-4181-a8cb-901ce18eb4c3",
+        "yes",
+        "53",
+        "ocd-vote/8be695d9-fb58-4f4e-93f9-7f8f93ab685b"
+      ],
+      [
+        "5364dcb1-718e-4716-aa66-4e0409e29f34",
+        "no",
+        "15",
+        "ocd-vote/8be695d9-fb58-4f4e-93f9-7f8f93ab685b"
+      ],
+      [
+        "d6393bb7-a985-4783-bdf1-fd19a3419967",
+        "absent",
+        "2",
+        "ocd-vote/8be695d9-fb58-4f4e-93f9-7f8f93ab685b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-19 20:21:58.201357+00",
+      "2024-05-01 07:34:36.341184+00",
+      "{}",
+      "ocd-bill/e61623c9-ac52-4e2d-8164-712e3f884948",
+      "H 596",
+      "PHARMACY BENEFIT MANAGERS – Amends existing law to establish provisions governing pharmacy benefit managers.",
+      "{bill}",
+      "{HEALTH,\"HEALTH CARE PROFESSIONS AND PROVIDERS\",MEDICAL,PRESCRIPTIONS}",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "d89cc39f-92ba-4cbc-86ae-7dcf73c2a8c8",
+      "2024-02-19",
+      "2024-04-02",
+      "Reported Signed by Governor on April 1, 2024    Session Law Chapter 247    Effective: 01/01/2025",
+      "2024-03-26",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 247\", \"effective\": \"2025-01-01\", \"publication\": \"Idaho Session Laws 2024\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a17b6784-7acf-4120-aa9c-fed7786e2ae2",
+        "Bill Text",
+        "",
+        "ocd-bill/e61623c9-ac52-4e2d-8164-712e3f884948",
+        "{}",
+        ""
+      ],
+      [
+        "1cedcb1e-d76d-40f0-b862-3150c747a69d",
+        "Amendment",
+        "",
+        "ocd-bill/e61623c9-ac52-4e2d-8164-712e3f884948",
+        "{}",
+        ""
+      ],
+      [
+        "21fe697a-a427-461c-93a4-ccc0a93152f7",
+        "Engrossment 1",
+        "",
+        "ocd-bill/e61623c9-ac52-4e2d-8164-712e3f884948",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

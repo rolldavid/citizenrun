@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-01-10 01:43:14.763994+00",
+      "2024-09-30 12:08:30.462465+00",
+      "{}",
+      "ocd-vote/0f0e144a-fa20-47a9-8727-03a5dabf4231",
+      "",
+      "Adoption, Second Reading",
+      "{passage}",
+      "2024-01-09T03:43:00-05:00",
+      "pass",
+      "ocd-bill/3e7c8de4-54b4-4fc5-b603-db84baeab83a",
+      null,
+      "f8d53096-2623-49df-a91d-614714a4ceef",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "53b8b223-4259-4f31-ba72-a44453e91710",
+        "yes",
+        "80",
+        "ocd-vote/0f0e144a-fa20-47a9-8727-03a5dabf4231"
+      ],
+      [
+        "e28cdd66-5206-47d3-a704-a21935537ce8",
+        "no",
+        "33",
+        "ocd-vote/0f0e144a-fa20-47a9-8727-03a5dabf4231"
+      ],
+      [
+        "59ac25df-0002-4e24-9913-44ebe65296fa",
+        "not voting",
+        "6",
+        "ocd-vote/0f0e144a-fa20-47a9-8727-03a5dabf4231"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-04 20:21:36.706245+00",
+      "2024-05-21 00:18:48.749955+00",
+      "{}",
+      "ocd-bill/3e7c8de4-54b4-4fc5-b603-db84baeab83a",
+      "HCR 703",
+      "Balanced Federal Budget",
+      "{\"concurrent resolution\"}",
+      "{(passed)}",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "f8d53096-2623-49df-a91d-614714a4ceef",
+      "2023-12-04",
+      "2024-04-02",
+      "Signed by Officers and filed with Secretary of State",
+      "2024-02-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "175d14b6-9d71-4070-bc6f-c0fbb8c5a64f",
+        "H 703 Filed",
+        "",
+        "ocd-bill/3e7c8de4-54b4-4fc5-b603-db84baeab83a",
+        "{}",
+        ""
+      ],
+      [
+        "d33546b4-39c2-41b3-87e5-e481aae319b8",
+        "H 703 er",
+        "",
+        "ocd-bill/3e7c8de4-54b4-4fc5-b603-db84baeab83a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-26 01:51:31.938233+00",
+      "2024-08-29 18:32:49.684826+00",
+      "{}",
+      "ocd-vote/1a2bad72-b901-4f54-964d-87bfa4dbfb3a",
+      "",
+      "2/3",
+      "{}",
+      "2023-05-04",
+      "pass",
+      "ocd-bill/63b744c9-db4b-4216-86b0-d0d75d8e8b87",
+      null,
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "0",
+      "SB 3 in 152#54333#2/3#upper#2023-05-04"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7e840f1d-c6dd-4b26-a233-d993c797d10b",
+        "yes",
+        "15",
+        "ocd-vote/1a2bad72-b901-4f54-964d-87bfa4dbfb3a"
+      ],
+      [
+        "f5e08a06-9cf6-4f4c-9d1b-3b078da7777b",
+        "no",
+        "5",
+        "ocd-vote/1a2bad72-b901-4f54-964d-87bfa4dbfb3a"
+      ],
+      [
+        "173657f8-2530-4368-9a84-3bcf8cd546f6",
+        "other",
+        "1",
+        "ocd-vote/1a2bad72-b901-4f54-964d-87bfa4dbfb3a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-10 00:11:27.044065+00",
+      "2024-11-07 16:31:44.711844+00",
+      "{\"amendment\": \"HA 2\"}",
+      "ocd-bill/63b744c9-db4b-4216-86b0-d0d75d8e8b87",
+      "SB 3",
+      "AN ACT PROPOSING AN AMENDMENT TO ARTICLE V OF THE DELAWARE CONSTITUTION RELATING TO VOTING.",
+      "{bill}",
+      "{}",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "2023-03-09",
+      "2024-06-13",
+      "Defeated By House. Votes: 25 YES 10 NO 6 NOT VOTING",
+      "2023-05-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1ba64c20-99a4-42ab-bfa2-6b0ba920c30a",
+        "Bill Text",
+        "",
+        "ocd-bill/63b744c9-db4b-4216-86b0-d0d75d8e8b87",
+        "{}",
+        ""
+      ],
+      [
+        "ed905dee-3f14-4716-ad68-f8155931f9ab",
+        "HA 2 to SB 3",
+        "",
+        "ocd-bill/63b744c9-db4b-4216-86b0-d0d75d8e8b87",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

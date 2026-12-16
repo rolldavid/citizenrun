@@ -4,9 +4,9 @@ import { waitFor } from '@testing-library/react';
 import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FIXTURE_LIVE_STYLE_URL, exploreFixtures } from '@/features/explore';
+import { FIXTURE_LIVE_STYLE_URL, exploreFixtures } from '@/features/explore/fixtures';
 import type { ExploreViewModel } from '@/features/explore';
-import { locationFixtures, revealFixtures } from '@/features/onboarding';
+import { locationFixtures, revealFixtures } from '@/features/onboarding/fixtures';
 import type { DistrictRevealViewModel, OnboardingLocationViewModel } from '@/features/onboarding';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';

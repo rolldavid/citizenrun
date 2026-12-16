@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-02 02:43:29.808995+00",
+      "2025-08-19 12:58:02.10174+00",
+      "{}",
+      "ocd-vote/311d8a1e-9d49-4c73-9f30-3e0cb5c024fd",
+      "",
+      "Adoption",
+      "{passage}",
+      "2025-05-01T06:16:00-04:00",
+      "fail",
+      "ocd-bill/7b8564dc-67e8-4c41-b961-749d1cdf5301",
+      null,
+      "ed0d8c7a-c24a-4c0b-b43a-4b32c02d6f40",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "632b04f4-7406-461b-b4eb-bf058c82d55b",
+        "yes",
+        "27",
+        "ocd-vote/311d8a1e-9d49-4c73-9f30-3e0cb5c024fd"
+      ],
+      [
+        "240b6445-2157-478d-8b0d-4b27322a6f3c",
+        "no",
+        "82",
+        "ocd-vote/311d8a1e-9d49-4c73-9f30-3e0cb5c024fd"
+      ],
+      [
+        "e3354e5f-f8d0-417b-85cb-b68be1fe6636",
+        "not voting",
+        "10",
+        "ocd-vote/311d8a1e-9d49-4c73-9f30-3e0cb5c024fd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-26 22:00:08.595524+00",
+      "2025-07-10 10:21:17.45259+00",
+      "{}",
+      "ocd-bill/7b8564dc-67e8-4c41-b961-749d1cdf5301",
+      "HB 1205",
+      "Amendments to the State Constitution",
+      "{bill}",
+      "{crimes,\"electors and elections\",\"executive branch\",\"subject index\"}",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "ed0d8c7a-c24a-4c0b-b43a-4b32c02d6f40",
+      "2025-02-26",
+      "2025-05-05",
+      "Chapter No. 2025-21",
+      "2025-05-02",
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2024/15.21\", \"expires\": null, \"citation\": \"15.21\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/16.061\", \"expires\": null, \"citation\": \"16.061\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/97.021\", \"expires\": null, \"citation\": \"97.021\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/99.097\", \"expires\": null, \"citation\": \"99.097\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/100.371\", \"expires\": null, \"citation\": \"100.371\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/101.161\", \"expires\": null, \"citation\": \"101.161\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/102.111\", \"expires\": null, \"citation\": \"102.111\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/102.121\", \"expires\": null, \"citation\": \"102.121\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/102.168\", \"expires\": null, \"citation\": \"102.168\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/104.185\", \"expires\": null, \"citation\": \"104.185\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/104.186\", \"expires\": null, \"citation\": \"104.186\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/104.187\", \"expires\": null, \"citation\": \"104.187\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "18edff58-0388-4260-affc-5b0dac4f3ef3",
+        "H 1205 Filed",
+        "",
+        "ocd-bill/7b8564dc-67e8-4c41-b961-749d1cdf5301",
+        "{}",
+        ""
+      ],
+      [
+        "34bd02ec-4f51-4f41-9843-d4c63671ae25",
+        "H 1205 c1",
+        "",
+        "ocd-bill/7b8564dc-67e8-4c41-b961-749d1cdf5301",
+        "{}",
+        ""
+      ],
+      [
+        "e77c7775-3643-4de2-a97e-2ac366f8d4b9",
+        "H 1205 e1",
+        "",
+        "ocd-bill/7b8564dc-67e8-4c41-b961-749d1cdf5301",
+        "{}",
+        ""
+      ],
+      [
+        "759abb11-a226-4dae-992b-816c5569f49b",
+        "H 1205 e2",
+        "",
+        "ocd-bill/7b8564dc-67e8-4c41-b961-749d1cdf5301",
+        "{}",
+        ""
+      ],
+      [
+        "af97e00a-ed73-4304-a11d-f4e42a95e0e5",
+        "H 1205 er",
+        "",
+        "ocd-bill/7b8564dc-67e8-4c41-b961-749d1cdf5301",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

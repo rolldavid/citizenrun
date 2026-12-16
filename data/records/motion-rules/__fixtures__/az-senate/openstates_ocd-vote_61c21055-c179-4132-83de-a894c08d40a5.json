@@ -1,0 +1,156 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-11 03:02:24.762235+00",
+      "2026-02-11 03:02:24.762257+00",
+      "{}",
+      "ocd-vote/61c21055-c179-4132-83de-a894c08d40a5",
+      "",
+      "Passed",
+      "{passage}",
+      "2026-02-10",
+      "pass",
+      "ocd-bill/982dd161-6685-4f31-a926-464dcd8a9550",
+      null,
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "ocd-organization/c3d4c85b-888e-4188-b903-a251b957c162",
+      "0",
+      "https://apps.azleg.gov/api/BillStatusFloorAction?billStatusId=83896&billStatusActionId=240960&includeVotes=true1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "36f669d1-3f6d-4415-a3fe-131036664c45",
+        "yes",
+        "30",
+        "ocd-vote/61c21055-c179-4132-83de-a894c08d40a5"
+      ],
+      [
+        "9b08686c-3e8b-4adf-a675-a042002c927c",
+        "no",
+        "0",
+        "ocd-vote/61c21055-c179-4132-83de-a894c08d40a5"
+      ],
+      [
+        "817325c8-3b4d-4ddb-8883-c10f93fc3eff",
+        "other",
+        "0",
+        "ocd-vote/61c21055-c179-4132-83de-a894c08d40a5"
+      ],
+      [
+        "e0d5532e-2355-470f-81ae-04c65602d132",
+        "absent",
+        "0",
+        "ocd-vote/61c21055-c179-4132-83de-a894c08d40a5"
+      ],
+      [
+        "b990434f-eda0-4b7e-8052-db5eaccd63e2",
+        "excused",
+        "0",
+        "ocd-vote/61c21055-c179-4132-83de-a894c08d40a5"
+      ],
+      [
+        "8fda1bd9-7ab6-4294-8a10-f66d5351d604",
+        "not voting",
+        "0",
+        "ocd-vote/61c21055-c179-4132-83de-a894c08d40a5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-10 00:52:40.057904+00",
+      "2026-06-24 22:11:34.175501+00",
+      "{}",
+      "ocd-bill/982dd161-6685-4f31-a926-464dcd8a9550",
+      "SB 1125",
+      "DCS; memorandum of understanding; tribes",
+      "{bill}",
+      "{}",
+      "ocd-organization/c3d4c85b-888e-4188-b903-a251b957c162",
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "2026-01-09",
+      "2026-04-02",
+      "Signed by Governor",
+      "2026-03-26",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "19c0fee0-bdcd-4e6b-81eb-880924bc5179",
+        "Introduced Version",
+        "",
+        "ocd-bill/982dd161-6685-4f31-a926-464dcd8a9550",
+        "{}",
+        ""
+      ],
+      [
+        "d7a794b8-e3a2-4b03-bc94-273ca976df3c",
+        "Senate Engrossed Version (02/10/2026)",
+        "",
+        "ocd-bill/982dd161-6685-4f31-a926-464dcd8a9550",
+        "{}",
+        ""
+      ],
+      [
+        "fa5691b9-8f0d-4215-b6f8-cb415e9a3c1d",
+        "Chaptered Version",
+        "",
+        "ocd-bill/982dd161-6685-4f31-a926-464dcd8a9550",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

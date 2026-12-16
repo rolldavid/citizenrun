@@ -1,0 +1,156 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-17 23:43:23.989517+00",
+      "2023-01-17 23:43:23.989533+00",
+      "{}",
+      "ocd-vote/b1aa5ef3-44f1-42f0-a388-2fa4094096fe",
+      "",
+      "Passed",
+      "{passage}",
+      "2023-01-17",
+      "pass",
+      "ocd-bill/4fb43c49-2577-4069-b351-1c51e6c9e9cc",
+      null,
+      "0c2352b3-89d5-4794-b4f4-6ced3a818bf9",
+      "ocd-organization/b00585a8-0bd5-4a6b-bde1-1c96400f882f",
+      "0",
+      "https://apps.azleg.gov/api/BillStatusFloorAction?billStatusId=78632&billStatusActionId=212340&includeVotes=true1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "054c7469-5098-4d72-a730-41f0674d3867",
+        "yes",
+        "0",
+        "ocd-vote/b1aa5ef3-44f1-42f0-a388-2fa4094096fe"
+      ],
+      [
+        "b9c6772f-c054-462b-80ff-b29c00e21ed2",
+        "no",
+        "0",
+        "ocd-vote/b1aa5ef3-44f1-42f0-a388-2fa4094096fe"
+      ],
+      [
+        "741b1649-44f6-4e97-8513-b9e6d6aae0a2",
+        "other",
+        "0",
+        "ocd-vote/b1aa5ef3-44f1-42f0-a388-2fa4094096fe"
+      ],
+      [
+        "ccc9fa4d-caa7-4a2c-966e-080de188bcba",
+        "absent",
+        "0",
+        "ocd-vote/b1aa5ef3-44f1-42f0-a388-2fa4094096fe"
+      ],
+      [
+        "b188cc40-be02-45c7-afb9-5815abd5dd9e",
+        "excused",
+        "0",
+        "ocd-vote/b1aa5ef3-44f1-42f0-a388-2fa4094096fe"
+      ],
+      [
+        "4b4bfe40-9d5c-4820-9571-e76b8e445972",
+        "not voting",
+        "0",
+        "ocd-vote/b1aa5ef3-44f1-42f0-a388-2fa4094096fe"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-14 08:41:53.131396+00",
+      "2023-02-21 20:17:43.060745+00",
+      "{}",
+      "ocd-bill/4fb43c49-2577-4069-b351-1c51e6c9e9cc",
+      "HCR 2027",
+      "Russell Pearce; death resolution",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/b00585a8-0bd5-4a6b-bde1-1c96400f882f",
+      "0c2352b3-89d5-4794-b4f4-6ced3a818bf9",
+      "2023-01-17",
+      "2023-01-17",
+      "Transmit to Secretary of State",
+      "2023-01-17",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "44275ec5-a5f9-4ecf-b5a1-e63911222237",
+        "Introduced Version",
+        "",
+        "ocd-bill/4fb43c49-2577-4069-b351-1c51e6c9e9cc",
+        "{}",
+        ""
+      ],
+      [
+        "522f44fd-c979-408d-9c04-e6435b1433b7",
+        "House Engrossed Version",
+        "",
+        "ocd-bill/4fb43c49-2577-4069-b351-1c51e6c9e9cc",
+        "{}",
+        ""
+      ],
+      [
+        "661c345e-43d7-415e-8dd2-6691be5aaffe",
+        "Transmitted to Secretary of State",
+        "",
+        "ocd-bill/4fb43c49-2577-4069-b351-1c51e6c9e9cc",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

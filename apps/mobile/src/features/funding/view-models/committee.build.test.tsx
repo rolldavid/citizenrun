@@ -1,7 +1,7 @@
 import { ApiError } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
-import { reportFlowStates } from '@/features/record';
+import { reportFlowStates } from '@/features/record/fixtures';
 
 import {
   buildCommittee,

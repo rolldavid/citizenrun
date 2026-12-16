@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-11 07:38:26.29727+00",
+      "2024-04-11 07:38:26.297301+00",
+      "{}",
+      "ocd-vote/c1950435-62d4-4aaf-b428-97326d4f9912",
+      "",
+      "Senate vote to override veto",
+      "{passage}",
+      "2024-04-10",
+      "fail",
+      "ocd-bill/39c50d30-fb3d-4b70-b71c-0103ba6ab814",
+      null,
+      "d89cc39f-92ba-4cbc-86ae-7dcf73c2a8c8",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8a9c18e1-bfbf-4d63-a748-7068c91c1bb4",
+        "yes",
+        "17",
+        "ocd-vote/c1950435-62d4-4aaf-b428-97326d4f9912"
+      ],
+      [
+        "d36e139d-625b-4201-8ecd-2b2e9b61d7bd",
+        "no",
+        "17",
+        "ocd-vote/c1950435-62d4-4aaf-b428-97326d4f9912"
+      ],
+      [
+        "bbef47ae-6b2f-4530-8037-bef3bb9d3571",
+        "absent",
+        "1",
+        "ocd-vote/c1950435-62d4-4aaf-b428-97326d4f9912"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-12 20:20:27.829431+00",
+      "2024-04-11 07:36:50.814379+00",
+      "{}",
+      "ocd-bill/39c50d30-fb3d-4b70-b71c-0103ba6ab814",
+      "S 1323",
+      "PUBLIC UTILITIES – Amends existing law to revise terminology and to clarify specified terms.",
+      "{bill}",
+      "{UTILITIES,WATER}",
+      "ocd-organization/e8c4c8ae-7ba0-4116-9865-5d34fcc6e681",
+      "d89cc39f-92ba-4cbc-86ae-7dcf73c2a8c8",
+      "2024-02-12",
+      "2024-04-10",
+      "Senate vote to override vetoFAILED (less than two-thirds) - 17-17-1Tie vote - President voted NAYAYES – Anthon, Bjerke, Carlson, Den Hartog, Foreman, Grow, Hart, Herndon, Lakey, Lenney, Nichols, Okuniewicz, Ricks, Toews, Trakel, Winder, ZuiderveldNAYS – Adams, Bernt, Burtenshaw, Cook, Guthrie, Harris, Hartgen, Just, Lee, Paulsen(Ruchti), Rabe, Schroeder, Semmelroth, Taylor, VanOrden, Ward-Engelking, WintrowAbsent and excused – LentVeto SUSTAINED by SenateFiled in Office of Secretary of Senate",
+      "2024-04-03",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a3f77252-7719-49e6-b5a8-7d20f27bb550",
+        "Bill Text",
+        "",
+        "ocd-bill/39c50d30-fb3d-4b70-b71c-0103ba6ab814",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

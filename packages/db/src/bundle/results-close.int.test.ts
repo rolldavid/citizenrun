@@ -1,0 +1,316 @@
+import { civicId } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { Db } from '../client.ts';
+import {
+  getTestDb,
+  insertBundleChange,
+  insertCandidacy,
+  insertDataBundle,
+  insertDeclaration,
+  insertPerson,
+  insertResult,
+} from '../testing/index.ts';
+import { stageResult, zzElection } from './match.fixtures.ts';
+import type { ZzElection } from './match.fixtures.ts';
+import { closeFromResults } from './results-close.ts';
+
+// PIPE-loader-results-close: certified results this bundle inserted or changed
+// close the election's candidacies and end the office's declarations.
+
+const TODAY = '2027-01-15';
+const NOW = new Date('2027-01-15T18:00:00Z');
+const ELECTION_DATE = '2026-11-03';
+const RESULTS_URL = 'https://example.test/zz-results';
+
+type Entry = { name: string; party: string | null; votes: number; winner: boolean };
+
+let db: Db;
+let zz: ZzElection;
+let line = 0;
+
+beforeEach(async () => {
+  db = getTestDb();
+  line = 0;
+  zz = await zzElection(db, { today: TODAY, electionDate: ELECTION_DATE, window: 'none' });
+});
+
+async function candidate(name: string): Promise<string> {
+  const [first = null, last = null] = name.split(' ');
+  const person = await insertPerson(db, { name, firstName: first, lastName: last });
+  const candidacy = await insertCandidacy(db, { personId: person.id, electionId: zz.electionId });
+  return candidacy.id;
+}
+
+/**
+ * A result of the fixture election staged in a new bundle, recorded as inserted by it unless
+ * `recorded` is false. Returns the bundle id and the result's source key.
+ */
+async function resultBundle(
+  entries: readonly Entry[],
+  options: {
+    certified?: boolean;
+    recorded?: boolean;
+    kind?: 'general' | 'primary';
+    electionId?: string;
+  } = {},
+): Promise<{ bundleId: string; sourceKey: string }> {
+  const bundle = await insertDataBundle(db);
+  const kind = options.kind ?? 'general';
+  const result = await insertResult(db, {
+    officeId: zz.officeId,
+    electionId: options.electionId ?? zz.electionId,
+    electionDate: ELECTION_DATE,
+    kind,
+    certified: options.certified ?? true,
+    candidates: [...entries],
+    sourceUrl: RESULTS_URL,
+  });
+  line += 1;
+  await stageResult(db, bundle.id, line, result.id, {
+    source_key: result.sourceKey,
+    office_key: zz.officeSlug,
+    election_date: ELECTION_DATE,
+    kind,
+    candidates: [...entries],
+    certified: options.certified ?? true,
+  });
+  if (options.recorded ?? true) {
+    await insertBundleChange(db, {
+      bundleId: bundle.id,
+      tableName: 'results',
+      rowKey: { id: result.id },
+      op: 'insert',
+      before: null,
+    });
+  }
+  return { bundleId: bundle.id, sourceKey: result.sourceKey };
+}
+
+async function statusOf(candidacyId: string) {
+  const [row] = await db.execute<{ status: string; status_history: unknown }>(
+    sql`select status, status_history from candidacies where id = ${candidacyId}::uuid`,
+    'objects',
+  );
+  return row;
+}
+
+async function changeCount(bundleId: string, table: string): Promise<number> {
+  const [row] = await db.execute<{ n: number }>(
+    sql`select count(*)::int as n from bundle_changes
+        where bundle_id = ${bundleId}::uuid and table_name = ${table}`,
+    'objects',
+  );
+  return row?.n ?? -1;
+}
+
+describe('closeFromResults', () => {
+  it('a certified result sets won and lost and counts results_closed', async () => {
+    const winner = await candidate('Jane Winner');
+    const loser = await candidate('John Loser');
+    const { bundleId } = await resultBundle([
+      { name: 'WINNER, JANE', party: null, votes: 900, winner: true },
+      { name: 'John Loser', party: null, votes: 400, winner: false },
+    ]);
+    expect(await closeFromResults(db, bundleId, { now: NOW, today: TODAY })).toBe(2);
+    expect(await statusOf(winner)).toEqual({
+      status: 'won',
+      status_history: [{ status: 'won', on: ELECTION_DATE, source_url: RESULTS_URL }],
+    });
+    expect(await statusOf(loser)).toEqual({
+      status: 'lost',
+      status_history: [{ status: 'lost', on: ELECTION_DATE, source_url: RESULTS_URL }],
+    });
+    expect(await changeCount(bundleId, 'candidacies')).toBe(2);
+  });
+
+  it('an unofficial result changes nothing', async () => {
+    const winner = await candidate('Jane Winner');
+    const { bundleId } = await resultBundle(
+      [{ name: 'Jane Winner', party: null, votes: 900, winner: true }],
+      { certified: false },
+    );
+    const declaration = await insertDeclaration(db, {
+      officeId: zz.officeId,
+      electionId: zz.electionId,
+    });
+    expect(await closeFromResults(db, bundleId, { now: NOW, today: TODAY })).toBe(0);
+    expect((await statusOf(winner))?.status).toBe('filed');
+    const [open] = await db.execute<{ open: boolean }>(
+      sql`select ended_at is null as open from declarations where id = ${declaration.id}::uuid`,
+      'objects',
+    );
+    expect(open?.open).toBe(true);
+  });
+
+  it('an unmatched name writes one result row with the result| key, once', async () => {
+    await candidate('Jane Winner');
+    const entries = [{ name: 'Zed Nobody', party: 'green', votes: 12, winner: false }];
+    const first = await resultBundle(entries);
+    expect(await closeFromResults(db, first.bundleId, { now: NOW, today: TODAY })).toBe(0);
+    const key = `result|${first.sourceKey}|Zed Nobody`;
+    const rows = await db.execute(
+      sql`select id, filing_key, kind, source, state, raw, reason from unmatched_filings`,
+      'objects',
+    );
+    expect(rows).toEqual([
+      {
+        id: civicId('unmatched_filings', key),
+        filing_key: key,
+        kind: 'result',
+        source: 'results',
+        state: 'ZZ',
+        raw: {
+          name: 'Zed Nobody',
+          party: 'green',
+          votes: 12,
+          winner: false,
+          office_key: zz.officeSlug,
+          election_date: ELECTION_DATE,
+          kind: 'general',
+          source_url: RESULTS_URL,
+        },
+        reason: null,
+      },
+    ]);
+    expect(await changeCount(first.bundleId, 'unmatched_filings')).toBe(1);
+    // The same result read again by another bundle leaves the key as it is.
+    const again = (await insertDataBundle(db)).id;
+    await stageResult(db, again, 99, civicId('results', first.sourceKey), {
+      source_key: first.sourceKey,
+      office_key: zz.officeSlug,
+    });
+    await insertBundleChange(db, {
+      bundleId: again,
+      tableName: 'results',
+      rowKey: { id: civicId('results', first.sourceKey) },
+      op: 'update',
+      before: { certified: false },
+    });
+    expect(await closeFromResults(db, again, { now: NOW, today: TODAY })).toBe(0);
+    const [count] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from unmatched_filings`,
+      'objects',
+    );
+    expect(count?.n).toBe(1);
+    expect(await changeCount(again, 'unmatched_filings')).toBe(0);
+  });
+
+  it('declarations of the election end, and null-election declarations end only for a general', async () => {
+    const sameElection = await insertDeclaration(db, {
+      officeId: zz.officeId,
+      electionId: zz.electionId,
+    });
+    const noElection = await insertDeclaration(db, { officeId: zz.officeId });
+    const otherOffice = await zzElection(db, {
+      today: TODAY,
+      electionDate: ELECTION_DATE,
+      window: 'none',
+    });
+    const elsewhere = await insertDeclaration(db, { officeId: otherOffice.officeId });
+    const { bundleId } = await resultBundle([]);
+    await closeFromResults(db, bundleId, { now: NOW, today: TODAY });
+    const ended = await db.execute<{ id: string; ended: boolean }>(
+      sql`select id, ended_at is not null as ended from declarations`,
+      'objects',
+    );
+    const endedOf = (id: string): boolean | undefined => ended.find((d) => d.id === id)?.ended;
+    expect(endedOf(sameElection.id)).toBe(true);
+    expect(endedOf(noElection.id)).toBe(true);
+    expect(endedOf(elsewhere.id)).toBe(false);
+    const declarationChanges = await db.execute<{ row_key: unknown; before: unknown }>(
+      sql`select row_key, before from bundle_changes
+          where bundle_id = ${bundleId}::uuid and table_name = 'declarations' order by id`,
+      'objects',
+    );
+    expect(declarationChanges).toHaveLength(2);
+    for (const change of declarationChanges) {
+      expect(change.before).toEqual({ ended_at: null });
+    }
+
+    const primary = await zzElection(db, {
+      today: TODAY,
+      officeId: zz.officeId,
+      jurisdictionId: zz.jurisdictionId,
+      districtId: zz.districtId,
+      electionDate: '2026-08-04',
+      kind: 'primary',
+      window: 'none',
+    });
+    await db.execute(sql`update declarations set ended_at = null`);
+    const primaryResult = await insertResult(db, {
+      officeId: zz.officeId,
+      electionId: primary.electionId,
+      electionDate: '2026-08-04',
+      kind: 'primary',
+      certified: true,
+      candidates: [],
+    });
+    const primaryBundle = await insertDataBundle(db);
+    await stageResult(db, primaryBundle.id, 1, primaryResult.id, {
+      source_key: primaryResult.sourceKey,
+      office_key: zz.officeSlug,
+    });
+    await insertBundleChange(db, {
+      bundleId: primaryBundle.id,
+      tableName: 'results',
+      rowKey: { id: primaryResult.id },
+      op: 'insert',
+      before: null,
+    });
+    await closeFromResults(db, primaryBundle.id, { now: NOW, today: TODAY });
+    const afterPrimary = await db.execute<{ id: string; ended: boolean }>(
+      sql`select id, ended_at is not null as ended from declarations`,
+      'objects',
+    );
+    expect(afterPrimary.every((d) => !d.ended)).toBe(true);
+  });
+
+  it('a result not inserted or changed by this bundle is not read', async () => {
+    const winner = await candidate('Jane Winner');
+    const { bundleId } = await resultBundle(
+      [{ name: 'Jane Winner', party: null, votes: 900, winner: true }],
+      { recorded: false },
+    );
+    expect(await closeFromResults(db, bundleId, { now: NOW, today: TODAY })).toBe(0);
+    expect((await statusOf(winner))?.status).toBe('filed');
+  });
+
+  it('an equal status writes nothing', async () => {
+    const winner = await candidate('Jane Winner');
+    await db.execute(
+      sql`update candidacies set status = 'won', status_history = '[{"status":"won","on":"2026-11-03","source_url":null}]'
+          where id = ${winner}::uuid`,
+    );
+    const { bundleId } = await resultBundle([
+      { name: 'Jane Winner', party: null, votes: 900, winner: true },
+    ]);
+    expect(await closeFromResults(db, bundleId, { now: NOW, today: TODAY })).toBe(0);
+    expect(await changeCount(bundleId, 'candidacies')).toBe(0);
+    expect((await statusOf(winner))?.status_history).toHaveLength(1);
+  });
+
+  it('a person with two candidacies in the election closes the one of the entry party', async () => {
+    const person = await insertPerson(db, {
+      name: 'Jane Winner',
+      firstName: 'Jane',
+      lastName: 'Winner',
+    });
+    const dem = await insertCandidacy(db, {
+      personId: person.id,
+      electionId: zz.electionId,
+      party: 'democratic',
+    });
+    const green = await insertCandidacy(db, {
+      personId: person.id,
+      electionId: zz.electionId,
+      party: 'green',
+    });
+    const { bundleId } = await resultBundle([
+      { name: 'Jane Winner', party: 'green', votes: 900, winner: true },
+    ]);
+    expect(await closeFromResults(db, bundleId, { now: NOW, today: TODAY })).toBe(1);
+    expect((await statusOf(green.id))?.status).toBe('won');
+    expect((await statusOf(dem.id))?.status).toBe('filed');
+  });
+});

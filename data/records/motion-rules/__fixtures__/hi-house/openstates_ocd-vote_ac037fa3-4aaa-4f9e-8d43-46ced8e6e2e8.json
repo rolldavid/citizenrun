@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-31 07:44:14.31358+00",
+      "2026-10-31 07:44:14.313605+00",
+      "{}",
+      "ocd-vote/ac037fa3-4aaa-4f9e-8d43-46ced8e6e2e8",
+      "",
+      "Adopted.",
+      "{passage}",
+      "2026-04-01",
+      "pass",
+      "ocd-bill/b94f8617-1aa1-4fba-a35f-d10bb5594af2",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "0",
+      "1#HR5#2026-04-01#Adopted with none voting aye with reservations; Representative(s) Alcos, Garcia, Gedeon, Matsumoto, Muraoka, Pierick, Shimizu voting no (7) and  none excused (0)."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c26dcdb5-8c39-4c2e-885f-c233382ffa2f",
+        "yes",
+        "43",
+        "ocd-vote/ac037fa3-4aaa-4f9e-8d43-46ced8e6e2e8"
+      ],
+      [
+        "b6abd535-2f99-46c5-ac29-9fce2c0852de",
+        "no",
+        "7",
+        "ocd-vote/ac037fa3-4aaa-4f9e-8d43-46ced8e6e2e8"
+      ],
+      [
+        "f336aa18-4480-4a49-af4c-148ab4a42383",
+        "not voting",
+        "0",
+        "ocd-vote/ac037fa3-4aaa-4f9e-8d43-46ced8e6e2e8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-24 13:34:41.875431+00",
+      "2026-11-26 06:44:14.064263+00",
+      "{\"current_referral\": \"HLT\"}",
+      "ocd-bill/b94f8617-1aa1-4fba-a35f-d10bb5594af2",
+      "HR 5",
+      "AFFIRMING AND SUPPORTING THE REQUIREMENT THAT HOSPITALS PROVIDE LIFE-SAVING EMERGENCY CARE TO PREGNANT PEOPLE, INCLUDING REPRODUCTIVE AND ABORTION SERVICES, WHEN SUCH CARE IS MEDICALLY NECESSARY TO STABILIZE A PATIENT UNDER THE EMERGENCY MEDICAL TREATMENT AND ACTIVE LABOR ACT.",
+      "{resolution}",
+      "{\"Abortion Services\",\"Emergency Medical Treatment and Active Labor Act\",Hospitals,\"Reproductive Services\"}",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-23",
+      "2026-04-01",
+      "Reported from HLT (Stand. Com. Rep. No. 1660-26), recommending adoption.",
+      "2026-04-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ceebb421-ebc8-4674-950f-0d0ba1d6a746",
+        "HR5",
+        "",
+        "ocd-bill/b94f8617-1aa1-4fba-a35f-d10bb5594af2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

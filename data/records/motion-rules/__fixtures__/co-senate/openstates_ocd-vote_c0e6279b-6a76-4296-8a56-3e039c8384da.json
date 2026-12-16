@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 09:55:04.749776+00",
+      "2026-10-21 10:04:28.880032+00",
+      "{}",
+      "ocd-vote/c0e6279b-6a76-4296-8a56-3e039c8384da",
+      "",
+      "BILL",
+      "{passage}",
+      "2026-03-18",
+      "pass",
+      "ocd-bill/4ccb3780-69d9-4981-9dbf-7d7c2d5dd345",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "16c50e25-f806-495f-9324-373be454b182",
+        "yes",
+        "22",
+        "ocd-vote/c0e6279b-6a76-4296-8a56-3e039c8384da"
+      ],
+      [
+        "b206b35c-0d47-459e-8f44-642c142d0cef",
+        "no",
+        "12",
+        "ocd-vote/c0e6279b-6a76-4296-8a56-3e039c8384da"
+      ],
+      [
+        "395403ec-1a47-4b68-8c38-c2fe35da7133",
+        "other",
+        "1",
+        "ocd-vote/c0e6279b-6a76-4296-8a56-3e039c8384da"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-29 00:50:39.598132+00",
+      "2026-07-17 02:14:46.2472+00",
+      "{}",
+      "ocd-bill/4ccb3780-69d9-4981-9dbf-7d7c2d5dd345",
+      "SB 62",
+      "Rodenticide Use Restrictions",
+      "{bill}",
+      "{Agriculture}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-28",
+      "2026-04-20",
+      "House Committee on Agriculture, Water & Natural Resources Postpone Indefinitely",
+      "2026-03-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e8c2a157-0f26-4154-bbba-653cc9582838",
+        "Reengrossed",
+        "2026-03-18",
+        "ocd-bill/4ccb3780-69d9-4981-9dbf-7d7c2d5dd345",
+        "{}",
+        ""
+      ],
+      [
+        "157084da-9c4e-49f8-ae36-7eea540a0158",
+        "Engrossed",
+        "2026-03-17",
+        "ocd-bill/4ccb3780-69d9-4981-9dbf-7d7c2d5dd345",
+        "{}",
+        ""
+      ],
+      [
+        "d30c6a42-6609-4e28-b475-dc203a4bb51b",
+        "Introduced",
+        "2026-01-28",
+        "ocd-bill/4ccb3780-69d9-4981-9dbf-7d7c2d5dd345",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

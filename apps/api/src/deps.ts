@@ -46,6 +46,8 @@ export type Deps = {
   modelCache: ModelCache;
   /** The random source the feed build takes (00 section 1.8). */
   rng: () => number;
+  /** The card fonts folder the entry file computed, checked by assertFontFiles before the server listens. */
+  fontDir: string;
 };
 
 /** The two sign-in providers' signing key sets (D-452). */
@@ -133,7 +135,8 @@ export function loadServiceDocuments(
  * `documentsDir` (read first, so an invalid document stops the start before any connection), the
  * pool and database, the send-only queue, the media bucket, the counted mailer, the clock, the
  * given logger, the drain state, the key ring, the outbound fetch, the sign-in key sets, the feed
- * model cache (not started: server.ts starts it) and Math.random as the feed's random source.
+ * model cache (not started: server.ts starts it), Math.random as the feed's random source and the
+ * card fonts folder `fontDir`.
  * Waits for the database before the queue starts (D-140), for `databaseWaitMs` or the helper's own
  * window; when it gives up, the pool is ended and DatabaseUnavailableError is rethrown.
  * `close()` stops the queue, then ends the pool.
@@ -141,7 +144,7 @@ export function loadServiceDocuments(
 export async function createDeps(
   env: ApiEnv,
   logger: Logger,
-  options: { documentsDir: string; databaseWaitMs?: number },
+  options: { documentsDir: string; fontDir: string; databaseWaitMs?: number },
 ): Promise<ApiRuntime> {
   const documents = loadServiceDocuments(env, logger, options.documentsDir);
   const pool = createApiPool(env);
@@ -173,6 +176,7 @@ export async function createDeps(
     documents,
     modelCache: createModelCache({ db, log: logger, clock: systemClock }),
     rng: Math.random,
+    fontDir: options.fontDir,
     close: async () => {
       await queue.stop();
       await pool.end();

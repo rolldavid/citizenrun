@@ -47,7 +47,7 @@ export const notifications = pgTable(
     }).onDelete('cascade'),
     check(
       'notifications_type_check',
-      sql`${table.type} in ('like', 'comment', 'reply', 'repost', 'follow', 'tag', 'help_offer', 'new_filing', 'public_declaration', 'claim_prompt', 'deadline_reminder', 'deadline_changed', 'claim_decision', 'report_outcome', 'account_notice', 'admin_alert')`,
+      sql`${table.type} in ('like', 'comment', 'reply', 'repost', 'follow', 'tag', 'help_offer', 'new_filing', 'public_declaration', 'claim_prompt', 'deadline_reminder', 'deadline_changed', 'claim_decision', 'report_outcome', 'account_notice', 'admin_alert', 'new_registration', 'new_vote', 'new_money')`,
     ),
     index('notifications_user').on(table.userId, table.id.desc().nullsFirst()),
     index('notifications_unread')

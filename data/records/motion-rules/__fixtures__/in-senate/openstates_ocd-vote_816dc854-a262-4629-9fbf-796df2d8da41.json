@@ -1,0 +1,128 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-11-19 20:03:12.7312+00",
+      "2026-11-20 05:12:33.941033+00",
+      "{}",
+      "ocd-vote/816dc854-a262-4629-9fbf-796df2d8da41",
+      "",
+      "SCR 1 - Bray",
+      "{passage}",
+      "2025-11-18T13:38:25-05:00",
+      "pass",
+      "ocd-bill/c710e7d1-966d-4548-a590-395a862432fe",
+      null,
+      "ecee0ef1-8579-47e3-8c71-1288d8e1bf46",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "25ed49a8-f9c0-4a5e-864f-25146850e68f",
+        "yes",
+        "29",
+        "ocd-vote/816dc854-a262-4629-9fbf-796df2d8da41"
+      ],
+      [
+        "3474a508-9bbc-4dc3-89e3-6d97708ad0b1",
+        "no",
+        "19",
+        "ocd-vote/816dc854-a262-4629-9fbf-796df2d8da41"
+      ],
+      [
+        "34537b81-1c48-4de1-93e4-85ff29998f5d",
+        "excused",
+        "2",
+        "ocd-vote/816dc854-a262-4629-9fbf-796df2d8da41"
+      ],
+      [
+        "1ce8a9d2-875d-46d3-83d8-8fb09f9b0e5b",
+        "not voting",
+        "0",
+        "ocd-vote/816dc854-a262-4629-9fbf-796df2d8da41"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-11-19 20:03:09.485069+00",
+      "2026-03-17 21:08:15.09376+00",
+      "{}",
+      "ocd-bill/c710e7d1-966d-4548-a590-395a862432fe",
+      "SCR 1",
+      "To allow the Senate and the House of Representatives of the 124th Indiana General Assembly to adjourn and recess separately throughout the Second Regular Session.",
+      "{\"concurrent resolution\"}",
+      "{\"RESOLUTIONS; General Assembly; Generally\"}",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "ecee0ef1-8579-47e3-8c71-1288d8e1bf46",
+      "2025-11-18",
+      "2025-11-18",
+      "First reading: adopted Roll Call 2: yeas 29, nays 19",
+      "2025-11-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8e2a2d5f-cdd1-4f89-bcde-6dbd1efe05a9",
+        "Introduced Senate Resolution (S)",
+        "",
+        "ocd-bill/c710e7d1-966d-4548-a590-395a862432fe",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

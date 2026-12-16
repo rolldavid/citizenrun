@@ -324,6 +324,9 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: 'catalog:'
         version: 3.1175.0
+      '@citizenrun/cards':
+        specifier: workspace:*
+        version: link:../../packages/cards
       '@citizenrun/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -339,6 +342,9 @@ importers:
       '@hono/zod-openapi':
         specifier: 1.6.3
         version: 1.6.3(hono@4.13.19)(zod@4.6.7)
+      '@resvg/resvg-js':
+        specifier: 2.6.2
+        version: 2.6.2
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7)
@@ -360,13 +366,13 @@ importers:
       resend:
         specifier: 'catalog:'
         version: 6.38.1
+      sharp:
+        specifier: 'catalog:'
+        version: 0.35.5(@types/node@24.19.2)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@citizenrun/cards':
-        specifier: workspace:*
-        version: link:../../packages/cards
       '@mapbox/vector-tile':
         specifier: 2.0.5
         version: 2.0.5

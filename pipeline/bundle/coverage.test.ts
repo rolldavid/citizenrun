@@ -15,7 +15,14 @@ import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import { NO_FETCHER } from '../lib/runner.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
-import { CRAWL_NOT_KNOWN, CoverageStatsSchema, coverageStats, crawlCoverage } from './coverage.ts';
+import {
+  CRAWL_NOT_KNOWN,
+  CoverageStatsSchema,
+  PRECINCT_OFFICES,
+  VTD_COUNTERS,
+  coverageStats,
+  crawlCoverage,
+} from './coverage.ts';
 import type { CoverageInput, FilingCoverageInputs } from './coverage.ts';
 import { extractionCounts } from './inputs.ts';
 import type { BundleInputs, NationInputs, StateInputs } from './inputs.ts';
@@ -1335,5 +1342,72 @@ describe('the budgets and registration blocks', () => {
     expect(CoverageStatsSchema.safeParse({ ...stats, states: { ZZ: older } }).success).toBe(true);
     const bad = { ...stats, states: { ZZ: { ...entry, registration: { districts: 1 } } } };
     expect(CoverageStatsSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe('the precinct counters', () => {
+  /** ZZ as a rollout state: stage 1's voting district counters and two precinct offices. */
+  function precinctZz(): StateInputs {
+    const state = zz();
+    const party = 'party:ZZ:99001:democratic';
+    return {
+      ...state,
+      base: {
+        ...state.base,
+        coverage: [
+          ...state.base.coverage,
+          { name: 'vtd:actual', value: 7 },
+          { name: 'vtd:pseudo', value: 2 },
+          { name: 'vtd:counties_all_actual', value: 1 },
+          { name: 'vtd:vest_agree', value: 5 },
+          { name: 'vtd:vest_differ', value: 2 },
+        ],
+      },
+      expand: {
+        ...state.expand,
+        offices: [
+          ...state.expand.offices,
+          ...['000001', '000002'].map((code) =>
+            office(`zz-precinct-${code}`, {
+              jurisdiction_key: party,
+              district_key: `tiger:vtd:99001${code}`,
+              office_type_id: 'party-precinct-committee',
+            }),
+          ),
+          // A county stand-in of a pseudo county is not a precinct office.
+          office('zz-county-precinct', {
+            jurisdiction_key: 'party:ZZ:99003:democratic',
+            district_key: 'county_approx:party:ZZ:99003:democratic',
+            office_type_id: 'party-precinct-committee',
+          }),
+        ],
+      },
+    };
+  }
+
+  it('the five counters', () => {
+    const reported = coverageStats(input(bundleInputs([precinctZz()]))).states['ZZ']?.reported;
+    expect(VTD_COUNTERS).toEqual([
+      'vtd:actual',
+      'vtd:pseudo',
+      'vtd:counties_all_actual',
+      'vtd:vest_agree',
+      'vtd:vest_differ',
+    ]);
+    expect(reported).toMatchObject({
+      'vtd:actual': 7,
+      'vtd:pseudo': 2,
+      'vtd:counties_all_actual': 1,
+      'vtd:vest_agree': 5,
+      'vtd:vest_differ': 2,
+      [PRECINCT_OFFICES]: 2,
+    });
+  });
+
+  it('a state outside the rollout has no precinct counters', () => {
+    const reported = coverageStats(input(bundleInputs([zz()]))).states['ZZ']?.reported ?? {};
+    for (const name of [...VTD_COUNTERS, PRECINCT_OFFICES]) {
+      expect(reported).not.toHaveProperty([name]);
+    }
   });
 });

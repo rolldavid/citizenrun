@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:44:01.977148+00",
+      "2026-11-28 22:40:04.408887+00",
+      "{}",
+      "ocd-vote/14478869-01a8-4850-8e62-0cb1ec6ef3ca",
+      "",
+      "Committee of the Whole - Amendment by  was rejected",
+      "{passage}",
+      "2025-01-23",
+      "fail",
+      "ocd-bill/3256c392-495e-4f38-bdd7-14e9ba29c45a",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year1/house/legislative_days/day008_20250123/vote_records/0010_HR6004.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9e3eceef-92e1-4262-a532-5ff2d7010e8c",
+        "yes",
+        "35",
+        "ocd-vote/14478869-01a8-4850-8e62-0cb1ec6ef3ca"
+      ],
+      [
+        "c818c61a-d76b-4d0a-9039-513eaa4cc872",
+        "no",
+        "87",
+        "ocd-vote/14478869-01a8-4850-8e62-0cb1ec6ef3ca"
+      ],
+      [
+        "19dfea1e-7212-48f9-85b9-47286b943b4c",
+        "absent",
+        "3",
+        "ocd-vote/14478869-01a8-4850-8e62-0cb1ec6ef3ca"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-16 18:05:27.413799+00",
+      "2026-07-08 22:44:14.87205+00",
+      "{}",
+      "ocd-bill/3256c392-495e-4f38-bdd7-14e9ba29c45a",
+      "HR 6004",
+      "Providing the permanent rules of the House of Representatives for the 2025-2026 biennium.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2025-01-16",
+      "2025-01-28",
+      "Enrolled on Tuesday, January 28, 2025",
+      "2025-01-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "76158727-5404-49af-bdf6-faa89837565d",
+        "Enrolled",
+        "",
+        "ocd-bill/3256c392-495e-4f38-bdd7-14e9ba29c45a",
+        "{}",
+        ""
+      ],
+      [
+        "25d2051c-6a9b-4f42-bb29-6eb6fe363cc6",
+        "{As Amended by House Committee of the Whole}",
+        "",
+        "ocd-bill/3256c392-495e-4f38-bdd7-14e9ba29c45a",
+        "{}",
+        ""
+      ],
+      [
+        "35e53932-4bd5-467b-b96b-70e2bbe85455",
+        "As Amended by House Committee",
+        "",
+        "ocd-bill/3256c392-495e-4f38-bdd7-14e9ba29c45a",
+        "{}",
+        ""
+      ],
+      [
+        "05478944-a4ba-4f48-8be7-2e7c97b0ea25",
+        "As Introduced",
+        "",
+        "ocd-bill/3256c392-495e-4f38-bdd7-14e9ba29c45a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

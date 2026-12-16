@@ -9,11 +9,16 @@ import {
   TARGET_SCHEMAS,
   accountNoticeRow,
   adminAlertRow,
+  claimPromptRow,
   commentRow,
   deadlineChangedRow,
   deadlineReminderRow,
   followRow,
   likeRow,
+  newFilingRow,
+  newMoneyRow,
+  newRegistrationRow,
+  newVoteRow,
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
@@ -507,21 +512,121 @@ describe('social notification builders', () => {
     ).toThrow();
   });
 
+  it('a new filing names the office, the candidacy and the person, unpinned', () => {
+    const ids = { candidacyId: DECLARATION, officeId: OFFICE, personId: DECLARER };
+    expect(newFilingRow(ids)).toEqual({
+      type: 'new_filing',
+      actorId: null,
+      target: { type: 'office', id: OFFICE, candidacy_id: DECLARATION, person_id: DECLARER },
+      groupKey: null,
+      dedupeKey: `new_filing:${DECLARATION}`,
+      pinned: false,
+    });
+    expect(() => newFilingRow({ ...ids, officeId: 'x' })).toThrow();
+  });
+
+  it('a claim prompt names the person, the office and the candidacy, pinned', () => {
+    const ids = { candidacyId: DECLARATION, officeId: OFFICE, personId: DECLARER };
+    const row = claimPromptRow(ids);
+    expect(row).toEqual({
+      type: 'claim_prompt',
+      actorId: null,
+      target: { type: 'person', id: DECLARER, office_id: OFFICE, candidacy_id: DECLARATION },
+      groupKey: null,
+      dedupeKey: `claim_prompt:${DECLARATION}`,
+      pinned: true,
+    });
+    expect(targetSchemaFor('claim_prompt').safeParse(row.target).success).toBe(true);
+    expect(targetSchemaFor('new_filing').safeParse(row.target).success).toBe(false);
+  });
+
   it('every stored type has one target schema', () => {
     expect(Object.keys(TARGET_SCHEMAS).sort()).toEqual(
       [
         'account_notice',
         'admin_alert',
+        'claim_prompt',
         'comment',
         'deadline_changed',
         'deadline_reminder',
         'follow',
         'like',
+        'new_filing',
+        'new_money',
+        'new_registration',
+        'new_vote',
         'public_declaration',
         'reply',
         'report_outcome',
         'tag',
       ].sort(),
     );
+  });
+
+  it('a new registration names the candidacy, the office and the person, ungrouped', () => {
+    const ids = { candidacyId: DECLARATION, officeId: OFFICE, personId: DECLARER };
+    expect(newRegistrationRow(ids)).toEqual({
+      type: 'new_registration',
+      actorId: null,
+      target: { type: 'candidacy', id: DECLARATION, office_id: OFFICE, person_id: DECLARER },
+      groupKey: null,
+      dedupeKey: `new_registration:${DECLARATION}`,
+      pinned: false,
+    });
+    expect(() => newRegistrationRow({ ...ids, personId: 'p' })).toThrow();
+  });
+
+  it('a new vote is grouped by office and date and kept once per office and bundle', () => {
+    const input = {
+      officeId: OFFICE,
+      personId: DECLARER,
+      bundleId: BUNDLE,
+      voteDate: '2027-03-02',
+      rollCallCount: 3,
+      issueIds: ['housing'],
+      headlineRollCallId: SUBJECT,
+    };
+    const row = newVoteRow(input);
+    expect(row).toEqual({
+      type: 'new_vote',
+      actorId: null,
+      target: {
+        type: 'office',
+        id: OFFICE,
+        person_id: DECLARER,
+        vote_date: '2027-03-02',
+        roll_call_count: 3,
+        issue_ids: ['housing'],
+        headline_roll_call_id: SUBJECT,
+      },
+      groupKey: `new_vote:${OFFICE}:2027-03-02`,
+      dedupeKey: `new_vote:${OFFICE}:${BUNDLE}`,
+      pinned: false,
+    });
+    expect(targetSchemaFor('new_vote').safeParse(row.target).success).toBe(true);
+    expect(() => newVoteRow({ ...input, rollCallCount: 0 })).toThrow();
+    expect(() => newVoteRow({ ...input, issueIds: ['Not an id'] })).toThrow();
+    expect(() => newVoteRow({ ...input, bundleId: 'b' })).toThrow();
+  });
+
+  it('a new money row is grouped by office and kept once per office, person and bundle', () => {
+    const input = {
+      officeId: OFFICE,
+      personId: DECLARER,
+      bundleId: BUNDLE,
+      scope: 'federal',
+      cycle: 2026,
+    };
+    expect(newMoneyRow(input)).toEqual({
+      type: 'new_money',
+      actorId: null,
+      target: { type: 'office', id: OFFICE, person_id: DECLARER, scope: 'federal', cycle: 2026 },
+      groupKey: `new_money:${OFFICE}`,
+      dedupeKey: `new_money:${OFFICE}:${DECLARER}:${BUNDLE}`,
+      pinned: false,
+    });
+    expect(newMoneyRow({ ...input, scope: 'NC' }).target).toMatchObject({ scope: 'NC' });
+    expect(() => newMoneyRow({ ...input, scope: 'nc' })).toThrow();
+    expect(() => newMoneyRow({ ...input, cycle: 1900 })).toThrow();
   });
 });

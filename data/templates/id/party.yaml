@@ -94,3 +94,4 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      per_precinct: true

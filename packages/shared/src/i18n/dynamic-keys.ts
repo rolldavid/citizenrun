@@ -1,5 +1,6 @@
 import { STATE_CODES } from '../constants/geo.ts';
 import { FEED_REASON_LABEL_KEYS } from '../feed/reasons.ts';
+import { cards } from './en/cards.ts';
 import { funding } from './en/funding.ts';
 import { method } from './en/method.ts';
 import { record } from './en/record.ts';
@@ -14,6 +15,13 @@ const STATE_NAME = 'built from STATE_CODES (lower-case code)';
 const EMAIL_STATUS = 'built from Me.emailStatus';
 const OFFICE_TYPE_SHORT =
   "CARD-text-fold: the office type's short name drawn when an office title cannot be drawn";
+
+const STORY_STATEMENT =
+  "CARD-nationwide-story: the story's statement, one per office type, keyed by the type's id in camelCase";
+const SPOTLIGHT_SENTENCE =
+  "CARD-issue-spotlight: the title page's sentence, one per issue, keyed by the issue's id in camelCase";
+const SPOTLIGHT_NEAR_SENTENCE =
+  "CARD-issue-spotlight: the title page's sentence for the viewer's own districts, one per issue";
 
 const EASE_NOTE = 'office:ease.note.<note in camelCase>, from ease_inputs[].note (L-ease-inputs)';
 const EFFORT_ROW =
@@ -111,6 +119,9 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'cards:officeType.pensionBoard', reason: OFFICE_TYPE_SHORT },
   { key: 'cards:officeType.partyPrecinctCommittee', reason: OFFICE_TYPE_SHORT },
   { key: 'cards:officeType.partyCommittee', reason: OFFICE_TYPE_SHORT },
+  ...family('cards', 'story', cards.story, STORY_STATEMENT),
+  ...family('cards', 'spotlight', cards.spotlight, SPOTLIGHT_SENTENCE),
+  ...family('cards', 'spotlightNear', cards.spotlightNear, SPOTLIGHT_NEAR_SENTENCE),
   { key: 'office:ease.note.leanApproximate', reason: EASE_NOTE },
   { key: 'office:ease.note.signaturesUnknown', reason: EASE_NOTE },
   { key: 'office:ease.note.feeUnknown', reason: EASE_NOTE },

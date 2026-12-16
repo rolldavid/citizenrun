@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-17 22:22:26.465422+00",
+      "2023-02-17 22:22:26.465437+00",
+      "{}",
+      "ocd-vote/a09fb5c0-e748-467c-91d1-074edcb550f4",
+      "",
+      "Read Third Time in Full – Read Third Time in Full –",
+      "{passage}",
+      "2023-02-17",
+      "pass",
+      "ocd-bill/4258457d-da64-4e30-8b0f-e6df7b5d17d1",
+      null,
+      "6eaad726-3942-45f6-863b-f2bb057fe184",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fffa9149-9504-466e-9b97-6341e4d65dd6",
+        "yes",
+        "68",
+        "ocd-vote/a09fb5c0-e748-467c-91d1-074edcb550f4"
+      ],
+      [
+        "4ed2ca0e-e583-421a-9a7f-4537ba246f32",
+        "no",
+        "2",
+        "ocd-vote/a09fb5c0-e748-467c-91d1-074edcb550f4"
+      ],
+      [
+        "9887d86d-4304-4e20-ab7b-2c7f85724fae",
+        "absent",
+        "0",
+        "ocd-vote/a09fb5c0-e748-467c-91d1-074edcb550f4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-07 22:19:55.928391+00",
+      "2023-05-09 20:28:50.267404+00",
+      "{}",
+      "ocd-bill/4258457d-da64-4e30-8b0f-e6df7b5d17d1",
+      "H 95",
+      "COMMERCIAL FEED – Amends existing law to clarify that animal remedies for certain animals that include ingredients from industrial hemp are not considered adulterated.",
+      "{bill}",
+      "{AGRICULTURE,ANIMALS,FOOD}",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "6eaad726-3942-45f6-863b-f2bb057fe184",
+      "2023-02-07",
+      "2023-03-16",
+      "Reported Signed by Governor on March 15, 2023    Session Law Chapter 28    Effective: 07/01/2023",
+      "2023-03-14",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 28\", \"effective\": \"2023-07-01\", \"publication\": \"Idaho Session Laws 2023\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f8323105-c416-46bd-a4d9-e23d716e32c0",
+        "Bill Text",
+        "",
+        "ocd-bill/4258457d-da64-4e30-8b0f-e6df7b5d17d1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

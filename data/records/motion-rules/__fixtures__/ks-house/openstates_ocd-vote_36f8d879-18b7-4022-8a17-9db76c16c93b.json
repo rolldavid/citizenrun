@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-01 18:36:12.530267+00",
+      "2024-01-10 09:02:08.621626+00",
+      "{}",
+      "ocd-vote/36f8d879-18b7-4022-8a17-9db76c16c93b",
+      "",
+      "Final Action - Passed;",
+      "{passage}",
+      "2023-02-01",
+      "pass",
+      "ocd-bill/ca667601-3528-4477-b097-e6368cf0f1e5",
+      null,
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "http://www.kslegislature.org/li/b2023_24/measures/vote_view/je_20230201111517_864148/"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "585afefd-2049-4376-bd15-ba8eb5ebd5a1",
+        "yes",
+        "116",
+        "ocd-vote/36f8d879-18b7-4022-8a17-9db76c16c93b"
+      ],
+      [
+        "b51d1bb8-ec91-4c28-80cf-f947eaf075b1",
+        "no",
+        "6",
+        "ocd-vote/36f8d879-18b7-4022-8a17-9db76c16c93b"
+      ],
+      [
+        "4a7af20c-7025-4a01-8cdc-d77cc84a462a",
+        "abstain",
+        "0",
+        "ocd-vote/36f8d879-18b7-4022-8a17-9db76c16c93b"
+      ],
+      [
+        "62edcf25-43e2-4953-884f-c4a4b64b5f5a",
+        "absent",
+        "3",
+        "ocd-vote/36f8d879-18b7-4022-8a17-9db76c16c93b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 01:11:42.542042+00",
+      "2024-09-05 09:18:56.261852+00",
+      "{\"status\": \"enacted\", \"date_effective\": \"2023-07-01\"}",
+      "ocd-bill/ca667601-3528-4477-b097-e6368cf0f1e5",
+      "HB 2015",
+      "Authorizing the designee of an employing agency or entity to petition the court for an order requiring infectious disease testing.",
+      "{bill}",
+      "{}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "2023-01-11",
+      "2023-04-24",
+      "Approved by Governor on Tuesday, April 18, 2023",
+      "2023-04-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "04d891a4-33fa-4ec2-8572-c5215a00d0b4",
+        "As introduced",
+        "",
+        "ocd-bill/ca667601-3528-4477-b097-e6368cf0f1e5",
+        "{}",
+        ""
+      ],
+      [
+        "3dc0091a-de26-4882-bbb3-7cb131bf13b3",
+        "As Amended by Senate Committee",
+        "",
+        "ocd-bill/ca667601-3528-4477-b097-e6368cf0f1e5",
+        "{}",
+        ""
+      ],
+      [
+        "b1c901b1-189b-413e-88b9-9511d952667d",
+        "{As Amended by Senate Committee of the Whole}",
+        "",
+        "ocd-bill/ca667601-3528-4477-b097-e6368cf0f1e5",
+        "{}",
+        ""
+      ],
+      [
+        "70f1fe4e-3212-463e-8e55-97ece74dd4fe",
+        "Enrolled - Law effective July 1, 2023",
+        "",
+        "ocd-bill/ca667601-3528-4477-b097-e6368cf0f1e5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

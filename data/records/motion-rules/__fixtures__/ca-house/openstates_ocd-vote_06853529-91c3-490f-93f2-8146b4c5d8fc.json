@@ -1,0 +1,218 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-09-02 10:22:01.799075+00",
+      "2026-09-02 10:22:01.7991+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/06853529-91c3-490f-93f2-8146b4c5d8fc",
+      "",
+      "SB 884 Umberg Third Reading Urgency By Valencia",
+      "{passage}",
+      "2026-09-01T03:04:40+00:00",
+      "pass",
+      "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260SB884#9"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "54830ce5-716b-4387-b65c-3a1e21f21bba",
+        "yes",
+        "57",
+        "ocd-vote/06853529-91c3-490f-93f2-8146b4c5d8fc"
+      ],
+      [
+        "b112a750-68d6-4883-b7ec-139d17677fd8",
+        "no",
+        "18",
+        "ocd-vote/06853529-91c3-490f-93f2-8146b4c5d8fc"
+      ],
+      [
+        "5ae7edd9-0235-4521-b9b9-f534c1e96521",
+        "other",
+        "4",
+        "ocd-vote/06853529-91c3-490f-93f2-8146b4c5d8fc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-14 08:45:33.399508+00",
+      "2026-11-14 09:23:57.583029+00",
+      "{\"tags\": [\"fiscal committee\", \"local program\", \"urgency\"], \"impact_clause\": \"An act to add and repeal Chapter 5 (commencing with Section 400) of Division 0.5 of the Elections Code, relating to elections, and declaring the urgency thereof, to take effect immediately.\"}",
+      "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+      "SB 884",
+      "Elections in 2026 through 2029.",
+      "{bill}",
+      "{Electionsin2026through2029}",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2026-01-13",
+      "2026-09-19",
+      "Chaptered by Secretary of State. Chapter 340, Statutes of 2026.",
+      "2026-08-31",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "356d520c-d63c-4bcb-93f2-1d3b0fdfcaaf",
+        "SB884",
+        "",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ],
+      [
+        "1f47699a-a4b0-413d-b573-0221dc16acbf",
+        "01/13/26 - Introduced",
+        "2026-01-13",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ],
+      [
+        "8bb3722c-e3c8-47e8-b691-26a814967039",
+        "02/19/26 - Amended Senate",
+        "2026-02-19",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ],
+      [
+        "e506f0ac-f692-4b8b-adb3-1dfd25a41175",
+        "03/19/26 - Amended Senate",
+        "2026-03-19",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ],
+      [
+        "b6d06092-065c-4b45-a92f-1dae2010911d",
+        "03/26/26 - Amended Senate",
+        "2026-03-26",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ],
+      [
+        "29c72597-5303-4d89-811b-feeac30207d1",
+        "04/15/26 - Amended Senate",
+        "2026-04-15",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ],
+      [
+        "b4309e48-99cb-4ae4-9c48-df9d2f851525",
+        "04/28/26 - Amended Senate",
+        "2026-04-28",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ],
+      [
+        "077a71a0-5857-4617-8ea5-564fe9139e28",
+        "05/14/26 - Amended Senate",
+        "2026-05-14",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ],
+      [
+        "a2bc6e0d-46d8-4a42-b4db-71bdf5558546",
+        "07/02/26 - Amended Assembly",
+        "2026-07-02",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ],
+      [
+        "478f3cf0-f0d8-41e6-882a-258b564035ac",
+        "08/13/26 - Amended Assembly",
+        "2026-08-13",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ],
+      [
+        "0ad30311-ee8c-4b09-9071-36657c2284db",
+        "08/21/26 - Amended Assembly",
+        "2026-08-21",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ],
+      [
+        "dd069beb-5713-4149-b671-9dd739669207",
+        "09/04/26 - Enrolled",
+        "2026-09-04",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ],
+      [
+        "d47b76b4-1725-4809-86e7-f024fc9be4ff",
+        "09/19/26 - Chaptered",
+        "2026-09-19",
+        "ocd-bill/edf5557f-6316-44d3-abad-e02e35672ea8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

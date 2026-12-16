@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-01 18:36:13.957465+00",
+      "2024-01-10 09:01:56.291693+00",
+      "{}",
+      "ocd-vote/b4d5a137-437c-461a-9ba9-3cf983373b5a",
+      "",
+      "Final Action - Passed;",
+      "{passage}",
+      "2023-02-01",
+      "pass",
+      "ocd-bill/c3aff920-48b9-4b8d-a72a-e02360356055",
+      null,
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "http://www.kslegislature.org/li/b2023_24/measures/vote_view/je_20230201111645_025527/"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "41df6fb2-d030-4827-90bd-1f91064f6862",
+        "yes",
+        "122",
+        "ocd-vote/b4d5a137-437c-461a-9ba9-3cf983373b5a"
+      ],
+      [
+        "c54f3738-4ea2-40f8-be8e-852f77b1b931",
+        "no",
+        "0",
+        "ocd-vote/b4d5a137-437c-461a-9ba9-3cf983373b5a"
+      ],
+      [
+        "4cf13959-ffc6-4b07-b837-e72e3f8ae8f2",
+        "abstain",
+        "0",
+        "ocd-vote/b4d5a137-437c-461a-9ba9-3cf983373b5a"
+      ],
+      [
+        "5ba028ed-3706-479c-9186-1ce0967d37fe",
+        "absent",
+        "3",
+        "ocd-vote/b4d5a137-437c-461a-9ba9-3cf983373b5a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 01:11:42.952497+00",
+      "2024-09-05 09:20:38.611182+00",
+      "{\"status\": \"enacted\", \"date_effective\": \"2023-04-20\"}",
+      "ocd-bill/c3aff920-48b9-4b8d-a72a-e02360356055",
+      "HB 2016",
+      "Senate Substitute for HB 2016 by the Committee on Judiciary - Enacting the act against abusive access litigation to create a civil action for determining whether litigation that alleges any access violation under the Americans with disabilities act or similar law constitutes abusive litigation and authorize penalties for such abusive litigation.",
+      "{bill}",
+      "{}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "2023-01-11",
+      "2023-04-24",
+      "Approved by Governor on Friday, April 14, 2023",
+      "2023-03-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "68c1e2e0-41c4-4eaa-9339-27a3da4d9192",
+        "As introduced",
+        "",
+        "ocd-bill/c3aff920-48b9-4b8d-a72a-e02360356055",
+        "{}",
+        ""
+      ],
+      [
+        "3114dbb6-8148-45b1-ba72-d0f32d856511",
+        "S Sub for",
+        "",
+        "ocd-bill/c3aff920-48b9-4b8d-a72a-e02360356055",
+        "{}",
+        ""
+      ],
+      [
+        "7c039372-2535-4c33-b2e9-85bcbf26ac8b",
+        "{As Amended by Senate Committee of the Whole}",
+        "",
+        "ocd-bill/c3aff920-48b9-4b8d-a72a-e02360356055",
+        "{}",
+        ""
+      ],
+      [
+        "6552a1e8-5eb3-4599-85f2-a0c4352b7215",
+        "Enrolled - Law effective April 20, 2023",
+        "",
+        "ocd-bill/c3aff920-48b9-4b8d-a72a-e02360356055",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

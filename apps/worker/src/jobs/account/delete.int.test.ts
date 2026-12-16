@@ -123,6 +123,9 @@ const COVERED: readonly string[] = [
   'user_affinities',
   'suggestions',
   'model_versions',
+  // Deleted with the user row by their foreign keys.
+  'claims',
+  'help_offers',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -221,6 +224,8 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   media_hash_blocklist: 'hashes of removed images; no user id',
   ai_spend: 'screening spend with no user id',
   banned_identities: 'keyed hashes kept on purpose after a suspended account is deleted',
+  person_merges: 'civic merge history; the admin column is cleared by its foreign key',
+  survey_counts: 'monthly tallies with no user id',
 };
 
 function testKeys(): KeyRing {
