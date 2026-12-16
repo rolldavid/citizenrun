@@ -1,0 +1,33 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes a committee's vote as "Do Pass" or "Do Pass,
+# Amendment <n>". A floor roll call reads "Third Reading" (final passage; a resolution's adoption;
+# the confirmation of the governor's appointees when the measure is an appointment message),
+# "Concurrence" or "Concurrence, Amendment <n>" (the Senate concurring in the House's amendments),
+# "Motion To Adopt" (a resolution or joint resolution adopted), "Agreed Bill List", and "Motion": on
+# a bill a motion in writing (to accept the governor's amendatory veto, to reconsider, to suspend a
+# rule); on appointment messages the motion in writing to confirm the compiled messages together.
+body: il-senate
+version: '2026.1'
+rules:
+  - id: il-senate-committee-do-pass
+    match: { question_pattern: '^Do Pass(, Amendment [0-9]+)?$' }
+    kind: committee
+  - id: il-senate-motion
+    match: { question: 'Motion', measure_types: [bill, resolution, joint_resolution, concurrent_resolution] }
+    kind: procedure
+  - id: il-senate-third-reading
+    match: { question: 'Third Reading', measure_types: [bill, resolution, joint_resolution, concurrent_resolution] }
+    kind: passage
+  - id: il-senate-concurrence
+    match: { question_pattern: '^Concurrence(, Amendment [0-9]+)?$' }
+    kind: passage
+  - id: il-senate-motion-to-adopt
+    match: { question: 'Motion To Adopt' }
+    kind: passage
+  - id: il-senate-agreed-list
+    match: { question: 'Agreed Bill List' }
+    kind: passage
+  - id: il-senate-appointments
+    match: { question_pattern: '^(Third Reading|Motion)$', measure_types: [other] }
+    kind: nomination
+default: unknown

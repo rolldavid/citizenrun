@@ -645,7 +645,7 @@
   stage_target: listed
   window_from: 2017-01-01
   minutes_url: null
-  official_hosts: [www.ilga.gov, ilga.gov]
+  official_hosts: [www.ilga.gov, ilga.gov, beta.ilga.gov]
   sort: 1410
 - key: il-senate
   name: Illinois Senate
@@ -663,7 +663,7 @@
   stage_target: listed
   window_from: 2017-01-01
   minutes_url: null
-  official_hosts: [www.ilga.gov, ilga.gov]
+  official_hosts: [www.ilga.gov, ilga.gov, beta.ilga.gov]
   sort: 1420
 - key: in-house
   name: Indiana House of Representatives
