@@ -4,9 +4,11 @@
 - state: SD
 - state: MT
 - state: ID
+- state: MI
 - state: NJ
 - state: AZ
 - state: WA
+- state: FL
 - state: IL
 - state: IN
 - state: OH
