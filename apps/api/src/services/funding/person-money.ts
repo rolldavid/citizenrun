@@ -224,6 +224,7 @@ function emptyPeriod(
     typeBreakdownRows: [],
     registrantTotal: null,
     individualsTotal: null,
+    platformTotals: [],
     sources: null,
     groups: [],
     ieNone: null,
@@ -315,6 +316,7 @@ async function coveredPeriod(
     typeBreakdownRows: lines.typeBreakdownRows,
     registrantTotal: lines.registrantTotal,
     individualsTotal: lines.individualsTotal,
+    platformTotals: [],
     sources: toMoneySources(sourceRows, input.scheme, ctx.log),
     groups: groupsOf(
       person.name,

@@ -379,6 +379,7 @@ export function moneyPeriod(over: Partial<MoneyPeriod> = {}): MoneyPeriod {
     typeBreakdownRows: [],
     registrantTotal: null,
     individualsTotal: null,
+    platformTotals: [],
     sources: null,
     groups: [],
     ieNone: null,

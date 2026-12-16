@@ -582,7 +582,7 @@ export const PersonRecordSchema = z
     personId: z.uuid(),
     coverage: PersonRecordCoverageSchema,
     coverageLine: RenderedLineSchema.nullable(),
-    minutesUrl: z.string().nullable(),
+    minutesUrl: HttpsUrlSchema.nullable(),
     bodies: z.array(RecordBodyViewSchema),
     topics: z.array(RecordTopicSchema),
     footers: LinesSchema,
