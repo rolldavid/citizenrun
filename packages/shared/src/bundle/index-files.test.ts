@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AiDonorsTotalSchema,
   AiLabelsTotalSchema,
   AiMonthTotalSchema,
   BundlePointerSchema,
@@ -63,5 +64,23 @@ describe('index files', () => {
     expect(AiLabelsTotalSchema.safeParse({ ...total, extra: 0 }).success).toBe(false);
     expect(AiLabelsTotalSchema.safeParse({ ...total, month: '2026-13' }).success).toBe(false);
     expect(AiLabelsTotalSchema.safeParse({ ...total, cap_micro_usd: 1.5 }).success).toBe(false);
+  });
+
+  it('the donors total', () => {
+    const total = {
+      month: '2026-12',
+      settled_micro_usd: 2_000,
+      reserved_micro_usd: 500,
+      cap_micro_usd: 10_000_000,
+      updated_at: AT,
+    };
+    expect(AiDonorsTotalSchema.safeParse(total).success).toBe(true);
+    expect(AiDonorsTotalSchema.safeParse({ ...total, settled_micro_usd: -1 }).success).toBe(false);
+    expect(AiDonorsTotalSchema.safeParse({ ...total, cap_micro_usd: 1.5 }).success).toBe(false);
+    expect(AiDonorsTotalSchema.safeParse({ ...total, extra: 0 }).success).toBe(false);
+    expect(AiDonorsTotalSchema.safeParse({ ...total, month: '2026-00' }).success).toBe(false);
+    expect(AiDonorsTotalSchema.safeParse({ ...total, cap_micro_usd: undefined }).success).toBe(
+      false,
+    );
   });
 });

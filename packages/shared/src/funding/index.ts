@@ -15,3 +15,4 @@ export * from './recompute.ts';
 export * from './topic-line.ts';
 export * from './identity-test.ts';
 export * from './basis-line.ts';
+export * from './category-shares.ts';

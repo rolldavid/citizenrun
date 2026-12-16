@@ -18,7 +18,15 @@ import {
   partition,
   testIdentity,
 } from './ci-timing/partition.ts';
-import { changedFiles, decide, findReusableRun, isScopedPath, scopeOf } from './ci-timing/plan.ts';
+import {
+  changedFiles,
+  decide,
+  findReusableRun,
+  imagesOf,
+  isImagePath,
+  isScopedPath,
+  scopeOf,
+} from './ci-timing/plan.ts';
 import type { PlanInput } from './ci-timing/plan.ts';
 import { isPlanRecord, isResultRecord } from './ci-timing/records.ts';
 import type { PlanRecord, ResultRecord } from './ci-timing/records.ts';
@@ -407,10 +415,12 @@ describe('the plan: scope by changed paths and reuse of a green run', () => {
   it('main, staging and production always run in full, and a push reuses a green run', () => {
     expect(decide({ ...base, event: 'push', branch: 'main' })).toMatchObject({
       scope: 'full',
+      images: 'run',
       mode: 'split',
     });
     expect(decide({ ...base, event: 'push', branch: 'staging', reuseRun: 77 })).toMatchObject({
       scope: 'full',
+      images: 'run',
       mode: 'reuse',
       reuse: '77',
     });
@@ -418,6 +428,117 @@ describe('the plan: scope by changed paths and reuse of a green run', () => {
       'split',
     );
     expect(decide({ ...base, event: 'push', branch: 'stage/x', reuseRun: 77 }).mode).toBe('split');
+  });
+
+  it('the server and image inputs are what the images job builds and runs from', () => {
+    for (const path of [
+      'apps/api/src/server.ts',
+      'apps/worker/src/main.ts',
+      'apps/worker/models/models.json',
+      'packages/db/migrations/0001.sql',
+      'packages/shared/src/brand.ts',
+      'packages/ai/src/y.ts',
+      'packages/cards/assets/fonts/a.woff2',
+      'docker/api.Dockerfile',
+      '.dockerignore',
+      'pnpm-lock.yaml',
+      'package.json',
+      'pnpm-workspace.yaml',
+      '.github/workflows/ci.yml',
+      '.github/actions/setup/action.yml',
+      'scripts/build-service.ts',
+      'scripts/fetch-models.ts',
+      'scripts/test-media.ts',
+    ]) {
+      expect(isImagePath(path), path).toBe(true);
+    }
+    for (const path of [
+      'apps/mobile/src/a.tsx',
+      'apps/mobile/package.json',
+      'pipeline/records/a.ts',
+      'data/states/ca.yaml',
+      'packages/rules/src/x.ts',
+      'docs/crawl-policy.md',
+      'README.md',
+      '.github/workflows/pipeline-records.yml',
+      '.github/workflows/nightly.yml',
+      'scripts/check-workflows.ts',
+      'scripts/ci-timing/plan.ts',
+      'apps/api-notes/x.md',
+      'docker-compose.yml',
+    ]) {
+      expect(isImagePath(path), path).toBe(false);
+    }
+    expect(imagesOf(['pipeline/a.ts', 'apps/mobile/src/b.tsx'])).toBe('skip');
+    expect(imagesOf(['pipeline/a.ts', 'apps/worker/src/b.ts'])).toBe('run');
+    expect(imagesOf([])).toBe('run');
+    expect(imagesOf(null)).toBe('run');
+  });
+
+  it('every repository file the image builds copy is an image input, except the web bundle', () => {
+    const sources: string[] = [];
+    for (const name of ['api', 'worker', 'backup']) {
+      const dockerfile = readFileSync(join(ROOT, `docker/${name}.Dockerfile`), 'utf8');
+      for (const line of dockerfile.split('\n')) {
+        const words = line.trim().split(/\s+/);
+        if (words[0] !== 'COPY') {
+          continue;
+        }
+        const paths = words.slice(1).filter((word) => !word.startsWith('--'));
+        for (const source of paths.slice(0, -1)) {
+          const path = source.replace(/^\/app\/?/, '');
+          if (path !== '' && path !== '.' && !path.split('/').includes('node_modules')) {
+            sources.push(path);
+          }
+        }
+      }
+    }
+    expect(sources).toContain('packages/cards/assets/fonts');
+    expect(sources).toContain('scripts/fetch-models.ts');
+    const outside = sources.filter(
+      (path) => path !== 'apps/mobile/dist' && !isImagePath(path) && !isImagePath(`${path}/x`),
+    );
+    expect(outside).toEqual([]);
+  });
+
+  it('a branch skips images unless it changes a server or image input', () => {
+    // A pipeline-only change: web, e2e and images are all skipped.
+    expect(
+      decide({ ...base, changed: ['pipeline/records/a.ts', 'data/states/ca.yaml'] }),
+    ).toMatchObject({ scope: 'scoped', images: 'skip', mode: 'split', reuse: '' });
+    // An app-only change runs web and e2e but not the server images.
+    expect(decide({ ...base, changed: ['apps/mobile/src/a.tsx'] })).toMatchObject({
+      scope: 'full',
+      images: 'skip',
+    });
+    // packages/ai is scoped for web and e2e, but the worker image bundles it.
+    expect(decide({ ...base, changed: ['packages/ai/src/y.ts'] })).toMatchObject({
+      scope: 'scoped',
+      images: 'run',
+    });
+    for (const path of ['apps/api/src/a.ts', 'pnpm-lock.yaml', '.github/workflows/ci.yml']) {
+      expect(decide({ ...base, changed: ['apps/mobile/src/a.tsx', path] }).images, path).toBe(
+        'run',
+      );
+    }
+    expect(decide({ ...base, changed: null }).images).toBe('run');
+    expect(decide({ ...base, changed: [] }).images).toBe('run');
+    expect(decide({ ...base, inputs: { ...base.inputs, full: true } }).images).toBe('run');
+    expect(decide({ ...base, event: 'pull_request', branch: '12/merge' }).images).toBe('skip');
+    expect(decide(base).reasons).toContain('images skipped: no server or image input changed');
+  });
+
+  it('main, staging, production and a scheduled run always build the images', () => {
+    for (const branch of ['main', 'staging', 'production']) {
+      for (const event of ['push', 'workflow_dispatch', 'schedule']) {
+        expect(decide({ ...base, event, branch }).images, `${event} ${branch}`).toBe('run');
+      }
+    }
+    expect(decide({ ...base, event: 'schedule', branch: 'stage/x' })).toMatchObject({
+      scope: 'full',
+      images: 'run',
+      mode: 'split',
+    });
   });
 
   it('lists the changed files of a rename on both sides', () => {
@@ -499,6 +620,18 @@ describe('the plan: scope by changed paths and reuse of a green run', () => {
     ]);
   });
 
+  it('never reuses a run that skipped only the images', async () => {
+    const found = await lookup({
+      'workflows/ci.yml/runs': { workflow_runs: [run(40)] },
+      'runs/40/jobs': jobs({ images: 'skipped' }),
+    });
+    expect(found.run).toBeNull();
+    expect(found.notes).toEqual([
+      'run 40: no green images',
+      'no earlier green full run of this commit',
+    ]);
+  });
+
   it('reuses nothing from another repository or commit, or when the lookup fails', async () => {
     const other = await lookup({
       'workflows/ci.yml/runs': {
@@ -523,7 +656,7 @@ describe('the ci verdict', () => {
   const needs = (results: Record<string, string>, outputs: Record<string, string> = {}) => ({
     plan: {
       result: results.plan ?? 'success',
-      outputs: { scope: 'full', reuse: '', mode: 'split', ...outputs },
+      outputs: { scope: 'full', images: 'run', reuse: '', mode: 'split', ...outputs },
     },
     ...Object.fromEntries(
       ['static', 'unit', 'integration', 'web', 'images', 'e2e', 'audit', 'secrets'].map((name) => [
@@ -537,16 +670,30 @@ describe('the ci verdict', () => {
     expect(verdict(needs({})).ok).toBe(true);
   });
 
-  it('a scoped run may skip web, images and e2e and nothing else', () => {
+  it('a scoped run may skip web and e2e, and images only when the plan said skip', () => {
     const skipped = { web: 'skipped', images: 'skipped', e2e: 'skipped' };
-    expect(verdict(needs(skipped, { scope: 'scoped' })).ok).toBe(true);
+    const pipelineOnly = verdict(needs(skipped, { scope: 'scoped', images: 'skip' }));
+    expect(pipelineOnly.ok).toBe(true);
+    expect(pipelineOnly.lines).toContain('images: skipped (no image input changed)');
     expect(verdict(needs(skipped)).errors).toEqual([
       'web: skipped',
       'images: skipped',
       'e2e: skipped',
     ]);
+    expect(verdict(needs(skipped, { scope: 'scoped' })).errors).toEqual(['images: skipped']);
     expect(verdict(needs({ unit: 'skipped' }, { scope: 'scoped' })).errors).toEqual([
       'unit: skipped',
+    ]);
+  });
+
+  it('an app-only run may skip images alone, and never on a missing images output', () => {
+    expect(verdict(needs({ images: 'skipped' }, { images: 'skip' })).ok).toBe(true);
+    expect(verdict(needs({ web: 'skipped' }, { images: 'skip' })).errors).toEqual(['web: skipped']);
+    const noOutput = needs({ images: 'skipped' });
+    Reflect.deleteProperty(noOutput.plan.outputs, 'images');
+    expect(verdict(noOutput).errors).toEqual(['images: skipped']);
+    expect(verdict(needs({ images: 'failure' }, { images: 'skip' })).errors).toEqual([
+      'images: failure',
     ]);
   });
 
@@ -679,6 +826,21 @@ describe('ci.yml', () => {
   it('passes the workflow rules, the token rule and the job-set rule', () => {
     expect(checkWorkflowText('.github/workflows/ci.yml', text)).toEqual([]);
     expect(checkCiJobs('.github/workflows/ci.yml', text)).toEqual([]);
+  });
+
+  it('runs images on the plan images output, and web and e2e on its scope', () => {
+    expect(workflow.jobs.plan?.outputs).toMatchObject({
+      scope: '${{ steps.plan.outputs.scope }}',
+      images: '${{ steps.plan.outputs.images }}',
+    });
+    expect(workflow.jobs.images?.if).toBe(
+      "needs.plan.outputs.reuse == '' && needs.plan.outputs.images == 'run'",
+    );
+    for (const name of ['web', 'e2e']) {
+      expect(workflow.jobs[name]?.if, name).toBe(
+        "needs.plan.outputs.reuse == '' && needs.plan.outputs.scope == 'full'",
+      );
+    }
   });
 
   it('runs the suites through their package scripts, with one shard per matrix entry', () => {

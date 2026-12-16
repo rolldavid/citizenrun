@@ -1,0 +1,257 @@
+# DATA-funding-donor-categories (D-946): every category of the givers that the app may show.
+# Industries are the 20 sectors of the 2022 North American Industry Classification System and the
+# subsectors chosen by the dollars the draft rules measured; a contributor in a subsector counts in
+# the subsector and never also in its sector. Interest groups rest on NAICS 8133 and 8139 codes and on
+# the FEC's committee type, designation and organisation type codes. The two statuses rest on the
+# occupation a filer reports. Each name is its source's title in sentence case; each basis quote is
+# grounded by `money-categories --check`.
+scheme_version: '2026-12'
+published_on: '2026-12-15'
+sources: [census-naics-2022, fec-committee-types, fec-indiv]
+
+categories:
+  - code: naics-11
+    kind: industry
+    name: Agriculture, forestry, fishing and hunting
+    sort: 10
+    basis:
+      { source: census-naics-2022, code: '11', quote: 'Agriculture, Forestry, Fishing and Hunting' }
+  - code: naics-21
+    kind: industry
+    name: Mining, quarrying, and oil and gas extraction
+    sort: 20
+    basis:
+      {
+        source: census-naics-2022,
+        code: '21',
+        quote: 'Mining, Quarrying, and Oil and Gas Extraction',
+      }
+  - code: naics-211
+    kind: industry
+    name: Oil and gas extraction
+    sort: 30
+    basis: { source: census-naics-2022, code: '211', quote: 'Oil and Gas Extraction' }
+  - code: naics-22
+    kind: industry
+    name: Utilities
+    sort: 40
+    basis: { source: census-naics-2022, code: '22', quote: 'Utilities' }
+  - code: naics-23
+    kind: industry
+    name: Construction
+    sort: 50
+    basis: { source: census-naics-2022, code: '23', quote: 'Construction' }
+  - code: naics-31-33
+    kind: industry
+    name: Manufacturing
+    sort: 60
+    basis: { source: census-naics-2022, code: '31-33', quote: 'Manufacturing' }
+  - code: naics-42
+    kind: industry
+    name: Wholesale trade
+    sort: 70
+    basis: { source: census-naics-2022, code: '42', quote: 'Wholesale Trade' }
+  - code: naics-44-45
+    kind: industry
+    name: Retail trade
+    sort: 80
+    basis: { source: census-naics-2022, code: '44-45', quote: 'Retail Trade' }
+  - code: naics-48-49
+    kind: industry
+    name: Transportation and warehousing
+    sort: 90
+    basis: { source: census-naics-2022, code: '48-49', quote: 'Transportation and Warehousing' }
+  - code: naics-51
+    kind: industry
+    name: Information
+    sort: 100
+    basis: { source: census-naics-2022, code: '51', quote: 'Information' }
+  - code: naics-52
+    kind: industry
+    name: Finance and insurance
+    sort: 110
+    basis: { source: census-naics-2022, code: '52', quote: 'Finance and Insurance' }
+  - code: naics-524
+    kind: industry
+    name: Insurance carriers and related activities
+    sort: 120
+    basis:
+      { source: census-naics-2022, code: '524', quote: 'Insurance Carriers and Related Activities' }
+  - code: naics-53
+    kind: industry
+    name: Real estate and rental and leasing
+    sort: 130
+    basis: { source: census-naics-2022, code: '53', quote: 'Real Estate and Rental and Leasing' }
+  - code: naics-54
+    kind: industry
+    name: Professional, scientific, and technical services
+    sort: 140
+    basis:
+      {
+        source: census-naics-2022,
+        code: '54',
+        quote: 'Professional, Scientific, and Technical Services',
+      }
+  - code: naics-5411
+    kind: industry
+    name: Legal services
+    sort: 150
+    basis: { source: census-naics-2022, code: '5411', quote: 'Legal Services' }
+  - code: naics-55
+    kind: industry
+    name: Management of companies and enterprises
+    sort: 160
+    basis:
+      { source: census-naics-2022, code: '55', quote: 'Management of Companies and Enterprises' }
+  - code: naics-56
+    kind: industry
+    name: Administrative and support and waste management and remediation services
+    sort: 170
+    basis:
+      {
+        source: census-naics-2022,
+        code: '56',
+        quote: 'Administrative and Support and Waste Management and Remediation Services',
+      }
+  - code: naics-61
+    kind: industry
+    name: Educational services
+    sort: 180
+    basis: { source: census-naics-2022, code: '61', quote: 'Educational Services' }
+  - code: naics-6111
+    kind: industry
+    name: Elementary and secondary schools
+    sort: 190
+    basis: { source: census-naics-2022, code: '6111', quote: 'Elementary and Secondary Schools' }
+  - code: naics-62
+    kind: industry
+    name: Health care and social assistance
+    sort: 200
+    basis: { source: census-naics-2022, code: '62', quote: 'Health Care and Social Assistance' }
+  - code: naics-622
+    kind: industry
+    name: Hospitals
+    sort: 210
+    basis: { source: census-naics-2022, code: '622', quote: 'Hospitals' }
+  - code: naics-71
+    kind: industry
+    name: Arts, entertainment, and recreation
+    sort: 220
+    basis: { source: census-naics-2022, code: '71', quote: 'Arts, Entertainment, and Recreation' }
+  - code: naics-72
+    kind: industry
+    name: Accommodation and food services
+    sort: 230
+    basis: { source: census-naics-2022, code: '72', quote: 'Accommodation and Food Services' }
+  - code: naics-81
+    kind: industry
+    name: Other services (except public administration)
+    sort: 240
+    basis:
+      {
+        source: census-naics-2022,
+        code: '81',
+        quote: 'Other Services (except Public Administration)',
+      }
+  - code: naics-92
+    kind: industry
+    name: Public administration
+    sort: 250
+    basis: { source: census-naics-2022, code: '92', quote: 'Public Administration' }
+
+  - code: ig-labor
+    kind: interest_group
+    name: Labor unions and similar labor organizations
+    sort: 260
+    basis:
+      {
+        source: census-naics-2022,
+        code: '813930',
+        quote: 'Labor Unions and Similar Labor Organizations',
+      }
+  - code: ig-business-assoc
+    kind: interest_group
+    name: Business associations
+    sort: 270
+    basis: { source: census-naics-2022, code: '813910', quote: 'Business Associations' }
+  - code: ig-professional-assoc
+    kind: interest_group
+    name: Professional organizations
+    sort: 280
+    basis: { source: census-naics-2022, code: '813920', quote: 'Professional Organizations' }
+  - code: ig-advocacy
+    kind: interest_group
+    name: Social advocacy organizations
+    sort: 290
+    basis: { source: census-naics-2022, code: '8133', quote: 'Social Advocacy Organizations' }
+  - code: ig-political
+    kind: interest_group
+    name: Political organizations
+    sort: 300
+    basis: { source: census-naics-2022, code: '813940', quote: 'Political Organizations' }
+  - code: ig-party
+    kind: interest_group
+    name: Party committees
+    sort: 310
+    basis:
+      {
+        source: fec-committee-types,
+        code: 'X, Y, Z',
+        quote: 'Party committees that have existed for at least six months',
+      }
+  - code: ig-candidate
+    kind: interest_group
+    name: Campaign committees
+    sort: 320
+    basis:
+      {
+        source: fec-committee-types,
+        code: 'H, S, P; designations P, A',
+        quote: 'Campaign committees for presidential, house, and senate candidates',
+        url: 'https://www.fec.gov/campaign-finance-data/committee-master-file-description/',
+      }
+  - code: ig-leadership-pac
+    kind: interest_group
+    name: Leadership PAC
+    sort: 330
+    basis:
+      {
+        source: fec-committee-types,
+        code: 'D',
+        quote: 'D = Leadership PAC',
+        url: 'https://www.fec.gov/campaign-finance-data/committee-master-file-description/',
+      }
+  - code: ig-nonconnected
+    kind: interest_group
+    name: Political action committees
+    sort: 340
+    basis:
+      {
+        source: fec-committee-types,
+        code: 'N, Q, O, U, V, W',
+        quote: 'Federal political action committees',
+        url: 'https://www.fec.gov/campaign-finance-data/committee-master-file-description/',
+      }
+
+  - code: st-retired
+    kind: status
+    name: Retired
+    sort: 350
+    basis:
+      {
+        source: fec-indiv,
+        code: 'RETIRED',
+        quote: '"Occupation" means the principal job title or position of an individual.',
+        url: 'https://www.fec.gov/resources/cms-content/documents/policy-guidance/fecfrm3i.pdf',
+      }
+  - code: st-not-employed
+    kind: status
+    name: Not employed
+    sort: 360
+    basis:
+      {
+        source: fec-indiv,
+        code: 'NOT EMPLOYED',
+        quote: '"Occupation" means the principal job title or position of an individual.',
+        url: 'https://www.fec.gov/resources/cms-content/documents/policy-guidance/fecfrm3i.pdf',
+      }

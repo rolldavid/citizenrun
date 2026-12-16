@@ -3,8 +3,13 @@
 # IL COMPTROLLER and WA STATE AUDITOR meet that rule but have no entry: the state's one office of their type is another
 # office (the Treasurer, the lieutenant governor). A string that a local contest rule of data/local-contests.yaml matches
 # has no entry either.
+- { state: AK, office: GOVERNOR, office_type_id: governor }
+- { state: AK, office: RETENTION COURT OF APPEALS, office_type_id: state-appellate-judge }
+- { state: AK, office: RETENTION SUPREME COURT, office_type_id: state-appellate-judge }
 - { state: AK, office: STATE HOUSE, office_type_id: state-house }
 - { state: AK, office: STATE SENATE, office_type_id: state-senate }
+- { state: AK, office: US HOUSE, office_type_id: us-house }
+- { state: AK, office: US SENATE, office_type_id: us-senate }
 - {
     state: AL,
     office: ASSOCIATE JUSTICE OF THE SUPREME COURT,
@@ -48,8 +53,21 @@
 - { state: DC, office: DELEGATE TO THE HOUSE OF REPRESENTATIVES, office_type_id: us-house }
 - { state: DE, office: STATE HOUSE, office_type_id: state-house }
 - { state: DE, office: STATE SENATE, office_type_id: state-senate }
+- { state: FL, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: FL, office: CHIEF FINANCIAL OFFICER, office_type_id: state-treasurer }
+- { state: FL, office: CIRCUIT JUDGE, office_type_id: trial-judge }
+- { state: FL, office: COMMISSIONER OF AGRICULTURE, office_type_id: statewide-executive-other }
+- { state: FL, office: COUNTY COMMISSIONER, office_type_id: county-commission }
+- { state: FL, office: COUNTY COUNCIL, office_type_id: county-commission }
+- { state: FL, office: COUNTY COURT JUDGE, office_type_id: trial-judge }
+- { state: FL, office: GOVERNOR, office_type_id: governor }
+- { state: FL, office: SCHOOL BOARD, office_type_id: school-board }
+- { state: FL, office: STATE ATTORNEY, office_type_id: district-attorney }
 - { state: FL, office: STATE HOUSE, office_type_id: state-house }
 - { state: FL, office: STATE SENATE, office_type_id: state-senate }
+- { state: FL, office: SUPERVISOR OF ELECTIONS, office_type_id: county-clerk }
+- { state: FL, office: US HOUSE, office_type_id: us-house }
+- { state: FL, office: US SENATE, office_type_id: us-senate }
 - { state: GA, office: ATTORNEY GENERAL, office_type_id: attorney-general }
 - { state: GA, office: COMMISSIONER OF AGRICULTURE, office_type_id: statewide-executive-other }
 - { state: GA, office: COMMISSIONER OF INSURANCE, office_type_id: insurance-commissioner }
@@ -81,8 +99,16 @@
 - { state: IL, office: STATE SENATE, office_type_id: state-senate }
 - { state: IN, office: STATE HOUSE, office_type_id: state-house }
 - { state: IN, office: STATE SENATE, office_type_id: state-senate }
+- { state: KS, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: KS, office: DISTRICT ATTORNEY, office_type_id: district-attorney }
+- { state: KS, office: DISTRICT COURT JUDGE, office_type_id: trial-judge }
+- { state: KS, office: DISTRICT MAGISTRATE JUDGE, office_type_id: trial-judge }
+- { state: KS, office: GOVERNOR, office_type_id: governor }
+- { state: KS, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
 - { state: KS, office: STATE HOUSE, office_type_id: state-house }
 - { state: KS, office: STATE SENATE, office_type_id: state-senate }
+- { state: KS, office: US HOUSE, office_type_id: us-house }
+- { state: KS, office: US SENATE, office_type_id: us-senate }
 - { state: KY, office: CIRCUIT COURT CLERK, office_type_id: county-row-other }
 - { state: KY, office: CIRCUIT JUDGE, office_type_id: trial-judge }
 - { state: KY, office: "COMMONWEALTH'S ATTORNEY", office_type_id: district-attorney }
@@ -110,6 +136,7 @@
 - { state: ME, office: GOVERNOR, office_type_id: governor }
 - { state: ME, office: STATE HOUSE, office_type_id: state-house }
 - { state: ME, office: STATE SENATE, office_type_id: state-senate }
+- { state: MI, office: JUSTICE OF THE SUPREME COURT, office_type_id: state-appellate-judge }
 - { state: MI, office: STATE HOUSE, office_type_id: state-house }
 - { state: MN, office: ASSOCIATE JUSTICE - SUPREME COURT, office_type_id: state-appellate-judge }
 - { state: MN, office: ASSOCIATE JUSTICE - SUPREME COURT 3, office_type_id: state-appellate-judge }
@@ -154,8 +181,28 @@
 - { state: NC, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
 - { state: NC, office: STATE HOUSE, office_type_id: state-house }
 - { state: NC, office: STATE SENATE, office_type_id: state-senate }
+- { state: ND, office: COUNCIL MEMBER, office_type_id: city-council }
+- { state: ND, office: COUNTY AUDITOR, office_type_id: county-clerk }
+- { state: ND, office: COUNTY COMMISSIONER, office_type_id: county-commission }
+- { state: ND, office: COUNTY RECORDER, office_type_id: county-row-other }
+- { state: ND, office: COUNTY SHERIFF, office_type_id: sheriff }
+- { state: ND, office: COUNTY TREASURER, office_type_id: county-treasurer }
+- { state: ND, office: GOVERNOR AND LIEUTENANT GOVERNOR, office_type_id: governor }
+- { state: ND, office: INSURANCE COMMISSIONER, office_type_id: insurance-commissioner }
+- { state: ND, office: JUDGE OF THE DISTRICT COURT, office_type_id: trial-judge }
+- { state: ND, office: PUBLIC SERVICE COMMISSIONER, office_type_id: utility-commission }
+- {
+    state: ND,
+    office: SOIL CONSERVATION DISTRICT SUPERVISOR,
+    office_type_id: soil-water-conservation-board,
+  }
+- { state: ND, office: STATE AUDITOR, office_type_id: statewide-executive-other }
 - { state: ND, office: STATE HOUSE, office_type_id: state-house }
 - { state: ND, office: STATE SENATE, office_type_id: state-senate }
+- { state: ND, office: STATE TREASURER, office_type_id: state-treasurer }
+- { state: ND, office: SUPERINTENDENT OF PUBLIC INSTRUCTION, office_type_id: state-education-board }
+- { state: ND, office: US HOUSE, office_type_id: us-house }
+- { state: ND, office: US SENATE, office_type_id: us-senate }
 - { state: NE, office: ATTORNEY GENERAL, office_type_id: attorney-general }
 - { state: NE, office: AUDITOR OF PUBLIC ACCOUNTS, office_type_id: statewide-executive-other }
 - { state: NE, office: GOVERNOR, office_type_id: governor }
@@ -205,8 +252,29 @@
 - { state: OH, office: STATE HOUSE, office_type_id: state-house }
 - { state: OH, office: STATE SENATE, office_type_id: state-senate }
 - { state: OH, office: TREASURER OF STATE, office_type_id: state-treasurer }
+- { state: OK, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: OK, office: CITY COUNCIL MEMBER, office_type_id: city-council }
+- { state: OK, office: COMMISSIONER OF LABOR, office_type_id: labor-commissioner }
+- { state: OK, office: COUNCILMEMBER, office_type_id: city-council }
+- { state: OK, office: COUNTY ASSESSOR, office_type_id: county-assessor }
+- { state: OK, office: COUNTY CLERK, office_type_id: county-clerk }
+- { state: OK, office: COUNTY COMMISSIONER, office_type_id: county-commission }
+- { state: OK, office: COUNTY COURT CLERK, office_type_id: county-row-other }
+- { state: OK, office: COUNTY SHERIFF, office_type_id: sheriff }
+- { state: OK, office: COUNTY TREASURER, office_type_id: county-treasurer }
+- { state: OK, office: COURT OF CIVIL APPEALS, office_type_id: state-appellate-judge }
+- { state: OK, office: COURT OF CRIMINAL APPEALS, office_type_id: state-appellate-judge }
+- { state: OK, office: DISTRICT ATTORNEY, office_type_id: district-attorney }
+- { state: OK, office: DISTRICT JUDGE, office_type_id: trial-judge }
+- { state: OK, office: GOVERNOR, office_type_id: governor }
+- { state: OK, office: LIEUTENANT GOVERNOR, office_type_id: statewide-executive-other }
 - { state: OK, office: STATE HOUSE, office_type_id: state-house }
 - { state: OK, office: STATE SENATE, office_type_id: state-senate }
+- { state: OK, office: STATE TREASURER, office_type_id: state-treasurer }
+- { state: OK, office: SUPERINTENDENT OF PUBLIC INSTRUCTION, office_type_id: state-education-board }
+- { state: OK, office: SUPREME COURT, office_type_id: state-appellate-judge }
+- { state: OK, office: US HOUSE, office_type_id: us-house }
+- { state: OK, office: US SENATE, office_type_id: us-senate }
 - { state: OR, office: ATTORNEY GENERAL, office_type_id: attorney-general }
 - {
     state: OR,

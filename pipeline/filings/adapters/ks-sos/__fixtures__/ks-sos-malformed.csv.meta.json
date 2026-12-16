@@ -1,0 +1,11 @@
+{
+  "url": "https://sos.ks.gov/elections/elections_upcoming_candidate.aspx",
+  "fetchedAt": "2026-12-15T20:28:05.521Z",
+  "sha256": "5a27850e2025eefb72b3cc9001b5bc774d9fffd2fc8f88c0de3e7f3a5da175cc",
+  "contentType": "text/csv",
+  "originalSha256": "48faf330ae59c98c03a34c82161856c161d67d977e391dfb5d520be56711aee4",
+  "transformations": [
+    "the original is ks-sos-2026-12-15.csv",
+    "header Office renamed to Contest"
+  ]
+}

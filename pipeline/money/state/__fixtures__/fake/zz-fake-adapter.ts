@@ -60,11 +60,24 @@ export function fakeRepo(): string {
   return root;
 }
 
+/** A fixture row; the classifier's two fields may be left out. */
+export type FakeContributionRow = Omit<StateContributionRow, 'industryKey' | 'contributorsCapped'> &
+  Partial<Pick<StateContributionRow, 'industryKey' | 'contributorsCapped'>>;
+
 export type FakeAdapterData = {
   filers: StateFiler[];
-  contributions: StateContributionRow[];
+  contributions: FakeContributionRow[];
   spending: StateSpendingRow[] | null;
 };
+
+/** Fixture rows with the classifier's two fields filled where left out: none, and no count. */
+export function asContributionRows(rows: readonly FakeContributionRow[]): StateContributionRow[] {
+  return rows.map((row) => ({
+    ...row,
+    industryKey: row.industryKey ?? null,
+    contributorsCapped: row.contributorsCapped ?? null,
+  }));
+}
 
 /** `adapter/zz-<st>.json`: the fixture filers, contributions and spending of one state. */
 export function fakeAdapterData(state: 'ZZ' | 'LA' | 'ZX'): FakeAdapterData {
@@ -137,6 +150,8 @@ export function makeFakeEntry(
     create() {
       const filers = new Map(data.filers.map((filer) => [filer.filerId, filer]));
       let rowsRead = 0;
+      // An individual's total with a code counts as the rules' cents, one with none as none.
+      const categoryCents = { rule: 0, model: 0, none: 0 };
       const adapter: StateMoneyAdapter & { report(): AdapterReport } = {
         id: 'wa-pdc',
         state,
@@ -149,7 +164,12 @@ export function makeFakeEntry(
           for (const row of data.contributions) {
             if (inWindow(window, filers.get(row.filerId), row.filerId, row.date)) {
               rowsRead += 1;
-              yield row;
+              const [full] = asContributionRows([row]);
+              if (full !== undefined && merged.classes[full.contributorClass] === 'individual') {
+                if (full.industryKey === null) categoryCents.none += full.amountCents;
+                else categoryCents.rule += full.amountCents;
+              }
+              if (full !== undefined) yield full;
             }
           }
         },
@@ -159,6 +179,7 @@ export function makeFakeEntry(
           requests: 0,
           duplicatesRemoved: 0,
           rowsDropped: [],
+          categoryCents: { ...categoryCents },
         }),
       };
       const spending = data.spending;

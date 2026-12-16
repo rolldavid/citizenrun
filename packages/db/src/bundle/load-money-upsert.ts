@@ -246,6 +246,7 @@ function specs(c: MoneyUpsertContext): Partial<Record<MoneyKindFileName, UpsertS
         bool('totals_as_filed'),
         text('state_site_url'),
         instant('checked_at'),
+        json('category_split'),
       ],
       from: fromStaged(b, 'money_scopes'),
     },
@@ -500,6 +501,51 @@ function specs(c: MoneyUpsertContext): Partial<Record<MoneyKindFileName, UpsertS
       from: sql`staging.money_records_rows s left join pm on pm.key = s.data ->> 'person_key'
                 where s.bundle_id = ${b}::uuid and s.file = 'state_lobbying_rows' and s.part = ''`,
     },
+    money_category_breakdowns: {
+      table: 'money_category_breakdowns',
+      conflict: ['id'],
+      with: personMap(c.persons),
+      columns: [
+        ...idAndKey,
+        text('scope'),
+        int('cycle'),
+        text('subject_kind'),
+        fixed('person_id', sql`pm.id`),
+        fixed('entity_id', ENTITY_ID),
+        text('givers'),
+        text('withheld'),
+        big('base_cents'),
+        // Written as filed: the gate checked the scheme's order, and the loader never re-sorts.
+        fixed('lines', sql`s.data -> 'lines'`),
+        big('smaller_cents'),
+        // A fact column with no default (12a 1.1): written from the row.
+        bool('smaller_includes_not_classified'),
+        big('not_classified_cents'),
+        text('agreement'),
+        big('second_source_cents'),
+        text('scheme_version'),
+        text('source_url'),
+        instant('checked_at'),
+      ],
+      // A committee row names no person: the person map is joined only where a key is set.
+      from: sql`staging.money_records_rows s left join pm on pm.key = s.data ->> 'person_key'
+                where s.bundle_id = ${b}::uuid and s.file = 'money_category_breakdowns' and s.part = ''`,
+    },
+    donor_categories: {
+      table: 'donor_categories',
+      conflict: ['code'],
+      columns: [
+        text('code'),
+        text('kind'),
+        text('name'),
+        int('sort'),
+        text('basis_source'),
+        text('basis_code'),
+        text('basis_url'),
+        text('scheme_version'),
+      ],
+      from: fromStaged(b, 'donor_categories'),
+    },
     label_changes: {
       table: 'label_changes',
       conflict: ['id'],
@@ -537,7 +583,28 @@ const DELETE_FIRST: Readonly<Partial<Record<MoneyKindFileName, SQL>>> = {
   entity_topic_links: sql`t.source_key`,
   issue_money_lists: sql`t.source_key`,
   state_lobbying_rows: sql`t.source_key`,
+  money_category_breakdowns: sql`t.source_key`,
 };
+
+/**
+ * The donor categories, after the breakdowns are replaced (T-donor_categories): the codes the
+ * file no longer has deleted, a live code whose sort changes parked on a negative sort so no two
+ * codes meet on donor_categories_sort_key mid-statement, then the upsert by code. Returns the
+ * number of codes deleted.
+ */
+async function replaceCategories(tx: Tx, bundleId: string): Promise<number> {
+  const gone = await countOf(
+    tx,
+    sql`delete from donor_categories t where ${notStaged(bundleId, 'donor_categories', sql`t.code`)}`,
+  );
+  await tx.execute(
+    sql`update donor_categories t set sort = -1 - t.sort
+        from staging.money_records_rows s
+        where s.bundle_id = ${bundleId}::uuid and s.file = 'donor_categories' and s.part = ''
+          and s.source_key = t.code and (s.data ->> 'sort')::int <> t.sort`,
+  );
+  return gone;
+}
 
 /** The donor names of every staged entity: the pairs the file no longer has deleted, the staged pairs inserted. */
 async function upsertNames(tx: Tx, c: MoneyUpsertContext): Promise<UpsertCounts[string]> {
@@ -583,7 +650,8 @@ async function upsertNames(tx: Tx, c: MoneyUpsertContext): Promise<UpsertCounts[
 }
 
 /**
- * Step 6: every listed file's table, in MONEY_KIND_FILES order. Groups and entities are retired,
+ * Step 6: every listed file's table, in MONEY_KIND_FILES order but for the category breakdowns,
+ * which go before the donor categories their lines name. Groups and entities are retired,
  * never deleted, and un-retired when they return; the other tables delete the rows the file no
  * longer has before their upsert, so a secondary unique key never meets a row the same
  * transaction deletes; receipts are deleted only within the scopes the bundle lists; the change
@@ -608,6 +676,9 @@ export async function applyMoneyUpsert(tx: Tx, c: MoneyUpsertContext): Promise<U
     'entity_topic_links',
     'issue_money_lists',
     'state_lobbying_rows',
+    // The breakdowns are replaced before the categories whose codes their lines name (D-946).
+    'money_category_breakdowns',
+    'donor_categories',
     'label_changes',
   ] as const satisfies readonly MoneyKindFileName[]) {
     if (!c.files.has(file)) {
@@ -622,7 +693,7 @@ export async function applyMoneyUpsert(tx: Tx, c: MoneyUpsertContext): Promise<U
       continue;
     }
     const table = ident(spec.table);
-    let retired = 0;
+    let retired = file === 'donor_categories' ? await replaceCategories(tx, c.bundleId) : 0;
     const key = DELETE_FIRST[file];
     if (key !== undefined) {
       retired += await countOf(

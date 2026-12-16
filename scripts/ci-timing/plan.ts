@@ -1,9 +1,10 @@
-// The first job of ci.yml: what this run has to do (D-1038, D-1039).
+// The first job of ci.yml: what this run has to do (D-1038, D-1039, D-1041).
 //   node scripts/ci-timing/plan.ts
 // Reads the event from the environment (EVENT_NAME, REF_NAME, SHA, REPOSITORY, RUN_ID, API_URL,
 // GH_TOKEN, PR_BASE_SHA, INPUT_FULL, INPUT_SPLIT, INPUT_PARITY) and writes to GITHUB_OUTPUT:
 //   scope   full, or scoped when a branch other than main, staging or production changes only
-//           paths that cannot reach the app (D-1039): web, images and e2e are then skipped;
+//           paths that cannot reach the app (D-1039): web and e2e are then skipped;
+//   images  run, or skip when such a branch changes no server or image input (D-1041 item 2);
 //   reuse   the id of an earlier green full run of this commit, for a push of main, staging or
 //           production (D-1038, D-998); the test jobs are then skipped and that verdict stands;
 //   mode    split, unsplit (dispatch input split=false), parity (dispatch input parity=true:
@@ -14,10 +15,19 @@ import { appendFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export type Scope = 'full' | 'scoped';
+export type Images = 'run' | 'skip';
 export type PlanMode = 'split' | 'unsplit' | 'parity' | 'reuse';
 
 /** Branches whose every push runs the full suite (D-1039). */
 export const FULL_BRANCHES: readonly string[] = ['main', 'staging', 'production'];
+
+/** A scheduled run tests the default branch in full, whatever its ref says (D-1039, D-1041). */
+const FULL_EVENTS: readonly string[] = ['schedule'];
+
+/** True when this run tests everything: a push of main, staging or production, or a schedule. */
+function isFullRun(event: string, branch: string): boolean {
+  return FULL_BRANCHES.includes(branch) || FULL_EVENTS.includes(event);
+}
 
 /** Prefixes a scoped change may touch: the data side and the documents (D-1039). */
 export const SCOPED_PREFIXES: readonly string[] = [
@@ -48,6 +58,48 @@ export function scopeOf(changed: readonly string[] | null): Scope {
   return changed.every(isScopedPath) ? 'scoped' : 'full';
 }
 
+/**
+ * What the images job builds and runs from (D-1041 item 2): the server packages, the packages
+ * whose files the images copy (packages/cards' fonts), the image definitions, the install
+ * inputs, and the job itself. apps/mobile is left out: the API image serves the web build, but
+ * the web job builds that same bundle, and every push of main runs images.
+ */
+export const IMAGE_PREFIXES: readonly string[] = [
+  'apps/api/',
+  'apps/worker/',
+  'packages/db/',
+  'packages/shared/',
+  'packages/ai/',
+  'packages/cards/',
+  'docker/',
+  '.github/actions/',
+];
+
+/** Single files the images job reads: the root package files, the build context and its scripts. */
+export const IMAGE_FILES: readonly string[] = [
+  '.github/workflows/ci.yml',
+  'package.json',
+  'pnpm-lock.yaml',
+  'pnpm-workspace.yaml',
+  '.dockerignore',
+  'scripts/build-service.ts',
+  'scripts/fetch-models.ts',
+  'scripts/test-media.ts',
+];
+
+/** True when a changed path can change what the images job builds or runs. */
+export function isImagePath(path: string): boolean {
+  return IMAGE_FILES.includes(path) || IMAGE_PREFIXES.some((prefix) => path.startsWith(prefix));
+}
+
+/** Skip only when there is at least one change and none of them is an image input. */
+export function imagesOf(changed: readonly string[] | null): Images {
+  if (changed === null || changed.length === 0) {
+    return 'run';
+  }
+  return changed.some(isImagePath) ? 'run' : 'skip';
+}
+
 export type PlanInput = {
   readonly event: string;
   readonly branch: string;
@@ -60,6 +112,7 @@ export type PlanInput = {
 
 export type PlanOutput = {
   readonly scope: Scope;
+  readonly images: Images;
   readonly mode: PlanMode;
   readonly reuse: string;
   readonly reasons: string[];
@@ -68,7 +121,10 @@ export type PlanOutput = {
 export function decide(input: PlanInput): PlanOutput {
   const reasons: string[] = [];
   let scope: Scope = 'full';
-  if (FULL_BRANCHES.includes(input.branch)) {
+  let images: Images = 'run';
+  if (FULL_EVENTS.includes(input.event)) {
+    reasons.push(`a ${input.event} run always runs the full suite`);
+  } else if (FULL_BRANCHES.includes(input.branch)) {
     reasons.push(`${input.branch} always runs the full suite`);
   } else if (input.inputs.full) {
     reasons.push('the dispatch asked for the full suite');
@@ -84,14 +140,23 @@ export function decide(input: PlanInput): PlanOutput {
           ? 'no changed file against main'
           : `app-reaching change: ${outside.slice(0, 5).join(', ')}`,
     );
+    images = imagesOf(input.changed);
+    const touched = input.changed.filter(isImagePath);
+    reasons.push(
+      images === 'skip'
+        ? 'images skipped: no server or image input changed'
+        : input.changed.length === 0
+          ? 'images run: no changed file against main'
+          : `images run: ${touched.slice(0, 5).join(', ')}`,
+    );
   }
   const reusable = input.event === 'push' && FULL_BRANCHES.includes(input.branch);
   if (reusable && input.reuseRun !== null) {
     reasons.push(`run ${String(input.reuseRun)} already passed in full on this commit`);
-    return { scope: 'full', mode: 'reuse', reuse: String(input.reuseRun), reasons };
+    return { scope: 'full', images: 'run', mode: 'reuse', reuse: String(input.reuseRun), reasons };
   }
   const mode: PlanMode = input.inputs.parity ? 'parity' : input.inputs.split ? 'split' : 'unsplit';
-  return { scope, mode, reuse: '', reasons };
+  return { scope, images, mode, reuse: '', reasons };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -283,7 +348,7 @@ async function main(env: NodeJS.ProcessEnv): Promise<number> {
     parity: truthy(env.INPUT_PARITY),
   };
   let changed: string[] | null = null;
-  if (!FULL_BRANCHES.includes(branch) && !inputs.full) {
+  if (!isFullRun(event, branch) && !inputs.full) {
     const base = event === 'pull_request' ? (env.PR_BASE_SHA ?? '') : 'origin/main';
     changed = base === '' ? null : changedFiles(base);
   }
@@ -305,11 +370,14 @@ async function main(env: NodeJS.ProcessEnv): Promise<number> {
     console.log(`plan: ${line}`);
   }
   console.log(
-    `plan: scope ${plan.scope}, mode ${plan.mode}${plan.reuse === '' ? '' : `, reuse run ${plan.reuse}`}`,
+    `plan: scope ${plan.scope}, images ${plan.images}, mode ${plan.mode}${plan.reuse === '' ? '' : `, reuse run ${plan.reuse}`}`,
   );
   const output = env.GITHUB_OUTPUT;
   if (output !== undefined && output !== '') {
-    appendFileSync(output, `scope=${plan.scope}\nmode=${plan.mode}\nreuse=${plan.reuse}\n`);
+    appendFileSync(
+      output,
+      `scope=${plan.scope}\nimages=${plan.images}\nmode=${plan.mode}\nreuse=${plan.reuse}\n`,
+    );
   }
   return 0;
 }

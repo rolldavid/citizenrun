@@ -79,6 +79,24 @@
   retrieved_on: 2026-12-08
   label_field: NAME
   format: geojson
+- key: fl-miami-commission-districts
+  place_geoid: '1245000'
+  url: https://gis.miami.gov/gis/rest/services/Maps/CommissionerDistricts/MapServer/0/query?where=1%3D1&outFields=COMDISTID&f=geojson
+  publisher: City of Miami
+  licence_text: No licence is stated on the layer or its map service; the City of Miami serves it on its own map server (gis.miami.gov, Maps/CommissionerDistricts, layer "Commission Districts"), whose copyright line reads "© 2024 City of Miami, Department of Innovation and Technology, GIS Team".
+  retrieved_on: 2026-12-15
+  label_field: COMDISTID
+  label_prefix: 'District '
+  format: geojson
+- key: fl-tampa-council-districts
+  place_geoid: '1271000'
+  url: https://arcgis.tampagov.net/arcgis/rest/services/ElectionAdministration/CityCouncilDistrict/MapServer/0/query?where=1%3D1&outFields=DISTRICTID&f=geojson
+  publisher: City of Tampa
+  licence_text: No licence is stated on the layer or its map service; the City of Tampa serves it on its own map server (arcgis.tampagov.net, ElectionAdministration/CityCouncilDistrict, layer "City Council Districts"), described as "City Council District boundaries. Updated as needed" with the copyright line "Tampa GIS".
+  retrieved_on: 2026-12-15
+  label_field: DISTRICTID
+  label_prefix: 'District '
+  format: geojson
 - key: ga-atlanta-council-districts
   place_geoid: '1304000'
   url: https://services1.arcgis.com/a0b6GuyTJaCYvfET/arcgis/rest/services/Geopolitical_Area/FeatureServer/3/query?where=1%3D1&outFields=*&f=geojson
@@ -175,6 +193,24 @@
   retrieved_on: 2026-12-10
   label_field: DISTRICT_NUMBER
   label_prefix: 'District '
+  format: geojson
+- key: mi-detroit-council-districts
+  place_geoid: '2622000'
+  url: https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/city_council_districts_2026/FeatureServer/0/query?where=1%3D1&outFields=district_number&f=geojson
+  publisher: City of Detroit
+  licence_text: 'No licence is stated on the layer or its ArcGIS Online item "Detroit City Council Districts 2026" (owner topsoil.integration_detroitmi, the City of Detroit''s open data account); the publisher is the City of Detroit itself. The item reads: "Note: This council district layer goes into effect on January 1, 2026." and "This Council Districts map is for illustrative purposes only and the City of Detroit makes no representations as to its accuracy. For the official geographic boundaries, please refer to the geographical boundaries formally approved by the Detroit City Council on February 6, 2024."'
+  retrieved_on: 2026-12-15
+  label_field: district_number
+  label_prefix: 'District '
+  format: geojson
+- key: mi-grand-rapids-wards
+  place_geoid: '2634000'
+  url: https://services2.arcgis.com/L81TiOwAPO1ZvU9b/arcgis/rest/services/CGR_Wards/FeatureServer/0/query?where=1%3D1&outFields=WARD&f=geojson
+  publisher: City of Grand Rapids
+  licence_text: 'GIS Disclaimer/Agreement of the ArcGIS Online item "Boundaries - City of Grand Rapids Wards" ("The City of Grand Rapids Ward Boundaries dataset represents the official geographic boundaries of the City’s three electoral wards."): "The City of Grand Rapids (“City”) provides data for use “as is” as a complementary service to its residents." "Once data has been downloaded, it is no longer owned or controlled by the City or its agents and the City is not responsible for any harm, risk, exposure or vulnerability resulting from use, access or reliance upon the data or its associated metadata. The City is not responsible for reproduced, shared or attributed data, or conclusions arising from the use of City-provided data, and is not liable for any outside content that may appear similar to or derivative of data portrayed on the GIS platform."'
+  retrieved_on: 2026-12-15
+  label_field: WARD
+  label_prefix: 'Ward '
   format: geojson
 - key: mn-minneapolis-council-wards
   place_geoid: '2743000'
@@ -300,6 +336,32 @@
   licence_text: No licence is stated on the layer.
   retrieved_on: 2026-12-15
   label_field: SHORTNAME
+  format: geojson
+- key: ok-norman-wards
+  place_geoid: '4052500'
+  url: https://services.arcgis.com/rt1leD4Hj3sLGHNL/arcgis/rest/services/Council_Wards/FeatureServer/1/query?where=1%3D1&outFields=Ward_num&f=geojson
+  publisher: City of Norman
+  licence_text: The ArcGIS Online item "Council Wards" of the City of Norman GIS Services Division gives as its licence "All data are provided as is, with all faults, and without warranty of any kind, expressed or implied," (and on, that users take the risk and hold the City harmless), and describes the layer as "This layer tracks the Norman City Council Ward boundaries. There are eight wards within the City of Norman."; the publisher is the City of Norman itself.
+  retrieved_on: 2026-12-15
+  label_field: Ward_num
+  label_prefix: 'Ward '
+  format: geojson
+- key: ok-oklahoma-city-wards
+  place_geoid: '4055000'
+  url: https://utility.arcgis.com/usrsvcs/servers/666b9654ab104ba7ac49870c66190e9c/rest/services/OpenData/Government_Boundaries/FeatureServer/2/query?where=1%3D1&outFields=WARD&f=geojson
+  publisher: City of Oklahoma City
+  licence_text: The ArcGIS Online item "Council Wards" states "This dataset is maintained by the City of Oklahoma City." and links its licence as the "Open Data Policy" page https://open-okc.hub.arcgis.com/pages/okc-disclaimer, whose text renders with scripts and was not read; the publisher is the City of Oklahoma City itself.
+  retrieved_on: 2026-12-15
+  label_field: WARD
+  label_prefix: 'Ward '
+  format: geojson
+- key: ok-tulsa-council-districts
+  place_geoid: '4075000'
+  url: https://services2.arcgis.com/XkZ90iCdbTJ9oNXl/arcgis/rest/services/Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=NAME&f=geojson
+  publisher: City of Tulsa
+  licence_text: 'The ArcGIS Online item "Council Districts" of City of Tulsa GIS Services gives as its licence "USE OF THIS INFORMATION: This dataset has been created for illustrative purposes only. Although every effort has been made" (and on, that the data should not replace official records), and describes the layer as "Council Districts within the Tulsa city limits. This dataset should only be used as a supplement to official records."; the publisher is the City of Tulsa itself.'
+  retrieved_on: 2026-12-15
+  label_field: NAME
   format: geojson
 - key: or-portland-council-districts
   place_geoid: '4159000'

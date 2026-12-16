@@ -6,6 +6,7 @@ on:
     - cron: '47 10 * * *' # daily: money-lobbying for the states whose sources changed, then money-bundle (D-945)
     - cron: '37 11 * * *' # daily: the spending files while a federal election is within 60 days
     - cron: '41 12 2 1,4,7,10 *' # quarterly: money-conduits, then the weekly steps
+    - cron: '07 13 * * *' # daily: new electronic filings, the indiv stream when rebuilt, the category breakdowns, then money-bundle (D-945, D-946)
   workflow_dispatch:
     inputs:
       command:
@@ -24,6 +25,7 @@ on:
             money-bundle,
             money-state,
             money-lobbying,
+            money-categories --bulk,
           ]
         default: money-conduits
       environment:
@@ -128,6 +130,12 @@ jobs:
       - id: state
         name: money-state
         run: pnpm run pipeline money-state --state all
+      # The donor category breakdowns from the partials and this build (D-946); a failed
+      # money-state does not hold them back.
+      - id: categories
+        name: money-categories
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm run pipeline money-categories --build
       # Every state with a reviewed lobbying table, whether or not a source changed (D-945); a
       # failed money-state does not hold it back.
       - id: lobbying
@@ -265,6 +273,68 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  categories:
+    needs: reports-pull
+    # A skipped reports-pull (no production yet) must not skip this job. No container: the
+    # category passes read the FEC's files with the pipeline's fetcher only.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '07 13 * * *' && needs.reports-pull.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 120
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The new electronic filings since the cursor (fec-rss, then fec-raw), then the indiv file
+      # only when its Last-Modified changed. Each keeps what it wrote when the other fails.
+      - id: increments
+        run: pnpm run pipeline money-categories --increments
+      - id: bulk
+        if: ${{ !cancelled() }}
+        run: pnpm run pipeline money-categories --bulk --if-changed
+      # The breakdowns from the partials (D-946). Standard output also carries the logger's lines;
+      # only changed= reaches the output. A failed build keeps the last good output and prints
+      # changed=false, so nothing is bundled.
+      - id: build
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          pnpm -s run pipeline money-categories --build | while IFS= read -r line; do printf '%s\n' "$line" >&2; printf '%s\n' "$line"; done | grep -E '^changed=(true|false)$' >> "$GITHUB_OUTPUT"
+      - if: ${{ !cancelled() && steps.build.outputs.changed == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: money-exports
+          path: ${{ runner.temp }}/money-exports
+      - if: ${{ !cancelled() && steps.build.outputs.changed == 'true' }}
+        run: pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"
+      # Writes version= (empty) when nothing was published, changed=false included.
+      - id: published
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/money-artifact/promote.json"
+          if [ -f "$f" ]; then
+            echo "version=$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version)' "$f")" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=" >> "$GITHUB_OUTPUT"
+          fi
+      - if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && steps.published.outputs.version != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: money-${{ steps.published.outputs.version }}
+          path: ${{ runner.temp }}/money-artifact
+          retention-days: 1
+          if-no-files-found: error
+
   dispatch:
     if: ${{ github.event_name == 'workflow_dispatch' && vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'money-notice-list' }}
     runs-on: ubuntu-24.04
@@ -332,6 +402,7 @@ jobs:
                 [ "$DRY_RUN" = true ] && { echo "money-state has no dry run"; exit 2; }
                 pnpm run pipeline money-state --state "$STATE" 2>&1 | tee -a "$out" ;;
               'money-lobbying') p money-lobbying --state "$states" ;;
+              'money-categories --bulk') p money-categories --bulk ;;
               *) echo "unknown command"; exit 2 ;;
             esac
             exit 0
@@ -401,8 +472,8 @@ jobs:
       - run: pnpm run pipeline money-notice-list
 
   promote:
-    needs: [weekly, lobbying, daily]
-    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.weekly.outputs.version != '' || needs.lobbying.outputs.version != '' || needs.daily.outputs.version != '') }}
+    needs: [weekly, lobbying, daily, categories]
+    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.weekly.outputs.version != '' || needs.lobbying.outputs.version != '' || needs.daily.outputs.version != '' || needs.categories.outputs.version != '') }}
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 30
@@ -414,12 +485,12 @@ jobs:
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
-      VERSION: ${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version }}
+      VERSION: ${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version || needs.categories.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: money-${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version }}
+          name: money-${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version || needs.categories.outputs.version }}
           path: ${{ runner.temp }}/money-artifact
       - run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/money-artifact"

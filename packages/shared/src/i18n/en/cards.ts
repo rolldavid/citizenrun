@@ -5,6 +5,7 @@ export const cards = {
     levelState: 'State office',
     levelFederal: 'Federal office',
     levelSpecial: 'Special district',
+    runFor: 'Run for {{office}}',
   },
   place: { inState: '{{place}}, {{state}}' },
   election: {

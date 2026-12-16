@@ -133,10 +133,21 @@ function sourceProblems(model: RunAgainstModel): string[] {
   });
 }
 
+/**
+ * Whether a canvas's kicker holds data. The Run-for label names the office, which the region cuts
+ * when it is drawn, so its two kicker checks are not made; a catalog label is checked as ever.
+ */
+export type FitOptions = { kickerHoldsData: boolean };
+
+const CATALOG_KICKER: FitOptions = { kickerHoldsData: false };
+
 /** One sentence per fit problem of the run-against canvas; [] when every line keeps to its slot. */
-export function runAgainstFitProblems(model: RunAgainstModel): string[] {
+export function runAgainstFitProblems(
+  model: RunAgainstModel,
+  opts: FitOptions = CATALOG_KICKER,
+): string[] {
   return [
-    ...officeTopFitProblems(model.top),
+    ...officeTopFitProblems(model.top, opts),
     ...bigProblems(model),
     ...aboutWordProblems(model),
     ...factProblems(model.facts[0], FACT_COLUMNS[0]),
@@ -146,6 +157,12 @@ export function runAgainstFitProblems(model: RunAgainstModel): string[] {
 }
 
 /** The same for an office top drawn alone (the hero). */
-export function officeTopFitProblems(model: OfficeTopModel): string[] {
-  return [...kickerFitProblems(model.kicker, 'paper'), ...stickerProblems(model)];
+export function officeTopFitProblems(
+  model: OfficeTopModel,
+  opts: FitOptions = CATALOG_KICKER,
+): string[] {
+  return [
+    ...(opts.kickerHoldsData ? [] : kickerFitProblems(model.kicker, 'paper')),
+    ...stickerProblems(model),
+  ];
 }

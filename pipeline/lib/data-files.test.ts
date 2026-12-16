@@ -60,6 +60,8 @@ import {
   RecordsBodiesFileSchema,
   StateDonorsFileSchema,
   checkRecordsFiles,
+  checkStateDonorCategories,
+  stateDonorCategoryProblems,
   form3lThresholdFor,
   loadFundingFiles,
   loadRecordsDir,
@@ -229,11 +231,11 @@ describe('the register files', () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
     // The five hosts whose terms forbid reuse, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC
-    // and LegiScan (D-331), and the Colorado and Nebraska Secretaries of State, whose terms forbid
-    // automated collection and whose lists (the candidate lists and TRACER's candidate
-    // registrations) are read only from owner-saved copies (D-989), and the Senate's eFD search,
-    // behind a terms gate (D-331 rule 2, D-942); robots.txt alone forbids none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(14);
+    // and LegiScan (D-331), and the Colorado, Nebraska and Florida election offices, whose terms
+    // forbid automated collection and whose lists (the candidate lists and TRACER's candidate
+    // registrations) are read only from owner-saved copies (D-989, D-1005), and the Senate's eFD
+    // search, behind a terms gate (D-331 rule 2, D-942); robots.txt alone forbids none (D-982).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(15);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -2770,6 +2772,102 @@ describe('the audits file name of a local body', () => {
         );
       },
     );
+  });
+});
+
+describe("state donors' category keys (D-946)", () => {
+  const LABEL = 'data/funding/states/ZZ/donors.yaml';
+  const DONOR = {
+    key: 'state:ZZ:fixture-builders-guild',
+    name: 'Fixture Builders Guild',
+    spellings: ['FIXTURE BUILDERS GUILD PAC'],
+    decided_on: '2026-02-01',
+  };
+
+  function donorsText(extra: Record<string, unknown>): string {
+    return stringify({ state: 'ZZ', reviewed_on: '2026-02-10', donors: [{ ...DONOR, ...extra }] });
+  }
+
+  function problems(text: string): readonly string[] {
+    try {
+      parseDataFile(text, LABEL, StateDonorsFileSchema);
+      return [];
+    } catch (error) {
+      if (error instanceof DataFileError) return error.problems;
+      throw error;
+    }
+  }
+
+  it('a category with the words of the name that show it validates; an entry without one is not classified', () => {
+    expect(problems(donorsText({}))).toEqual([]);
+    expect(problems(donorsText({ category: 'naics-23', category_quote: 'Builders' }))).toEqual([]);
+    expect(
+      problems(donorsText({ category: 'naics-23', category_quote: 'builders guild pac' })),
+    ).toEqual([]);
+  });
+
+  it('a category without its quote, a quote that is not words of the name, or a status fails', () => {
+    expect(problems(donorsText({ category: 'naics-23' })).join('\n')).toContain(
+      'category and category_quote come together',
+    );
+    expect(
+      problems(donorsText({ category: 'naics-23', category_quote: 'Plumbers' })).join('\n'),
+    ).toContain('the quote is not words of the name or a spelling');
+    expect(
+      problems(donorsText({ category: 'st-retired', category_quote: 'Builders' })).join('\n'),
+    ).toContain('not an industry or interest group code');
+  });
+
+  it('a donor category outside the scheme fails', async () => {
+    const funding = join(repoRoot(), 'data', 'funding');
+    const committed = Object.fromEntries(
+      await Promise.all(
+        [
+          'scopes.yaml',
+          'rule-m.yaml',
+          'senate-special-elections.yaml',
+          'platforms.yaml',
+          'links.yaml',
+          'held-spenders.yaml',
+          'tolerances.yaml',
+          'display-names.yaml',
+          'groups.yaml',
+          'row-corrections.yaml',
+          'form3l-thresholds.yaml',
+          'lda-registrants.yaml',
+          'donor-categories.yaml',
+        ].map(async (file) => [
+          `data/funding/${file}`,
+          await readFile(join(funding, file), 'utf8'),
+        ]),
+      ),
+    ) as Record<string, string>;
+    const scheme = (
+      parse(committed['data/funding/donor-categories.yaml'] ?? '') as {
+        categories: { code: string; kind: string }[];
+      }
+    ).categories;
+    const industry = scheme.find((category) => category.kind === 'industry')?.code;
+    if (industry === undefined) throw new Error('the scheme holds no industry');
+    // naics-99 is a well-formed code that the scheme does not publish.
+    const outside = donorsText({ category: 'naics-99', category_quote: 'Builders' });
+    const inside = donorsText({ category: industry, category_quote: 'Builders' });
+    await withTree(
+      { ...committed, 'data/funding/states/ZZ/donors.yaml': outside },
+      async (root) => {
+        const stateDonors = loadFundingFiles(root).stateDonors;
+        expect(stateDonorCategoryProblems(stateDonors, scheme)).toEqual([
+          'data/funding/states/ZZ/donors.yaml: donors.0.category: not an industry or interest group of the donor scheme',
+        ]);
+        await expect(checkStateDonorCategories(join(root, 'data'))).rejects.toBeInstanceOf(
+          DataFileError,
+        );
+      },
+    );
+    await withTree({ ...committed, 'data/funding/states/ZZ/donors.yaml': inside }, async (root) => {
+      await expect(checkStateDonorCategories(join(root, 'data'))).resolves.toBeUndefined();
+    });
+    expect(DATA_FILE_LOADERS['stateDonorCategories']).toBe(checkStateDonorCategories);
   });
 });
 

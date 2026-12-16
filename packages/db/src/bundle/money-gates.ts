@@ -1,7 +1,13 @@
 import { STATE_CODES, looksPersonal } from '@citizenrun/shared';
-import { BStateLobbyingRowSchema } from '@citizenrun/shared/kinds';
+import {
+  BDonorCategorySchema,
+  BMoneyCategoryBreakdownSchema,
+  BStateLobbyingRowSchema,
+  categoryBreakdownKey,
+} from '@citizenrun/shared/kinds';
+import type { BMoneyCategoryBreakdown } from '@citizenrun/shared/kinds';
 import type { KindManifest, MoneyKindFileName } from '@citizenrun/shared/kinds';
-import { ROW_FLOOR_CENTS, medianCents } from '@citizenrun/shared/funding';
+import { ROW_FLOOR_CENTS, agreementOf, medianCents } from '@citizenrun/shared/funding';
 import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -48,6 +54,7 @@ export const MONEY_GATE_ORDER: readonly string[] = [
   'money_gate_12',
   'money_gate_13',
   'money_gate_15',
+  'money_gate_16',
   'personal_data',
 ];
 
@@ -740,6 +747,186 @@ export async function moneyGate15(c: MoneyGateContext): Promise<MoneyGateResult>
   };
 }
 
+/** The staged donor scheme money_gate_16 reads: each code's sort and kind, and the one scheme version. */
+type StagedScheme = {
+  readonly categories: ReadonlyMap<string, { readonly sort: number; readonly kind: string }>;
+  /** The scheme version every staged category states, or null when they differ or none is staged. */
+  readonly version: string | null;
+};
+
+/** The clause of money_gate_16 a staged category breakdown fails first, or null. */
+function breakdownClause(
+  data: unknown,
+  sourceKey: string,
+  scheme: StagedScheme,
+  persons: ReadonlyMap<string, string>,
+  missingEntities: ReadonlySet<string>,
+): string | null {
+  const parsed = BMoneyCategoryBreakdownSchema.safeParse(data);
+  if (!parsed.success) {
+    return 'row does not parse';
+  }
+  const row: BMoneyCategoryBreakdown = parsed.data;
+  const subjectKey = row.subject_kind === 'person' ? row.person_key : row.entity_key;
+  let key: string | null;
+  try {
+    key = categoryBreakdownKey(
+      row.scope,
+      row.cycle,
+      row.subject_kind,
+      subjectKey ?? '',
+      row.givers,
+    );
+  } catch {
+    key = null;
+  }
+  if (key !== sourceKey) {
+    return 'source_key is not categoryBreakdownKey of the row';
+  }
+  if (row.person_key !== null && !persons.has(row.person_key)) {
+    return 'person_key does not resolve';
+  }
+  if (row.entity_key !== null && missingEntities.has(row.entity_key)) {
+    return 'entity_key names no donor_entities row of the bundle';
+  }
+  let previous = Number.NEGATIVE_INFINITY;
+  for (const line of row.lines) {
+    const category = scheme.categories.get(line.code);
+    if (category === undefined) {
+      return 'a line code is not a staged donor category';
+    }
+    if (category.sort <= previous) {
+      return 'lines are not in sort order, each code once';
+    }
+    previous = category.sort;
+    if (row.givers === 'committees' && category.kind === 'status') {
+      return 'a committees row has a status code';
+    }
+  }
+  if (row.withheld === null) {
+    const sum =
+      row.lines.reduce((total, line) => total + line.cents, 0) +
+      (row.smaller_cents ?? 0) +
+      (row.not_classified_cents ?? 0);
+    if (sum !== row.base_cents) {
+      return 'lines, smaller and not classified do not sum to base_cents';
+    }
+  }
+  if (row.agreement !== agreementOf(row.base_cents, row.second_source_cents)) {
+    return 'agreement is not what base_cents and second_source_cents give';
+  }
+  if (scheme.version === null || row.scheme_version !== scheme.version) {
+    return 'scheme_version is not the one version of the staged donor categories';
+  }
+  for (const text of strings(row)) {
+    if (looksPersonal(text)) {
+      return 'a string field looks personal';
+    }
+  }
+  return null;
+}
+
+/** The staged donor categories, each failing line recorded with its clause. */
+async function stagedScheme(
+  c: MoneyGateContext,
+  fail: (file: MoneyKindFileName, line: number, clause: string) => void,
+): Promise<StagedScheme> {
+  const found = await c.db.execute<{ line: number; data: unknown }>(
+    sql`select s.line, s.data from ${rows(c, 'donor_categories')} s order by s.line`,
+    'objects',
+  );
+  const categories = new Map<string, { sort: number; kind: string }>();
+  const sorts = new Set<number>();
+  const versions = new Set<string>();
+  for (const row of found) {
+    const parsed = BDonorCategorySchema.safeParse(row.data);
+    if (!parsed.success) {
+      fail('donor_categories', row.line, 'row does not parse');
+      continue;
+    }
+    const category = parsed.data;
+    if (sorts.has(category.sort)) {
+      fail('donor_categories', row.line, 'sort is not unique');
+    } else if (versions.size > 0 && !versions.has(category.scheme_version)) {
+      fail('donor_categories', row.line, 'scheme_version differs from the first category');
+    } else if ([...strings(category)].some((text) => looksPersonal(text))) {
+      fail('donor_categories', row.line, 'a string field looks personal');
+    }
+    sorts.add(category.sort);
+    versions.add(category.scheme_version);
+    categories.set(category.code, { sort: category.sort, kind: category.kind });
+  }
+  const [only] = versions;
+  return { categories, version: versions.size === 1 && only !== undefined ? only : null };
+}
+
+/**
+ * money_gate_16 `category_breakdowns` (D-946): every staged donor category and category breakdown
+ * parses; a breakdown's source_key is unique and is categoryBreakdownKey of its fields; person_key
+ * resolves (F9) and entity_key names a staged donor entity; every line code is a staged donor
+ * category, in sort order, once; a breakdown that is not withheld sums exactly to base_cents; a
+ * committees row has no status code; agreement is agreementOf(base_cents, second_source_cents);
+ * the staged categories state one scheme version, and every breakdown states it; no string field
+ * looks personal. The five rule itself is enforced in the pipeline, where the counts are. The
+ * detail names lines and the first clause, never a key: a `filing:` person key holds a name.
+ */
+export async function moneyGate16(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const failures: GateFailure[] = [];
+  const found: { total: number; first: string | null } = { total: 0, first: null };
+  const fail = (file: MoneyKindFileName, line: number, clause: string): void => {
+    found.total += 1;
+    found.first ??= `${file}:${String(line)} ${clause}`;
+    if (failures.length < MONEY_FAILURES_KEPT) {
+      failures.push({ file, line });
+    }
+  };
+  const scheme = await stagedScheme(c, fail);
+  const missing = await c.db.execute<{ key: string }>(
+    sql`select distinct x.data ->> 'entity_key' as key from ${rows(c, 'money_category_breakdowns')} x
+        where x.data ->> 'entity_key' is not null
+          and not exists (select 1 from ${rows(c, 'donor_entities')} e
+                          where e.source_key = x.data ->> 'entity_key')`,
+    'objects',
+  );
+  const missingEntities = new Set(missing.map((row) => row.key));
+  const seen = new Set<string>();
+  let after = 0;
+  for (;;) {
+    const page = await pageOf<{ source_key: string; data: unknown }>(
+      c,
+      'money_category_breakdowns',
+      sql`s.source_key, s.data`,
+      after,
+    );
+    for (const row of page) {
+      const clause = seen.has(row.source_key)
+        ? 'source_key is not unique'
+        : breakdownClause(row.data, row.source_key, scheme, c.persons, missingEntities);
+      seen.add(row.source_key);
+      if (clause !== null) {
+        fail('money_category_breakdowns', row.line, clause);
+      }
+    }
+    const last = page.at(-1);
+    if (last === undefined || page.length < MONEY_GATE_PAGE_ROWS) {
+      break;
+    }
+    after = last.line;
+  }
+  if (found.total === 0) {
+    return { name: 'money_gate_16', passed: true, detail: null, failures: [] };
+  }
+  return {
+    name: 'money_gate_16',
+    passed: false,
+    detail: `${failureDetail(found.total, failures)}; first ${found.first ?? ''}`.slice(
+      0,
+      DETAIL_MAX,
+    ),
+    failures,
+  };
+}
+
 const GATES: Readonly<Record<string, (c: MoneyGateContext) => Promise<MoneyGateResult>>> = {
   money_gate_01: moneyGate01,
   money_gate_02: moneyGate02,
@@ -754,6 +941,7 @@ const GATES: Readonly<Record<string, (c: MoneyGateContext) => Promise<MoneyGateR
   money_gate_12: moneyGate12,
   money_gate_13: moneyGate13,
   money_gate_15: moneyGate15,
+  money_gate_16: moneyGate16,
   personal_data: personalDataGate,
 };
 

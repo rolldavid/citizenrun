@@ -34,6 +34,16 @@ import {
   writeBundleInputs,
   writeStageOutput,
 } from './bundle-testing.ts';
+import {
+  FIXTURE_AGREEMENT_QUEUE,
+  FIXTURE_PERSON,
+  FIXTURE_SPLIT,
+  PUBLISHED_BOUNDS,
+  committeeIndividuals,
+  personCommittees,
+  personIndividuals,
+  writeCategoryInputs,
+} from './bundle-categories-testing.ts';
 import { rawContext } from './raw-testing.ts';
 import {
   FIXTURE_ENTITY,
@@ -312,7 +322,7 @@ describe('runMoneyBundle', () => {
       JSON.parse(Buffer.from((await inner.getBytes(manifestKey)) ?? []).toString('utf8')),
     );
     expect(manifest.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(25);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(26);
     // The money kind's state lobbying file is a revision this build writes and loads (DL-S26).
     expect(STATE_LOBBYING_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     const pointer = KindPointerSchema.parse(
@@ -1218,5 +1228,157 @@ describe('the state lobbying rows', () => {
     const outcome = await run(bucket);
     expect(outcome.published).toBeNull();
     expect(failedNames(outcome)).toEqual(['input:s07-lobbying-state']);
+  });
+});
+
+describe('the donor categories', () => {
+  const CATEGORY_KEYS = [
+    `bundles/${VERSION}/donor_categories.ndjson.gz`,
+    `bundles/${VERSION}/money_category_breakdowns.ndjson.gz`,
+  ];
+
+  it('a good build publishes both files and the split', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    const { scheme } = await writeCategoryInputs(bucket);
+    const version = scheme[0]?.scheme_version ?? '';
+    const outcome = await run(bucket);
+    expect(failedNames(outcome)).toEqual([]);
+    expect(outcome.published).toBe(VERSION);
+    const keys = await keysOf(bucket, `bundles/${VERSION}/`);
+    for (const key of CATEGORY_KEYS) expect(keys).toContain(key);
+    const manifest = KindManifestSchema.parse(
+      JSON.parse(
+        Buffer.from((await bucket.getBytes(`bundles/${VERSION}/manifest.json`)) ?? []).toString(
+          'utf8',
+        ),
+      ),
+    );
+    // In the kind's file order: the scheme before the breakdowns, after the topic lists.
+    const names = manifest.files.map((file) => file.name);
+    expect(names.indexOf('donor_categories')).toBeGreaterThan(names.indexOf('issue_money_lists'));
+    expect(names.indexOf('money_category_breakdowns')).toBe(names.indexOf('donor_categories') + 1);
+    expect(manifest.files.find((file) => file.name === 'donor_categories')?.rows).toBe(
+      scheme.length,
+    );
+    const checks = Object.fromEntries(manifest.checks.map((check) => [check.name, check]));
+    expect(checks['money_gate_16']).toEqual({
+      name: 'money_gate_16',
+      passed: true,
+      detail: `checked ${String(scheme.length + 3)} rows`,
+    });
+    expect(checks['category_five_rule']?.passed).toBe(true);
+    expect(checks['category_five_rule']?.detail).toContain('checked 2 federal rows');
+    // The scheme in sort order; the breakdowns by source_key, as built.
+    const categories = await bundleRows(bucket, VERSION, 'donor_categories');
+    expect(categories.map((row) => row.code)).toEqual(scheme.map((row) => row.code));
+    const breakdowns = await bundleRows(bucket, VERSION, 'money_category_breakdowns');
+    expect(breakdowns).toEqual(
+      [committeeIndividuals(version), personCommittees(version), personIndividuals(version)].sort(
+        (a, b) => (a.source_key < b.source_key ? -1 : 1),
+      ),
+    );
+    // The federal scope carries the split; the run's report is copied under categories/.
+    const [scope] = await bundleRows(bucket, VERSION, 'money_scopes');
+    expect(scope?.category_split).toEqual(FIXTURE_SPLIT);
+    const report = await bucket.getBytes(
+      `reports/funding/${VERSION}/categories/queue-category-agreement.json`,
+    );
+    expect(JSON.parse(Buffer.from(report ?? []).toString('utf8'))).toEqual(FIXTURE_AGREEMENT_QUEUE);
+    // The partials stay private: no key of the bundle or its reports is under funding-private/.
+    expect(await keysOf(bucket, 'funding-private/categories/partials/')).toHaveLength(2);
+    expect(
+      [...keys, ...(await keysOf(bucket, `reports/funding/${VERSION}/`))].some((key) =>
+        key.includes('funding-private'),
+      ),
+    ).toBe(false);
+  });
+
+  it('a line resting on four contributors stops the publish', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    await writeCategoryInputs(bucket, { bounds: { ...PUBLISHED_BOUNDS, agriculture: 4 } });
+    const outcome = await run(bucket);
+    expect(outcome.published).toBeNull();
+    expect(failedNames(outcome)).toEqual(['category_five_rule']);
+    const detail =
+      outcome.result.checks.find((check) => check.name === 'category_five_rule')?.detail ?? '';
+    expect(detail).toContain('2 failing of 2');
+    expect(detail).toContain('a line rests on fewer than five contributors');
+    expect(detail).not.toContain(FIXTURE_PERSON);
+    expect(await keysOf(bucket, 'bundles/')).toEqual(['bundles/index/loader.json']);
+    // The reports are still copied, so the refusal can be read.
+    expect(await keysOf(bucket, `reports/funding/${VERSION}/categories/`)).toEqual([
+      `reports/funding/${VERSION}/categories/queue-category-agreement.json`,
+    ]);
+  });
+
+  it('a withheld row with lines stops it', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    await writeCategoryInputs(bucket, {
+      breakdowns: (version) => [
+        personIndividuals(version, {
+          withheld: 'few_contributors',
+          base_cents: null,
+          smaller_cents: null,
+          smaller_includes_not_classified: false,
+        }),
+      ],
+    });
+    const outcome = await run(bucket);
+    expect(outcome.published).toBeNull();
+    expect(failedNames(outcome)).toEqual(['money_gate_16']);
+    const detail =
+      outcome.result.checks.find((check) => check.name === 'money_gate_16')?.detail ?? '';
+    expect(detail).toContain('money_category_breakdowns:1 row does not parse');
+    expect(await keysOf(bucket, 'bundles/')).toEqual(['bundles/index/loader.json']);
+  });
+
+  it('a changed breakdown file publishes again and an unchanged one publishes nothing', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    await writeCategoryInputs(bucket);
+    expect((await run(bucket)).published).toBe(VERSION);
+    const last = await bucket.getJson(
+      bucketKeys.fundingStateKey('last-bundle.json'),
+      LastBundleSchema,
+    );
+    expect(Object.keys(last?.inputs ?? {})).toEqual(
+      expect.arrayContaining([
+        's07-money-categories/US/donor_categories',
+        's07-money-categories/US/money_category_breakdowns',
+        's07-money-categories/US/category_split.json',
+      ]),
+    );
+    const again = await run(bucket);
+    expect(again.published).toBeNull();
+    expect(again.result.checks).toEqual([
+      { name: 'bundle_skipped', passed: true, detail: 'nothing_new' },
+    ]);
+    await writeCategoryInputs(bucket, {
+      breakdowns: (version) => [personIndividuals(version)],
+      runId: 'fixture-run-2',
+    });
+    const next = await run(bucket);
+    expect(failedNames(next)).toEqual([]);
+    expect(next.published).not.toBeNull();
+    expect(
+      await bundleRows(bucket, next.published ?? '', 'money_category_breakdowns'),
+    ).toHaveLength(1);
+  });
+
+  it('a categories output whose breakdowns do not match its _meta.json stops with input:s07-money-categories', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    await writeCategoryInputs(bucket);
+    await bucket.putBytes(
+      'stage-out/s07-money-categories/US/money_category_breakdowns.ndjson.gz',
+      ndjsonGz([]),
+      'application/gzip',
+    );
+    const outcome = await run(bucket);
+    expect(outcome.published).toBeNull();
+    expect(failedNames(outcome)).toEqual(['input:s07-money-categories']);
   });
 });

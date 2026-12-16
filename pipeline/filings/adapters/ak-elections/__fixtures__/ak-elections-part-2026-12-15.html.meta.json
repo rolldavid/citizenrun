@@ -1,0 +1,13 @@
+{
+  "url": "https://www.elections.alaska.gov/candidates/?election=26genr",
+  "fetchedAt": "2026-12-15T20:24:32.437Z",
+  "sha256": "709854ec57e9195b1983dfbea94a6596e322720a1fba3e9439b3958991ea9fc0",
+  "contentType": "text/html",
+  "originalSha256": "ec225f1f5f4a1df246ab6597d5ce2fa4bf54862d4019133274c32208e0f1d600",
+  "transformations": [
+    "kept 6 candidate rows of four contests (the first two tickets of GOVERNOR / LIEUTENANT GOVERNOR, HOUSE DISTRICT 01, SUPREME COURT, STATE DISTRICT COURT 04), in page order; every other contest removed",
+    "every Campaign Address and Address cell overwritten with 123 Fixture St, Testville, ZZ 00000, every Contact cell with 555-0100 and fixture@example.test",
+    "every Election Pamphlet Information cell emptied, each name anchor's id set to fixture",
+    "kept the election heading and date line and the pagination links; the search form, the general information list, the page header, navigation and footer removed"
+  ]
+}

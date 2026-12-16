@@ -1,0 +1,17 @@
+{
+  "url": "https://dos.elections.myflorida.com/candidates/downloadcanlist.asp",
+  "fetchedAt": "2026-12-09T08:42:08.409Z",
+  "sha256": "8dc24d530d7ba5cfeec17323b2b05fb8e9b31b07c6479fa7c0c3c5b6140588de",
+  "contentType": "text/plain",
+  "originalSha256": "73422858a5de436c528c1456131445faf051741afa73bdadf07dac1bd66588a7",
+  "transformations": [
+    "kept the header line and data rows 26, 43, 99, 104, 139, 179, 185, 215, 230, 262, 293, 363, 404, 624, 702, 750, 931, 958, 1009, 1023 of 1145, in file order",
+    "columns NameFirst, NameMiddle and NameLast replaced with fixture names in every kept row (a suffix kept after the last name as the list writes it)",
+    "columns AcctNum and VoterID replaced with fixture numbers in every kept row",
+    "columns TrsNameLast, TrsNameFirst and TrsNameMiddle replaced with fixture values in every kept row",
+    "columns Addr1, Addr2, City, State, Zip and County overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Phone overwritten with 555-0100 and column Email with fixture@example.test in every kept row",
+    "CRLF line ends converted to LF",
+    "header OfficeDesc renamed OfficeDescription"
+  ]
+}

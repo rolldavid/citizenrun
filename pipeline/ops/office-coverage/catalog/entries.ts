@@ -1928,6 +1928,23 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     },
   ),
   entry(
+    'funding.sources',
+    'derived',
+    [
+      'CommitteeDetail#sources[].**',
+      'MoneySources#**',
+      'MoneySourceBreakdown#**',
+      'MoneySourceLine#**',
+    ],
+    {
+      ...MONEY,
+      upstream: ['money:category-breakdowns', 'data:donor-categories'],
+      freshness: 'money',
+      dimensions: ['funding'],
+      note: 'A line never rests on fewer than five contributors, never names an individual and never maps a category to an issue.',
+    },
+  ),
+  entry(
     'funding.topic-list',
     'derived',
     [
