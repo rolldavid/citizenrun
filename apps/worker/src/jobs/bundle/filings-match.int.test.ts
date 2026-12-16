@@ -460,7 +460,13 @@ describe('J-filings.match', () => {
       );
       expect(result?.kind).toBe('result');
       expect(result?.filing_key).toMatch(/^result\|.+\|Fixture Stranger$/);
-      expect((await statsOf(certified)).match?.results_closed).toBe(2);
+      // The fixture's full bundle row carries only the stats the job writes, so read the one count.
+      expect(
+        await count(
+          sql`select (stats -> 'match' ->> 'results_closed')::int as n from data_bundles
+              where id = ${certified}::uuid`,
+        ),
+      ).toBe(2);
     });
   });
 
