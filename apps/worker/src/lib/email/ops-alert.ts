@@ -36,6 +36,7 @@ type OpsAlertName =
   | 'bundleStale'
   | 'bundleRejected'
   | 'bundleHeld'
+  | 'modelRejected'
   | 'pushCredentials'
   | 'costProjection'
   | 'legalHoldExpiring'
@@ -125,6 +126,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.bundleHeld.subject', options),
         body: t('notifications:opsAlert.bundleHeld.body', options),
+      };
+    case 'model_rejected':
+      return {
+        subject: t('notifications:opsAlert.modelRejected.subject', options),
+        body: t('notifications:opsAlert.modelRejected.body', options),
       };
     case 'push_credentials':
       return {
