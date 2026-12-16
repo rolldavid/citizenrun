@@ -1,0 +1,754 @@
+schema_version: 1
+state: 'WY'
+# Wyoming's special districts (D-321). Every district the Special District Elections Act of 1994
+# lists (W.S. 22-29-103(a)) elects its directors on the day it chooses among three (22-29-112(a)),
+# so their offices name the schedule `wy_district_director`, which gives no contest, and the track
+# set `wy_district_director`, which gives the application window of 22-29-112(d) for a contest a
+# notice or a result supplies (P6 item 3; D-330). Senior citizen service district trustees are
+# elected at the general election (18-15-105(b)) and file with the county clerk (18-15-106).
+special_districts:
+  # The board of a fire protection district has three or five directors as the county
+  # commissioners designate for each district, so no count serves every district: each unit gets
+  # PIPE-expand step 3's placeholder office (D-321).
+  - key: 'fire-protection-district'
+    enabling_statute:
+      value: 'W.S. 35-9-201 through 35-9-215 (fire protection districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+      quote: 'This act shall apply to a fire protection district created under the provisions of this act or under the provisions of article 1, chapter 45, Wyoming Compiled Statutes, 1945, as amended.'
+      citation: 'W.S. 35-9-201'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+      quote: 'There shall be elected a board of directors consisting of either three (3) or five (5) members, the number of which is to be designated by the county commissioners pursuant to subsection (e) of this section, who are residents living within the district who shall serve without compensation.'
+      citation: 'W.S. 35-9-202(a)'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['^(?!.*\bjoint powers\b).*\bfire\b.*\bdist(rict)?\b']
+    offices: []
+  - key: 'water-sewer-district'
+    enabling_statute:
+      value: 'W.S. 41-10-101 et seq. (water and sewer district law)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+      quote: 'The board of county commissioners for any county in this state is hereby vested with the jurisdiction, power and authority to establish districts.'
+      citation: 'W.S. 41-10-103(a)'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+      quote: 'At the formation election the voters shall vote for or against the formation of the district, and for five (5) electors of the district, who shall constitute the board of directors of the district, if organized, to serve until the next regular subsequent director election.'
+      citation: 'W.S. 41-10-107(d)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '80 - SEWERAGE'
+        - '64 - IRRIGATION'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '^(?!.*\b(joint powers|improvement|irrigation|conservancy|conservation|drainage|cemetery|services?|sanitary|users)\b).*\b(water|sewer)\b.*\bdist(rict)?\b'
+    offices:
+      - key: 'water-sewer-district-directors'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+            quote: 'At the formation election the voters shall vote for or against the formation of the district, and for five (5) electors of the district, who shall constitute the board of directors of the district, if organized, to serve until the next regular subsequent director election.'
+            citation: 'W.S. 41-10-107(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+          quote: 'At the formation election the voters shall vote for or against the formation of the district, and for five (5) electors of the district, who shall constitute the board of directors of the district, if organized, to serve until the next regular subsequent director election.'
+          citation: 'W.S. 41-10-107(d)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+          quote: 'District board members shall serve for a term of four (4) years, except that at the first regular subsequent director election following the formation of the district there shall be elected by the voters of the district two (2) members of the board to serve for a term of two (2) years and three (3) members to serve for terms of four (4) years.'
+          citation: 'W.S. 41-10-112(b)'
+        term_limit_terms: null
+        schedule: 'wy_district_director'
+        track_set: 'wy_district_director'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
+          citation: 'W.S. 22-29-113(j)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a voter of the district'
+            source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+            quote: 'Each director shall be a voter of the district.'
+            citation: 'W.S. 41-10-112(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Five trustees unless the board, before the election's proclamation, sets seven; a board that
+  # sets none has five (35-2-404(a)). Five is the general-law default (P5 item 13.1); a seven-member
+  # board is a local exception left to notices.
+  - key: 'hospital-district'
+    enabling_statute:
+      value: 'W.S. 35-2-401 et seq. (hospital districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+      quote: 'A special hospital district may be established and subsequent elections held under the procedures for petitioning, hearing and election of special districts as set forth in the Special District Elections Act of 1994.'
+      citation: 'W.S. 35-2-401(d)'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+      quote: 'At the election a board of five (5) trustees shall be elected who shall serve without compensation to govern the affairs of the district.'
+      citation: 'W.S. 35-2-404(a)'
+    classifier:
+      function_names: ['40 - HOSPITALS', '32 - HEALTH']
+      name_patterns: ['^(?!.*\bjoint powers\b).*\bhospital\b.*\bdist(rict)?\b']
+    offices:
+      - key: 'hospital-district-trustees'
+        office_type: 'hospital-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'If a board of trustees fails to establish the number of trustees to be elected, the board shall be established at five (5) members.'
+            citation: 'W.S. 35-2-404(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+          quote: 'If a board of trustees fails to establish the number of trustees to be elected, the board shall be established at five (5) members.'
+          citation: 'W.S. 35-2-404(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+          quote: 'Thereafter, members shall be elected for terms of four (4) years.'
+          citation: 'W.S. 35-2-404(a)'
+        term_limit_terms: null
+        schedule: 'wy_district_director'
+        track_set: 'wy_district_director'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
+          citation: 'W.S. 22-29-113(j)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+          quote: 'At the election a board of five (5) trustees shall be elected who shall serve without compensation to govern the affairs of the district.'
+          citation: 'W.S. 35-2-404(a)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector resident in the hospital district, not an employee of the district'
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'Excluding employees of the district, any qualified elector resident in a hospital district is eligible to hold the office of hospital district trustee in the hospital district.'
+            citation: 'W.S. 35-2-404(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'conservation-district'
+    enabling_statute:
+      value: 'W.S. 11-16-101 through 11-16-135 (conservation districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+      quote: 'District supervisors shall be elected in subsequent elections under the Special District Elections Act of 1994 and as hereinafter provided for new districts:'
+      citation: 'W.S. 11-16-120(a)'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+      quote: 'District supervisors shall be elected in subsequent elections under the Special District Elections Act of 1994 and as hereinafter provided for new districts:'
+      citation: 'W.S. 11-16-120(a)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '64 - IRRIGATION'
+        - '59 - OTHER NATURAL RESOURCES'
+      name_patterns: ['^(?!.*\bwater (conservancy|conservation)\b).*\bconservation dist(rict)?\b']
+    offices:
+      - key: 'conservation-district-supervisors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+            quote: 'At the first subsequent director election following establishment of a new district, five (5) supervisors, who reside within the district shall be elected at large by a nonpartisan ballot.'
+            citation: 'W.S. 11-16-120(a)(i)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+          quote: 'At the first subsequent director election following establishment of a new district, five (5) supervisors, who reside within the district shall be elected at large by a nonpartisan ballot.'
+          citation: 'W.S. 11-16-120(a)(i)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+          quote: 'In succeeding elections all supervisors shall be elected for four (4) year terms.'
+          citation: 'W.S. 11-16-120(a)(i)'
+        term_limit_terms: null
+        schedule: 'wy_district_director'
+        track_set: 'wy_district_director'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+          quote: 'At the first subsequent director election following establishment of a new district, five (5) supervisors, who reside within the district shall be elected at large by a nonpartisan ballot.'
+          citation: 'W.S. 11-16-120(a)(i)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+          quote: 'A supervisor shall receive no compensation for his services, but is entitled to expenses, including traveling expenses, necessarily incurred in the discharge of his duties.'
+          citation: 'W.S. 11-16-118(a)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'three rural residents, one resident of an urban area and one at large, each residing within the district'
+            source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+            quote: 'Three (3) supervisors shall be rural residents, one (1) shall be a resident of an urban area and one (1) shall be elected at large.'
+            citation: 'W.S. 11-16-120(a)(i)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Three or five directors, as the formation petition and later votes set each board
+  # (18-12-113(a), (d)): no count serves every district, so each unit gets PIPE-expand step 3's
+  # placeholder office. A district for emergency medical services formed after 1 July 2023 has an
+  # appointed board (18-12-113(e)); its name does not tell it apart, so it stays here.
+  - key: 'improvement-service-district'
+    enabling_statute:
+      value: 'W.S. 18-12-101 et seq. (Improvement and Service District Act)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+      quote: 'Any unincorporated territory in this state may be formed into an improvement and service district to perform any of the following functions:'
+      citation: 'W.S. 18-12-103(a)'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+      quote: 'The initial board shall consist of three (3) or five (5) members elected at the organizational election.'
+      citation: 'W.S. 18-12-113(a)'
+    classifier:
+      function_names:
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '91 - WATER SUPPLY UTILITY'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '44 - HIGHWAYS'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '80 - SEWERAGE'
+        - '64 - IRRIGATION'
+        - '61 - PARKS AND RECREATION'
+        - '32 - HEALTH'
+      name_patterns:
+        - '^(?!.*\b(watershed|sanitary|joint powers)\b).*\bimprove?ment\b.*\b(and|&)\s*(services?|sewer)\b'
+        - '\bimprovement service\b'
+        - '\bservice and improvement\b'
+        - '\bI ?& ?S\b'
+        - '^(?!.*\b(watershed|sanitary|joint powers|water users)\b).*\b(special\s+)?(road\s+)?improve?ment dist(rict)?\b'
+    offices: []
+  - key: 'joint-powers-board'
+    enabling_statute:
+      value: 'W.S. 16-1-101 et seq. (Wyoming Joint Powers Act)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title16.pdf'
+      quote: 'An agreement pursuant to this act may create a joint powers board to conduct a joint or cooperative undertaking.'
+      citation: 'W.S. 16-1-106(a)'
+    elected:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title16.pdf'
+      quote: 'Members of a joint powers board shall be appointed by the governing bodies of the participating agencies in any proportion or number the bodies feel would adequately reflect their interest.'
+      citation: 'W.S. 16-1-106(a)'
+    classifier:
+      function_names:
+        - '01 - AIR TRANSPORTATION'
+        - '03 - MISCELLANEOUS COMMERCIAL ACTIVITIES'
+        - '04 - CORRECTIONAL INSTITUTIONS'
+        - '24 - LOCAL FIRE PROTECTION'
+        - '32 - HEALTH'
+        - '42 - MORTGAGE CREDIT'
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+        - '61 - PARKS AND RECREATION'
+        - '62 - POLICE PROTECTION'
+        - '64 - IRRIGATION'
+        - '77 - PUBLIC WELFARE INSTITUTIONS'
+        - '80 - SEWERAGE'
+        - '81 - SOLID WASTE MANAGEMENT'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '91 - WATER SUPPLY UTILITY'
+        - '93 - GAS SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns: ['\bjoint\s+powe?r?s\b', '\bjt\.?\s+pwrs\b', '\bJPB\b', '\bJP\b']
+    offices: []
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'W.S. 41-7-101 et seq. (irrigation districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+      quote: 'desire to provide for the irrigation of the same; or to improve the existing water supply for said lands; or to purchase, extend, operate or maintain constructed irrigation works;'
+      citation: 'W.S. 41-7-201(a)'
+    elected:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+      quote: 'one (1) vote for each irrigable acre of such land assessed upon the last annual assessment of said district'
+      citation: 'W.S. 41-7-317'
+    classifier:
+      function_names: ['64 - IRRIGATION', '97 - NATURAL RESOURCES AND WATER SUPPLY']
+      name_patterns: ['\birrigation\b.*\bdist(rict)?\b']
+    offices: []
+  - key: 'cemetery-district'
+    enabling_statute:
+      value: 'W.S. 35-8-301 et seq. (special cemetery districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+      quote: 'A special cemetery district may be established under the procedures for petitioning, hearing and election of special districts as set forth in the Special District Elections Act of 1994.'
+      citation: 'W.S. 35-8-301(e)'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+      quote: 'An election of six (6) trustees shall be held therein at the same time as the election for formation of the district.'
+      citation: 'W.S. 35-8-304'
+    classifier:
+      function_names: ['02 - CEMETERIES']
+      name_patterns: ['\bcemetery\b']
+    offices:
+      - key: 'cemetery-district-trustees'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'An election of six (6) trustees shall be held therein at the same time as the election for formation of the district.'
+            citation: 'W.S. 35-8-304'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+          quote: 'At that election three (3) trustees shall be elected for four (4) year terms and three (3) for two (2) year terms.'
+          citation: 'W.S. 35-8-305'
+        stagger: []
+        # 35-8-304 and 35-8-305 elect the first trustees to unequal terms and state no term for
+        # their successors: the term is not known yet.
+        term_years: null
+        term_limit_terms: null
+        schedule: 'wy_district_director'
+        track_set: 'wy_district_director'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
+          citation: 'W.S. 22-29-113(j)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+          quote: 'Trustees shall serve without compensation'
+          citation: 'W.S. 35-8-304'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'predator-management-district'
+    enabling_statute:
+      value: 'W.S. 11-6-201 et seq. (predator management districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+      quote: 'The affairs of each district shall be administered by a board of directors, each of whom shall be a bona fide resident of Wyoming.'
+      citation: 'W.S. 11-6-202(a)'
+    elected:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+      quote: 'Directors for the positions identified in paragraphs (i) and (ii) of this subsection shall be elected at an annual meeting of district livestock owners.'
+      citation: 'W.S. 11-6-202(a)'
+    classifier:
+      function_names: ['59 - OTHER NATURAL RESOURCES']
+      name_patterns: ['\bpredator(y)?\b']
+    offices: []
+  - key: 'solid-waste-disposal-district'
+    enabling_statute:
+      value: 'W.S. 18-11-101 et seq. (solid waste disposal districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+      quote: 'Each board of county commissioners may establish by resolution one (1) or more solid waste disposal districts composed of any portion of the county.'
+      citation: 'W.S. 18-11-101(a)'
+    elected:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+      quote: 'Following the creation of a solid waste disposal district the board of county commissioners shall appoint not less than three (3) nor more than nine (9) residents of the district to constitute the governing board of the district.'
+      citation: 'W.S. 18-11-102(a)'
+    classifier:
+      function_names: ['81 - SOLID WASTE MANAGEMENT']
+      name_patterns: ['^(?!.*\bjoint powers\b).*\bsolid waste\b']
+    offices: []
+  - key: 'drainage-district'
+    enabling_statute:
+      value: 'W.S. 41-9-101 et seq. (drainage districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+      quote: 'desire to construct one (1) or more drains, ditches, levees, or other works across the lands of others, for the promotion of the public health or welfare, and the drainage of said lands,'
+      citation: 'W.S. 41-9-101(a)'
+    elected:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+      quote: 'such election to cast one (1) vote for each acre of land, or fraction thereof, owned by such person, company or corporation within said district and assessed for benefits therein;'
+      citation: 'W.S. 41-9-116'
+    classifier:
+      function_names: ['51 - DRAINAGE', '63 - FLOOD CONTROL']
+      name_patterns: ['\bdrainage dist(rict)?\b']
+    offices: []
+  - key: 'senior-citizen-service-district'
+    enabling_statute:
+      value: 'W.S. 18-15-101 et seq. (senior citizen service districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+      quote: 'A senior citizen service district, with boundaries of any area within county boundaries, may be formed in any county as provided by this chapter.'
+      citation: 'W.S. 18-15-102(a)'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+      quote: 'Members of the board shall be elected at the general election immediately following the primary election establishing the district.'
+      citation: 'W.S. 18-15-105(b)'
+    classifier:
+      function_names:
+        ['89 - OTHER SINGLE FUNCTION DISTRICTS', '99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['\bsenior citizens?.?\s+services?\s+dist(rict)?\b']
+    offices:
+      - key: 'senior-citizen-service-district-trustees'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'The district shall be managed by a board of five (5) trustees who shall serve without compensation.'
+            citation: 'W.S. 18-15-105(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'The district shall be managed by a board of five (5) trustees who shall serve without compensation.'
+          citation: 'W.S. 18-15-105(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'Thereafter, members shall be elected for terms of four (4) years.'
+          citation: 'W.S. 18-15-105(b)'
+        term_limit_terms: null
+        schedule: 'wy_district_senior'
+        track_set: 'wy_district_senior'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
+          citation: 'W.S. 18-15-106(e)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'The district shall be managed by a board of five (5) trustees who shall serve without compensation.'
+          citation: 'W.S. 18-15-105(a)'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Three trustees and then two are elected at alternate general elections, and no source
+        # states which year elects three in each district (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'At the first board election, three (3) members shall be elected for two (2) year terms and two (2) members shall be elected for four (4) year terms'
+          citation: 'W.S. 18-15-105(b)'
+  - key: 'watershed-improvement-district'
+    enabling_statute:
+      value: 'W.S. 41-8-101 et seq. (watershed improvement districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+      quote: 'Watershed improvement districts may be formed as subdistricts of conservation districts as herein provided for the development and execution of plans and projects relating to any of the purposes set forth in W.S. 41-8-102.'
+      citation: 'W.S. 41-8-103'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+      quote: 'These elections shall be in accordance with the Special District Elections Act of 1994.'
+      citation: 'W.S. 41-8-112(a)'
+    classifier:
+      function_names:
+        - '64 - IRRIGATION'
+        - '63 - FLOOD CONTROL'
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns: ['\bwatershed\b']
+    offices:
+      - key: 'watershed-improvement-district-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+            quote: 'The board of directors shall consist of five (5) members.'
+            citation: 'W.S. 41-8-112(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+          quote: 'The board of directors shall consist of five (5) members.'
+          citation: 'W.S. 41-8-112(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+          quote: 'Thereafter, as these initial terms expire, the members of the board of directors shall be elected for terms of four (4) years.'
+          citation: 'W.S. 41-8-112(a)'
+        term_limit_terms: null
+        schedule: 'wy_district_director'
+        track_set: 'wy_district_director'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
+          citation: 'W.S. 22-29-113(j)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an owner of land within the watershed improvement district, and not a supervisor on the conservation district board'
+            source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+            quote: 'No person shall be eligible to be a director of a watershed improvement district who is not an owner'
+            citation: 'W.S. 41-8-112(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'museum-district'
+    enabling_statute:
+      value: 'W.S. 18-10-201 et seq. (special museum districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+      quote: 'Trustees shall hold office for four (4) years and until their successors are duly elected and qualified.'
+      citation: 'W.S. 18-10-205'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+      quote: 'An election of the six (6) initial trustees shall be held at the same time as the election to form the district under W.S. 18-10-201 and in accordance with the Special District Elections Act of 1994, including by mail ballot.'
+      citation: 'W.S. 18-10-204'
+    classifier:
+      function_names: ['61 - PARKS AND RECREATION']
+      name_patterns: ['\bmuseum\b']
+    offices:
+      - key: 'museum-district-trustees'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'An election of the six (6) initial trustees shall be held at the same time as the election to form the district under W.S. 18-10-201 and in accordance with the Special District Elections Act of 1994, including by mail ballot.'
+            citation: 'W.S. 18-10-204'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'An election of the six (6) initial trustees shall be held at the same time as the election to form the district under W.S. 18-10-201 and in accordance with the Special District Elections Act of 1994, including by mail ballot.'
+          citation: 'W.S. 18-10-204'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'Trustees shall hold office for four (4) years and until their successors are duly elected and qualified.'
+          citation: 'W.S. 18-10-205'
+        term_limit_terms: null
+        schedule: 'wy_district_director'
+        track_set: 'wy_district_director'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
+          citation: 'W.S. 22-29-113(j)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'The board of trustees elected shall govern the district affairs and serve without compensation.'
+          citation: 'W.S. 18-10-204'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'rural-health-care-district'
+    enabling_statute:
+      value: 'W.S. 35-2-701 et seq. (rural health care districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+      quote: 'The district shall be managed and controlled by a board of five (5) trustees who shall serve without compensation.'
+      citation: 'W.S. 35-2-704'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+      quote: 'Members of the initial board shall be elected at the formation election to serve until the first regular subsequent director election and until their successors are elected and qualified.'
+      citation: 'W.S. 35-2-704'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns: ['\brural health\s*care\b']
+    offices:
+      - key: 'rural-health-care-district-trustees'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'The district shall be managed and controlled by a board of five (5) trustees who shall serve without compensation.'
+            citation: 'W.S. 35-2-704'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+          quote: 'The district shall be managed and controlled by a board of five (5) trustees who shall serve without compensation.'
+          citation: 'W.S. 35-2-704'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+          quote: 'Thereafter, all members shall be elected for terms of four (4) years.'
+          citation: 'W.S. 35-2-704'
+        term_limit_terms: null
+        schedule: 'wy_district_director'
+        track_set: 'wy_district_director'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
+          citation: 'W.S. 22-29-113(j)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+          quote: 'The district shall be managed and controlled by a board of five (5) trustees who shall serve without compensation.'
+          citation: 'W.S. 35-2-704'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'water-conservancy-district'
+    enabling_statute:
+      value: 'W.S. 41-3-701 et seq. (water conservancy districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+      quote: 'the court shall appoint a board of directors of the district consisting of not less than five (5) or more than nine (9) persons who are residents of the county or counties in which the water conservancy district is situated, all of whom shall be owners of real property in said district.'
+      citation: 'W.S. 41-3-740(a)'
+    elected:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+      quote: 'their successors in office shall be elected in the manner provided for the election of irrigation district commissioners in W.S. 41-7-103, 41-7-104 and 41-7-316 through 41-7-318'
+      citation: 'W.S. 41-3-740(b)'
+    classifier:
+      function_names: ['64 - IRRIGATION', '97 - NATURAL RESOURCES AND WATER SUPPLY']
+      name_patterns: ['\bconservancy\b']
+    offices: []
+  - key: 'resort-district'
+    enabling_statute:
+      value: 'W.S. 18-16-101 et seq. (resort districts)'
+      source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+      quote: 'Any resort area in this state may be formed into a resort district to perform any of the following functions:'
+      citation: 'W.S. 18-16-103(a)'
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+      quote: 'The subsequent directors shall be elected pursuant to W.S. 18-16-119.'
+      citation: 'W.S. 18-16-108'
+    classifier:
+      function_names: ['61 - PARKS AND RECREATION']
+      name_patterns: ['\bresort dist(rict)?\b']
+    offices:
+      - key: 'resort-district-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'The district shall be managed and controlled by a board of directors consisting of three (3) members.'
+            citation: 'W.S. 18-16-108'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'The district shall be managed and controlled by a board of directors consisting of three (3) members.'
+          citation: 'W.S. 18-16-108'
+        stagger: []
+        # 18-16-108 gives the first directors terms of three, four and five years and elects one
+        # director each year after, with no stated term: the term is not known yet.
+        term_years: null
+        term_limit_terms: null
+        schedule: 'wy_district_director'
+        track_set: 'wy_district_director'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
+          citation: 'W.S. 22-29-113(j)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'as the district bylaws state; residence and land ownership in the district are not required'
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'Directors need not be residents of the district or landowners.'
+            citation: 'W.S. 18-16-108'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
