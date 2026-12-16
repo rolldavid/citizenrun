@@ -64,6 +64,7 @@ import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
 import { SOURCE as mtResults } from './mt.ts';
 import { ncEnrs } from './nc.ts';
+import { ndEnrResults } from './nd-enr.ts';
 import { ndResults } from './nd.ts';
 import { SOURCE as neSosResults } from './ne.ts';
 import { SOURCE as nhSosResults } from './nh.ts';
@@ -146,7 +147,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MO: [moSosResults],
   MT: [mtResults],
   NC: [ncEnrs],
-  ND: [ndResults],
+  ND: [ndResults, ndEnrResults],
   NE: [neSosResults],
   NH: [nhSosResults],
   NM: [nmSosResults],
