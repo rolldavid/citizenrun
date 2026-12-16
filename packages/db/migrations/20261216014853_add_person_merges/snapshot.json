@@ -1,0 +1,403 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "355ad5db-7faa-4b03-88c2-9597f9e7f25c",
+  "prevIds": [
+    "8866e43f-6e88-4353-bde9-62107ad2bb97"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_merges"
+      ],
+      "writes": [
+        "s|tbl|public.person_merges",
+        "n|tbl|public.person_merges",
+        "e|tbl|public.person_merges",
+        "n|rel|public.person_merges",
+        "n|type|public.person_merges",
+        "n|rel|public.person_merges_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "person_merges",
+        "person_merges_from"
+      ],
+      "writes": [
+        "s|idx|public.person_merges_from",
+        "n|idx|public.person_merges_from",
+        "e|idx|public.person_merges_from",
+        "n|rel|public.person_merges_from"
+      ],
+      "reads": [
+        "n|tbl|public.person_merges",
+        "n|sch|public",
+        "n|col|public.person_merges.from_person_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "person_merges",
+        "person_merges_to"
+      ],
+      "writes": [
+        "s|idx|public.person_merges_to",
+        "n|idx|public.person_merges_to",
+        "e|idx|public.person_merges_to",
+        "n|rel|public.person_merges_to"
+      ],
+      "reads": [
+        "n|tbl|public.person_merges",
+        "n|sch|public",
+        "n|col|public.person_merges.to_person_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_merges"
+      ],
+      "writes": [
+        "s|fk|public.person_merges.person_merges_from_person_id_fkey",
+        "n|fk|public.person_merges.person_merges_from_person_id_fkey",
+        "e|fk|public.person_merges.person_merges_from_person_id_fkey",
+        "n|con|public.person_merges.person_merges_from_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.person_merges",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.person_merges.from_person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_merges"
+      ],
+      "writes": [
+        "s|fk|public.person_merges.person_merges_to_person_id_fkey",
+        "n|fk|public.person_merges.person_merges_to_person_id_fkey",
+        "e|fk|public.person_merges.person_merges_to_person_id_fkey",
+        "n|con|public.person_merges.person_merges_to_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.person_merges",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.person_merges.to_person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_merges"
+      ],
+      "writes": [
+        "s|fk|public.person_merges.person_merges_admin_id_fkey",
+        "n|fk|public.person_merges.person_merges_admin_id_fkey",
+        "e|fk|public.person_merges.person_merges_admin_id_fkey",
+        "n|con|public.person_merges.person_merges_admin_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.person_merges",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.person_merges.admin_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "person_merges",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "from_person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "to_person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "moved",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "admin_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "person_merges_from",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "from_person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "person_merges_to",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "to_person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "person_merges_from_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "from_person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "person_merges_to_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "to_person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "person_merges_admin_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "admin_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "person_merges_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "person_merges_kind_check",
+        "value": "\"kind\" in ('merge', 'split')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_merges",
+        "name": "person_merges_distinct_check",
+        "value": "\"from_person_id\" <> \"to_person_id\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

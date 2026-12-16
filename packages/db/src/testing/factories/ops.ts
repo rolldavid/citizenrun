@@ -4,6 +4,7 @@ import {
   aiSpend,
   clientErrors,
   rateLimits,
+  surveyCounts,
   usageCounters,
   workerHeartbeats,
 } from '../../schema/ops.ts';
@@ -13,8 +14,10 @@ import type {
   ClientErrorRow,
   NewAiSpendRow,
   NewRateLimitRow,
+  NewSurveyCountRow,
   NewUsageCounterRow,
   RateLimitRow,
+  SurveyCountRow,
   UsageCounterRow,
   WorkerHeartbeatInsert,
   WorkerHeartbeatRow,
@@ -169,6 +172,33 @@ export async function insertAiSpend(
   const [row] = await db.insert(aiSpend).values(makeAiSpend(overrides, ctx)).returning();
   if (row === undefined) {
     throw new Error('The ai_spend insert returned no row.');
+  }
+  return row;
+}
+
+/** One `yes` to `filed_using_app` in the UTC month of `ctx.now` (`YYYY-MM-01`). */
+export function makeSurveyCount(
+  overrides: Partial<NewSurveyCountRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): NewSurveyCountRow {
+  return {
+    month: `${ctx.now.toISOString().slice(0, 7)}-01`,
+    question: 'filed_using_app',
+    answer: 'yes',
+    n: 1,
+    ...overrides,
+  };
+}
+
+/** Writes makeSurveyCount(overrides) and returns the stored row. */
+export async function insertSurveyCount(
+  db: Db,
+  overrides: Partial<NewSurveyCountRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<SurveyCountRow> {
+  const [row] = await db.insert(surveyCounts).values(makeSurveyCount(overrides, ctx)).returning();
+  if (row === undefined) {
+    throw new Error('The survey_counts insert returned no row.');
   }
   return row;
 }

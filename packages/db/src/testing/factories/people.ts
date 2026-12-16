@@ -1,4 +1,4 @@
-import { civicId } from '@citizenrun/shared';
+import { civicId, newId } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import type { Db, Tx } from '../../client.ts';
 import { elections } from '../../schema/civic.ts';
@@ -9,6 +9,7 @@ import {
   officeholders,
   people,
   personAliases,
+  personMerges,
   unmatchedFilings,
 } from '../../schema/people.ts';
 import type {
@@ -20,10 +21,12 @@ import type {
   NewGivenNameAliasRow,
   NewOfficeholderRow,
   NewPersonAliasRow,
+  NewPersonMergeRow,
   NewPersonRow,
   NewUnmatchedFilingRow,
   OfficeholderRow,
   PersonAliasRow,
+  PersonMergeRow,
   PersonRow,
   UnmatchedFilingRow,
 } from '../../schema/people.ts';
@@ -410,6 +413,47 @@ export async function insertUnmatchedFiling(
     .returning();
   if (row === undefined) {
     throw new Error('The unmatched_filings insert returned no row.');
+  }
+  return row;
+}
+
+/**
+ * An admin merge of one person into another, with nothing moved and no admin. Without a
+ * `fromPersonId` or a `toPersonId` the row names new ids; insertPersonMerge then creates two
+ * distinct people.
+ */
+export function makePersonMerge(overrides: Partial<NewPersonMergeRow> = {}): NewPersonMergeRow {
+  return {
+    kind: 'merge',
+    fromPersonId: newId(),
+    toPersonId: newId(),
+    moved: {
+      candidacy_ids: [],
+      officeholder_ids: [],
+      aliases: [],
+      follower_ids: [],
+      tag_post_ids: [],
+      claim_id: null,
+    },
+    adminId: null,
+    ...overrides,
+    id: overrides.id ?? newId(),
+  };
+}
+
+/** Writes makePersonMerge(overrides), creating the two people when not given; returns the stored row. */
+export async function insertPersonMerge(
+  db: Db | Tx,
+  overrides: Partial<NewPersonMergeRow> = {},
+): Promise<PersonMergeRow> {
+  const fromPersonId = overrides.fromPersonId ?? (await insertPerson(db)).id;
+  const toPersonId = overrides.toPersonId ?? (await insertPerson(db)).id;
+  const [row] = await db
+    .insert(personMerges)
+    .values(makePersonMerge({ ...overrides, fromPersonId, toPersonId }))
+    .returning();
+  if (row === undefined) {
+    throw new Error('The person_merges insert returned no row.');
   }
   return row;
 }

@@ -19,7 +19,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { users } from './accounts.ts';
 import { elections, offices } from './civic.ts';
-import { candidacies } from './people.ts';
+import { candidacies, people } from './people.ts';
 
 /**
  * Every upload key the API issued: who may attach it, to what, and whether its object still
@@ -538,3 +538,99 @@ export const blocks = pgTable(
 
 export type BlockRow = typeof blocks.$inferSelect;
 export type NewBlockRow = typeof blocks.$inferInsert;
+
+/**
+ * A user's request to be recognised as a filed candidate (T-claims). The claim is proved by an
+ * email from `sender_email`, at the domain of `website`, carrying `code` in its subject (D-798);
+ * no contact detail from a filing is stored (D-084). `evidence`, `website` and `sender_email`
+ * are never logged.
+ */
+export const claims = pgTable(
+  'claims',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull(),
+    personId: uuid('person_id').notNull(),
+    evidence: text('evidence'),
+    website: text('website').notNull(),
+    senderEmail: text('sender_email').notNull(),
+    code: text('code').notNull(),
+    status: text('status').notNull().default('pending'),
+    decidedBy: uuid('decided_by'),
+    decidedAt: timestamp('decided_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'claims_user_id_fkey',
+      columns: [table.userId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'claims_person_id_fkey',
+      columns: [table.personId],
+      foreignColumns: [people.id],
+    }),
+    foreignKey({
+      name: 'claims_decided_by_fkey',
+      columns: [table.decidedBy],
+      foreignColumns: [users.id],
+    }).onDelete('set null'),
+    check(
+      'claims_status_check',
+      sql`${table.status} in ('pending', 'approved', 'rejected', 'revoked')`,
+    ),
+    uniqueIndex('claims_one_pending')
+      .on(table.userId)
+      .where(sql`${table.status} = 'pending'`),
+    uniqueIndex('claims_one_approved_user')
+      .on(table.userId)
+      .where(sql`${table.status} = 'approved'`),
+    uniqueIndex('claims_one_approved_person')
+      .on(table.personId)
+      .where(sql`${table.status} = 'approved'`),
+    index('claims_queue')
+      .on(table.id)
+      .where(sql`${table.status} = 'pending'`),
+    index('claims_person').on(table.personId),
+    index('claims_user').on(table.userId, table.id.desc().nullsFirst()),
+  ],
+);
+
+export type ClaimRow = typeof claims.$inferSelect;
+export type NewClaimRow = typeof claims.$inferInsert;
+
+/**
+ * An "I'll help" offer from a user to a candidate (T-help_offers). A withdrawn offer keeps its
+ * row with `withdrawn_at` set, so the daily limit and the one notice per pair per 30 days are
+ * countable from this table.
+ */
+export const helpOffers = pgTable(
+  'help_offers',
+  {
+    userId: uuid('user_id').notNull(),
+    candidateUserId: uuid('candidate_user_id').notNull(),
+    withdrawnAt: timestamp('withdrawn_at', { withTimezone: true, mode: 'date' }),
+    notifiedAt: timestamp('notified_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ name: 'help_offers_pkey', columns: [table.userId, table.candidateUserId] }),
+    foreignKey({
+      name: 'help_offers_user_id_fkey',
+      columns: [table.userId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'help_offers_candidate_user_id_fkey',
+      columns: [table.candidateUserId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    check('help_offers_not_self_check', sql`${table.userId} <> ${table.candidateUserId}`),
+    index('help_offers_candidate').on(table.candidateUserId, table.createdAt.desc().nullsFirst()),
+    index('help_offers_user').on(table.userId, table.createdAt.desc().nullsFirst()),
+  ],
+);
+
+export type HelpOfferRow = typeof helpOffers.$inferSelect;
+export type NewHelpOfferRow = typeof helpOffers.$inferInsert;
