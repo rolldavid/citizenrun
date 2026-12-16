@@ -669,12 +669,55 @@ describe('the command line', () => {
     expect(known.runs()).toBe(0);
   });
 
+  it('base --part websites, as the monthly websites job runs it, hands the part to the stage', async () => {
+    bucketCalls.memory = true;
+    const seen: [string, StageOptions][] = [];
+    const module: StageModule = {
+      id: 's01-base',
+      milestone: 1,
+      blockingChecks: [],
+      states: () => Promise.resolve(['DE', 'OR']),
+      run(_ctx, state, opts) {
+        seen.push([state, opts]);
+        return Promise.resolve({ files: [], checks: [], datasets: {} });
+      },
+    };
+    const { deps } = fixtureDeps({ stages: { ...defaultCliDeps().stages, base: module } });
+    // pipeline-base.yml's websites job: `pnpm run pipeline base --state "<ST>" --part websites`.
+    expect(await main(['base', '--state', 'OR', '--part', 'websites'], deps)).toBe(0);
+    expect(await main(['base', '--state', 'DE', '--part', 'websites', '--dry-run'], deps)).toBe(0);
+    expect(await main(['base', '--state', 'DE', '--dry-run'], deps)).toBe(0);
+    expect(seen.map(([state, opts]) => [state, opts.dryRun, opts.part, opts.refresh])).toEqual([
+      ['OR', false, 'websites', undefined],
+      ['DE', true, 'websites', undefined],
+      ['DE', true, undefined, undefined],
+    ]);
+    expect(seen[2] !== undefined && 'part' in seen[2][1]).toBe(false);
+  });
+
+  it('base refuses a part other than websites or with --refresh, and another stage refuses --part', async () => {
+    const base = stubStage(['NC']);
+    const known = stubStage(['NC']);
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, base: base.module, known: known.module },
+    });
+    expect(await main(['base', '--state', 'NC', '--part', 'other'], deps)).toBe(2);
+    expect(await main(['base', '--state', 'NC', '--part', 'Websites'], deps)).toBe(2);
+    expect(await main(['base', '--state', 'NC', '--part', 'medsl'], deps)).toBe(2);
+    expect(
+      await main(['base', '--state', 'NC', '--part', 'websites', '--refresh', 'budgets'], deps),
+    ).toBe(2);
+    expect(await main(['known', '--state', 'NC', '--part', 'websites'], deps)).toBe(2);
+    expect(base.runs()).toBe(0);
+    expect(known.runs()).toBe(0);
+  });
+
   it('--help shows the refresh option on base alone', async () => {
     const { deps } = fixtureDeps();
     expect(await main(['--help'], deps)).toBe(0);
     const help = printed.join('\n');
     expect(help).toContain(
-      '  base [--state <ST,ST|all|US>] [--dry-run] [--plan-out <path>] [--refresh budgets]',
+      '  base [--state <ST,ST|all|US>] [--dry-run] [--plan-out <path>] [--refresh budgets] [--part websites]',
     );
     expect(help).toContain('  known [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]\n');
   });

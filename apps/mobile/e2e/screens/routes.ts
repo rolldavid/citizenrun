@@ -1095,6 +1095,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-basis-sheet',
+    path: '/dev/gallery?only=basis-sheet',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-record-report-sheet',
     path: '/dev/gallery?only=record-report-sheet',
     auth: 'none',
@@ -1969,6 +1975,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-committee-totals-x130',
     path: '/dev/gallery?only=committee-totals&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-basis-sheet-x130',
+    path: '/dev/gallery?only=basis-sheet&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -4429,6 +4441,76 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'how-we-count-how-we-count-full',
+    path: '/dev/screens/how-we-count/howWeCountFull',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-money-only',
+    path: '/dev/screens/how-we-count/howWeCountMoneyOnly',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-record-only',
+    path: '/dev/screens/how-we-count/howWeCountRecordOnly',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-topics-not-published',
+    path: '/dev/screens/how-we-count/howWeCountTopicsNotPublished',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-topic-open',
+    path: '/dev/screens/how-we-count/howWeCountTopicOpen',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-topic-loading',
+    path: '/dev/screens/how-we-count/howWeCountTopicLoading',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-topic-more-failed',
+    path: '/dev/screens/how-we-count/howWeCountTopicMoreFailed',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-basis-under-review',
+    path: '/dev/screens/how-we-count/howWeCountBasisUnderReview',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-record-part-loading',
+    path: '/dev/screens/how-we-count/howWeCountRecordPartLoading',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-record-part-error',
+    path: '/dev/screens/how-we-count/howWeCountRecordPartError',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-record-empty',
+    path: '/dev/screens/how-we-count/howWeCountRecordEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-long-phrases',
+    path: '/dev/screens/how-we-count/howWeCountLongPhrases',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-text-scale',
+    path: '/dev/screens/how-we-count/howWeCountTextScale?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-report-open',
+    path: '/dev/screens/how-we-count/howWeCountReportOpen',
+    auth: 'none',
+  },
+  {
     id: 'corrections-corrections-loading',
     path: '/dev/screens/corrections/correctionsLoading',
     auth: 'none',
@@ -4471,6 +4553,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'corrections-corrections-stale',
     path: '/dev/screens/corrections/correctionsStale',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-record',
+    path: '/dev/screens/corrections/correctionsRecord',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-record-only',
+    path: '/dev/screens/corrections/correctionsRecordOnly',
     auth: 'none',
   },
   // The person's Funding page, the committee page and the Funding section alone, each in the app's
@@ -4578,6 +4670,26 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'committees-id-committee-stale',
     path: '/dev/screens/committees-id/committeeStale',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-listed',
+    path: '/dev/screens/committees-id/committeeListed',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-topic-under-review',
+    path: '/dev/screens/committees-id/committeeTopicUnderReview',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-topic-focus',
+    path: '/dev/screens/committees-id/committeeTopicFocus',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-listed-logged-out',
+    path: '/dev/screens/committees-id/committeeListedLoggedOut',
     auth: 'none',
   },
   {

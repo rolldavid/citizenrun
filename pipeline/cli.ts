@@ -594,8 +594,16 @@ function historyStage(module: StageModule, fromYear: number | null): StageModule
   if (fromYear === null) return module;
   return hasHistoryMode(module) ? module.withFrom(fromYear) : null;
 }
-/** The commands that take `--part`: `results` (its parts), `spike-labels` and `spike-donors` (their own). */
-const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels', 'spike-donors']);
+/**
+ * The commands that take `--part`: `base` (`websites`), `results` (its parts), `spike-labels` and
+ * `spike-donors` (their own).
+ */
+const PART_COMMANDS: ReadonlySet<string> = new Set([
+  'base',
+  'results',
+  'spike-labels',
+  'spike-donors',
+]);
 const HISTORY_DATE = 'date';
 
 /** `--date`: a calendar date `YYYY-MM-DD`, or null. */
@@ -944,10 +952,14 @@ const SEED_USAGE = `usage: pnpm run pipeline ${SEED_LINE}`;
 const SEED_FLAGS: ReadonlySet<string> = new Set(['dataset', 'edition', 'file', 'source-url']);
 const PLAN_OUT = 'plan-out';
 
+/** `base --part websites`: step 10 alone on the state's newest stage 1 output (D-320, PIPE-base-load). */
+const BASE_PARTS: readonly NonNullable<StageOptions['part']>[] = ['websites'];
+
 /**
  * A stage command: the module over `--state`, or with `--plan-out` only the states it would run.
- * With `refresh`, it also takes `--refresh <part>` (`base --refresh budgets`, PIPE-budgets); any
- * other value is a usage error.
+ * With `refresh`, it also takes `--refresh <part>` (`base --refresh budgets`, PIPE-budgets); with
+ * `parts`, `--part <part>` (`base --part websites`). Any other value, or both flags at once, is a
+ * usage error.
  */
 function stageCommand(opts: {
   name: StageCommandName;
@@ -955,10 +967,13 @@ function stageCommand(opts: {
   needsFetcher: boolean;
   module: StageModule;
   refresh?: readonly NonNullable<StageOptions['refresh']>[];
+  parts?: readonly NonNullable<StageOptions['part']>[];
 }): Command {
   const refreshParts = opts.refresh ?? [];
+  const stageParts = opts.parts ?? [];
   const refreshUsage = refreshParts.length === 0 ? '' : ` [--refresh ${refreshParts.join('|')}]`;
-  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}`;
+  const partUsage = stageParts.length === 0 ? '' : ` [--part ${stageParts.join('|')}]`;
+  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}${partUsage}`;
   return {
     name: opts.name,
     usage,
@@ -967,11 +982,19 @@ function stageCommand(opts: {
       const refreshValue = args.flags.get(REFRESH);
       const refresh =
         refreshValue === undefined ? undefined : refreshParts.find((part) => part === refreshValue);
+      const partValue = args.flags.get(PART);
+      const part =
+        partValue === undefined ? undefined : stageParts.find((value) => value === partValue);
       if (
         [...args.flags.keys()].some(
-          (flag) => flag !== PLAN_OUT && !(flag === REFRESH && refreshParts.length > 0),
+          (flag) =>
+            flag !== PLAN_OUT &&
+            !(flag === REFRESH && refreshParts.length > 0) &&
+            !(flag === PART && stageParts.length > 0),
         ) ||
-        (refreshValue !== undefined && refresh === undefined)
+        (refreshValue !== undefined && refresh === undefined) ||
+        (partValue !== undefined && part === undefined) ||
+        (refresh !== undefined && part !== undefined)
       ) {
         console.error(`usage: pnpm run pipeline ${usage}`);
         return 2;
@@ -988,6 +1011,7 @@ function stageCommand(opts: {
       const { exitCode, summaries } = await runStage(opts.module, ctx, args.states ?? 'all', {
         dryRun: args.dryRun,
         ...(refresh === undefined ? {} : { refresh }),
+        ...(part === undefined ? {} : { part }),
       });
       if (args.dryRun) {
         for (const summary of summaries) {
@@ -5252,6 +5276,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.base,
       refresh: REFRESH_PARTS,
+      parts: BASE_PARTS,
     }),
     stageCommand({ name: 'known', states: 'ST,ST|all', needsFetcher: true, module: stages.known }),
     stageCommand({ name: 'coops', states: 'ST,ST|all', needsFetcher: true, module: stages.coops }),
@@ -6548,7 +6573,7 @@ export async function main(
     return 2;
   }
   if (args.flags.has(PART) && !PART_COMMANDS.has(name)) {
-    console.error(`--part is an option of results, spike-labels and spike-donors only`);
+    console.error(`--part is an option of base, results, spike-labels and spike-donors only`);
     console.error(`usage: pnpm run pipeline ${command.usage}`);
     return 2;
   }
