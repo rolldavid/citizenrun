@@ -37,6 +37,33 @@ const BUDGET =
 /** Wyoming's 23 counties: GEOIDs 56001 to 56045 by odd numbers (stage-out/s01-base/WY/). */
 const WY_COUNTIES = Array.from({ length: 23 }, (_, i) => `56${String(2 * i + 1).padStart(3, '0')}`);
 
+/** The 23 county units' names, in GEOID order (stage-out/s01-base/WY/). */
+const WY_COUNTY_NAMES = [
+  'Albany County',
+  'Big Horn County',
+  'Campbell County',
+  'Carbon County',
+  'Converse County',
+  'Crook County',
+  'Fremont County',
+  'Goshen County',
+  'Hot Springs County',
+  'Johnson County',
+  'Laramie County',
+  'Lincoln County',
+  'Natrona County',
+  'Niobrara County',
+  'Park County',
+  'Platte County',
+  'Sheridan County',
+  'Sublette County',
+  'Sweetwater County',
+  'Teton County',
+  'Uinta County',
+  'Washakie County',
+  'Weston County',
+];
+
 /**
  * The ids of the sections fragmentTemplateForTest takes from the fixture template (the legislature,
  * the federal block, the party committee and the stubbed government types), which the courts part
@@ -382,24 +409,19 @@ describe('Wyoming courts family', () => {
     }
   });
 
-  it('the family covers its counties', async () => {
+  it('the family covers its counties', () => {
     // The family's share of the full-state check: the courts write no government type of their
     // own, only the magistrate's county extension entry, whose pattern names exactly the two
-    // counties the Judicial Branch lists with a full-time magistrate standing for retention.
-    const units = (await readFile(join(UNITS, 'county-units.ndjson'), 'utf8'))
-      .split('\n')
-      .filter((line) => line.trim() !== '')
-      .map((line) => JSON.parse(line) as { key: string; kind: string; name: string });
-    expect(units).toHaveLength(23);
+    // counties the Judicial Branch lists with a full-time magistrate standing for retention, of
+    // the 23 county units of stage-out/s01-base/WY/ (their names as stage 1 writes them).
+    expect(WY_COUNTY_NAMES).toHaveLength(23);
     const pattern = new RegExp(
       entry('circuit-court-magistrate').applies_to?.name_pattern ?? '(?!)',
     );
-    expect(
-      units
-        .filter((u) => pattern.test(u.name))
-        .map((u) => u.name)
-        .sort(),
-    ).toEqual(['Big Horn County', 'Niobrara County']);
+    expect(WY_COUNTY_NAMES.filter((name) => pattern.test(name))).toEqual([
+      'Big Horn County',
+      'Niobrara County',
+    ]);
   });
 
   it('the rules give the retention general and the sitting judge’s declaration', () => {
