@@ -1,12 +1,12 @@
 {
   "format": "citizenrun-bundle",
   "kind": "full",
-  "version": "sample-20261201T120754Z-full",
+  "version": "sample-20261209T212441Z-full",
   "schema_version": 1,
-  "schema_revision": 2,
-  "created_at": "2026-12-01T12:32:19.172Z",
-  "git_sha": "559d94fda32137fba7dbd0552d68963344a528da",
-  "geometry_version": "sample-20261128T013452Z-geometry",
+  "schema_revision": 14,
+  "created_at": "2026-12-16T05:05:23.846Z",
+  "git_sha": "d4128bf2d3ba09e049af89e85753757a9f024a99",
+  "geometry_version": "sample-20261209T212441Z-geometry",
   "tiger_vintage": null,
   "states": [
     "NC",
@@ -17,89 +17,89 @@
       "name": "jurisdictions",
       "state": null,
       "path": "jurisdictions.ndjson.gz",
-      "sha256": "fbbc7bfa7eaa8be0160afe1ed26934bf28aa132f99b1362076f7f9efdfe68720",
-      "bytes": 6209,
+      "sha256": "99c50121503c53d8f00915e5c35122c8da88bdfe7189242acbde19a3ee64d0e2",
+      "bytes": 6936,
       "rows": 130
     },
     {
       "name": "districts",
       "state": null,
       "path": "districts.ndjson.gz",
-      "sha256": "29edd65628a063ae53a34199484201b042d221b434537f46a17a85cda9dc979c",
-      "bytes": 8247,
-      "rows": 188
+      "sha256": "3c1965dfbe7336083e70f79e442629c6a01b51c7381b5646c445d80b18f315ed",
+      "bytes": 8307,
+      "rows": 190
     },
     {
       "name": "district_fallbacks",
       "state": null,
       "path": "district_fallbacks.ndjson.gz",
-      "sha256": "a1eade8c0daaa3c2fc2fce79b523189d40b4a695ca529db578c4783cc3794c3f",
-      "bytes": 1173,
-      "rows": 131
+      "sha256": "7c0611d525f1027b82d405f8dd9a0c146eb842795ec7df524bfe6d2aa07b606f",
+      "bytes": 1198,
+      "rows": 133
     },
     {
       "name": "offices",
       "state": null,
       "path": "offices.ndjson.gz",
-      "sha256": "97a4088c6975a9e995321aa2c99532ce37262031541fa8c37d32ed2a877c084c",
-      "bytes": 24249,
-      "rows": 194
+      "sha256": "ffae36d58a39ef66cc7dd6d85e2ed8567f2f6a735a146bb16c05b30da8315b49",
+      "bytes": 32442,
+      "rows": 204
     },
     {
       "name": "office_powers",
       "state": null,
       "path": "office_powers.ndjson.gz",
-      "sha256": "6db95fcb36987c4ac4f1c4032d574f85f6872a52bac23eded489a151eb4cfd4f",
-      "bytes": 3480,
-      "rows": 282
+      "sha256": "65d2da3ffc161cd18acd14c78958d39ccc992c4e216f0549cd873a8423ec8416",
+      "bytes": 8021,
+      "rows": 231
     },
     {
       "name": "elections",
       "state": null,
       "path": "elections.ndjson.gz",
-      "sha256": "3bcf7190e6178897c34d428389da1518c788e30461d6839f54a432b7a41750ea",
-      "bytes": 6467,
-      "rows": 391
+      "sha256": "a4ccdfd1c8bd103a06ace7916a004a0285871000b0385afe16b388c0204fd6b8",
+      "bytes": 7555,
+      "rows": 427
     },
     {
       "name": "filing_tracks",
       "state": null,
       "path": "filing_tracks.ndjson.gz",
-      "sha256": "30a86b000a962c142edcd38bd4de71205f8cffc523c29540eac996b57c35af0b",
-      "bytes": 5842,
-      "rows": 251
+      "sha256": "6178114cbd665eb0fce1509948bbe462ca6bb545e84601326e85aea020bb1c54",
+      "bytes": 6741,
+      "rows": 286
     },
     {
       "name": "results",
       "state": null,
       "path": "results.ndjson.gz",
-      "sha256": "04251a987f518168c6d4e6103f42021da176279a3e6de92ad7e342995d1fd878",
-      "bytes": 853,
-      "rows": 6
+      "sha256": "36245e6c2589b9a09a28eed4dcae33ed681dd93c2facc898100945e4981a2f72",
+      "bytes": 2434,
+      "rows": 32
     },
     {
       "name": "people",
       "state": null,
       "path": "people.ndjson.gz",
-      "sha256": "828e2efa0fc8a5061f31441095fa728fcae6bfc4f6a1733f68fa7cf98f09061d",
-      "bytes": 4963,
-      "rows": 49
+      "sha256": "7de2ab6787a95429f0e57aa2f88d652b9babfeb51fb965d24f8e8960133babf3",
+      "bytes": 4518,
+      "rows": 42
     },
     {
       "name": "person_aliases",
       "state": null,
       "path": "person_aliases.ndjson.gz",
-      "sha256": "50a8d5fd8f65aafc7b352b77fadae04bf969eb33f648a8df9ab19b54b742f803",
-      "bytes": 1980,
-      "rows": 54
+      "sha256": "e706c10dc0935f44adbd10cfd5c622b147e2b9f1ad5312923c2a96f65bda5501",
+      "bytes": 1723,
+      "rows": 47
     },
     {
       "name": "officeholders",
       "state": null,
       "path": "officeholders.ndjson.gz",
-      "sha256": "708a718587d3268e2c99ecb28fa677933a0094b9c2fe5ec84b9d6a96852774d9",
-      "bytes": 1977,
-      "rows": 49
+      "sha256": "6ad0e55e777caa1e123d2f6859ea211d95b67f9a4c5585cc0aff74aa13c01f71",
+      "bytes": 3120,
+      "rows": 42
     },
     {
       "name": "given_name_aliases",
@@ -132,6 +132,14 @@
       "sha256": "efdf11bba118b9b1d6961e7b4c2a9e98e69472ea065ba54db111dc810d987225",
       "bytes": 3361,
       "rows": 43
+    },
+    {
+      "name": "filings",
+      "state": null,
+      "path": "filings.ndjson.gz",
+      "sha256": "7e25cbc6afb3a925080161a2fb2b09e9a451f784c3bbfe1961c2888935b2e824",
+      "bytes": 2917,
+      "rows": 48
     }
   ],
   "assets": [
@@ -241,10 +249,24 @@
       "content_type": "image/jpeg"
     },
     {
+      "path": "../assets/photos/3890d75b457387e4a1068b6fa4639146162f54fef542ef9adce3f77eb79e4004.jpg",
+      "sha256": "3890d75b457387e4a1068b6fa4639146162f54fef542ef9adce3f77eb79e4004",
+      "kind": "photo",
+      "bytes": 36839,
+      "content_type": "image/jpeg"
+    },
+    {
       "path": "../assets/photos/50b799b99815642648602e068b67f5e2ec50dfc7c209dcc747fda22db1dcc6c2.jpg",
       "sha256": "50b799b99815642648602e068b67f5e2ec50dfc7c209dcc747fda22db1dcc6c2",
       "kind": "photo",
       "bytes": 19111,
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "../assets/photos/5915612f176f469b184e6c68b262f05a896b90fcd4d4bcaf1d1f21c69c1255dc.jpg",
+      "sha256": "5915612f176f469b184e6c68b262f05a896b90fcd4d4bcaf1d1f21c69c1255dc",
+      "kind": "photo",
+      "bytes": 20952,
       "content_type": "image/jpeg"
     },
     {
@@ -280,13 +302,6 @@
       "sha256": "b31d388ea3cd497120820b4ab3eb3d98098f032a6d7748595d6ab0012ca8be2e",
       "kind": "photo",
       "bytes": 19628,
-      "content_type": "image/jpeg"
-    },
-    {
-      "path": "../assets/photos/bb76237e9ba7032d6f5e0bc16d95a201a654741c83fdc2439a8db4325aca5dea.jpg",
-      "sha256": "bb76237e9ba7032d6f5e0bc16d95a201a654741c83fdc2439a8db4325aca5dea",
-      "kind": "photo",
-      "bytes": 30124,
       "content_type": "image/jpeg"
     },
     {
@@ -332,13 +347,6 @@
       "content_type": "image/jpeg"
     },
     {
-      "path": "../assets/photos/e826b37359551c2f6f749e126d42a83c42bac267d44d904e71feb01ba1f4ce4a.jpg",
-      "sha256": "e826b37359551c2f6f749e126d42a83c42bac267d44d904e71feb01ba1f4ce4a",
-      "kind": "photo",
-      "bytes": 30772,
-      "content_type": "image/jpeg"
-    },
-    {
       "path": "../assets/photos/ff6626a40b36431c4330bfddee8be42d427147ea164842203437d54d1702ed30.jpg",
       "sha256": "ff6626a40b36431c4330bfddee8be42d427147ea164842203437d54d1702ed30",
       "kind": "photo",
@@ -352,20 +360,55 @@
       "downloaded_on": "2026-11-26",
       "source_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/"
     },
+    "ca-calaccess": {
+      "edition": "2026-12-05",
+      "downloaded_on": "2026-12-05",
+      "source_url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip"
+    },
     "cb-state": {
       "edition": "2025",
       "downloaded_on": "2026-11-26",
       "source_url": "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_state_500k.zip"
+    },
+    "census-ct-cousub-crosswalk": {
+      "edition": "2022",
+      "downloaded_on": "2026-12-06",
+      "source_url": "https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt"
     },
     "census-gus": {
       "edition": "2026",
       "downloaded_on": "2026-11-26",
       "source_url": "https://www2.census.gov/programs-surveys/gus/datasets/2026/gov_units_2026.zip"
     },
+    "clarity-enr": {
+      "edition": "2026-11-03",
+      "downloaded_on": "2026-12-09",
+      "source_url": "https://results.enr.clarityelections.com/PA/Allegheny/127287/387389/reports/detailxml.zip"
+    },
+    "co-sos-results": {
+      "edition": "2026-11-03",
+      "downloaded_on": "2026-12-09",
+      "source_url": "https://results.enr.clarityelections.com/CO/127407/387525/reports/detailxml.zip"
+    },
     "congress-legislators": {
-      "edition": "2026-11-28",
-      "downloaded_on": "2026-11-28",
+      "edition": "2026-12-09",
+      "downloaded_on": "2026-12-09",
       "source_url": "https://unitedstates.github.io/congress-legislators/legislators-current.csv"
+    },
+    "congress-legislators-terms": {
+      "edition": "2026-12-09",
+      "downloaded_on": "2026-12-09",
+      "source_url": "https://unitedstates.github.io/congress-legislators/legislators-current.yaml"
+    },
+    "eavs-2022": {
+      "edition": "2022",
+      "downloaded_on": "2026-12-06",
+      "source_url": "https://www.eac.gov/sites/default/files/2023-12/2022_EAVS_for_Public_Release_nolabel_V1.1_CSV.zip"
+    },
+    "eavs-2024": {
+      "edition": "2024",
+      "downloaded_on": "2026-12-06",
+      "source_url": "https://www.eac.gov/sites/default/files/2026-02/2024_EAVS_for_Public_Release_nolabel_V2_csv.zip"
     },
     "eia861": {
       "edition": "2025",
@@ -373,24 +416,49 @@
       "source_url": "https://www.eia.gov/electricity/data/eia861/zip/f8612025.zip"
     },
     "fec-weball:2024": {
-      "edition": "2026-11-29",
-      "downloaded_on": "2026-11-29",
+      "edition": "2026-12-09",
+      "downloaded_on": "2026-12-09",
       "source_url": "https://www.fec.gov/files/bulk-downloads/2024/weball24.zip"
     },
     "fec-weball:2026": {
-      "edition": "2026-11-29",
-      "downloaded_on": "2026-11-29",
+      "edition": "2026-12-09",
+      "downloaded_on": "2026-12-09",
       "source_url": "https://www.fec.gov/files/bulk-downloads/2026/weball26.zip"
+    },
+    "gov-finance": {
+      "edition": "2022",
+      "downloaded_on": "2026-11-26",
+      "source_url": "https://www2.census.gov/programs-surveys/gov-finances/tables/2022/2022_Individual_Unit_File.zip"
+    },
+    "gov-finance-2023": {
+      "edition": "2023",
+      "downloaded_on": "2026-12-06",
+      "source_url": "https://www2.census.gov/programs-surveys/gov-finances/tables/2023/2023_Individual_Unit_Files.zip"
+    },
+    "gov-finance-2024": {
+      "edition": "2024",
+      "downloaded_on": "2026-12-06",
+      "source_url": "https://www2.census.gov/programs-surveys/gov-finances/tables/2024/2024_Individual_Unit_Files.zip"
+    },
+    "gov-finance-summary-2022": {
+      "edition": "2022",
+      "downloaded_on": "2026-12-06",
+      "source_url": "https://www2.census.gov/programs-surveys/gov-finances/tables/2022/22slsstab1.xlsx"
     },
     "irs-eobmf": {
       "edition": "2026-11-10",
-      "downloaded_on": "2026-11-27",
+      "downloaded_on": "2026-12-09",
       "source_url": "https://www.irs.gov/pub/irs-soi/eo_co.csv"
     },
     "irs990": {
       "edition": "2026",
       "downloaded_on": "2026-11-26",
       "source_url": "https://apps.irs.gov/pub/epostcard/990/xml/2026/index_2026.csv"
+    },
+    "ks-registration-stats": {
+      "edition": "current",
+      "downloaded_on": "2026-12-06",
+      "source_url": "https://sos.ks.gov/elections/vr-statistics/2026/10-2026-Voter-Registration-Numbers-by-County.xlsx"
     },
     "medsl-precinct-2022": {
       "edition": "2026-09-18",
@@ -408,14 +476,19 @@
       "source_url": "https://raw.githubusercontent.com/carltonnorthern/nicknames/ed160b3af2d17e1af8ebd570f10a10e4dade4ff4/names.csv"
     },
     "openstates": {
-      "edition": "2026-11-28",
-      "downloaded_on": "2026-11-28",
-      "source_url": "https://data.openstates.org/people/current/nc.csv"
+      "edition": "2026-12-09",
+      "downloaded_on": "2026-12-09",
+      "source_url": "https://data.openstates.org/people/current/wv.csv"
     },
     "openstates-people": {
-      "edition": "6c96e49451833e745fb4f529bb631fa04ae1148a",
-      "downloaded_on": "2026-11-28",
+      "edition": "c065715eda294ead4daf78fafc553f6ac7400dac",
+      "downloaded_on": "2026-12-09",
       "source_url": "https://api.github.com/repos/openstates/people/tarball/main"
+    },
+    "pa-registration-stats": {
+      "edition": "current",
+      "downloaded_on": "2026-12-06",
+      "source_url": "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/voting-and-election-statistics/currentvotestats.xlsx"
     },
     "pl94171": {
       "edition": "2020",
@@ -426,6 +499,11 @@
       "edition": "2024",
       "downloaded_on": "2026-11-26",
       "source_url": "https://www2.census.gov/programs-surveys/school-finances/tables/2024/secondary-education-finance/elsec24t.xlsx"
+    },
+    "school-finance-2022": {
+      "edition": "2022",
+      "downloaded_on": "2026-12-06",
+      "source_url": "https://www2.census.gov/programs-surveys/school-finances/tables/2022/secondary-education-finance/elsec22t.xlsx"
     },
     "tiger": {
       "edition": "2026",
@@ -452,14 +530,19 @@
       "downloaded_on": "2026-12-01",
       "source_url": "https://www2.census.gov/geo/tiger/TIGER2024/SLDU/"
     },
+    "va-registration-stats": {
+      "edition": "current",
+      "downloaded_on": "2026-12-06",
+      "source_url": "https://www.elections.virginia.gov/resultsreports/registration-statistics/2026-registration-statistics/"
+    },
     "vest": {
       "edition": "2026-10-03",
       "downloaded_on": "2026-11-29",
       "source_url": "https://doi.org/10.7910/DVN/K7760H"
     },
     "wikidata": {
-      "edition": "2026-11-28",
-      "downloaded_on": "2026-11-28",
+      "edition": "2026-12-09",
+      "downloaded_on": "2026-12-09",
       "source_url": "https://query.wikidata.org/"
     }
   },
@@ -470,52 +553,152 @@
       "detail": "exit=0"
     },
     {
-      "name": "template_valid:LA",
+      "name": "template_valid:CA",
       "passed": true,
       "detail": "passed"
     },
     {
-      "name": "rules_plausible:LA",
+      "name": "rules_plausible:CA",
       "passed": true,
       "detail": "passed"
     },
     {
-      "name": "template_valid:NC",
+      "name": "template_valid:CO",
       "passed": true,
       "detail": "passed"
     },
     {
-      "name": "rules_plausible:NC",
+      "name": "rules_plausible:CO",
       "passed": true,
       "detail": "passed"
     },
     {
-      "name": "template_valid:TX",
+      "name": "template_valid:DC",
       "passed": true,
       "detail": "passed"
     },
     {
-      "name": "rules_plausible:TX",
+      "name": "rules_plausible:DC",
       "passed": true,
       "detail": "passed"
     },
     {
-      "name": "template_valid:VA",
+      "name": "template_valid:IL",
       "passed": true,
       "detail": "passed"
     },
     {
-      "name": "rules_plausible:VA",
+      "name": "rules_plausible:IL",
       "passed": true,
       "detail": "passed"
     },
     {
-      "name": "template_valid:WA",
+      "name": "template_valid:ME",
       "passed": true,
       "detail": "passed"
     },
     {
-      "name": "rules_plausible:WA",
+      "name": "rules_plausible:ME",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "template_valid:MN",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "rules_plausible:MN",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "template_valid:MS",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "rules_plausible:MS",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "template_valid:MT",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "rules_plausible:MT",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "template_valid:NE",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "rules_plausible:NE",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "template_valid:OH",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "rules_plausible:OH",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "template_valid:PA",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "rules_plausible:PA",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "template_valid:SD",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "rules_plausible:SD",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "template_valid:TN",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "rules_plausible:TN",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "template_valid:UT",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "rules_plausible:UT",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "template_valid:WV",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "rules_plausible:WV",
       "passed": true,
       "detail": "passed"
     },
@@ -800,6 +983,11 @@
       "detail": "passed"
     },
     {
+      "name": "elector_contests_personal_data",
+      "passed": true,
+      "detail": "none"
+    },
+    {
       "name": "results_without_office",
       "passed": true,
       "detail": "AK=0 AL=0 AR=0 AZ=0 CA=0 CO=0 CT=0 DC=0 DE=0 FL=0 GA=0 HI=0 IA=0 ID=0 IL=0 IN=0 KS=0 KY=0 LA=0 MA=0 MD=0 ME=0 MI=0 MN=0 MO=0 MS=0 MT=0 NC=0 ND=0 NE=0 NH=0 NJ=0 NM=0 NV=0 NY=0 OH=0 OK=0 OR=0 PA=0 RI=0 SC=0 SD=0 TN=0 TX=0 UT=0 VA=0 VT=0 WA=0 WI=0 WV=0 WY=0"
@@ -810,7 +998,57 @@
       "detail": "collisions=0"
     }
   ],
-  "filing_sources": [],
+  "filing_sources": [
+    {
+      "source": "fec",
+      "state": "NC",
+      "snapshot": "full",
+      "fetched_at": "2026-12-07T15:36:53.072Z",
+      "rows": 4
+    },
+    {
+      "source": "fec",
+      "state": "WA",
+      "snapshot": "full",
+      "fetched_at": "2026-12-07T15:36:53.072Z",
+      "rows": 3
+    },
+    {
+      "source": "fec-f2",
+      "state": "NC",
+      "snapshot": "full",
+      "fetched_at": "2026-12-07T05:09:22.303Z",
+      "rows": 0
+    },
+    {
+      "source": "fec-f2",
+      "state": "WA",
+      "snapshot": "full",
+      "fetched_at": "2026-12-07T05:09:22.303Z",
+      "rows": 0
+    },
+    {
+      "source": "nc-sbe",
+      "state": "NC",
+      "snapshot": "full",
+      "fetched_at": "2026-12-02T12:02:58.443Z",
+      "rows": 31
+    },
+    {
+      "source": "wa-finance",
+      "state": "WA",
+      "snapshot": "full",
+      "fetched_at": "2026-12-07T05:13:28.367Z",
+      "rows": 10
+    },
+    {
+      "source": "wa-sos",
+      "state": "WA",
+      "snapshot": "full",
+      "fetched_at": "2026-12-07T15:37:17.594Z",
+      "rows": 0
+    }
+  ],
   "two_source_fields": 0,
   "coverage_path": null,
   "attribution_path": "ATTRIBUTION.md"

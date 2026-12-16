@@ -3,12 +3,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import mapshaper from 'mapshaper';
+import { BGeometrySchema } from '@citizenrun/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { RegistryBoundary, RegistryEntry } from '../../lib/data-files.ts';
+import { geomHash, multiPolygonToWkb, toHex } from '../../lib/wkb.ts';
 import { storedZip } from '../../lib/zip.fixtures.ts';
 import { scriptedRun } from '../../sources/dataset.fixtures.ts';
 import { NOTCH_RING, SPLIT_PARTS } from './geometry.fixtures.ts';
 import type { ApproxDistrict } from './districts.ts';
+import { readGeoJsonLayer } from './geometry.ts';
+import type { MultiPolygonCoords } from './geometry.ts';
 import {
   arcgisPageUrl,
   districtNameKey,
@@ -19,9 +23,16 @@ import {
   registryReportKey,
   registryScratchName,
   registryUnits,
+  settleRegistryShapes,
   typeMatches,
 } from './registry-boundaries.ts';
-import type { RegistryFeature, RegistryUnit } from './registry-boundaries.ts';
+import type {
+  RegistryDistrict,
+  RegistryFeature,
+  RegistryUnit,
+  ShapeCheck,
+} from './registry-boundaries.ts';
+import { multiPolygonFromWkbHex } from './zip-centroids.ts';
 
 /** Made-up units of the fixture state ZZ. */
 function unit(pid6: string, name: string, countyGeoid = '99001'): RegistryUnit {
@@ -476,5 +487,190 @@ describe('registryScratchName', () => {
     const long = registryScratchName('ZZ', 'r'.repeat(80));
     expect(long).toMatch(/^pipeline_scratch_gzz_[0-9a-f]{16}$/);
     expect(() => registryScratchName('zz', 'run-1')).toThrow(RangeError);
+  });
+});
+
+describe('settleRegistryShapes', () => {
+  /** A ring that crosses itself at one vertex: PostGIS finds it invalid (ring self-intersection). */
+  const FIGURE_EIGHT: MultiPolygonCoords = [
+    [
+      [
+        [-105, 39],
+        [-104.98, 39],
+        [-104.99, 39.01],
+        [-104.98, 39.02],
+        [-105, 39.02],
+        [-104.99, 39.01],
+        [-105, 39],
+      ],
+    ],
+  ];
+  /** A ring whose edges cross: cleaning it leaves no polygon. */
+  const BOW_TIE: MultiPolygonCoords = [
+    [
+      [
+        [-105, 39],
+        [-104.99, 39.01],
+        [-104.99, 39],
+        [-105, 39.01],
+        [-105, 39],
+      ],
+    ],
+  ];
+  const MASK: MultiPolygonCoords = [
+    [
+      [
+        [-106, 38],
+        [-104, 38],
+        [-104, 40],
+        [-106, 40],
+        [-106, 38],
+      ],
+    ],
+  ];
+  const GEO = { stateFips: '08', mask: MASK };
+
+  function district(pid6: string, coords: MultiPolygonCoords): RegistryDistrict {
+    const key = `county_approx:census:${pid6}`;
+    const wkb = multiPolygonToWkb(coords);
+    const hex = toHex(wkb);
+    return {
+      key,
+      pid6,
+      jurisdictionKey: `census:${pid6}`,
+      name: `Fixture District ${pid6}`,
+      layer: 'Fixture Districts',
+      publisher: 'Fixture State Agency',
+      lookupWkbHex: hex,
+      display: coords,
+      geometry: BGeometrySchema.parse({
+        source_key: key,
+        lookup_wkb: hex,
+        display_wkb: hex,
+        label_point: [-104.99, 39.005],
+        outline_svg: null,
+        outline_bbox: null,
+        geom_hash: geomHash(wkb),
+      }),
+    };
+  }
+
+  /** A square already through PIPE-geometry step 2, so cleaning it again changes nothing. */
+  async function cleanSquare(): Promise<MultiPolygonCoords> {
+    const read = await readGeoJsonLayer(
+      {
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { i: 's', n: 's' },
+            geometry: square(-104.9, 39.1, -104.89, 39.11),
+          },
+        ],
+      },
+      { layer: 'Fixture Districts', fields: { id: 'i', name: 'n' } },
+    );
+    const coords = read.features[0]?.coords;
+    if (coords === undefined) throw new Error('the square did not survive cleaning');
+    return coords;
+  }
+
+  /** A check that answers from `invalid` and gives every other district the same sum. */
+  function scripted(invalid: readonly string[]): {
+    check: ShapeCheck;
+    calls: { key: string; lookupWkbHex: string }[][];
+  } {
+    const calls: { key: string; lookupWkbHex: string }[][] = [];
+    const check: ShapeCheck = (districts) => {
+      calls.push([...districts]);
+      const sums = new Map(
+        districts
+          .filter((d) => !invalid.includes(d.key))
+          .map((d) => [d.key, { p1: 40, p3: 30, blocks: 2 }]),
+      );
+      return Promise.resolve({
+        sums,
+        invalid: districts.map((d) => d.key).filter((k) => invalid.includes(k)),
+      });
+    };
+    return { check, calls };
+  }
+
+  it('cleans an invalid registry district alone, keeps it when the second check passes, and leaves any other invalid key to geometry_valid', async () => {
+    const valid = district('990001', await cleanSquare());
+    const bad = district('990002', FIGURE_EIGHT);
+    const found = {
+      sums: new Map([[valid.key, { p1: 10, p3: 8, blocks: 1 }]]),
+      invalid: [bad.key, 'tiger:place:9999999'],
+    };
+    const { check, calls } = scripted([]);
+    const settled = await settleRegistryShapes([valid, bad], found, GEO, check);
+
+    // One second check, of the cleaned shape alone.
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.map((d) => d.key)).toEqual([bad.key]);
+    const cleaned = settled.districts.find((d) => d.key === bad.key);
+    expect(cleaned).toBeDefined();
+    expect(cleaned?.lookupWkbHex).not.toBe(bad.lookupWkbHex);
+    expect(calls[0]?.[0]?.lookupWkbHex).toBe(cleaned?.lookupWkbHex);
+    // The figure eight is two triangles that meet at a point, and every product follows the shape.
+    expect(multiPolygonFromWkbHex(cleaned?.lookupWkbHex ?? '')).toHaveLength(2);
+    expect(cleaned?.geometry.lookup_wkb).toBe(cleaned?.lookupWkbHex);
+    expect(cleaned?.geometry.geom_hash).not.toBe(bad.geometry.geom_hash);
+    expect(cleaned?.geometry.source_key).toBe(bad.key);
+    expect(cleaned?.pid6).toBe('990002');
+    expect(settled.districts.map((d) => d.key)).toEqual([valid.key, bad.key]);
+    expect(settled.districts[0]).toBe(valid);
+    expect(settled.sums.get(valid.key)).toEqual({ p1: 10, p3: 8, blocks: 1 });
+    expect(settled.sums.get(bad.key)).toEqual({ p1: 40, p3: 30, blocks: 2 });
+    expect(settled.invalid).toEqual(['tiger:place:9999999']);
+    expect(settled.held).toEqual([]);
+    expect(settled.counters).toEqual({ registry_recleaned: 1, registry_invalid_held: 0 });
+  });
+
+  it('holds a registry district the second check still finds invalid: it is left out, with no sum, and counted', async () => {
+    const valid = district('990001', await cleanSquare());
+    const bad = district('990002', FIGURE_EIGHT);
+    const found = {
+      sums: new Map([[valid.key, { p1: 10, p3: 8, blocks: 1 }]]),
+      invalid: [bad.key],
+    };
+    const { check, calls } = scripted([bad.key]);
+    const settled = await settleRegistryShapes([valid, bad], found, GEO, check);
+    expect(calls).toHaveLength(1);
+    expect(settled.districts).toEqual([valid]);
+    expect(settled.sums.has(bad.key)).toBe(false);
+    expect(settled.invalid).toEqual([]);
+    expect(settled.held).toEqual([bad.key]);
+    expect(settled.counters).toEqual({ registry_recleaned: 0, registry_invalid_held: 1 });
+  });
+
+  it('holds with no second check a district the clean leaves with no polygon, or leaves as it was', async () => {
+    const unchanged = district('990003', await cleanSquare());
+    const empty = district('990004', BOW_TIE);
+    const found = { sums: new Map(), invalid: [empty.key, unchanged.key] };
+    const { check, calls } = scripted([]);
+    const settled = await settleRegistryShapes([unchanged, empty], found, GEO, check);
+    expect(calls).toEqual([]);
+    expect(settled.districts).toEqual([]);
+    expect(settled.held).toEqual([unchanged.key, empty.key]);
+    expect(settled.invalid).toEqual([]);
+    expect(settled.counters).toEqual({ registry_recleaned: 0, registry_invalid_held: 2 });
+  });
+
+  it('changes nothing when no registry district is invalid', async () => {
+    const valid = district('990001', await cleanSquare());
+    const found = {
+      sums: new Map([[valid.key, { p1: 10, p3: 8, blocks: 1 }]]),
+      invalid: ['tiger:county:99001'],
+    };
+    const { check, calls } = scripted([]);
+    const settled = await settleRegistryShapes([valid], found, GEO, check);
+    expect(calls).toEqual([]);
+    expect(settled.districts).toEqual([valid]);
+    expect(settled.sums).toEqual(found.sums);
+    expect(settled.invalid).toEqual(['tiger:county:99001']);
+    expect(settled.held).toEqual([]);
+    expect(settled.counters).toEqual({ registry_recleaned: 0, registry_invalid_held: 0 });
   });
 });

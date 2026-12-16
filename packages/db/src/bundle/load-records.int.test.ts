@@ -13,6 +13,7 @@ import {
   fixtureEnqueue,
   getTestDb,
   insertCandidacyFiling,
+  insertJurisdiction,
   insertPerson,
 } from '../testing/index.ts';
 import {
@@ -21,6 +22,7 @@ import {
   FIXTURE_HOUSE,
   baseClaimKey,
   baseRecordsRows,
+  bodyRow,
   claimRow,
   disclosureDocumentRow,
   ethicsDocumentRow,
@@ -686,6 +688,33 @@ describe('loadRecordsBundle', () => {
     });
     expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
     expect(result.stats.gates).toHaveLength(19);
+  });
+
+  it('a local body keyed legistar:<client> loads beside the state chambers', async () => {
+    const jurisdiction = await insertJurisdiction(db, { kind: 'city' });
+    const local = bodyRow('legistar:fixture-city', {
+      name: 'Fixture City Council',
+      tier: 'local',
+      office_type_ids: ['city-council'],
+      jurisdiction_key: jurisdiction.sourceKey,
+      legistar_client: 'fixture-city',
+      stage: 'off',
+      audit_status: 'none',
+      audited_on: null,
+      listed_on: null,
+      directed_on: null,
+      composition: null,
+      motion_rules: null,
+      motion_rules_version: null,
+    });
+    const rows = baseRecordsRows(world);
+    rows.record_bodies = [...rows.record_bodies, { part: '', row: local }];
+    await loaded(rows);
+    const body = await one<{ tier: string; jurisdiction_id: string | null; stage: string }>(
+      sql`select tier, jurisdiction_id, stage from record_bodies where source_key = 'legistar:fixture-city'`,
+    );
+    expect(body).toEqual({ tier: 'local', jurisdiction_id: jurisdiction.id, stage: 'off' });
+    expect(await countRows('record_bodies')).toBe(3);
   });
 
   describe('person documents', () => {

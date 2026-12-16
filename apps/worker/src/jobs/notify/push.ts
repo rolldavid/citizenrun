@@ -46,6 +46,8 @@ const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
   'tag',
   'report_outcome',
   'public_declaration',
+  'new_filing',
+  'claim_prompt',
   'deadline_reminder',
   'deadline_changed',
   'account_notice',

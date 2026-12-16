@@ -1,11 +1,11 @@
 {
   "format": "citizenrun-bundle",
   "kind": "geometry",
-  "version": "sample-20261128T013452Z-geometry",
+  "version": "sample-20261209T212441Z-geometry",
   "schema_version": 1,
-  "schema_revision": 0,
-  "created_at": "2026-12-01T12:32:19.172Z",
-  "git_sha": "559d94fda32137fba7dbd0552d68963344a528da",
+  "schema_revision": 14,
+  "created_at": "2026-12-16T05:05:23.846Z",
+  "git_sha": "d4128bf2d3ba09e049af89e85753757a9f024a99",
   "geometry_version": null,
   "tiger_vintage": "2026",
   "states": [
@@ -17,9 +17,9 @@
       "name": "geometry",
       "state": "NC",
       "path": "geometry/NC.ndjson.gz",
-      "sha256": "649f97bbfa0c509db9f9e76fb114cb1ce8b01ee9974f450ab827235388c36ff6",
-      "bytes": 1608527,
-      "rows": 44
+      "sha256": "a7bd2fb9c47e885fa5b4fc7c8d1dad376cff92600083540e3fb63129227d5a2e",
+      "bytes": 1608589,
+      "rows": 46
     },
     {
       "name": "geometry",
