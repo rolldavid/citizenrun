@@ -527,17 +527,49 @@ describe('the command line', () => {
       0,
     );
     expect(calls[2]).toEqual({ states: ['OH'], dryRun: false, kinds: ['city', 'county'] });
+    // --budget-minutes bounds the search, as the base job runs it.
+    expect(await main(['wards', 'discover', '--state', 'TX', '--budget-minutes', '45'], deps)).toBe(
+      0,
+    );
+    expect(calls[3]).toEqual({
+      states: ['TX'],
+      dryRun: false,
+      kinds: ['city', 'county', 'school_district'],
+      budgetMinutes: 45,
+    });
     for (const bad of [
       ['wards', 'discover'],
       ['wards', 'discover', '--state', 'US'],
       ['wards', 'discover', '--state', 'CO', '--kinds', 'township'],
       ['wards', 'discover', '--state', 'CO', '--kinds', 'city,city'],
       ['wards', 'discover', '--state', 'CO', '--out', 'x'],
+      ['wards', 'discover', '--state', 'CO', '--budget-minutes', '0'],
+      ['wards', 'discover', '--state', 'CO', '--budget-minutes', '361'],
+      ['wards', 'discover', '--state', 'CO', '--budget-minutes', '1.5'],
+      ['wards', 'discover', '--state', 'CO', '--budget-minutes', 'ten'],
       ['wards', '--state', 'CO'],
     ]) {
       expect(await main(bad, deps), bad.join(' ')).toBe(2);
     }
-    expect(calls).toHaveLength(3);
+    expect(calls).toHaveLength(4);
+  });
+
+  it('wards discover prints the candidates a budgeted run left for the next', async () => {
+    const { deps } = fixtureDeps({
+      validateDataFiles: () => Promise.resolve(),
+      wardsDiscover: () =>
+        Promise.resolve({
+          lines: [{ state: 'TX', candidates: 300, accepted: 2, rejected: 40, remaining: 280 }],
+          added: 2,
+        }),
+    });
+    bucketCalls.memory = true;
+    expect(await main(['wards', 'discover', '--state', 'TX', '--budget-minutes', '45'], deps)).toBe(
+      0,
+    );
+    expect(printed).toContain(
+      'wards discover TX: candidates=300 accepted=2 rejected=40 remaining=280',
+    );
   });
 
   it('data/boundary_sources.yaml is sorted by key, as wards discover writes it', async () => {

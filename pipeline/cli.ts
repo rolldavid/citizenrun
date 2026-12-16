@@ -252,7 +252,16 @@ import type { OpenstatesStageOptions } from './records/openstates.ts';
 import { s07Money } from './stages/s07-money.ts';
 import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
 import { makeS07Results, runResults, s07Results } from './stages/s07-results.ts';
-import { discoverWards, wardCandidates, wardUnits } from './stages/base/ward-discover.ts';
+import {
+  discoverWards,
+  nextWardJournal,
+  readWardJournal,
+  readWardReport,
+  wardCandidates,
+  wardJournalKey,
+  wardUnits,
+  WardJournalSchema,
+} from './stages/base/ward-discover.ts';
 import type { DiscoverKind } from './stages/base/ward-discover.ts';
 import { LISTING_DATASET, LISTING_EDITION, readParsedListing } from './sources/census-gus.ts';
 import type { ParsedListingRow } from './sources/census-gus.ts';
@@ -671,8 +680,11 @@ function resultsCommand(
 /** The unit kinds `wards discover` searches, in this order: municipalities first. */
 const WARD_KINDS: readonly DiscoverKind[] = ['city', 'county', 'school_district'];
 const WARDS_DISCOVER_USAGE =
-  'wards discover --state <ST,ST|all> [--kinds city,county,school_district] [--dry-run]';
+  'wards discover --state <ST,ST|all> [--kinds city,county,school_district] [--budget-minutes <1-360>] [--dry-run]';
 const WARD_KINDS_FLAG = 'kinds';
+/** `--budget-minutes`: no candidate is searched once the run has spent this many minutes. */
+const WARD_BUDGET_FLAG = 'budget-minutes';
+const WARD_BUDGET_MAX = 360;
 /** How long a run waits for another run's write of data/boundary_sources.yaml. */
 const REGISTER_LOCK_WAIT_MS = 60_000;
 const BOUNDARY_SOURCES_HEADER =
@@ -683,6 +695,10 @@ export type WardsDiscoverOptions = {
   readonly dryRun: boolean;
   /** The unit kinds searched, in this order; all three by default. */
   readonly kinds?: readonly DiscoverKind[];
+  /** The minutes the run may search for, over all its states; absent for no limit. */
+  readonly budgetMinutes?: number;
+  /** The time now in milliseconds; Date.now unless a test gives another. */
+  readonly clock?: () => number;
 };
 
 export type WardsDiscoverLine =
@@ -691,6 +707,8 @@ export type WardsDiscoverLine =
       readonly candidates: number;
       readonly accepted: number;
       readonly rejected: number;
+      /** Candidates the pass has still to search: the next run goes on with them. */
+      readonly remaining?: number;
     }
   | { readonly state: string; readonly skipped: 'no_base' | 'no_template' };
 
@@ -716,6 +734,14 @@ export function renderBoundarySources(entries: readonly BoundarySource[]): strin
     }
   }
   return `${BOUNDARY_SOURCES_HEADER}${stringifyYaml(rows, { lineWidth: 0, singleQuote: true })}`;
+}
+
+/** `--budget-minutes`: undefined when absent, null when it is not a whole number from 1 to 360. */
+function wardBudget(value: string | undefined): number | null | undefined {
+  if (value === undefined) return undefined;
+  if (!/^\d{1,3}$/.test(value)) return null;
+  const minutes = Number(value);
+  return minutes >= 1 && minutes <= WARD_BUDGET_MAX ? minutes : null;
 }
 
 /** `--kinds`: a comma list of the unit kinds, each once, or null. */
@@ -766,12 +792,19 @@ async function addBoundarySources(path: string, entries: readonly BoundarySource
  * template), searched in both catalogs (discoverWards); each state's accepted layers are written
  * to data/boundary_sources.yaml before the next state is searched, except in a dry run. A state
  * with no stage 1 or stage 3 output is skipped.
+ * Each state's journal (reports/wards/<ST>.journal.json) carries a pass over its candidates across
+ * runs: the layers it kept are registered first, so `base` draws them even when this run searches
+ * nothing, and the candidates the pass has searched are not searched again until it is complete.
+ * With `budgetMinutes`, no candidate is started once the run has spent them; the journal keeps
+ * where it stopped and the next run goes on from there.
  */
 export async function runWardsDiscover(
   ctx: RunContext,
   opts: WardsDiscoverOptions,
 ): Promise<WardsDiscoverResult> {
   const path = join(dataDir(), 'boundary_sources.yaml');
+  const clock = opts.clock ?? Date.now;
+  const deadline = opts.budgetMinutes === undefined ? null : clock() + opts.budgetMinutes * 60_000;
   let registered: BoundarySource[] = [...(await loadBoundarySources())];
   const listings = new Map<string, Map<string, ParsedListingRow>>();
   const lines: WardsDiscoverLine[] = [];
@@ -805,13 +838,43 @@ export async function runWardsDiscover(
     const candidates = (opts.kinds ?? WARD_KINDS).flatMap((kind) =>
       wardCandidates(state, template.template, units, [kind]),
     );
-    if (!opts.dryRun) registered = [...(await loadBoundarySources())];
-    const found = await discoverWards(ctx, { state, candidates, registered });
+    const journal = await readWardJournal(ctx, state);
+    const kept = journal?.accepted ?? [];
+    if (!opts.dryRun) {
+      if (kept.length > 0) await addBoundarySources(path, kept);
+      registered = [...(await loadBoundarySources())];
+    } else {
+      const places = new Set(registered.map((entry) => entry.place_geoid));
+      registered = [...registered, ...kept.filter((entry) => !places.has(entry.place_geoid))];
+    }
+    const resumed = journal !== null && !journal.complete;
+    const found = await discoverWards(ctx, {
+      state,
+      candidates,
+      registered,
+      skip: new Set(resumed ? journal.searched : []),
+      previousReport: resumed ? await readWardReport(ctx, state) : [],
+      deadline,
+      clock,
+    });
+    const next = nextWardJournal(journal, {
+      state,
+      today: ctx.today,
+      candidates,
+      searched: found.searched,
+      accepted: found.accepted,
+    });
+    await ctx.bucket.putJson(wardJournalKey(state), next, WardJournalSchema);
+    const done = new Set(next.searched);
+    const remaining = next.complete
+      ? 0
+      : candidates.filter((city) => !done.has(city.unitKey)).length;
     lines.push({
       state,
       candidates: candidates.length,
       accepted: found.accepted.length,
       rejected: found.report.length,
+      ...(remaining > 0 ? { remaining } : {}),
     });
     if (found.accepted.length > 0) {
       registered = [...registered, ...found.accepted];
@@ -834,8 +897,11 @@ function wardsDiscoverCommand(deps: CliDeps): Command {
       const states = args.states;
       if (
         states === null ||
-        [...args.flags.keys()].some((flag) => flag !== WARD_KINDS_FLAG) ||
+        [...args.flags.keys()].some(
+          (flag) => flag !== WARD_KINDS_FLAG && flag !== WARD_BUDGET_FLAG,
+        ) ||
         wardKinds(args.flags.get(WARD_KINDS_FLAG)) === null ||
+        wardBudget(args.flags.get(WARD_BUDGET_FLAG)) === null ||
         (states !== 'all' && states.includes('US'))
       ) {
         console.error(`usage: pnpm run pipeline ${WARDS_DISCOVER_USAGE}`);
@@ -850,16 +916,18 @@ function wardsDiscoverCommand(deps: CliDeps): Command {
           ? PIPELINE_STATES.map((row) => row.code).filter((code) => code !== 'US')
           : [...wanted]
       ).sort();
+      const budgetMinutes = wardBudget(args.flags.get(WARD_BUDGET_FLAG)) ?? undefined;
       const result = await (deps.wardsDiscover ?? runWardsDiscover)(ctx, {
         states,
         dryRun: args.dryRun,
         kinds: wardKinds(args.flags.get(WARD_KINDS_FLAG)) ?? WARD_KINDS,
+        ...(budgetMinutes === undefined ? {} : { budgetMinutes }),
       });
       for (const line of result.lines) {
         console.log(
           'skipped' in line
             ? `wards discover ${line.state}: skipped ${line.skipped}`
-            : `wards discover ${line.state}: candidates=${String(line.candidates)} accepted=${String(line.accepted)} rejected=${String(line.rejected)}`,
+            : `wards discover ${line.state}: candidates=${String(line.candidates)} accepted=${String(line.accepted)} rejected=${String(line.rejected)}${line.remaining === undefined ? '' : ` remaining=${String(line.remaining)}`}`,
         );
       }
       console.log(`wards discover: ${String(result.added)} entries added`);

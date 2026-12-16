@@ -222,7 +222,7 @@ describe('pipeline-base.yml', () => {
       'fail-fast': false,
     });
     expect(runs(base, 'base')).toEqual([
-      'pnpm run pipeline wards discover --state "${{ matrix.state }}"',
+      'pnpm run pipeline wards discover --state "${{ matrix.state }}" --budget-minutes 45',
       'pnpm run pipeline base --state "${{ matrix.state }}"',
     ]);
   });
@@ -237,6 +237,11 @@ describe('pipeline-base.yml', () => {
     expect(discover).toBeLessThan(load);
     expect(steps[discover]?.['continue-on-error']).toBe(true);
     expect(steps[load]?.['continue-on-error']).toBeUndefined();
+    // The search is bounded: its budget stops new candidates well before the step's own limit,
+    // which leaves base most of the job's time.
+    expect(steps[discover]?.run).toContain('--budget-minutes 45');
+    expect(steps[discover]?.['timeout-minutes']).toBe(60);
+    expect(job(base, 'base')['timeout-minutes'] - 60).toBeGreaterThanOrEqual(240);
     expect(holds(job(base, 'base').if, { schedule: YEARLY, name: 'schedule', command: '' })).toBe(
       true,
     );
@@ -258,8 +263,9 @@ describe('pipeline-base.yml', () => {
     expect(job(base, 'wards').strategy).toEqual(job(base, 'base').strategy);
     expect(job(base, 'wards').services).toBeUndefined();
     expect(runs(base, 'wards')).toEqual([
-      'pnpm run pipeline wards discover --state "${{ matrix.state }}"',
+      'pnpm run pipeline wards discover --state "${{ matrix.state }}" --budget-minutes 100',
     ]);
+    expect(job(base, 'wards')['timeout-minutes']).toBeGreaterThan(100);
   });
 
   it('the base, base-us and lean jobs have the postgres service and no other job has a service', () => {
