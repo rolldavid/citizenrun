@@ -5,8 +5,8 @@
   "contentType": "application/json",
   "originalSha256": "7f3a5c1a3ab29374a8bdd74b107e24af8544802bd2fbf95481d98e4140cb6b26",
   "transformations": [
-    "the JSON the menu control \"Download Official Results of Full Election\" gives for the format JSON, pressed in the fetch layer's browser session",
-    "cut to the election data and 8 of its 1531 contests (by contest name; both county parts of Mayor Enderlin, the Traill County part of County Commissioner By District District 5), none with named write-ins",
+    "the JSON the menu control \"Download Official Results of Full Election\" gives for the format JSON, pressed in a browser session",
+    "cut to the election data and 8 of its 1531 contests by name (both county parts of Mayor Enderlin, one county's commissioner district), none with named write-ins",
     "each kept contest's county entries kept without the precinct entries inside them; the turnout data dropped",
     "every kept value unchanged, written in the export's own compact form"
   ]

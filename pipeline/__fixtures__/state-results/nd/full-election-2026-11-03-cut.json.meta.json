@@ -5,8 +5,8 @@
   "contentType": "application/json",
   "originalSha256": "d52734dc20866118ecf49588bd1ed54236ec41b0e8523e30181bce31ec2f1f6b",
   "transformations": [
-    "the JSON the menu control \"Download Official Results of Full Election\" gives for the format JSON, pressed in the fetch layer's browser session",
-    "cut to the election data and 8 of its 531 contests (by contest name; the Traill County part of County Commissioner By District District 5), none with named write-ins",
+    "the JSON the menu control \"Download Official Results of Full Election\" gives for the format JSON, pressed in a browser session",
+    "cut to the election data and 8 of its 531 contests by name (Traill County's part of a commissioner district), none with named write-ins",
     "each kept contest's county entries kept without the precinct entries inside them; the turnout data dropped",
     "every kept value unchanged, written in the export's own compact form"
   ]
