@@ -6109,6 +6109,60 @@
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: primegov
+  kind: dataset
+  name: PrimeGov public portals
+  publisher: Granicus, for each government client
+  url: https://okc.primegov.com/public/portal
+  terms_url: https://granicus.com/trust-center/terms-of-use/
+  terms_read_on: 2026-12-16
+  basis: "Each client is a government publishing its own meetings, agendas, minutes and their documents on its PrimeGov public portal, which a visitor reads without an account. Granicus's Terms of Use (dated July 20, 2026) cover Granicus's own website and material and state no bar on automated reading; the portal links only the vendor's privacy policy."
+  licence_spdx: null
+  attribution: Local governments' meeting records, through their PrimeGov public portals
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "URL pattern: per client, https://<client>.primegov.com/; clients come from the governing-body registry's platform field. Read through the fetcher on 2026-12-16 (okc.primegov.com and lacity.primegov.com): robots.txt answers 200 with User-agent: * and Disallow: /, which is recorded and does not limit the request (D-982); https://www.primegov.com/ redirects to https://granicus.com/. The portal page /public/portal is drawn by script from two keyless GET requests, /api/v2/PublicPortal/ListUpcomingMeetings and /api/v2/PublicPortal/ListArchivedMeetings?year=<yyyy>, each a JSON array of meetings with the keys id, meetingTypeId, committeeId, dateTime, date, time, title, location, videoUrl, meetingState, publishDate and documentList[] (id, templateId, templateName, compileOutputType, publishStatus, publishDate, link, meetingId); compileOutputType 3 is an HTML document and 1 a PDF. An HTML document opens at /Portal/Meeting?meetingTemplateId=<templateId> as a server-drawn page (Oklahoma City's formal agenda of 2025-01-14 names the mayor and each council member with a ward); its attachments are /api/compilemeetingattachmenthistory/historyattachment/?historyId=<guid>. Oklahoma City's 2025 archive lists 624 meetings. The portal's sign-in, request-to-speak, comment and subscription forms are never requested or submitted."
+  fetch_class: api
+  cadence: daily
+  credit: false
+  schedule: { none: 'Read by the meeting platform readers, which no scheduled stage calls yet.' }
+
+- id: escribe
+  kind: dataset
+  name: eScribe public meeting portals
+  publisher: eScribe (OnBoard), for each government client
+  url: https://pub-arcata.escribemeetings.com/
+  terms_url: https://www.escribemeetings.com/privacy-policy/
+  terms_read_on: 2026-12-16
+  basis: "Each client is a government publishing its own meetings, agendas and minutes on its eScribe portal, which a visitor reads without an account. No terms of use are published: the portal links only eScribe's Privacy Policy (effective July 21, 2026), which treats what the public sites show as government-record or publicly available information handled for the government customer, and OnBoard's own site links no terms."
+  licence_spdx: null
+  attribution: Local governments' meeting records, through their eScribe portals
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "URL pattern: per client, https://pub-<client>.escribemeetings.com/; clients come from the governing-body registry's platform field. Read through the fetcher on 2026-12-16 (pub-arcata.escribemeetings.com, the City of Arcata, California): the tenant's robots.txt answers 404 (no rules); https://www.escribemeetings.com/robots.txt disallows only /wp-admin/ and /gated-webinar/; https://www.onboardmeetings.com/terms-of-use/ answers 404. The home page is server-drawn HTML that lists upcoming meetings, each with Meeting.aspx?Id=<guid>&lang=English, the HTML agenda Meeting.aspx?Id=<guid>&Agenda=Agenda&lang=English and its PDFs FileStream.ashx?DocumentId=<n>, and a Past Meetings list of meeting types, each a GET link to meetingscalendarview.aspx?Year=<yyyy>&Expanded=<meeting type>. One past meeting page and its Agenda=PostMinutes page gave no text to the HTML reader, so the minutes and vote markup is still to be seen on a meeting that has minutes. The delegation request, sharing, subscription and video pages are never requested or submitted."
+  fetch_class: crawl
+  cadence: daily
+  credit: false
+  schedule: { none: 'Read by the meeting platform readers, which no scheduled stage calls yet.' }
+
+- id: granicus-peak
+  kind: dataset
+  name: Granicus public view pages (Peak agenda management)
+  publisher: Granicus, for each government client
+  url: https://chanhassen.granicus.com/ViewPublisher.php?view_id=7
+  terms_url: https://granicus.com/trust-center/terms-of-use/
+  terms_read_on: 2026-12-16
+  basis: "Each client is a government publishing its own meetings, agendas, minutes and video on its Granicus view page, which a visitor reads without an account. Granicus's Terms of Use (dated July 20, 2026) cover Granicus's own website and material and state no bar on automated reading."
+  licence_spdx: null
+  attribution: Local governments' meeting records, through their Granicus view pages
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "URL pattern: per client, https://<client>.granicus.com/ViewPublisher.php?view_id=<n>; clients come from the governing-body registry's platform field. Read through the fetcher on 2026-12-16 (chanhassen.granicus.com, the City of Chanhassen, Minnesota, whose page is titled Main View Page (PEAK)): robots.txt answers 200 with Disallow: /JSON.php and Crawl-delay: 10 for named search engines and Disallow: / for *, which is recorded and does not limit the request (D-982); /JSON.php is never requested. The view page is server-drawn HTML with upcoming events and archives by year (2016 to 2026), each meeting with AgendaViewer.php?view_id=<n>&clip_id=<n>, MinutesViewer.php?view_id=<n>&clip_id=<n> (with doc_id=<guid> when several) and its agenda packet. RSS feeds ViewPublisherRSS.php?view_id=<n>&mode=agendas and mode=minutes (text/xml) give one item per meeting with its viewer link. MinutesViewer redirected to DocumentViewer.php?file=<file>.pdf (application/pdf, with ETag and Last-Modified). The page's search (with a Motions/Votes scope) and its email sign-up are not used."
+  fetch_class: crawl
+  cadence: daily
+  credit: false
+  schedule: { none: 'Read by the meeting platform readers, which no scheduled stage calls yet.' }
+
 # --- photo sources ---
 
 - id: congress-portraits
@@ -25981,6 +26035,22 @@
   ci_status: unknown
   notes: 'Read through the fetcher on 2026-12-15: https://www.civicclerk.com/robots.txt and https://stjosephmo.portal.civicclerk.com/robots.txt (Cloudflare managed) open with "As a condition of accessing this website, you agree to abide by the following content signals", set Content-Signal: search=yes,ai-train=no,use=reference and Allow: / for *, and Disallow: / for a list of AI crawlers. The home pages https://www.civicclerk.com/ and https://www.civicplus.com/ answered challenge pages (403), which stop those hosts; the tenant portal is a page drawn by script and links no terms. The portal pages and every other host under civicclerk.com are refused by the fetcher before any request. Hosts under api.civicclerk.com are not portal pages: the two tenants of civicclerk-votes keep that entry and stay allowed.'
   hosts: [www.civicclerk.com, portal.civicclerk.com]
+  forbidden: true
+
+- id: municode-meetings
+  kind: crawl_host
+  name: Municode Meetings public sites
+  publisher: CivicPlus (Municode)
+  url: https://meetings.municode.com/
+  terms_url: null
+  terms_read_on: 2026-12-16
+  basis: "Never fetched. The client sites closed the connection without an answer to the project's user agent, and the vendor's sites carry the managed robots.txt of the CivicClerk portals: content signals (ai-train=no) stated as a condition of access, and Disallow: / for named AI crawlers. The vendor's terms could not be read."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: 'Read through the fetcher on 2026-12-16: https://meetings.municode.com/robots.txt and https://www.municode.com/robots.txt (Cloudflare managed) open with "As a condition of accessing this website, you agree to abide by the following content signals", set Content-Signal: search=yes,ai-train=no,use=reference and Allow: / for *, and Disallow: / for a list of AI crawlers (ClaudeBot, anthropic-ai, GPTBot and others). The client sites, https://<client>-<st>.municodemeetings.com/ (sheboygan-wi and norman-ok were tried), resolve and complete TLS, but a request with the project''s user agent got an empty reply (the connection closed with no answer) for robots.txt and the home page; that is a refusal and is not worked around. Every host under municodemeetings.com and meetings.municode.com is refused by the fetcher before any request; a body published there is recorded with its platform and never read. library.municode.com keeps its own entry (us-library-municode-com), and meeting documents the vendor stores on mccmeetingspublic.blob.core.usgovcloudapi.net are not covered by this entry.'
+  hosts: [municodemeetings.com, meetings.municode.com]
   forbidden: true
 
 - id: ca-roster
