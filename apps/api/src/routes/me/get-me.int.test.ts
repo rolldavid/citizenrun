@@ -469,7 +469,7 @@ describe('GET /v1/me notifications', () => {
   it('notification settings resolve the stored object', async () => {
     const { auth } = await newUser({ notificationSettings: { like: { push: false } } });
     const settings = (await readMe(auth)).notificationSettings;
-    expect(settings.items).toHaveLength(16);
+    expect(settings.items).toHaveLength(19);
     const defaults = resolveNotificationSettings({});
     expect(settings).toEqual({
       items: defaults.items.map((item) => (item.type === 'like' ? { ...item, push: false } : item)),
