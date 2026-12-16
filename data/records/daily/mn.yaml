@@ -1,0 +1,28 @@
+# DATA-records-daily (Minnesota). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2025-2026 Regular Session, the 2025 First Special
+# Session and the 2027-2028 Regular Session, read 2026-12-16. Own source: the House's vote listing,
+# which gives each bill's recorded floor roll calls with every member's vote, read 2026-12-16; the
+# Senate prints its roll calls only in the daily Senate Journal.
+state: MN
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:mn/government'
+  sessions:
+    - id: '2025-2026'
+      name: '2025-2026 Regular Session'
+      start: 2025-01-14
+      end: 2026-05-20
+    - id: '2025s1'
+      name: '2025, First Special Session'
+      start: 2025-06-08
+      end: 2025-12-31
+    - id: '2027-2028'
+      name: '2027-2028 Regular Session'
+      start: 2027-01-12
+      end: 2028-05-01
+own_source:
+  host: www.house.mn.gov
+  listing_url: 'https://www.house.mn.gov/Votes'
+  format: html
+  parser: null
+  reason: "no parser yet: the House's vote listing gives each bill's recorded floor roll calls with every member's vote; the Senate prints its roll calls only in the daily Senate Journal, one PDF per day listed at www.mnsenate.gov/journals/journal_list.php"
+chambers: [mn-house, mn-senate]
