@@ -189,7 +189,9 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
     expect(moneyBuildExitCode(await runMoneyBuild(daily, { spendingOnly: true }, TOPICS))).toBe(0);
     const copied = await readFundingOutput(bucket);
     expect(copied.sha.get(WIN_BENCHMARKS_FILE)).toBe(out.sha.get(WIN_BENCHMARKS_FILE));
-    expect(copied.sha.get(WIN_BENCHMARKS_REPORT_FILE)).toBe(out.sha.get(WIN_BENCHMARKS_REPORT_FILE));
+    expect(copied.sha.get(WIN_BENCHMARKS_REPORT_FILE)).toBe(
+      out.sha.get(WIN_BENCHMARKS_REPORT_FILE),
+    );
   });
 
   it('the same inputs twice give byte-identical files', async () => {
