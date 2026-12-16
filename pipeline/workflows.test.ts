@@ -556,7 +556,15 @@ describe('pipeline-base.yml', () => {
  */
 function holds(
   expression: string,
-  event: { schedule: string; name: string; command: string; planResult?: string; states?: string },
+  event: {
+    schedule: string;
+    name: string;
+    command: string;
+    planResult?: string;
+    states?: string;
+    scope?: string;
+    ingestResult?: string;
+  },
 ): boolean {
   const values: Record<string, string> = {
     '!cancelled()': 'true',
@@ -570,6 +578,8 @@ function holds(
     'needs.plan.result': `'${event.planResult ?? 'success'}'`,
     'needs.reports-pull.result': "'skipped'",
     'needs.states-plan.outputs.new': "'true'",
+    'inputs.scope': `'${event.scope ?? ''}'`,
+    'needs.states-ingest.result': `'${event.ingestResult ?? 'success'}'`,
     'needs.states-plan.result': `'${event.planResult ?? 'success'}'`,
     'needs.finance-links-plan.outputs.states': `'["NC"]'`,
     'needs.documents-plan.outputs.scopes': `'["US"]'`,
@@ -3550,6 +3560,44 @@ describe('the records workflow', () => {
     expect(stopped.calls).toEqual([['run', 'pipeline', 'records-build', '--scope', 'US']]);
   });
 
+  it('limits a repair to the checked state list and leaves other executive scopes alone', () => {
+    const plan = (scope: string, states = '["AK"]', exit = '0') =>
+      runRecordsStep(
+        'states-plan',
+        (step) => step.id === 'plan',
+        ['log noise', 'new=true', `states=${states}`],
+        { SCOPE: scope, STUB_EXIT: exit },
+      );
+    const command = ['-s', 'run', 'pipeline', 'records-dump-check'];
+    expect(plan('AK')).toEqual({
+      status: 0,
+      calls: [[...command, '--scope', 'AK']],
+      output: 'new=true\nstates=["AK"]\n',
+    });
+    expect(plan('').calls).toEqual([command]);
+    expect(plan('AK,NC', '["NC","AK"]').status).toBe(0);
+    expect(plan('AK,NC').status).not.toBe(0);
+    expect(plan('AK', '["AK","NY"]').status).not.toBe(0);
+    expect(plan('AK', '[]').status).not.toBe(0);
+    expect(plan('AK', '["AK"]', '1').output).toBe('');
+    for (const scope of ['AK,', 'ak', 'AK;exit', '$(id)']) {
+      expect(plan(scope)).toEqual({ status: 1, calls: [], output: '' });
+    }
+    const build = (scope: string, states = '["AK"]') =>
+      runRecordsStep('states-build', (step) => step.run?.includes('records-build') === true, [], {
+        SCOPE: scope,
+        STATES: states,
+        EXECUTIVE_STATES: 'AK NC',
+      });
+    const alaska = ['run', 'pipeline', 'records-build', '--scope', 'AK'];
+    expect(build('AK').calls).toEqual([alaska]);
+    expect(build('').calls).toEqual([
+      ['run', 'pipeline', 'records-executive', '--scope', 'NC'],
+      alaska,
+    ]);
+    expect(build('AK', '').status).not.toBe(0);
+  });
+
   it('a dispatch of records-states runs the weekly states chain, without the own words or the dispatch job', () => {
     const weekly = { schedule: '19 8 * * 3', name: 'schedule', command: '' };
     const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'records-states' };
@@ -3563,6 +3611,14 @@ describe('the records workflow', () => {
       expect(holds(condition(job), weekly), job).toBe(true);
       expect(holds(condition(job), dispatch), job).toBe(true);
     }
+    const build = condition('states-build');
+    const retry = { ...dispatch, scope: 'AK' };
+    expect(holds(build, retry)).toBe(true);
+    for (const ingestResult of ['skipped', 'failure', 'cancelled']) {
+      expect(holds(build, { ...retry, ingestResult })).toBe(false);
+      expect(holds(build, { ...weekly, ingestResult })).toBe(true);
+    }
+    expect(holds(build, { ...retry, planResult: 'failure' })).toBe(false);
     for (const job of [
       'weekly-words',
       'weekly-words-states',

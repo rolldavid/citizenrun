@@ -248,7 +248,11 @@ import {
 } from './records/build-audit.ts';
 import type { AuditCommand } from './records/build-audit.ts';
 import { runMinutesAuditCheck } from './records/audit-minutes.ts';
-import { dumpCheckLines, runDumpCheck } from './records/build-dump-check.ts';
+import {
+  dumpCheckLines,
+  openstatesStates as dumpStates,
+  runDumpCheck,
+} from './records/build-dump-check.ts';
 import { recordsBundleExitCode, runRecordsBundle } from './records/bundle.ts';
 import type { RecordsBundleOptions, RecordsBundleOutcome } from './records/bundle.ts';
 import { NoticeListError } from './records/notice-list-common.ts';
@@ -3938,7 +3942,7 @@ const RECORDS_BUNDLE_USAGE = 'records-bundle [--exports-dir <dir>] [--artifact-d
 const OWN_WORDS_USAGE = 'own-words [--state <ST>]';
 const RECORDS_NOTICE_LIST_USAGE = 'records-notice-list --body <key>';
 const MONEY_NOTICE_LIST_USAGE = 'money-notice-list';
-const RECORDS_DUMP_CHECK_USAGE = 'records-dump-check';
+const RECORDS_DUMP_CHECK_USAGE = 'records-dump-check [--scope <ST[,ST...]>]';
 const RECORDS_DOCUMENTS_USAGE =
   'records-documents --scope <US|ST[,ST...]|all> [--if-changed] [--dry-run]';
 const RECORDS_EXECUTIVE_USAGE =
@@ -4640,10 +4644,25 @@ function recordsCommands(deps: CliDeps): Command[] {
       description: 'print new=<true|false> and states=<JSON array> for the weekly states job',
       // The one request: the located dump's range request.
       needsFetcher: () => true,
-      beforeEnv: (args) =>
-        onlyFlags(args, []) ? Promise.resolve(null) : usageExit(RECORDS_DUMP_CHECK_USAGE),
-      async run(ctx) {
-        for (const line of dumpCheckLines(await runDumpCheck(ctx))) {
+      beforeEnv(args) {
+        if (!onlyFlags(args, ['scope'])) return usageExit(RECORDS_DUMP_CHECK_USAGE);
+        const scope = args.flags.get('scope');
+        if (scope === undefined) return Promise.resolve(null);
+        const files = recordsFilesOrNull(deps.makeLogger('info'));
+        if (files === null) return Promise.resolve(1);
+        try {
+          dumpStates(files.bodies ?? [], scope);
+        } catch (error) {
+          if (!(error instanceof RangeError)) throw error;
+          return usageExit(RECORDS_DUMP_CHECK_USAGE);
+        }
+        return Promise.resolve(null);
+      },
+      async run(ctx, args) {
+        const scope = args.flags.get('scope');
+        for (const line of dumpCheckLines(
+          await runDumpCheck(ctx, scope === undefined ? {} : { scope }),
+        )) {
           console.log(line);
         }
         return 0;
