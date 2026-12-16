@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
-import { canGoBack, goBack, navigateTo, signInHref } from '@/lib/navigation';
+import { canGoBack, goBack, navigateTo, signInHref, useFeedOriginReporter } from '@/lib/navigation';
 import { useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
 import { isCacheUnder, POST_CACHE_PREFIXES } from '@/lib/social-cache';
@@ -33,6 +33,7 @@ import {
   buildCommentEntries,
   commentsStatusOf,
   composerMode,
+  postActionEvent,
   shownPost,
   tagEntries,
 } from './post.build';
@@ -94,9 +95,11 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
   const { muted } = mute;
   const postQuery = usePostQuery(id);
   const commentPages = useCommentPages(id);
-  const like = usePostLikeToggle();
+  const { toggle: toggleLike } = usePostLikeToggle();
   const share = useShareMenu();
   const report = useReportFlow();
+  // The feed item this page was opened from, if any: actions on the post report to it.
+  const { report: reportFeed, origin: feedOrigin } = useFeedOriginReporter(`/p/${id}`);
 
   const [replyCursors, setReplyCursors] = useState<
     Readonly<Record<string, readonly (string | null)[]>>
@@ -201,6 +204,8 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
       setComposer((last) => ({ ...last, sending: true, errorCode: null }));
       void sendComment(id, text, composer.replyingTo?.commentId ?? null).then((outcome) => {
         if (outcome.ok) {
+          // Only a comment or reply the server took counts.
+          reportFeed('comment');
           setComposer((last) => ({
             replyingTo: null,
             sending: false,
@@ -216,7 +221,26 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
         setComposer((last) => ({ ...last, sending: false, errorCode: code }));
       });
     },
-    [composer.replyingTo, composer.sending, id, invalidateThread, me, online, refetchComments],
+    [
+      composer.replyingTo,
+      composer.sending,
+      id,
+      invalidateThread,
+      me,
+      online,
+      refetchComments,
+      reportFeed,
+    ],
+  );
+
+  const onToggleLike = useCallback(
+    (target: PostView) => {
+      // Reported on the press that likes, with the post as it is at the press; an unlike reports nothing.
+      const event = online ? postActionEvent('like', target) : null;
+      if (event !== null) reportFeed(event);
+      toggleLike(target);
+    },
+    [online, reportFeed, toggleLike],
   );
 
   const onReply = useCallback(
@@ -258,7 +282,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
     if (post === null || comments === null) return null;
     const shown = shownPost(post);
     const openShare = (target: PostView): void => {
-      share.open(postShareRequest(target));
+      share.open(postShareRequest(target), { feedOrigin });
     };
     const menu = postMenu(shown, {
       viewerId,
@@ -289,7 +313,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
     const isAuthor = viewerId !== null && (shown.viewer.isAuthor || shown.author.id === viewerId);
     return {
       entry: buildPostEntry(shown, {
-        onToggleLike: like.toggle,
+        onToggleLike,
         onOpenComments: () => undefined, // the comments are on this page
         onShare: openShare,
         menu,
@@ -364,8 +388,8 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
     commentsStatus,
     composer,
     deleting,
+    feedOrigin,
     id,
-    like.toggle,
     muted,
     notice,
     onCancelDelete,
@@ -377,6 +401,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
     onRemoveTag,
     onReply,
     onSend,
+    onToggleLike,
     onToggleMute,
     post,
     postingOpen,

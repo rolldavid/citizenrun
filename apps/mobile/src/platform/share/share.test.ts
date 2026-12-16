@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as NativeIndex from './index.native';
 import type * as WebIndex from './index.web';
+import { shareImageUrl } from './image-url';
 import type { PreparedShare, ShareModule, ShareRequest } from './types';
 
 const rn = vi.hoisted(() => ({
@@ -9,7 +10,16 @@ const rn = vi.hoisted(() => ({
   shared: [] as unknown[],
   answer: (): Promise<{ action: string }> => Promise.resolve({ action: 'sharedAction' }),
 }));
-const lib = vi.hoisted(() => ({ downloads: 0, shares: 0 }));
+type DownloadCall = { url: string; name: string; options: unknown };
+const lib = vi.hoisted(() => ({
+  downloads: [] as DownloadCall[],
+  shares: [] as { uri: string; options: unknown }[],
+  /** Cache files that exist, by name. */
+  files: new Set<string>(),
+  deleted: [] as string[],
+  download: (): Promise<void> => Promise.resolve(),
+  share: (): Promise<void> => Promise.resolve(),
+}));
 
 vi.mock('react-native', () => ({
   Platform: {
@@ -26,30 +36,47 @@ vi.mock('react-native', () => ({
     },
   },
 }));
-vi.mock('expo-file-system', () => ({
-  File: {
-    downloadFileAsync: () => {
-      lib.downloads += 1;
-      return Promise.resolve();
-    },
-  },
-  Paths: { cache: 'fixture-cache' },
-}));
+vi.mock('expo-file-system', () => {
+  class File {
+    readonly name: string;
+    readonly uri: string;
+    constructor(directory: string, name: string) {
+      this.name = name;
+      this.uri = `${directory}/${name}`;
+    }
+    get exists(): boolean {
+      return lib.files.has(this.name);
+    }
+    delete(): void {
+      lib.deleted.push(this.name);
+      lib.files.delete(this.name);
+    }
+    static downloadFileAsync(url: string, file: File, options?: unknown): Promise<File> {
+      lib.downloads.push({ url, name: file.name, options });
+      return lib.download().then(() => {
+        lib.files.add(file.name);
+        return file;
+      });
+    }
+  }
+  return { File, Paths: { cache: 'fixture-cache' } };
+});
 vi.mock('expo-sharing', () => ({
-  shareAsync: () => {
-    lib.shares += 1;
-    return Promise.resolve();
+  shareAsync: (uri: string, options: unknown) => {
+    lib.shares.push({ uri, options });
+    return lib.share();
   },
 }));
 
 const LINK: ShareRequest = { kind: 'link', url: 'https://example.test/p/1', title: 'Post' };
 const OFFICE: ShareRequest = {
   kind: 'office',
-  officeId: 'fixture-office',
+  officeId: 'o1',
   url: 'https://example.test/office/fixture',
   title: 'Fixture office',
   locale: 'en',
 };
+const IMAGE_PATH = '/og/office/o1.png?format=share&theme=light&locale=en';
 
 async function native(os: 'ios' | 'android'): Promise<ShareModule> {
   rn.os = os;
@@ -67,43 +94,63 @@ const fetchSpy = vi.fn();
 beforeEach(() => {
   rn.shared = [];
   rn.answer = () => Promise.resolve({ action: 'sharedAction' });
-  lib.downloads = 0;
-  lib.shares = 0;
+  lib.downloads = [];
+  lib.shares = [];
+  lib.files = new Set();
+  lib.deleted = [];
+  lib.download = () => Promise.resolve();
+  lib.share = () => Promise.resolve();
   fetchSpy.mockReset();
   vi.stubGlobal('fetch', fetchSpy);
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('both files', () => {
-  it('export the link members only', async () => {
+  it('export the same members', async () => {
     const members = Object.keys(await native('ios')).sort();
     vi.stubGlobal('navigator', {});
     expect(Object.keys(await web()).sort()).toEqual(members);
     expect(members).toEqual([
       'copyLink',
       'copySupported',
+      'downloadImage',
+      'downloadSupported',
       'nativeSheetSupported',
       'prepare',
       'release',
+      'shareImage',
       'shareLink',
     ]);
   });
 
-  it('prepare fetches nothing', async () => {
+  it('a link prepare fetches nothing', async () => {
     vi.stubGlobal('navigator', {});
     for (const share of [await native('ios'), await web()]) {
-      const link = await share.prepare(LINK);
-      const office = await share.prepare(OFFICE);
-      expect(link).toMatchObject({ request: LINK, hasImage: false });
-      expect(office).toMatchObject({ request: OFFICE, hasImage: false });
-      expect(link.id).not.toBe(office.id);
+      const first = await share.prepare(LINK);
+      const second = await share.prepare(LINK);
+      expect(first).toMatchObject({ request: LINK, hasImage: false });
+      expect(first.id).not.toBe(second.id);
     }
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(lib.downloads).toBe(0);
-    expect(lib.shares).toBe(0);
+    expect(lib.downloads).toEqual([]);
+    expect(lib.shares).toEqual([]);
+  });
+
+  it('builds the image URL with format=share and theme=light', () => {
+    expect(shareImageUrl('http://api.test', 'o1', 'en')).toBe(
+      'http://api.test/og/office/o1.png?format=share&theme=light&locale=en',
+    );
+    expect(shareImageUrl('', 'o1', 'en')).toBe(
+      '/og/office/o1.png?format=share&theme=light&locale=en',
+    );
+    // An id or locale is never read as part of the path or the query.
+    expect(shareImageUrl('', 'a/b', 'en&x=1')).toBe(
+      '/og/office/a%2Fb.png?format=share&theme=light&locale=en%26x%3D1',
+    );
   });
 });
 
@@ -144,6 +191,107 @@ describe('phones', () => {
       share.release(prepared);
       share.release(prepared);
     }).not.toThrow();
+  });
+});
+
+describe('phones and the office image', () => {
+  it('phones download the office image to the cache with no headers', async () => {
+    const share = await native('ios');
+    const prepared = await share.prepare(OFFICE);
+    expect(prepared).toMatchObject({ request: OFFICE, hasImage: true });
+    expect(lib.downloads).toHaveLength(1);
+    const [download] = lib.downloads;
+    expect(download?.url).toBe(`http://api.test${IMAGE_PATH}`);
+    expect(download?.name).toBe('share-o1.png');
+    expect(download?.options).not.toHaveProperty('headers');
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('phones overwrite an older copy', async () => {
+    lib.files.add('share-o1.png');
+    const share = await native('android');
+    await expect(share.prepare(OFFICE)).resolves.toMatchObject({ hasImage: true });
+    // The installed expo-file-system overwrites with idempotent instead of failing on the old copy.
+    expect(lib.downloads[0]?.options).toEqual({ idempotent: true });
+  });
+
+  it('a failed download prepares without an image', async () => {
+    lib.download = () => Promise.reject(new Error('fixture download failure'));
+    const share = await native('ios');
+    const prepared = await share.prepare(OFFICE);
+    expect(prepared).toMatchObject({ request: OFFICE, hasImage: false });
+    await expect(share.shareImage(prepared)).resolves.toBe('unsupported');
+    expect(lib.shares).toEqual([]);
+  });
+
+  it('phones share the image as a PNG', async () => {
+    const share = await native('ios');
+    const prepared = await share.prepare(OFFICE);
+    await expect(share.shareImage(prepared)).resolves.toBe('shared');
+    expect(lib.shares).toEqual([
+      {
+        uri: 'fixture-cache/share-o1.png',
+        options: { mimeType: 'image/png', UTI: 'public.png', dialogTitle: OFFICE.title },
+      },
+    ]);
+
+    lib.share = () => Promise.reject(new Error('fixture sheet failure'));
+    await expect(share.shareImage(prepared)).resolves.toBe('failed');
+
+    lib.shares = [];
+    await expect(share.shareImage({ ...prepared, hasImage: false })).resolves.toBe('unsupported');
+    await expect(share.shareImage(await share.prepare(LINK))).resolves.toBe('unsupported');
+    expect(lib.shares).toEqual([]);
+  });
+
+  it('phones cannot download', async () => {
+    const share = await native('android');
+    expect(share.downloadSupported).toBe(false);
+    await expect(share.downloadImage(await share.prepare(OFFICE))).resolves.toBe('unsupported');
+  });
+
+  it('release deletes the file and is safe twice', async () => {
+    const share = await native('ios');
+    const prepared = await share.prepare(OFFICE);
+    expect(lib.files.has('share-o1.png')).toBe(true);
+    share.release(prepared);
+    share.release(prepared);
+    expect(lib.deleted).toEqual(['share-o1.png']);
+    expect(lib.files.has('share-o1.png')).toBe(false);
+    // Released: nothing is shared after release.
+    await expect(share.shareImage(prepared)).resolves.toBe('unsupported');
+    expect(lib.shares).toEqual([]);
+  });
+
+  it('release deletes the file, also after a late download', async () => {
+    let land: () => void = () => undefined;
+    lib.download = () =>
+      new Promise<void>((resolve) => {
+        land = resolve;
+      });
+    const share = await native('ios');
+    const pending = share.prepare(OFFICE);
+    await Promise.resolve();
+    expect(lib.downloads).toHaveLength(1);
+    // Released while its download is in flight: the module holds only the id.
+    share.release({ id: 'share-1', request: OFFICE, hasImage: false });
+    land();
+    const prepared = await pending;
+    expect(prepared.id).toBe('share-1');
+    expect(prepared.hasImage).toBe(false);
+    expect(lib.deleted).toEqual(['share-o1.png']);
+    expect(lib.files.has('share-o1.png')).toBe(false);
+  });
+
+  it('a newer prepare of the same office keeps its file when an older one is released', async () => {
+    const share = await native('ios');
+    const older = await share.prepare(OFFICE);
+    const newer = await share.prepare(OFFICE);
+    share.release(older);
+    expect(lib.files.has('share-o1.png')).toBe(true);
+    await expect(share.shareImage(newer)).resolves.toBe('shared');
+    share.release(newer);
+    expect(lib.files.has('share-o1.png')).toBe(false);
   });
 });
 
@@ -230,5 +378,151 @@ describe('the web', () => {
       share.release(prepared());
       share.release(prepared());
     }).not.toThrow();
+  });
+});
+
+describe('the web and the office image', () => {
+  function pngResponse(status = 200): Response {
+    return new Response(new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' }), {
+      status,
+    });
+  }
+
+  /** A document with a body that records the anchors clicked. */
+  function stubDocument(): { clicked: { href: string; download: string; rel: string }[] } {
+    const clicked: { href: string; download: string; rel: string }[] = [];
+    const children = new Set<unknown>();
+    vi.stubGlobal('document', {
+      createElement: () => {
+        const anchor = {
+          href: '',
+          download: '',
+          rel: '',
+          click: () => {
+            expect(children.has(anchor)).toBe(true);
+            clicked.push({ href: anchor.href, download: anchor.download, rel: anchor.rel });
+          },
+          remove: () => {
+            children.delete(anchor);
+          },
+        };
+        return anchor;
+      },
+      body: {
+        appendChild: (child: unknown) => {
+          children.add(child);
+        },
+      },
+    });
+    return { clicked };
+  }
+
+  it('the web fetches the image without credentials', async () => {
+    vi.stubGlobal('navigator', {});
+    fetchSpy.mockResolvedValueOnce(pngResponse());
+    const share = await web();
+    const prepared = await share.prepare(OFFICE);
+    expect(prepared).toMatchObject({ request: OFFICE, hasImage: true });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledWith(IMAGE_PATH, { credentials: 'omit' });
+
+    fetchSpy.mockResolvedValueOnce(pngResponse(404));
+    await expect(share.prepare(OFFICE)).resolves.toMatchObject({ hasImage: false });
+    fetchSpy.mockRejectedValueOnce(new TypeError('fixture network failure'));
+    await expect(share.prepare(OFFICE)).resolves.toMatchObject({ hasImage: false });
+  });
+
+  it('the web shares the file synchronously', async () => {
+    const shared: unknown[] = [];
+    const shareCall = vi.fn((data: unknown) => {
+      shared.push(data);
+      return Promise.resolve();
+    });
+    vi.stubGlobal('navigator', { share: shareCall, canShare: () => true });
+    fetchSpy.mockResolvedValueOnce(pngResponse());
+    const share = await web();
+    const prepared = await share.prepare(OFFICE);
+
+    const pending = share.shareImage(prepared);
+    // Called before any microtask runs: the tap's activation is still live.
+    expect(shareCall).toHaveBeenCalledTimes(1);
+    const [data] = shared as [{ files: File[]; url: string; title: string }];
+    expect(data.url).toBe(OFFICE.url);
+    expect(data.title).toBe(OFFICE.title);
+    expect(data.files).toHaveLength(1);
+    expect(data.files[0]?.name).toBe('office.png');
+    expect(data.files[0]?.type).toBe('image/png');
+    await expect(pending).resolves.toBe('shared');
+  });
+
+  it('the web without canShare for files, and a cancel', async () => {
+    fetchSpy.mockImplementation(() => Promise.resolve(pngResponse()));
+    vi.stubGlobal('navigator', { share: () => Promise.resolve() });
+    let share = await web();
+    await expect(share.shareImage(await share.prepare(OFFICE))).resolves.toBe('unsupported');
+
+    vi.stubGlobal('navigator', { share: () => Promise.resolve(), canShare: () => false });
+    share = await web();
+    await expect(share.shareImage(await share.prepare(OFFICE))).resolves.toBe('unsupported');
+
+    vi.stubGlobal('navigator', {
+      share: () => Promise.reject(new DOMException('fixture', 'AbortError')),
+      canShare: () => true,
+    });
+    share = await web();
+    const prepared = await share.prepare(OFFICE);
+    await expect(share.shareImage(prepared)).resolves.toBe('cancelled');
+    await expect(share.shareImage({ ...prepared, hasImage: false })).resolves.toBe('unsupported');
+  });
+
+  it('the web downloads office.png', async () => {
+    vi.stubGlobal('navigator', {});
+    const { clicked } = stubDocument();
+    const created: unknown[] = [];
+    const revoked: string[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob: Blob | MediaSource) => {
+      created.push(blob);
+      return 'blob:fixture-1';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation((url: string) => {
+      revoked.push(url);
+    });
+    fetchSpy.mockResolvedValueOnce(pngResponse());
+    const share = await web();
+    expect(share.downloadSupported).toBe(true);
+    const prepared = await share.prepare(OFFICE);
+
+    await expect(share.downloadImage(prepared)).resolves.toBe('downloaded');
+    expect(clicked).toEqual([{ href: 'blob:fixture-1', download: 'office.png', rel: 'noopener' }]);
+    expect(created).toHaveLength(1);
+
+    share.release(prepared);
+    share.release(prepared);
+    expect(revoked).toEqual(['blob:fixture-1']);
+    // Released: the file is gone.
+    await expect(share.downloadImage(prepared)).resolves.toBe('unsupported');
+    expect(clicked).toHaveLength(1);
+  });
+
+  it('a web image released while its fetch is in flight is dropped', async () => {
+    vi.stubGlobal('navigator', { share: () => Promise.resolve(), canShare: () => true });
+    let land: (response: Response) => void = () => undefined;
+    fetchSpy.mockReturnValueOnce(
+      new Promise<Response>((resolve) => {
+        land = resolve;
+      }),
+    );
+    vi.resetModules();
+    const module = await vi.importActual<typeof WebIndex>('./index.web');
+    const ids: string[] = [];
+    vi.spyOn(await import('@citizenrun/shared'), 'newId').mockImplementation(() => {
+      const id = `fixture-${String(ids.length)}`;
+      ids.push(id);
+      return id;
+    });
+    const pending = module.share.prepare(OFFICE);
+    module.share.release({ id: ids[0] ?? '', request: OFFICE, hasImage: false });
+    land(pngResponse());
+    await expect(pending).resolves.toMatchObject({ hasImage: false });
   });
 });

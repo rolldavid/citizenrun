@@ -3,7 +3,13 @@ import { useCallback, useEffect, useMemo } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
-import { openExploreOnOffice, publicPageUrl, replaceWith } from '@/lib/navigation';
+import {
+  openExploreOnOffice,
+  publicPageUrl,
+  rememberFeedOrigin,
+  replaceWith,
+  useFeedOriginReporter,
+} from '@/lib/navigation';
 import { useShareMenu } from '@/lib/share-menu';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
@@ -32,6 +38,8 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   const postItems = useMemo(() => postCells(posts.posts), [posts.posts]);
   const shareMenu = useShareMenu();
   const report = useReportFlow();
+  // The feed item this page was opened from, if any; the share menu reports the share to it.
+  const { origin: feedOrigin } = useFeedOriginReporter(`/c/${slug}`);
   // A person is not a user until a claim, so nothing here opens it; the overlays still take it.
   const block = useBlockFlow();
 
@@ -39,21 +47,28 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   const shareSlug = detail?.slug ?? slug;
   const shareName = detail?.name ?? null;
   const share = useCallback(() => {
-    openShare({
-      kind: 'link',
-      url: publicPageUrl(`/c/${shareSlug}`),
-      title: shareName ?? shareSlug,
-    });
-  }, [openShare, shareSlug, shareName]);
+    openShare(
+      {
+        kind: 'link',
+        url: publicPageUrl(`/c/${shareSlug}`),
+        title: shareName ?? shareSlug,
+      },
+      { feedOrigin },
+    );
+  }, [feedOrigin, openShare, shareSlug, shareName]);
 
   // A merged person answers with the surviving person, whose page this then is. The route is
   // replaced, so Back never returns to the old slug.
   const answeredSlug = detail?.slug ?? null;
   useEffect(() => {
     if (answeredSlug !== null && answeredSlug !== slug) {
+      // The replacing page claims the feed item this one was opened from.
+      if (feedOrigin !== null) {
+        rememberFeedOrigin(feedOrigin, `/c/${answeredSlug}`);
+      }
       replaceWith(`/c/${answeredSlug}`);
     }
-  }, [answeredSlug, slug]);
+  }, [answeredSlug, feedOrigin, slug]);
 
   const postsLoaded = posts.source.status === 'success';
   const onRefresh = (): void => {

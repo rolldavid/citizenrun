@@ -1,13 +1,115 @@
-import { newId } from '@citizenrun/shared';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import { Platform, Share } from 'react-native';
 
-import type { PreparedShare, ShareModule, ShareOutcome } from './types';
+import { session } from '@/platform/session';
 
-// PM-share on iOS and Android: a link through the system share sheet (D-184). An office request
-// prepares as a link until PM-share-image downloads its image (D-541).
+import { shareImageUrl } from './image-url';
+import type { PreparedShare, ShareModule, ShareOutcome, ShareRequest } from './types';
 
-function prepare(request: PreparedShare['request']): Promise<PreparedShare> {
-  return Promise.resolve({ id: newId(), request, hasImage: false });
+// PM-share and PM-share-image on iOS and Android: a link through the system share sheet, and an
+// office's image downloaded to the cache when the menu opens and shared as a PNG file (D-184, D-541).
+
+type OfficeRequest = Extract<ShareRequest, { kind: 'office' }>;
+
+/** The members of expo-file-system's File this module uses (SDK 58). */
+type CacheFile = {
+  readonly uri: string;
+  readonly exists: boolean;
+  delete(): void;
+};
+
+// the web type-check reads the library's web typing, whose File declares none of these members
+function asCacheFile(file: File): CacheFile {
+  const members: unknown = file;
+  return members as CacheFile;
+}
+
+let counter = 0;
+/** The downloaded image of each prepared office share, by prepared id. */
+const images = new Map<string, CacheFile>();
+/** The office downloads still in flight, by prepared id. */
+const inFlight = new Set<string>();
+/** Ids released while their download was in flight: the file goes as soon as it lands. */
+const released = new Set<string>();
+/** The cache file name each prepare writes, mapped to the id of the newest prepare writing it. */
+const writers = new Map<string, string>();
+
+function fileNameOf(request: OfficeRequest): string {
+  return 'share-' + request.officeId + '.png';
+}
+
+/** Deletes the file unless a newer prepare of the same office now owns it. Never throws. */
+function discard(id: string, name: string, file: CacheFile): void {
+  if (writers.get(name) !== id) {
+    return;
+  }
+  writers.delete(name);
+  try {
+    if (file.exists) {
+      file.delete();
+    }
+  } catch {
+    // A file that cannot be deleted is left to the system's cache cleaning.
+  }
+}
+
+async function prepareImage(id: string, request: OfficeRequest): Promise<PreparedShare> {
+  const name = fileNameOf(request);
+  writers.set(name, id);
+  inFlight.add(id);
+  let file: CacheFile | null = null;
+  try {
+    const destination = new File(Paths.cache, name);
+    file = asCacheFile(destination);
+    // No headers: the image request carries no session. An older copy of the same office is overwritten.
+    await File.downloadFileAsync(
+      shareImageUrl(session.apiOrigin, request.officeId, request.locale),
+      destination,
+      { idempotent: true },
+    );
+  } catch {
+    inFlight.delete(id);
+    released.delete(id);
+    if (file !== null) {
+      discard(id, name, file);
+    }
+    return { id, request, hasImage: false };
+  }
+  inFlight.delete(id);
+  if (released.delete(id)) {
+    discard(id, name, file);
+    return { id, request, hasImage: false };
+  }
+  images.set(id, file);
+  return { id, request, hasImage: true };
+}
+
+function prepare(request: ShareRequest): Promise<PreparedShare> {
+  counter += 1;
+  const id = 'share-' + String(counter);
+  if (request.kind === 'office') {
+    return prepareImage(id, request);
+  }
+  return Promise.resolve({ id, request, hasImage: false });
+}
+
+async function shareImage(prepared: PreparedShare): Promise<ShareOutcome> {
+  const file = prepared.hasImage ? images.get(prepared.id) : undefined;
+  if (file === undefined) {
+    return 'unsupported';
+  }
+  try {
+    await Sharing.shareAsync(file.uri, {
+      mimeType: 'image/png',
+      UTI: 'public.png',
+      dialogTitle: prepared.request.title,
+    });
+    // The system does not say whether the person finished; a sheet that closes counts as shared.
+    return 'shared';
+  } catch {
+    return 'failed';
+  }
 }
 
 async function shareLink(prepared: PreparedShare): Promise<ShareOutcome> {
@@ -24,15 +126,31 @@ async function shareLink(prepared: PreparedShare): Promise<ShareOutcome> {
   }
 }
 
+function release(prepared: PreparedShare): void {
+  const file = images.get(prepared.id);
+  if (file !== undefined) {
+    images.delete(prepared.id);
+    if (prepared.request.kind === 'office') {
+      discard(prepared.id, fileNameOf(prepared.request), file);
+    }
+    return;
+  }
+  if (inFlight.has(prepared.id)) {
+    released.add(prepared.id);
+  }
+}
+
 export const share: ShareModule = {
   nativeSheetSupported: true,
   // The system sheet has its own Copy.
   copySupported: false,
+  downloadSupported: false,
   prepare,
   shareLink,
   copyLink: () => Promise.resolve('unsupported'),
-  // A link holds no file.
-  release: () => undefined,
+  shareImage,
+  downloadImage: () => Promise.resolve('unsupported'),
+  release,
 };
 
 export type * from './types';
