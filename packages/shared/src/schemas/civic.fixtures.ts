@@ -11,6 +11,7 @@ import type {
   OfficeSummary,
   OfficeWinLine,
   PersonDetail,
+  PersonPosition,
   PersonSummary,
   PositionSummary,
   PublicDeclarationView,
@@ -378,6 +379,62 @@ export const winPathWithSummary: WinPath = {
     })),
   },
 };
+
+/** The positions of a holder on one issue with a servable model summary (D-949 item 4). */
+export const personPositionsModel: PersonPosition[] = [
+  {
+    issueId: 'rent-housing',
+    topicName: 'Fixture housing topic',
+    method: 'model',
+    summary: positionSummaryFixture,
+    facts: {
+      listedCount: 4,
+      latest: {
+        kind: 'vote',
+        identifier: 'H.R. 1834',
+        title: 'Fixture Housing Act',
+        option: 'yes',
+        date: '2026-01-08',
+        itemUrl: '/c/fixture-holder/record/rent-housing?vote=fixture-roll-call',
+      },
+      ownWords: {
+        quote: 'Fixture words on housing costs.',
+        sourceUrl: 'https://example.test/fixture-words',
+        sourceDomain: 'example.test',
+        pageDate: '2026-11-02',
+      },
+    },
+    basis: { votes: 4, bills: 0, statements: 1 },
+    recordHref: '/c/fixture-holder/record/rent-housing',
+  },
+];
+
+/** The same holder with no servable summary: the facts L-win-path's record sentences render. */
+export const personPositionsTemplate: PersonPosition[] = [
+  {
+    issueId: 'rent-housing',
+    topicName: 'Fixture housing topic',
+    method: 'template',
+    summary: null,
+    facts: {
+      listedCount: 1,
+      latest: {
+        kind: 'sponsored',
+        identifier: 'ZZ SB 12',
+        title: 'Fixture Rental Notice Act',
+        option: null,
+        date: '2025-02-03',
+        itemUrl: '/measures/zz-sb-12?label=1',
+      },
+      ownWords: null,
+    },
+    basis: { votes: 0, bills: 1, statements: 0 },
+    recordHref: '/c/fixture-holder/record/rent-housing',
+  },
+];
+
+/** A person whose Record section shows with nothing on the chosen issues. */
+export const personPositionsNone: PersonPosition[] = [];
 
 export const officeSummaryFixture: OfficeSummary = {
   id: OFFICE_ID,
@@ -897,6 +954,7 @@ export const personDetailWithPartyFixture: PersonDetail = {
   campaignLinks: [],
   record: null,
   funding: null,
+  positions: null,
   claimedBy: null,
   followerCount: 0,
   tools: { claims: false, links: false, help: false },
@@ -971,6 +1029,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
       cashSourceUrl: null,
       recordPointer: null,
       fundingPointer: null,
+      positions: null,
     },
   ],
   boardControl: null,

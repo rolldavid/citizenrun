@@ -14,6 +14,7 @@ import { LOGGED_OUT_VIEWER_CACHE_CONTROL } from '../../services/civic/cache.ts';
 import { loadPersonDetail } from '../../services/people/get-person.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
+const NO_STORE = 'no-store';
 
 /** E-PPL-01 `GET /v1/people/:idOrSlug`: the person page, logged out or signed in. */
 export const getPersonRoute = defineRoute({
@@ -51,7 +52,10 @@ type GetPersonInput = {
   out: { param: GetPersonParams };
 };
 
-/** The handler of E-PPL-01. A logged-out answer is private to the browser (L-cache-headers). */
+/**
+ * The handler of E-PPL-01. A logged-out answer is private to the browser (L-cache-headers); one
+ * that sends positions is no-store (PC12C-01).
+ */
 export function getPersonHandler(deps: Deps): Handler<RouterEnv, string, GetPersonInput> {
   return async (c) => {
     const { idOrSlug } = c.req.valid('param');
@@ -64,7 +68,9 @@ export function getPersonHandler(deps: Deps): Handler<RouterEnv, string, GetPers
     if (detail === null) {
       throw new ApiError('not_found');
     }
-    if (viewer === null) {
+    if (detail.positions !== null) {
+      c.header('Cache-Control', NO_STORE);
+    } else if (viewer === null) {
       c.header('Cache-Control', LOGGED_OUT_VIEWER_CACHE_CONTROL);
     }
     return respond(c, PersonDetailSchema, detail);

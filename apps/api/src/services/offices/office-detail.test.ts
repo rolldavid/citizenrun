@@ -1,7 +1,9 @@
 import { OfficeDetailSchema, toFieldMeta, fieldFamily } from '@citizenrun/shared';
 import type {
+  CandidacyView,
   OfficeSummary,
   PartyLabel,
+  PersonPosition,
   PersonSummary,
   WinMoneyPart,
   WinRecordPart,
@@ -269,6 +271,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),
+    positions: new Map(),
     fundingPointer: null,
     declaredRunners: [],
     declaredRunnersCount: 0,
@@ -698,6 +701,7 @@ describe('buildOfficeDetail', () => {
         partyLabel: UNKNOWN_PARTY,
         recordPointer: null,
         fundingPointer: null,
+        positions: null,
       })),
     );
   });
@@ -869,5 +873,74 @@ describe('buildOfficeDetail record pointer', () => {
       { countedVotes: 6, issuesCounted: null },
       null,
     ]);
+  });
+});
+
+/** One filed candidacy of the person for the office. */
+function candidacy(who: PersonSummary): CandidacyView {
+  return {
+    id: `${who.id.slice(0, -1)}9`,
+    person: who,
+    office: {
+      id: OFFICE_ID,
+      slug: 'fixture-office-1',
+      title: 'Fixture Office 1',
+      state: 'ZZ',
+      jurisdictionName: 'Fixture City',
+      retiredAt: null,
+    },
+    electionId: '00000000-0000-7000-8000-000000000016',
+    electionDate: '2027-11-02',
+    electionKind: 'general',
+    electionParty: null,
+    party: null,
+    partyLabel: who.partyLabel,
+    status: 'filed',
+    statusHistory: [],
+    filedOn: '2027-02-01',
+    sourceUrl: 'https://example.test/fixture-filings',
+    campaignLinks: [],
+  };
+}
+
+/** A template entry of the person on one fixture issue. */
+function position(who: PersonSummary, issueId: string): PersonPosition {
+  return {
+    issueId,
+    topicName: 'Fixture topic',
+    method: 'template',
+    summary: null,
+    facts: { listedCount: 0, latest: null, ownWords: null },
+    basis: { votes: 0, bills: 0, statements: 0 },
+    recordHref: `/c/${who.slug}/record/${issueId}`,
+  };
+}
+
+describe('buildOfficeDetail positions', () => {
+  it('every holder and candidate carries positions from one read', () => {
+    const holderPerson = person(DEMOCRATIC);
+    const challenger = { ...person(), id: '00000000-0000-7000-8000-000000000006' };
+    const hidden = { ...person(), id: '00000000-0000-7000-8000-000000000007' };
+    const unread = { ...person(), id: '00000000-0000-7000-8000-000000000008' };
+    const positions = new Map<string, PersonPosition[] | null>([
+      [holderPerson.id, [position(holderPerson, 'rent-housing')]],
+      [challenger.id, []],
+      [hidden.id, null],
+    ]);
+    const detail = buildOfficeDetail(
+      input({
+        officeholders: [holder(holderPerson), holder(hidden)],
+        candidates: [candidacy(challenger), candidacy(unread)],
+        candidatesCount: 2,
+        positions,
+      }),
+    );
+    expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
+    expect(detail.officeholders.map((h) => h.positions)).toEqual([
+      [position(holderPerson, 'rent-housing')],
+      null,
+    ]);
+    // A person the read left out gets null, never an invented entry.
+    expect(detail.candidates.map((c) => c.positions)).toEqual([[], null]);
   });
 });

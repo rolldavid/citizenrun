@@ -361,10 +361,105 @@ const RecordPointerSchema = z
   })
   .nullable();
 
+/**
+ * A model-written summary of a person's record on one issue (D-943, D-948): every sentence cites
+ * the record items it rests on, each with its item link and label (the item's identifier, or the
+ * quote's source domain), and the own-words items a sentence quotes travel verbatim with their page.
+ */
+export const PositionSummarySchema = z
+  .object({
+    sentences: z.array(
+      z.object({
+        text: z.string(),
+        cites: z.array(z.object({ itemUrl: z.string(), label: z.string() })),
+      }),
+    ),
+    tier: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+    /** The provider tier, never a model version. */
+    modelTier: z.literal('haiku'),
+    generatedAt: InstantSchema,
+    quotes: z.array(z.object({ quote: z.string(), sourceUrl: z.string() })),
+  })
+  .meta({ id: 'PositionSummary' });
+
+export type PositionSummary = z.infer<typeof PositionSummarySchema>;
+
+/** D-949: the issues of a holder's or a candidate's row on an office page (as WIN_RECORD_TOPICS). */
+export const PERSON_POSITIONS_ROW_MAX = 3;
+/** D-949: the issues of a logged-out person page. */
+export const PERSON_POSITIONS_PUBLIC_MAX = 5;
+
+/**
+ * A person's position on one issue (D-949 item 4): the verified model summary where one is
+ * servable (`method: 'model'`), else the facts the client renders L-win-path's record sentences from
+ * (`method: 'template'`). `facts` and `basis` are always sent; nothing in an entry names a party, a
+ * tally or a money value.
+ */
+export const PersonPositionSchema = z
+  .object({
+    issueId: z.string(),
+    /** The issue's neutral topic name (12c L-25). */
+    topicName: z.string(),
+    method: z.enum(['model', 'template']),
+    /** Set only for `model`: the stored summary under the same check as the win path's. */
+    summary: PositionSummarySchema.nullable(),
+    facts: z.object({
+      /** RecordTopic.listedCount for the person and issue. */
+      listedCount: z.number().int().min(0),
+      /** The newest unheld vote or sponsored measure. */
+      latest: z
+        .object({
+          kind: z.enum(['vote', 'sponsored']),
+          identifier: z.string(),
+          title: z.string(),
+          option: MemberVoteOptionSchema.nullable(),
+          date: IsoDateSchema,
+          itemUrl: z.string(),
+        })
+        .nullable(),
+      /** The current own words, when own words show for the person. */
+      ownWords: z
+        .object({
+          quote: z.string(),
+          sourceUrl: z.string(),
+          sourceDomain: z.string(),
+          pageDate: IsoDateSchema,
+        })
+        .nullable(),
+    }),
+    /** The shown items of the issue by kind; `statements` counts own words. */
+    basis: z.object({
+      votes: z.number().int().min(0),
+      bills: z.number().int().min(0),
+      statements: z.number().int().min(0),
+    }),
+    /** '/c/<slug>/record/<issueId>'. */
+    recordHref: z.string(),
+  })
+  .superRefine((position, ctx) => {
+    if ((position.method === 'model') !== (position.summary !== null)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['summary'],
+        message: 'A model entry carries its summary and a template entry none.',
+      });
+    }
+  })
+  .meta({ id: 'PersonPosition' });
+
+export type PersonPosition = z.infer<typeof PersonPositionSchema>;
+
+/**
+ * A listed person's positions on the viewer's issues: null when the person's Record section would
+ * not show; [] when it shows and no chosen issue has a shown item (D-949 item 4).
+ */
+const PersonPositionsSchema = z.array(PersonPositionSchema).nullable();
+
 /** A candidacy as an office page lists it: with the two pointers of every listed person (PC12C-13). */
 export const OfficeCandidateViewSchema = CandidacyViewSchema.extend({
   recordPointer: RecordPointerSchema,
   fundingPointer: FundingPointerSchema,
+  positions: PersonPositionsSchema,
 }).meta({ id: 'OfficeCandidateView' });
 
 export type OfficeCandidateView = z.infer<typeof OfficeCandidateViewSchema>;
@@ -975,29 +1070,6 @@ export const WinMoneyPartSchema = z
 
 export type WinMoneyPart = z.infer<typeof WinMoneyPartSchema>;
 
-/**
- * A model-written summary of a person's record on one issue (D-943, D-948): every sentence cites
- * the record items it rests on, each with its item link and label (the item's identifier, or the
- * quote's source domain), and the own-words items a sentence quotes travel verbatim with their page.
- */
-export const PositionSummarySchema = z
-  .object({
-    sentences: z.array(
-      z.object({
-        text: z.string(),
-        cites: z.array(z.object({ itemUrl: z.string(), label: z.string() })),
-      }),
-    ),
-    tier: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
-    /** The provider tier, never a model version. */
-    modelTier: z.literal('haiku'),
-    generatedAt: InstantSchema,
-    quotes: z.array(z.object({ quote: z.string(), sourceUrl: z.string() })),
-  })
-  .meta({ id: 'PositionSummary' });
-
-export type PositionSummary = z.infer<typeof PositionSummarySchema>;
-
 /** The holder's record on one of the viewer's issues. */
 export const WinRecordTopicSchema = z
   .object({
@@ -1238,6 +1310,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       cashSourceUrl: nullableText,
       recordPointer: RecordPointerSchema,
       fundingPointer: FundingPointerSchema,
+      positions: PersonPositionsSchema,
     }),
   ),
   boardControl: z
@@ -1590,6 +1663,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
     .nullable(),
   /** The person's Funding: the default period when it is covered; null while Funding does not show. */
   funding: FundingPointerSchema,
+  /** The person's positions on the viewer's issues ("On your issues"); null while the Record section does not show. */
+  positions: PersonPositionsSchema,
   // The owner's UserSummary arrives with claims; until then no profile is claimed in a response.
   claimedBy: z.null(),
   followerCount: z.number().int().min(0),

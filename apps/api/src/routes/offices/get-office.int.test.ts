@@ -1406,6 +1406,40 @@ describe('GET /v1/offices/:idOrSlug record pointer', () => {
   });
 });
 
+describe('GET /v1/offices/:idOrSlug positions', () => {
+  it('every holder and candidate carries positions, no-store when they are sent', async () => {
+    resetRecordContextCache();
+    const f = await insertRecordFixture(testApp.deps.db);
+    const hidden = await get(f.officeSlug);
+    expect(hidden.headers.get('cache-control')).toBe('private, no-cache');
+    const off = OfficeDetailSchema.parse(await hidden.json());
+    expect([...off.officeholders, ...off.candidates].map((item) => item.positions)).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
+      records: true,
+      lists: { US: 'on' },
+      directions: ['US'],
+    });
+    await setOfficeIssues(testApp.deps.db, f.officeId, [{ issueId: f.issueId, relevance: 3 }]);
+    const shown = await get(f.officeSlug);
+    expect(shown.headers.get('cache-control')).toBe('no-store');
+    const detail = OfficeDetailSchema.parse(await shown.json());
+    const byPerson = new Map(
+      [...detail.officeholders, ...detail.candidates].map((item) => [
+        item.person.id,
+        item.positions?.map((entry) => [entry.issueId, entry.method]) ?? null,
+      ]),
+    );
+    // Logged out, each row reads the office's impact issue; the candidate has nothing on it.
+    expect(byPerson.get(f.member.id)).toEqual([[f.issueId, 'template']]);
+    expect(byPerson.get(f.other.id)).toEqual([[f.issueId, 'template']]);
+    expect(byPerson.get(f.candidate.id)).toEqual([]);
+  });
+});
+
 describe('GET /v1/offices/:idOrSlug win path', () => {
   const NOT_SHOWN = new Set(['not_known', 'not_shown']);
 

@@ -1068,6 +1068,17 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       note: 'Null while the person’s current body is not shown directed, even when votes exist.',
     },
   ),
+  entry('holder.positions', 'derived', ['PersonPosition#**'], {
+    owner: 'api/records',
+    grain: 'tenure',
+    upstream: ['records:roll-calls', 'records:bodies', 'records:labels'],
+    freshness: 'votes_state',
+    applies: 'record_shown',
+    evidence: 'official_source',
+    missing: 'null_withheld',
+    dimensions: ['record'],
+    note: 'Null while the person’s Record section does not show; a model summary only while every item it cites shows.',
+  }),
   entry(
     'holder.funding-pointer',
     'derived',

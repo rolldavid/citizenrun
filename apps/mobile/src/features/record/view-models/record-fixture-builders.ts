@@ -404,6 +404,7 @@ export function personDetail(
     campaignLinks: [],
     record: { coverage: 'covered', countedVotes: 40, topicsWithCounts: 1 },
     funding: null,
+    positions: null,
     claimedBy: null,
     followerCount: 0,
     tools: { claims: false, links: false, help: false },
