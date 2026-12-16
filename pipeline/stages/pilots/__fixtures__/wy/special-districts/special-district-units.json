@@ -1,0 +1,5402 @@
+[
+ {
+  "key": "census:115508",
+  "kind": "special_district",
+  "name": "Albany County Rural Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115509",
+  "kind": "special_district",
+  "name": "Albany County Predatory Animal Control District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115510",
+  "kind": "special_district",
+  "name": "Byron Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115511",
+  "kind": "special_district",
+  "name": "South Big Horn Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115512",
+  "kind": "special_district",
+  "name": "Big Horn County Fire Protection District 4",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115513",
+  "kind": "special_district",
+  "name": "Big Horn Canal Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115514",
+  "kind": "special_district",
+  "name": "Emblem Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115515",
+  "kind": "special_district",
+  "name": "American Road Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115516",
+  "kind": "special_district",
+  "name": "Prairie View Champion Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115517",
+  "kind": "special_district",
+  "name": "Central Campbell County Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115518",
+  "kind": "special_district",
+  "name": "Southfork Estates Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115519",
+  "kind": "special_district",
+  "name": "Medicine Bow Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115520",
+  "kind": "special_district",
+  "name": "Rawlins-carbon County Airport Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "01 - AIR TRANSPORTATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115521",
+  "kind": "special_district",
+  "name": "Little Snake River Museum District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115524",
+  "kind": "special_district",
+  "name": "Crook County Natural Resource District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115525",
+  "kind": "special_district",
+  "name": "Leclair Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115526",
+  "kind": "special_district",
+  "name": "Riverton Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115528",
+  "kind": "special_district",
+  "name": "Mountain View Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115529",
+  "kind": "special_district",
+  "name": "Dubois Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115530",
+  "kind": "special_district",
+  "name": "North Platte Valley Soil Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115531",
+  "kind": "special_district",
+  "name": "Yoder Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115532",
+  "kind": "special_district",
+  "name": "Jay Em Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115533",
+  "kind": "special_district",
+  "name": "Ferris Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115534",
+  "kind": "special_district",
+  "name": "Hawk Springs Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115535",
+  "kind": "special_district",
+  "name": "Ft Laramie Special Cemetery Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115538",
+  "kind": "special_district",
+  "name": "Chugwater Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115539",
+  "kind": "special_district",
+  "name": "Huntley Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115540",
+  "kind": "special_district",
+  "name": "Lucerne Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115541",
+  "kind": "special_district",
+  "name": "Johnson County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115542",
+  "kind": "special_district",
+  "name": "North Fork Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115543",
+  "kind": "special_district",
+  "name": "Cheyenne-laramie County Industrial and Economic Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115545",
+  "kind": "special_district",
+  "name": "Star Valley Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115546",
+  "kind": "special_district",
+  "name": "Afton-lincoln County Airport Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "01 - AIR TRANSPORTATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115547",
+  "kind": "special_district",
+  "name": "Thayne Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115548",
+  "kind": "special_district",
+  "name": "Upper Star Valley Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115549",
+  "kind": "special_district",
+  "name": "East Vista West Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115550",
+  "kind": "special_district",
+  "name": "Hillcrest Acres Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115554",
+  "kind": "special_district",
+  "name": "South Riverside Acres Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115555",
+  "kind": "special_district",
+  "name": "Natrona County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115557",
+  "kind": "special_district",
+  "name": "Niobrara County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115558",
+  "kind": "special_district",
+  "name": "Lakeview Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115559",
+  "kind": "special_district",
+  "name": "Yellowstone Regional Airport Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "01 - AIR TRANSPORTATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115560",
+  "kind": "special_district",
+  "name": "Riverside Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115561",
+  "kind": "special_district",
+  "name": "Platte County Resource District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115562",
+  "kind": "special_district",
+  "name": "High Line Ditch Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115565",
+  "kind": "special_district",
+  "name": "Boulder Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115567",
+  "kind": "special_district",
+  "name": "Upper Green River Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115569",
+  "kind": "special_district",
+  "name": "Green River-rock Springs-sweetwater Joint Powers Water Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115570",
+  "kind": "special_district",
+  "name": "Sweetwater County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115571",
+  "kind": "special_district",
+  "name": "Aspens Pines Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115572",
+  "kind": "special_district",
+  "name": "Alta Solid Waste Disposal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115573",
+  "kind": "special_district",
+  "name": "Polo Ranches Special Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115574",
+  "kind": "special_district",
+  "name": "Evanston-unita County Airport Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "01 - AIR TRANSPORTATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115575",
+  "kind": "special_district",
+  "name": "Uinta County Predatory Animal Control District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:115577",
+  "kind": "special_district",
+  "name": "Osage Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136969",
+  "kind": "special_district",
+  "name": "Laramie Valley Mun Irrigation",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136970",
+  "kind": "special_district",
+  "name": "Centennial Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136972",
+  "kind": "special_district",
+  "name": "South Knoll Road Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136973",
+  "kind": "special_district",
+  "name": "South Antelope Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136974",
+  "kind": "special_district",
+  "name": "Cowley Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136975",
+  "kind": "special_district",
+  "name": "North Bench Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136976",
+  "kind": "special_district",
+  "name": "Sidon Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136978",
+  "kind": "special_district",
+  "name": "Shell Valley Watershed Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136979",
+  "kind": "special_district",
+  "name": "Cowley Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136980",
+  "kind": "special_district",
+  "name": "Deaver-frannie Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136981",
+  "kind": "special_district",
+  "name": "Otto Cemetery Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136983",
+  "kind": "special_district",
+  "name": "Heritage Village Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136984",
+  "kind": "special_district",
+  "name": "Wessex Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136988",
+  "kind": "special_district",
+  "name": "Sundog Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136990",
+  "kind": "special_district",
+  "name": "Little Snake River Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136991",
+  "kind": "special_district",
+  "name": "Saratoga Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136992",
+  "kind": "special_district",
+  "name": "Medicine Bow Rural Health Care District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136993",
+  "kind": "special_district",
+  "name": "Baggs Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136994",
+  "kind": "special_district",
+  "name": "Laprele Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136996",
+  "kind": "special_district",
+  "name": "Glenrock Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136997",
+  "kind": "special_district",
+  "name": "Crook County Museum District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136998",
+  "kind": "special_district",
+  "name": "Crook County Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:136999",
+  "kind": "special_district",
+  "name": "Popo Agie Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137001",
+  "kind": "special_district",
+  "name": "Warm Springs Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137003",
+  "kind": "special_district",
+  "name": "Jeffrey City Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137004",
+  "kind": "special_district",
+  "name": "London Flats-bovee Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "63 - FLOOD CONTROL",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137005",
+  "kind": "special_district",
+  "name": "La Grange Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137006",
+  "kind": "special_district",
+  "name": "Lingle Fire Protection District 12",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137007",
+  "kind": "special_district",
+  "name": "South Thermopolis Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137008",
+  "kind": "special_district",
+  "name": "Johnson County Museum District (jim Gatchell Memorial)",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137009",
+  "kind": "special_district",
+  "name": "Johnson County Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137010",
+  "kind": "special_district",
+  "name": "Johnson County Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137011",
+  "kind": "special_district",
+  "name": "Laramie County Fire District 8",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137012",
+  "kind": "special_district",
+  "name": "Laramie County Tourism Promotion Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137013",
+  "kind": "special_district",
+  "name": "Eastern Laramie County Solid Waste Disposal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137014",
+  "kind": "special_district",
+  "name": "Laramie County Fire District 4",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137015",
+  "kind": "special_district",
+  "name": "Etna Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137016",
+  "kind": "special_district",
+  "name": "Smiths Fork Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137017",
+  "kind": "special_district",
+  "name": "Bedford Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137018",
+  "kind": "special_district",
+  "name": "Freedom Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137019",
+  "kind": "special_district",
+  "name": "South Lincoln Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137020",
+  "kind": "special_district",
+  "name": "Bedford-turnerville Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137021",
+  "kind": "special_district",
+  "name": "South Lincoln Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137025",
+  "kind": "special_district",
+  "name": "Pursel Lands Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137026",
+  "kind": "special_district",
+  "name": "Ardon Subdivision Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137027",
+  "kind": "special_district",
+  "name": "Airbase Acres Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137029",
+  "kind": "special_district",
+  "name": "Indian Springs Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137030",
+  "kind": "special_district",
+  "name": "Webb Creek Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137031",
+  "kind": "special_district",
+  "name": "Westland Park Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137033",
+  "kind": "special_district",
+  "name": "Niobrara County Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137034",
+  "kind": "special_district",
+  "name": "Wyoming Municipal Power Agency",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "92 - ELECTRIC POWER UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137036",
+  "kind": "special_district",
+  "name": "Powell Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137039",
+  "kind": "special_district",
+  "name": "Cody Canal Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137041",
+  "kind": "special_district",
+  "name": "Clark Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137042",
+  "kind": "special_district",
+  "name": "Big Horn Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137045",
+  "kind": "special_district",
+  "name": "Sheridan Recreation District Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137047",
+  "kind": "special_district",
+  "name": "Woodland Hills Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137049",
+  "kind": "special_district",
+  "name": "Green River Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137050",
+  "kind": "special_district",
+  "name": "New Fork Lake Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137051",
+  "kind": "special_district",
+  "name": "Eden-farson Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137052",
+  "kind": "special_district",
+  "name": "Sweetwater County Solid Waste Disposal District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137053",
+  "kind": "special_district",
+  "name": "Eden-farson Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137054",
+  "kind": "special_district",
+  "name": "Eden Valley Irrigation Drainage Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137055",
+  "kind": "special_district",
+  "name": "White Mtn Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137056",
+  "kind": "special_district",
+  "name": "Skyline Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137059",
+  "kind": "special_district",
+  "name": "Teton Village Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137060",
+  "kind": "special_district",
+  "name": "Teton County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137063",
+  "kind": "special_district",
+  "name": "Bluff Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137064",
+  "kind": "special_district",
+  "name": "Ten Sleep Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137066",
+  "kind": "special_district",
+  "name": "South Flat Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137067",
+  "kind": "special_district",
+  "name": "Lower Nowood Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137068",
+  "kind": "special_district",
+  "name": "Washakie County Predatory Animal Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137070",
+  "kind": "special_district",
+  "name": "West End Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137072",
+  "kind": "special_district",
+  "name": "Cambria Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140964",
+  "kind": "special_district",
+  "name": "Albany County Tourism Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140965",
+  "kind": "special_district",
+  "name": "Laramie Regional Airport Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "01 - AIR TRANSPORTATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140966",
+  "kind": "special_district",
+  "name": "South Big Horn County Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140968",
+  "kind": "special_district",
+  "name": "Eight Mile Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140969",
+  "kind": "special_district",
+  "name": "Sixth Judicial District Child Support Authority Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140976",
+  "kind": "special_district",
+  "name": "Monkey Road Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140978",
+  "kind": "special_district",
+  "name": "Wind River Visitor Council Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140979",
+  "kind": "special_district",
+  "name": "Fremont County-school District 38 Recreation Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140985",
+  "kind": "special_district",
+  "name": "Goshen County Care Center Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "77 - PUBLIC WELFARE INSTITUTIONS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140988",
+  "kind": "special_district",
+  "name": "Hawk Springs Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140989",
+  "kind": "special_district",
+  "name": "Hot Springs County Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140990",
+  "kind": "special_district",
+  "name": "Crazy Woman Watershed Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140992",
+  "kind": "special_district",
+  "name": "Johnson County Fire Control District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140993",
+  "kind": "special_district",
+  "name": "Cheyenne Airport Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "01 - AIR TRANSPORTATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140994",
+  "kind": "special_district",
+  "name": "Wyoming Local Government Liability Pool Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140996",
+  "kind": "special_district",
+  "name": "Pine Bluffs Fire District 5",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140997",
+  "kind": "special_district",
+  "name": "Grover Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140998",
+  "kind": "special_district",
+  "name": "Fairview Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140999",
+  "kind": "special_district",
+  "name": "Cokeville Watershed Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "63 - FLOOD CONTROL",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141000",
+  "kind": "special_district",
+  "name": "Pioneer Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141003",
+  "kind": "special_district",
+  "name": "Salt Creek Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141004",
+  "kind": "special_district",
+  "name": "Hidden Valley Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141006",
+  "kind": "special_district",
+  "name": "Brookhurst Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141007",
+  "kind": "special_district",
+  "name": "Skyline Ranch Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141012",
+  "kind": "special_district",
+  "name": "Shoshone Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141013",
+  "kind": "special_district",
+  "name": "Shoshone Municipal Water Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141015",
+  "kind": "special_district",
+  "name": "Chugwater Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141018",
+  "kind": "special_district",
+  "name": "Fourth Judicial District Child Support Authority Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141024",
+  "kind": "special_district",
+  "name": "Reliance Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141025",
+  "kind": "special_district",
+  "name": "Sweetwater County Fire Protection District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141026",
+  "kind": "special_district",
+  "name": "Rock Springs-sweetwater County Airport Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "01 - AIR TRANSPORTATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141030",
+  "kind": "special_district",
+  "name": "Rivermeadows Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141032",
+  "kind": "special_district",
+  "name": "Uinta County Soil Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141035",
+  "kind": "special_district",
+  "name": "Bridger Valley Water Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141037",
+  "kind": "special_district",
+  "name": "Ponderosa Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141039",
+  "kind": "special_district",
+  "name": "Worland-ten Sleep Visitors Council Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141041",
+  "kind": "special_district",
+  "name": "Weston County Health Services",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141042",
+  "kind": "special_district",
+  "name": "Weston County Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:141043",
+  "kind": "special_district",
+  "name": "Weston County Museum District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159955",
+  "kind": "special_district",
+  "name": "Laramie Rivers Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159956",
+  "kind": "special_district",
+  "name": "Pioneer Canal-lake Hattie Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159957",
+  "kind": "special_district",
+  "name": "Seven Mile Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159958",
+  "kind": "special_district",
+  "name": "South of Laramie Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159960",
+  "kind": "special_district",
+  "name": "Sherman Hill Road Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159961",
+  "kind": "special_district",
+  "name": "Toltec Improvement District (watershed)",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159964",
+  "kind": "special_district",
+  "name": "Big Horn County Fire Protection District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159965",
+  "kind": "special_district",
+  "name": "Byron Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159966",
+  "kind": "special_district",
+  "name": "Deaver Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "97 - NATURAL RESOURCES AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159967",
+  "kind": "special_district",
+  "name": "Greybull Valley Irrigation District (upper)",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159968",
+  "kind": "special_district",
+  "name": "Lovell Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159969",
+  "kind": "special_district",
+  "name": "Lovell Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159970",
+  "kind": "special_district",
+  "name": "North Big Horn Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159971",
+  "kind": "special_district",
+  "name": "South Big Horn Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159972",
+  "kind": "special_district",
+  "name": "Big Horn County Fire Protection District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159973",
+  "kind": "special_district",
+  "name": "Big Horn County Fire Protection District 3",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159975",
+  "kind": "special_district",
+  "name": "South End Water Users and Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159976",
+  "kind": "special_district",
+  "name": "South Central Cemetery Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159977",
+  "kind": "special_district",
+  "name": "Byron Solid Waste Disposal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159978",
+  "kind": "special_district",
+  "name": "Big Horn County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159979",
+  "kind": "special_district",
+  "name": "Lower Greybull Valley Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159980",
+  "kind": "special_district",
+  "name": "Hyattville Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159981",
+  "kind": "special_district",
+  "name": "Campbell County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159982",
+  "kind": "special_district",
+  "name": "Crestview Estates Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159983",
+  "kind": "special_district",
+  "name": "Means First Extention Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159985",
+  "kind": "special_district",
+  "name": "Rocky Point Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159986",
+  "kind": "special_district",
+  "name": "Green Valley Estates Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159987",
+  "kind": "special_district",
+  "name": "Mckenny Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159988",
+  "kind": "special_district",
+  "name": "Rustic Hills Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159989",
+  "kind": "special_district",
+  "name": "Stonegate Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159990",
+  "kind": "special_district",
+  "name": "Ward Creek Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159992",
+  "kind": "special_district",
+  "name": "Cook Road Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159993",
+  "kind": "special_district",
+  "name": "Force Road Joint Powers Board (water and Sewer)",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159994",
+  "kind": "special_district",
+  "name": "Antelope Valley Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159995",
+  "kind": "special_district",
+  "name": "Fox Park Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159996",
+  "kind": "special_district",
+  "name": "Oriva Hills Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159997",
+  "kind": "special_district",
+  "name": "Wright Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159998",
+  "kind": "special_district",
+  "name": "Campbell County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:159999",
+  "kind": "special_district",
+  "name": "Campbell County Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160000",
+  "kind": "special_district",
+  "name": "Campbell County Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160001",
+  "kind": "special_district",
+  "name": "Saratoga-encampment-rawlins Conservation Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160002",
+  "kind": "special_district",
+  "name": "Savery-little Snake River Conservancy District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160003",
+  "kind": "special_district",
+  "name": "East Riverside Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160004",
+  "kind": "special_district",
+  "name": "Sierra Madre Water and Sewer Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160006",
+  "kind": "special_district",
+  "name": "Upper Platte River Solid Waste District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160007",
+  "kind": "special_district",
+  "name": "High Country Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160009",
+  "kind": "special_district",
+  "name": "Reader Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160010",
+  "kind": "special_district",
+  "name": "Baggs Solid Waste Disposal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160011",
+  "kind": "special_district",
+  "name": "Carbon County Predatory Animal Control District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160012",
+  "kind": "special_district",
+  "name": "Converse County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160014",
+  "kind": "special_district",
+  "name": "Converse County Tourism Promotion Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160015",
+  "kind": "special_district",
+  "name": "Ridgewater Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160016",
+  "kind": "special_district",
+  "name": "Converse County Predator Management District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160017",
+  "kind": "special_district",
+  "name": "Glenrock Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160018",
+  "kind": "special_district",
+  "name": "Vista West Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160019",
+  "kind": "special_district",
+  "name": "Crook County Lodging Joint Powes Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160020",
+  "kind": "special_district",
+  "name": "Crook County Medical Services District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160021",
+  "kind": "special_district",
+  "name": "Crook County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160022",
+  "kind": "special_district",
+  "name": "Dubois-crowheart Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160023",
+  "kind": "special_district",
+  "name": "Little Popo Agie Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160024",
+  "kind": "special_district",
+  "name": "Midvale Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160025",
+  "kind": "special_district",
+  "name": "Riverton Valley Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160027",
+  "kind": "special_district",
+  "name": "Mountain View Acres Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160028",
+  "kind": "special_district",
+  "name": "Farview Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160029",
+  "kind": "special_district",
+  "name": "Redd Fox Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160030",
+  "kind": "special_district",
+  "name": "Fremont County Association of Government Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160032",
+  "kind": "special_district",
+  "name": "Shoshoni-lysite Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160033",
+  "kind": "special_district",
+  "name": "Fremont County Solid Waste Disposal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160034",
+  "kind": "special_district",
+  "name": "Fremont County Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160035",
+  "kind": "special_district",
+  "name": "Arnold Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160036",
+  "kind": "special_district",
+  "name": "Hill Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160037",
+  "kind": "special_district",
+  "name": "Horse Creek Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160038",
+  "kind": "special_district",
+  "name": "Lingle-fort Laramie Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160039",
+  "kind": "special_district",
+  "name": "Torrington Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160043",
+  "kind": "special_district",
+  "name": "West Highway Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160044",
+  "kind": "special_district",
+  "name": "Torrington Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160045",
+  "kind": "special_district",
+  "name": "Prairie Center Fire District 3A",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160046",
+  "kind": "special_district",
+  "name": "Veteran Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160048",
+  "kind": "special_district",
+  "name": "Fort Laramie Rural Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160049",
+  "kind": "special_district",
+  "name": "Angel Draw Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160050",
+  "kind": "special_district",
+  "name": "Goshen County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160051",
+  "kind": "special_district",
+  "name": "South Goshen Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160053",
+  "kind": "special_district",
+  "name": "Hot Springs County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160054",
+  "kind": "special_district",
+  "name": "Hot Springs County Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160056",
+  "kind": "special_district",
+  "name": "Hot Springs County Lodging Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160057",
+  "kind": "special_district",
+  "name": "Red Lane Watershed Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160058",
+  "kind": "special_district",
+  "name": "Hot Springs County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160059",
+  "kind": "special_district",
+  "name": "Clear Creek Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160060",
+  "kind": "special_district",
+  "name": "Powder River Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160061",
+  "kind": "special_district",
+  "name": "Powder River Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160062",
+  "kind": "special_district",
+  "name": "Buffalo-johnson County Law Enforcement Center Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "62 - POLICE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160063",
+  "kind": "special_district",
+  "name": "Johnson County Rural Health Care District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160067",
+  "kind": "special_district",
+  "name": "Laramie County Fire District 10",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160068",
+  "kind": "special_district",
+  "name": "Carpenter Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160070",
+  "kind": "special_district",
+  "name": "Dieke Estates Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160072",
+  "kind": "special_district",
+  "name": "Laramie County Fire Protection District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160073",
+  "kind": "special_district",
+  "name": "Laramie County Fire Protection District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160074",
+  "kind": "special_district",
+  "name": "Laramie County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160075",
+  "kind": "special_district",
+  "name": "Laramie Fire Protection District 3",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160076",
+  "kind": "special_district",
+  "name": "Eastside Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160077",
+  "kind": "special_district",
+  "name": "Lincoln County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160078",
+  "kind": "special_district",
+  "name": "Auburn Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160079",
+  "kind": "special_district",
+  "name": "Bear River Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160083",
+  "kind": "special_district",
+  "name": "Kemmerer-diamondville Water Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160084",
+  "kind": "special_district",
+  "name": "Greater Smoot Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160085",
+  "kind": "special_district",
+  "name": "Fairview Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160086",
+  "kind": "special_district",
+  "name": "Smoot Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160087",
+  "kind": "special_district",
+  "name": "South Lincoln Hospital Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160088",
+  "kind": "special_district",
+  "name": "Etna-alpine Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160089",
+  "kind": "special_district",
+  "name": "Freedom Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160090",
+  "kind": "special_district",
+  "name": "Cokeville Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160091",
+  "kind": "special_district",
+  "name": "Cottonwood Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160092",
+  "kind": "special_district",
+  "name": "Dry Creek Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160094",
+  "kind": "special_district",
+  "name": "Casper-alcova Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160097",
+  "kind": "special_district",
+  "name": "Vista West-westgate Improvement Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160099",
+  "kind": "special_district",
+  "name": "Wyoming Association of Risk Management",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160100",
+  "kind": "special_district",
+  "name": "Westland Park Improvement and Service Dist (red Butte Village)",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160101",
+  "kind": "special_district",
+  "name": "Casper Area Economic Development Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160102",
+  "kind": "special_district",
+  "name": "Natrona County Travel and Tourism Council",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160104",
+  "kind": "special_district",
+  "name": "Poison Spider Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160106",
+  "kind": "special_district",
+  "name": "Natrona County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160107",
+  "kind": "special_district",
+  "name": "Thirty-three Mile Road Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160108",
+  "kind": "special_district",
+  "name": "Central Wyoming Regional Water System Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160110",
+  "kind": "special_district",
+  "name": "Park East-ranchettes Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160111",
+  "kind": "special_district",
+  "name": "Red Butte Village Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160112",
+  "kind": "special_district",
+  "name": "Sandy Lakes Estate Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160115",
+  "kind": "special_district",
+  "name": "Natrona Rural Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160117",
+  "kind": "special_district",
+  "name": "Casper Mountain Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160118",
+  "kind": "special_district",
+  "name": "Ward Well Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160121",
+  "kind": "special_district",
+  "name": "Niobrara County Soil Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160122",
+  "kind": "special_district",
+  "name": "Niobrara Rural Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160123",
+  "kind": "special_district",
+  "name": "Clarks Fork Irrigation Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "97 - NATURAL RESOURCES AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160124",
+  "kind": "special_district",
+  "name": "Crown Hill Cemetery District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160125",
+  "kind": "special_district",
+  "name": "Heart Mountain Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160126",
+  "kind": "special_district",
+  "name": "Park County Fire Protection District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160127",
+  "kind": "special_district",
+  "name": "Powell-clarks Fork Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160128",
+  "kind": "special_district",
+  "name": "Willwood Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160129",
+  "kind": "special_district",
+  "name": "Bennett Buttes Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160130",
+  "kind": "special_district",
+  "name": "Park County Travel Council Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160132",
+  "kind": "special_district",
+  "name": "Park County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160133",
+  "kind": "special_district",
+  "name": "Meeteetse Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160134",
+  "kind": "special_district",
+  "name": "Meeteetse Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160135",
+  "kind": "special_district",
+  "name": "Wheatland Rural Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160136",
+  "kind": "special_district",
+  "name": "Wheatland Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160137",
+  "kind": "special_district",
+  "name": "Platte County Fire Dist 1-F",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160139",
+  "kind": "special_district",
+  "name": "Platte County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160140",
+  "kind": "special_district",
+  "name": "Clearmont-arvada-lieter Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160141",
+  "kind": "special_district",
+  "name": "Story Fire Protection District 15",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160142",
+  "kind": "special_district",
+  "name": "Sheridan County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160143",
+  "kind": "special_district",
+  "name": "Sheridan County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160145",
+  "kind": "special_district",
+  "name": "Little Goose Valley Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160146",
+  "kind": "special_district",
+  "name": "Lower Clear Creek Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160147",
+  "kind": "special_district",
+  "name": "Park Reservoir Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160150",
+  "kind": "special_district",
+  "name": "Parker-draw Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160151",
+  "kind": "special_district",
+  "name": "Wild Rose Water Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160153",
+  "kind": "special_district",
+  "name": "Highland Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160154",
+  "kind": "special_district",
+  "name": "Sublette County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160155",
+  "kind": "special_district",
+  "name": "Sublette County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160156",
+  "kind": "special_district",
+  "name": "Hoback Ranches Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160158",
+  "kind": "special_district",
+  "name": "Pinedale Airport Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "01 - AIR TRANSPORTATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160159",
+  "kind": "special_district",
+  "name": "Big Piney-marbleton Airport Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "01 - AIR TRANSPORTATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160162",
+  "kind": "special_district",
+  "name": "Shelter Park Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160163",
+  "kind": "special_district",
+  "name": "Big Piney Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160165",
+  "kind": "special_district",
+  "name": "Reliance Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160166",
+  "kind": "special_district",
+  "name": "Eden Valley-farson Solid Waste District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160168",
+  "kind": "special_district",
+  "name": "Sweetwater County Joint Travel and Tourism Joint Powers Bd",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160169",
+  "kind": "special_district",
+  "name": "Clearview Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160170",
+  "kind": "special_district",
+  "name": "Castle Rock Special Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160171",
+  "kind": "special_district",
+  "name": "Sweetwater County Solid Waste Disposal District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160172",
+  "kind": "special_district",
+  "name": "West Side Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160174",
+  "kind": "special_district",
+  "name": "Sweetwater County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160175",
+  "kind": "special_district",
+  "name": "Jamestown-rio Vista Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160176",
+  "kind": "special_district",
+  "name": "Jamestown-rio Vista Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160177",
+  "kind": "special_district",
+  "name": "Teton County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160178",
+  "kind": "special_district",
+  "name": "Squaw Creek Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160181",
+  "kind": "special_district",
+  "name": "Camp Creek Service and Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160182",
+  "kind": "special_district",
+  "name": "Village Road Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160183",
+  "kind": "special_district",
+  "name": "Willowbrook Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160184",
+  "kind": "special_district",
+  "name": "Jackson Hole Airport Board Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "01 - AIR TRANSPORTATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160186",
+  "kind": "special_district",
+  "name": "Gros Ventre West Special Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160187",
+  "kind": "special_district",
+  "name": "Spring Creek Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160188",
+  "kind": "special_district",
+  "name": "Teton Village Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160189",
+  "kind": "special_district",
+  "name": "Ft Bridger Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160191",
+  "kind": "special_district",
+  "name": "Bridger Valley Water-sewer Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160194",
+  "kind": "special_district",
+  "name": "Uinta County Fire and Ambulance Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160195",
+  "kind": "special_district",
+  "name": "Colter Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160197",
+  "kind": "special_district",
+  "name": "Worland Bench Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160198",
+  "kind": "special_district",
+  "name": "Worland Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160200",
+  "kind": "special_district",
+  "name": "Hillcrest Improvement and Service Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160201",
+  "kind": "special_district",
+  "name": "Packerville Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160203",
+  "kind": "special_district",
+  "name": "Hanover Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160204",
+  "kind": "special_district",
+  "name": "Washakie County Solid Waste Disposal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160205",
+  "kind": "special_district",
+  "name": "Upper Bluff Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160206",
+  "kind": "special_district",
+  "name": "Worland Fire Protection District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160207",
+  "kind": "special_district",
+  "name": "Ten Sleep Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160208",
+  "kind": "special_district",
+  "name": "Weston County Travel Commission Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160209",
+  "kind": "special_district",
+  "name": "Osage Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160210",
+  "kind": "special_district",
+  "name": "Central Weston County Solid Waste Disposal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:160211",
+  "kind": "special_district",
+  "name": "Weston County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:188101",
+  "kind": "special_district",
+  "name": "People's Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:188103",
+  "kind": "special_district",
+  "name": "Lingle Town Rural Fire Protection Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:188104",
+  "kind": "special_district",
+  "name": "South Torrington Water-sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:188105",
+  "kind": "special_district",
+  "name": "North Lincoln Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:188107",
+  "kind": "special_district",
+  "name": "Meeteetse Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:188108",
+  "kind": "special_district",
+  "name": "Tongue River Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:188110",
+  "kind": "special_district",
+  "name": "Teton County Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:188111",
+  "kind": "special_district",
+  "name": "Highland-hanover Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191906",
+  "kind": "special_district",
+  "name": "Burlington Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191909",
+  "kind": "special_district",
+  "name": "Saratoga-carbon County Impact Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191910",
+  "kind": "special_district",
+  "name": "Fremont County Predatory Animal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "59 - OTHER NATURAL RESOURCES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191911",
+  "kind": "special_district",
+  "name": "Dubois Rural Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191912",
+  "kind": "special_district",
+  "name": "Kirby Ditch Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191913",
+  "kind": "special_district",
+  "name": "South Cheyenne Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191915",
+  "kind": "special_district",
+  "name": "Big Horn Basin Child Support Enforcement Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191916",
+  "kind": "special_district",
+  "name": "Boulder Lake Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191917",
+  "kind": "special_district",
+  "name": "West Gros Ventre Butte Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191918",
+  "kind": "special_district",
+  "name": "Salt Creek Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192338",
+  "kind": "special_district",
+  "name": "Carbon County-school District 2 Recreation Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192343",
+  "kind": "special_district",
+  "name": "Sheridan Area Water Supply Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192344",
+  "kind": "special_district",
+  "name": "Ten Mile Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192345",
+  "kind": "special_district",
+  "name": "Ten Sleep Solid Waste District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:193034",
+  "kind": "special_district",
+  "name": "Smoot Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:193035",
+  "kind": "special_district",
+  "name": "Shoshone Irrigation Project Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196703",
+  "kind": "special_district",
+  "name": "Buffalo Valley Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196704",
+  "kind": "special_district",
+  "name": "Fish Creek Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196705",
+  "kind": "special_district",
+  "name": "Hi Country Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196707",
+  "kind": "special_district",
+  "name": "Rafter J Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196710",
+  "kind": "special_district",
+  "name": "Teton Village Assoc Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196995",
+  "kind": "special_district",
+  "name": "Fayette Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196996",
+  "kind": "special_district",
+  "name": "Mosquito Abatement District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196997",
+  "kind": "special_district",
+  "name": "Mosquito Abatement District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196998",
+  "kind": "special_district",
+  "name": "Redstone Upper Green River Special Services District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196999",
+  "kind": "special_district",
+  "name": "Meadow Canyon Homeowners Service and Improvement Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197004",
+  "kind": "special_district",
+  "name": "Powder River Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197006",
+  "kind": "special_district",
+  "name": "Downer Neighborhood Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197007",
+  "kind": "special_district",
+  "name": "Clear Fork Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197008",
+  "kind": "special_district",
+  "name": "Sunlight Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197009",
+  "kind": "special_district",
+  "name": "Buckskin Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197010",
+  "kind": "special_district",
+  "name": "High Country Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197011",
+  "kind": "special_district",
+  "name": "Meadow Springs Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197012",
+  "kind": "special_district",
+  "name": "Country Living Acres Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197013",
+  "kind": "special_district",
+  "name": "South Lander Industrial Park Special Improvement and Service Dt",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197015",
+  "kind": "special_district",
+  "name": "Don Ena Estates Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197016",
+  "kind": "special_district",
+  "name": "Bloody Turnip Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197018",
+  "kind": "special_district",
+  "name": "Ft Bridger Mobile Home Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197019",
+  "kind": "special_district",
+  "name": "North Alpine Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197023",
+  "kind": "special_district",
+  "name": "Porto Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197029",
+  "kind": "special_district",
+  "name": "South Big Horn County Water Supply Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197030",
+  "kind": "special_district",
+  "name": "Juvenile Justice Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "04 - CORRECTIONAL INSTITUTIONS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197037",
+  "kind": "special_district",
+  "name": "Big Horn County Solid Waste Disposal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197039",
+  "kind": "special_district",
+  "name": "Nine Mile Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197042",
+  "kind": "special_district",
+  "name": "Corner Mountain Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197081",
+  "kind": "special_district",
+  "name": "Niobrara Senior Citizen Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197082",
+  "kind": "special_district",
+  "name": "Platte County Senior Citizens Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197086",
+  "kind": "special_district",
+  "name": "Collins Heights Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197087",
+  "kind": "special_district",
+  "name": "Cottonwood Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197088",
+  "kind": "special_district",
+  "name": "Country Side Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197090",
+  "kind": "special_district",
+  "name": "Donkey Creek Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197091",
+  "kind": "special_district",
+  "name": "Graceland Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197092",
+  "kind": "special_district",
+  "name": "Rafter D Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197093",
+  "kind": "special_district",
+  "name": "South Douglas Highway Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197094",
+  "kind": "special_district",
+  "name": "Spring Hill Ranch Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197095",
+  "kind": "special_district",
+  "name": "Highline Watershed Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197097",
+  "kind": "special_district",
+  "name": "Y-o Ranch Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197098",
+  "kind": "special_district",
+  "name": "Spencer Home Sites Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197099",
+  "kind": "special_district",
+  "name": "Etna Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197100",
+  "kind": "special_district",
+  "name": "Guernsey Rural Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197101",
+  "kind": "special_district",
+  "name": "Spring Draw Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197142",
+  "kind": "special_district",
+  "name": "Never Sweat Recreation District School District 2 Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197143",
+  "kind": "special_district",
+  "name": "Sheridan County- School District 3 Recreation District Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197144",
+  "kind": "special_district",
+  "name": "Carbon County School District 1 Recreation Board Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197145",
+  "kind": "special_district",
+  "name": "Fremont County-school District 1 Recreation Board Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:197146",
+  "kind": "special_district",
+  "name": "Big Horn County-school District 1 Recreation District Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202885",
+  "kind": "special_district",
+  "name": "Lovell Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202886",
+  "kind": "special_district",
+  "name": "Johnson County Tourism Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202887",
+  "kind": "special_district",
+  "name": "Grover Cemetery District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "02 - CEMETERIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202888",
+  "kind": "special_district",
+  "name": "Ft Bridger Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202889",
+  "kind": "special_district",
+  "name": "Washakie County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202890",
+  "kind": "special_district",
+  "name": "Weston County Natural Resource District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:205730",
+  "kind": "special_district",
+  "name": "Albany County Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:205731",
+  "kind": "special_district",
+  "name": "Hunt Canal Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:205732",
+  "kind": "special_district",
+  "name": "Fremont County-school District 14 Recreation Joint Powers Bd",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:205733",
+  "kind": "special_district",
+  "name": "Lower Wind River Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:205734",
+  "kind": "special_district",
+  "name": "Owl Creek Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:205735",
+  "kind": "special_district",
+  "name": "Park County Fire Protection District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:205736",
+  "kind": "special_district",
+  "name": "Dayton Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:205769",
+  "kind": "special_district",
+  "name": "Lincoln-uinta Revolving Loan Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "42 - MORTGAGE CREDIT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207404",
+  "kind": "special_district",
+  "name": "Shoshone Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207405",
+  "kind": "special_district",
+  "name": "Sunlight Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207406",
+  "kind": "special_district",
+  "name": "Northwest Rural Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207407",
+  "kind": "special_district",
+  "name": "North Antelope Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207408",
+  "kind": "special_district",
+  "name": "Old Penitentiary Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207409",
+  "kind": "special_district",
+  "name": "Goshen Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207411",
+  "kind": "special_district",
+  "name": "Goshen County Joint Powers Tourism Promotion Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207412",
+  "kind": "special_district",
+  "name": "Laramie County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207413",
+  "kind": "special_district",
+  "name": "Wyoming Association of Municipalities Insurance Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207414",
+  "kind": "special_district",
+  "name": "West Park County Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207415",
+  "kind": "special_district",
+  "name": "Teton Village Special Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207416",
+  "kind": "special_district",
+  "name": "Evanston-uinta County Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:211496",
+  "kind": "special_district",
+  "name": "Lovell Bench Drainage District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:211497",
+  "kind": "special_district",
+  "name": "Laramie Fire District 6",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:211907",
+  "kind": "special_district",
+  "name": "Lincoln Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:211908",
+  "kind": "special_district",
+  "name": "Uinta County Rural Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:211967",
+  "kind": "special_district",
+  "name": "Lagrange Fire Protection District 8",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:212904",
+  "kind": "special_district",
+  "name": "Carbon County Lodging Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215071",
+  "kind": "special_district",
+  "name": "Amoco Reuse Agreement Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215072",
+  "kind": "special_district",
+  "name": "Aspens Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215073",
+  "kind": "special_district",
+  "name": "Big Horn Regional Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215074",
+  "kind": "special_district",
+  "name": "Big Valley and Crossed Arrows Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215076",
+  "kind": "special_district",
+  "name": "Campbell County Fire Protection Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215077",
+  "kind": "special_district",
+  "name": "Campbell County Public Land Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215078",
+  "kind": "special_district",
+  "name": "Canyon Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215080",
+  "kind": "special_district",
+  "name": "Freedom Hills Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215081",
+  "kind": "special_district",
+  "name": "Greenmeadow Estates Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215082",
+  "kind": "special_district",
+  "name": "Jackson-teton County Public Facilities Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215083",
+  "kind": "special_district",
+  "name": "Johnson County Solid Waste District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215084",
+  "kind": "special_district",
+  "name": "Lakeview Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215085",
+  "kind": "special_district",
+  "name": "Meeteetse Museum District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215086",
+  "kind": "special_district",
+  "name": "North Mountain View Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215087",
+  "kind": "special_district",
+  "name": "Northwest Improvement Projects Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215088",
+  "kind": "special_district",
+  "name": "Platte County Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215089",
+  "kind": "special_district",
+  "name": "Porcupine Creek Ranch Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215090",
+  "kind": "special_district",
+  "name": "Sage Drive Community Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215091",
+  "kind": "special_district",
+  "name": "Skyview-coleman Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215093",
+  "kind": "special_district",
+  "name": "Sunset Ranch Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215094",
+  "kind": "special_district",
+  "name": "Targhee Towne Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215096",
+  "kind": "special_district",
+  "name": "Turnerville Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215097",
+  "kind": "special_district",
+  "name": "Washakie County Rural Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215098",
+  "kind": "special_district",
+  "name": "Westview Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215099",
+  "kind": "special_district",
+  "name": "Wilson Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215100",
+  "kind": "special_district",
+  "name": "Cheyenne Community Recreation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215101",
+  "kind": "special_district",
+  "name": "Sheridan County-school District 1 Recreation District Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215178",
+  "kind": "special_district",
+  "name": "Saratoga-platte Valley Community Center Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:219591",
+  "kind": "special_district",
+  "name": "Fire Suppression Authority Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:219838",
+  "kind": "special_district",
+  "name": "North Uinta County Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:219839",
+  "kind": "special_district",
+  "name": "Bear River Regional Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220824",
+  "kind": "special_district",
+  "name": "Boulder Mosquito Abatement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220825",
+  "kind": "special_district",
+  "name": "Vista West Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220832",
+  "kind": "special_district",
+  "name": "North Big Horn County Senior Citizen Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220835",
+  "kind": "special_district",
+  "name": "Los Caballos Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220836",
+  "kind": "special_district",
+  "name": "Aspens Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220837",
+  "kind": "special_district",
+  "name": "Squaw Creek Road Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220838",
+  "kind": "special_district",
+  "name": "Big River Estates Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220840",
+  "kind": "special_district",
+  "name": "East Henrie Roadway Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220841",
+  "kind": "special_district",
+  "name": "Southside Well Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220842",
+  "kind": "special_district",
+  "name": "Bennor Estates Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220843",
+  "kind": "special_district",
+  "name": "Overbrook Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220845",
+  "kind": "special_district",
+  "name": "Hyattville Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220847",
+  "kind": "special_district",
+  "name": "Eden Valley Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220848",
+  "kind": "special_district",
+  "name": "Sheridan Area Rural Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220849",
+  "kind": "special_district",
+  "name": "Tower Ridge Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220850",
+  "kind": "special_district",
+  "name": "Little Snake River Rural Health Care District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220851",
+  "kind": "special_district",
+  "name": "Teton Village Resort District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220852",
+  "kind": "special_district",
+  "name": "Platte County Rural Fire District 2-F",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220853",
+  "kind": "special_district",
+  "name": "Worland-washakie Community Center Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220854",
+  "kind": "special_district",
+  "name": "Rain Tree Subdivision Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220856",
+  "kind": "special_district",
+  "name": "Enterprise Watershed Improvement District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220858",
+  "kind": "special_district",
+  "name": "Taylor Watershed Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221031",
+  "kind": "special_district",
+  "name": "Converse County Municipal and County Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221032",
+  "kind": "special_district",
+  "name": "Greybull Valley Irrigation District (roach Gulch Resevoir)",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221703",
+  "kind": "special_district",
+  "name": "Sundance Meadows Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221705",
+  "kind": "special_district",
+  "name": "Mile-hi Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221707",
+  "kind": "special_district",
+  "name": "Glenrock Area Solid Waste Disposal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221710",
+  "kind": "special_district",
+  "name": "Wagoner Cherokee Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221713",
+  "kind": "special_district",
+  "name": "Rozet Ranchettes Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221714",
+  "kind": "special_district",
+  "name": "Cottonwood-grass Creek Watershed Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221715",
+  "kind": "special_district",
+  "name": "The Paddocks Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221721",
+  "kind": "special_district",
+  "name": "Owl Creek Rural Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221736",
+  "kind": "special_district",
+  "name": "Sundance Canyon Ranch Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:223974",
+  "kind": "special_district",
+  "name": "Big Horn County Rural Health Care District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:223975",
+  "kind": "special_district",
+  "name": "Valley View Drive Community Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:223976",
+  "kind": "special_district",
+  "name": "Campbell County Senior Citizen Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:223981",
+  "kind": "special_district",
+  "name": "Johnson County Recreation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:223983",
+  "kind": "special_district",
+  "name": "Cheyenne-laramie County Emergency Medical Service Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:223986",
+  "kind": "special_district",
+  "name": "Tri-city Parks and Recreation District Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:223987",
+  "kind": "special_district",
+  "name": "Sheridan Economic and Educational Development Auth Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:223990",
+  "kind": "special_district",
+  "name": "Sublette County-marbleton Community Impact Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:223991",
+  "kind": "special_district",
+  "name": "Rock Springs-green River Fiber Optics Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:223994",
+  "kind": "special_district",
+  "name": "Gooseberry Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:224685",
+  "kind": "special_district",
+  "name": "Natrona County Recreation Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:224690",
+  "kind": "special_district",
+  "name": "Meeteetse Community Facilities Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:224692",
+  "kind": "special_district",
+  "name": "Frannie-deaver Fire Protection Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:224693",
+  "kind": "special_district",
+  "name": "Pinedale Aquatic Center (pac) Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:224694",
+  "kind": "special_district",
+  "name": "Lance Creek Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:225434",
+  "kind": "special_district",
+  "name": "Buffalo-johnson Commerce Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:225435",
+  "kind": "special_district",
+  "name": "Sublette Co/ Big Piney Comm Impact Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:225437",
+  "kind": "special_district",
+  "name": "Wild Horse Creek Improvement and Service District (south)",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:225438",
+  "kind": "special_district",
+  "name": "Buffalo-johnson Recycle Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:225441",
+  "kind": "special_district",
+  "name": "Mountain Plains Heritage Park Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:225442",
+  "kind": "special_district",
+  "name": "Fairway Estates I&s District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:225443",
+  "kind": "special_district",
+  "name": "South Circle Improvment District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:225483",
+  "kind": "special_district",
+  "name": "Fremont County School District 25 Recreation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:234342",
+  "kind": "special_district",
+  "name": "Campbell County Lodging Tax Jp",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:234343",
+  "kind": "special_district",
+  "name": "Fox Ridge Subdivision Improvement and Services District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:234344",
+  "kind": "special_district",
+  "name": "Moon Ridge Improvement and Services District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:234345",
+  "kind": "special_district",
+  "name": "North Rangeland Improvement and Services District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:234346",
+  "kind": "special_district",
+  "name": "Carbon County 2009 Specific Purpose Tax Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:234347",
+  "kind": "special_district",
+  "name": "South Central Wyoming Ems Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:234348",
+  "kind": "special_district",
+  "name": "Pv Bar Estates Improvement and Services District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:234349",
+  "kind": "special_district",
+  "name": "Laramie County Juvenile Services Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "04 - CORRECTIONAL INSTITUTIONS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:234350",
+  "kind": "special_district",
+  "name": "Shelter Park Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:234351",
+  "kind": "special_district",
+  "name": "Indian Paintbrush Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:234352",
+  "kind": "special_district",
+  "name": "Osage Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:234353",
+  "kind": "special_district",
+  "name": "Pinnacle Heights Improvement and Services District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:236066",
+  "kind": "special_district",
+  "name": "South Big Horn County Senior Citizens Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:239934",
+  "kind": "special_district",
+  "name": "Alpine Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:239935",
+  "kind": "special_district",
+  "name": "Alpine Meadows Improvement & Service Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:239937",
+  "kind": "special_district",
+  "name": "Means, Carter & North Hannum I&s Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:239938",
+  "kind": "special_district",
+  "name": "Mountain View Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:239939",
+  "kind": "special_district",
+  "name": "O Bar B Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:239941",
+  "kind": "special_district",
+  "name": "Six Mile Draw Improvement & Sewer Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:239942",
+  "kind": "special_district",
+  "name": "Small Buttes Improvement and Service Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:239944",
+  "kind": "special_district",
+  "name": "The Wold Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:239945",
+  "kind": "special_district",
+  "name": "North Sweetwater Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:245739",
+  "kind": "special_district",
+  "name": "Melody Ranch Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:245741",
+  "kind": "special_district",
+  "name": "Pineview Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247656",
+  "kind": "special_district",
+  "name": "Rainbow Valley Special Road District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247657",
+  "kind": "special_district",
+  "name": "Box N Ranch Road Improvement & Service Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247659",
+  "kind": "special_district",
+  "name": "Legacy Village Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247660",
+  "kind": "special_district",
+  "name": "Aladdin Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247661",
+  "kind": "special_district",
+  "name": "Star Valley View Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247662",
+  "kind": "special_district",
+  "name": "Rock Road Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247663",
+  "kind": "special_district",
+  "name": "Jeffrey City Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247664",
+  "kind": "special_district",
+  "name": "Lucky 13 Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247665",
+  "kind": "special_district",
+  "name": "Antelope Gap Rural Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247666",
+  "kind": "special_district",
+  "name": "Powder Horn Ranch Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247667",
+  "kind": "special_district",
+  "name": "High Meadow Ranch Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247668",
+  "kind": "special_district",
+  "name": "High Desert Rural Health Care District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247676",
+  "kind": "special_district",
+  "name": "South Squaw Creek Rd Improvement & Service Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247677",
+  "kind": "special_district",
+  "name": "Ridgeline Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247678",
+  "kind": "special_district",
+  "name": "Sweetwater Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247679",
+  "kind": "special_district",
+  "name": "Northern Saddle Drive Snow Removal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:248953",
+  "kind": "special_district",
+  "name": "Sweetwater County 2013 Specific Purpose Tax Jt Pwrs Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250029",
+  "kind": "special_district",
+  "name": "Grand Targhee Resort District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250030",
+  "kind": "special_district",
+  "name": "Nordic Ranches Water & Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250031",
+  "kind": "special_district",
+  "name": "Cokeville Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250032",
+  "kind": "special_district",
+  "name": "Weston County Solid Waste District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250033",
+  "kind": "special_district",
+  "name": "Aba Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250034",
+  "kind": "special_district",
+  "name": "Broken Wheel Ranch Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250035",
+  "kind": "special_district",
+  "name": "Brunsen Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250036",
+  "kind": "special_district",
+  "name": "Cattle Trail Acres Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250037",
+  "kind": "special_district",
+  "name": "Fullspeed Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250038",
+  "kind": "special_district",
+  "name": "Garden Creek Heights Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250039",
+  "kind": "special_district",
+  "name": "Nowood Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250040",
+  "kind": "special_district",
+  "name": "Pope Springs Community Special Road Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250041",
+  "kind": "special_district",
+  "name": "Shell Town Water Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250042",
+  "kind": "special_district",
+  "name": "Snake River Sporting Club Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250043",
+  "kind": "special_district",
+  "name": "South Park Service Center (spsc) Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250044",
+  "kind": "special_district",
+  "name": "Week Creek Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250045",
+  "kind": "special_district",
+  "name": "Nowood Watershed Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250046",
+  "kind": "special_district",
+  "name": "Converse County Senior Citizens Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250225",
+  "kind": "special_district",
+  "name": "Flat Creek Watershed Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250226",
+  "kind": "special_district",
+  "name": "Middle Piney Watershed Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250227",
+  "kind": "special_district",
+  "name": "Eden Valley Rural Healthcare District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251294",
+  "kind": "special_district",
+  "name": "Big Horn County Fire Protection District 5",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251295",
+  "kind": "special_district",
+  "name": "Dull Knife Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251296",
+  "kind": "special_district",
+  "name": "Platte County Lodging & Tourism Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251297",
+  "kind": "special_district",
+  "name": "Hot Springs County Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251298",
+  "kind": "special_district",
+  "name": "Fire Protections Projects Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251299",
+  "kind": "special_district",
+  "name": "Crook County Senior Citizens Services District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251300",
+  "kind": "special_district",
+  "name": "Happy Valley Water Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251301",
+  "kind": "special_district",
+  "name": "Kara Circle and Windy Way Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251302",
+  "kind": "special_district",
+  "name": "Elkhorn Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251303",
+  "kind": "special_district",
+  "name": "Sheridan County Joint Powers Fire Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251304",
+  "kind": "special_district",
+  "name": "Nordic Ranches Division 13 Road District Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251305",
+  "kind": "special_district",
+  "name": "Sheridan County Travel & Tourism Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251306",
+  "kind": "special_district",
+  "name": "Little Thunder Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251307",
+  "kind": "special_district",
+  "name": "Mid-valley Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251308",
+  "kind": "special_district",
+  "name": "Shoshoni Senior Citizens' Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251309",
+  "kind": "special_district",
+  "name": "Johnson County Senior Citizen Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251329",
+  "kind": "special_district",
+  "name": "Sublette County Hospital District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "40 - HOSPITALS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251609",
+  "kind": "special_district",
+  "name": "Kemmerer Senior Citizen Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251610",
+  "kind": "special_district",
+  "name": "Piney & Cruse Creek Ditch Irrigation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "64 - IRRIGATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251611",
+  "kind": "special_district",
+  "name": "Piper Acres Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251612",
+  "kind": "special_district",
+  "name": "Community Juvenile Service Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "04 - CORRECTIONAL INSTITUTIONS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251887",
+  "kind": "special_district",
+  "name": "Tongue River Valley Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "93 - GAS SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251888",
+  "kind": "special_district",
+  "name": "Hoback Junction Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251889",
+  "kind": "special_district",
+  "name": "Ironhorse Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251891",
+  "kind": "special_district",
+  "name": "Hot Springs County Rural Water Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251914",
+  "kind": "special_district",
+  "name": "Carbon County Fire Protection District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252972",
+  "kind": "special_district",
+  "name": "Carbon County Visitors Council Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252973",
+  "kind": "special_district",
+  "name": "Valley Community Center Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252974",
+  "kind": "special_district",
+  "name": "Saratoga - Ryan Park Museum District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252975",
+  "kind": "special_district",
+  "name": "Crook County Promotion Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252976",
+  "kind": "special_district",
+  "name": "Tiger Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252977",
+  "kind": "special_district",
+  "name": "Goshen County School District #1 Recreation Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252978",
+  "kind": "special_district",
+  "name": "Buffalo-johnson Co Sch District Jp Fuel Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252979",
+  "kind": "special_district",
+  "name": "Kaycee-buffalo-johnson County Economic Development Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252980",
+  "kind": "special_district",
+  "name": "Wyoming Association of Risk Mgmt Property Ins. Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252981",
+  "kind": "special_district",
+  "name": "School Risk Retention Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252982",
+  "kind": "special_district",
+  "name": "Laramie County Fire Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252983",
+  "kind": "special_district",
+  "name": "Cheyenne-laramie County Jpb for Frontier Park",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252984",
+  "kind": "special_district",
+  "name": "Bear Paw North Improvement & Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252985",
+  "kind": "special_district",
+  "name": "Big Piney-marbleton Senior Housing Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252986",
+  "kind": "special_district",
+  "name": "Daniel Mosquito Improvement District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252987",
+  "kind": "special_district",
+  "name": "Sweetwater County Combined Communications Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252988",
+  "kind": "special_district",
+  "name": "Sweetwater County School District #2 Recreation Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252989",
+  "kind": "special_district",
+  "name": "Five County Joint Powers Board",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:252990",
+  "kind": "special_district",
+  "name": "Teton County School District #1 Recreation District Jpb",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:253571",
+  "kind": "special_district",
+  "name": "Hot Springs County Senior Citizen Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:253572",
+  "kind": "special_district",
+  "name": "Riverton Senior Citizen Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:253573",
+  "kind": "special_district",
+  "name": "Lander Senior Citizen Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:253574",
+  "kind": "special_district",
+  "name": "Natrona County Senior Citizen Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:253575",
+  "kind": "special_district",
+  "name": "Cottonwood Acres Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:253576",
+  "kind": "special_district",
+  "name": "Yellowstone L&r Ranch Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:253577",
+  "kind": "special_district",
+  "name": "Beulah Improvement and Service District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:253578",
+  "kind": "special_district",
+  "name": "Elk Refuge Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ }
+]

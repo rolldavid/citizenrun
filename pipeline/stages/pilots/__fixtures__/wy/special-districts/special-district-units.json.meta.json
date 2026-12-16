@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "8f238d6038ad3d0812e3d1eadb610f2b7a77e721b8e4e83bc640d8fe0e9d0297",
+  "contentType": "application/json",
+  "description": "Wyoming's special_district units of stage 1 (stage-out/s01-base/WY/jurisdictions) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "17578571337497abe5bb064d5271ddd0c8ef18fa",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}
