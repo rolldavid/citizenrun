@@ -40,6 +40,7 @@ import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { BundleChecksumError } from './errors.ts';
 import { executiveActionKeyMatches } from './load-records-executive.ts';
+import { localRecordsKeyMatches } from './load-records-local.ts';
 import type { KindBundleReader } from './reader.ts';
 
 // Steps 1 to 3 of PIPE-records-loader: the manifest checks, the choice of parts against the last
@@ -362,8 +363,15 @@ function rowKeyOf(file: RecordsLoadFileName, row: Row): unknown {
   return file === 'executive_actions' ? row.key : row.source_key;
 }
 
-/** True when the row's source_key is the key L-record-keys builds from its fields; a builder that throws is a mismatch. */
+/**
+ * True when the row's source_key is the key L-record-keys builds from its fields; a builder that
+ * throws is a mismatch. A key with a local body, matter or event item in it is read by its local
+ * form, which the L-record-keys parsers do not read.
+ */
 export function recordsRowKeyMatches(file: RecordsLoadFileName, row: Row): boolean {
+  if (localRecordsKeyMatches(file, row)) {
+    return true;
+  }
   const key = str(rowKeyOf(file, row));
   try {
     switch (file) {
