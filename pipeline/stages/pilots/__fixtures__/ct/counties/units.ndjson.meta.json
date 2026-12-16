@@ -1,0 +1,10 @@
+{
+  "url": "https://www2.census.gov/programs-surveys/gus/datasets/2026/gov_units_2026.zip",
+  "fetchedAt": "2026-12-15T00:00:00.000Z",
+  "sha256": "95b10a8616b2b5ed2a47bda73fca159eadc1ec0d31b861fd2e74f1f3ebe7ef0c",
+  "contentType": "application/x-ndjson",
+  "transformations": [
+    "the original is stage 1's jurisdictions output stage-out/s01-base/CT/jurisdictions.ndjson.gz (finished 2026-12-14T04:59:50.715Z, 762 rows) joined by census_id to the parsed Census listing datasets/census-gus/2026/parsed.ndjson.gz",
+    "kept every row, each with key, kind, name and the listing's UNIT_TYPE, FUNCTION_NAME and POPULATION (null for the state row and for the three units whose census_id has no listing row), one JSON object per line, in key order"
+  ]
+}
