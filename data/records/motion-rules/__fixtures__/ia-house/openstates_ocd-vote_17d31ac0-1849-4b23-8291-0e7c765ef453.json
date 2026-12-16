@@ -1,0 +1,128 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-24 16:51:49.409902+00",
+      "2025-01-14 18:16:46.16215+00",
+      "{}",
+      "ocd-vote/17d31ac0-1849-4b23-8291-0e7c765ef453",
+      "",
+      "Shall the resolution be adopted?",
+      "{passage}",
+      "2023-01-23T05:00:00+00:00",
+      "pass",
+      "ocd-bill/7d4e014a-ce21-4d04-9ee6-5e91b5e15583",
+      null,
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "57b16e35-3473-4663-8e1f-62adb420f6dd",
+        "yes",
+        "58",
+        "ocd-vote/17d31ac0-1849-4b23-8291-0e7c765ef453"
+      ],
+      [
+        "f47b8d0a-2662-401c-8ea2-83c0c28ea89a",
+        "no",
+        "40",
+        "ocd-vote/17d31ac0-1849-4b23-8291-0e7c765ef453"
+      ],
+      [
+        "466ec71b-ded0-46e4-b502-e58b9203a931",
+        "absent",
+        "2",
+        "ocd-vote/17d31ac0-1849-4b23-8291-0e7c765ef453"
+      ],
+      [
+        "beff1892-49b3-4296-85c0-03d3910f3c66",
+        "abstain",
+        "0",
+        "ocd-vote/17d31ac0-1849-4b23-8291-0e7c765ef453"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-18 02:30:57.833767+00",
+      "2023-06-02 05:55:54.77494+00",
+      "{}",
+      "ocd-bill/7d4e014a-ce21-4d04-9ee6-5e91b5e15583",
+      "HR 3",
+      "A resolution relating to permanent rules of the House of Representatives for the Ninetieth General Assembly.",
+      "{resolution}",
+      "{\"general assembly\",\"legislative branch\",quorums,resolutions,\"state house of representatives\"}",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "2023-01-17",
+      "2023-01-23",
+      "Resolution adopted.",
+      "2023-01-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ff210b54-95b8-4f74-b67b-9d44e8d14b54",
+        "Introduced",
+        "",
+        "ocd-bill/7d4e014a-ce21-4d04-9ee6-5e91b5e15583",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
