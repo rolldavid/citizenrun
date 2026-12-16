@@ -14,7 +14,7 @@ import { SPENDING_CHANNELS, moneyRowKey } from '@citizenrun/shared/funding';
 import { fundingNoneKey, itemUrl, line } from '@citizenrun/shared/record';
 import type { RenderedLine } from '@citizenrun/shared/record';
 
-import { reportFlowStates } from '@/features/record';
+import { reportFlowStates } from '@/features/record/fixtures';
 import type { SectionState } from '@/features/record';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 

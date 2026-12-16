@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-08-27 10:27:30.871743+00",
+      "2026-08-27 10:27:30.871775+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/3812ebac-3af6-4b6b-8d78-c022aadc4675",
+      "",
+      "Pursuant to Senate Rule 29.10, that the measure be re-referred to the Committee on Appropriations pursuant to Joint Rule 10.5",
+      "{}",
+      "2026-08-26T07:00:00+00:00",
+      "pass",
+      "ocd-bill/23b37c4c-90b9-4623-9e03-5e544e8962f9",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260AB2727#6"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "57d75068-06c0-4b4e-8767-adc4454672a1",
+        "yes",
+        "5",
+        "ocd-vote/3812ebac-3af6-4b6b-8d78-c022aadc4675"
+      ],
+      [
+        "100a9f2c-d061-4fa7-8baa-840bd21574d6",
+        "no",
+        "1",
+        "ocd-vote/3812ebac-3af6-4b6b-8d78-c022aadc4675"
+      ],
+      [
+        "d1f8bb43-e1b0-437d-a160-7e4b89b8f2ad",
+        "other",
+        "0",
+        "ocd-vote/3812ebac-3af6-4b6b-8d78-c022aadc4675"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-21 08:42:41.297352+00",
+      "2026-10-27 17:04:04.40615+00",
+      "{\"tags\": [\"fiscal committee\", \"local program\"], \"impact_clause\": \"An act to amend Sections 3053.9, 3055, and 5075.6 of the Penal Code, and to amend Sections 6600, 6601, and 6601.3 of the Welfare and Institutions Code, relating to corrections.\"}",
+      "ocd-bill/23b37c4c-90b9-4623-9e03-5e544e8962f9",
+      "AB 2727",
+      "Corrections: parole and prerelease treatment.",
+      "{bill}",
+      "{Corrections,paroleandprereleasetreatment}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2026-02-20",
+      "2026-09-30",
+      "Chaptered by Secretary of State - Chapter 962, Statutes of 2026.",
+      "2026-08-31",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fafcdd14-116b-40c5-9ab5-b3dfbca56425",
+        "AB2727",
+        "",
+        "ocd-bill/23b37c4c-90b9-4623-9e03-5e544e8962f9",
+        "{}",
+        ""
+      ],
+      [
+        "9e333fe6-29ca-4e3c-9135-b6f4d90cce16",
+        "02/20/26 - Introduced",
+        "2026-02-20",
+        "ocd-bill/23b37c4c-90b9-4623-9e03-5e544e8962f9",
+        "{}",
+        ""
+      ],
+      [
+        "ee7d2a1e-b594-4df0-bc90-e4fe49962266",
+        "03/09/26 - Amended Assembly",
+        "2026-03-09",
+        "ocd-bill/23b37c4c-90b9-4623-9e03-5e544e8962f9",
+        "{}",
+        ""
+      ],
+      [
+        "4ecbe82c-af1d-4bc6-8385-164ca7e87f28",
+        "04/09/26 - Amended Assembly",
+        "2026-04-09",
+        "ocd-bill/23b37c4c-90b9-4623-9e03-5e544e8962f9",
+        "{}",
+        ""
+      ],
+      [
+        "7a94f184-8065-4607-8b80-28ee6e3c5899",
+        "08/21/26 - Amended Senate",
+        "2026-08-21",
+        "ocd-bill/23b37c4c-90b9-4623-9e03-5e544e8962f9",
+        "{}",
+        ""
+      ],
+      [
+        "e71ed4d1-6fa5-4014-88ed-3e1dc23edb10",
+        "08/28/26 - Amended Senate",
+        "2026-08-28",
+        "ocd-bill/23b37c4c-90b9-4623-9e03-5e544e8962f9",
+        "{}",
+        ""
+      ],
+      [
+        "ba40ac32-6d2b-4c43-a94b-b7de60e4fcb3",
+        "09/04/26 - Enrolled",
+        "2026-09-04",
+        "ocd-bill/23b37c4c-90b9-4623-9e03-5e544e8962f9",
+        "{}",
+        ""
+      ],
+      [
+        "73b863b7-e1df-444a-81a0-0087e7a218a1",
+        "09/30/26 - Chaptered",
+        "2026-09-30",
+        "ocd-bill/23b37c4c-90b9-4623-9e03-5e544e8962f9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

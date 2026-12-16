@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-26 01:32:01.516252+00",
+      "2024-08-29 18:33:58.239773+00",
+      "{}",
+      "ocd-vote/e03c6bc0-ff3d-495b-b5eb-f9d6dd35ecc7",
+      "",
+      "SM",
+      "{}",
+      "2023-03-16",
+      "pass",
+      "ocd-bill/a9a737f4-9b7c-492a-9148-dc78996c0af0",
+      null,
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "0",
+      "HB 34 in 152#54134#SM#upper#2023-03-16"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "126f90a6-9fdc-4149-8a08-fc48e9995a8c",
+        "yes",
+        "19",
+        "ocd-vote/e03c6bc0-ff3d-495b-b5eb-f9d6dd35ecc7"
+      ],
+      [
+        "eae0bdc7-9d18-48f8-833a-668a5b059adf",
+        "no",
+        "1",
+        "ocd-vote/e03c6bc0-ff3d-495b-b5eb-f9d6dd35ecc7"
+      ],
+      [
+        "9ae830d5-4cb0-4cd2-a4df-1710dc77c234",
+        "other",
+        "1",
+        "ocd-vote/e03c6bc0-ff3d-495b-b5eb-f9d6dd35ecc7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-15 22:10:40.280487+00",
+      "2024-08-29 18:30:59.299804+00",
+      "{\"substitute\": \"HS 1\"}",
+      "ocd-bill/a9a737f4-9b7c-492a-9148-dc78996c0af0",
+      "HB 34",
+      "AN ACT TO AMEND TITLE 14 OF THE DELAWARE CODE RELATING TO SCHOOL BOARDS.",
+      "{bill}",
+      "{}",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "2023-01-17",
+      "2023-04-12",
+      "Signed by Governor",
+      "2023-03-16",
+      "[{\"url\": \"https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=596654\", \"expires\": null, \"citation\": \"Volume 84 Chapter 14\", \"effective\": null, \"publication\": \"The Laws of Delaware\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "89b0468e-ac65-4889-9b80-414bad4b7f2a",
+        "Bill Text",
+        "",
+        "ocd-bill/a9a737f4-9b7c-492a-9148-dc78996c0af0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

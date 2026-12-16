@@ -1,4 +1,4 @@
-import { LOADER_SCHEMA_REVISION, civicId } from '@citizenrun/shared';
+import { LOADER_SCHEMA_REVISION, POSITION_SUMMARIES_REVISION, civicId } from '@citizenrun/shared';
 import type { CivicTable } from '@citizenrun/shared';
 import {
   EXECUTIVE_LABELS_REVISION,
@@ -7,6 +7,7 @@ import {
   RECORDS_FILES_R18,
   RECORDS_FILES_R19,
   RECORDS_FILES_R25,
+  RECORDS_FILES_R29,
   RECORDS_FILE_PART,
   RECORDS_ROW_SCHEMAS,
   RECORDS_SERVICE_REVISION,
@@ -40,6 +41,7 @@ import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { BundleChecksumError } from './errors.ts';
 import { executiveActionKeyMatches } from './load-records-executive.ts';
+import { localRecordsKeyMatches } from './load-records-local.ts';
 import type { KindBundleReader } from './reader.ts';
 
 // Steps 1 to 3 of PIPE-records-loader: the manifest checks, the choice of parts against the last
@@ -82,13 +84,18 @@ const CIVIC_FILES: Readonly<Partial<Record<RecordsLoadFileName, CivicTable>>> = 
   executive_actions: 'executive_actions',
   record_committees: 'record_committees',
   executive_action_labels: 'executive_action_labels',
+  position_summaries: 'position_summaries',
 };
 
 /**
  * The files a records bundle of `revision` may carry: from RECORDS_SERVICE_REVISION, the committee
- * and attendance files too, and from EXECUTIVE_LABELS_REVISION the executive action labels.
+ * and attendance files too, from EXECUTIVE_LABELS_REVISION the executive action labels, and from
+ * POSITION_SUMMARIES_REVISION the position summaries.
  */
 export function recordsFilesOf(revision: number): readonly RecordsLoadFileName[] {
+  if (revision >= POSITION_SUMMARIES_REVISION) {
+    return RECORDS_FILES_R29;
+  }
   if (revision >= EXECUTIVE_LABELS_REVISION) {
     return RECORDS_FILES_R25;
   }
@@ -251,7 +258,7 @@ export type ChosenFile = {
 };
 
 export type RecordsPartChoice = {
-  /** The files to stage, in RECORDS_FILES_R25 order and then by part. */
+  /** The files to stage, in the load order of the manifest's revision and then by part. */
   readonly files: readonly ChosenFile[];
   /** `<file>/<part>` of every staged file. */
   readonly stagedParts: ReadonlySet<string>;
@@ -357,24 +364,25 @@ function evidenceKeysParse(entry: unknown): boolean {
   }
 }
 
-/**
- * A local body's key, `legistar:<client>` (L-record-keys' body row), which parseBodyKey does not
- * read: it parses the congress and state chambers only.
- */
-const LOCAL_BODY_KEY = /^legistar:[a-z0-9]+(-[a-z0-9]+)*$/;
-
 /** The key of a row: `source_key`, or `key` for an executive action (B-executive_actions). */
 function rowKeyOf(file: RecordsLoadFileName, row: Row): unknown {
   return file === 'executive_actions' ? row.key : row.source_key;
 }
 
-/** True when the row's source_key is the key L-record-keys builds from its fields; a builder that throws is a mismatch. */
+/**
+ * True when the row's source_key is the key L-record-keys builds from its fields; a builder that
+ * throws is a mismatch. A key with a local body, matter or event item in it is read by its local
+ * form, which the L-record-keys parsers do not read.
+ */
 export function recordsRowKeyMatches(file: RecordsLoadFileName, row: Row): boolean {
+  if (localRecordsKeyMatches(file, row)) {
+    return true;
+  }
   const key = str(rowKeyOf(file, row));
   try {
     switch (file) {
       case 'record_bodies':
-        return parseBodyKey(key) !== null || LOCAL_BODY_KEY.test(key);
+        return parseBodyKey(key) !== null;
       case 'issue_families':
         return parseFamilyKey(key) !== null;
       case 'measures':
@@ -451,6 +459,7 @@ export function recordsRowKeyMatches(file: RecordsLoadFileName, row: Row): boole
       case 'override_resolutions':
       case 'record_report_resolutions':
       case 'person_documents':
+      case 'position_summaries':
         // Their row schemas already tie source_key to the row's own fields.
         return true;
       case 'executive_actions':
@@ -496,6 +505,7 @@ function partMatches(file: RecordsLoadFileName, part: string, row: Row): boolean
     case 'record_report_resolutions':
     case 'person_documents':
     case 'committee_seats':
+    case 'position_summaries':
       // No body key or scope of their own: a member vote's body is its roll call's, a seat's
       // scope its committee's (records_gate_13).
       return true;
@@ -632,7 +642,7 @@ async function duplicateKeys(db: Db, bundleId: string): Promise<RecordsGateFailu
   );
 }
 
-/** Stages every chosen file, in RECORDS_FILES_R25 order; a file the manifest does not list leaves its table untouched. */
+/** Stages every chosen file, in load order; a file the manifest does not list is not staged. */
 export async function stageRecordsFiles(
   db: Db,
   reader: KindBundleReader,

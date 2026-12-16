@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-31 07:23:25.855031+00",
+      "2026-10-31 07:23:25.855049+00",
+      "{}",
+      "ocd-vote/9df0588d-0436-452a-a01e-dcc1a3f02ac0",
+      "",
+      "Report adopted; referred to the committee(s) on FIN as amended in HD 2.",
+      "{passage}",
+      "2026-02-18",
+      "pass",
+      "ocd-bill/810728dc-17ce-4a8a-a4b2-cdd8cb4ac009",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "0",
+      "0#HB1982#2026-02-18#Report adopted; referred to the committee(s) on FIN as amended in HD 2 with Representative(s) Alcos, Amato, Gedeon, Matsumoto, Perruso, Reyes Oda, Shimizu voting aye with reservations; Representative(s) Cochran, Garcia, Muraoka, Pierick, Poepoe voting no (5) and none excused (0)."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "16be9185-97f9-4b4d-8a6c-55870c65d6a5",
+        "yes",
+        "45",
+        "ocd-vote/9df0588d-0436-452a-a01e-dcc1a3f02ac0"
+      ],
+      [
+        "3498818f-6f07-41a7-a197-4b17519b9e53",
+        "no",
+        "5",
+        "ocd-vote/9df0588d-0436-452a-a01e-dcc1a3f02ac0"
+      ],
+      [
+        "bf1ad1db-d38f-4176-85b9-21281ba230f3",
+        "not voting",
+        "0",
+        "ocd-vote/9df0588d-0436-452a-a01e-dcc1a3f02ac0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-24 06:28:42.577951+00",
+      "2026-11-26 06:13:56.700246+00",
+      "{\"current_referral\": \"EEP, JHA, FIN\"}",
+      "ocd-bill/810728dc-17ce-4a8a-a4b2-cdd8cb4ac009",
+      "HB 1982",
+      "RELATING TO THE DEPARTMENT OF HAWAIIAN HOME LANDS.",
+      "{bill}",
+      "{\"Appropriation ($)\",\"Beneficiary Consultation\",DHHL,\"Environmental Impact Statements\",\"Geothermal Resources\",\"Hawaiian Home Lands\"}",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-23",
+      "2026-02-18",
+      "Reported from JHA (Stand. Com. Rep. No. 474-26) as amended in HD 2, recommending referral to FIN.",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "76483c86-d9ad-447a-ad51-eacdac0ddeee",
+        "HB1982_HD1",
+        "",
+        "ocd-bill/810728dc-17ce-4a8a-a4b2-cdd8cb4ac009",
+        "{}",
+        ""
+      ],
+      [
+        "f3a96b93-cba3-4c7c-a266-894510f855cf",
+        "HB1982_HD2",
+        "",
+        "ocd-bill/810728dc-17ce-4a8a-a4b2-cdd8cb4ac009",
+        "{}",
+        ""
+      ],
+      [
+        "aab8d6da-60ad-4ac7-b787-4083681d3dee",
+        "HB1982",
+        "",
+        "ocd-bill/810728dc-17ce-4a8a-a4b2-cdd8cb4ac009",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

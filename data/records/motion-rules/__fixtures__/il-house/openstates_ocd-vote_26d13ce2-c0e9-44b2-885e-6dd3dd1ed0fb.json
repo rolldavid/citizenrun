@@ -1,0 +1,180 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-12-14 16:32:34.366347+00",
+      "2024-12-14 16:32:34.366367+00",
+      "{}",
+      "ocd-vote/26d13ce2-c0e9-44b2-885e-6dd3dd1ed0fb",
+      "",
+      "Restorative Justice",
+      "{}",
+      "2023-02-23",
+      "pass",
+      "ocd-bill/f98e11ce-542b-4107-9ffd-af7def5d6039",
+      null,
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://beta.ilga.gov/Documents/legislation/votehistory/103/house/committeevotes/10300HB2054_34858.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "70e54007-7dd6-4d07-b360-abbdaddde27d",
+        "yes",
+        "4",
+        "ocd-vote/26d13ce2-c0e9-44b2-885e-6dd3dd1ed0fb"
+      ],
+      [
+        "8039080b-ba87-4039-98a9-12b2df3482fb",
+        "no",
+        "2",
+        "ocd-vote/26d13ce2-c0e9-44b2-885e-6dd3dd1ed0fb"
+      ],
+      [
+        "d1a974f8-6ca3-42f6-a714-3050e065384a",
+        "other",
+        "0",
+        "ocd-vote/26d13ce2-c0e9-44b2-885e-6dd3dd1ed0fb"
+      ],
+      [
+        "d0bd4165-5c4c-4f5a-bcea-d499f975a02a",
+        "excused",
+        "0",
+        "ocd-vote/26d13ce2-c0e9-44b2-885e-6dd3dd1ed0fb"
+      ],
+      [
+        "ab014038-3901-454e-8524-d63922aa2fa8",
+        "absent",
+        "0",
+        "ocd-vote/26d13ce2-c0e9-44b2-885e-6dd3dd1ed0fb"
+      ],
+      [
+        "c833f649-5a70-44d7-b1c8-72d5f7468beb",
+        "not voting",
+        "0",
+        "ocd-vote/26d13ce2-c0e9-44b2-885e-6dd3dd1ed0fb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-08 03:10:33.148346+00",
+      "2024-12-14 16:32:26.763218+00",
+      "{}",
+      "ocd-bill/f98e11ce-542b-4107-9ffd-af7def5d6039",
+      "HB 2054",
+      "CD CORR-DEP JUVENILE JUSTICE",
+      "{bill}",
+      "{}",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "2023-02-02",
+      "2023-07-28",
+      "Public Act . . . . . . . . . 103-0290",
+      "2023-05-17",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a594bfed-73a9-47f7-8ec8-4953feb17b21",
+        "Introduced",
+        "",
+        "ocd-bill/f98e11ce-542b-4107-9ffd-af7def5d6039",
+        "{}",
+        ""
+      ],
+      [
+        "748f7337-07d9-4092-bf16-ac164ce8a84f",
+        "Engrossed",
+        "",
+        "ocd-bill/f98e11ce-542b-4107-9ffd-af7def5d6039",
+        "{}",
+        ""
+      ],
+      [
+        "d4218783-4284-4a56-ae5c-aab99c30c9f0",
+        "Enrolled",
+        "",
+        "ocd-bill/f98e11ce-542b-4107-9ffd-af7def5d6039",
+        "{}",
+        ""
+      ],
+      [
+        "34b3c0e1-8c62-4d0d-a5db-8aa5412d3274",
+        "House Amendment 001",
+        "",
+        "ocd-bill/f98e11ce-542b-4107-9ffd-af7def5d6039",
+        "{}",
+        ""
+      ],
+      [
+        "d06dcf79-623a-4c07-b84c-2e77b00d861a",
+        "Senate Amendment 001",
+        "",
+        "ocd-bill/f98e11ce-542b-4107-9ffd-af7def5d6039",
+        "{}",
+        ""
+      ],
+      [
+        "549598a3-8012-447b-ad87-9b31b364ad49",
+        "Senate Amendment 002",
+        "",
+        "ocd-bill/f98e11ce-542b-4107-9ffd-af7def5d6039",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

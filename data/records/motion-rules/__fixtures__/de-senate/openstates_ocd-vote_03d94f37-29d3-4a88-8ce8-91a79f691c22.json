@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 07:49:22.688749+00",
+      "2026-10-27 07:49:22.688776+00",
+      "{\"vote_requirement\": \"2/3\"}",
+      "ocd-vote/03d94f37-29d3-4a88-8ce8-91a79f691c22",
+      "",
+      "Passage",
+      "{passage}",
+      "2025-05-08",
+      "fail",
+      "ocd-bill/fde13b53-8c6e-4031-a1f7-ce2a5b1cd371",
+      null,
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "0",
+      "SB 51 in 153#56869#2/3#upper#2025-05-08"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f80869b7-2382-46f5-b8ce-c8c45184ae3e",
+        "yes",
+        "12",
+        "ocd-vote/03d94f37-29d3-4a88-8ce8-91a79f691c22"
+      ],
+      [
+        "c78d1d22-9897-4cd5-88cb-2800254896b5",
+        "no",
+        "1",
+        "ocd-vote/03d94f37-29d3-4a88-8ce8-91a79f691c22"
+      ],
+      [
+        "492f688a-bfe5-43a5-94e8-c6ffda068c7b",
+        "other",
+        "8",
+        "ocd-vote/03d94f37-29d3-4a88-8ce8-91a79f691c22"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-24 00:03:57.90339+00",
+      "2026-11-26 07:40:32.272074+00",
+      "{\"substitute\": \"SS 1\"}",
+      "ocd-bill/fde13b53-8c6e-4031-a1f7-ce2a5b1cd371",
+      "SB 51",
+      "AN ACT TO AMEND THE CHARTER OF THE CITY OF HARRINGTON RELATING TO THE POWER TO IMPOSE AND COLLECT A LODGING TAX.",
+      "{bill}",
+      "{}",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "2025-05-15",
+      "2025-07-30",
+      "Signed by Governor",
+      "2025-06-17",
+      "[{\"url\": \"https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=650791\", \"expires\": null, \"citation\": \"Volume 85 Chapter 117\", \"effective\": null, \"publication\": \"The Laws of Delaware\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "eb187186-1d3c-45d3-8f53-9a9265527282",
+        "Bill Text",
+        "",
+        "ocd-bill/fde13b53-8c6e-4031-a1f7-ce2a5b1cd371",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

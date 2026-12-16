@@ -1,0 +1,206 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-21 07:27:13.592559+00",
+      "2023-11-21 07:27:13.592581+00",
+      "{}",
+      "ocd-vote/846f3471-c5d2-4964-a079-1fb797ac95a5",
+      "",
+      "RECONSIDERATION",
+      "{passage}",
+      "2023-11-20T07:00:00+00:00",
+      "pass",
+      "ocd-bill/15e9ed60-b1a3-4052-af18-076b80336fda",
+      null,
+      "5b455205-543d-47ec-9753-4c3febd4c54f",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      "https://leg.colorado.gov/content/hb23b-1001vote62080a"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ddd6e950-4ecd-4e90-93bc-8d8f6e91cd66",
+        "yes",
+        "23",
+        "ocd-vote/846f3471-c5d2-4964-a079-1fb797ac95a5"
+      ],
+      [
+        "39be547a-4b03-4fad-96c3-14539e5cd930",
+        "no",
+        "12",
+        "ocd-vote/846f3471-c5d2-4964-a079-1fb797ac95a5"
+      ],
+      [
+        "fc6ff11c-a196-42f3-ba1e-8a78433d6ed7",
+        "excused",
+        "0",
+        "ocd-vote/846f3471-c5d2-4964-a079-1fb797ac95a5"
+      ],
+      [
+        "cf2f7d65-8f95-4c45-9e4c-2bcea2ff1c51",
+        "absent",
+        "0",
+        "ocd-vote/846f3471-c5d2-4964-a079-1fb797ac95a5"
+      ],
+      [
+        "7a3bdb16-214c-408f-ab5c-ff8845b9c1d5",
+        "abstain",
+        "0",
+        "ocd-vote/846f3471-c5d2-4964-a079-1fb797ac95a5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-11-20 17:36:57.869852+00",
+      "2023-12-02 07:27:14.670416+00",
+      "{}",
+      "ocd-bill/15e9ed60-b1a3-4052-af18-076b80336fda",
+      "HB 23B-1001",
+      "Emergency Rental Assistance Grant Program",
+      "{bill}",
+      "{}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "5b455205-543d-47ec-9753-4c3febd4c54f",
+      "2023-11-17T07:00:00+00:00",
+      "2023-11-21T07:00:00+00:00",
+      "Senate Third Reading Reconsidered - No Amendments",
+      "2023-11-21T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8e51afe5-bfcc-4a7d-babd-5e8b5d2e18db",
+        "Signed Act (11/28/2023)",
+        "",
+        "ocd-bill/15e9ed60-b1a3-4052-af18-076b80336fda",
+        "{}",
+        ""
+      ],
+      [
+        "0259ea1e-9c2c-4dfc-962b-dacb8e632bee",
+        "Final Act (11/20/2023)",
+        "",
+        "ocd-bill/15e9ed60-b1a3-4052-af18-076b80336fda",
+        "{}",
+        ""
+      ],
+      [
+        "a5ab37ca-6412-4017-bbdb-c4aaad68cb50",
+        "Rerevised (11/20/2023)",
+        "",
+        "ocd-bill/15e9ed60-b1a3-4052-af18-076b80336fda",
+        "{}",
+        ""
+      ],
+      [
+        "ce5d5231-ac7d-4666-9216-ce02042674ec",
+        "Revised (11/19/2023)",
+        "",
+        "ocd-bill/15e9ed60-b1a3-4052-af18-076b80336fda",
+        "{}",
+        ""
+      ],
+      [
+        "e22af7f6-cff1-463f-a466-3563557ba0eb",
+        "Reengrossed (11/19/2023)",
+        "",
+        "ocd-bill/15e9ed60-b1a3-4052-af18-076b80336fda",
+        "{}",
+        ""
+      ],
+      [
+        "76aaca0e-af80-4508-a1ba-97e8c979a1fa",
+        "Engrossed (11/18/2023)",
+        "",
+        "ocd-bill/15e9ed60-b1a3-4052-af18-076b80336fda",
+        "{}",
+        ""
+      ],
+      [
+        "15c12afe-d6b3-42c8-89bf-97b5992e937c",
+        "Introduced (11/17/2023)",
+        "",
+        "ocd-bill/15e9ed60-b1a3-4052-af18-076b80336fda",
+        "{}",
+        ""
+      ],
+      [
+        "ddc762af-191e-4ca8-bd90-75e8aa80bb5e",
+        "PA1 (11/17/2023)",
+        "",
+        "ocd-bill/15e9ed60-b1a3-4052-af18-076b80336fda",
+        "{}",
+        ""
+      ],
+      [
+        "b090f1e8-a902-4fb7-91d0-27086441ba19",
+        "PA2 (11/17/2023)",
+        "",
+        "ocd-bill/15e9ed60-b1a3-4052-af18-076b80336fda",
+        "{}",
+        ""
+      ],
+      [
+        "6ecb101b-608d-44a8-836d-ef24f68c53a1",
+        "Committee Amendment",
+        "",
+        "ocd-bill/15e9ed60-b1a3-4052-af18-076b80336fda",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

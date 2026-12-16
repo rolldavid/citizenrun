@@ -589,6 +589,8 @@ function toOfficeSummary(
     payMaxCents: row.payMaxCents,
     payMaxPeriod: row.payMaxPeriod,
     payMaxAnnualCents: row.payMaxAnnualCents,
+    // L-pay-rank as J-score.offices stored it: an "up to" figure stays marked.
+    paySort: { cents: row.paySortCents, basis: row.paySortBasis },
     hoursPerWeek: row.hoursPerWeek,
     fitsDayJob: row.fitsDayJob,
     fullTime: row.fullTime,
@@ -602,6 +604,8 @@ function toOfficeSummary(
     impactMode: row.impactMode,
     impactIssueId: row.impactIssueId,
     opportunity: rounded(row.opportunityExact),
+    // L-overall: the unrounded Opportunity times both stored factors, rounded for sending.
+    overall: rounded(row.overallExact),
     votesToWin: row.votesToWin,
     votesLow: row.votesLow,
     votesHigh: row.votesHigh,

@@ -1,0 +1,35 @@
+# DATA-records-daily (Florida). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2026 Regular Session, the 2026 special sessions D to F
+# and the 2027 Regular Session, read 2026-12-15. Own source: the Senate's bill pages, which link
+# every roll call of both chambers as a PDF, opened 2026-12-15.
+state: FL
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:fl/government'
+  sessions:
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-01-13
+      end: 2026-03-13
+    - id: '2026D'
+      name: '2026 Special Session D'
+      start: 2026-04-28
+      end: 2026-05-01
+    - id: '2026E'
+      name: '2026 Special Session E'
+      start: 2026-05-12
+      end: 2026-05-29
+    - id: '2026F'
+      name: '2026 Special Session F'
+      start: 2026-06-01
+      end: 2026-06-05
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-03-02
+      end: 2027-04-30
+own_source:
+  host: www.flsenate.gov
+  listing_url: 'https://www.flsenate.gov/Session/Bills/2027'
+  format: pdf
+  parser: null
+  reason: "needs a search: the legislature posts no roll-call listing; each roll call of either chamber is a PDF linked from its bill's vote history on the Senate's bill page"
+chambers: [fl-house, fl-senate]

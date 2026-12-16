@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-12 01:00:08.774+00",
+      "2026-11-23 10:04:22.411707+00",
+      "{}",
+      "ocd-vote/6c5a5c88-194b-4737-bdc5-43034b8443cd",
+      "",
+      "Adopt amendment L.001 (Attachment B)",
+      "{passage}",
+      "2026-02-10",
+      "pass",
+      "ocd-bill/0cc1acb4-767a-4332-aab6-d9af56d56de5",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d0862cbb-2684-4f71-ab82-88dcbbf37c4d",
+        "yes",
+        "6",
+        "ocd-vote/6c5a5c88-194b-4737-bdc5-43034b8443cd"
+      ],
+      [
+        "3c48c2c3-169c-4cf1-9faf-283b07d49e89",
+        "no",
+        "3",
+        "ocd-vote/6c5a5c88-194b-4737-bdc5-43034b8443cd"
+      ],
+      [
+        "cf71774a-e659-42c5-9362-eaa7c3957d81",
+        "other",
+        "0",
+        "ocd-vote/6c5a5c88-194b-4737-bdc5-43034b8443cd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-28 00:49:41.877209+00",
+      "2026-10-09 12:38:54.671264+00",
+      "{}",
+      "ocd-bill/0cc1acb4-767a-4332-aab6-d9af56d56de5",
+      "SB 42",
+      "Revenue Classification Taxpayers Bill of Rights",
+      "{bill}",
+      "{\"Fiscal Policy & Taxes\"}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-27",
+      "2026-05-29",
+      "Governor Signed",
+      "2026-05-22",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/SB26-042/212/download\", \"expires\": null, \"citation\": \"Chapter: 212 Revenue Classification Taxpayers Bill of Rights\", \"effective\": \"2026-05-29\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "239d6305-270b-4f35-b381-f9b535acf572",
+        "Signed Act",
+        "2026-06-01",
+        "ocd-bill/0cc1acb4-767a-4332-aab6-d9af56d56de5",
+        "{}",
+        ""
+      ],
+      [
+        "4c4a76d4-3bd9-4884-a6c5-0745e9100df9",
+        "Final Act",
+        "2026-05-21",
+        "ocd-bill/0cc1acb4-767a-4332-aab6-d9af56d56de5",
+        "{}",
+        ""
+      ],
+      [
+        "5ad88045-3761-4089-921c-74179f3e688e",
+        "Rerevised",
+        "2026-05-09",
+        "ocd-bill/0cc1acb4-767a-4332-aab6-d9af56d56de5",
+        "{}",
+        ""
+      ],
+      [
+        "13414ddb-3c2e-41fa-bd80-b326221fd0b6",
+        "Revised",
+        "2026-05-08",
+        "ocd-bill/0cc1acb4-767a-4332-aab6-d9af56d56de5",
+        "{}",
+        ""
+      ],
+      [
+        "864601fb-1edf-4465-bc4a-ed8dd4189b5a",
+        "Reengrossed",
+        "2026-04-22",
+        "ocd-bill/0cc1acb4-767a-4332-aab6-d9af56d56de5",
+        "{}",
+        ""
+      ],
+      [
+        "86459a66-900b-48b8-ad82-183f23d605e7",
+        "Engrossed",
+        "2026-04-21",
+        "ocd-bill/0cc1acb4-767a-4332-aab6-d9af56d56de5",
+        "{}",
+        ""
+      ],
+      [
+        "7705f5d4-ebad-4cd4-bbac-e44d033dc6df",
+        "Introduced",
+        "2026-01-27",
+        "ocd-bill/0cc1acb4-767a-4332-aab6-d9af56d56de5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -5144,12 +5144,51 @@
         checked_on: 2026-12-14,
       }
   validators: { etag: false, last_modified: false, checked_on: 2026-12-14 }
-  notes: 'The Secretary of State''s Election Results page links each election on results.sos.nd.gov by eid: 2022 general vxUYQ0lrpP4., 2020 StuhWbgeuSk., 2018 bdXDzl1YpEQ., and 2024 the site''s default election; the June primaries 2024 OhimOTJtayc., 2022 Next2sICxjI., 2020 ae0__NBsfOw., 2018 YWxkP9oDgHk. (read 2026-12-16). The 2026 primary and general are on another site, resultsnd.sos.nd.gov (#election=346 and 348), not read yet. A primary''s export lists each party''s candidates for an office under one contest name with their party codes; the default election''s export gives each county''s rows (a County column and a trailing empty cell), whose sum is the statewide total. Each election''s Export Results page (ResultsExport.aspx?eid=...) is an ASP.NET form: a format choice (CSV, Excel, RSS, XML) and buttons All Contests, All Statewide, All Legislative, All Senate, All House, All Judicial, All County, All City, All School and per-region and per-county lists; the file comes back from the form''s postback in a browser session (a replay of the same fields through the fetcher, which sends no cookie, was answered with an error page on 2026-12-16), so the export is pressed in a browser session, which the results workflow''s browser-exports job runs (every listed election pressed on 2026-12-16). The 2022 FAQ page is headed "Official 2022 General Election Results" and says results are unofficial until the county canvassing boards (six days after the election) and the state canvassing board (no more than 17 days after) meet. Robots: results.sos.nd.gov answered 404; www.sos.nd.gov disallows only admin, search and user paths. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  notes: 'The Secretary of State''s Election Results page links each election on results.sos.nd.gov by eid: 2022 general vxUYQ0lrpP4., 2020 StuhWbgeuSk., 2018 bdXDzl1YpEQ., and 2024 the site''s default election; the June primaries 2024 OhimOTJtayc., 2022 Next2sICxjI., 2020 ae0__NBsfOw., 2018 YWxkP9oDgHk. (read 2026-12-16). The 2026 primary and general are on another site, resultsnd.sos.nd.gov (#election=346 and 348), read by nd-enr-results. A primary''s export lists each party''s candidates for an office under one contest name with their party codes; the default election''s export gives each county''s rows (a County column and a trailing empty cell), whose sum is the statewide total. Each election''s Export Results page (ResultsExport.aspx?eid=...) is an ASP.NET form: a format choice (CSV, Excel, RSS, XML) and buttons All Contests, All Statewide, All Legislative, All Senate, All House, All Judicial, All County, All City, All School and per-region and per-county lists; the file comes back from the form''s postback in a browser session (a replay of the same fields through the fetcher, which sends no cookie, was answered with an error page on 2026-12-16), so the export is pressed in a browser session, which the results workflow''s browser-exports job runs (every listed election pressed on 2026-12-16). The 2022 FAQ page is headed "Official 2022 General Election Results" and says results are unofficial until the county canvassing boards (six days after the election) and the state canvassing board (no more than 17 days after) meet. Robots: results.sos.nd.gov answered 404; www.sos.nd.gov disallows only admin, search and user paths. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
   cadence: on_publication
   fetch_class: adapter
   mode: browser
   mode_reason: postback_export
   mode_checked_on: 2026-12-14
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
+- id: nd-enr-results
+  kind: dataset
+  name: North Dakota election results (election night reporting site)
+  publisher: North Dakota Secretary of State
+  url: https://resultsnd.sos.nd.gov/
+  terms_url: https://www.sos.nd.gov/disclaimer
+  terms_read_on: 2026-12-16
+  basis: "Public records; the Secretary of State's disclaimer page states that the official copy of any information on the site is kept in the office's files, and no restriction on automated access or reuse."
+  licence_spdx: null
+  attribution: North Dakota Secretary of State
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  hosts: [resultsnd.sos.nd.gov, api.resultsnd.sos.nd.gov]
+  results_host: true
+  state: ND
+  certified_label: '"IsOfficial":true'
+  export_control: Download Official Results of Full Election
+  robots_decisions:
+    - { url: 'https://resultsnd.sos.nd.gov/', decision: absent, rule: null, checked_on: 2026-12-16 }
+    - {
+        url: 'https://api.resultsnd.sos.nd.gov/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-16,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-16 }
+  notes: 'From 2026 the Secretary of State''s results are on resultsnd.sos.nd.gov, a script-rendered application (index-1.6.2), one election per #election=<id>: 346 is the 2026 primary (2026-06-09) and 348 the 2026 general (2026-11-03), from the site''s election list (read 2026-12-16). A cookie banner covers the page until it is answered; the reader declines it. The menu''s visible control "Download Official Results of Full Election" ("Unofficial" before the canvass) offers the whole election as CSV or JSON; the JSON is one entry per contest with its statewide totals, each county''s and an IsOfficial flag, which is the certified label. A primary''s party contests are entries of their own, the party in the entry''s id and its name after the contest''s. The file gives no vote-for count. The application''s data calls (api.resultsnd.sos.nd.gov) are not read directly (crawl policy rule 2), so the export is pressed in a browser session, which the results workflow''s browser-exports job runs (both elections pressed on 2026-12-16). Robots: neither host has a robots.txt (2026-12-16). Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  cadence: on_publication
+  fetch_class: adapter
+  mode: browser
+  mode_reason: json_app
+  mode_checked_on: 2026-12-16
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     {

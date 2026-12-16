@@ -6,12 +6,17 @@ import type { GroupedPushType } from '@citizenrun/shared';
 export const NOTIFY_BATCH_SIZE = 1000;
 /** One push per user and batched type per slot of this many seconds (D-238). */
 export const PUSH_DEBOUNCE_SECONDS = 900;
-/** New filings are pushed in a 60-second burst window instead (PC04-27). */
+/** New filings and registrations are pushed in a 60-second burst window instead (PC04-27, D-945). */
 export const NEW_FILING_DEBOUNCE_SECONDS = 60;
 
-/** The debounce window of a batched type. */
+/**
+ * The debounce window of a batched type: 60 seconds for `new_filing` and `new_registration`, 900
+ * for every other, `new_vote` and `new_money` included (D-238).
+ */
 export function pushDebounceSeconds(type: GroupedPushType): number {
-  return type === 'new_filing' ? NEW_FILING_DEBOUNCE_SECONDS : PUSH_DEBOUNCE_SECONDS;
+  return type === 'new_filing' || type === 'new_registration'
+    ? NEW_FILING_DEBOUNCE_SECONDS
+    : PUSH_DEBOUNCE_SECONDS;
 }
 /** Receipts are read 20 minutes after sending (D-247). */
 export const PUSH_RECEIPTS_DELAY_SECONDS = 1200;

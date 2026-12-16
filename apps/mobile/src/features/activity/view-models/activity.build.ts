@@ -41,6 +41,9 @@ export function isShownInActivity(n: NotificationView): boolean {
     case 'repost':
     case 'help_offer':
     case 'new_filing':
+    case 'new_registration':
+    case 'new_vote':
+    case 'new_money':
     case 'claim_prompt':
     case 'claim_decision':
       return false;
@@ -87,6 +90,9 @@ export function activityHref(n: NotificationView): Href | null {
     case 'repost':
     case 'help_offer':
     case 'new_filing':
+    case 'new_registration':
+    case 'new_vote':
+    case 'new_money':
     case 'claim_prompt':
     case 'claim_decision':
       return null;

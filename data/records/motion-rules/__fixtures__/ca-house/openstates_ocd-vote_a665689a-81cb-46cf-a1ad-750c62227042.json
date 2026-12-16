@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-27 09:39:11.927846+00",
+      "2026-05-27 09:39:11.927876+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/a665689a-81cb-46cf-a1ad-750c62227042",
+      "",
+      "AB 2047 Bauer-Kahan Assembly Third Reading",
+      "{passage}",
+      "2026-05-27T01:29:25+00:00",
+      "pass",
+      "ocd-bill/dd106687-98c3-4bed-807d-e748728205e4",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260AB2047#3"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "62525590-e232-453d-a8c5-fc1b6ff9474f",
+        "yes",
+        "58",
+        "ocd-vote/a665689a-81cb-46cf-a1ad-750c62227042"
+      ],
+      [
+        "3907a5f3-c7c6-46db-b313-90e4a1525f35",
+        "no",
+        "19",
+        "ocd-vote/a665689a-81cb-46cf-a1ad-750c62227042"
+      ],
+      [
+        "69254e27-1c05-4437-bf8e-d23fb6f960a0",
+        "other",
+        "3",
+        "ocd-vote/a665689a-81cb-46cf-a1ad-750c62227042"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-18 08:33:11.803025+00",
+      "2026-10-27 17:59:21.930519+00",
+      "{\"tags\": [\"fiscal committee\"], \"impact_clause\": \"An act to add Title 21.1 (commencing with Section 3273.631) to Part 4 of Division 3 of the Civil Code, relating to firearms.\"}",
+      "ocd-bill/dd106687-98c3-4bed-807d-e748728205e4",
+      "AB 2047",
+      "Firearms: 3-dimensional printing blocking technology.",
+      "{bill}",
+      "{3-dimensionalprintingblockingtechnology,Firearms}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2026-02-17",
+      "2026-09-26",
+      "Chaptered by Secretary of State - Chapter 461, Statutes of 2026.",
+      "2026-08-31",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "46992230-2923-4858-b1ff-1771ee13ac6c",
+        "AB2047",
+        "",
+        "ocd-bill/dd106687-98c3-4bed-807d-e748728205e4",
+        "{}",
+        ""
+      ],
+      [
+        "780eb6ac-a306-43a5-8511-cd28981e084f",
+        "02/17/26 - Introduced",
+        "2026-02-17",
+        "ocd-bill/dd106687-98c3-4bed-807d-e748728205e4",
+        "{}",
+        ""
+      ],
+      [
+        "6367d02c-91b2-41c3-b2d1-895511d92f01",
+        "05/18/26 - Amended Assembly",
+        "2026-05-18",
+        "ocd-bill/dd106687-98c3-4bed-807d-e748728205e4",
+        "{}",
+        ""
+      ],
+      [
+        "b5f1c198-b3c4-4281-b34a-d09e101f39e6",
+        "06/15/26 - Amended Senate",
+        "2026-06-15",
+        "ocd-bill/dd106687-98c3-4bed-807d-e748728205e4",
+        "{}",
+        ""
+      ],
+      [
+        "6e04326b-1fb7-4a9c-a4f8-7f70481e881b",
+        "07/02/26 - Amended Senate",
+        "2026-07-02",
+        "ocd-bill/dd106687-98c3-4bed-807d-e748728205e4",
+        "{}",
+        ""
+      ],
+      [
+        "ebfe494a-4f41-416f-9705-d0b5d154f686",
+        "08/17/26 - Amended Senate",
+        "2026-08-17",
+        "ocd-bill/dd106687-98c3-4bed-807d-e748728205e4",
+        "{}",
+        ""
+      ],
+      [
+        "d00d1175-7870-48c9-9dae-4e1e15657d40",
+        "08/28/26 - Amended Senate",
+        "2026-08-28",
+        "ocd-bill/dd106687-98c3-4bed-807d-e748728205e4",
+        "{}",
+        ""
+      ],
+      [
+        "d7f23ece-6949-4e58-a008-693e2cedd889",
+        "09/04/26 - Enrolled",
+        "2026-09-04",
+        "ocd-bill/dd106687-98c3-4bed-807d-e748728205e4",
+        "{}",
+        ""
+      ],
+      [
+        "16b04eeb-d1b8-47e2-910f-4f5ee68e2742",
+        "09/26/26 - Chaptered",
+        "2026-09-26",
+        "ocd-bill/dd106687-98c3-4bed-807d-e748728205e4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

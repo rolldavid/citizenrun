@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-12-03 00:23:47.690579+00",
+      "2026-11-20 05:12:11.510007+00",
+      "{}",
+      "ocd-vote/ab147e27-9ed1-47f0-832f-e0ace8d0adf7",
+      "",
+      "HB 1032",
+      "{passage}",
+      "2025-12-02T15:40:28-05:00",
+      "pass",
+      "ocd-bill/9cf1f4e2-3858-43bf-9d41-b1948e06eb99",
+      null,
+      "ecee0ef1-8579-47e3-8c71-1288d8e1bf46",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "28912d77-c59e-4834-8baa-d193bf40c0ab",
+        "yes",
+        "64",
+        "ocd-vote/ab147e27-9ed1-47f0-832f-e0ace8d0adf7"
+      ],
+      [
+        "ed4c823c-9fe5-44bd-9180-26927beee81b",
+        "no",
+        "24",
+        "ocd-vote/ab147e27-9ed1-47f0-832f-e0ace8d0adf7"
+      ],
+      [
+        "97349ad0-289a-49d8-8c4b-43bdf292e8af",
+        "excused",
+        "8",
+        "ocd-vote/ab147e27-9ed1-47f0-832f-e0ace8d0adf7"
+      ],
+      [
+        "e3546bae-22e8-477d-9626-60ad8012defa",
+        "not voting",
+        "4",
+        "ocd-vote/ab147e27-9ed1-47f0-832f-e0ace8d0adf7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-01 20:23:28.666933+00",
+      "2026-04-17 21:08:50.286895+00",
+      "{}",
+      "ocd-bill/9cf1f4e2-3858-43bf-9d41-b1948e06eb99",
+      "HB 1032",
+      "Redistricting.",
+      "{bill}",
+      "{\"GENERAL ASSEMBLY; Apportionment and Redistricting\"}",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "ecee0ef1-8579-47e3-8c71-1288d8e1bf46",
+      "2025-12-01",
+      "2025-12-11",
+      "Third reading: defeated; Roll Call 8: yeas 19, nays 31",
+      "2025-12-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fff42ee5-0115-4483-80da-f229be81959b",
+        "House Bill (S)",
+        "",
+        "ocd-bill/9cf1f4e2-3858-43bf-9d41-b1948e06eb99",
+        "{}",
+        ""
+      ],
+      [
+        "804c1653-0a9f-4dac-ba3d-d12d6707ee84",
+        "Introduced House Bill (H)",
+        "",
+        "ocd-bill/9cf1f4e2-3858-43bf-9d41-b1948e06eb99",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

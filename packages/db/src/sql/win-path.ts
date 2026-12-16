@@ -399,6 +399,227 @@ export async function winPathRecordRows(
   return { latest, listed, quotes };
 }
 
+/**
+ * The summary tier of an office type aliased `alias` (D-943, PIPE-ai-summary step 1): 1 federal and
+ * the statewide executives, 2 the state legislatures, 3 the county types and `trial-judge`, 4 every
+ * other type.
+ */
+export function officeSummaryTierSql(alias: string): SQL {
+  const ot = sql.identifier(alias);
+  return sql`(case when ${ot}.level = 'federal' then 1
+                   when ${ot}.level = 'state'
+                     then case when ${ot}.id in ('state-house', 'state-senate') then 2 else 1 end
+                   when ${ot}.level = 'county' or ${ot}.id = 'trial-judge' then 3
+                   else 4 end)`;
+}
+
+/**
+ * The CTEs `summary_holder_tiers` and `${name}(person_id, tier)` for a `with` clause: the summary
+ * tiers of each person of `personIds` (a uuid[] expression). A person who holds a current office
+ * takes the tier of each such office; a person who holds none takes the tier of each office of an
+ * election to come they are a candidate in.
+ */
+export function personSummaryTiersCte(name: string, personIds: SQL): SQL {
+  return sql`summary_holder_tiers as (
+      select oh.person_id, ${officeSummaryTierSql('ot')} as tier
+      from officeholders oh
+      join offices o on o.id = oh.office_id
+      join office_types ot on ot.id = o.office_type_id
+      where oh.person_id = any(${personIds}) and (oh.until is null or oh.until >= current_date)
+    ),
+    ${sql.identifier(name)} as (
+      select h.person_id, h.tier from summary_holder_tiers h
+      union
+      select c.person_id, ${officeSummaryTierSql('ot')}
+      from candidacies c
+      join elections e on e.id = c.election_id
+      join offices o on o.id = e.office_id
+      join office_types ot on ot.id = o.office_type_id
+      where c.person_id = any(${personIds}) and c.status <> 'withdrawn'
+        and e.retired_at is null and e.election_date >= current_date
+        and not exists (select 1 from summary_holder_tiers h where h.person_id = c.person_id)
+    )`;
+}
+
+/** The kind of a record item a position summary cites. */
+export type WinPathSummaryCiteKind = WinRecordRowKind | 'own_words';
+
+/** A cited record key that resolves to a row the person's Record section lists on the issue. */
+export type WinPathSummaryCite = {
+  key: string;
+  kind: WinPathSummaryCiteKind;
+  /** The body of a vote or a sponsored measure; null for the other kinds. */
+  bodyId: string | null;
+  /** The scope of an executive action; null for the other kinds. */
+  scope: string | null;
+  /** The measure's key and slug; null for own words. */
+  measureKey: string | null;
+  measureSlug: string | null;
+  /** The measure's identifier, or the action's; null for own words. */
+  identifier: string | null;
+  /** The verbatim own words; null for the other kinds. */
+  quote: string | null;
+  /** The roll call's, the measure's, the action's or the quote's page. */
+  sourceUrl: string;
+};
+
+/** A stored position summary of a person on one issue, with the cites that resolve. */
+export type WinPathSummaryRow = {
+  personId: string;
+  issueId: string;
+  inputHash: string;
+  tier: number;
+  /** The person's summary tiers now: of their current offices, else of the offices they run for. */
+  currentTiers: number[];
+  model: string;
+  promptVersion: string;
+  generatedAt: Date;
+  sentences: Array<{ text: string; cites: string[] }>;
+  /** Each cited key that resolves to a listed row of the person on the issue; a key that does not is absent. */
+  cites: WinPathSummaryCite[];
+};
+
+type SummaryDbRow = {
+  person_id: string;
+  issue_id: string;
+  input_hash: string;
+  tier: number;
+  current_tiers: number[] | null;
+  model: string;
+  prompt_version: string;
+  generated_at: Date | string;
+  sentences: Array<{ text: string; cites: string[] }>;
+  cites: Array<{
+    key: string;
+    kind: WinPathSummaryCiteKind;
+    body_id: string | null;
+    scope: string | null;
+    measure_key: string | null;
+    measure_slug: string | null;
+    identifier: string | null;
+    quote: string | null;
+    source_url: string;
+  }>;
+};
+
+/**
+ * The stored position summaries of a person on the issues (T-position_summaries, D-943), each with
+ * the person's summary tiers now and every cited key resolved as the Record section lists it: a
+ * member vote of the person on a measure with a listed label of the issue; a measure the person
+ * sponsored as primary with such a label; an executive action of the person on such a measure; or
+ * the person's current own words on the issue. Holds and body stages are the caller's to apply.
+ * One statement; none for no issue.
+ */
+export async function winPathSummaryRows(
+  db: Db | Tx,
+  q: { personId: string; issueIds: readonly string[] },
+): Promise<WinPathSummaryRow[]> {
+  if (q.issueIds.length === 0) {
+    return [];
+  }
+  const person = sql`${q.personId}::uuid`;
+  // A member vote's and a sponsor's key end in `|<person key>`; the rest is the roll call's or the measure's key.
+  const ref = sql`left(ci.key, length(ci.key) - length(pk.key) - 1)`;
+  const ownKey = sql`right(ci.key, length(pk.key) + 1) = '|' || pk.key`;
+  const labelled = (measure: SQL): SQL => sql`exists (
+      select 1 from measure_labels l
+      where l.measure_id = ${measure} and l.issue_id = ci.issue_id and ${listedLabel(sql`l`)})`;
+  // index: position_summaries_pair_key, people primary key, roll_calls_source_key_key,
+  // member_votes primary key, measures_source_key_key, measure_sponsors primary key,
+  // executive_actions_source_key_key, person_quotes_source_key_key, measure_labels_measure,
+  // officeholders by person, candidacies by person
+  const rows = await db.execute<SummaryDbRow>(
+    sql`/* win-path-record */
+        with ps as (
+          select p.id, p.person_id, p.issue_id, p.input_hash, p.tier, p.model, p.prompt_version,
+                 p.generated_at, p.sentences
+          from position_summaries p
+          where p.person_id = ${person}
+            and p.issue_id = any(${sql.param([...new Set(q.issueIds)])}::text[])
+        ),
+        pk as (select pp.source_key as key from people pp where pp.id = ${person}),
+        cited as (
+          select distinct ps.id as summary_id, ps.issue_id, c.key
+          from ps
+          cross join lateral jsonb_array_elements(ps.sentences) as sn(v)
+          cross join lateral jsonb_array_elements_text(sn.v -> 'cites') as c(key)
+        ),
+        resolved as (
+          select ci.summary_id, ci.key,
+                 case when b.tier = 'local' then 'local_vote' else 'vote' end as kind,
+                 rc.body_id::text as body_id, null::text as scope, m.source_key as measure_key,
+                 m.slug as measure_slug, m.identifier, null::text as quote, rc.source_url
+          from cited ci
+          cross join pk
+          join roll_calls rc on ${ownKey} and rc.source_key = ${ref}
+          join member_votes mv on mv.roll_call_id = rc.id and mv.person_id = ${person}
+          join record_bodies b on b.id = rc.body_id
+          join measures m on m.id = rc.measure_id
+          where ${labelled(sql`m.id`)}
+          union all
+          select ci.summary_id, ci.key, 'sponsored', m.body_id::text, null, m.source_key, m.slug,
+                 m.identifier, null, m.source_url
+          from cited ci
+          cross join pk
+          join measures m on ${ownKey} and m.source_key = ${ref} and m.retired_at is null
+          join measure_sponsors s on s.measure_id = m.id and s.person_id = ${person}
+                                 and s.role = 'primary'
+          where m.body_id is not null and ${labelled(sql`m.id`)}
+          union all
+          select ci.summary_id, ci.key, 'executive', null, e.scope, m.source_key, m.slug,
+                 coalesce(e.identifier, m.identifier), null, e.source_url
+          from cited ci
+          join executive_actions e on e.source_key = ci.key and e.person_id = ${person}
+          join measures m on m.id = e.measure_id and m.retired_at is null
+          where ${labelled(sql`m.id`)}
+            and (m.body_id is null or exists (
+              select 1 from record_bodies b where b.id = m.body_id and b.stage <> 'off'))
+          union all
+          select ci.summary_id, ci.key, 'own_words', null, null, null, null, null, q.quote,
+                 q.source_url
+          from cited ci
+          join person_quotes q on q.source_key = ci.key and q.person_id = ${person}
+                              and q.issue_id = ci.issue_id
+          where q.replaced_by is null and q.roll_call_id is null and q.page_date is not null
+        ),
+        ${personSummaryTiersCte('tiers', sql`array[${person}]`)}
+        select ps.person_id, ps.issue_id, ps.input_hash, ps.tier, ps.model, ps.prompt_version,
+               ps.generated_at, ps.sentences,
+               array(select distinct t.tier from tiers t order by 1) as current_tiers,
+               coalesce((select jsonb_agg(jsonb_build_object(
+                           'key', r.key, 'kind', r.kind, 'body_id', r.body_id, 'scope', r.scope,
+                           'measure_key', r.measure_key, 'measure_slug', r.measure_slug,
+                           'identifier', r.identifier, 'quote', r.quote, 'source_url', r.source_url)
+                           order by r.key, r.kind)
+                         from resolved r where r.summary_id = ps.id), '[]'::jsonb) as cites
+        from ps
+        order by ps.issue_id`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    personId: row.person_id,
+    issueId: row.issue_id,
+    inputHash: row.input_hash,
+    tier: row.tier,
+    currentTiers: row.current_tiers ?? [],
+    model: row.model,
+    promptVersion: row.prompt_version,
+    generatedAt: instant(row.generated_at),
+    sentences: row.sentences,
+    cites: row.cites.map((cite) => ({
+      key: cite.key,
+      kind: cite.kind,
+      bodyId: cite.body_id,
+      scope: cite.scope,
+      measureKey: cite.measure_key,
+      measureSlug: cite.measure_slug,
+      identifier: cite.identifier,
+      quote: cite.quote,
+      sourceUrl: cite.source_url,
+    })),
+  }));
+}
+
 /** An office as the record part reads it: its jurisdiction's website and its strongest issue. */
 export type WinPathOfficeRow = {
   officeId: string;

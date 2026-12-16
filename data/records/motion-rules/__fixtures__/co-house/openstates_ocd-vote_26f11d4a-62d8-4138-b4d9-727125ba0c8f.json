@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 10:03:12.460323+00",
+      "2026-10-14 10:03:12.460345+00",
+      "{}",
+      "ocd-vote/26f11d4a-62d8-4138-b4d9-727125ba0c8f",
+      "",
+      "CONCUR",
+      "{passage}",
+      "2026-03-12",
+      "pass",
+      "ocd-bill/e71cf0da-ef8f-4296-ae21-ac18d0637f7d",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "aab7c360-5ab3-4480-9e4f-f2ddc88a3333",
+        "yes",
+        "53",
+        "ocd-vote/26f11d4a-62d8-4138-b4d9-727125ba0c8f"
+      ],
+      [
+        "d23bc814-c730-4e58-b821-356ce87346dd",
+        "no",
+        "10",
+        "ocd-vote/26f11d4a-62d8-4138-b4d9-727125ba0c8f"
+      ],
+      [
+        "e064c038-521b-402e-95c4-ddf3ab5ae215",
+        "other",
+        "2",
+        "ocd-vote/26f11d4a-62d8-4138-b4d9-727125ba0c8f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-05 04:53:02.359712+00",
+      "2026-08-20 01:33:54.720035+00",
+      "{}",
+      "ocd-bill/e71cf0da-ef8f-4296-ae21-ac18d0637f7d",
+      "HB 1115",
+      "Prepaid Wireless Telecom Services Modifications",
+      "{bill}",
+      "{\"Local Government\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-02-04",
+      "2026-03-26",
+      "Governor Signed",
+      "2026-03-19",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/HB26-1115/17/download\", \"expires\": null, \"citation\": \"Chapter: 17 Prepaid Wireless Telecom Services Modifications\", \"effective\": \"2026-03-26\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "341e1fac-b842-4ae6-b2f3-cab64e70b472",
+        "Signed Act",
+        "2026-03-27",
+        "ocd-bill/e71cf0da-ef8f-4296-ae21-ac18d0637f7d",
+        "{}",
+        ""
+      ],
+      [
+        "f57c2685-f9ca-4f6e-944c-73becbfd01db",
+        "Final Act",
+        "2026-03-16",
+        "ocd-bill/e71cf0da-ef8f-4296-ae21-ac18d0637f7d",
+        "{}",
+        ""
+      ],
+      [
+        "da8bf4fe-e078-4be7-b022-d0af652e8928",
+        "Rerevised",
+        "2026-03-09",
+        "ocd-bill/e71cf0da-ef8f-4296-ae21-ac18d0637f7d",
+        "{}",
+        ""
+      ],
+      [
+        "8caa0da5-2a6d-4d18-ae66-4eb0b55bd239",
+        "Revised",
+        "2026-03-06",
+        "ocd-bill/e71cf0da-ef8f-4296-ae21-ac18d0637f7d",
+        "{}",
+        ""
+      ],
+      [
+        "7a09d1bf-2e2d-4ed1-8fe6-c98201cbc335",
+        "Reengrossed",
+        "2026-02-23",
+        "ocd-bill/e71cf0da-ef8f-4296-ae21-ac18d0637f7d",
+        "{}",
+        ""
+      ],
+      [
+        "0126b1bb-8597-4940-867c-1960f9965fa6",
+        "Engrossed",
+        "2026-02-20",
+        "ocd-bill/e71cf0da-ef8f-4296-ae21-ac18d0637f7d",
+        "{}",
+        ""
+      ],
+      [
+        "a3bc29eb-37b8-4189-9ad5-3ed86ac53875",
+        "Introduced",
+        "2026-02-04",
+        "ocd-bill/e71cf0da-ef8f-4296-ae21-ac18d0637f7d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-13 17:21:44.919883+00",
+      "2026-11-23 10:03:04.839441+00",
+      "{}",
+      "ocd-vote/43d08217-7c01-4f64-a8f7-802124a396d9",
+      "",
+      "Move to Lay Over Until June 2, 2026",
+      "{passage}",
+      "2026-03-11",
+      "pass",
+      "ocd-bill/dcda619f-deb8-42c7-9765-c24957baa5d7",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "229f9606-057f-4306-b549-7fda72c6b072",
+        "yes",
+        "7",
+        "ocd-vote/43d08217-7c01-4f64-a8f7-802124a396d9"
+      ],
+      [
+        "104244e1-8cce-43d8-9cb9-113033e594cf",
+        "no",
+        "0",
+        "ocd-vote/43d08217-7c01-4f64-a8f7-802124a396d9"
+      ],
+      [
+        "1845af16-00ff-4cbb-aa9f-a49680625250",
+        "other",
+        "0",
+        "ocd-vote/43d08217-7c01-4f64-a8f7-802124a396d9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-12 04:59:04.597367+00",
+      "2026-07-17 02:20:38.055165+00",
+      "{}",
+      "ocd-bill/dcda619f-deb8-42c7-9765-c24957baa5d7",
+      "SB 97",
+      "Decriminalize Adult Commercial Sexual Activity",
+      "{bill}",
+      "{\"Crimes, Corrections, & Enforcement\"}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-02-11",
+      "2026-03-11",
+      "Senate Committee on Judiciary Postpone Indefinitely",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "de776942-ddde-442f-ac3f-74f7d1d8aea7",
+        "Introduced",
+        "2026-02-11",
+        "ocd-bill/dcda619f-deb8-42c7-9765-c24957baa5d7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-14 01:16:43.311566+00",
+      "2023-05-23 06:33:37.334763+00",
+      "{}",
+      "ocd-vote/879ee8ba-db1f-4bc9-9a88-c0dd38fdc961",
+      "",
+      "REFER",
+      "{passage}",
+      "2023-03-13T06:00:00+00:00",
+      "fail",
+      "ocd-bill/2bfae1cb-931c-45b9-9cc6-fd817417f8ae",
+      null,
+      "5792785a-3e4c-49a2-8ebc-baf2910ddb9b",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      "https://leg.colorado.gov/content/sb23-169vote6bd634"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "988ee7b4-a5af-4d18-a2a2-0576793b4f1c",
+        "yes",
+        "14",
+        "ocd-vote/879ee8ba-db1f-4bc9-9a88-c0dd38fdc961"
+      ],
+      [
+        "7097ba99-94ee-48b5-a668-9272f46c7407",
+        "no",
+        "21",
+        "ocd-vote/879ee8ba-db1f-4bc9-9a88-c0dd38fdc961"
+      ],
+      [
+        "bd96086e-2004-4483-87d1-d0aea048ea84",
+        "excused",
+        "0",
+        "ocd-vote/879ee8ba-db1f-4bc9-9a88-c0dd38fdc961"
+      ],
+      [
+        "6a176f4e-dcb0-41af-bdf8-3ab7bacb10fb",
+        "absent",
+        "0",
+        "ocd-vote/879ee8ba-db1f-4bc9-9a88-c0dd38fdc961"
+      ],
+      [
+        "e8f37b7f-9992-44fc-9622-944c09edcc55",
+        "abstain",
+        "0",
+        "ocd-vote/879ee8ba-db1f-4bc9-9a88-c0dd38fdc961"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-24 05:06:13.412088+00",
+      "2023-09-20 09:12:59.002028+00",
+      "{}",
+      "ocd-bill/2bfae1cb-931c-45b9-9cc6-fd817417f8ae",
+      "SB 23-169",
+      "Increasing Minimum Age To Purchase Firearms",
+      "{bill}",
+      "{}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "5792785a-3e4c-49a2-8ebc-baf2910ddb9b",
+      "2023-02-23T07:00:00+00:00",
+      "2023-04-28T06:00:00+00:00",
+      "Governor Signed",
+      "2023-03-27T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8965aea4-f4fe-4dae-8544-1220f332eb32",
+        "Signed Act (04/28/2023)",
+        "",
+        "ocd-bill/2bfae1cb-931c-45b9-9cc6-fd817417f8ae",
+        "{}",
+        ""
+      ],
+      [
+        "8e724d7e-099e-4c54-bb42-bdca9f49154a",
+        "Final Act (04/24/2023)",
+        "",
+        "ocd-bill/2bfae1cb-931c-45b9-9cc6-fd817417f8ae",
+        "{}",
+        ""
+      ],
+      [
+        "1c474ac4-d25f-405f-a60c-766b00f624f6",
+        "Rerevised (03/27/2023)",
+        "",
+        "ocd-bill/2bfae1cb-931c-45b9-9cc6-fd817417f8ae",
+        "{}",
+        ""
+      ],
+      [
+        "2747661f-447f-4a56-81a2-b19bd7942095",
+        "Revised (03/26/2023)",
+        "",
+        "ocd-bill/2bfae1cb-931c-45b9-9cc6-fd817417f8ae",
+        "{}",
+        ""
+      ],
+      [
+        "9b185c63-1104-4972-a1c6-70132778ca2f",
+        "Reengrossed (03/13/2023)",
+        "",
+        "ocd-bill/2bfae1cb-931c-45b9-9cc6-fd817417f8ae",
+        "{}",
+        ""
+      ],
+      [
+        "0823be41-3f36-4573-bbaf-d55170a2d502",
+        "Engrossed (03/10/2023)",
+        "",
+        "ocd-bill/2bfae1cb-931c-45b9-9cc6-fd817417f8ae",
+        "{}",
+        ""
+      ],
+      [
+        "53c755a2-f2e6-4e7b-b89e-5a1a2f0449bc",
+        "Introduced (02/23/2023)",
+        "",
+        "ocd-bill/2bfae1cb-931c-45b9-9cc6-fd817417f8ae",
+        "{}",
+        ""
+      ],
+      [
+        "bdf9a5ac-00f3-4734-ae2e-adfb93832684",
+        "PA1 (03/09/2023)",
+        "",
+        "ocd-bill/2bfae1cb-931c-45b9-9cc6-fd817417f8ae",
+        "{}",
+        ""
+      ],
+      [
+        "63c0750a-a539-45c7-8320-1b2d2077fc24",
+        "Committee Amendment",
+        "",
+        "ocd-bill/2bfae1cb-931c-45b9-9cc6-fd817417f8ae",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

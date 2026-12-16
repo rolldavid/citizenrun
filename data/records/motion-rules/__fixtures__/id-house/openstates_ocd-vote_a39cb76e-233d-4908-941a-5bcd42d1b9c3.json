@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-26 22:24:00.074696+00",
+      "2026-11-30 12:45:11.928637+00",
+      "{}",
+      "ocd-vote/a39cb76e-233d-4908-941a-5bcd42d1b9c3",
+      "",
+      "Read Third Time in Full –",
+      "{passage}",
+      "2026-01-26",
+      "pass",
+      "ocd-bill/8485ca51-c4c5-41b0-93a9-b860f776f68e",
+      null,
+      "196b2eff-a81c-46b7-bf88-9c257f66634d",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1c457104-9d20-4ee3-9dd4-ae772e9c69e3",
+        "yes",
+        "67",
+        "ocd-vote/a39cb76e-233d-4908-941a-5bcd42d1b9c3"
+      ],
+      [
+        "0acc53e0-4f3a-4324-8ba6-c8a9ea25eebc",
+        "no",
+        "0",
+        "ocd-vote/a39cb76e-233d-4908-941a-5bcd42d1b9c3"
+      ],
+      [
+        "6a99aa51-949a-40ee-a4a1-310651c29c73",
+        "absent",
+        "3",
+        "ocd-vote/a39cb76e-233d-4908-941a-5bcd42d1b9c3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-16 20:22:06.572081+00",
+      "2026-07-11 12:45:12.204094+00",
+      "{}",
+      "ocd-bill/8485ca51-c4c5-41b0-93a9-b860f776f68e",
+      "H 492",
+      "PEACE OFFICER STANDARDS AND TRAINING COUNCIL – Amends existing law to provide that a certain person from the Idaho Association of Counties shall be a member of the Peace Officer Standards and Training Council.",
+      "{bill}",
+      "{COUNCILS,COUNTIES,\"LAW ENFORCEMENT\",\"POLICE, IDAHO STATE\"}",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "196b2eff-a81c-46b7-bf88-9c257f66634d",
+      "2026-01-16",
+      "2026-03-26",
+      "Reported Signed by Governor on March 26, 2026    Session Law Chapter 157    Effective: 07/01/2026",
+      "2026-03-25",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 157\", \"effective\": \"2026-07-01\", \"publication\": \"Idaho Session Laws 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7a1a7f91-e9df-48ed-9eec-fe58319e1112",
+        "Bill Text",
+        "",
+        "ocd-bill/8485ca51-c4c5-41b0-93a9-b860f776f68e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

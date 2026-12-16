@@ -9,7 +9,7 @@ import type { InfiniteData } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { officeFixtures } from '@/features/office';
+import { officeFixtures } from '@/features/office/fixtures';
 import { postUpload } from '@/features/post';
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';

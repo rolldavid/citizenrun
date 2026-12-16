@@ -9,7 +9,7 @@ on:
       command:
         description: Command to run
         type: choice
-        options: [ai-submit, ai-calibrate, phrases-draft, spike-labels]
+        options: [ai-submit, ai-calibrate, phrases-draft, spike-labels, summary-measure]
         default: ai-submit
       part:
         description: spike-labels part
@@ -56,6 +56,8 @@ jobs:
       AI_MINUTES_BUDGET_USD: ${{ vars.AI_MINUTES_BUDGET_USD }}
       # The `donors` sub-cap inside AI_BUDGET_USD (D-946); only the donor step reads it.
       AI_DONORS_BUDGET_USD: ${{ vars.AI_DONORS_BUDGET_USD }}
+      # The `summaries` sub-cap inside AI_BUDGET_USD (D-943); the summary steps read it.
+      AI_SUMMARY_BUDGET_USD: ${{ vars.AI_SUMMARY_BUDGET_USD }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -67,6 +69,11 @@ jobs:
       # The donor category queue after the labels, on the `donors` line (D-946). It skips with
       # no_key or donor_ai_off and leaves the queue waiting.
       - run: pnpm run pipeline ai-submit --kind donor
+      # The position summaries after the labels (PIPE-ai-summary): the due check queues the pairs
+      # whose inputs changed, top tier first; the submit reserves on the `summaries` line. Without
+      # the key or the sub-cap the submit logs ai.skipped and the job passes.
+      - run: pnpm run pipeline summaries-due
+      - run: pnpm run pipeline ai-submit --kind summary
 
   # Every other hour of the day: only the queue's notice and calendar entries of an open filing
   # window, under the same ledger and group as the daily run (PIPE-extract-on-change).
@@ -177,3 +184,30 @@ jobs:
       - run: pnpm run pipeline spike-labels --part "$PART"
         env:
           PART: ${{ inputs.part }}
+
+  # The position summary measurement's sample, by dispatch only (PIPE-ai-summary, D-943). Its
+  # report writes the tiers file and the pricing records into the repository, so it runs by hand.
+  summary-measure:
+    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'summary-measure'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 60
+    concurrency:
+      group: pipeline-ai
+      cancel-in-progress: false
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      AI_BUDGET_USD: ${{ vars.AI_BUDGET_USD }}
+      AI_LABELS_BUDGET_USD: ${{ vars.AI_LABELS_BUDGET_USD }}
+      AI_SUMMARY_BUDGET_USD: ${{ vars.AI_SUMMARY_BUDGET_USD }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline summary-measure --per-tier 40

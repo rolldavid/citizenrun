@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 09:10:26.36007+00",
+      "2025-01-14 18:16:33.030061+00",
+      "{}",
+      "ocd-vote/5fe20e94-0547-40cc-81db-81924a270ae1",
+      "",
+      "Shall the bill pass?",
+      "{passage}",
+      "2023-02-01T05:00:00+00:00",
+      "pass",
+      "ocd-bill/26b177bd-f1c5-4fd3-bdf3-689aaaaf106f",
+      null,
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "652f331d-d022-4afd-b60c-e326ecbca8e0",
+        "yes",
+        "48",
+        "ocd-vote/5fe20e94-0547-40cc-81db-81924a270ae1"
+      ],
+      [
+        "2b65e26d-a54e-4c8c-b815-1825623961fc",
+        "no",
+        "1",
+        "ocd-vote/5fe20e94-0547-40cc-81db-81924a270ae1"
+      ],
+      [
+        "68270b0d-8fde-4a43-a1ce-4e17cbeb9fcb",
+        "absent",
+        "1",
+        "ocd-vote/5fe20e94-0547-40cc-81db-81924a270ae1"
+      ],
+      [
+        "c3ce5fcf-7805-46f3-b457-df61d5603d37",
+        "abstain",
+        "0",
+        "ocd-vote/5fe20e94-0547-40cc-81db-81924a270ae1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-27 00:21:02.751247+00",
+      "2023-04-25 05:55:09.825367+00",
+      "{}",
+      "ocd-bill/26b177bd-f1c5-4fd3-bdf3-689aaaaf106f",
+      "SF 154",
+      "A bill for an act exempting hydroexcavation equipment from certain size, weight, load, and permit requirements on highways.",
+      "{bill}",
+      "{highways,\"motor vehicles\",weights}",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "2023-01-26",
+      "2023-03-22",
+      "Signed by Governor.",
+      "2023-02-09",
+      "[{\"url\": \"https://www.legis.iowa.gov/docs/publications/iactc/90.1/CH0006.pdf\", \"expires\": null, \"citation\": \"Chapter 6\", \"effective\": null, \"publication\": \"IA Acts, 2023-2024\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "82a97ffd-b53e-4c97-a1f3-5bee274f0430",
+        "Enrolled",
+        "",
+        "ocd-bill/26b177bd-f1c5-4fd3-bdf3-689aaaaf106f",
+        "{}",
+        ""
+      ],
+      [
+        "988225b7-f758-4f9b-97f6-3d228e3db70f",
+        "Introduced",
+        "",
+        "ocd-bill/26b177bd-f1c5-4fd3-bdf3-689aaaaf106f",
+        "{}",
+        ""
+      ],
+      [
+        "3c7b341b-6c97-4b98-b85c-ced1e2be58b2",
+        "Signed Enrolled Bill (PDF)",
+        "",
+        "ocd-bill/26b177bd-f1c5-4fd3-bdf3-689aaaaf106f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

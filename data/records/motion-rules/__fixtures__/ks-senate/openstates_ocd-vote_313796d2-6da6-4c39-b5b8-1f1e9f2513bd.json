@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:43:04.452451+00",
+      "2026-11-28 22:40:34.628402+00",
+      "{}",
+      "ocd-vote/313796d2-6da6-4c39-b5b8-1f1e9f2513bd",
+      "",
+      "Emergency Final Action As Amended",
+      "{passage}",
+      "2025-01-29",
+      "pass",
+      "ocd-bill/43e325c1-fdd6-4397-ac7b-4327f40f882d",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year1/senate/legislative_days/day012_20250129/vote_records/vote_16_SB63.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "211a74f8-cc8c-4829-b5e5-0364d44806bc",
+        "yes",
+        "32",
+        "ocd-vote/313796d2-6da6-4c39-b5b8-1f1e9f2513bd"
+      ],
+      [
+        "73d00055-d6c7-4f9e-8989-46cb0afe3dc6",
+        "no",
+        "8",
+        "ocd-vote/313796d2-6da6-4c39-b5b8-1f1e9f2513bd"
+      ],
+      [
+        "36c32d2f-d76d-46c5-8707-a44b15ee3a65",
+        "absent",
+        "0",
+        "ocd-vote/313796d2-6da6-4c39-b5b8-1f1e9f2513bd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-22 22:13:49.16218+00",
+      "2026-11-03 22:36:35.806075+00",
+      "{}",
+      "ocd-bill/43e325c1-fdd6-4397-ac7b-4327f40f882d",
+      "SB 63",
+      "Enacting the help not harm act, restricting use of state funds to promote gender transitioning, prohibiting healthcare providers from providing gender transition care to children whose gender identity is inconsistent with the child's sex, authorizing a civil cause of action against healthcare providers for providing such treatments, requiring professional discipline against a healthcare provider who performs such treatment, prohibiting professional liability insurance from covering damages for healthcare providers that provide gender transition treatment to children and adding violation of the act to the definition of unprofessional conduct for physicians.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2025-01-22",
+      "2025-02-18",
+      "Motion to override veto prevailed; Yea 31, Nay 9",
+      "2025-01-31",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1ea76160-f357-4750-a676-4bd711d3a307",
+        "Enrolled",
+        "",
+        "ocd-bill/43e325c1-fdd6-4397-ac7b-4327f40f882d",
+        "{}",
+        ""
+      ],
+      [
+        "e6cc47bc-e5a2-44b4-bf28-245988795b36",
+        "As Amended by Senate Committee on Public Health and Welfare",
+        "",
+        "ocd-bill/43e325c1-fdd6-4397-ac7b-4327f40f882d",
+        "{}",
+        ""
+      ],
+      [
+        "79da3899-c00c-4fb9-87be-7fdcc0548440",
+        "As Introduced",
+        "",
+        "ocd-bill/43e325c1-fdd6-4397-ac7b-4327f40f882d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

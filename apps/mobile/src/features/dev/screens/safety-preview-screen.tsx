@@ -4,7 +4,8 @@ import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { SafetyOverlays, ShareMenu, safetyFixtures } from '@/features/safety';
+import { SafetyOverlays, ShareMenu } from '@/features/safety';
+import { safetyFixtures } from '@/features/safety/fixtures';
 import type { BlockFlow, ReportFlow, ShareMenuViewModel } from '@/lib/view-models/common.types';
 // Each module itself, not the design system's index: a module that two lazy routes share moves into
 // the chunk every page loads, and the index carries every component (D-164).

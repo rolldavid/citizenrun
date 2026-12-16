@@ -1,4 +1,4 @@
-import { AI_SHARE_USD } from '@citizenrun/ai';
+import { AI_SHARE_USD, SUMMARY_BUDGET_MAX_USD } from '@citizenrun/ai';
 import { EnvError, createLogger, parseEnv } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -94,6 +94,12 @@ const PipelineEnvFields = z.object({
     .regex(/^\d{1,2}(\.\d{1,2})?$/)
     .refine((value) => Number(value) <= DONORS_BUDGET_MAX_USD)
     .optional(),
+  // D-943: the `summaries` sub-cap inside AI_BUDGET_USD, in dollars a month; only the summary kind needs it.
+  AI_SUMMARY_BUDGET_USD: z
+    .string()
+    .regex(/^\d{1,2}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= SUMMARY_BUDGET_MAX_USD)
+    .optional(),
   // D-287: the local second pass's model server on this machine; local runs only, never in CI.
   LOCAL_LLM_ENDPOINT: z
     .url({ protocol: /^https?$/ })
@@ -166,6 +172,17 @@ export const PipelineEnvSchema = PipelineEnvFields.superRefine((env, ctx) => {
       message: 'above AI_BUDGET_USD',
     });
   }
+  if (
+    env.AI_SUMMARY_BUDGET_USD !== undefined &&
+    env.AI_BUDGET_USD !== undefined &&
+    Number(env.AI_SUMMARY_BUDGET_USD) > Number(env.AI_BUDGET_USD)
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['AI_SUMMARY_BUDGET_USD'],
+      message: 'above AI_BUDGET_USD',
+    });
+  }
 });
 
 export type PipelineEnv = Readonly<{
@@ -197,6 +214,12 @@ export type PipelineEnv = Readonly<{
    * leave it out, which reads as unset.
    */
   AI_DONORS_BUDGET_USD?: number | null;
+  /**
+   * The month's `summaries` sub-cap in dollars, at most SUMMARY_BUDGET_MAX_USD (D-943); only the
+   * position summary kind and `summary-measure` need it. loadEnv always sets it, null when unset; a
+   * context built by hand may leave it out, which reads as unset.
+   */
+  AI_SUMMARY_BUDGET_USD?: number | null;
   /** True only when CI is `true` (GitHub Actions); only the fetcher reads it. */
   isCi: boolean;
   /** The local model server's OpenAI-compatible endpoint (OI-local-model); unset skips `second-pass`. */
@@ -239,7 +262,8 @@ export type PipelineEnv = Readonly<{
  * variable and never holds a value (D-416). AI_BUDGET_USD above the pipeline's share,
  * AI_LABELS_BUDGET_USD above LABELS_BUDGET_MAX_USD or above a set AI_BUDGET_USD,
  * AI_MINUTES_BUDGET_USD above MINUTES_BUDGET_MAX_USD or above a set AI_BUDGET_USD,
- * AI_DONORS_BUDGET_USD above DONORS_BUDGET_MAX_USD, and a FEC_API_KEY of DEMO_KEY fail here.
+ * AI_DONORS_BUDGET_USD above DONORS_BUDGET_MAX_USD, AI_SUMMARY_BUDGET_USD above
+ * SUMMARY_BUDGET_MAX_USD or above a set AI_BUDGET_USD, and a FEC_API_KEY of DEMO_KEY fail here.
  * `source` defaults to the process environment, read only here.
  */
 export function loadEnv(
@@ -274,6 +298,8 @@ export function loadEnv(
         : Number(parsed.AI_MINUTES_BUDGET_USD),
     AI_DONORS_BUDGET_USD:
       parsed.AI_DONORS_BUDGET_USD === undefined ? null : Number(parsed.AI_DONORS_BUDGET_USD),
+    AI_SUMMARY_BUDGET_USD:
+      parsed.AI_SUMMARY_BUDGET_USD === undefined ? null : Number(parsed.AI_SUMMARY_BUDGET_USD),
     isCi: parsed.CI === 'true',
     LOCAL_LLM_ENDPOINT: parsed.LOCAL_LLM_ENDPOINT,
     LOCAL_LLM_MODEL: parsed.LOCAL_LLM_MODEL,

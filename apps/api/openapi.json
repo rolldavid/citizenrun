@@ -8831,6 +8831,262 @@
               "subjectType",
               "subjectId"
             ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "new_registration"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "candidacyId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "candidacyId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "new_vote"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "voteDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "rollCallCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "issueIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "vote": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "measureNumber": {
+                    "type": "string"
+                  },
+                  "measureTitle": {
+                    "type": "string"
+                  },
+                  "option": {
+                    "type": "string"
+                  },
+                  "itemUrl": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "measureNumber",
+                  "measureTitle",
+                  "option",
+                  "itemUrl"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "voteDate",
+              "rollCallCount",
+              "issueIds",
+              "vote"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "new_money"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "scope": {
+                "type": "string",
+                "pattern": "^(federal|[A-Z]{2})$"
+              },
+              "cycle": {
+                "type": "integer",
+                "minimum": 1976,
+                "maximum": 2100
+              },
+              "totalReceiptsCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "asOf": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "sourceUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "scope",
+              "cycle",
+              "totalReceiptsCents",
+              "asOf",
+              "sourceUrl"
+            ]
           }
         ]
       },
@@ -9000,6 +9256,15 @@
             "required": [
               "cycle"
             ]
+          },
+          "positions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PersonPosition"
+            }
           }
         },
         "required": [
@@ -9018,7 +9283,8 @@
           "sourceUrl",
           "campaignLinks",
           "recordPointer",
-          "fundingPointer"
+          "fundingPointer",
+          "positions"
         ]
       },
       "OfficeDetail": {
@@ -9153,6 +9419,9 @@
               "null"
             ]
           },
+          "paySort": {
+            "$ref": "#/components/schemas/PaySort"
+          },
           "hoursPerWeek": {
             "type": [
               "number",
@@ -9224,6 +9493,12 @@
             ]
           },
           "opportunity": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "overall": {
             "type": [
               "integer",
               "null"
@@ -9781,13 +10056,17 @@
                       "enum": [
                         0
                       ]
+                    },
+                    "relevanceBasis": {
+                      "$ref": "#/components/schemas/RelevanceBasis"
                     }
                   },
                   "required": [
                     "issueId",
                     "starred",
                     "a",
-                    "relevance"
+                    "relevance",
+                    "relevanceBasis"
                   ]
                 }
               },
@@ -9861,9 +10140,11 @@
                     "open_seat",
                     "margin_pct",
                     "incumbent_cash",
+                    "cash_advantage",
                     "ballot_cost",
                     "deadline_pressure",
-                    "lean"
+                    "lean",
+                    "turnout"
                   ]
                 },
                 "value": {
@@ -9908,6 +10189,79 @@
                 "note"
               ]
             }
+          },
+          "rankInputs": {
+            "type": "object",
+            "properties": {
+              "payFactor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "paySort": {
+                "$ref": "#/components/schemas/PaySort"
+              },
+              "relevanceBasis": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RelevanceBasis"
+                  },
+                  {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                ]
+              },
+              "confidenceFactor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "turnout": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "rateBp": {
+                    "type": "integer"
+                  },
+                  "baseKind": {
+                    "type": "string",
+                    "enum": [
+                      "registered",
+                      "adults"
+                    ]
+                  },
+                  "measured": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "rateBp",
+                  "baseKind",
+                  "measured"
+                ]
+              },
+              "retentionOnly": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "payFactor",
+              "paySort",
+              "relevanceBasis",
+              "confidenceFactor",
+              "turnout",
+              "retentionOnly"
+            ]
           },
           "entrenched": {
             "type": [
@@ -10142,6 +10496,15 @@
                   "required": [
                     "cycle"
                   ]
+                },
+                "positions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "$ref": "#/components/schemas/PersonPosition"
+                  }
                 }
               },
               "required": [
@@ -10158,7 +10521,8 @@
                 "cashAsOf",
                 "cashSourceUrl",
                 "recordPointer",
-                "fundingPointer"
+                "fundingPointer",
+                "positions"
               ]
             }
           },
@@ -10281,6 +10645,7 @@
           "payMaxCents",
           "payMaxPeriod",
           "payMaxAnnualCents",
+          "paySort",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -10293,6 +10658,7 @@
           "impactMode",
           "impactIssueId",
           "opportunity",
+          "overall",
           "votesToWin",
           "votesLow",
           "votesHigh",
@@ -10331,6 +10697,7 @@
           "headlineIssue",
           "impactInputs",
           "easeInputs",
+          "rankInputs",
           "entrenched",
           "decidedIn",
           "lean",
@@ -10636,9 +11003,12 @@
         "type": "string",
         "enum": [
           "opportunity",
+          "overall",
           "impact",
           "ease",
           "pay",
+          "pay_term",
+          "pay_hourly",
           "deadline"
         ],
         "default": "opportunity"
@@ -10775,6 +11145,9 @@
               "null"
             ]
           },
+          "paySort": {
+            "$ref": "#/components/schemas/PaySort"
+          },
           "hoursPerWeek": {
             "type": [
               "number",
@@ -10846,6 +11219,12 @@
             ]
           },
           "opportunity": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "overall": {
             "type": [
               "integer",
               "null"
@@ -11078,6 +11457,7 @@
           "payMaxCents",
           "payMaxPeriod",
           "payMaxAnnualCents",
+          "paySort",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -11090,6 +11470,7 @@
           "impactMode",
           "impactIssueId",
           "opportunity",
+          "overall",
           "votesToWin",
           "votesLow",
           "votesHigh",
@@ -11646,6 +12027,32 @@
           null
         ]
       },
+      "PaySort": {
+        "type": "object",
+        "properties": {
+          "cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "annual",
+              "up_to",
+              null
+            ]
+          }
+        },
+        "required": [
+          "cents",
+          "basis"
+        ]
+      },
       "PersonDetail": {
         "type": "object",
         "properties": {
@@ -11955,6 +12362,15 @@
               "cycle"
             ]
           },
+          "positions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PersonPosition"
+            }
+          },
           "claimedBy": {
             "type": "null"
           },
@@ -12026,6 +12442,7 @@
           "campaignLinks",
           "record",
           "funding",
+          "positions",
           "claimedBy",
           "followerCount",
           "tools",
@@ -12358,6 +12775,141 @@
           "itemUrl"
         ]
       },
+      "PersonPosition": {
+        "type": "object",
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "topicName": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "model",
+              "template"
+            ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PositionSummary"
+          },
+          "facts": {
+            "type": "object",
+            "properties": {
+              "listedCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "latest": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "vote",
+                      "sponsored"
+                    ]
+                  },
+                  "identifier": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "option": {
+                    "$ref": "#/components/schemas/MemberVoteOption"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "itemUrl": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "identifier",
+                  "title",
+                  "option",
+                  "date",
+                  "itemUrl"
+                ]
+              },
+              "ownWords": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "quote": {
+                    "type": "string"
+                  },
+                  "sourceUrl": {
+                    "type": "string"
+                  },
+                  "sourceDomain": {
+                    "type": "string"
+                  },
+                  "pageDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "quote",
+                  "sourceUrl",
+                  "sourceDomain",
+                  "pageDate"
+                ]
+              }
+            },
+            "required": [
+              "listedCount",
+              "latest",
+              "ownWords"
+            ]
+          },
+          "basis": {
+            "type": "object",
+            "properties": {
+              "votes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bills": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "statements": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "votes",
+              "bills",
+              "statements"
+            ]
+          },
+          "recordHref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "issueId",
+          "topicName",
+          "method",
+          "summary",
+          "facts",
+          "basis",
+          "recordHref"
+        ]
+      },
       "PersonQuote": {
         "type": [
           "object",
@@ -12645,6 +13197,110 @@
           "rosterOnly",
           "retiredAt",
           "viewer"
+        ]
+      },
+      "PositionSummary": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "sentences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "cites": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "itemUrl": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "itemUrl",
+                      "label"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "text",
+                "cites"
+              ]
+            }
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  1
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  3
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  4
+                ]
+              }
+            ]
+          },
+          "modelTier": {
+            "type": "string",
+            "enum": [
+              "haiku"
+            ]
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "quotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "quote": {
+                  "type": "string"
+                },
+                "sourceUrl": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "quote",
+                "sourceUrl"
+              ]
+            }
+          }
+        },
+        "required": [
+          "sentences",
+          "tier",
+          "modelTier",
+          "generatedAt",
+          "quotes"
         ]
       },
       "PostExploreItem": {
@@ -14149,6 +14805,14 @@
         "required": [
           "token",
           "timezone"
+        ]
+      },
+      "RelevanceBasis": {
+        "type": "string",
+        "enum": [
+          "quoted",
+          "record_activity",
+          "default"
         ]
       },
       "RenderedLine": {
@@ -15714,6 +16378,9 @@
           "new_filing",
           "public_declaration",
           "claim_prompt",
+          "new_registration",
+          "new_vote",
+          "new_money",
           "deadline_reminder",
           "deadline_changed",
           "claim_decision",
@@ -16658,7 +17325,7 @@
                 "type"
               ]
             },
-            "maxItems": 16
+            "maxItems": 19
           },
           "messagePreviews": {
             "type": "boolean"
@@ -17692,7 +18359,7 @@
             "type": "string"
           },
           "positionSummary": {
-            "type": "null"
+            "$ref": "#/components/schemas/PositionSummary"
           }
         },
         "required": [

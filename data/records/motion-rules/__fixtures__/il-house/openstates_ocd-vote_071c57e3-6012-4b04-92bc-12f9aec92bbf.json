@@ -1,0 +1,156 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-09 12:18:52.282971+00",
+      "2026-11-22 07:53:24.259846+00",
+      "{}",
+      "ocd-vote/071c57e3-6012-4b04-92bc-12f9aec92bbf",
+      "",
+      "Third Reading",
+      "{}",
+      "2026-04-08",
+      "pass",
+      "ocd-bill/0e6c7739-3dff-48b4-823f-c60fbe89a4ab",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/house/10400HB4426_04082026_020000T.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8963ab30-05a8-474a-b8c3-c5b025eac633",
+        "yes",
+        "110",
+        "ocd-vote/071c57e3-6012-4b04-92bc-12f9aec92bbf"
+      ],
+      [
+        "ef98298a-76c0-4b7e-b217-53e5de93e589",
+        "no",
+        "0",
+        "ocd-vote/071c57e3-6012-4b04-92bc-12f9aec92bbf"
+      ],
+      [
+        "116fabc6-53df-4344-bcd2-c3dc0cbd1eb9",
+        "other",
+        "0",
+        "ocd-vote/071c57e3-6012-4b04-92bc-12f9aec92bbf"
+      ],
+      [
+        "326b3377-5bba-4790-9835-3a3f2e3498b6",
+        "excused",
+        "8",
+        "ocd-vote/071c57e3-6012-4b04-92bc-12f9aec92bbf"
+      ],
+      [
+        "ea56f473-c7d6-47ae-9fd4-73f1536af128",
+        "absent",
+        "0",
+        "ocd-vote/071c57e3-6012-4b04-92bc-12f9aec92bbf"
+      ],
+      [
+        "3b0c481a-7e83-4c95-8878-587ceb2b65ac",
+        "not voting",
+        "0",
+        "ocd-vote/071c57e3-6012-4b04-92bc-12f9aec92bbf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 14:40:39.716399+00",
+      "2026-10-28 07:15:03.023225+00",
+      "{}",
+      "ocd-bill/0e6c7739-3dff-48b4-823f-c60fbe89a4ab",
+      "HB 4426",
+      "MWRD-HIRING",
+      "{bill}",
+      "{}",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2026-01-14",
+      "2026-07-24",
+      "Public Act . . . . . . . . . 104-0607",
+      "2026-05-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "53310c04-01b0-4f6b-9959-91d5e2d6c210",
+        "Introduced",
+        "",
+        "ocd-bill/0e6c7739-3dff-48b4-823f-c60fbe89a4ab",
+        "{}",
+        ""
+      ],
+      [
+        "c0e24c47-f4cf-4cd1-9030-a2a29b4acbf3",
+        "Engrossed",
+        "",
+        "ocd-bill/0e6c7739-3dff-48b4-823f-c60fbe89a4ab",
+        "{}",
+        ""
+      ],
+      [
+        "46c2f36b-dafc-4748-973f-35ad7841bd49",
+        "Enrolled",
+        "",
+        "ocd-bill/0e6c7739-3dff-48b4-823f-c60fbe89a4ab",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

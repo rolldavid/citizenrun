@@ -1,0 +1,176 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 06:44:31.759918+00",
+      "2025-01-14 18:19:21.36506+00",
+      "{}",
+      "ocd-vote/7f0f6ffc-72ac-4648-b5ee-fd1bb879c88a",
+      "",
+      "Shall time certain be set at no later than 10:00 p.m. on Tuesday, July 11, 2023?",
+      "{passage}",
+      "2023-07-11T05:00:00+00:00",
+      "pass",
+      "ocd-bill/58cea4ca-bbf8-444d-8fb4-af1249b20ca3",
+      null,
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "99cbf7bf-4b5a-4eb8-9007-7b90213d718c",
+        "yes",
+        "58",
+        "ocd-vote/7f0f6ffc-72ac-4648-b5ee-fd1bb879c88a"
+      ],
+      [
+        "6cf193da-1f1a-45a8-87ca-6334b1ee6b82",
+        "no",
+        "26",
+        "ocd-vote/7f0f6ffc-72ac-4648-b5ee-fd1bb879c88a"
+      ],
+      [
+        "9c3fc2f7-d585-47d2-9546-f40a789a19cb",
+        "absent",
+        "16",
+        "ocd-vote/7f0f6ffc-72ac-4648-b5ee-fd1bb879c88a"
+      ],
+      [
+        "ab8439f9-00de-429e-9c45-596963bca096",
+        "abstain",
+        "0",
+        "ocd-vote/7f0f6ffc-72ac-4648-b5ee-fd1bb879c88a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-07-12 05:58:07.642223+00",
+      "2023-08-04 05:56:08.034222+00",
+      "{}",
+      "ocd-bill/58cea4ca-bbf8-444d-8fb4-af1249b20ca3",
+      "HF 732",
+      "A bill for an act prohibiting and requiring certain actions relating to abortion involving the detection of a fetal heartbeat, and including effective date provisions.",
+      "{bill}",
+      "{abortions,\"medical care\",pregnancy}",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "2023-07-11",
+      "2023-07-14",
+      "Signed by Governor.",
+      "2023-07-11",
+      "[{\"url\": \"https://www.legis.iowa.gov/docs/publications/iactc/90.1/CH0001.pdf\", \"expires\": null, \"citation\": \"Chapter 1\", \"effective\": null, \"publication\": \"IA Acts, 2023-2024\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7bce7947-3370-467d-a247-78bfc3c9eade",
+        "Enrolled",
+        "",
+        "ocd-bill/58cea4ca-bbf8-444d-8fb4-af1249b20ca3",
+        "{}",
+        ""
+      ],
+      [
+        "6c3c66d7-1f57-48aa-b983-ceda6b6aa95d",
+        "Introduced",
+        "",
+        "ocd-bill/58cea4ca-bbf8-444d-8fb4-af1249b20ca3",
+        "{}",
+        ""
+      ],
+      [
+        "f9a19941-25c4-41f8-ab2f-dba549fade82",
+        "Amendment H-1369",
+        "",
+        "ocd-bill/58cea4ca-bbf8-444d-8fb4-af1249b20ca3",
+        "{}",
+        ""
+      ],
+      [
+        "fb3de306-c12a-4c85-accb-dadfa95c9cc5",
+        "Amendment H-1375",
+        "",
+        "ocd-bill/58cea4ca-bbf8-444d-8fb4-af1249b20ca3",
+        "{}",
+        ""
+      ],
+      [
+        "d08e84c7-e1da-4b6c-903b-8b279f242692",
+        "Amendment H-1371",
+        "",
+        "ocd-bill/58cea4ca-bbf8-444d-8fb4-af1249b20ca3",
+        "{}",
+        ""
+      ],
+      [
+        "72a52296-1f1d-422e-8df5-df6da0d52802",
+        "Amendment H-1370",
+        "",
+        "ocd-bill/58cea4ca-bbf8-444d-8fb4-af1249b20ca3",
+        "{}",
+        ""
+      ],
+      [
+        "39d7b33f-42e1-4d1d-8a9b-17f8d68ebc93",
+        "Signed Enrolled Bill (PDF)",
+        "",
+        "ocd-bill/58cea4ca-bbf8-444d-8fb4-af1249b20ca3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

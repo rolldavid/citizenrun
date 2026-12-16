@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-15 00:26:00.823501+00",
+      "2023-03-15 00:26:00.823519+00",
+      "{}",
+      "ocd-vote/3240fdd7-4ca9-46eb-a22d-d09174b47d84",
+      "",
+      "Rules Suspended: Ayes 68 Nays 1 Abs/Excd 1, read in full as required –",
+      "{passage}",
+      "2023-03-14",
+      "pass",
+      "ocd-bill/6993bffa-e449-4ad9-b43d-06e5eb8c881d",
+      null,
+      "6eaad726-3942-45f6-863b-f2bb057fe184",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "342efd33-a199-4b81-a36c-8918cfcd3891",
+        "yes",
+        "63",
+        "ocd-vote/3240fdd7-4ca9-46eb-a22d-d09174b47d84"
+      ],
+      [
+        "75d664ac-ab99-46b0-b212-b9e51f70d91e",
+        "no",
+        "7",
+        "ocd-vote/3240fdd7-4ca9-46eb-a22d-d09174b47d84"
+      ],
+      [
+        "e4bac550-e56b-4567-b785-a3ee31be0299",
+        "absent",
+        "0",
+        "ocd-vote/3240fdd7-4ca9-46eb-a22d-d09174b47d84"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-10 02:25:16.115249+00",
+      "2023-05-09 20:29:19.345071+00",
+      "{}",
+      "ocd-bill/6993bffa-e449-4ad9-b43d-06e5eb8c881d",
+      "H 292",
+      "PROPERTY TAXES – Amends, repeals, and adds to existing law to create property tax relief by creating the School District Facilities Fund and the Homeowner Property Tax Relief Account, both of which are funded by state moneys.",
+      "{bill}",
+      "{ACCOUNTS,BONDS,\"CAMPAIGNS AND CANDIDATES\",\"CRIMINAL OFFENSES AND PROCEDURES\",EDUCATION,EDUCATION,ELECTIONS,FUNDS,FUNDS,FUNDS,HIGHWAYS,\"HOMES AND HOUSING\",\"HOMES AND HOUSING\",LEVIES,\"SCHOOLS AND SCHOOL DISTRICTS\",\"SCHOOLS AND SCHOOL DISTRICTS\",\"SECRETARY OF STATE\",\"TAX AND TAXATION, PROPERTY\",\"TAX AND TAXATION, PROPERTY\",\"TAX AND TAXATION, PROPERTY\",\"TAX AND TAXATION, SALES AND USE\",\"TAX AND TAXATION, SALES AND USE\",TRANSPORTATION,\"VETOED BILLS\",\"VOTING AND VOTERS\"}",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "6eaad726-3942-45f6-863b-f2bb057fe184",
+      "2023-03-09",
+      "2023-03-31",
+      "Delivered to Secretary of State on March 29, 2023 at 8:59 a.m.    Session Law Chapter 200    Effective: Retroactive to 01/01/2023 SECTION 10;    03/29/2023 SECTION 1-9 and 11-17",
+      "2023-03-30",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 200\", \"effective\": null, \"publication\": \"Idaho Session Laws 2023\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0f74f2de-6cbc-4639-b90c-8b57dd01a7ba",
+        "Bill Text",
+        "",
+        "ocd-bill/6993bffa-e449-4ad9-b43d-06e5eb8c881d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

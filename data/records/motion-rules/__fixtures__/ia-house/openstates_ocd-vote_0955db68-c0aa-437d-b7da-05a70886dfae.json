@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 09:08:15.250064+00",
+      "2025-01-14 18:15:59.60344+00",
+      "{}",
+      "ocd-vote/0955db68-c0aa-437d-b7da-05a70886dfae",
+      "",
+      "Shall the joint resolution be adopted and agreed to?",
+      "{passage}",
+      "2023-02-01T05:00:00+00:00",
+      "pass",
+      "ocd-bill/7f92b671-4b2c-469d-bc48-15f5cedd68d3",
+      null,
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f27c65dd-16e9-4ad8-93af-3b4316c9167e",
+        "yes",
+        "81",
+        "ocd-vote/0955db68-c0aa-437d-b7da-05a70886dfae"
+      ],
+      [
+        "753a4385-d728-4a3e-97e5-8a7752e5095c",
+        "no",
+        "18",
+        "ocd-vote/0955db68-c0aa-437d-b7da-05a70886dfae"
+      ],
+      [
+        "d4266786-ee07-42a0-b1d9-74420c6ac76f",
+        "absent",
+        "1",
+        "ocd-vote/0955db68-c0aa-437d-b7da-05a70886dfae"
+      ],
+      [
+        "899a3c6c-1b02-4bdc-ab58-3b22851454a4",
+        "abstain",
+        "0",
+        "ocd-vote/0955db68-c0aa-437d-b7da-05a70886dfae"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-26 18:20:26.868061+00",
+      "2024-07-18 06:20:05.885892+00",
+      "{}",
+      "ocd-bill/7f92b671-4b2c-469d-bc48-15f5cedd68d3",
+      "HJR 3",
+      "A joint resolution proposing an amendment to the Constitution of the State of Iowa relating to the gubernatorial line of succession.",
+      "{\"joint resolution\"}",
+      "{\"constitution of iowa\",governor,\"lieutenant governor\",\"public officers\",\"removal from office\",resolutions,resolutions-substantive}",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "2023-01-26",
+      "2023-04-26",
+      "Sent to Secretary of State.",
+      "2023-04-19",
+      "[{\"url\": \"https://www.legis.iowa.gov/docs/publications/iactc/90.1/CH0168.pdf\", \"expires\": null, \"citation\": \"Chapter 168\", \"effective\": null, \"publication\": \"IA Acts, 2023-2024\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "89a62528-eeb6-49ad-b649-9ff4a5ed3e84",
+        "Enrolled",
+        "",
+        "ocd-bill/7f92b671-4b2c-469d-bc48-15f5cedd68d3",
+        "{}",
+        ""
+      ],
+      [
+        "44fb8d78-06ff-4c0a-b9be-d5ca644f4f63",
+        "Introduced",
+        "",
+        "ocd-bill/7f92b671-4b2c-469d-bc48-15f5cedd68d3",
+        "{}",
+        ""
+      ],
+      [
+        "7f42a3e2-02ff-4a5f-af90-8b2521699316",
+        "Signed Enrolled Bill (PDF)",
+        "",
+        "ocd-bill/7f92b671-4b2c-469d-bc48-15f5cedd68d3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

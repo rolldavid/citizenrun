@@ -1,0 +1,166 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-23 21:55:55.514269+00",
+      "2024-10-15 23:01:52.44057+00",
+      "{}",
+      "ocd-vote/aa311926-15e8-40fe-a764-036e44b985e3",
+      "",
+      "H.001",
+      "{passage}",
+      "2024-03-22T06:00:00+00:00",
+      "pass",
+      "ocd-bill/be333ecd-997e-4f9c-a34c-4421abe6770b",
+      null,
+      "a5f8fb7c-1ed6-4e45-91e6-153864bda7ea",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      "https://leg.colorado.gov/content/hb24-1151vote73838a"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "af5d184a-b269-4302-87f2-0c92d1ba463b",
+        "yes",
+        "41",
+        "ocd-vote/aa311926-15e8-40fe-a764-036e44b985e3"
+      ],
+      [
+        "1c933449-2e6b-4351-b40c-07db9b4cc419",
+        "no",
+        "15",
+        "ocd-vote/aa311926-15e8-40fe-a764-036e44b985e3"
+      ],
+      [
+        "b15ee7e3-d301-4ffe-a799-804a9f67412d",
+        "excused",
+        "9",
+        "ocd-vote/aa311926-15e8-40fe-a764-036e44b985e3"
+      ],
+      [
+        "5cba3b25-819c-4170-809b-977323486985",
+        "absent",
+        "0",
+        "ocd-vote/aa311926-15e8-40fe-a764-036e44b985e3"
+      ],
+      [
+        "7ea40458-ccee-4f22-9124-7442d4d8fbe6",
+        "abstain",
+        "0",
+        "ocd-vote/aa311926-15e8-40fe-a764-036e44b985e3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-31 00:51:45.061856+00",
+      "2024-06-04 18:42:34.522959+00",
+      "{}",
+      "ocd-bill/be333ecd-997e-4f9c-a34c-4421abe6770b",
+      "HB 24-1151",
+      "Disclose Mandatory Fees in Advertisements",
+      "{bill}",
+      "{}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "a5f8fb7c-1ed6-4e45-91e6-153864bda7ea",
+      "2024-01-30T07:00:00+00:00",
+      "2024-04-16T06:00:00+00:00",
+      "Senate Committee on Business, Labor, & Technology Postpone Indefinitely",
+      "2024-03-25T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ba94e929-e37e-462e-88a9-3adf4ade41f7",
+        "Reengrossed (03/25/2024)",
+        "",
+        "ocd-bill/be333ecd-997e-4f9c-a34c-4421abe6770b",
+        "{}",
+        ""
+      ],
+      [
+        "076b85d4-38e6-4229-9f44-21192f1de621",
+        "Engrossed (03/22/2024)",
+        "",
+        "ocd-bill/be333ecd-997e-4f9c-a34c-4421abe6770b",
+        "{}",
+        ""
+      ],
+      [
+        "67e30d9d-16e9-440f-b710-05f99334661b",
+        "Introduced (01/30/2024)",
+        "",
+        "ocd-bill/be333ecd-997e-4f9c-a34c-4421abe6770b",
+        "{}",
+        ""
+      ],
+      [
+        "3d3ae88d-2fee-4a3d-a3e8-129d4b9618ce",
+        "PA1 (02/29/2024)",
+        "",
+        "ocd-bill/be333ecd-997e-4f9c-a34c-4421abe6770b",
+        "{}",
+        ""
+      ],
+      [
+        "4666af19-2296-4e98-bd87-6965d74f212b",
+        "Committee Amendment",
+        "",
+        "ocd-bill/be333ecd-997e-4f9c-a34c-4421abe6770b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

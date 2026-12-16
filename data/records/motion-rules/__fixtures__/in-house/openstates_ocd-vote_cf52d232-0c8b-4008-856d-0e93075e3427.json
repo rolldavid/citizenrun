@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-17 23:22:28.011754+00",
+      "2025-11-18 06:45:19.714544+00",
+      "{}",
+      "ocd-vote/cf52d232-0c8b-4008-856d-0e93075e3427",
+      "",
+      "HB 1457 - Barrett - 3rd Reading",
+      "{passage}",
+      "2025-02-17T15:43:30-05:00",
+      "pass",
+      "ocd-bill/8dd4672f-91c0-46d0-bf4b-e4864486e9c2",
+      null,
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "973c2de3-46ba-475d-a074-8b509df1dabd",
+        "yes",
+        "96",
+        "ocd-vote/cf52d232-0c8b-4008-856d-0e93075e3427"
+      ],
+      [
+        "7c042ce6-8b73-4a0c-8934-6b66d268e285",
+        "no",
+        "0",
+        "ocd-vote/cf52d232-0c8b-4008-856d-0e93075e3427"
+      ],
+      [
+        "58cd3cc1-0d19-4eb7-af1f-b38960d7298f",
+        "excused",
+        "3",
+        "ocd-vote/cf52d232-0c8b-4008-856d-0e93075e3427"
+      ],
+      [
+        "5d708c56-7a57-4a18-9691-f00faa245dde",
+        "not voting",
+        "1",
+        "ocd-vote/cf52d232-0c8b-4008-856d-0e93075e3427"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-14 21:00:25.325165+00",
+      "2025-11-04 06:40:18.412888+00",
+      "{}",
+      "ocd-bill/8dd4672f-91c0-46d0-bf4b-e4864486e9c2",
+      "HB 1457",
+      "Indiana department of health.",
+      "{bill}",
+      "{\"AGENCIES; Department of Health (IDOH)\",\"AGENCIES; Office of Administrative Legal Proceedings\",\"AGENCIES; Professional Licensing Agency (PLA)\",\"BOARDS, COMMISSIONS, AND COUNCILS; Generally\",\"CIVIL LAW AND PROCEDURE; Generally\",\"CORRECTIONS; Juvenile Inmates and Facilities\",\"COURTS; Municipal Courts\",\"COURTS; Supreme Court\",\"CRIMINAL LAW AND PROCEDURE; Sentencing\",\"DEATH AND DECEASED; Generally\",\"HEALTH CARE FACILITIES; Mental Health Facilities\",\"HEALTH CARE PROFESSIONALS; Advanced Practice Registered Nurses\",\"HEALTH CARE PROFESSIONALS; Doctors and Physicians\",\"HEALTH CARE PROFESSIONALS; Nurses (Excluding Advanced Practice Registered Nurses)\",\"HEALTH CARE PROFESSIONALS; Physician Assistants\",\"HEALTH; Pregnancy\",\"LAW ENFORCEMENT; Generally\"}",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "2025-01-21",
+      "2025-05-01",
+      "Public Law 171",
+      "2025-04-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3b06c283-79ba-485c-af8e-ad058ab2847e",
+        "Enrolled House Bill (H)",
+        "",
+        "ocd-bill/8dd4672f-91c0-46d0-bf4b-e4864486e9c2",
+        "{}",
+        ""
+      ],
+      [
+        "785754f6-550b-47a8-803a-27f86847af4a",
+        "House Bill (H)",
+        "",
+        "ocd-bill/8dd4672f-91c0-46d0-bf4b-e4864486e9c2",
+        "{}",
+        ""
+      ],
+      [
+        "321abc98-ae8e-4978-a464-0196a39d4da5",
+        "House Bill (S)",
+        "",
+        "ocd-bill/8dd4672f-91c0-46d0-bf4b-e4864486e9c2",
+        "{}",
+        ""
+      ],
+      [
+        "604a59cd-f63b-441a-9114-dc641fe8e7c8",
+        "Introduced House Bill (H)",
+        "",
+        "ocd-bill/8dd4672f-91c0-46d0-bf4b-e4864486e9c2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. A text is the floor action's result as the legislature's bill
+# status records it; the action itself (Committee of the Whole, third reading, final reading,
+# concurrence) is not in the text.
+body: az-senate
+version: '2026.1'
+rules:
+  - id: az-senate-committee-of-the-whole-do-pass
+    match: { question_pattern: '^do pass( amended)?$' }
+    kind: procedure
+  - id: az-senate-committee-of-the-whole-retained
+    match: { question_pattern: '^retained$' }
+    kind: procedure
+  - id: az-senate-failed-to-pass
+    match: { question_pattern: '^failed to pass$' }
+    kind: passage
+  - id: az-senate-passed
+    match: { question_pattern: '^passed$' }
+    kind: passage
+default: unknown

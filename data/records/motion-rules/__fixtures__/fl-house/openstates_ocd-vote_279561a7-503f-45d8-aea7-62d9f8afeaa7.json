@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-06 20:23:34.612257+00",
+      "2024-02-29 23:14:31.607322+00",
+      "{}",
+      "ocd-vote/279561a7-503f-45d8-aea7-62d9f8afeaa7",
+      "",
+      "Motion to Introduce",
+      "{passage}",
+      "2023-11-06T10:39:00-05:00",
+      "fail",
+      "ocd-bill/d32e0b71-7f18-4e50-9866-8b68cfca1553",
+      null,
+      "b57b8813-b7f7-4651-aed6-f02d9edde432",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "89bbdf94-f978-455f-a33e-349458de37ed",
+        "yes",
+        "29",
+        "ocd-vote/279561a7-503f-45d8-aea7-62d9f8afeaa7"
+      ],
+      [
+        "a93ceb46-eeee-410e-987a-be32a26c3183",
+        "no",
+        "76",
+        "ocd-vote/279561a7-503f-45d8-aea7-62d9f8afeaa7"
+      ],
+      [
+        "bc418c5b-e0a3-48bc-bc29-f51fe8c7f045",
+        "not voting",
+        "13",
+        "ocd-vote/279561a7-503f-45d8-aea7-62d9f8afeaa7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-11-06 20:11:09.987218+00",
+      "2024-01-10 06:11:55.023689+00",
+      "{}",
+      "ocd-bill/d32e0b71-7f18-4e50-9866-8b68cfca1553",
+      "HB 29C",
+      "Insurer Accountability",
+      "{bill}",
+      "{insurance}",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "b57b8813-b7f7-4651-aed6-f02d9edde432",
+      "2023-11-06",
+      "2023-11-09",
+      "Died, introduction refused",
+      null,
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2022/624.424\", \"expires\": null, \"citation\": \"624.424\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e4f90771-dbbe-4ff7-b220-875875c33b17",
+        "H 29C Filed",
+        "",
+        "ocd-bill/d32e0b71-7f18-4e50-9866-8b68cfca1553",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

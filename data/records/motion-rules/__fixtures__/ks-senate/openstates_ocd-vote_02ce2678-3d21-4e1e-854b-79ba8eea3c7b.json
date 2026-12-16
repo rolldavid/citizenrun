@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-17 22:43:17.792863+00",
+      "2026-11-28 22:43:26.703067+00",
+      "{}",
+      "ocd-vote/02ce2678-3d21-4e1e-854b-79ba8eea3c7b",
+      "",
+      "Final Action Amended",
+      "{passage}",
+      "2025-01-29",
+      "pass",
+      "ocd-bill/2f33d1ec-8ccc-408f-b91f-c0c9242ac90c",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year1/senate/legislative_days/day012_20250129/vote_records/vote_15_SB35.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0d80c52f-cdbf-4914-98a2-a85f576fa194",
+        "yes",
+        "38",
+        "ocd-vote/02ce2678-3d21-4e1e-854b-79ba8eea3c7b"
+      ],
+      [
+        "64a568d3-63d3-42c4-b229-d979fee27a14",
+        "no",
+        "2",
+        "ocd-vote/02ce2678-3d21-4e1e-854b-79ba8eea3c7b"
+      ],
+      [
+        "c4072661-a098-4ce9-afd9-d7b73a6c82a6",
+        "absent",
+        "0",
+        "ocd-vote/02ce2678-3d21-4e1e-854b-79ba8eea3c7b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-16 22:07:53.595929+00",
+      "2026-11-17 05:50:52.078186+00",
+      "{}",
+      "ocd-bill/2f33d1ec-8ccc-408f-b91f-c0c9242ac90c",
+      "SB 35",
+      "Discontinuing the state property tax levies for the Kansas educational building fund and the state institutions building fund and providing for financing therefor from the state general fund.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2025-01-16",
+      "2025-04-10",
+      "Enrolled and presented to Governor on Monday, March 31, 2025",
+      "2025-03-20",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fb088e80-f25d-4a24-8ec7-b8d4037b2d34",
+        "Enrolled",
+        "",
+        "ocd-bill/2f33d1ec-8ccc-408f-b91f-c0c9242ac90c",
+        "{}",
+        ""
+      ],
+      [
+        "aec808c8-efe0-4c2a-9812-12badd87298d",
+        "{As Amended by House Committee of the Whole}",
+        "",
+        "ocd-bill/2f33d1ec-8ccc-408f-b91f-c0c9242ac90c",
+        "{}",
+        ""
+      ],
+      [
+        "636a4047-4780-4d37-9532-139126e40bd8",
+        "{As Amended by Senate Committee of the Whole}",
+        "",
+        "ocd-bill/2f33d1ec-8ccc-408f-b91f-c0c9242ac90c",
+        "{}",
+        ""
+      ],
+      [
+        "c0e12878-1f16-40a0-b7e6-46783fa68804",
+        "As Amended by Senate Committee",
+        "",
+        "ocd-bill/2f33d1ec-8ccc-408f-b91f-c0c9242ac90c",
+        "{}",
+        ""
+      ],
+      [
+        "4cbe70df-8097-4918-be9f-8f7238c077fb",
+        "As Introduced",
+        "",
+        "ocd-bill/2f33d1ec-8ccc-408f-b91f-c0c9242ac90c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

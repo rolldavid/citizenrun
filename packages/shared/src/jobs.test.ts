@@ -39,9 +39,15 @@ const TIME_OF_DAY = /^\d{2}:\d{2}$/.source;
 const PATTERN_KEYS: ReadonlySet<string> = new Set([
   /^\d{8}T\d{6}Z$/.source,
   /^[a-z0-9:_-]{1,80}$/.source,
+  // A money scope of the new_money event: federal or a state's code.
+  /^(federal|[A-Z]{2})$/.source,
 ]);
 // Leaves whose pattern allows more than 64 characters, with the bound their schema keeps.
-const LONGER_BOUND: Readonly<Record<string, number>> = { 'record-notices.send.bodyKey': 80 };
+const LONGER_BOUND: Readonly<Record<string, number>> = {
+  'record-notices.send.bodyKey': 80,
+  // The body key of the new_votes event.
+  'notify.event|12.bodyKey': 80,
+};
 
 const EXCEPTIONS: ReadonlySet<string> = new Set(['ops.dead', 'ops.alert.values']);
 
@@ -892,6 +898,19 @@ describe('the filings jobs', () => {
     ).toBe(false);
   });
 
+  it('a new_registration event names the candidacy and its bundle, or no bundle', () => {
+    const event = { event: 'new_registration', candidacyId: SAMPLE_ID, bundleId: SAMPLE_ID };
+    expect(NotifyEventSchema.parse(event)).toEqual(event);
+    expect(NotifyEventSchema.safeParse({ ...event, bundleId: null }).success).toBe(true);
+    expect(NotifyEventSchema.safeParse({ ...event, officeId: SAMPLE_ID }).success).toBe(false);
+    expect(
+      NotifyEventSchema.safeParse({ event: 'new_registration', candidacyId: SAMPLE_ID }).success,
+    ).toBe(false);
+    expect(NotifyEventSchema.safeParse({ ...event, candidacyId: 'not-a-uuid' }).success).toBe(
+      false,
+    );
+  });
+
   it('the bundle order and withdrawal gate alert kinds', () => {
     for (const kind of ['bundle_blocked', 'filings_withdrawal_gate']) {
       expect(OpsAlertKindSchema.safeParse(kind).success).toBe(true);
@@ -902,6 +921,70 @@ describe('the filings jobs', () => {
         values: { bundleId: SAMPLE_ID, state: 'WA' },
       }).success,
     ).toBe(true);
+  });
+});
+
+describe('the records and money notice events', () => {
+  it('a new_votes event names its bundle and one body', () => {
+    for (const bodyKey of ['us-house', 'us-senate', 'wa-house', 'legistar:fixture-city']) {
+      const event = { event: 'new_votes', bundleId: SAMPLE_ID, bodyKey };
+      expect(NotifyEventSchema.parse(event), bodyKey).toEqual(event);
+    }
+  });
+
+  it('a new_votes event without its body key is refused', () => {
+    expect(NotifyEventSchema.safeParse({ event: 'new_votes', bundleId: SAMPLE_ID }).success).toBe(
+      false,
+    );
+    for (const bodyKey of [null, '', 'US House', 'a'.repeat(81)]) {
+      expect(
+        NotifyEventSchema.safeParse({ event: 'new_votes', bundleId: SAMPLE_ID, bodyKey }).success,
+        String(bodyKey),
+      ).toBe(false);
+    }
+    expect(NotifyEventSchema.safeParse({ event: 'new_votes', bodyKey: 'us-house' }).success).toBe(
+      false,
+    );
+    expect(
+      NotifyEventSchema.safeParse({
+        event: 'new_votes',
+        bundleId: SAMPLE_ID,
+        bodyKey: 'us-house',
+        scope: 'federal',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('a new_money event names its bundle and one scope', () => {
+    for (const scope of ['federal', 'WA', 'TX']) {
+      const event = { event: 'new_money', bundleId: SAMPLE_ID, scope };
+      expect(NotifyEventSchema.parse(event), scope).toEqual(event);
+    }
+  });
+
+  it('a new_money event without its scope is refused', () => {
+    expect(NotifyEventSchema.safeParse({ event: 'new_money', bundleId: SAMPLE_ID }).success).toBe(
+      false,
+    );
+    for (const scope of [null, '', 'wa', 'Federal', 'USA', 'state:WA']) {
+      expect(
+        NotifyEventSchema.safeParse({ event: 'new_money', bundleId: SAMPLE_ID, scope }).success,
+        String(scope),
+      ).toBe(false);
+    }
+    expect(
+      NotifyEventSchema.safeParse({
+        event: 'new_money',
+        bundleId: SAMPLE_ID,
+        scope: 'federal',
+        personIds: [SAMPLE_ID],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('the long body key bound points at the new_votes event', () => {
+    const option = NotifyEventSchema.options[12];
+    expect(option.shape.event.value).toBe('new_votes');
   });
 });
 
@@ -955,6 +1038,9 @@ describe('the notification vocabularies', () => {
       'tag',
       'public_declaration',
       'new_filing',
+      'new_registration',
+      'new_vote',
+      'new_money',
     ]);
     expect(DeadlineChangeSchema.shape.field.options).toHaveLength(11);
   });
@@ -1073,11 +1159,14 @@ describe('the notification vocabularies', () => {
       'follow',
       'post_live',
       'new_candidacy',
+      'new_registration',
       'public_declaration',
       'deadline_changed',
       'report_decided',
       'account_notice',
       'admin_alert',
+      'new_votes',
+      'new_money',
     ]);
   });
 
@@ -1097,6 +1186,9 @@ describe('the notification vocabularies', () => {
     };
     expect(NotifyPushSchema.safeParse(group).success).toBe(true);
     expect(NotifyPushSchema.safeParse({ ...group, type: 'like' }).success).toBe(true);
+    for (const type of ['new_registration', 'new_vote', 'new_money']) {
+      expect(NotifyPushSchema.safeParse({ ...group, type }).success, type).toBe(true);
+    }
     // Reposts and help offers are batched from their own milestones; a single type never is.
     for (const type of ['repost', 'help_offer', 'deadline_changed', 'admin_alert']) {
       expect(NotifyPushSchema.safeParse({ ...group, type }).success, type).toBe(false);

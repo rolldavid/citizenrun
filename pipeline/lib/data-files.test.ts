@@ -275,6 +275,7 @@ describe('the register files', () => {
       'mo-sos-results',
       'mt-results',
       'nc-enrs',
+      'nd-enr-results',
       'nd-results',
       'ne-sos-results',
       'nh-sos-results',
@@ -645,6 +646,7 @@ describe('sourceHostRules', () => {
     expect([...rules.resultsHosts].sort()).toEqual([
       'acvote.alamedacountyca.gov',
       'alamedacountyca.gov',
+      'api.resultsnd.sos.nd.gov',
       'app.enhancedvoting.com',
       'archive.sos.idaho.gov',
       'arkansas.tally-enr.com',
@@ -680,6 +682,7 @@ describe('sourceHostRules', () => {
       'results.vote.wa.gov',
       'results.voteidaho.gov',
       'results.votewa.gov',
+      'resultsnd.sos.nd.gov',
       'rigov.s3.amazonaws.com',
       's3-us-west-2.amazonaws.com',
       's3.amazonaws.com',

@@ -1,0 +1,188 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-12 06:45:39.679232+00",
+      "2026-10-20 22:49:08.383757+00",
+      "{}",
+      "ocd-vote/9689fb6c-d91e-440d-90b9-ba7e030b8beb",
+      "",
+      "Passed",
+      "{passage}",
+      "2026-06-11",
+      "pass",
+      "ocd-bill/007d1395-2af3-45f4-9953-2f4312f28662",
+      null,
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "ocd-organization/b00585a8-0bd5-4a6b-bde1-1c96400f882f",
+      "0",
+      "https://apps.azleg.gov/api/BillStatusFloorAction?billStatusId=83536&billStatusActionId=246418&includeVotes=true1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "88bd98aa-6990-4714-aa0f-03b13929421b",
+        "yes",
+        "32",
+        "ocd-vote/9689fb6c-d91e-440d-90b9-ba7e030b8beb"
+      ],
+      [
+        "2a67b2f6-a6ef-4bbf-9657-8228642d327d",
+        "no",
+        "23",
+        "ocd-vote/9689fb6c-d91e-440d-90b9-ba7e030b8beb"
+      ],
+      [
+        "cada11ab-2977-465c-8164-b4d1403a57ba",
+        "other",
+        "0",
+        "ocd-vote/9689fb6c-d91e-440d-90b9-ba7e030b8beb"
+      ],
+      [
+        "f04119c2-6bed-4d2e-bbeb-d6c334502ae6",
+        "absent",
+        "0",
+        "ocd-vote/9689fb6c-d91e-440d-90b9-ba7e030b8beb"
+      ],
+      [
+        "c978e337-a427-4d8f-abbd-a9ae25c2c7b9",
+        "excused",
+        "0",
+        "ocd-vote/9689fb6c-d91e-440d-90b9-ba7e030b8beb"
+      ],
+      [
+        "e66a858d-c7ba-4c05-bb1d-06d4845232b6",
+        "not voting",
+        "5",
+        "ocd-vote/9689fb6c-d91e-440d-90b9-ba7e030b8beb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-11-18 05:25:53.281644+00",
+      "2026-10-30 21:59:20.836175+00",
+      "{}",
+      "ocd-bill/007d1395-2af3-45f4-9953-2f4312f28662",
+      "HB 2003",
+      "driver license instruction permit; age",
+      "{bill}",
+      "{}",
+      "ocd-organization/b00585a8-0bd5-4a6b-bde1-1c96400f882f",
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "2025-11-17",
+      "2026-06-19",
+      "Vetoed by Governor",
+      "2026-06-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b2f10a0d-964e-4745-9e16-05303fd45040",
+        "Introduced Version",
+        "",
+        "ocd-bill/007d1395-2af3-45f4-9953-2f4312f28662",
+        "{}",
+        ""
+      ],
+      [
+        "40010979-70fa-4a8a-88ed-45574b4a7e3c",
+        "House Engrossed Version (02/24/2026)",
+        "",
+        "ocd-bill/007d1395-2af3-45f4-9953-2f4312f28662",
+        "{}",
+        ""
+      ],
+      [
+        "0a09f4d5-4a64-4eac-b7ae-8364c6f39eb9",
+        "Senate Engrossed Version (04/08/2026)",
+        "",
+        "ocd-bill/007d1395-2af3-45f4-9953-2f4312f28662",
+        "{}",
+        ""
+      ],
+      [
+        "d5a6a242-8101-46b2-a50b-e8435d55a6b0",
+        "Conference Engrossed Version (04/16/2026)",
+        "",
+        "ocd-bill/007d1395-2af3-45f4-9953-2f4312f28662",
+        "{}",
+        ""
+      ],
+      [
+        "d6ade38c-5bc4-4825-8422-f6987e62f7d8",
+        "Conference Committee",
+        "",
+        "ocd-bill/007d1395-2af3-45f4-9953-2f4312f28662",
+        "{}",
+        "amendment"
+      ],
+      [
+        "3f0b764e-9ce1-448e-8483-6ddf6b26b27e",
+        "HOUSE - Floor Amend to Bill - Kupper - passed",
+        "",
+        "ocd-bill/007d1395-2af3-45f4-9953-2f4312f28662",
+        "{}",
+        "amendment"
+      ],
+      [
+        "187aaa31-b25a-476c-82cd-3dd5d64370ff",
+        "SENATE - Farnsworth flr amend (ref House Engrossed Bill) adopted",
+        "",
+        "ocd-bill/007d1395-2af3-45f4-9953-2f4312f28662",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

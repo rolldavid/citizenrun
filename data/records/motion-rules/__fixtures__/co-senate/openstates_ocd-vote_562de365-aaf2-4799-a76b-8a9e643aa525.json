@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 09:59:40.352061+00",
+      "2026-10-21 09:58:08.789244+00",
+      "{}",
+      "ocd-vote/562de365-aaf2-4799-a76b-8a9e643aa525",
+      "",
+      "CONCUR",
+      "{passage}",
+      "2026-04-06",
+      "pass",
+      "ocd-bill/b291eb5a-e17a-44b4-be3a-8e97bd8bd6b6",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "38617bd3-a70f-4d6d-9810-80d5f3530b64",
+        "yes",
+        "31",
+        "ocd-vote/562de365-aaf2-4799-a76b-8a9e643aa525"
+      ],
+      [
+        "3d6c1f59-618a-4093-bb39-10ab14b43890",
+        "no",
+        "4",
+        "ocd-vote/562de365-aaf2-4799-a76b-8a9e643aa525"
+      ],
+      [
+        "2628b493-d78a-401f-96cb-b9ea3509ca6e",
+        "other",
+        "0",
+        "ocd-vote/562de365-aaf2-4799-a76b-8a9e643aa525"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 00:48:59.568672+00",
+      "2026-08-06 18:11:31.678146+00",
+      "{}",
+      "ocd-bill/b291eb5a-e17a-44b4-be3a-8e97bd8bd6b6",
+      "SB 9",
+      "Charitable Organization State Sales & Use Tax",
+      "{bill}",
+      "{\"Fiscal Policy & Taxes\"}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-14",
+      "2026-04-20",
+      "Governor Signed",
+      "2026-04-07",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/SB26-009/53/download\", \"expires\": null, \"citation\": \"Chapter: 53 Charitable Org State Sales & Use Tax\", \"effective\": \"2026-08-12\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5d29afb0-17af-4f71-876f-7ed06db517d5",
+        "Signed Act",
+        "2026-04-21",
+        "ocd-bill/b291eb5a-e17a-44b4-be3a-8e97bd8bd6b6",
+        "{}",
+        ""
+      ],
+      [
+        "64ca033f-9f1f-4fe7-9afc-05fc4f15bb75",
+        "Final Act",
+        "2026-04-06",
+        "ocd-bill/b291eb5a-e17a-44b4-be3a-8e97bd8bd6b6",
+        "{}",
+        ""
+      ],
+      [
+        "8f35c46d-36d5-4085-a421-99173ac39477",
+        "Rerevised",
+        "2026-04-02",
+        "ocd-bill/b291eb5a-e17a-44b4-be3a-8e97bd8bd6b6",
+        "{}",
+        ""
+      ],
+      [
+        "2a2c081b-837d-4693-9845-cdf786cdc4d4",
+        "Revised",
+        "2026-03-31",
+        "ocd-bill/b291eb5a-e17a-44b4-be3a-8e97bd8bd6b6",
+        "{}",
+        ""
+      ],
+      [
+        "526176ca-43f2-4c22-bdfc-6b92b88edd46",
+        "Reengrossed",
+        "2026-02-10",
+        "ocd-bill/b291eb5a-e17a-44b4-be3a-8e97bd8bd6b6",
+        "{}",
+        ""
+      ],
+      [
+        "a3595aa8-5161-4973-a1c6-2749f20eafec",
+        "Engrossed",
+        "2026-02-09",
+        "ocd-bill/b291eb5a-e17a-44b4-be3a-8e97bd8bd6b6",
+        "{}",
+        ""
+      ],
+      [
+        "114818ab-20a5-4fda-ad1d-a4777a0463f6",
+        "Introduced",
+        "2026-01-14",
+        "ocd-bill/b291eb5a-e17a-44b4-be3a-8e97bd8bd6b6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
