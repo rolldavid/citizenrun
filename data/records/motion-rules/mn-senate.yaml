@@ -1,0 +1,64 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes each Senate roll call with a short line of
+# the action the Senate Journal records: "Third reading Passed" (or "Passed as amended") for a
+# bill's final passage; "Third Reading Repassed" or "Bill repassed" for the repassage after the
+# Senate adopts a conference committee's report or concurs in the House's amendments; "Adopted"
+# for a resolution; "Laid on table" when the measure itself is laid on the table; "Withdrawn" and
+# "Motion did not prevail to ..." for motions to withdraw a bill from committee or re-refer it.
+# The Senate Journal shows that adopting a conference committee report is a motion followed by a
+# separate roll call on the bill's repassage, which is the Senate's final action, so that motion,
+# and a motion to reject the report, are procedure.
+body: mn-senate
+version: '2026.1'
+rules:
+  - id: mn-senate-amendment
+    match: { question_pattern: '^(reconsidered an amendment|special order: amended)$' }
+    kind: amendment
+  - id: mn-senate-measure-laid-on-table
+    match: { question_pattern: '^laid on table$' }
+    kind: killing
+  - id: mn-senate-taken-from-table
+    match:
+      { question_pattern: '^(taken from table|motion did not prevail to take from the table)$' }
+    kind: procedure
+  - id: mn-senate-withdraw-or-re-refer
+    match:
+      {
+        question_pattern: '^(withdrawn( and re-referred to .+)?|motions? did not prevail to (withdraw|strike from general orders|re-refer)\b.*)$',
+      }
+    kind: procedure
+  - id: mn-senate-committee-report-motion
+    match: { question_pattern: '^motion did not prevail to adopt committee report$' }
+    kind: procedure
+  - id: mn-senate-reconsider-third-reading
+    match: { question_pattern: '^motion did not prevail to reconsider third reading$' }
+    kind: procedure
+  - id: mn-senate-urgency-rules-suspension
+    match:
+      {
+        question_pattern: '^motion did not prevail for urgency, rules suspension, pursuant to rule [0-9.]+$',
+      }
+    kind: procedure
+  - id: mn-senate-conference-report-motion
+    match:
+      {
+        question_pattern: '^(senate adopted cc report and repassed bill|motion to reject cc report, did not prevail)$',
+      }
+    kind: procedure
+  - id: mn-senate-repassage
+    match:
+      {
+        question_pattern: '^(third reading repassed|bill repassed|senate concurred and repassed bill)$',
+      }
+    kind: passage
+  - id: mn-senate-third-reading-passed
+    match: { question_pattern: '^third reading passed( as amended)?$' }
+    kind: passage
+  - id: mn-senate-resolution-adopted
+    match:
+      {
+        question_pattern: '^adopted( as amended)?$',
+        measure_types: [resolution, concurrent_resolution],
+      }
+    kind: passage
+default: unknown

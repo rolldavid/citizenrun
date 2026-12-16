@@ -1004,13 +1004,21 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.house.mn.gov/cco/cco.asp
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [www.revisor.mn.gov, www.house.mn.gov, www.senate.mn, www.leg.mn.gov]
+  official_hosts:
+    [
+      www.revisor.mn.gov,
+      www.house.mn.gov,
+      www.senate.mn,
+      www.leg.mn.gov,
+      www.house.leg.state.mn.us,
+      www.mnsenate.gov,
+    ]
   sort: 1910
 - key: mn-senate
   name: Minnesota Senate
@@ -1022,13 +1030,21 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.mnsenate.gov/departments/secretary/index.html
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [www.revisor.mn.gov, www.house.mn.gov, www.senate.mn, www.leg.mn.gov]
+  official_hosts:
+    [
+      www.revisor.mn.gov,
+      www.house.mn.gov,
+      www.senate.mn,
+      www.leg.mn.gov,
+      www.house.leg.state.mn.us,
+      www.mnsenate.gov,
+    ]
   sort: 1920
 - key: mo-house
   name: Missouri House of Representatives

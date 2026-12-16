@@ -1,0 +1,86 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes each House roll call with the short motion
+# line of the House's vote record: "Passage" or "Passage, as amended" for a bill's final passage on
+# its third reading; "Repassage, as amended by the Senate" (or "CONCURRENCE AND REPASSAGE") for
+# the repassage after the House concurs in the Senate's amendments; "Repassage, as amended by
+# Conference" for the repassage after a conference committee's report is adopted; "Amendment" or
+# "Amendment to <member> Amendment" for an amendment; "<member> motion <motion>" for a motion. The
+# House Journal shows that adopting a conference committee report, or concurring in the Senate's
+# amendments, is a motion followed by a separate roll call on the bill's repassage, which is the
+# House's final action, so those motions are procedure. A bare "Adoption" is the adoption of a
+# standing committee's report on a bill. "Lay on the Table" is written alike whether the bill or
+# a pending motion is laid on the table: the texts whose journal entry lays the bill itself on the
+# table are named exactly.
+body: mn-house
+version: '2026.1'
+rules:
+  - id: mn-house-reconsider-amendment-adoption
+    match: { question: 'Schultz motion RECONSIDERATION' }
+    kind: amendment
+  - id: mn-house-amendment
+    match: { question_pattern: '^"?((first|second) portion )?amendment\b.*$' }
+    kind: amendment
+  - id: mn-house-bill-laid-on-table
+    match:
+      {
+        question_pattern: '^(Kresha motion - |Long motion |Demuth motion |Engen motion )Lay on the Table$',
+      }
+    kind: killing
+  - id: mn-house-lay-on-table
+    match: { question_pattern: '^.*\b(lay on the table|be laid on the table)$' }
+    kind: procedure
+  - id: mn-house-take-from-table
+    match: { question_pattern: '^.*\btake from the table$' }
+    kind: procedure
+  - id: mn-house-reconsider
+    match: { question_pattern: '^.*\b(motion to reconsider|reconsideration)( adoption)?$' }
+    kind: procedure
+  - id: mn-house-refuse-to-adopt-or-concur
+    match: { question_pattern: '^.*\brefuse (to adopt|adoption|to concur)$' }
+    kind: procedure
+  - id: mn-house-conference-report-adoption
+    match: { question_pattern: '^[A-Z][^"]* motion( -)? adoption$' }
+    kind: procedure
+  - id: mn-house-motion-to-concur
+    match: { question_pattern: '^([A-Z][a-z]+ )?motion to concur$' }
+    kind: procedure
+  - id: mn-house-committee-report-adoption
+    match: { question_pattern: '^(adoption|adoption of the report)$' }
+    kind: procedure
+  - id: mn-house-appeal-ruling-of-chair
+    match:
+      {
+        question_pattern: '^"?(appeal of the speaker|appeal the ruling of the speaker|(appeal ruling )?shall the decision of (the )?speaker( pro tempore [A-Z][a-z]+)? stand as the judgment of the house\??|is it the judgment of the house that the .+ point of order is well taken\?)"?$',
+      }
+    kind: procedure
+  - id: mn-house-suspension-of-rules
+    match: { question_pattern: '^.*\bsuspension of rules$' }
+    kind: procedure
+  - id: mn-house-re-referral-or-recall
+    match:
+      {
+        question_pattern: '^.*(re-referral|recall and re-refer|recall and place on general register)$',
+      }
+    kind: procedure
+  - id: mn-house-calendar-for-the-day
+    match:
+      {
+        question_pattern: '^for (the day h\.f\. [0-9]+|[a-z]+ [0-9]+, [0-9]{4} s\.f\. [0-9]+|calendar for the day for [a-z]+, [a-z]+ [0-9]+, [0-9]{4})$',
+      }
+    kind: procedure
+  - id: mn-house-urgency-recess-or-hours
+    match: { question_pattern: '^.*\b(declare an urgency|motion to recess|meet past midnight)$' }
+    kind: procedure
+  - id: mn-house-call-of-the-house
+    match: { question_pattern: '^call of the house$' }
+    kind: procedure
+  - id: mn-house-repassage
+    match:
+      {
+        question_pattern: '^(concurrence and )?repassage, as amended by (the )?(senate|conference),?$',
+      }
+    kind: passage
+  - id: mn-house-final-passage
+    match: { question_pattern: '^passage(, ?as amended( by the senate)?)?$' }
+    kind: passage
+default: unknown
