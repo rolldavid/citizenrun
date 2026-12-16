@@ -1,0 +1,970 @@
+[
+ {
+  "key": "census:108975",
+  "kind": "special_district",
+  "name": "New Hampton Village Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108976",
+  "kind": "special_district",
+  "name": "Lochmere Village Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108977",
+  "kind": "special_district",
+  "name": "Kearsarge Lighting Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108979",
+  "kind": "special_district",
+  "name": "Carroll County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108981",
+  "kind": "special_district",
+  "name": "Walpole Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108982",
+  "kind": "special_district",
+  "name": "Colebrook Village Fire Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108983",
+  "kind": "special_district",
+  "name": "Bethlehem Village Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108985",
+  "kind": "special_district",
+  "name": "Mountain Lakes Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108988",
+  "kind": "special_district",
+  "name": "Warner Village Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108989",
+  "kind": "special_district",
+  "name": "Epsom Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108990",
+  "kind": "special_district",
+  "name": "Jenness Beach Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108991",
+  "kind": "special_district",
+  "name": "Cobbetts Pond Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108993",
+  "kind": "special_district",
+  "name": "Sunrise Lake Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108994",
+  "kind": "special_district",
+  "name": "Eastman Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:108995",
+  "kind": "special_district",
+  "name": "Jackson Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130768",
+  "kind": "special_district",
+  "name": "Sunray Shores Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130769",
+  "kind": "special_district",
+  "name": "Center Harbor-moultonboro Bay District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130770",
+  "kind": "special_district",
+  "name": "Freedom Village Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130775",
+  "kind": "special_district",
+  "name": "Lower Bartlett Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130776",
+  "kind": "special_district",
+  "name": "Spofford Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130778",
+  "kind": "special_district",
+  "name": "Perry Lane Lighting District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130779",
+  "kind": "special_district",
+  "name": "Cheshire County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130780",
+  "kind": "special_district",
+  "name": "Keene Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130781",
+  "kind": "special_district",
+  "name": "Northumberland Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130782",
+  "kind": "special_district",
+  "name": "Campton Village Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130784",
+  "kind": "special_district",
+  "name": "Hanover Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130785",
+  "kind": "special_district",
+  "name": "Lebanon Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130786",
+  "kind": "special_district",
+  "name": "Nashua Housing and Redevelopment Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130788",
+  "kind": "special_district",
+  "name": "Central Hooksett Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130789",
+  "kind": "special_district",
+  "name": "Penacook Boscawen Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130790",
+  "kind": "special_district",
+  "name": "Hardy Road Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130791",
+  "kind": "special_district",
+  "name": "Andover Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130793",
+  "kind": "special_district",
+  "name": "Rye Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130794",
+  "kind": "special_district",
+  "name": "Northwood Ridge Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130796",
+  "kind": "special_district",
+  "name": "Copple Crown Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130798",
+  "kind": "special_district",
+  "name": "Claremont Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:130799",
+  "kind": "special_district",
+  "name": "Newfields Village Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:139265",
+  "kind": "special_district",
+  "name": "North Haverhill Water and Light District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "96 - FIRE PROTECTION AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:139276",
+  "kind": "special_district",
+  "name": "Rollinsford Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152168",
+  "kind": "special_district",
+  "name": "Tilton Northfield Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152171",
+  "kind": "special_district",
+  "name": "Belknap County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152173",
+  "kind": "special_district",
+  "name": "Center Ossipee Fire Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152174",
+  "kind": "special_district",
+  "name": "North Conway Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152175",
+  "kind": "special_district",
+  "name": "Ossipee Corner Light and Power Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152176",
+  "kind": "special_district",
+  "name": "West Ossipee Fire Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152181",
+  "kind": "special_district",
+  "name": "Eidelweiss Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152184",
+  "kind": "special_district",
+  "name": "North Swanzey Water and Fire Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "96 - FIRE PROTECTION AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152185",
+  "kind": "special_district",
+  "name": "North Walpole Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "96 - FIRE PROTECTION AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152190",
+  "kind": "special_district",
+  "name": "Granite Lake Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152194",
+  "kind": "special_district",
+  "name": "Coos County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152195",
+  "kind": "special_district",
+  "name": "West Stewartstown Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152196",
+  "kind": "special_district",
+  "name": "Berlin Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152197",
+  "kind": "special_district",
+  "name": "Haverhill Corner Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152198",
+  "kind": "special_district",
+  "name": "Woodsville Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152201",
+  "kind": "special_district",
+  "name": "Pemi-baker Solid Waste District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152205",
+  "kind": "special_district",
+  "name": "Grafton County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152206",
+  "kind": "special_district",
+  "name": "Waterville Estates Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152207",
+  "kind": "special_district",
+  "name": "Bridgewater-hebron Solid Waste Management District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152208",
+  "kind": "special_district",
+  "name": "Goffstown Village Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152209",
+  "kind": "special_district",
+  "name": "Manchester Housing and Redevelopment Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152210",
+  "kind": "special_district",
+  "name": "Merrimack Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152215",
+  "kind": "special_district",
+  "name": "Emerald Lake Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152216",
+  "kind": "special_district",
+  "name": "Grasmere Village Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152217",
+  "kind": "special_district",
+  "name": "Andover Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152218",
+  "kind": "special_district",
+  "name": "East Andover Fire Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152219",
+  "kind": "special_district",
+  "name": "Hooksett Village Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152220",
+  "kind": "special_district",
+  "name": "Hopkinton Village Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152221",
+  "kind": "special_district",
+  "name": "New London Springfield Water System Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152222",
+  "kind": "special_district",
+  "name": "B C E P Solid Waste District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152224",
+  "kind": "special_district",
+  "name": "Merrimack County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152226",
+  "kind": "special_district",
+  "name": "Concord Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152227",
+  "kind": "special_district",
+  "name": "Hampton Beach Village Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152228",
+  "kind": "special_district",
+  "name": "Little Boars Head District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152229",
+  "kind": "special_district",
+  "name": "Rye Beach Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152230",
+  "kind": "special_district",
+  "name": "Seabrook Beach Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152233",
+  "kind": "special_district",
+  "name": "Londonderry Housing and Redevelopment Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152234",
+  "kind": "special_district",
+  "name": "Seabrook Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152235",
+  "kind": "special_district",
+  "name": "Portsmouth Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152237",
+  "kind": "special_district",
+  "name": "Newmarket Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152238",
+  "kind": "special_district",
+  "name": "Dover Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152239",
+  "kind": "special_district",
+  "name": "Cooperative Alliance for Seacoast Transportation",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152240",
+  "kind": "special_district",
+  "name": "Swains Lake Village Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152242",
+  "kind": "special_district",
+  "name": "Stafford County Soil Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152243",
+  "kind": "special_district",
+  "name": "Somersworth Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152244",
+  "kind": "special_district",
+  "name": "Rochester Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152246",
+  "kind": "special_district",
+  "name": "Highland Haven Special District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152247",
+  "kind": "special_district",
+  "name": "Sullivan County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152248",
+  "kind": "special_district",
+  "name": "Plainfield Village Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152249",
+  "kind": "special_district",
+  "name": "Pillsbury Lake Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152250",
+  "kind": "special_district",
+  "name": "Plymouth Village Water and Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:152251",
+  "kind": "special_district",
+  "name": "Meriden Village Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:186523",
+  "kind": "special_district",
+  "name": "Laconia Housing and Redevelopment Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:186524",
+  "kind": "special_district",
+  "name": "South Main Street Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:186525",
+  "kind": "special_district",
+  "name": "Contoocook Village Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:186526",
+  "kind": "special_district",
+  "name": "Exeter Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:190886",
+  "kind": "special_district",
+  "name": "Sanbornville Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:190887",
+  "kind": "special_district",
+  "name": "Center Conway Fire Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:190888",
+  "kind": "special_district",
+  "name": "Lancaster Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:190890",
+  "kind": "special_district",
+  "name": "Milton Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192759",
+  "kind": "special_district",
+  "name": "Greenville Estates Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192760",
+  "kind": "special_district",
+  "name": "Sawyer Lake Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202156",
+  "kind": "special_district",
+  "name": "Androscoggin Valley Regional Refuse Disposal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202157",
+  "kind": "special_district",
+  "name": "Hillsborough County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202158",
+  "kind": "special_district",
+  "name": "Derry Housing and Redevelopment Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:204925",
+  "kind": "special_district",
+  "name": "Gunstock Acres Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:204926",
+  "kind": "special_district",
+  "name": "Rockingham County Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:204927",
+  "kind": "special_district",
+  "name": "Salem Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:206833",
+  "kind": "special_district",
+  "name": "Bartlett Village Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:215663",
+  "kind": "special_district",
+  "name": "Southeast Regional Refuse Disposal District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:216975",
+  "kind": "special_district",
+  "name": "Orford Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:216978",
+  "kind": "special_district",
+  "name": "Bridgewater-hebron Village Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:216980",
+  "kind": "special_district",
+  "name": "Chesterfield Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:216983",
+  "kind": "special_district",
+  "name": "Fitzwilliam Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:216991",
+  "kind": "special_district",
+  "name": "Highlands Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:216992",
+  "kind": "special_district",
+  "name": "Ashuelot Pond Dam Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:217016",
+  "kind": "special_district",
+  "name": "Tilton Northfield Water Precinct",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:217017",
+  "kind": "special_district",
+  "name": "Lake Todd Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "63 - FLOOD CONTROL",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221008",
+  "kind": "special_district",
+  "name": "Northfield Sewer District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:221659",
+  "kind": "special_district",
+  "name": "Breezy Gale Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "44 - HIGHWAYS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:225407",
+  "kind": "special_district",
+  "name": "Greater Derry-salem Cooperative Alliance for Regional Transporta",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:239789",
+  "kind": "special_district",
+  "name": "Moeckel Pond Village District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "POPULATION": null
+ }
+]
