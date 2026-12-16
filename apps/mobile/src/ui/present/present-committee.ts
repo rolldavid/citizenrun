@@ -1,7 +1,9 @@
 import { formatMoney, formatNumber } from '@citizenrun/shared';
-import type { CommitteeDetail } from '@citizenrun/shared';
+import type { CommitteeDetail, TopicMoneyList } from '@citizenrun/shared';
 import { ROW_FLOOR_CENTS, cycleLabel } from '@citizenrun/shared/funding';
+import type { RenderedLine } from '@citizenrun/shared/record';
 
+import type { BasisSheetProps } from '@/ui/components/basis-sheet';
 import type { CommitteeFactsProps } from '@/ui/components/committee-facts';
 import type { CommitteeHeaderProps } from '@/ui/components/committee-header';
 import type { CommitteeTotalsProps } from '@/ui/components/committee-totals';
@@ -335,5 +337,115 @@ export function presentCommittee(
       empty: detail.changes.length === 0 ? t('funding:ui.committee.noChanges') : null,
     },
     dropped,
+  };
+}
+
+/** One topic list a committee is on, as its entry on the committee's page. */
+export type CommitteeTopicEntry = {
+  /** The topic's neutral name. */
+  topic: string;
+  /** The topic's list on the page that says how things are counted. */
+  href: string;
+  /** Why the committee is on the list, as the sentence sent; null for a held placement, and for a line this build has no words for. */
+  basis: string | null;
+  /** The line of a held placement, which stands in the entry's place. */
+  underReview: string | null;
+  report: ReportControl;
+  testIDs: { row: string; link: string; report: string };
+};
+
+type CommitteeTopic = CommitteeDetail['topics'][number];
+
+/** The ids of the topic entries; each adds its place in the list, from 0. */
+const TOPIC_IDS = {
+  row: 'committee.topic',
+  link: 'committee.topic-link',
+  report: 'committee.topic-report',
+} as const;
+
+/** The one line of a held placement: its field is sent, and this is its sentence. */
+const UNDER_REVIEW: RenderedLine = { template: 'money.under_review', values: {} };
+
+/**
+ * The topic lists a committee is on, in the order sent: each topic's neutral name with the way to
+ * its list, the basis as the sentence sent, and the report control. A held placement carries only
+ * its "Under review" line: no basis and no control of it is passed on. Null for a committee on no
+ * list, which then says nothing about topics. No entry names a person, because the shape holds none.
+ */
+export function presentCommitteeTopics(
+  topics: CommitteeDetail['topics'],
+  t: FundingT,
+  bind: {
+    topicListHref: (issueId: string) => string;
+    topicReport: (topic: CommitteeTopic) => ReportControl;
+  },
+): { title: string; entries: CommitteeTopicEntry[]; dropped: number } | null {
+  if (topics.length === 0) {
+    return null;
+  }
+  let dropped = 0;
+  const entries = topics.map((topic, index): CommitteeTopicEntry => {
+    const place = String(index);
+    const testIDs = {
+      row: `${TOPIC_IDS.row}-${place}`,
+      link: `${TOPIC_IDS.link}-${place}`,
+      report: `${TOPIC_IDS.report}-${place}`,
+    };
+    const href = bind.topicListHref(topic.issueId);
+    if (topic.underReview) {
+      return {
+        topic: topic.topicName,
+        href,
+        basis: null,
+        underReview: presentLine(UNDER_REVIEW, t),
+        report: null,
+        testIDs,
+      };
+    }
+    const basis = presentLine(topic.line, t);
+    if (basis === null) {
+      dropped += 1;
+    }
+    return {
+      topic: topic.topicName,
+      href,
+      basis,
+      underReview: null,
+      report: bind.topicReport(topic),
+      testIDs,
+    };
+  });
+  return { title: t('funding:ui.committee.topics'), entries, dropped };
+}
+
+/**
+ * The basis sheet of one committee of a topic's list: the committee's name over the topic's, the
+ * basis as the sentence sent, the day it was reviewed, the committee's page and the report control.
+ * A held placement carries its "Under review" line and nothing of its basis or its review.
+ */
+export function presentBasisSheet(
+  item: TopicMoneyList['items'][number],
+  topicName: string,
+  t: FundingT,
+  ctx: PresentCtx,
+  bind: {
+    committeeHref: (fecId: string) => string;
+    report: ReportControl;
+    onClose: () => void;
+    testID: string;
+  },
+): BasisSheetProps {
+  const held = item.underReview;
+  return {
+    open: true,
+    onClose: bind.onClose,
+    title: item.name,
+    topic: topicName,
+    basis: held ? null : presentLine(item.line, t),
+    underReview: held ? presentLine(UNDER_REVIEW, t) : null,
+    reviewedOn: held ? null : t('funding:ui.basis.reviewed', { date: item.reviewedOn }),
+    committee: { label: item.name, href: bind.committeeHref(item.fecId) },
+    report: bind.report,
+    testID: bind.testID,
   };
 }

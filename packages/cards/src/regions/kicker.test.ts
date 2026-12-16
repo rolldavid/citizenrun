@@ -1,10 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { G, Rect } from '@citizenrun/cards/primitives';
+import { RUN_AGAINST_FIXTURES } from '../__fixtures__/office.fixtures.ts';
 import { CANVAS, glowClear } from '../canvas.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import { kickerGlowProblems } from './fit.ts';
 import { IssueTile, KickerRegion, layoutKicker } from './kicker.tsx';
-import { COLORS, LABEL } from './testing/support.ts';
+import { COLORS, LABEL, modelOf } from './testing/support.ts';
 import { draw, lineWith, linesOf, walk } from './testing/tree.ts';
 
 beforeAll(() => {
@@ -154,5 +155,43 @@ describe('the kicker', () => {
     expect(long.label.cut).toBe(true);
     expect(long.label.text.endsWith('…')).toBe(true);
     expect(long.label.width).toBeLessThanOrEqual(CANVAS.measure);
+  });
+
+  it('a long run for label is cut at the margin', () => {
+    const kicker = modelOf(RUN_AGAINST_FIXTURES.runForLongTitle).top.kicker;
+    expect(kicker.issueId).toBe('property-taxes');
+    const widthOf = (text: string): number =>
+      measureText(text, { face: 'label', size: CANVAS.type.small, tracking: CANVAS.track.caps });
+
+    // Behind its tile: one line from where the label starts to the right margin.
+    const tiled = draw(KickerRegion({ model: kicker, colors: COLORS, ground: 'paper' }));
+    const lines = linesOf(tiled);
+    expect(lines).toHaveLength(1);
+    const [line] = lines;
+    const text = line?.text ?? '';
+    const x = Number(line?.props.x);
+    expect(x).toBe(148);
+    expect(line?.props).toMatchObject({ y: 108, ...LABEL, fontSize: 40, fill: 'c-brand-text' });
+    expect(text.startsWith('RUN FOR FIXTURE REGIONAL WATER')).toBe(true);
+    expect(text.endsWith('…')).toBe(true);
+    expect(widthOf(text)).toBeLessThanOrEqual(CANVAS.width - CANVAS.margin - x);
+    // The tile still leads it, in the issue's tint.
+    expect(tiled[0]?.props).toMatchObject({ x: 66, width: 64, fill: 'c-issue-tint' });
+
+    // With no tile the label starts at the margin and has the whole measure.
+    const alone = layoutKicker({ ...kicker, issueId: null }, false).label;
+    expect(alone.x).toBe(CANVAS.margin);
+    expect(alone.cut).toBe(true);
+    expect(alone.text.endsWith('…')).toBe(true);
+    expect(widthOf(alone.text)).toBeLessThanOrEqual(CANVAS.width - CANVAS.margin - CANVAS.margin);
+    expect(alone.text.length).toBeGreaterThan(text.length);
+
+    // A title that fits is drawn whole, in capitals.
+    const short = modelOf(RUN_AGAINST_FIXTURES.runForNoHolder).top.kicker;
+    expect(layoutKicker(short, true).label).toMatchObject({
+      text: 'RUN FOR COUNTY TREASURER',
+      x: 148,
+      cut: false,
+    });
   });
 });

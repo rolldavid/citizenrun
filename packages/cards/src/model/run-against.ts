@@ -12,6 +12,7 @@ import {
   officeTitleText,
   placeAltText,
   placeText,
+  runForKicker,
 } from './office-text.ts';
 import type { BigNumberModel, FactModel, OfficeTopModel, SourceLines } from './region-models.ts';
 
@@ -56,7 +57,8 @@ export function buildRunAgainstModel(
   const { big, facts } = officeFigures(office, t, ctx);
   return {
     top: {
-      kicker: kickerModel(office, t),
+      // With no holder shown and no open seat, the kicker asks for the office itself (PC12D-25).
+      kicker: runForKicker(data, t) ?? kickerModel(office, t),
       title: officeTitleText(office, t),
       place: placeText(office, t),
       electionLine: electionLineText(office, t, ctx),

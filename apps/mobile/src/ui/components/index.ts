@@ -167,5 +167,6 @@ export * from './record-coverage';
 export * from './topic-money-line';
 export * from './reply-editor';
 export * from './record-pointer';
+export * from './basis-sheet';
 export { ICONS, ICON_NAMES } from '@/ui/icons';
 export type { IconName } from '@/ui/icons';

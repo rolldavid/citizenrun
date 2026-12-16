@@ -571,7 +571,7 @@ describe('plain canvas markup', () => {
     );
   }
 
-  it('covers the hello card and the six office fixtures', () => {
+  it('covers the hello card and the twelve office fixtures', () => {
     expect(CARD_FIXTURES.map((fixture) => fixture.name)).toEqual([
       'hello',
       'run-against known',
@@ -580,6 +580,12 @@ describe('plain canvas markup', () => {
       'run-against lowConfidence',
       'run-against longTitle',
       'run-against titleNotDrawable',
+      'run-against runForNoHolder',
+      'run-against runForLongTitle',
+      'run-against runForNoIssue',
+      'run-against runForTitleNotDrawable',
+      'run-against runForAmpersand',
+      'run-against openSeatKeepsIssueKicker',
     ]);
   });
 

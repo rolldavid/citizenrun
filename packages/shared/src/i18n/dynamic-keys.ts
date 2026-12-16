@@ -163,5 +163,9 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   ...family('method', 'statusName', method.statusName, ENUMERATED),
   ...family('method', 'statusMeaning', method.statusMeaning, ENUMERATED),
   ...family('method', 'statusShown', method.statusShown, ENUMERATED),
+  { key: 'method:coverage.republican', reason: ENUMERATED },
+  { key: 'method:coverage.democratic', reason: ENUMERATED },
+  { key: 'method:coverage.both', reason: ENUMERATED },
+  { key: 'method:coverage.neither', reason: ENUMERATED },
   ...FEED_REASON_LABEL_KEYS.map((key) => ({ key, reason: FEED_REASON_LABEL })),
 ];
