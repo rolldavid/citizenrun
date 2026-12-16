@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { reportFeedOriginEvent } from '@/lib/navigation';
 import type { FeedOrigin } from '@/lib/navigation';
+import { configureTestApiClient } from '@/test/api-stub';
 
-import { createFeedEventTracker } from './feed-events';
+import { createFeedEventTracker, sendBatch } from './feed-events';
 import type { AppStateName, FeedEventTracker, SendOutcome } from './feed-events';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
@@ -95,6 +96,7 @@ beforeEach(() => {
 afterEach(() => {
   tracker.stop();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe('createFeedEventTracker', () => {
@@ -258,6 +260,39 @@ describe('createFeedEventTracker', () => {
     const session = tracker.currentSessionId();
     follow(1);
     expect(tracker.currentSessionId()).toBe(session);
+  });
+
+  it('never resubmits accepted events after truncated JSON, but retries transport failures and 429s', async () => {
+    configureTestApiClient();
+    const fetch = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: { code: 'rate_limited', message: 'fixture', fields: {} },
+          }),
+          { status: 429 },
+        ),
+      )
+      .mockResolvedValueOnce(new Response('{"accepted":', { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    const delivery = createFeedEventTracker({
+      send: sendBatch,
+      now: Date.now,
+      newSessionId: () => SNAPSHOT,
+      subscribeAppState: () => () => undefined,
+    });
+    delivery.record({ ...originOf(1), event: 'follow', value: null });
+    await delivery.flush('interval');
+    await delivery.flush('interval');
+    await delivery.flush('background');
+    await delivery.flush('background');
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(fetch).toHaveBeenLastCalledWith(
+      expect.stringContaining('/v1/feed/events'),
+      expect.objectContaining({ keepalive: true }),
+    );
   });
 
   it('retry outcomes go back to the head of the queue', async () => {

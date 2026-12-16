@@ -1,6 +1,6 @@
 {
   "kind": "derived",
-  "sha256": "dc15f4adc2009de00e828241ba206ea91e89704677e481b76bbd941bca1a9148",
+  "sha256": "9184c1dd8f78e4d1d6d937ce82301ae8d93186e8c3b765bdea677af7f042ebd2",
   "contentType": "application/json",
   "description": "TX's local contest groups in MEDSL's precinct returns of 2022 and 2024, by year, as data/local-contests.yaml places them or leaves them unplaced",
   "inputs": [
@@ -14,7 +14,7 @@
     }
   ],
   "tool": {
-    "commit": "f9c28b6e15b64ca30cd050cdc7f27330d88990c6",
+    "commit": "c44c24ef524b774347d93d532ea519d14e8a814b",
     "paths": [
       "pipeline/sources/medsl.ts",
       "pipeline/sources/medsl-local.ts",

@@ -13,10 +13,11 @@ import {
 } from '@/lib/optimistic-feed.fixtures';
 import { feedQueryKey } from '@/lib/optimistic-feed';
 import type { FeedInfiniteData } from '@/lib/optimistic-feed';
-import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
 
+import { useFeed } from './use-feed';
 import { useHideFeedItem } from './use-hide-feed-item';
 import type { HideResult } from './use-hide-feed-item';
 
@@ -90,6 +91,39 @@ describe('useHideFeedItem', () => {
       body: { snapshotId: FIXTURE_SNAPSHOT_ID, position: 0, itemKey: KEY },
     });
     expect(hook.result.current.pendingKeys.size).toBe(0);
+  });
+
+  it('keeps a confirmed hide when an outstanding cursor returns', async () => {
+    stub.use([
+      {
+        method: 'GET',
+        path: '/v1/feed',
+        reply: (_, index) =>
+          json(200, index ? fixtureFeedPage([]) : fixtureFeedPage([postItem(0, POST)], 'next')),
+      },
+      { method: 'POST', path: HIDE_PATH, reply: NO_CONTENT },
+    ]);
+    const hook = renderHookWithClient(() => ({ feed: useFeed(), ...useHideFeedItem() }));
+    await waitFor(() => {
+      expect(hook.result.current.feed.pages).toHaveLength(1);
+    });
+    const stubbed = globalThis.fetch;
+    const release = holdRequests();
+    act(() => {
+      hook.result.current.feed.fetchNext();
+    });
+    await waitFor(() => {
+      expect(stub.requests[1]?.query).toEqual({ cursor: 'next' });
+    });
+    vi.stubGlobal('fetch', stubbed);
+    await act(async () => {
+      await expect(hook.result.current.hide(TARGET)).resolves.toEqual({ ok: true });
+      release();
+    });
+    await waitFor(() => {
+      expect(hook.result.current.feed.pages).toHaveLength(2);
+    });
+    expect(hook.result.current.feed.pages.map((page) => page.items)).toEqual([[], []]);
   });
 
   it('is not optimistic', async () => {

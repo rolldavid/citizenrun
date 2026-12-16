@@ -250,6 +250,11 @@ describe('findBodyName and choosePlatform', () => {
     expect(
       choosePlatform({ linkHosts: ['go.boarddocs.com', 'x.legistar.com'], homeHtml: home }),
     ).toBe('boarddocs');
+    for (const host of ['fixture.municodemeetings.com', 'meetings.municode.com']) {
+      expect(choosePlatform({ linkHosts: ['x.legistar.com', host], homeHtml: home })).toBe(
+        'municode',
+      );
+    }
     expect(choosePlatform({ linkHosts: ['x.legistar.com'], homeHtml: home })).toBe('legistar');
     expect(choosePlatform({ linkHosts: [], homeHtml: home })).toBe('wordpress');
     expect(choosePlatform({ linkHosts: [], homeHtml: '<p></p>' })).toBe('other');
