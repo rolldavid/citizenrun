@@ -11,6 +11,9 @@
 // leader holds more than half of the contest's ballots less under- and overvotes (no further round
 // can then change the result); the others' final rounds are published only as PDF reports. A
 // primary from 2022 on is the open top-four primary, so its contests carry a seat count of 4.
+// Contests resolve through the contest inventory (PIPE-contest-inventory), and the contests it does
+// not place, every contest of these exports, through the Alaska results contest map
+// (contest-maps/ak.ts).
 import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
 import type { RunContext } from '../../lib/runner.ts';

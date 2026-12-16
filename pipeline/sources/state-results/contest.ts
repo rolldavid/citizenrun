@@ -18,6 +18,7 @@ import type {
   UnitIndexEntry,
 } from '../../stages/contests/resolve.ts';
 import type { LocalContestRule } from '../../stages/contests/rules.ts';
+import { resolveOffice as resolveAk } from './contest-maps/ak.ts';
 import { resolveOffice as resolveAr } from './contest-maps/ar.ts';
 import { resolveOffice as resolveCo } from './contest-maps/co.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
@@ -46,6 +47,7 @@ export type ResultContestSource = Pick<StateResultsSource, 'id' | 'resolver' | '
 const CONTEST_MAPS: Readonly<
   Partial<Record<ResultsState, (row: AllowedFilingRow, parse: ParseContext) => string | null>>
 > = {
+  AK: resolveAk,
   AR: resolveAr,
   CO: resolveCo,
   ID: resolveId,
@@ -120,7 +122,9 @@ export function kindFromSource(
     if (NC_RUNOFF.test(tally.contestName)) return 'primary_runoff';
     return tally.partyText === null ? 'general' : 'primary';
   }
-  if (state === 'WA') {
+  // Washington's and Alaska's exports name no election: the August date is the state's top-two or
+  // top-four primary, the November date its general, and any other date a special election.
+  if (state === 'WA' || state === 'AK') {
     const month = electionDate.slice(5, 7);
     if (month === '08') return 'primary';
     if (month === '11') return 'general';
