@@ -816,6 +816,9 @@ export const VTD_COUNTERS = [
   'vtd:actual',
   'vtd:pseudo',
   'vtd:counties_all_actual',
+  'vtd:invalid_code_features',
+  'vtd:invalid_code_blocks',
+  'vtd:counties_with_invalid_codes',
   'vtd:vest_agree',
   'vtd:vest_differ',
 ] as const;
