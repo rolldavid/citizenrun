@@ -7,6 +7,10 @@ export { EnvError };
 
 /** The highest monthly `labels` sub-cap in dollars the schema accepts. */
 export const LABELS_BUDGET_MAX_USD = 100; // D-942 O-I
+/** The highest monthly `minutes` sub-cap in dollars the schema accepts. */
+export const MINUTES_BUDGET_MAX_USD = 200; // D-942 O-Q
+/** The monthly `minutes` sub-cap in dollars while AI_MINUTES_BUDGET_USD is unset. */
+export const MINUTES_BUDGET_DEFAULT_USD = 10; // D-942 O-Q
 /** The highest monthly `donors` sub-cap in dollars the schema accepts. */
 export const DONORS_BUDGET_MAX_USD = 50; // D-946
 
@@ -78,6 +82,12 @@ const PipelineEnvFields = z.object({
     .regex(/^\d{1,3}(\.\d{1,2})?$/)
     .refine((value) => Number(value) <= LABELS_BUDGET_MAX_USD)
     .optional(),
+  // D-942 O-Q: the `minutes` sub-cap inside AI_BUDGET_USD, in dollars a month; 10 when unset.
+  AI_MINUTES_BUDGET_USD: z
+    .string()
+    .regex(/^\d{1,3}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= MINUTES_BUDGET_MAX_USD)
+    .optional(),
   // D-946: the `donors` sub-cap inside AI_BUDGET_USD, in dollars a month; only the donor category kind needs it.
   AI_DONORS_BUDGET_USD: z
     .string()
@@ -130,8 +140,8 @@ const PipelineEnvFields = z.object({
 
 /**
  * The pipeline's environment (PIPE-env). It has no database URL and no media, backups or legal
- * bucket (INV-14): the pipeline holds only the keys of its home bucket. The `labels` sub-cap is
- * never above a set AI_BUDGET_USD (D-942 O-I).
+ * bucket (INV-14): the pipeline holds only the keys of its home bucket. The `labels` and `minutes`
+ * sub-caps are never above a set AI_BUDGET_USD (D-942 O-I, O-Q).
  */
 export const PipelineEnvSchema = PipelineEnvFields.superRefine((env, ctx) => {
   if (
@@ -142,6 +152,17 @@ export const PipelineEnvSchema = PipelineEnvFields.superRefine((env, ctx) => {
     ctx.addIssue({
       code: 'custom',
       path: ['AI_LABELS_BUDGET_USD'],
+      message: 'above AI_BUDGET_USD',
+    });
+  }
+  if (
+    env.AI_MINUTES_BUDGET_USD !== undefined &&
+    env.AI_BUDGET_USD !== undefined &&
+    Number(env.AI_MINUTES_BUDGET_USD) > Number(env.AI_BUDGET_USD)
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['AI_MINUTES_BUDGET_USD'],
       message: 'above AI_BUDGET_USD',
     });
   }
@@ -165,6 +186,11 @@ export type PipelineEnv = Readonly<{
   AI_BUDGET_USD: number | null;
   /** The month's `labels` sub-cap in dollars, at most LABELS_BUDGET_MAX_USD; only the label call kinds need it. */
   AI_LABELS_BUDGET_USD: number | null;
+  /**
+   * The month's `minutes` sub-cap in dollars, at most MINUTES_BUDGET_MAX_USD; loadEnv gives
+   * MINUTES_BUDGET_DEFAULT_USD when the variable is unset, and an env built without it reads the same.
+   */
+  AI_MINUTES_BUDGET_USD?: number | undefined;
   /**
    * The month's `donors` sub-cap in dollars, at most DONORS_BUDGET_MAX_USD (D-946); only the donor
    * category kind needs it. loadEnv always sets it, null when unset; a context built by hand may
@@ -212,6 +238,7 @@ export type PipelineEnv = Readonly<{
  * (OI-anthropic-workspaces) is unset it logs one `env.input_missing` line for it, which names the
  * variable and never holds a value (D-416). AI_BUDGET_USD above the pipeline's share,
  * AI_LABELS_BUDGET_USD above LABELS_BUDGET_MAX_USD or above a set AI_BUDGET_USD,
+ * AI_MINUTES_BUDGET_USD above MINUTES_BUDGET_MAX_USD or above a set AI_BUDGET_USD,
  * AI_DONORS_BUDGET_USD above DONORS_BUDGET_MAX_USD, and a FEC_API_KEY of DEMO_KEY fail here.
  * `source` defaults to the process environment, read only here.
  */
@@ -241,6 +268,10 @@ export function loadEnv(
     AI_BUDGET_USD: parsed.AI_BUDGET_USD === undefined ? null : Number(parsed.AI_BUDGET_USD),
     AI_LABELS_BUDGET_USD:
       parsed.AI_LABELS_BUDGET_USD === undefined ? null : Number(parsed.AI_LABELS_BUDGET_USD),
+    AI_MINUTES_BUDGET_USD:
+      parsed.AI_MINUTES_BUDGET_USD === undefined
+        ? MINUTES_BUDGET_DEFAULT_USD
+        : Number(parsed.AI_MINUTES_BUDGET_USD),
     AI_DONORS_BUDGET_USD:
       parsed.AI_DONORS_BUDGET_USD === undefined ? null : Number(parsed.AI_DONORS_BUDGET_USD),
     isCi: parsed.CI === 'true',

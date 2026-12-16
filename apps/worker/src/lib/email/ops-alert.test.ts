@@ -403,6 +403,25 @@ describe('renderOpsAlert', () => {
     ).toBe(`[${BRAND.displayName} ci] Bundle ${version} waits for approval`);
   });
 
+  it('renders the model rejected alert', () => {
+    const rendered = renderOpsAlert(
+      {
+        kind: 'model_rejected',
+        values: { name: 'feed_engage', version: '20270104-aaaaaaa', reason: 'parity_failed' },
+        env: 'staging',
+      },
+      t,
+    );
+    expect(rendered.subject).toBe(
+      `[${BRAND.displayName} staging] Model feed_engage 20270104-aaaaaaa rejected`,
+    );
+    expect(rendered.text.split('\n')[0]).toBe('The model failed registration: parity_failed.');
+    for (const part of [rendered.subject, rendered.text, rendered.html]) {
+      expect(part).not.toContain('{{');
+      expect(part).not.toContain('opsAlert');
+    }
+  });
+
   it('renders the push credentials alert', () => {
     const rendered = renderOpsAlert(
       { kind: 'push_credentials', values: {}, env: testWorkerEnv().envLabel },

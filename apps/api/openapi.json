@@ -2779,6 +2779,9 @@
                   "already_decided",
                   "already_held",
                   "already_active",
+                  "model_missing",
+                  "no_active_version",
+                  "no_previous_version",
                   "already_withdrawn",
                   "value_invalid",
                   "action_not_allowed",
@@ -6493,6 +6496,19 @@
                       "host"
                     ]
                   }
+                },
+                "readFrom": {
+                  "type": "string",
+                  "enum": [
+                    "structured",
+                    "minutes"
+                  ]
+                },
+                "sourceQuote": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -6509,7 +6525,9 @@
                 "counted",
                 "notCountedReason",
                 "textChanged",
-                "links"
+                "links",
+                "readFrom",
+                "sourceQuote"
               ]
             }
           },
@@ -14048,6 +14066,19 @@
               ]
             }
           },
+          "readFrom": {
+            "type": "string",
+            "enum": [
+              "structured",
+              "minutes"
+            ]
+          },
+          "sourceQuote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "itemUrl": {
             "type": "string"
           }
@@ -14075,6 +14106,8 @@
           "localLine",
           "underReview",
           "links",
+          "readFrom",
+          "sourceQuote",
           "itemUrl"
         ]
       },

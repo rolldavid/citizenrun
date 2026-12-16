@@ -169,6 +169,8 @@ export function voteRow(o: VoteRowInput = {}): RecordVoteRow {
         host: OFFICIAL_HOST,
       },
     ],
+    readFrom: 'structured',
+    sourceQuote: null,
     itemUrl: `/c/${person.slug}/record/${t.issueId}?vote=${encodeURIComponent(rollCallKey)}`,
     ...rest,
     label,
@@ -202,6 +204,8 @@ export function rollCall(o: Partial<RollCall> & { n?: number } = {}): RollCall {
         host: OFFICIAL_HOST,
       },
     ],
+    readFrom: 'structured',
+    sourceQuote: null,
     ...rest,
   };
 }

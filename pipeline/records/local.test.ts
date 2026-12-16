@@ -31,6 +31,8 @@ import {
   stageHarness,
   stageRoot,
 } from './__fixtures__/local/zz-local-stage.ts';
+import { writeParsedListing } from '../sources/census-gus.ts';
+import { backfillOwed, fixtureTowns } from './__fixtures__/local-daily/zz-daily-discovery.ts';
 import { bodyCoverage } from './bodies.ts';
 import { readPreviousReport } from './io.ts';
 import {
@@ -41,6 +43,12 @@ import {
   runRecordsLocal,
 } from './local.ts';
 import type { LocalOutput } from './local.ts';
+import {
+  DISCOVERY_PROGRESS_KEY,
+  LOCAL_DISCOVERY_DAILY_MAX,
+  MonthlyProgressSchema,
+} from './local-discover.ts';
+import { LOCAL_RUN_REQUEST_BUDGET } from './local-constants.ts';
 import { readClientsState } from './local-state.ts';
 import { FullBundleMissingError } from './own-words-people.ts';
 import {
@@ -431,5 +439,195 @@ describe('runRecordsLocal (TEST-records-local)', () => {
     );
     expect(h.fetcher.requests).toEqual([]);
     expect(await readStageMeta(bucket, LOCAL_STAGE, 'ZZ')).toBeNull();
+  });
+});
+
+// --- the daily run (D-945) ---
+
+const isCity = (url: URL): boolean => url.pathname.startsWith('/v1/fixture-city/');
+
+/** The fixture city's replies by path, every other Legistar client "not a client". */
+async function cityOrNotClient(lastModified?: string) {
+  const notClient = await errorAnswer('not_client');
+  const city = fromReplies(fixtureCityReplies(lastModified));
+  return (url: URL): Answer | undefined => (isCity(url) ? city(url) : notClient);
+}
+
+function seenUrls(h: { fetcher: { requests: { req: { url: string } }[] } }): URL[] {
+  return h.fetcher.requests.map((recorded) => new URL(recorded.req.url));
+}
+
+/** The fixture city's head pass over the 42-day window: its meeting, items, votes, office records. */
+const CITY_HEAD = [
+  '/v1/fixture-city/Events',
+  '/v1/fixture-city/Events/900/EventItems',
+  '/v1/fixture-city/EventItems/9001/Votes',
+  '/v1/fixture-city/EventItems/9002/Votes',
+  '/v1/fixture-city/Bodies/1/OfficeRecords',
+];
+
+describe('the daily run (D-945)', () => {
+  it('with discovery not done, a daily run spends head passes, then at most 1,200 on discovery, then the rest on backfill within 1,800', async () => {
+    expect(LOCAL_RUN_REQUEST_BUDGET).toBe(1800);
+    expect(LOCAL_DISCOVERY_DAILY_MAX).toBe(1200);
+    const base = files();
+    // A window reaching far back, so the backfill alone could spend the whole budget.
+    const deep: LoadedRecordsFiles = {
+      ...base,
+      bodies: (base.bodies ?? []).map((body) =>
+        body.key === CITY ? { ...body, window_from: '1940-01-01' } : body,
+      ),
+    };
+    const bucket = createMemoryBucket();
+    const h = stageHarness(bucket, await cityOrNotClient());
+    await publishLocalPeople(bucket);
+    // 400 municipalities, four names each: more names than one day's share.
+    await writeParsedListing(h.ctx, fixtureTowns(400));
+    await seedClients(h.ctx, { 'fixture-city': backfillOwed('2025-11-08') });
+    await runRecordsLocal(h.ctx, { states: ['ZZ'], files: deep, withDiscovery: true });
+
+    const seen = seenUrls(h);
+    expect(seen).toHaveLength(1800);
+    // 1. The head pass first.
+    expect(seen.slice(0, CITY_HEAD.length).map((url) => url.pathname)).toEqual(CITY_HEAD);
+    // 2. Then 1,200 probes, with no opener: the run has already asked the host.
+    const probes = seen.slice(CITY_HEAD.length, CITY_HEAD.length + 1200);
+    expect(
+      probes.every(
+        (url) =>
+          !isCity(url) && url.pathname.endsWith('/Bodies') && url.searchParams.get('$top') === '1',
+      ),
+    ).toBe(true);
+    expect(probes[0]?.pathname).toBe('/v1/fixturetown1/Bodies');
+    // 3. Then the backfill, a month a request, with what is left of the 1,800.
+    const rest = seen.slice(CITY_HEAD.length + 1200);
+    expect(rest).toHaveLength(1800 - 1200 - CITY_HEAD.length);
+    expect(rest.every((url) => url.pathname === '/v1/fixture-city/Events')).toBe(true);
+    expect(rest[0]?.searchParams.get('$filter')).toContain("EventDate lt datetime'2025-11-08'");
+
+    const progress = await bucket.getJson(DISCOVERY_PROGRESS_KEY, MonthlyProgressSchema);
+    expect(progress).toMatchObject({ version: 1, month: '2025-12', next: 1200, done: false });
+    expect(progress?.names.length).toBe(1600 + 4);
+    const state = (await readClientsState(h.ctx)).clients['fixture-city'];
+    expect(state).toMatchObject({ processed_on: '2025-12-20', backfill_done: false });
+    expect(state?.backfill_before).toBe('1976-04-08');
+    expect(doneLine(h.lines, 'ZZ')).toMatchObject({
+      budget_exhausted: 1,
+      requests: { 'webapi.legistar.com': 1800 },
+    });
+  }, 60_000);
+
+  it('a done month spends nothing on discovery', async () => {
+    const bucket = createMemoryBucket();
+    const h = stageHarness(bucket, await cityOrNotClient());
+    await publishLocalPeople(bucket);
+    await writeParsedListing(h.ctx, fixtureTowns(3));
+    const done = { version: 1, month: '2025-12', names: ['fixturetown1'], next: 1, done: true };
+    await bucket.putJson(DISCOVERY_PROGRESS_KEY, done, MonthlyProgressSchema);
+    await seedClients(h.ctx, { 'fixture-city': backfillOwed('2025-11-08') });
+    await runRecordsLocal(h.ctx, {
+      states: ['ZZ'],
+      files: files(),
+      withDiscovery: true,
+      requestBudget: 20,
+    });
+    const seen = seenUrls(h);
+    expect(seen.every(isCity)).toBe(true);
+    expect(seen.slice(0, CITY_HEAD.length).map((url) => url.pathname)).toEqual(CITY_HEAD);
+    // The same requests as a run without discovery: the head pass, the backfill, the text.
+    const twin = createMemoryBucket();
+    const plain = stageHarness(twin, await cityOrNotClient());
+    await publishLocalPeople(twin);
+    await seedClients(plain.ctx, { 'fixture-city': backfillOwed('2025-11-08') });
+    await runRecordsLocal(plain.ctx, { states: ['ZZ'], files: files(), requestBudget: 20 });
+    expect(seen.map(String)).toEqual(seenUrls(plain).map(String));
+    expect(seen.length).toBeGreaterThan(CITY_HEAD.length);
+    expect(await bucket.getJson(DISCOVERY_PROGRESS_KEY, MonthlyProgressSchema)).toEqual(done);
+    const line = h.lines
+      .map((entry) => entry.parsed)
+      .find((entry) => entry['event'] === 'local_discover.monthly');
+    expect(line).toMatchObject({ stopped: 'done_before', requests: 0 });
+  });
+
+  it('without --with-discovery a run probes no name', async () => {
+    const bucket = createMemoryBucket();
+    const h = stageHarness(bucket, await cityOrNotClient());
+    await publishLocalPeople(bucket);
+    await writeParsedListing(h.ctx, fixtureTowns(3));
+    await seedClients(h.ctx, { 'fixture-city': readyState('1') });
+    await runRecordsLocal(h.ctx, { states: ['ZZ'], files: files() });
+    expect(seenUrls(h).every(isCity)).toBe(true);
+    expect(await bucket.getJson(DISCOVERY_PROGRESS_KEY, MonthlyProgressSchema)).toBeNull();
+  });
+
+  it('a head pass with a mark requests only changed events', async () => {
+    const bucket = createMemoryBucket();
+    const mark = '2025-12-10T10:00:00.500Z';
+    await publishLocalPeople(bucket);
+    const first = stageHarness(bucket, await cityOrNotClient());
+    await seedClients(first.ctx, {
+      'fixture-city': {
+        ...readyState('1', '2025-12-19'),
+        had_events: true,
+        last_event_on: '2025-12-02',
+        head_marks: [{ event_id: '900', last_modified: mark }],
+        head_modified_after: mark,
+      },
+    });
+    await runRecordsLocal(first.ctx, { states: ['ZZ'], files: files() });
+    // Meeting 900 is unchanged since the mark: the changed events, then the office records.
+    const unchanged = seenUrls(first);
+    expect(unchanged.map((url) => url.pathname)).toEqual([
+      '/v1/fixture-city/Events',
+      '/v1/fixture-city/Bodies/1/OfficeRecords',
+    ]);
+    const filter = unchanged[0]?.searchParams.get('$filter') ?? '';
+    expect(filter).toContain(`EventLastModifiedUtc ge datetime'${mark}'`);
+    expect(filter).toContain('EventBodyId eq 1');
+    // The whole window, not the 42 days.
+    expect(filter).not.toContain("EventDate ge datetime'2025-11-08'");
+    expect((await readClientsState(first.ctx)).clients['fixture-city']).toMatchObject({
+      processed_on: '2025-12-20',
+      head_modified_after: mark,
+    });
+
+    // The meeting changed: it is read again and the mark moves to its change.
+    const changed = stageHarness(
+      bucket,
+      await cityOrNotClient('2025-12-20T08:00:00.25'),
+      '2025-12-21T12:00:00.000Z',
+    );
+    await runRecordsLocal(changed.ctx, { states: ['ZZ'], files: files() });
+    expect(
+      seenUrls(changed)
+        .slice(0, CITY_HEAD.length)
+        .map((url) => url.pathname),
+    ).toEqual(CITY_HEAD);
+    expect(seenUrls(changed)[0]?.searchParams.get('$filter')).toContain(
+      `EventLastModifiedUtc ge datetime'${mark}'`,
+    );
+    expect((await readClientsState(changed.ctx)).clients['fixture-city']).toMatchObject({
+      processed_on: '2025-12-21',
+      head_modified_after: '2025-12-20T08:00:00.250Z',
+      head_marks: [{ event_id: '900', last_modified: '2025-12-20T08:00:00.250Z' }],
+    });
+    expect(bodyRows(await output(changed.ctx, 'ZZ'), CITY).rollCalls.length).toBeGreaterThan(0);
+  });
+
+  it("a client's mark moves only after its head pass completes", async () => {
+    const { bucket } = await cityFirstRun();
+    const before = (await readClientsState(stageHarness(bucket, () => undefined).ctx)).clients[
+      'fixture-city'
+    ];
+    expect(before?.head_modified_after).toBe('2025-12-10T10:00:00.500Z');
+    // A changed meeting, but a budget of one request: the pass is cut after the events.
+    const cut = stageHarness(
+      bucket,
+      await cityOrNotClient('2025-12-20T08:00:00.25'),
+      '2025-12-21T12:00:00.000Z',
+    );
+    await runRecordsLocal(cut.ctx, { states: ['ZZ'], files: files(), requestBudget: 1 });
+    expect(cut.fetcher.requests).toHaveLength(1);
+    expect((await readClientsState(cut.ctx)).clients['fixture-city']).toEqual(before);
   });
 });

@@ -259,6 +259,7 @@ export function voteRowOut(row: ShownRow, rc: RowBuildContext): RecordVoteRow {
       );
     }
   }
+  const underReview = voteHeld || voteWithdrawn || measureHeld;
   const reportTargets: RecordVoteRow['reportTargets'] = [
     { targetType: 'member_vote', targetKey: voteKey },
   ];
@@ -296,11 +297,15 @@ export function voteRowOut(row: ShownRow, rc: RowBuildContext): RecordVoteRow {
     group: rowGroup(row),
     textChanged: storedReason === 'text_changed',
     localLine: null,
-    underReview: voteHeld || voteWithdrawn || measureHeld,
+    underReview,
     links: [
       { kind: 'roll_call', url: row.rollCallUrl, host: hostOf(row.rollCallUrl) },
       { kind: 'measure', url: row.measureUrl, host: hostOf(row.measureUrl) },
     ],
+    readFrom: row.readFrom,
+    // The minutes' sentence names the vote, so a row under review sends none, as it sends no label
+    // (L-record-hold).
+    sourceQuote: underReview ? null : row.sourceQuote,
     itemUrl: itemUrl({
       targetType: 'member_vote',
       targetKey: voteKey,
