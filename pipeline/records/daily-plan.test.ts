@@ -157,9 +157,11 @@ describe('the records workflows', () => {
 
   it('both name the one pipeline-records concurrency group, so two publishers never race', () => {
     for (const flow of [daily, records]) {
+      // The group queues its waiting runs, so a newer run never replaces one that waits.
       expect(flow['concurrency']).toEqual({
         group: 'pipeline-records',
         'cancel-in-progress': false,
+        queue: 'max',
       });
     }
   });
