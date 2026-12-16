@@ -22,6 +22,7 @@ import {
   BResultSchema,
   BZipCentroidSchema,
   Hex64Schema,
+  IsoDateSchema,
   PartySchema,
 } from '@citizenrun/shared';
 import type {
@@ -56,6 +57,7 @@ import {
   loadBoundarySources,
   loadParties,
   loadPowerPhrases,
+  loadPowers,
   loadSearchSynonyms,
 } from '../lib/data-files.ts';
 import type {
@@ -70,17 +72,26 @@ import { HostRegistry, readQueue } from '../lib/fetch/hosts.ts';
 import type { PrintedPartyLabel } from '../lib/party.ts';
 import { readStageMeta, verifyStageOutput } from '../lib/runner.ts';
 import type { RunContext, StageId, StageMeta } from '../lib/runner.ts';
+import { appendAll } from '../lib/arrays.ts';
+import { RECORDS_STAGE } from '../records/bundle-rows.ts';
 import { LISTING_DATASET, PARSED_LISTING_FILE, readParsedListing } from '../sources/census-gus.ts';
 import { CAMPAIGN_LINKS_FILE } from '../campaign/stage.ts';
 import { S05_FINANCE_FILES } from '../stages/s05-finance-reports.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
-import { loadStageRows, newestFailure } from '../stages/shared/stage-io.ts';
+import { StageFileInvalid, loadStageRows, newestFailure } from '../stages/shared/stage-io.ts';
 import { DerivedFactSchema, S10_DERIVE_FILES } from '../stages/derive/output.ts';
 import type { DerivedFact } from '../stages/derive/output.ts';
 import { QuoteRowSchema, S03_FILES, readTemplateOutput } from '../templates/output.ts';
 import type { QuoteRow, TemplateOutput } from '../templates/output.ts';
 import type { StateFilings } from './filings-inputs.ts';
+import type {
+  PowerIssues,
+  RecordActivityLabel,
+  RecordActivityRecords,
+  RecordActivityRollCall,
+  RecordBodyRef,
+} from './record-activity.ts';
 
 /** One row of a stage's `coverage` file: stage 1's counters. */
 export const CoverageRowSchema = z.strictObject({
@@ -279,6 +290,10 @@ export type BundleInputs = {
   readonly parties?: PartiesFile;
   /** The nation; null or absent when stage 1's `US` output holds no nation row. */
   readonly nation?: NationInputs | null;
+  /** data/powers.yaml's issues of each power, which the body-level record count reads. */
+  readonly powers?: readonly PowerIssues[];
+  /** What the body-level record count reads of the records outputs (D-948); null or absent without any. */
+  readonly records?: RecordActivityRecords | null;
 };
 
 const EXTRACTION_CHECK = 'extraction';
@@ -523,6 +538,91 @@ async function readState(
 
 const NATION = 'US';
 
+// The body-level record count reads only these fields of the records outputs (D-948): each row is
+// parsed to them and every other field (a member, a vote, an option, a direction, a party) is
+// dropped as it is read.
+const BodyRefSchema = z.object({
+  source_key: z.string().min(1),
+  state: z.string().nullable(),
+  office_type_ids: z.array(z.string().min(1)),
+  jurisdiction_key: z.string().min(1).nullable(),
+  sort: z.int(),
+});
+const RollCallRefSchema = z.object({
+  source_key: z.string().min(1),
+  body_key: z.string().min(1),
+  measure_key: z.string().min(1),
+  vote_date: IsoDateSchema,
+});
+const LabelRefSchema = z.object({
+  measure_key: z.string().min(1),
+  issue_id: z.string().min(1),
+  status: z.enum(['tagged', 'audited', 'withdrawn']),
+});
+
+/**
+ * The record bodies, roll calls and measure labels of the newest complete records output of each
+ * of `scopes`, as the body-level record count reads them (D-948), or null when no scope has one. A
+ * scope whose output lacks one of the three files, or does not read, is left out (logged), so its
+ * offices' counts are not known rather than wrong. Roll calls are kept once per key.
+ */
+export async function readRecordActivity(
+  ctx: RunContext,
+  scopes: readonly string[],
+): Promise<RecordActivityRecords | null> {
+  const bodies: RecordBodyRef[] = [];
+  const rollCalls = new Map<string, RecordActivityRollCall>();
+  const labels: RecordActivityLabel[] = [];
+  let found = false;
+  for (const scope of [...new Set(scopes)].sort(byteOrder)) {
+    try {
+      const scopeBodies = await loadStageRows(
+        ctx,
+        RECORDS_STAGE,
+        scope,
+        'record_bodies',
+        BodyRefSchema,
+      );
+      const scopeCalls = await loadStageRows(
+        ctx,
+        RECORDS_STAGE,
+        scope,
+        'roll_calls',
+        RollCallRefSchema,
+      );
+      const scopeLabels = await loadStageRows(
+        ctx,
+        RECORDS_STAGE,
+        scope,
+        'measure_labels',
+        LabelRefSchema,
+      );
+      if (scopeBodies === null || scopeCalls === null || scopeLabels === null) continue;
+      found = true;
+      appendAll(bodies, scopeBodies);
+      for (const call of scopeCalls) {
+        rollCalls.set(call.source_key, {
+          bodyKey: call.body_key,
+          date: call.vote_date,
+          measureKey: call.measure_key,
+        });
+      }
+      for (const label of scopeLabels) {
+        labels.push({
+          measureKey: label.measure_key,
+          issueId: label.issue_id,
+          withdrawn: label.status === 'withdrawn',
+        });
+      }
+    } catch (error) {
+      if (!(error instanceof StageFileInvalid)) throw error;
+      ctx.log.warn('bundle.record_activity_unreadable', { scope });
+    }
+  }
+  if (!found) return null;
+  return { today: ctx.today, bodies, rollCalls: [...rollCalls.values()], labels };
+}
+
 /**
  * The nation's inputs (D-943): null unless stage 1's complete `US` output holds the `nation` row.
  * Stage 1's `US` coverage counters (the ZIP centroids') are not the nation's, so they are left out.
@@ -652,5 +752,7 @@ export async function readInputs(
     searchSynonyms: await loadSearchSynonyms(),
     parties: await loadParties(),
     nation: await readNation(ctx),
+    powers: (await loadPowers()).map((power) => ({ id: power.id, issues: power.issues })),
+    records: await readRecordActivity(ctx, [NATION, ...read.map((state) => state.state)]),
   };
 }
