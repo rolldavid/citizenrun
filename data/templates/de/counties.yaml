@@ -1,0 +1,2297 @@
+schema_version: 1
+state: 'DE'
+county_pay: 'local'
+county_sets: []
+calendar_pages: []
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
+      citation: 'Del. Const. art. III, § 22'
+    offices:
+      # New Castle County (9 Del. C. ch. 11): the County Executive, the President of County Council
+      # and twelve council districts, 1 to 6 in the midterm years and 7 to 12 with the President in
+      # the presidential years (the Department of Elections' schedule of elections).
+      - key: 'new-castle-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc02/index.html'
+            quote: 'a County Executive shall be elected at large from New Castle County'
+            citation: '9 Del. C. § 1111(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc02/index.html'
+          quote: 'a County Executive shall be elected at large from New Castle County'
+          citation: '9 Del. C. § 1111(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'County Executives shall serve a term of 4 years and shall be elected in even-numbered and presidential election years.'
+          citation: '9 Del. C. § 1166(a)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc02/index.html'
+          quote: 'He or she shall serve no more than 2 consecutive terms of 4 years each, not counting any partial terms he or she may serve as a result of vacancy in the office of County Executive or as a result of his or her election to a term of 2 years as aforesaid.'
+          citation: '9 Del. C. § 1111(a)'
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc02/index.html'
+          quote: 'He or she shall take office on the first Tuesday in January following his or her election.'
+          citation: '9 Del. C. § 1111(a)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '27'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc02/index.html'
+            quote: 'The County Executive shall be no less than 27 years old when elected to the office of County Executive.'
+            citation: '9 Del. C. § 1112'
+          - kind: 'residency'
+            value: 'resident of New Castle County for at least 5 years immediately before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc02/index.html'
+            quote: 'The County Executive shall be a citizen of the United States, a qualified elector of New Castle County, and shall have been a resident of New Castle County for at least 5 years immediately preceding his or her election.'
+            citation: '9 Del. C. § 1112'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-president'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council President'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'a President of the County Council shall be elected at large from New Castle County'
+            citation: '9 Del. C. § 1145(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'The officials elected to district 13 shall serve a term of 4 years and shall be elected in even-numbered presidential election years.'
+          citation: '9 Del. C. § 1166(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'New Castle County Council District 1 ● ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 1'
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the terms of the officials of the county governing body elected in the 2002 general election and any special election held following the 2002 general election to fill a vacancy in a seat elected in the 2002 general election shall terminate on the first Wednesday in November following the 2006 general election.'
+          citation: '9 Del. C. § 1141(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'residency'
+            value: 'resident of the council district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting, of the district as adjusted for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'New Castle County Council District 2 ● ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 2'
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the terms of the officials of the county governing body elected in the 2002 general election and any special election held following the 2002 general election to fill a vacancy in a seat elected in the 2002 general election shall terminate on the first Wednesday in November following the 2006 general election.'
+          citation: '9 Del. C. § 1141(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'residency'
+            value: 'resident of the council district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting, of the district as adjusted for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'New Castle County Council District 3 ● ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 3'
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the terms of the officials of the county governing body elected in the 2002 general election and any special election held following the 2002 general election to fill a vacancy in a seat elected in the 2002 general election shall terminate on the first Wednesday in November following the 2006 general election.'
+          citation: '9 Del. C. § 1141(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'residency'
+            value: 'resident of the council district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting, of the district as adjusted for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-district-4'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'New Castle County Council District 4 ● ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 4'
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the terms of the officials of the county governing body elected in the 2002 general election and any special election held following the 2002 general election to fill a vacancy in a seat elected in the 2002 general election shall terminate on the first Wednesday in November following the 2006 general election.'
+          citation: '9 Del. C. § 1141(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'residency'
+            value: 'resident of the council district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting, of the district as adjusted for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-district-5'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'New Castle County Council District 5 ● ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 5'
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the terms of the officials of the county governing body elected in the 2002 general election and any special election held following the 2002 general election to fill a vacancy in a seat elected in the 2002 general election shall terminate on the first Wednesday in November following the 2006 general election.'
+          citation: '9 Del. C. § 1141(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'residency'
+            value: 'resident of the council district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting, of the district as adjusted for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-district-6'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'New Castle County Council District 6 ● ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 6'
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the terms of the officials of the county governing body elected in the 2002 general election and any special election held following the 2002 general election to fill a vacancy in a seat elected in the 2002 general election shall terminate on the first Wednesday in November following the 2006 general election.'
+          citation: '9 Del. C. § 1141(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'residency'
+            value: 'resident of the council district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting, of the district as adjusted for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-district-7'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'New Castle County Council District 7 ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 7'
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the terms of the officials of the county governing body elected in the 2002 general election and any special election held following the 2002 general election to fill a vacancy in a seat elected in the 2002 general election shall terminate on the first Wednesday in November following the 2006 general election.'
+          citation: '9 Del. C. § 1141(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'residency'
+            value: 'resident of the council district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting, of the district as adjusted for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-district-8'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'New Castle County Council District 8 ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 8'
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the terms of the officials of the county governing body elected in the 2002 general election and any special election held following the 2002 general election to fill a vacancy in a seat elected in the 2002 general election shall terminate on the first Wednesday in November following the 2006 general election.'
+          citation: '9 Del. C. § 1141(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'residency'
+            value: 'resident of the council district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting, of the district as adjusted for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-district-9'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'New Castle County Council District 9 ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 9'
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the terms of the officials of the county governing body elected in the 2002 general election and any special election held following the 2002 general election to fill a vacancy in a seat elected in the 2002 general election shall terminate on the first Wednesday in November following the 2006 general election.'
+          citation: '9 Del. C. § 1141(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'residency'
+            value: 'resident of the council district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting, of the district as adjusted for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-district-10'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'New Castle County Council District 10 ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 10'
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the terms of the officials of the county governing body elected in the 2002 general election and any special election held following the 2002 general election to fill a vacancy in a seat elected in the 2002 general election shall terminate on the first Wednesday in November following the 2006 general election.'
+          citation: '9 Del. C. § 1141(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'residency'
+            value: 'resident of the council district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting, of the district as adjusted for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-district-11'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'New Castle County Council District 11 ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 11'
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the terms of the officials of the county governing body elected in the 2002 general election and any special election held following the 2002 general election to fill a vacancy in a seat elected in the 2002 general election shall terminate on the first Wednesday in November following the 2006 general election.'
+          citation: '9 Del. C. § 1141(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'residency'
+            value: 'resident of the council district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting, of the district as adjusted for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-council-district-12'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'New Castle County Council District 12 ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 12'
+        body_size:
+          value: 13
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the County Council shall consist of 13 members. Twelve of these members shall be elected from council districts. The thirteenth member shall be elected at large from New Castle County and shall serve as the President of the County Council.'
+          citation: '9 Del. C. § 1141(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'the terms of the officials of the county governing body elected in the 2002 general election and any special election held following the 2002 general election to fill a vacancy in a seat elected in the 2002 general election shall terminate on the first Wednesday in November following the 2006 general election.'
+          citation: '9 Del. C. § 1141(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 1, weekday: wed }, year_offset: 0 }
+          source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+          quote: 'An elected official shall take office on the first Wednesday in November following the general election.'
+          citation: '9 Del. C. § 1141(e)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Such officials must not be less than 24 years old when elected to office.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'residency'
+            value: 'resident of the council district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting, of the district as adjusted for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 1142'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Elected officials of the County Council shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 1142'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county office or employment with the County Council during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Except where authorized by law, no elected official of the County Council shall hold any other county office or employment with the County Council during the term for which such official was elected to the County Council.'
+            citation: '9 Del. C. § 1143'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title10/c021/index.html'
+            quote: 'The Sheriffs of New Castle, Kent and Sussex Counties shall only receive compensation for the performance of their official duties in the form of an annual salary as fixed by their representative county governments.'
+            citation: '10 Del. C. § 2101'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title10/c021/index.html'
+          quote: 'The Sheriffs of New Castle, Kent and Sussex Counties shall only receive compensation for the performance of their official duties in the form of an annual salary as fixed by their representative county governments.'
+          citation: '10 Del. C. § 2101'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+          quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
+          citation: 'Del. Const. art. III, § 22'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-recorder-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title9/c096/index.html'
+            quote: 'There shall be a recorder in each county who shall be elected at the general elections for a term of 4 years commencing on the first Tuesday in January next after his or her election.'
+            citation: '9 Del. C. § 9601'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title9/c096/index.html'
+          quote: 'There shall be a recorder in each county who shall be elected at the general elections for a term of 4 years commencing on the first Tuesday in January next after his or her election.'
+          citation: '9 Del. C. § 9601'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c096/index.html'
+          quote: 'There shall be a recorder in each county who shall be elected at the general elections for a term of 4 years commencing on the first Tuesday in January next after his or her election.'
+          citation: '9 Del. C. § 9601'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c096/index.html'
+          quote: 'There shall be a recorder in each county who shall be elected at the general elections for a term of 4 years commencing on the first Tuesday in January next after his or her election.'
+          citation: '9 Del. C. § 9601'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-register-of-wills'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Wills'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title12/c025/index.html'
+            quote: 'The Registers of Wills in respective counties shall receive the following annual salaries:'
+            citation: '12 Del. C. § 2504'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title12/c025/index.html'
+          quote: 'The Registers of Wills in respective counties shall receive the following annual salaries:'
+          citation: '12 Del. C. § 2504'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+          quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
+          citation: 'Del. Const. art. III, § 22'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'new-castle-county-clerk-of-the-peace'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^New Castle County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of the Peace'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title9/c094/index.html'
+            quote: 'The clerks of the peace in the respective counties shall receive the annual salaries listed below:'
+            citation: '9 Del. C. § 9402'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title9/c094/index.html'
+          quote: 'The clerks of the peace in the respective counties shall receive the annual salaries listed below:'
+          citation: '9 Del. C. § 9402'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+          quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
+          citation: 'Del. Const. art. III, § 22'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Kent County (9 Del. C. ch. 41): the Levy Court, six districts and one commissioner of the
+      # county as a whole; districts 2, 4 and 6 and the at-large seat in the midterm years, districts
+      # 1, 3 and 5 in the presidential years (9 Del. C. § 4103(a)).
+      - key: 'kent-county-levy-court-at-large'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Kent County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Levy Court Commissioner, At-Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Kent County shall be divided into 6 Levy Court Districts, 1 additional Levy Court District is comprised of the County as a whole.'
+            citation: '9 Del. C. § 4102(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'In Kent County, the governing body shall consist of 7 elected officials, 1 from each of the Representative Districts as were in effect at the election of 1980'
+          citation: '9 Del. C. § 4103(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'The term of office shall be for 4 years.'
+          citation: '9 Del. C. § 4103(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'shall continue to serve out the unexpired portion of their terms and shall represent the 1st, 3rd and 5th Levy Court Districts until the first Tuesday in January, 1985.'
+          citation: '9 Del. C. § 4103(a)'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kent-county-levy-court-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Kent County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Levy Court Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'Kent County Levy Court Commissioner District 1 ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 1'
+        body_size:
+          value: 7
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'In Kent County, the governing body shall consist of 7 elected officials, 1 from each of the Representative Districts as were in effect at the election of 1980'
+          citation: '9 Del. C. § 4103(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'The term of office shall be for 4 years.'
+          citation: '9 Del. C. § 4103(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'shall continue to serve out the unexpired portion of their terms and shall represent the 1st, 3rd and 5th Levy Court Districts until the first Tuesday in January, 1985.'
+          citation: '9 Del. C. § 4103(a)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the Levy Court district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kent-county-levy-court-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Kent County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Levy Court Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'Kent County Levy Court Commissioner District 2 ● ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 2'
+        body_size:
+          value: 7
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'In Kent County, the governing body shall consist of 7 elected officials, 1 from each of the Representative Districts as were in effect at the election of 1980'
+          citation: '9 Del. C. § 4103(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'The term of office shall be for 4 years.'
+          citation: '9 Del. C. § 4103(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'shall continue to serve out the unexpired portion of their terms and shall represent the 1st, 3rd and 5th Levy Court Districts until the first Tuesday in January, 1985.'
+          citation: '9 Del. C. § 4103(a)'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the Levy Court district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kent-county-levy-court-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Kent County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Levy Court Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'Kent County Levy Court Commissioner District 3 ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 3'
+        body_size:
+          value: 7
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'In Kent County, the governing body shall consist of 7 elected officials, 1 from each of the Representative Districts as were in effect at the election of 1980'
+          citation: '9 Del. C. § 4103(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'The term of office shall be for 4 years.'
+          citation: '9 Del. C. § 4103(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'shall continue to serve out the unexpired portion of their terms and shall represent the 1st, 3rd and 5th Levy Court Districts until the first Tuesday in January, 1985.'
+          citation: '9 Del. C. § 4103(a)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the Levy Court district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kent-county-levy-court-district-4'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Kent County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Levy Court Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'Kent County Levy Court Commissioner District 4 ● ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 4'
+        body_size:
+          value: 7
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'In Kent County, the governing body shall consist of 7 elected officials, 1 from each of the Representative Districts as were in effect at the election of 1980'
+          citation: '9 Del. C. § 4103(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'The term of office shall be for 4 years.'
+          citation: '9 Del. C. § 4103(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'shall continue to serve out the unexpired portion of their terms and shall represent the 1st, 3rd and 5th Levy Court Districts until the first Tuesday in January, 1985.'
+          citation: '9 Del. C. § 4103(a)'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the Levy Court district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kent-county-levy-court-district-5'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Kent County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Levy Court Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'Kent County Levy Court Commissioner District 5 ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 5'
+        body_size:
+          value: 7
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'In Kent County, the governing body shall consist of 7 elected officials, 1 from each of the Representative Districts as were in effect at the election of 1980'
+          citation: '9 Del. C. § 4103(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'The term of office shall be for 4 years.'
+          citation: '9 Del. C. § 4103(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'shall continue to serve out the unexpired portion of their terms and shall represent the 1st, 3rd and 5th Levy Court Districts until the first Tuesday in January, 1985.'
+          citation: '9 Del. C. § 4103(a)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the Levy Court district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kent-county-levy-court-district-6'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Kent County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Levy Court Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'Kent County Levy Court Commissioner District 6 ● ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 6'
+        body_size:
+          value: 7
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'In Kent County, the governing body shall consist of 7 elected officials, 1 from each of the Representative Districts as were in effect at the election of 1980'
+          citation: '9 Del. C. § 4103(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'The term of office shall be for 4 years.'
+          citation: '9 Del. C. § 4103(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+          quote: 'shall continue to serve out the unexpired portion of their terms and shall represent the 1st, 3rd and 5th Levy Court Districts until the first Tuesday in January, 1985.'
+          citation: '9 Del. C. § 4103(a)'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the Levy Court district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc01/index.html'
+            quote: 'Each such official must be a resident of the Levy Court District from which such official is elected, and must have been such for at least 1 year before such official is elected, be a citizen of the United States, be a qualified elector of the County and be elected by the qualified voters of the District.'
+            citation: '9 Del. C. § 4103(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kent-county-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^Kent County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title10/c021/index.html'
+            quote: 'The Sheriffs of New Castle, Kent and Sussex Counties shall only receive compensation for the performance of their official duties in the form of an annual salary as fixed by their representative county governments.'
+            citation: '10 Del. C. § 2101'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title10/c021/index.html'
+          quote: 'The Sheriffs of New Castle, Kent and Sussex Counties shall only receive compensation for the performance of their official duties in the form of an annual salary as fixed by their representative county governments.'
+          citation: '10 Del. C. § 2101'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+          quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
+          citation: 'Del. Const. art. III, § 22'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kent-county-recorder-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Kent County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title9/c096/index.html'
+            quote: 'There shall be a recorder in each county who shall be elected at the general elections for a term of 4 years commencing on the first Tuesday in January next after his or her election.'
+            citation: '9 Del. C. § 9601'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title9/c096/index.html'
+          quote: 'There shall be a recorder in each county who shall be elected at the general elections for a term of 4 years commencing on the first Tuesday in January next after his or her election.'
+          citation: '9 Del. C. § 9601'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c096/index.html'
+          quote: 'There shall be a recorder in each county who shall be elected at the general elections for a term of 4 years commencing on the first Tuesday in January next after his or her election.'
+          citation: '9 Del. C. § 9601'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c096/index.html'
+          quote: 'There shall be a recorder in each county who shall be elected at the general elections for a term of 4 years commencing on the first Tuesday in January next after his or her election.'
+          citation: '9 Del. C. § 9601'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kent-county-register-of-wills'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Kent County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Wills'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title12/c025/index.html'
+            quote: 'The Registers of Wills in respective counties shall receive the following annual salaries:'
+            citation: '12 Del. C. § 2504'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title12/c025/index.html'
+          quote: 'The Registers of Wills in respective counties shall receive the following annual salaries:'
+          citation: '12 Del. C. § 2504'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+          quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
+          citation: 'Del. Const. art. III, § 22'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kent-county-clerk-of-the-peace'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Kent County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of the Peace'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title9/c094/index.html'
+            quote: 'The clerks of the peace in the respective counties shall receive the annual salaries listed below:'
+            citation: '9 Del. C. § 9402'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title9/c094/index.html'
+          quote: 'The clerks of the peace in the respective counties shall receive the annual salaries listed below:'
+          citation: '9 Del. C. § 9402'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+          quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
+          citation: 'Del. Const. art. III, § 22'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Sussex County (9 Del. C. ch. 70): five councilmanic districts, 1 to 3 in the presidential
+      # years and 4 and 5 in the midterm years (9 Del. C. § 7002(w)).
+      - key: 'sussex-county-council-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Sussex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'Sussex County Council District 1 ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 1'
+        body_size:
+          value: 5
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'The county government shall consist of 5 members.'
+          citation: '9 Del. C. § 7002(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'Unless otherwise provided by law, elected officials of the county governing body shall serve a term of 4 years, or until their successors have been elected and take office.'
+          citation: '9 Del. C. § 7002(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'Such officials shall take office on the first Tuesday in January following their election.'
+          citation: '9 Del. C. § 7002(a)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the councilmanic district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting of the district as adjusted, for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 7002(b)'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Such officials shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 7002(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county or state office or employment during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Except where authorized by law, no such official shall hold any other county or state office or employment by the county or state government during the term for which such official was elected to the county government.'
+            citation: '9 Del. C. § 7002(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sussex-county-council-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Sussex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'Sussex County Council District 2 ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 2'
+        body_size:
+          value: 5
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'The county government shall consist of 5 members.'
+          citation: '9 Del. C. § 7002(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'Unless otherwise provided by law, elected officials of the county governing body shall serve a term of 4 years, or until their successors have been elected and take office.'
+          citation: '9 Del. C. § 7002(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'Such officials shall take office on the first Tuesday in January following their election.'
+          citation: '9 Del. C. § 7002(a)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the councilmanic district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting of the district as adjusted, for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 7002(b)'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Such officials shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 7002(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county or state office or employment during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Except where authorized by law, no such official shall hold any other county or state office or employment by the county or state government during the term for which such official was elected to the county government.'
+            citation: '9 Del. C. § 7002(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sussex-county-council-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Sussex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'Sussex County Council District 3 ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 3'
+        body_size:
+          value: 5
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'The county government shall consist of 5 members.'
+          citation: '9 Del. C. § 7002(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'Unless otherwise provided by law, elected officials of the county governing body shall serve a term of 4 years, or until their successors have been elected and take office.'
+          citation: '9 Del. C. § 7002(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'Such officials shall take office on the first Tuesday in January following their election.'
+          citation: '9 Del. C. § 7002(a)'
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the councilmanic district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting of the district as adjusted, for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 7002(b)'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Such officials shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 7002(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county or state office or employment during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Except where authorized by law, no such official shall hold any other county or state office or employment by the county or state government during the term for which such official was elected to the county government.'
+            citation: '9 Del. C. § 7002(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sussex-county-council-district-4'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Sussex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'Sussex County Council District 4 ● ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 4'
+        body_size:
+          value: 5
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'The county government shall consist of 5 members.'
+          citation: '9 Del. C. § 7002(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'Unless otherwise provided by law, elected officials of the county governing body shall serve a term of 4 years, or until their successors have been elected and take office.'
+          citation: '9 Del. C. § 7002(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'Such officials shall take office on the first Tuesday in January following their election.'
+          citation: '9 Del. C. § 7002(a)'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the councilmanic district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting of the district as adjusted, for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 7002(b)'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Such officials shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 7002(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county or state office or employment during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Except where authorized by law, no such official shall hold any other county or state office or employment by the county or state government during the term for which such official was elected to the county government.'
+            citation: '9 Del. C. § 7002(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sussex-county-council-district-5'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Sussex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf'
+            quote: 'Sussex County Council District 5 ● ● ●'
+            citation: 'Department of Elections, Schedule of Elections, Elected Office Table 2026-2034'
+          label_pattern: 'District 5'
+        body_size:
+          value: 5
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'The county government shall consist of 5 members.'
+          citation: '9 Del. C. § 7002(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'Unless otherwise provided by law, elected officials of the county governing body shall serve a term of 4 years, or until their successors have been elected and take office.'
+          citation: '9 Del. C. § 7002(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+          quote: 'Such officials shall take office on the first Tuesday in January following their election.'
+          citation: '9 Del. C. § 7002(a)'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the councilmanic district for at least 1 year before the election'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'They shall be residents of the district from which they are elected or, in the event of redistricting of the district as adjusted, for at least 1 year prior to their election.'
+            citation: '9 Del. C. § 7002(b)'
+          - kind: 'registered_voter'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Such officials shall be citizens of the United States and qualified electors of the County.'
+            citation: '9 Del. C. § 7002(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other county or state office or employment during the term'
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Except where authorized by law, no such official shall hold any other county or state office or employment by the county or state government during the term for which such official was elected to the county government.'
+            citation: '9 Del. C. § 7002(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sussex-county-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^Sussex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title10/c021/index.html'
+            quote: 'The Sheriffs of New Castle, Kent and Sussex Counties shall only receive compensation for the performance of their official duties in the form of an annual salary as fixed by their representative county governments.'
+            citation: '10 Del. C. § 2101'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title10/c021/index.html'
+          quote: 'The Sheriffs of New Castle, Kent and Sussex Counties shall only receive compensation for the performance of their official duties in the form of an annual salary as fixed by their representative county governments.'
+          citation: '10 Del. C. § 2101'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+          quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
+          citation: 'Del. Const. art. III, § 22'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sussex-county-recorder-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Sussex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title9/c096/index.html'
+            quote: 'There shall be a recorder in each county who shall be elected at the general elections for a term of 4 years commencing on the first Tuesday in January next after his or her election.'
+            citation: '9 Del. C. § 9601'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title9/c096/index.html'
+          quote: 'There shall be a recorder in each county who shall be elected at the general elections for a term of 4 years commencing on the first Tuesday in January next after his or her election.'
+          citation: '9 Del. C. § 9601'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/title9/c096/index.html'
+          quote: 'There shall be a recorder in each county who shall be elected at the general elections for a term of 4 years commencing on the first Tuesday in January next after his or her election.'
+          citation: '9 Del. C. § 9601'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/title9/c096/index.html'
+          quote: 'There shall be a recorder in each county who shall be elected at the general elections for a term of 4 years commencing on the first Tuesday in January next after his or her election.'
+          citation: '9 Del. C. § 9601'
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sussex-county-register-of-wills'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Sussex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Wills'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title12/c025/index.html'
+            quote: 'The Registers of Wills in respective counties shall receive the following annual salaries:'
+            citation: '12 Del. C. § 2504'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title12/c025/index.html'
+          quote: 'The Registers of Wills in respective counties shall receive the following annual salaries:'
+          citation: '12 Del. C. § 2504'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+          quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
+          citation: 'Del. Const. art. III, § 22'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'de_county_midterm_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sussex-county-clerk-of-the-peace'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Sussex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of the Peace'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://delcode.delaware.gov/title9/c094/index.html'
+            quote: 'The clerks of the peace in the respective counties shall receive the annual salaries listed below:'
+            citation: '9 Del. C. § 9402'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://delcode.delaware.gov/title9/c094/index.html'
+          quote: 'The clerks of the peace in the respective counties shall receive the annual salaries listed below:'
+          citation: '9 Del. C. § 9402'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+          quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
+          citation: 'Del. Const. art. III, § 22'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'de_county_presidential_year'
+        track_set: 'de_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
