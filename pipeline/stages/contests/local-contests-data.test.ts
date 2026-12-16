@@ -300,6 +300,34 @@ describe('placement of the measured local contests', () => {
     }
   });
 
+  it('leaves Texas MEDSL tax assessor-collectors unplaced and preserves separate results offices', () => {
+    const texas = STATES.find((fixture) => fixture.state === 'TX');
+    if (!texas) throw new Error('missing Texas history fixture');
+    const index = units(texas.units);
+    const place = (source: string, officeText: string) =>
+      placeGroup(
+        group({
+          source,
+          office_text: officeText,
+          district_text: null,
+          jurisdiction_text: 'Harris County',
+          county_fips: '48201',
+        }),
+        RULES,
+        index,
+        'TX',
+      );
+    expect(place('medsl', 'HARRIS COUNTY TAX ASSESSOR-COLLECTOR')).toMatchObject({
+      reason: 'no_rule',
+    });
+    expect(place('clarity-enr', 'County Tax Assessor-Collector')).toMatchObject({
+      key: 'TX|census:175891|county-assessor|all',
+    });
+    expect(place('clarity-enr', 'County Treasurer')).toMatchObject({
+      key: 'TX|census:175891|county-treasurer|all',
+    });
+  });
+
   it('places the local contests the results sources name, on the same keys', () => {
     const index = units(RESULTS.units);
     for (const row of RESULTS.groups) {
