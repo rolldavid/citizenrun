@@ -1,0 +1,1215 @@
+# Connecticut: municipalities and townships (the municipal fragment, D-950). Towns are the
+# listing's township units (UNIT_TYPE 3); consolidated cities, Naugatuck and the cities and boroughs
+# inside towns are its city units (UNIT_TYPE 2). A town's offices are the general statutes' defaults
+# (Conn. Gen. Stat. §§ 9-185 to 9-200), elected at the November municipal election of the odd years
+# (§ 9-164), with Union's May election cited from its own warning. A city's offices are its charter's:
+# Hartford's and Waterbury's are written here, and every other city or borough takes the legislative
+# body's placeholder office (PIPE-expand step 2). Registrars of voters are elected at the state
+# election (§ 9-190a). The boards of education are the schools family's.
+schema_version: 1
+state: 'CT'
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+      quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+      citation: 'Conn. Gen. Stat. § 9-164(a)(1)(A)'
+    offices:
+      # Hartford (Charter adopted November 8, 2022, published by the town and city clerk): the
+      # mayor, nine council members at large, the treasurer and seven constables, every four years
+      # from 2003 (ch. III, §§ 2, 4 and 5).
+      - key: hartford-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Hartford city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'the following officers: (1) Mayor; (2) members of the Council; (3) City Treasurer; and (4) Constables.'
+            citation: 'Hartford Charter ch. III, § 4(b)(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+          quote: 'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years'
+          citation: 'Hartford Charter ch. III, § 4(a)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the city'
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'No person shall be eligible for nomination or election to Elective Office who is not an Elector of the City unless otherwise determined by Ordinance'
+            citation: 'Hartford Charter ch. III, § 4(b)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: hartford-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Hartford city$'
+          population_min: null
+          population_max: null
+        title: 'Court of Common Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'The Council shall consist of nine (9) members elected from the City at large.'
+            citation: 'Hartford Charter ch. III, § 5'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+          quote: 'The Council shall consist of nine (9) members elected from the City at large.'
+          citation: 'Hartford Charter ch. III, § 5'
+        stagger:
+          - group: A
+            seats: 9
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+          quote: 'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years'
+          citation: 'Hartford Charter ch. III, § 4(a)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the city'
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'No person shall be eligible for nomination or election to Elective Office who is not an Elector of the City unless otherwise determined by Ordinance'
+            citation: 'Hartford Charter ch. III, § 4(b)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: hartford-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Hartford city$'
+          population_min: null
+          population_max: null
+        title: 'City treasurer, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'the following officers: (1) Mayor; (2) members of the Council; (3) City Treasurer; and (4) Constables.'
+            citation: 'Hartford Charter ch. III, § 4(b)(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+          quote: 'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years'
+          citation: 'Hartford Charter ch. III, § 4(a)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the city'
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'No person shall be eligible for nomination or election to Elective Office who is not an Elector of the City unless otherwise determined by Ordinance'
+            citation: 'Hartford Charter ch. III, § 4(b)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: hartford-constables
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Hartford city$'
+          population_min: null
+          population_max: null
+        title: 'Constable, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'There shall be two (2) such Registrars of Voters as may be set forth in the Ordinances and seven (7) Constables.'
+            citation: 'Hartford Charter ch. III, § 2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger:
+          - group: A
+            seats: 7
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+          quote: 'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years'
+          citation: 'Hartford Charter ch. III, § 4(a)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the city'
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'No person shall be eligible for nomination or election to Elective Office who is not an Elector of the City unless otherwise determined by Ordinance'
+            citation: 'Hartford Charter ch. III, § 4(b)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Waterbury (Charter as amended November 5, 2024, effective January 1, 2025): the mayor and
+      # town clerk every four years from 2015; the city clerk, city sheriff and fifteen aldermen
+      # (three from each of five districts) every two years; registrars every four years from
+      # 2016 (§§ 2B-2 and 3A-1(b)).
+      - key: waterbury-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Waterbury city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+            quote: 'On the Tuesday after the first Monday in November of every other odd numbered year the Electors of the City shall elect by ballot from their number the following officers: Mayor and Town Clerk.'
+            citation: 'Waterbury Charter § 2B-2(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'Commencing on December 1, 2015, and quadrennially thereafter, the following elected officials shall hold their respective offices for a term of four (4) years: Mayor; and Town Clerk.'
+          citation: 'Waterbury Charter § 2B-2(b)(1)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: waterbury-town-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Waterbury city$'
+          population_min: null
+          population_max: null
+        title: 'Town clerk, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+            quote: 'On the Tuesday after the first Monday in November of every other odd numbered year the Electors of the City shall elect by ballot from their number the following officers: Mayor and Town Clerk.'
+            citation: 'Waterbury Charter § 2B-2(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'Commencing on December 1, 2015, and quadrennially thereafter, the following elected officials shall hold their respective offices for a term of four (4) years: Mayor; and Town Clerk.'
+          citation: 'Waterbury Charter § 2B-2(b)(1)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: waterbury-city-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Waterbury city$'
+          population_min: null
+          population_max: null
+        title: 'City clerk, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+            quote: 'On the Tuesday after the first Monday in November of each odd numbered year the Electors of the City shall elect by ballot from their number the following officers: City Clerk; City Sheriff; Fifteen (15) members of the Board of Aldermen; and, Five (5) members of the Board of Education.'
+            citation: 'Waterbury Charter § 2B-2(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'Commencing on December 1, 2005, and biennially thereafter, the following elected officials shall hold their respective offices for a term of two (2) years: City Clerk; City Sheriff; and Fifteen (15) members of the Board of Aldermen.'
+          citation: 'Waterbury Charter § 2B-2(b)(2)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: waterbury-city-sheriff
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Waterbury city$'
+          population_min: null
+          population_max: null
+        title: 'City sheriff, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+            quote: 'On the Tuesday after the first Monday in November of each odd numbered year the Electors of the City shall elect by ballot from their number the following officers: City Clerk; City Sheriff; Fifteen (15) members of the Board of Aldermen; and, Five (5) members of the Board of Education.'
+            citation: 'Waterbury Charter § 2B-2(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'Commencing on December 1, 2005, and biennially thereafter, the following elected officials shall hold their respective offices for a term of two (2) years: City Clerk; City Sheriff; and Fifteen (15) members of the Board of Aldermen.'
+          citation: 'Waterbury Charter § 2B-2(b)(2)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: waterbury-aldermen
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Waterbury city$'
+          population_min: null
+          population_max: null
+        title: 'Board of Aldermen member, {jurisdiction} {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+            quote: 'The City shall be divided into five (5) voting districts.'
+            citation: 'Waterbury Charter § 3A-1(b)(1)'
+          label_pattern: 'District {n}'
+          per_district: 3
+        body_size:
+          value: 15
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'The Board of Aldermen shall consist of fifteen (15) Aldermen and Alderwomen (collectively referred to as “Aldermen”) with three (3) Aldermen from each of the five districts as approved by the Board of Aldermen.'
+          citation: 'Waterbury Charter § 3A-1(b)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'Commencing on December 1, 2005, and biennially thereafter, the following elected officials shall hold their respective offices for a term of two (2) years: City Clerk; City Sheriff; and Fifteen (15) members of the Board of Aldermen.'
+          citation: 'Waterbury Charter § 2B-2(b)(2)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: waterbury-registrars
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Waterbury city$'
+          population_min: null
+          population_max: null
+        title: 'Registrar of voters, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'On and after January 9, 2013, each municipality shall have two registrars of voters for the entire municipality, except as otherwise provided for in this section.'
+            citation: 'Conn. Gen. Stat. § 9-190'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2016
+        term_years:
+          value: 4
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'On the first Tuesday after the first Monday in November 2016 and quadrennially thereafter, the Electors of the City shall elect Registrar of Voters in accordance with the provisions of the General Statutes.'
+          citation: 'Waterbury Charter § 2B-2(a)'
+        term_limit_terms: null
+        schedule: ct_muni_registrar
+        track_set: ct_muni_registrar
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'The candidate having the highest number of votes and the candidate having the next highest number of votes for the office of registrar of voters, who does not belong to the same political party as the candidate having the highest number, shall be declared elected registrars of voters for the municipality'
+          citation: 'Conn. Gen. Stat. § 9-190'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Every city and Naugatuck is a town as well, and elects the two registrars of voters of
+      # § 9-190 at the state election (§ 9-190a). Groton city and the boroughs lie inside a town
+      # whose registrars serve them; Waterbury has its own entry.
+      - key: city-registrars
+        office_type: city-officer
+        applies_to:
+          name_pattern: "^(?!(Waterbury|Groton) city$)(.* city( \\(balance\\))?|Naugatuck borough)$"
+          population_min: null
+          population_max: null
+        title: 'Registrar of voters, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'On and after January 9, 2013, each municipality shall have two registrars of voters for the entire municipality, except as otherwise provided for in this section.'
+            citation: 'Conn. Gen. Stat. § 9-190'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'the registrars of voters in each municipality which elects registrars of voters shall be elected at the state election to be held in 1964, and biennially thereafter, to hold office for the term of two years'
+          citation: 'Conn. Gen. Stat. § 9-190a'
+        term_limit_terms: null
+        schedule: ct_muni_registrar
+        track_set: ct_muni_registrar
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'The candidate having the highest number of votes and the candidate having the next highest number of votes for the office of registrar of voters, who does not belong to the same political party as the candidate having the highest number, shall be declared elected registrars of voters for the municipality'
+          citation: 'Conn. Gen. Stat. § 9-190'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Every other city or borough: its council, board of aldermen or warden and burgesses is its
+      # charter's or special act's, with no general-law size, so it takes this entry's placeholder
+      # office (PIPE-expand step 2).
+      - key: city-legislative-body
+        office_type: city-council
+        applies_to: null
+        title: 'Legislative body, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: town
+    kind: township
+    # Null, not [3]: Wolcott town has no listing row, so no UNIT_TYPE.
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+      quote: 'Unless otherwise provided by special act or charter, (1) members of boards of assessment appeals, (2) selectmen, (3) town clerks, (4) town treasurers, (5) collectors of taxes, (6) constables, (7) registrars of voters,'
+      citation: 'Conn. Gen. Stat. § 9-185'
+    offices:
+      # A town on the general statutes: the November election of the odd years (§ 9-164(a)(1)(A)).
+      - key: town-first-selectman
+        office_type: township-board
+        applies_to:
+          name_pattern: '^(?!Union town$).*$'
+          population_min: null
+          population_max: null
+        title: 'First selectman, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Unless otherwise provided by law each town shall, at its regular municipal election, elect a first selectman, who shall be town agent unless otherwise provided by law, and two other selectmen or, in the case of any town having a population of ten thousand or more, not more than six other selectmen.'
+            citation: 'Conn. Gen. Stat. § 9-188'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'The terms of office of elective municipal officers, when not otherwise prescribed by law, shall be for two years from the date on which such terms begin'
+          citation: 'Conn. Gen. Stat. § 9-187(a)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # The two other selectmen of a town under 10,000; a larger town elects "not more than six",
+      # a number each town sets, so its other selectmen are left to notices (§ 9-188).
+      - key: town-selectmen
+        office_type: township-board
+        applies_to:
+          name_pattern: '^(?!Union town$).*$'
+          population_min: null
+          population_max: 9999
+        title: 'Selectman, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Unless otherwise provided by law each town shall, at its regular municipal election, elect a first selectman, who shall be town agent unless otherwise provided by law, and two other selectmen or, in the case of any town having a population of ten thousand or more, not more than six other selectmen.'
+            citation: 'Conn. Gen. Stat. § 9-188'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'The terms of office of elective municipal officers, when not otherwise prescribed by law, shall be for two years from the date on which such terms begin'
+          citation: 'Conn. Gen. Stat. § 9-187(a)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Two to six years, as each town sets (§ 9-189(a)): no term is written.
+      - key: town-clerk
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^(?!Union town$).*$'
+          population_min: null
+          population_max: null
+        title: 'Town clerk, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each town, unless otherwise provided by law, shall, at its regular municipal election elect a town clerk for a term of not less than two years and not more than six years, a town treasurer for the term of two years and a collector of town taxes for a term of not less than two years and not more than six.'
+            citation: 'Conn. Gen. Stat. § 9-189(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-treasurer
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^(?!Union town$).*$'
+          population_min: null
+          population_max: null
+        title: 'Town treasurer, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each town, unless otherwise provided by law, shall, at its regular municipal election elect a town clerk for a term of not less than two years and not more than six years, a town treasurer for the term of two years and a collector of town taxes for a term of not less than two years and not more than six.'
+            citation: 'Conn. Gen. Stat. § 9-189(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'Each town, unless otherwise provided by law, shall, at its regular municipal election elect a town clerk for a term of not less than two years and not more than six years, a town treasurer for the term of two years and a collector of town taxes for a term of not less than two years and not more than six.'
+          citation: 'Conn. Gen. Stat. § 9-189(a)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-tax-collector
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^(?!Union town$).*$'
+          population_min: null
+          population_max: null
+        title: 'Collector of taxes, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each town, unless otherwise provided by law, shall, at its regular municipal election elect a town clerk for a term of not less than two years and not more than six years, a town treasurer for the term of two years and a collector of town taxes for a term of not less than two years and not more than six.'
+            citation: 'Conn. Gen. Stat. § 9-189(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Four-year terms with each town's own rotation (§ 9-199(a)): the years of a seat are not
+      # written, so its elections read "not known yet".
+      - key: town-board-of-assessment-appeals
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^(?!Union town$).*$'
+          population_min: null
+          population_max: null
+        title: 'Board of assessment appeals member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Unless otherwise provided by law, each town shall elect a board of assessment appeals consisting of three members and shall elect such officers at regular municipal elections for terms of four years.'
+            citation: 'Conn. Gen. Stat. § 9-199(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'Unless otherwise provided by law, each town shall elect a board of assessment appeals consisting of three members and shall elect such officers at regular municipal elections for terms of four years.'
+          citation: 'Conn. Gen. Stat. § 9-199(a)'
+        term_limit_terms: null
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Union holds its election on the first Monday of May (§ 9-164(a)(1)(A)), as its town clerk's
+      # warning of the May 5, 2025 election shows; the offices are the same defaults.
+      - key: union-first-selectman
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Union town$'
+          population_min: null
+          population_max: null
+        title: 'First selectman, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Unless otherwise provided by law each town shall, at its regular municipal election, elect a first selectman, who shall be town agent unless otherwise provided by law, and two other selectmen or, in the case of any town having a population of ten thousand or more, not more than six other selectmen.'
+            citation: 'Conn. Gen. Stat. § 9-188'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'The terms of office of elective municipal officers, when not otherwise prescribed by law, shall be for two years from the date on which such terms begin'
+          citation: 'Conn. Gen. Stat. § 9-187(a)'
+        term_limit_terms: null
+        schedule: ct_muni_may
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # The two other selectmen of a town under 10,000; a larger town elects "not more than six",
+      # a number each town sets, so its other selectmen are left to notices (§ 9-188).
+      - key: union-selectmen
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Union town$'
+          population_min: null
+          population_max: 9999
+        title: 'Selectman, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Unless otherwise provided by law each town shall, at its regular municipal election, elect a first selectman, who shall be town agent unless otherwise provided by law, and two other selectmen or, in the case of any town having a population of ten thousand or more, not more than six other selectmen.'
+            citation: 'Conn. Gen. Stat. § 9-188'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'The terms of office of elective municipal officers, when not otherwise prescribed by law, shall be for two years from the date on which such terms begin'
+          citation: 'Conn. Gen. Stat. § 9-187(a)'
+        term_limit_terms: null
+        schedule: ct_muni_may
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Two to six years, as each town sets (§ 9-189(a)): no term is written.
+      - key: union-clerk
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Union town$'
+          population_min: null
+          population_max: null
+        title: 'Town clerk, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each town, unless otherwise provided by law, shall, at its regular municipal election elect a town clerk for a term of not less than two years and not more than six years, a town treasurer for the term of two years and a collector of town taxes for a term of not less than two years and not more than six.'
+            citation: 'Conn. Gen. Stat. § 9-189(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ct_muni_may
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: union-treasurer
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Union town$'
+          population_min: null
+          population_max: null
+        title: 'Town treasurer, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each town, unless otherwise provided by law, shall, at its regular municipal election elect a town clerk for a term of not less than two years and not more than six years, a town treasurer for the term of two years and a collector of town taxes for a term of not less than two years and not more than six.'
+            citation: 'Conn. Gen. Stat. § 9-189(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'Each town, unless otherwise provided by law, shall, at its regular municipal election elect a town clerk for a term of not less than two years and not more than six years, a town treasurer for the term of two years and a collector of town taxes for a term of not less than two years and not more than six.'
+          citation: 'Conn. Gen. Stat. § 9-189(a)'
+        term_limit_terms: null
+        schedule: ct_muni_may
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: union-tax-collector
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Union town$'
+          population_min: null
+          population_max: null
+        title: 'Collector of taxes, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each town, unless otherwise provided by law, shall, at its regular municipal election elect a town clerk for a term of not less than two years and not more than six years, a town treasurer for the term of two years and a collector of town taxes for a term of not less than two years and not more than six.'
+            citation: 'Conn. Gen. Stat. § 9-189(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ct_muni_may
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Four-year terms with each town's own rotation (§ 9-199(a)): the years of a seat are not
+      # written, so its elections read "not known yet".
+      - key: union-board-of-assessment-appeals
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Union town$'
+          population_min: null
+          population_max: null
+        title: 'Board of assessment appeals member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Unless otherwise provided by law, each town shall elect a board of assessment appeals consisting of three members and shall elect such officers at regular municipal elections for terms of four years.'
+            citation: 'Conn. Gen. Stat. § 9-199(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'Unless otherwise provided by law, each town shall elect a board of assessment appeals consisting of three members and shall elect such officers at regular municipal elections for terms of four years.'
+          citation: 'Conn. Gen. Stat. § 9-199(a)'
+        term_limit_terms: null
+        schedule: ct_muni_may
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # The two registrars of voters of every town, elected at the state election (§ 9-190a);
+      # a May town's date does not move them (§ 9-164f).
+      - key: town-registrars
+        office_type: township-officer
+        applies_to: null
+        title: 'Registrar of voters, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'On and after January 9, 2013, each municipality shall have two registrars of voters for the entire municipality, except as otherwise provided for in this section.'
+            citation: 'Conn. Gen. Stat. § 9-190'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'the registrars of voters in each municipality which elects registrars of voters shall be elected at the state election to be held in 1964, and biennially thereafter, to hold office for the term of two years'
+          citation: 'Conn. Gen. Stat. § 9-190a'
+        term_limit_terms: null
+        schedule: ct_muni_registrar
+        track_set: ct_muni_registrar
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'The candidate having the highest number of votes and the candidate having the next highest number of votes for the office of registrar of voters, who does not belong to the same political party as the candidate having the highest number, shall be declared elected registrars of voters for the municipality'
+          citation: 'Conn. Gen. Stat. § 9-190'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+calendar_pages:
+  - url: https://www.hartfordct.gov/Government/Departments/Town-Clerk
+    scope: city
+    notes: "The Hartford Town and City Clerk's page: municipal election notices and candidate filings."
+  - url: https://www.unionconnecticut.org/town-clerk/
+    scope: township
+    notes: "The Union town clerk's page: the town's legal notices of its May municipal election."
