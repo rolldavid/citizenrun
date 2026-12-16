@@ -1,14 +1,42 @@
+import { isIssueId } from '@citizenrun/shared';
 import type { CommitteeDetail } from '@citizenrun/shared';
+
+import type { ItemFocus } from '@/features/record';
+import { searchParamOf } from '@/lib/navigation';
+import type { Href } from '@/lib/view-models/common.types';
 
 import { readApiFailure } from '@/lib/view-models/query';
 import type { ViewState } from '@/lib/view-state';
 
-import { FEC_COMMITTEE_ID } from './constants';
+import { FEC_COMMITTEE_ID, TOPIC_LIST_HREF_PREFIX } from './constants';
 import type { CommitteeReadyData, CommitteeViewModel } from './committee.types';
 
 /** Whether an id can name a committee page at all; any other id is answered without a request. */
 export function isCommitteeId(fecId: string): boolean {
   return FEC_COMMITTEE_ID.test(fecId);
+}
+
+/** Where a topic's name on the committee page leads: that topic's list on SCR-how-we-count. */
+export function topicListHref(issueId: string): Href {
+  return TOPIC_LIST_HREF_PREFIX + issueId;
+}
+
+type Param = string | readonly string[] | undefined;
+
+/**
+ * Where SCR-committees-id lands: the first present of `fact` (an entity link key), `platform=1`
+ * and `topic` (an issue id); anything else is no focus. An array takes its first item.
+ */
+export function committeeFocusFrom(params: {
+  fact?: Param;
+  platform?: Param;
+  topic?: Param;
+}): ItemFocus {
+  const fact = searchParamOf(params.fact);
+  if (fact !== null) return { param: 'fact', value: fact };
+  if (searchParamOf(params.platform) === '1') return { param: 'platform', value: '1' };
+  const topic = searchParamOf(params.topic);
+  return topic !== null && isIssueId(topic) ? { param: 'topic', value: topic } : null;
 }
 
 /** E-FND-03's 400 (an id it refuses) and 404 (the switch off, no such committee, no page). */

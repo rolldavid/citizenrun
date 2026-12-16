@@ -17,6 +17,7 @@ import { AttachmentPreview } from '@/ui/components/attachment-preview';
 import { Avatar } from '@/ui/components/avatar';
 import { AvatarStack } from '@/ui/components/avatar-stack';
 import { Banner } from '@/ui/components/banner';
+import { BasisSheet } from '@/ui/components/basis-sheet';
 import { BigNumber } from '@/ui/components/big-number';
 import { Button } from '@/ui/components/button';
 import { CalendarList } from '@/ui/components/calendar-list';
@@ -160,6 +161,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import type {
   ActionRowProps,
   AddressFieldProps,
+  BasisSheetProps,
   CardShellProps,
   CheckboxProps,
   ChipProps,
@@ -218,6 +220,7 @@ import * as attachmentPreviewFixtures from '@/ui/components/attachment-preview.f
 import * as avatarStackFixtures from '@/ui/components/avatar-stack.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
 import * as bannerFixtures from '@/ui/components/banner.fixtures';
+import * as basisSheetFixtures from '@/ui/components/basis-sheet.fixtures';
 import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
 import * as calendarListFixtures from '@/ui/components/calendar-list.fixtures';
@@ -1640,6 +1643,43 @@ function MoneyRowDetailSpecimen({
 }
 
 /**
+ * One state of C-BasisSheet: the button that opens it, and the sheet, closed until then. An open
+ * overlay would cover the page, so none is open when the gallery loads. The closed state is drawn
+ * as it is given: nothing.
+ */
+function BasisSheetSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: BasisSheetProps;
+}): JSX.Element {
+  const [open, setOpen] = useState(false);
+  if (!fixture.open) {
+    return <BasisSheet {...fixture} />;
+  }
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={`Open ${state}`}
+        testID={`gallery.open-basis-sheet-${kebab(state)}`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <BasisSheet
+        {...fixture}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
+  );
+}
+
+/**
  * One state of C-VoteRowDetail: the button that opens it, and the sheet, closed until then. An
  * open overlay would cover the page, so none is open when the gallery loads.
  */
@@ -2382,6 +2422,13 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     'full',
     CommitteeTotals,
     committeeTotalsFixtures,
+  ),
+  fixtureSection<BasisSheetProps>(
+    'C-BasisSheet',
+    'basis-sheet',
+    'wide',
+    basisSheetFixtures,
+    (fixture, state) => <BasisSheetSpecimen state={state} fixture={fixture} />,
   ),
   fixtureSection<RecordReportSheetProps>(
     'C-RecordReportSheet',

@@ -238,7 +238,9 @@ export const funding = {
       notShown:
         'Its rows are not shown: our reading of its filings did not match the total it reported.',
       noChanges: 'No changes recorded.',
+      topics: 'Topic lists',
     },
+    basis: { reviewed: 'Reviewed {{date, date}}' },
     field: {
       type: 'Type',
       designation: 'Designation',

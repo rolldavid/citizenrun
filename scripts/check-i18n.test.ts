@@ -703,10 +703,13 @@ describe('the record wording (TEST-record-wording)', () => {
     }
     expect(funding).toContain('ui.topicRows');
     expect(funding).toContain('ui.topicLine.unchecked');
+    expect(funding).toContain('ui.basis.reviewed');
     expect(
       funding.filter(
         (key) =>
-          key.startsWith('ui.scope.') || key.startsWith('ui.state.') || key.startsWith('ui.basis.'),
+          key.startsWith('ui.scope.') ||
+          key.startsWith('ui.state.') ||
+          (key.startsWith('ui.basis.') && key !== 'ui.basis.reviewed'),
       ),
     ).toEqual([]);
     const record = [...(catalogs.get('record')?.keys() ?? [])];

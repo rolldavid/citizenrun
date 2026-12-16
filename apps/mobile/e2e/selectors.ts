@@ -567,6 +567,12 @@ export const SELECTORS = {
     changes: 'committee.changes',
     report: 'committee.report',
     notFound: 'committee.not-found',
+    // The topic lists the committee is on, each by position from 0: its row, its topic name's link
+    // and its report control.
+    topics: 'committee.topics',
+    topic: derived('committee.topic', (n: string) => `committee.topic-${n}`),
+    topicLink: derived('committee.topic-link', (n: string) => `committee.topic-link-${n}`),
+    topicReport: derived('committee.topic-report', (n: string) => `committee.topic-report-${n}`),
   },
   method: {
     screen: 'method.screen',
@@ -574,6 +580,26 @@ export const SELECTORS = {
     // Each section of How we count, and its table, by its anchor (`not-shown`).
     section: derived('method.section', (anchor: string) => `method.section-${anchor}`),
     notFound: 'method.not-found',
+    // A topic's block by its issue id, the control that opens its list, and its list's parts: a
+    // committee by position from 0, the next-page control and the error line.
+    topic: derived('method.topic', (issueId: string) => `method.topic-${issueId}`),
+    topicShow: derived('method.topic-show', (issueId: string) => `method.topic-show-${issueId}`),
+    topicCommittee: derived('method.topic', (at: `${string}:${number}`) => {
+      const [issueId = '', n = ''] = at.split(':');
+      return `method.topic-${issueId}-committee-${n}`;
+    }),
+    topicMore: derived('method.topic', (issueId: string) => `method.topic-${issueId}-more`),
+    topicError: derived('method.topic', (issueId: string) => `method.topic-${issueId}-error`),
+    // The basis sheet a listed committee opens: its link to the committee's page and its report.
+    basisSheet: 'method.basis-sheet',
+    basisSheetCommittee: derived<'committee'>(
+      'method.basis-sheet',
+      () => 'method.basis-sheet-committee',
+    ),
+    basisSheetReport: derived<'report'>('method.basis-sheet', () => 'method.basis-sheet-report'),
+    // The coverage section's table of each scope and each asymmetry table, by position from 0.
+    coverage: derived('method.coverage', (n: string) => `method.coverage-${n}`),
+    asymmetry: derived('method.asymmetry', (n: string) => `method.asymmetry-${n}`),
   },
   corrections: {
     screen: 'corrections.screen',
