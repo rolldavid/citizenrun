@@ -44,6 +44,8 @@ jobs:
       - uses: ./.github/actions/postgres-connections
         with:
           container: ${{ job.services.postgres.id }}
+      # The runner image's Microsoft package source sometimes answers 403 and fails apt-get update; these jobs need nothing from it.
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
       - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
       - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
@@ -79,6 +81,8 @@ jobs:
       - uses: ./.github/actions/postgres-connections
         with:
           container: ${{ job.services.postgres.id }}
+      # The runner image's Microsoft package source sometimes answers 403 and fails apt-get update; these jobs need nothing from it.
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
       - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
       - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
@@ -274,6 +278,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      # The runner image's Microsoft package source sometimes answers 403 and fails apt-get update; these jobs need nothing from it.
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
       - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
       - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
