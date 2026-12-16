@@ -1249,6 +1249,56 @@
               "issueCodes"
             ]
           },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cycle": {
+                  "type": "integer",
+                  "minimum": 1976,
+                  "maximum": 2100
+                },
+                "individuals": {
+                  "$ref": "#/components/schemas/MoneySourceBreakdown"
+                },
+                "individualsWithheld": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "few_contributors",
+                    "no_count",
+                    null
+                  ]
+                },
+                "committees": {
+                  "$ref": "#/components/schemas/MoneySourceBreakdown"
+                },
+                "schemeVersion": {
+                  "type": "string"
+                },
+                "sourceUrl": {
+                  "type": "string"
+                },
+                "checkedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "cycle",
+                "individuals",
+                "individualsWithheld",
+                "committees",
+                "schemeVersion",
+                "sourceUrl",
+                "checkedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
           "stateLobbying": {
             "type": "array",
             "items": {
@@ -1346,6 +1396,7 @@
           "transfers",
           "filers",
           "registrant",
+          "sources",
           "stateLobbying",
           "links",
           "changes",
@@ -6931,6 +6982,111 @@
               "version",
               "loadedAt"
             ]
+          },
+          "donorCategories": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "schemeVersion": {
+                "type": "string"
+              },
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "industry",
+                        "interest_group",
+                        "status"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "basisCode": {
+                      "type": "string"
+                    },
+                    "basisUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "kind",
+                    "name",
+                    "basisCode",
+                    "basisUrl"
+                  ]
+                }
+              },
+              "split": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "type": "string",
+                      "pattern": "^(federal|[A-Z]{2})$"
+                    },
+                    "cycle": {
+                      "type": "integer",
+                      "minimum": 1976,
+                      "maximum": 2100
+                    },
+                    "givers": {
+                      "type": "string",
+                      "enum": [
+                        "individuals",
+                        "committees"
+                      ]
+                    },
+                    "ruleBp": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "modelBp": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "reviewBp": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "filedCodeBp": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "notClassifiedBp": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "scope",
+                    "cycle",
+                    "givers",
+                    "ruleBp",
+                    "modelBp",
+                    "reviewBp",
+                    "filedCodeBp",
+                    "notClassifiedBp"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "schemeVersion",
+              "categories",
+              "split"
+            ]
           }
         },
         "required": [
@@ -6940,7 +7096,8 @@
           "filersByStatus",
           "notShown",
           "topics",
-          "loaded"
+          "loaded",
+          "donorCategories"
         ]
       },
       "MoneyPeriod": {
@@ -6998,6 +7155,9 @@
           },
           "individualsTotal": {
             "$ref": "#/components/schemas/RenderedLine"
+          },
+          "sources": {
+            "$ref": "#/components/schemas/MoneySources"
           },
           "groups": {
             "type": "array",
@@ -7079,6 +7239,7 @@
           "typeBreakdownRows",
           "registrantTotal",
           "individualsTotal",
+          "sources",
           "groups",
           "ieNone",
           "noneItemUrls",
@@ -7273,6 +7434,164 @@
           "items",
           "nextCursor"
         ]
+      },
+      "MoneySourceBreakdown": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "givers": {
+            "type": "string",
+            "enum": [
+              "individuals",
+              "committees"
+            ]
+          },
+          "baseCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneySourceLine"
+            },
+            "maxItems": 64
+          },
+          "smallerCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "smallerIncludesNotClassified": {
+            "type": "boolean"
+          },
+          "notClassifiedCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "classifiedShareBp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "agreement": {
+            "type": "string",
+            "enum": [
+              "agrees",
+              "conflict",
+              "no_second_source"
+            ]
+          },
+          "secondSourceCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "givers",
+          "baseCents",
+          "lines",
+          "smallerCents",
+          "smallerIncludesNotClassified",
+          "notClassifiedCents",
+          "classifiedShareBp",
+          "agreement",
+          "secondSourceCents"
+        ],
+        "additionalProperties": false
+      },
+      "MoneySourceLine": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "industry",
+              "interest_group",
+              "status"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shareBp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "name",
+          "cents",
+          "shareBp"
+        ],
+        "additionalProperties": false
+      },
+      "MoneySources": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "individuals": {
+            "$ref": "#/components/schemas/MoneySourceBreakdown"
+          },
+          "individualsWithheld": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "few_contributors",
+              "no_count",
+              null
+            ]
+          },
+          "committees": {
+            "$ref": "#/components/schemas/MoneySourceBreakdown"
+          },
+          "schemeVersion": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "individuals",
+          "individualsWithheld",
+          "committees",
+          "schemeVersion",
+          "sourceUrl",
+          "checkedAt"
+        ],
+        "additionalProperties": false
       },
       "NearFilter": {
         "type": "object",

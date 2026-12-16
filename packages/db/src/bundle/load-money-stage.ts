@@ -59,7 +59,7 @@ export const MONEY_TARGET_TYPES: readonly string[] = [
   'finance_link',
 ];
 
-/** The files whose rows take `civicId(<file>, source_key)` (F1); the other four have no uuid. */
+/** The files whose rows take `civicId(<file>, source_key)` (F1); the others have no uuid. */
 const CIVIC_FILES: Readonly<Partial<Record<MoneyKindFileName, CivicTable>>> = {
   entity_groups: 'entity_groups',
   donor_entities: 'donor_entities',
@@ -73,6 +73,7 @@ const CIVIC_FILES: Readonly<Partial<Record<MoneyKindFileName, CivicTable>>> = {
   entity_topic_links: 'entity_topic_links',
   issue_money_lists: 'issue_money_lists',
   state_lobbying_rows: 'state_lobbying_rows',
+  money_category_breakdowns: 'money_category_breakdowns',
   label_changes: 'label_changes',
 };
 
@@ -275,9 +276,14 @@ export function moneyRowKeyMatches(file: MoneyKindFileName, row: Row): boolean {
       case 'donor_entity_names':
       case 'money_filings':
       case 'state_lobbying_rows':
+      case 'donor_categories':
       case 'override_resolutions':
       case 'record_report_resolutions':
-        // Their row schemas already tie source_key to the row's own fields.
+        // Their row schemas already tie source_key to the row's own fields; a donor category is
+        // keyed by its code.
+        return true;
+      case 'money_category_breakdowns':
+        // money_gate_16 names a key that is not categoryBreakdownKey of the row's fields.
         return true;
     }
   } catch {
@@ -293,6 +299,11 @@ function kindMatches(file: MoneyKindFileName, row: Row): boolean {
   return file !== 'label_changes' || row.subject_type !== 'measure_label';
 }
 
+/** The staging key of a parsed row: its source_key, or a donor category's code (T-donor_categories). */
+function stagingKey(file: MoneyKindFileName, row: Row): unknown {
+  return file === 'donor_categories' ? row.code : row.source_key;
+}
+
 /** The parsed row of one line, or null when the line is not JSON, fails its strict schema or its key. */
 function parseMoneyLine(file: MoneyKindFileName, text: string): Row | null {
   let value: unknown;
@@ -302,7 +313,7 @@ function parseMoneyLine(file: MoneyKindFileName, text: string): Row | null {
     return null;
   }
   const parsed = MONEY_KIND_ROW_SCHEMAS[file].safeParse(value);
-  if (!parsed.success || !isRow(parsed.data) || typeof parsed.data.source_key !== 'string') {
+  if (!parsed.success || !isRow(parsed.data) || typeof stagingKey(file, parsed.data) !== 'string') {
     return null;
   }
   const row = parsed.data;
@@ -353,7 +364,8 @@ function recordFailure(report: MoneyStageReport, file: MoneyKindFileName, line: 
 /**
  * Stages one file. A failing line is recorded and the file keeps streaming, so its checksum is
  * still verified; a second row with a key already staged in the file is a failure too, except in
- * money_receipts, where money_gate_05's duplicate rule names it.
+ * money_receipts and money_category_breakdowns, where money_gate_05's duplicate rule and
+ * money_gate_16 name it.
  */
 async function stageMoneyFile(
   db: Db,
@@ -364,7 +376,8 @@ async function stageMoneyFile(
   report: MoneyStageReport,
 ): Promise<void> {
   const table = CIVIC_FILES[file] ?? null;
-  const keys = file === 'money_receipts' ? null : new Set<string>();
+  const keys =
+    file === 'money_receipts' || file === 'money_category_breakdowns' ? null : new Set<string>();
   let batch: StagedRow[] = [];
   let line = 0;
   let staged = 0;
@@ -376,7 +389,7 @@ async function stageMoneyFile(
         recordFailure(report, file, line);
         continue;
       }
-      const sourceKey = str(row.source_key);
+      const sourceKey = str(stagingKey(file, row));
       if (keys !== null) {
         if (keys.has(sourceKey)) {
           recordFailure(report, file, line);

@@ -47,6 +47,15 @@ export const EXPECTED_LABEL_INPUT_TOKENS_P95: number | null = 46521; // measured
 /** The 95th percentile of a label request's output tokens (PIPE-ai-label). */
 export const EXPECTED_LABEL_OUTPUT_TOKENS_P95: number | null = 1162; // measured by spike 22 (D-100)
 
+/** Whether the donor category fixed block is cached (PIPE-money-categories). */
+export const DONOR_CACHE: boolean | null = null; // measured by the donor category spike (D-946)
+/** The 95th percentile of a donor category request's input tokens (PIPE-money-categories). */
+export const EXPECTED_DONOR_INPUT_TOKENS_P95: number | null = null; // measured by the donor category spike (D-946)
+/** The 95th percentile of a donor category request's output tokens (PIPE-money-categories). */
+export const EXPECTED_DONOR_OUTPUT_TOKENS_P95: number | null = null; // measured by the donor category spike (D-946)
+/** Whether texts go to the model: the spike's verdict; null until measured (D-946). */
+export const DONOR_AI_ON: boolean | null = null; // measured by the donor category spike (D-946)
+
 export type AiUsage = {
   readonly inputTokens: number;
   readonly outputTokens: number;

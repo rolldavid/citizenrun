@@ -26,7 +26,6 @@ import {
   FILER_SELECT,
   IE_SELECT,
   ORG_SELECT,
-  SUM_SELECT,
   WA_PDC_CONTRIBUTIONS,
   WA_PDC_IE,
   WA_PDC_METADATA,
@@ -37,6 +36,21 @@ import {
 
 /** The pipeline's home bucket, which this tool never uses. */
 const HOME_BUCKET = 'data';
+
+/**
+ * The individuals' server sums as the capture saves them: per committee and class only, with no
+ * name or ZIP code (the adapter's own query groups by contributor and hashes in memory, so its
+ * reply is never saved).
+ */
+const CAPTURE_SUM_SELECT = [
+  'committee_id',
+  'code',
+  'contributor_category',
+  'sum(amount) AS amount_sum',
+  'count(id) AS row_count',
+  'max(receipt_date) AS last_date',
+  'max(report_number) AS last_report',
+] as const;
 const CAPTURE_YEAR = 2024;
 const CAPTURE_DISTRICTS = ['09', '20'] as const;
 const FILERS_MAX = 20;
@@ -722,7 +736,7 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
   const sums = await streamRaw(
     ctx,
     contributionsQuery({
-      $select: SUM_SELECT.join(','),
+      $select: CAPTURE_SUM_SELECT.join(','),
       $where: `election_year=${year} AND committee_id in(${ids}) AND (contributor_category='Individual' OR contributor_category IS NULL)`,
       $group: 'committee_id,code,contributor_category',
       $order: 'committee_id,code',

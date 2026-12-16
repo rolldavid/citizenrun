@@ -186,6 +186,7 @@ import {
   runLegistarDiscoverWithResult,
 } from './sources/legistar-discover.ts';
 import { spikeLabelsCommand } from './spike/22/commands.ts';
+import { spikeDonorsCommand } from './spike/donor-categories/commands.ts';
 import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
 import {
@@ -313,6 +314,14 @@ import { pullMoneyExports } from './money/exports-pull.ts';
 import { moneyWindowCommand } from './money/window-check.ts';
 import { runMoneyStateDraft } from './money/state/draft.ts';
 import { moneyStateCommand } from './money/state/run.ts';
+import {
+  CATEGORY_SWITCHES,
+  MONEY_CATEGORIES,
+  MONEY_CATEGORIES_USAGE,
+  loadedFederalCycles,
+  moneyCategoriesArgs,
+  moneyCategoriesCommand,
+} from './money/categories/commands.ts';
 import {
   moneyBuildCommand,
   moneyBulkCommand,
@@ -576,8 +585,8 @@ function historyStage(module: StageModule, fromYear: number | null): StageModule
   if (fromYear === null) return module;
   return hasHistoryMode(module) ? module.withFrom(fromYear) : null;
 }
-/** The commands that take `--part`: `results` (its parts) and `spike-labels` (its own). */
-const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
+/** The commands that take `--part`: `results` (its parts), `spike-labels` and `spike-donors` (their own). */
+const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels', 'spike-donors']);
 const HISTORY_DATE = 'date';
 
 /** `--date`: a calendar date `YYYY-MM-DD`, or null. */
@@ -5254,6 +5263,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       labels: recordsAndSpikeLabelSource,
     }),
     spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    spikeDonorsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     spikeFecSelftestCommand(),
     ...moneyCommands(),
     moneyLobbyingCommand(deps),
@@ -5623,6 +5633,19 @@ function moneyStateArgs(
   return { state, draft: { out } };
 }
 
+/**
+ * `money-categories`' arguments with `--out` resolved against the repository root; null when they
+ * are not valid (PIPE-money-categories).
+ */
+function moneyCategoriesCliArgs(args: ParsedArgs) {
+  const parsed = moneyCategoriesArgs(args, () => loadedFederalCycles(repoRoot()));
+  if (parsed === null || parsed.draft === null) {
+    return parsed;
+  }
+  const out = folderFlag(args, 'out');
+  return typeof out === 'string' ? { ...parsed, draft: { out } } : null;
+}
+
 /** The `--days` of `money-window`: an integer from 0 to 366; undefined when absent or not valid. */
 function moneyWindowDays(args: ParsedArgs): number | undefined {
   const value = args.flags.get('days');
@@ -5754,6 +5777,23 @@ function moneyCommands(): Command[] {
         return parsed.draft === null
           ? moneyStateCommand(ctx, { state: parsed.state })
           : runMoneyStateDraft(ctx, parsed.state, parsed.draft.out);
+      },
+    },
+    {
+      name: MONEY_CATEGORIES,
+      usage: MONEY_CATEGORIES_USAGE,
+      description:
+        "classify the givers of federal money by category: read new electronic filings, re-stream the FEC's individual contributions file, build the breakdowns, ground the scheme's quotes, or draft the committee category proposals to a git-ignored folder",
+      // The feed, the posted filings and the bulk file are read through the fetcher (PIPE-fetch).
+      needsFetcher: (args) =>
+        args.flags.has(CATEGORY_SWITCHES.increments) || args.flags.has(CATEGORY_SWITCHES.bulk),
+      beforeEnv: (args) =>
+        moneyCategoriesCliArgs(args) === null
+          ? usageExit(MONEY_CATEGORIES_USAGE)
+          : Promise.resolve(null),
+      run(ctx, args) {
+        const parsed = moneyCategoriesCliArgs(args);
+        return parsed === null ? Promise.resolve(2) : moneyCategoriesCommand(ctx, parsed);
       },
     },
     {
@@ -6312,7 +6352,13 @@ export async function main(
   const draftSwitch = checksOnlySwitch === null ? null : takeSwitch(checksOnlySwitch.argv, DRAFT);
   const labelsPlanSwitch = draftSwitch === null ? null : takeSwitch(draftSwitch.argv, LABELS_PLAN);
   const urgentSwitch = labelsPlanSwitch === null ? null : takeSwitch(labelsPlanSwitch.argv, URGENT);
-  const replayState = urgentSwitch === null ? null : takeReplayState(urgentSwitch.argv);
+  const incrementsSwitch =
+    urgentSwitch === null ? null : takeSwitch(urgentSwitch.argv, CATEGORY_SWITCHES.increments);
+  const bulkSwitch =
+    incrementsSwitch === null ? null : takeSwitch(incrementsSwitch.argv, CATEGORY_SWITCHES.bulk);
+  const buildSwitch =
+    bulkSwitch === null ? null : takeSwitch(bulkSwitch.argv, CATEGORY_SWITCHES.build);
+  const replayState = buildSwitch === null ? null : takeReplayState(buildSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -6338,6 +6384,9 @@ export async function main(
     draftSwitch === null ||
     labelsPlanSwitch === null ||
     urgentSwitch === null ||
+    incrementsSwitch === null ||
+    bulkSwitch === null ||
+    buildSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -6388,6 +6437,9 @@ export async function main(
       [draftSwitch.on, DRAFT],
       [labelsPlanSwitch.on, LABELS_PLAN],
       [urgentSwitch.on, URGENT],
+      [incrementsSwitch.on, CATEGORY_SWITCHES.increments],
+      [bulkSwitch.on, CATEGORY_SWITCHES.bulk],
+      [buildSwitch.on, CATEGORY_SWITCHES.build],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {
@@ -6405,9 +6457,15 @@ export async function main(
     throw error;
   }
   const name = args.command.join(' ');
-  if (check.on && (name === FRESHNESS || name === RECORDS_AUDIT || name === LOCAL_CYCLES)) {
-    // `freshness --check`, `records-audit --check` and `local-cycles --check` read the switch as
-    // their flag `check`.
+  if (
+    check.on &&
+    (name === FRESHNESS ||
+      name === RECORDS_AUDIT ||
+      name === LOCAL_CYCLES ||
+      name === MONEY_CATEGORIES)
+  ) {
+    // `freshness --check`, `records-audit --check`, `local-cycles --check` and
+    // `money-categories --check` read the switch as their flag `check`.
     args = { ...args, flags: new Map([...args.flags, [CHECK, SWITCH_ON]]) };
   } else if (check.on) {
     if (name !== 'templates' || args.states !== null || args.dryRun || args.flags.size > 0) {
@@ -6422,7 +6480,7 @@ export async function main(
     return 2;
   }
   if (args.flags.has(PART) && !PART_COMMANDS.has(name)) {
-    console.error(`--part is an option of results and spike-labels only`);
+    console.error(`--part is an option of results, spike-labels and spike-donors only`);
     console.error(`usage: pnpm run pipeline ${command.usage}`);
     return 2;
   }

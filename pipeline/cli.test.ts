@@ -272,6 +272,7 @@ describe('the command line', () => {
         'sample-bundle',
         'snapshots',
         'spike-labels',
+        'spike-donors',
         'spike-fec-selftest',
         'reachability',
         'browser-probe',
@@ -301,6 +302,7 @@ describe('the command line', () => {
         'money-window',
         'money-exports pull',
         'money-state',
+        'money-categories',
         'promote',
         'coverage',
         'coverage-diff',
@@ -3437,5 +3439,68 @@ describe('money-lobbying', { timeout: 30_000 }, () => {
       await main(['money-lobbying', '--state', 'WA', '--draft', '--out', inside], refused.deps),
     ).toBe(2);
     expect(existsSync(join(inside, 'summary.json'))).toBe(false);
+  });
+});
+
+describe('money-categories', { timeout: 30_000 }, () => {
+  /** Deps whose environment must never be read: a refused argument stops before it. */
+  function noEnvDeps() {
+    return fixtureDeps({
+      loadEnv: () => {
+        throw new Error('a refused argument reads no environment');
+      },
+    });
+  }
+
+  it('--help lists money-categories with its options', async () => {
+    const { deps } = noEnvDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  money-categories [--increments] [--bulk [--if-changed] [--cycle <yyyy>]] [--build] [--check] [--draft --out <dir>] [--dry-run]',
+    );
+  });
+
+  it('refuses a form it does not take before reading the environment', async () => {
+    const { deps } = noEnvDeps();
+    for (const argv of [
+      ['money-categories'],
+      ['money-categories', '--dry-run'],
+      ['money-categories', '--if-changed'],
+      ['money-categories', '--build', '--cycle', '2026'],
+      ['money-categories', '--bulk', '--cycle', '1999'],
+      ['money-categories', '--draft'],
+      ['money-categories', '--draft', '--out', dir, '--dry-run'],
+      ['money-categories', '--build', '--state', 'US'],
+      ['money-categories', '--build', '--build'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+  });
+
+  it('--build --dry-run with no money-build output skips, writes nothing and prints changed=false', async () => {
+    bucketCalls.memory = true;
+    const written: string[] = [];
+    vi.spyOn(process.stdout, 'write').mockImplementation((chunk: string | Uint8Array) => {
+      written.push(String(chunk));
+      return true;
+    });
+    const { deps, lines } = fixtureDeps();
+    expect(await main(['money-categories', '--build', '--dry-run'], deps)).toBe(0);
+    expect(written.filter((line) => line.startsWith('changed='))).toEqual(['changed=false\n']);
+    expect(bucketCalls.made[0]?.keys()).toEqual([]);
+    expect(events(lines, 'categories.build_skipped')).toMatchObject([
+      { reason: 'input:s07-funding' },
+    ]);
+    expect(events(lines, 'stage.skipped')).toMatchObject([{ stage: 's07-money-categories' }]);
+  });
+
+  it('--check reads the switch as its own and makes no request', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = fixtureDeps({
+      makeFetcher: () => Promise.reject(new Error('--check makes no request')),
+    });
+    // Nothing is stored in the fixture bucket, so every quote fails to ground.
+    expect(await main(['money-categories', '--check'], deps)).toBe(1);
+    expect(events(lines, 'categories.check')).toMatchObject([{ grounded: 0 }]);
   });
 });

@@ -1,0 +1,14 @@
+{
+  "url": "https://vip.sos.nd.gov/candidatelist.aspx?eid=348",
+  "fetchedAt": "2026-12-15T18:03:41.000Z",
+  "sha256": "231d9b0a4be1cdb91209ad899c3516df7176bdd6d53677157fe92a0df76a6d23",
+  "contentType": "text/html",
+  "originalSha256": "47015e3526770b2d9143c9cdfdaf6a66e5013bdbf17716c6ef6e2387820229cf",
+  "transformations": [
+    "the original is the page form the browser session read after pressing Search on the 2026 General Election list; the part keeps its header label and its grid, as the adapter does",
+    "kept the grid header and data rows 1, 3, 9, 59, 62, 133, 136, 139, 142, 144, 146, 291, 358, 362, 509, 515, 582, 635, 654, 711 of 729, in page order",
+    "cells Mailing Address, Address, City, State, Zip and Website overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "cell Phone overwritten with 555-0100 in every kept row",
+    "cells Email / Web and Email overwritten with fixture@example.test in every kept row"
+  ]
+}

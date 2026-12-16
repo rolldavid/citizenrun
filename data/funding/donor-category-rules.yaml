@@ -1,0 +1,306 @@
+# DATA-funding-donor-category-rules (D-946): the rules the contributor classifier tries before the
+# model. Every text is matched after normalisation: upper case, accents folded, `&` read as AND,
+# every other character that is not a letter or a digit read as a space, spaces collapsed. An
+# employer's key also drops a leading THE and the trailing legal forms below.
+#
+# Order (R6): a status rule on either field; then data/funding/employers.yaml by employer key; then
+# the employer rules in file order; then, only when the employer is uninformative or self-employed,
+# the occupation rules in file order. The first match decides.
+#
+# A pattern lists whole-word phrases split by `|`; `S?` makes a word's last letter optional. Each
+# rule's basis quotes the 2022 NAICS index entry (or the sector description) its category rests on;
+# `money-categories --check` grounds every quote.
+scheme_version: '2026-12'
+
+uninformative:
+  - NONE
+  - N A
+  - NA
+  - INFORMATION REQUESTED
+  - INFORMATION REQUESTED PER BEST EFFORTS
+  - REQUESTED
+  - BEST EFFORTS
+  - SELF
+  - SELF EMPLOYED
+  - SELFEMPLOYED
+
+legal_forms: [INC, LLC, LLP, LP, CORP, CORPORATION, CO, COMPANY, LTD, PC, PLLC, PA, PLC]
+
+stop_words: [THE, AND, FOR, INC, LLC, LLP, CORP, COMPANY, LTD, PLLC, PLC, OF, AT, IN, ON, TO, A, AN]
+
+status_rules:
+  - code: st-retired
+    occupation_exact: [RETIRED]
+    employer_exact: [RETIRED]
+    basis:
+      source: fec-indiv
+      fec_code: OCCUPATION
+      quote: '"Occupation" means the principal job title or position of an individual.'
+      read_on: '2026-12-15'
+      url: 'https://www.fec.gov/resources/cms-content/documents/policy-guidance/fecfrm3i.pdf'
+  - code: st-not-employed
+    occupation_exact: [NOT EMPLOYED, UNEMPLOYED, HOMEMAKER, STUDENT]
+    employer_exact: [NOT EMPLOYED, UNEMPLOYED, HOMEMAKER, STUDENT]
+    basis:
+      source: fec-indiv
+      fec_code: OCCUPATION
+      quote: '"Occupation" means the principal job title or position of an individual.'
+      read_on: '2026-12-15'
+      url: 'https://www.fec.gov/resources/cms-content/documents/policy-guidance/fecfrm3i.pdf'
+
+employer_rules:
+  - id: e-law
+    pattern: 'LAW FIRM|LAW OFFICES?|LAW GROUP|ATTORNEYS? AT LAW'
+    code: naics-5411
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '541110',
+        quote: 'Law firms',
+        read_on: '2026-12-15',
+      }
+  - id: e-hospital
+    pattern: 'HOSPITALS?'
+    code: naics-622
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '622110',
+        quote: 'Hospitals, general medical and surgical',
+        read_on: '2026-12-15',
+      }
+  - id: e-school
+    pattern: 'SCHOOL DISTRICT|PUBLIC SCHOOLS|HIGH SCHOOL|ELEMENTARY SCHOOL|MIDDLE SCHOOL'
+    code: naics-6111
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '611110',
+        quote: 'School districts, elementary or secondary',
+        read_on: '2026-12-15',
+      }
+  - id: e-university
+    pattern: 'UNIVERSITY|COLLEGE'
+    code: naics-61
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '611310',
+        quote: 'Universities',
+        read_on: '2026-12-15',
+      }
+  - id: e-farm
+    pattern: 'FARMS?|RANCH|RANCHES'
+    code: naics-11
+    basis:
+      {
+        source: census-naics-2022,
+        naics: '11',
+        quote: 'The establishments in this sector are often described as farms, ranches, dairies, greenhouses, nurseries, orchards, or hatcheries.',
+        read_on: '2026-12-15',
+        url: 'https://www.census.gov/naics/2022NAICS/2022_NAICS_Descriptions.xlsx',
+      }
+  - id: e-realty
+    pattern: 'REALTY|REAL ESTATE|REALTORS'
+    code: naics-53
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '531210',
+        quote: 'Real estate agencies',
+        read_on: '2026-12-15',
+      }
+  - id: e-insurance
+    pattern: 'INSURANCE'
+    code: naics-524
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '524210',
+        quote: 'Insurance agencies',
+        read_on: '2026-12-15',
+      }
+  - id: e-bank
+    pattern: 'BANKS?|BANCORP'
+    code: naics-52
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '522110',
+        quote: 'Banks, commercial',
+        read_on: '2026-12-15',
+      }
+  - id: e-oil-gas
+    pattern: 'OIL AND GAS|OIL GAS|PETROLEUM'
+    code: naics-211
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '211120',
+        quote: 'Crude petroleum production',
+        read_on: '2026-12-15',
+      }
+  - id: e-software
+    pattern: 'SOFTWARE'
+    code: naics-51
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '513210',
+        quote: 'Software publishers',
+        read_on: '2026-12-15',
+      }
+
+occupation_rules:
+  - id: o-attorney
+    pattern: 'ATTORNEY|LAWYER|PARALEGAL'
+    code: naics-5411
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '541110',
+        quote: "Attorneys' offices",
+        read_on: '2026-12-15',
+      }
+  - id: o-health
+    pattern: 'PHYSICIAN|SURGEON|NURSE|REGISTERED NURSE|NURSE PRACTITIONER|RN|DENTIST|ANESTHESIOLOGIST|PSYCHIATRIST|RADIOLOGIST|PEDIATRICIAN'
+    code: naics-62
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '621111',
+        quote: "Physicians' (except mental health) offices (e.g., centers, clinics)",
+        read_on: '2026-12-15',
+      }
+  - id: o-teacher
+    pattern: 'TEACHER|SCHOOL TEACHER|SUBSTITUTE TEACHER'
+    code: naics-6111
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '611110',
+        quote: 'Elementary schools',
+        read_on: '2026-12-15',
+      }
+  - id: o-professor
+    pattern: 'PROFESSOR'
+    code: naics-61
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '611310',
+        quote: 'Universities',
+        read_on: '2026-12-15',
+      }
+  - id: o-farmer
+    pattern: 'FARMER|RANCHER|FARMING'
+    code: naics-11
+    basis:
+      {
+        source: census-naics-2022,
+        naics: '11',
+        quote: 'The establishments in this sector are often described as farms, ranches, dairies, greenhouses, nurseries, orchards, or hatcheries.',
+        read_on: '2026-12-15',
+        url: 'https://www.census.gov/naics/2022NAICS/2022_NAICS_Descriptions.xlsx',
+      }
+  - id: o-software
+    pattern: 'SOFTWARE ENGINEER|SOFTWARE DEVELOPER'
+    code: naics-51
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '513210',
+        quote: 'Software publishers',
+        read_on: '2026-12-15',
+      }
+  - id: o-engineer
+    pattern: 'ENGINEER'
+    code: naics-54
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '541330',
+        quote: "Engineers' offices",
+        read_on: '2026-12-15',
+      }
+  - id: o-real-estate
+    pattern: 'REALTOR|REAL ESTATE'
+    code: naics-53
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '531210',
+        quote: "Real estate agents' offices",
+        read_on: '2026-12-15',
+      }
+  - id: o-insurance
+    pattern: 'INSURANCE AGENT|INSURANCE BROKER|INSURANCE'
+    code: naics-524
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '524210',
+        quote: 'Insurance brokerages',
+        read_on: '2026-12-15',
+      }
+  - id: o-banker
+    pattern: 'BANKER'
+    code: naics-52
+    basis:
+      {
+        source: census-naics-index-2022,
+        naics: '522110',
+        quote: 'Banks, commercial',
+        read_on: '2026-12-15',
+      }
+
+# The FEC's transaction type table (fec-transaction-types). A row of the individual contributions
+# file counts as an individual's receipt at the recipient when its type is included and its
+# ENTITY_TP is IND. Intermediary rows (15I, 15T, 24I, 24T) belong to the conduit, whose recipient
+# reports the same money as 15E; refunds and Native American Tribe rows are not receipts from an
+# individual. Each description is the table's own text.
+indiv_transaction_types:
+  include:
+    - code: '10'
+      description: 'Contribution to Independent Expenditure-Only Committees (Super PACs), Political Committees with non-contribution accounts (Hybrid PACs) and nonfederal party "soft money" accounts (1991-2002) from a person (individual, partnership, limited liability company, corporation, labor organization, or any other organization or group of persons)'
+    - code: '15'
+      description: 'Contribution to political committees (other than Super PACs and Hybrid PACs) from an individual, partnership or limited liability company'
+    - code: '15E'
+      description: 'Earmarked contributions to political committees (other than Super PACs and Hybrid PACs) from an individual, partnership or limited liability company'
+    - { code: '19', description: 'Electioneering communication donation received' }
+    - code: '30'
+      description: 'Convention Account receipt from an individual, partnership or limited liability company'
+    - { code: '30E', description: 'Convention Account - Earmarked receipt' }
+    - code: '31'
+      description: 'Headquarters Account receipt from an individual, partnership or limited liability company'
+    - { code: '31E', description: 'Headquarters Account - Earmarked receipt' }
+    - code: '32'
+      description: 'Recount Account receipt from an individual, partnership or limited liability company'
+    - { code: '32E', description: 'Recount Account - Earmarked receipt' }
+  exclude:
+    - { code: '11', description: 'Native American Tribe contribution' }
+    - { code: '15C', description: 'Contribution from candidate' }
+    - code: '15I'
+      description: "Earmarked contribution from an individual, partnership or limited liability company received by intermediary committee and passed on in the form of contributor's check (intermediary in)"
+    - code: '15T'
+      description: "Earmarked contribution from an individual, partnership or limited liability company received by intermediary committee and entered into intermediary's treasury (intermediary treasury in)"
+    - { code: '20Y', description: 'Nonfederal refund' }
+    - { code: '21Y', description: 'Native American Tribe refund' }
+    - code: '22Y'
+      description: 'Contribution refund to an individual, partnership or limited liability company'
+    - code: '24I'
+      description: "Earmarked contributor's check passed on by intermediary committee to intended recipient (intermediary out)"
+    - code: '24T'
+      description: "Earmarked contribution passed to intended recipient from intermediary's treasury (treasury out)"
+    - { code: '30T', description: 'Convention Account receipt from Native American Tribe' }
+    - { code: '31T', description: 'Headquarters Account receipt from Native American Tribe' }
+    - { code: '32T', description: 'Recount Account receipt from Native American Tribe' }
+    - { code: '40T', description: 'Convention Account refund to Native American Tribe' }
+    - code: '40Y'
+      description: 'Convention Account refund to an individual, partnership or limited liability company'
+    - { code: '41T', description: 'Headquarters Account refund to Native American Tribe' }
+    - code: '41Y'
+      description: 'Headquarters Account refund to an individual, partnership or limited liability company'
+    - { code: '42T', description: 'Recount Account refund to Native American Tribe' }
+    - code: '42Y'
+      description: 'Recount Account refund to an individual, partnership or limited liability company'

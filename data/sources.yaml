@@ -2462,12 +2462,12 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: "Posted filings only; the report viewer pages are never fetched. Fields are separated by ASCII 28. robots.txt of docquery.fec.gov, read on 2026-11-30, asks every agent for a crawl delay of 10 seconds and disallows three report viewer paths and no posted file. Filings name individual contributors: they are kept only under raw/fec-filings/ while they are parsed. When docquery.fec.gov refuses a posted file, the FEC's daily e-filing zip https://www.fec.gov/files/bulk-downloads/electronic/<YYYYMMDD>.zip of the filing date and of the next day is streamed and only the entry <file number>.fec is read."
+  notes: "Posted filings only; the report viewer pages are never fetched. Fields are separated by ASCII 28. robots.txt of docquery.fec.gov, read on 2026-11-30, asks every agent for a crawl delay of 10 seconds and disallows three report viewer paths and no posted file. Filings name individual contributors: they are kept only under raw/fec-filings/ while they are parsed. When docquery.fec.gov refuses a posted file, the FEC's daily e-filing zip https://www.fec.gov/files/bulk-downloads/electronic/<YYYYMMDD>.zip of the filing date and of the next day is streamed and only the entry <file number>.fec is read. Read daily for new filings (D-945): the donor categories read each new filing's individual rows in memory and keep only category sums (D-946)."
   fetch_class: adapter
   fields:
     - 'F3X, SB23, SA11AI, SA16, SE, SA3L, F1: field positions from data/funding/fec-mapping/mapping.json, versions 8.1 to 8.5'
   cadence: daily
-  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+  schedule: { workflow: pipeline-money.yml, job: categories, cron: '07 13 * * *' }
 
 - id: fec-rss
   kind: dataset
@@ -2481,7 +2481,7 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: 'Verified on 2026-11-30: RSS 2.0, 1,907 items over the last seven days. Each item description carries its metadata between two runs of nine asterisks as CommitteeId | FilingId | FormType | CoverageFrom (MM/DD/YYYY) | CoverageThrough | ReportType. The help page documents a custom feed by committee id, but it is a form post to https://efilingapps.fec.gov/rss/display with a page token and no documented URL, so the ALL feed is read once per run and filtered by committee id in memory. robots.txt of efilingapps.fec.gov answered 404 (no rules).'
+  notes: 'Verified on 2026-11-30: RSS 2.0, 1,907 items over the last seven days. Each item description carries its metadata between two runs of nine asterisks as CommitteeId | FilingId | FormType | CoverageFrom (MM/DD/YYYY) | CoverageThrough | ReportType. The help page documents a custom feed by committee id, but it is a form post to https://efilingapps.fec.gov/rss/display with a page token and no documented URL, so the ALL feed is read once per run and filtered by committee id in memory. robots.txt of efilingapps.fec.gov answered 404 (no rules). Read daily (D-945): the feed names the new filings whose rows the donor categories read (D-946).'
   fetch_class: api
   fields:
     - title
@@ -2490,8 +2490,8 @@
     - pubDate
     - guid
     - dc:date
-  cadence: weekly
-  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: categories, cron: '07 13 * * *' }
 
 - id: fec-api
   kind: dataset
@@ -3703,7 +3703,7 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-12-04
   ci_status: unknown
-  notes: 'Streamed, never stored: every name, address, employer, occupation and memo text of a row is read only in memory and dropped. Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/contributions-individuals-file-description/ and indiv26.zip (2,697,230,560 bytes): pipe-delimited, no header, line feed line ends, 21 fields in the order below; the zip holds one member, itcont.txt, read from the front of the stream. TRANSACTION_DT is MMDDYYYY. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  notes: 'Streamed, never stored: every name, address, employer, occupation and memo text of a row is read only in memory and dropped; the donor categories read the employer and occupation in memory and keep only a category code (D-946). Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/contributions-individuals-file-description/ and indiv26.zip (2,697,230,560 bytes): pipe-delimited, no header, line feed line ends, 21 fields in the order below; the zip holds one member, itcont.txt, read from the front of the stream. TRANSACTION_DT is MMDDYYYY. robots.txt of www.fec.gov, read on 2026-12-04, allows the files. Rebuilt on publication (D-945): the bulk data page https://www.fec.gov/data/browse-data/?tab=bulk-data, read on 2026-12-15, says "The update schedule of these files varies from daily to weekly."; the run checks the file''s Last-Modified daily and streams it again only when it changed. The description page, read on 2026-12-15, says "Transaction types 10, 11, 15, 15C, 15E, 15I, 15T, 19, 22Y, 24I, 24T, 20Y and 21Y are included in the INDIV file."'
   fetch_class: dataset
   fields:
     - CMTE_ID
@@ -3727,8 +3727,9 @@
     - MEMO_CD
     - MEMO_TEXT
     - SUB_ID
-  cadence: monthly
-  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '41 12 2 1,4,7,10 *' }
+  cadence: on_publication
+  schedule: { workflow: pipeline-money.yml, job: categories, cron: '07 13 * * *' }
+  publication: { name: "The FEC's rebuild of the individual contributions file", every_days: 7 }
 
 - id: fec-status
   kind: dataset
@@ -3747,6 +3748,89 @@
   credit: false
   cadence: weekly
   schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: census-naics-2022
+  kind: dataset
+  name: North American Industry Classification System 2022, codes and descriptions
+  publisher: U.S. Census Bureau
+  url: https://www.census.gov/naics/2022NAICS/2-6%20digit_2022_Codes.xlsx
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105). The Census Bureau's citation policy asks users who create their own estimates to cite the Census Bureau as the source of the original data.
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: 'The 2022 NAICS structure, 2-6 digit_2022_Codes.xlsx, and its descriptions, https://www.census.gov/naics/2022NAICS/2022_NAICS_Descriptions.xlsx; the donor category scheme names its sectors and subsectors from them (D-946). robots.txt of www.census.gov, read on 2026-12-15, disallows only /search-results.html for every agent. On 2026-12-15 https://www.census.gov/naics/ answered the pipeline''s user agent with a Cloudflare challenge page (403, "Attention Required! | Cloudflare"), so the host was stopped for that run and neither spreadsheet has been read: no column list is verified yet. Reading them waits for a hand fetch (OI-local-fetches); the citation policy page answered 200.'
+  cadence: on_publication
+  fetch_class: dataset
+  schedule:
+    by_hand: 'Read once per NAICS revision for data/funding/donor-categories.yaml; money-categories --check grounds its quotes from the fetch cache and no scheduled command fetches it.'
+  publication: { name: 'The next NAICS revision (2027)', every_days: 1830 }
+
+- id: census-naics-index-2022
+  kind: dataset
+  name: North American Industry Classification System 2022, index file
+  publisher: U.S. Census Bureau
+  url: https://www.census.gov/naics/2022NAICS/2022_NAICS_Index_File.xlsx
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105). The Census Bureau's citation policy asks users who create their own estimates to cite the Census Bureau as the source of the original data.
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "The 2022 NAICS index entries; each employer and occupation rule of the donor categories rests on one (D-946). robots.txt of www.census.gov, read on 2026-12-15, disallows only /search-results.html for every agent. On 2026-12-15 https://www.census.gov/naics/ answered the pipeline's user agent with a Cloudflare challenge page (403), so the host was stopped for that run and the index file has not been read: no column list is verified yet. Reading it waits for a hand fetch (OI-local-fetches)."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule:
+    by_hand: 'Read once per NAICS revision for data/funding/donor-category-rules.yaml; money-categories --check grounds its quotes from the fetch cache and no scheduled command fetches it.'
+  publication: { name: 'The next NAICS revision (2027)', every_days: 1830 }
+
+- id: fec-committee-types
+  kind: dataset
+  name: Committee type code descriptions
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/campaign-finance-data/committee-type-code-descriptions/
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-15
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). The page lists code values only and holds no contributor information.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: 'Read on 2026-12-15 with the pipeline''s user agent: 200, one table of 16 committee type codes (C, D, E, H, I, N, O, P, Q, S, U, V, W, X, Y, Z) with the columns below. The committee designation (CMTE_DSGN: A, B, D, J, P, U) and organisation type (ORG_TP, "Interest group category": C, L, M, T, V, W) codes are described on the committee master file description page https://www.fec.gov/campaign-finance-data/committee-master-file-description/, read the same day. The donor categories decide an organisation''s category from these filed codes (D-946). robots.txt of www.fec.gov, read on 2026-12-15, disallows no path under /campaign-finance-data/.'
+  cadence: on_publication
+  fetch_class: dataset
+  fields:
+    - Committee type code
+    - Committee type
+    - Explanation
+  schedule:
+    by_hand: 'Read when the FEC revises its code tables, for data/funding/donor-categories.yaml; money-categories --check grounds its quotes from the fetch cache and no scheduled command fetches it.'
+  publication: { name: 'An FEC revision of the code table', every_days: 1830 }
+
+- id: fec-transaction-types
+  kind: dataset
+  name: Transaction type code descriptions
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/campaign-finance-data/transaction-type-code-descriptions/
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-15
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). The page lists code values only and holds no contributor information.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read on 2026-12-15 with the pipeline's user agent: 200, one table of 108 transaction type codes with the columns below. The donor categories count a row of the individual contributions file as an individual's receipt at the recipient by its type, quoting this table (D-946); the INDIV description adds types in 2016 and 2020. robots.txt of www.fec.gov, read on 2026-12-15, disallows no path under /campaign-finance-data/."
+  cadence: on_publication
+  fetch_class: dataset
+  fields:
+    - Transaction type
+    - Transaction type description
+  schedule:
+    by_hand: 'Read when the FEC revises its code tables, for data/funding/donor-category-rules.yaml; money-categories --check grounds its quotes from the fetch cache and no scheduled command fetches it.'
+  publication: { name: 'An FEC revision of the code table', every_days: 1830 }
 
 - id: voteview-rollcalls
   kind: dataset
@@ -8355,7 +8439,7 @@
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: ak-elections
-  kind: crawl_host
+  kind: adapter
   name: 'Candidates'
   publisher: 'Alaska Division of Elections'
   url: https://www.elections.alaska.gov/candidates/
@@ -8364,11 +8448,34 @@
   basis: 'public records, terms do not restrict automated access or reuse'
   licence_spdx: null
   attribution: 'Alaska Division of Elections'
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: '2026-12-15'
   ci_status: unknown
-  notes: 'HTML page per election, one table per contest, linked from the candidates page with the election in the query. Covers Governor / Lieutenant Governor, United States Senator, United States Representative, State Senate and House districts, and Supreme, Superior and District Court retention. Updated as they are received and processed. Columns: Candidate Name on Ballot, Campaign Address, Contact, Election Pamphlet Information. Personal-data columns: Campaign Address, Contact. Class (a), and (c) for local offices. Seen 2026-11-29: the candidates page and the list page answered with their content.'
+  state: AK
+  robots_decisions:
+    - {
+        url: 'https://www.elections.alaska.gov/candidates/',
+        decision: allowed,
+        rule: null,
+        checked_on: '2026-12-15',
+      }
+    - {
+        url: 'https://www.elections.alaska.gov/candidates/?election=26genr',
+        decision: allowed,
+        rule: null,
+        checked_on: '2026-12-15',
+      }
+    - {
+        url: 'https://www.elections.alaska.gov/candidates/?election=26genr&frm-page-407=2',
+        decision: allowed,
+        rule: null,
+        checked_on: '2026-12-15',
+      }
+  validators: { etag: true, last_modified: true, checked_on: '2026-12-15' }
+  list_format: html_table
+  notes: "Adapter class fragmented: state, federal and judicial retention contests, whose candidates file with the Division of Elections; borough, city and school candidates file with the municipal clerks (AS 29.26.020). The Candidates page links the current election's list, /candidates/?election=<yy><kind> (26genr is the 2026 General Election): one HTML page that the site's view splits into numbered pages (&frm-page-407=2, =3), each with the election heading and date line, one section per contest (a heading and a table), and the judicial retention contests repeated on every page. Columns: Candidate Name on Ballot (the name, the registration designation and the status in parentheses, a Certified Write-In heading for a write-in candidate), Campaign Address (Address for a judge), Contact, Election Pamphlet Information. Personal-data columns: Campaign Address, Address, Contact (phone and email), never read: the adapter stores only the name cell's parts of each page. Robots, www.elections.alaska.gov: /robots.txt has one group, User-agent: *, disallowing /wp-admin/ only. The pages answer ETag and Last-Modified, but the list spans several pages, so the adapter makes no conditional request."
+  hosts: [www.elections.alaska.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: al-sos-democratic
   kind: adapter
@@ -8707,20 +8814,25 @@
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: fl-elections
-  kind: crawl_host
+  kind: adapter
   name: 'Download Candidate List'
   publisher: 'Florida Division of Elections'
   url: https://dos.elections.myflorida.com/candidates/downloadcanlist.asp
-  terms_url: https://dos.fl.gov/privacy-policy/
-  terms_read_on: '2026-11-29'
-  basis: 'public records, terms do not restrict automated access or reuse'
+  terms_url: https://dos.fl.gov/copyright/
+  terms_read_on: '2026-12-15'
+  basis: 'Terms forbid automated collection or reuse: the Department of State''s Copyright | Terms of Use allow downloading the materials "on any single computer for your personal, non-commercial use only" and say "the use of any such material on any other Web site or networked computer environment is prohibited". The host is never requested; the list is a public record read only from a copy the owner saved (D-1005).'
   licence_spdx: null
   attribution: 'Florida Division of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'Tab-delimited file from the Download Candidate List control of the Candidate Tracking System, for the election selected on the form (2026 Election by default on 2026-11-29). Covers federal, state, and multicounty offices. Updated regularly as candidates update their information. Columns: AcctNum, VoterID, ElectionID, OfficeCode, OfficeDesc, Juris1num, Juris2num, StatusCode, StatusDesc, PartyCode, PartyName, NameLast, NameFirst, NameMiddle, SuppressAddress, Addr1, Addr2, City, State, Zip, County Code, Phone, TrsNameLast, TrsNameFirst, TrsNameMiddle, Email. Personal-data columns: VoterID, Addr1, Addr2, City, State, Zip, Phone, Email. Class (b), and (c) for local offices. Seen 2026-11-29: the download page answered 200; robots.txt answered 404.'
-  cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  state: FL
+  forbidden: true
+  hosts: [dos.elections.myflorida.com]
+  notes: "Adapter class fragmented, federal, state and multicounty offices: the tab-delimited file of the Candidate Tracking System's Download Candidate List control, for the election the form selects (2026 Election by default; the 2028 and 2030 elections and special elections are options). Columns: AcctNum, VoterID, ElectionID, OfficeCode, OfficeDesc, Juris1num, Juris2num, StatusCode, StatusDesc, PartyCode, PartyDesc, NameLast, NameFirst, NameMiddle, SuppressAddress, Addr1, Addr2, City, State, Zip, County, Phone, TrsNameLast, TrsNameFirst, TrsNameMiddle, Email (the page's published layout names PartyName and County Code). Personal-data columns: VoterID, Addr1, Addr2, City, State, Zip, County, Phone, TrsNameLast, TrsNameFirst, TrsNameMiddle and Email, kept in the raw body and never parsed. County and municipal candidates qualify with the supervisors of elections (s. 99.061(2), F.S.) and are crawler work. The archiver's copies of 2026-11-29 to 2026-12-09 were fetched automatically before the terms were read and are not loaded (D-987); the owner's saved copy is stored with pnpm run pipeline filings seed and read by filings --from-archive."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-15
+  owner_item: fl-candidate-list
 
 - id: hi-elections
   kind: adapter
@@ -8830,21 +8942,34 @@
   owner_item: in-sos-candidate-lists
 
 - id: ks-sos
-  kind: crawl_host
+  kind: adapter
   name: Candidate Lists
   publisher: Kansas Secretary of State
   url: https://sos.ks.gov/elections/elections_upcoming_candidate.aspx
-  terms_url: null
+  terms_url: https://sos.ks.gov/general-services/kora-policy-statement.html
   terms_read_on: '2026-11-29'
-  basis: public records, no terms published
+  basis: "Public records of the Secretary of State; the site publishes no terms of use (its footers carry only contact links and the copyright line), and its one policy page, the KORA Policy Statement, is the office's open-records request policy; nothing restricts automated access or reuse."
   licence_spdx: null
   attribution: Kansas Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: '2026-12-15'
   ci_status: unknown
-  notes: 'An HTML table per election, shown after choosing an election in a select and pressing Submit; no export control. Covers national and state offices, as the page says. Updated automatically as each candidate files valid petition forms, as the page says. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200.'
+  state: KS
+  robots_decisions:
+    - {
+        url: 'https://sos.ks.gov/elections/elections_upcoming_candidate.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: '2026-12-15',
+      }
+  validators: { etag: false, last_modified: false, checked_on: '2026-12-15' }
+  list_format: rendered_table
+  notes: 'Adapter class fragmented: the Secretary of State''s Candidate Lists page, an ASP.NET page whose table of an election''s candidates for national and state offices appears once a visitor chooses the election in "Choose an election:" and presses Submit; no export control. The adapter reads the select''s options, keeps each "<year> General" and "<year> Primary" of this year or the next, chooses each and presses Submit in a browser session of the fetch layer, keeps the election label and the table, and stores one CSV of the allow-listed cells. The list holds federal, statewide, legislative, State Board of Education and judicial candidates, the district magistrate judges among them; county and township candidates file with the county election officer (K.S.A. 25-208) and are not on it. Table columns (2026-12-15): Candidate, Office, District, Position, Division, Party, Title, First Name, Middle, Last Name, Suffix, Home Address, Home City, Home Zip, Mailing Address, Mailing City, Mailing Zip, Home Phone, Work Phone, Cell Phone, Email, Web Address, Date Filed, Ballot City, Running Mate Ballot City. Personal-data columns: Home Address, Home City, Home Zip, Mailing Address, Mailing City, Mailing Zip, Home Phone, Work Phone, Cell Phone, Email, Web Address, Ballot City and Running Mate Ballot City, never copied into the stored body. No status column: presence is filed. Party labels Republican, Democratic, Libertarian, United Kansas and independent; an empty party is a nonpartisan judicial candidate. Robots, sos.ks.gov: /robots.txt answers 200 and no line matches the page. The page sends neither ETag nor Last-Modified.'
+  hosts: [sos.ks.gov]
   cadence: hourly_in_filing_window
-  schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  mode: browser
+  mode_reason: postback_export
+  mode_checked_on: 2026-12-15
 
 - id: ky-sos-statewide
   kind: adapter
@@ -8977,10 +9102,12 @@
   mode_checked_on: 2026-12-09
 
 - id: mi-sos
-  kind: crawl_host
+  kind: adapter
   name: Michigan Department of State candidate information
   publisher: Michigan Department of State
   url: https://www.michigan.gov/sos/elections/election-results-and-data
+  adapter: none
+  reason: blocked
   terms_url: null
   terms_read_on: null
   basis: 'public records, terms not read: the host challenged automated requests'
@@ -8988,10 +9115,11 @@
   attribution: Michigan Department of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined; county candidates file with the county clerk. Seen 2026-11-29: robots.txt answered an Access Denied page (403) and the election results and data page 403 to an automated request.'
+  state: MI
+  notes: 'Host challenged the check on 2026-11-29. No adapter (D-331, D-087): robots.txt of www.michigan.gov answered an Akamai "Access Denied" page with "Reference #" (403) to the owner''s machine on 2026-11-29, and the election results and data page answered 403 to the research tool the same day; the host refused the fetcher again on 2026-12-06 (robots.txt, 403). No list page or file has been seen, so its format, columns, cadence and personal-data columns are not known yet. No copy is in raw/filings/MI/. The list is read again only from a copy the owner saves in a browser (OI-local-fetches). Every Michigan candidate stays with the crawler, reported as partial; county candidates file with the county clerk (MCL 168.193) and city and township candidates with their own clerks.'
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+    none: 'The host challenged automated requests; no snapshot entry or filing adapter reads this list yet.'
   mode: browser
   mode_reason: refused_plain_client
   mode_checked_on: 2026-12-09
@@ -9127,7 +9255,7 @@
   recipe: mt-sos-export
 
 - id: nd-sos
-  kind: crawl_host
+  kind: adapter
   name: Contest/Candidate List
   publisher: North Dakota Secretary of State
   url: https://vip.sos.nd.gov/candidatelist.aspx?eid=348
@@ -9136,12 +9264,25 @@
   basis: public records, terms do not restrict automated access or reuse
   licence_spdx: null
   attribution: North Dakota Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: '2026-12-15'
   ci_status: unknown
-  notes: 'An ASP.NET page per election (eid) with Jurisdiction, District, Contest and Candidate selects; the list shows after a choice posts the page back, and no control exports it. Covers the contests of the election, among them federal, statewide, legislative, judicial, county auditor, county commissioner and soil conservation district supervisor. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for city and school district offices. Seen 2026-11-29: robots.txt 404; the list page 200.'
+  state: ND
+  robots_decisions:
+    - {
+        url: 'https://vip.sos.nd.gov/candidatelist.aspx?eid=348',
+        decision: absent,
+        rule: null,
+        checked_on: '2026-12-15',
+      }
+  validators: { etag: false, last_modified: false, checked_on: '2026-12-15' }
+  list_format: rendered_table
+  notes: "Adapter class fragmented: the Secretary of State's Contest/Candidate List of each election (candidatelist.aspx?eid=<election id>; 348 is the 2026 General Election), an ASP.NET page whose header names the election and whose grid shows every contest and candidate once a visitor presses Search with the jurisdiction All the page opens on. The list holds federal, statewide, legislative and judicial contests and the county, soil conservation district and Garrison Diversion Conservancy District contests on the same ballot; city, park, school and township candidates file with other officers and are not on it. The adapter presses Search in a browser session of the fetch layer, keeps the header and the grid, and stores one CSV of the allow-listed cells. Grid columns (2026-12-15): Contest, Term Length, Contest, District, County, Name, First Name, Middle Name, Last Name, Party, Mailing Address, Email / Web, Address, City, State, Zip, Phone, Email, Website. Personal-data columns: Mailing Address, Email / Web, Address, City, State, Zip, Phone, Email and Website, never copied into the stored body. No status column: presence is filed. Party labels Republican, Democratic-NPL, Nonpartisan and independent nomination. The page also offers Export List after the search (Excel, PDF or CSV); it is not used. Rows naming a county's official newspaper and contests with no candidate are withheld. Robots, vip.sos.nd.gov: /robots.txt answers 404, so every path is allowed. The page sends neither ETag nor Last-Modified. A new election's list takes a new eid."
+  hosts: [vip.sos.nd.gov]
   cadence: hourly_in_filing_window
-  schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  mode: browser
+  mode_reason: postback_export
+  mode_checked_on: 2026-12-15
 
 - id: ne-sos
   kind: adapter
@@ -9359,20 +9500,36 @@
   mirror: wayback
 
 - id: ok-sbe
-  kind: crawl_host
-  name: Candidate List Book
-  publisher: Oklahoma State Election Board
+  kind: adapter
+  name: 'Candidate List Book'
+  publisher: 'Oklahoma State Election Board'
   url: https://oklahoma.gov/elections/candidates/candidate-filing.html
   terms_url: https://oklahoma.gov/about/policy-disclaimers.html
-  terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  terms_read_on: 2026-11-29
+  basis: "Public records of the State Election Board; the Policy Disclaimers page states no restriction on automated access or reuse, and the Board's Personally Identifiable Data Notice says the information on a Declaration of Candidacy other than the residence and mailing addresses is a public record."
   licence_spdx: null
-  attribution: Oklahoma State Election Board
-  robots_checked_on: '2026-11-29'
+  attribution: 'Oklahoma State Election Board'
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'A PDF file per year, the Candidate List Book of the year, linked from the Candidate Filing page under the federal, state, county and judicial candidate filing heading. Covers federal, state, county and judicial filings as the heading says. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for school district and municipal offices. Seen 2026-11-29: robots.txt 200; the Candidate Filing page 200; the candidate search application a 403 to an automated request.'
+  state: OK
+  robots_decisions:
+    - {
+        url: 'https://oklahoma.gov/elections/candidates/candidate-filing.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+    - {
+        url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2026-candidate-filing-archives/2026-candidate-list-book.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
+  notes: 'Adapter class fragmented, federal, statewide, judicial, district attorney and legislative offices filed with the Secretary of the State Election Board: one Candidate List Book PDF per election year, linked from the Candidate Filing page as /content/dam/ok/en/elections/candidate-filing-archives/<year>-candidate-filing-archives/<year>-candidate-list-book.pdf, read from its text items with their positions, since the plain text layer runs the name and the city together. Each candidate line carries a filing number, the ballot name and the city of residence; the filing number and the city are dropped at parse. No column carries a street address, phone or email. County, municipal and school candidates file with the county election boards and are not in the book. robots.txt of oklahoma.gov allows every path (User-agent: *, Allow: /).'
+  hosts: [oklahoma.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: or-sos
   kind: adapter
@@ -27162,3 +27319,391 @@
   notes: "The Secretary of State's 2026 County Offices and Directory, which lists each county's circuit clerk and election commissioners; answered 200 on 2026-12-14. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ok-sbe-forms-www
+  kind: crawl_host
+  name: 'Oklahoma candidate filing petition'
+  publisher: 'Oklahoma State Election Board'
+  url: https://www.oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2026-candidate-filing-archives/2026-petition-info/2026-fed-state-leg-candidate-petition.pdf
+  terms_url: https://oklahoma.gov/about/policy-disclaimers.html
+  terms_read_on: 2026-11-29
+  basis: 'An official form of the State Election Board, listed in data/forms/ok.yaml (D-334); the Policy Disclaimers page states no restriction on automated access or reuse.'
+  licence_spdx: null
+  attribution: 'Oklahoma State Election Board'
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "The Board serves its 2026 candidate petition from the www host. The fetcher's robots check allowed the path on 2026-12-15."
+  hosts: [www.oklahoma.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ok-oklahoma-city-wards
+  kind: crawl_host
+  name: 'Oklahoma City council ward boundaries'
+  publisher: 'City of Oklahoma City'
+  url: https://utility.arcgis.com/usrsvcs/servers/666b9654ab104ba7ac49870c66190e9c/rest/services/OpenData/Government_Boundaries/FeatureServer/2
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Oklahoma City'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'The ward layer of Oklahoma City''s eight council wards (item 666b9654ab104ba7ac49870c66190e9c, "Council Wards", of the City''s ArcGIS Online organisation, AGOL_Content_OKC), read as GeoJSON by the base load. Field WARD holds the ward number. Read on 2026-12-15 with the session''s web fetch; robots.txt of utility.arcgis.com was not read.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ok-tulsa-council-districts
+  kind: crawl_host
+  name: 'Tulsa council district boundaries'
+  publisher: 'City of Tulsa'
+  url: https://services2.arcgis.com/XkZ90iCdbTJ9oNXl/arcgis/rest/services/Council_Districts/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Tulsa'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'The layer of Tulsa''s nine council districts (item a475c4126f01471c84e948648f64bbc8, "Council Districts", owner CityofTulsaGIS), read as GeoJSON by the base load. Field NAME holds District 1 to District 9. Read on 2026-12-15 with the session''s web fetch; robots.txt of services2.arcgis.com was not read.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ok-norman-wards
+  kind: crawl_host
+  name: 'Norman council ward boundaries'
+  publisher: 'City of Norman'
+  url: https://services.arcgis.com/rt1leD4Hj3sLGHNL/arcgis/rest/services/Council_Wards/FeatureServer/1
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Norman'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'The layer of Norman''s eight council wards (item 6cc446cda3074f46a9bef86eb471160f, "Council Wards", owner GIS_normanok), read as GeoJSON by the base load. Field Ward_num holds 1 to 8. The service''s only layer is 1. Read on 2026-12-15 with the session''s web fetch; a direct request for services.arcgis.com/robots.txt answered a challenge on 2026-12-08 (Philadelphia''s row).'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: mi-legislature-laws
+  kind: crawl_host
+  name: 'Michigan Compiled Laws and Constitution pages'
+  publisher: 'Michigan Legislature'
+  url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-558
+  hosts: [www.legislature.mi.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in each citation.'
+  licence_spdx: null
+  attribution: 'Michigan Legislature'
+  robots_checked_on: null
+  ci_status: unknown
+  state: MI
+  notes: 'The Michigan Compiled Laws and Constitution pages (www.legislature.mi.gov/Laws/MCL?objectName=...) that the Michigan template, rules module and rules fixtures cite: 165 distinct URLs. The finance rules cite the same pages on legislature.mi.gov (row mi-finance-statute). Read by the research tool on 2026-11-29 and in the templates-and-rules stage without a challenge. Terms of use not read; robots.txt not yet read for this row.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mi-courts-pages
+  kind: crawl_host
+  name: 'Michigan Courts pages'
+  publisher: 'Michigan Supreme Court, State Court Administrative Office'
+  url: https://www.courts.michigan.gov/courts/supreme-court/justices/
+  hosts: [www.courts.michigan.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Michigan Supreme Court'
+  robots_checked_on: null
+  ci_status: unknown
+  state: MI
+  notes: "The courts' rosters (the Supreme Court justices, the Court of Appeals judges) and the State Court Administrative Office's judicial resources report (jrr_2025_final.pdf) that the Michigan courts fragment cites. Terms of use not read; robots.txt not yet read for this row."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mi-university-boards
+  kind: crawl_host
+  name: 'Michigan university governing boards'
+  publisher: 'University of Michigan; Michigan State University; Wayne State University'
+  url: https://regents.umich.edu/regents/
+  hosts: [regents.umich.edu, trustees.msu.edu, bog.wayne.edu]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public information of public universities, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'University of Michigan Board of Regents; Michigan State University Board of Trustees; Wayne State University Board of Governors'
+  robots_checked_on: null
+  ci_status: unknown
+  state: MI
+  notes: 'The member pages of the three elected university boards that the Michigan schools fragment cites as roster_url. Terms of use not read; robots.txt not yet read for this row.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mi-county-pages
+  kind: crawl_host
+  name: 'Michigan counties: charters, boards, clerks and election pages'
+  publisher: 'Wayne, Oakland, Macomb, Genesee, Cheboygan, Montcalm and Ottawa Counties'
+  url: https://miottawa.org/clerk/elections/running-for-office/
+  hosts:
+    [
+      miottawa.org,
+      www.waynecountymi.gov,
+      www.oaklandcountymi.gov,
+      www.macombgov.org,
+      www.geneseecountymi.gov,
+      www.cheboygancounty.net,
+      montcalmcountymi.gov,
+    ]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Wayne, Oakland, Macomb, Genesee, Cheboygan, Montcalm and Ottawa Counties'
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: MI
+  notes: "The county charters, board pages, clerks' election date booklets and election notices that the Michigan template and the rules fixtures cite, and the Ottawa County Clerk's Running for Office page, whose links give the Bureau of Elections' form URLs (data/forms/mi.yaml). robots.txt read 2026-12-15 for miottawa.org (200; its Disallow lines are park and service filters) and www.macombgov.org (200; disallows /core/, /profiles/ and README files); the other hosts' robots.txt not yet read for this row. Terms of use not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mi-city-pages
+  kind: crawl_host
+  name: 'Michigan cities: charters, council pages and candidate information'
+  publisher: 'Cities of Detroit, Grand Rapids, Warren and Grand Haven'
+  url: https://www.grandrapidsmi.gov/departments/clerks-office/elections/running-for-elected-office/
+  hosts:
+    [
+      devtraining.detroitmi.gov,
+      www.grandrapidsmi.gov,
+      www.cityofwarren.org,
+      cityofwarren.org,
+      grandhaven.org,
+    ]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Detroit; City of Grand Rapids; City of Warren; City of Grand Haven'
+  robots_checked_on: null
+  ci_status: unknown
+  state: MI
+  notes: "The city charters, council and commission pages, notices of election and candidate information that the Michigan municipal fragment and the rules fixtures cite (Detroit's 2012 charter on devtraining.detroitmi.gov, Grand Rapids' running for office and city commission pages, Warren's city council page and notice of election, Grand Haven's candidate information). Terms of use not read; robots.txt not yet read for this row."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nd-legis
+  kind: crawl_host
+  name: 'North Dakota Century Code and Constitution'
+  publisher: 'North Dakota Legislative Branch'
+  url: https://ndlegis.gov/cencode/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute and constitution text, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'North Dakota Legislative Branch'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: ND
+  notes: 'Serves the Century Code chapters (/cencode/), the constitution articles (/constit/), the 2025 session laws and the 2025-2032 district pages that the North Dakota template, rules module and fixtures cite. robots.txt (a Drupal file) allows the paths read. Terms page not read.'
+  hosts: [ndlegis.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nd-sos-site
+  kind: crawl_host
+  name: 'North Dakota Secretary of State elections pages and guides'
+  publisher: 'North Dakota Secretary of State'
+  url: https://www.sos.nd.gov/elections
+  terms_url: https://www.sos.nd.gov/disclaimer
+  terms_read_on: 2026-11-29
+  basis: 'Public government records: election calendars, candidate guides and candidate pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'North Dakota Secretary of State'
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: ND
+  notes: "Serves the candidate calendar, the 2026 Election and Candidate Filing Information guide, the candidate guides and the candidate pages that the North Dakota template, rules module, fixtures and data/forms/nd.yaml cite. robots.txt allowed every page read. The disclaimer says reliance is at one's own risk and that the official copy is kept in the office's files, and restricts no automated access or reuse. sos.nd.gov redirects here."
+  hosts: [www.sos.nd.gov, sos.nd.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nd-courts
+  kind: crawl_host
+  name: 'North Dakota Supreme Court rules and court pages'
+  publisher: 'North Dakota Supreme Court'
+  url: https://www.ndcourts.gov/legal-resources/rules/ndsupctadminr
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public court rules and court pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'North Dakota Supreme Court'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: ND
+  notes: 'Serves Administrative Rules 6 and 7 (judicial districts and judgeships) and the court rosters that the North Dakota courts entries cite. robots.txt read on 2026-12-14. Terms page not read.'
+  hosts: [www.ndcourts.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nd-eforms
+  kind: crawl_host
+  name: 'North Dakota state forms (SFN)'
+  publisher: 'State of North Dakota'
+  url: https://www.nd.gov/eforms/Doc/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official candidate forms, linked to their source.'
+  licence_spdx: null
+  attribution: 'State of North Dakota'
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: ND
+  notes: "Serves the SFN candidate forms of data/forms/nd.yaml (2704, 2703, 17196, 50599, 10172, 53970), which the Secretary of State's candidate pages link. robots.txt allowed /eforms/Doc/ on 2026-12-15. Terms page not read."
+  hosts: [www.nd.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: fl-dos-forms
+  kind: crawl_host
+  name: Florida candidate and campaign finance forms
+  publisher: Florida Department of State, Division of Elections
+  url: https://dos.fl.gov/elections/forms-publications/forms/
+  terms_url: https://dos.fl.gov/copyright/
+  terms_read_on: 2026-12-15
+  basis: "Not read by the pipeline: the Department's terms forbid copying or republishing material of any Web site it operates (D-331 rule 6). The forms page links each candidate form; the files wait for the owner's saves."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: FL
+  hosts: [dos.fl.gov, flrules.org]
+  notes: "The hosts of the forms in data/forms/fl.yaml: the candidate oaths DS-DE 300A to 305C and the Appointment of Campaign Treasurer DS-DE 9 on flrules.org (the Florida Administrative Code's reference files, which the Department of State runs), the Candidate Petition Form DS-DE 104 and the Statements of Candidate DS-DE 83 and 84 on dos.fl.gov, each as https://dos.fl.gov/elections/forms-publications/forms/ links it (read 2026-12-15). Every entry is link only until the owner saves the file and seeds it with pnpm run pipeline forms seed."
+  cadence: weekly
+  schedule:
+    {
+      none: 'Not read: the terms forbid republishing (D-331 rule 6); the forms are seeded by hand.',
+    }
+  link_only: true
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-15
+  owner_item: fl-candidate-forms
+
+- id: ks-kpdc-cfa-forms
+  kind: crawl_host
+  name: 'Kansas Public Disclosure Commission campaign finance forms'
+  publisher: 'Kansas Public Disclosure Commission'
+  url: https://www.kansas.gov/ethics/CFAForms/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official candidate forms, linked to their source.'
+  licence_spdx: null
+  attribution: 'Kansas Public Disclosure Commission'
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: KS
+  notes: "Serves the appointment of treasurer forms of data/forms/ks.yaml (IIF1B for state office, IIF1A for local office), which the Commission's campaign finance blank forms page (https://kpdc.kansas.gov/campaign-finance/blank-forms/) links through its per-office pages (SenateForms.htm, CountyForms.htm and the rest). www.kansas.gov/robots.txt redirects to portal.kansas.gov/robots.txt, whose * group disallows only /cgi-bin/ and /kanpay/. Terms page not read."
+  hosts: [www.kansas.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ak-akleg
+  kind: crawl_host
+  name: 'Alaska Statutes'
+  publisher: 'Alaska State Legislature'
+  url: https://www.akleg.gov/basis/statutes.asp
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Alaska State Legislature'
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  state: AK
+  notes: "Serves the Alaska Statutes (/basis/statutes.asp?media=print&secStart=<section>&secEnd=<section>) that the Alaska template, rules module and fixtures cite. robots.txt: User-agent: * with Allow: / (and Content-Signal: search=yes,ai-train=no,use=reference). The research tool was answered 403 on 2026-11-29; the owner's machine was answered 200. Terms page not read."
+  hosts: [www.akleg.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ak-ltgov
+  kind: crawl_host
+  name: 'Constitution of the State of Alaska'
+  publisher: 'Office of the Lieutenant Governor of Alaska'
+  url: https://ltgov.alaska.gov/information/alaskas-constitution/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public constitution text, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Office of the Lieutenant Governor of Alaska'
+  robots_checked_on: null
+  ci_status: unknown
+  state: AK
+  notes: 'Serves the constitution articles that the Alaska template and rules module cite. robots.txt and the terms page not read yet.'
+  hosts: [ltgov.alaska.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ak-courts
+  kind: crawl_host
+  name: 'Alaska Court System judges'
+  publisher: 'Alaska Court System'
+  url: https://courts.alaska.gov/judges/index.htm
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public court pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Alaska Court System'
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: AK
+  notes: 'Serves the judges roster that the Alaska courts entries cite as roster_url. robots.txt: User-agent: * disallows only /cip/, /mediation/ and /covid19/deleted/. Terms page not read.'
+  hosts: [courts.alaska.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ak-apoc
+  kind: crawl_host
+  name: 'Alaska Public Offices Commission filer resources and forms'
+  publisher: 'Alaska Public Offices Commission'
+  url: https://apoc.doa.alaska.gov/filer-resources/campaign-disclosure/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government forms and calendars, linked or quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Alaska Public Offices Commission'
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: AK
+  notes: "Serves the Municipal Candidate Registration form that data/forms/ak.yaml lists and the candidate reporting calendars the Alaska statewide family read. The fetcher read robots.txt and fetched the form (allowed, 200) on 2026-12-15. The Commission's older pages on doa.alaska.gov/apoc are a separate host (row ak-doa-alaska-gov). Terms page not read."
+  hosts: [apoc.doa.alaska.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ak-municipal-sites
+  kind: crawl_host
+  name: 'Alaska borough and city election and charter pages'
+  publisher: 'Alaska boroughs and cities'
+  url: https://www.muni.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public pages of local governments: charters, codes, election calendars and notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: AK
+  notes: 'Serves the local pages the Alaska template and rules module cite: the Municipality of Anchorage (www.muni.org), the City of Ketchikan (www.ketchikan.gov), the City and Borough of Juneau (juneau.org), the City of Fairbanks (www.fairbanks.gov), the Fairbanks North Star Borough (www.fnsb.gov), the City and Borough of Sitka (www.cityofsitka.com), the Matanuska-Susitna Borough (matsu.gov), the City of Wasilla (www.cityofwasilla.gov) and Ilisagvik College (ilisagvik.edu). robots.txt of each is read by the fetcher at each request; the terms pages not read yet.'
+  hosts:
+    [
+      www.muni.org,
+      www.ketchikan.gov,
+      juneau.org,
+      www.fairbanks.gov,
+      www.fnsb.gov,
+      www.cityofsitka.com,
+      matsu.gov,
+      www.cityofwasilla.gov,
+      ilisagvik.edu,
+    ]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }

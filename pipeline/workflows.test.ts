@@ -957,6 +957,8 @@ const AI_ENV = {
   AI_BUDGET_USD: '${{ vars.AI_BUDGET_USD }}',
   AI_LABELS_BUDGET_USD: '${{ vars.AI_LABELS_BUDGET_USD }}',
 };
+/** The daily submit job's env: the AI env and the `donors` sub-cap its donor step reads (D-946). */
+const SUBMIT_ENV = { ...AI_ENV, AI_DONORS_BUDGET_USD: '${{ vars.AI_DONORS_BUDGET_USD }}' };
 const ONE_WRITER = { group: 'pipeline-ai', 'cancel-in-progress': false };
 /** The label stage6Jobs gives the phrases-draft job. */
 const PHRASES_JOB = 'pipeline-ai-submit.yml phrases-draft';
@@ -1124,6 +1126,7 @@ describe('the stage 6 workflows', () => {
     expect(runs(submit, 'ai-submit')).toEqual([
       'pnpm run pipeline ai-submit',
       'pnpm run pipeline ai-submit --kind label',
+      'pnpm run pipeline ai-submit --kind donor',
     ]);
     expect(runs(submit, 'ai-submit-urgent')).toEqual(['pnpm run pipeline ai-submit --urgent']);
     expect(runs(submit, 'spike-labels')).toEqual(['pnpm run pipeline spike-labels --part "$PART"']);
@@ -1161,9 +1164,10 @@ describe('the stage 6 workflows', () => {
       expect(entry.steps[0]?.uses, label).toBe(CHECKOUT);
       expect(entry.steps[1]?.uses, label).toBe('./.github/actions/setup');
       // The phrases-draft job also uploads its draft after the command; the daily submit job
-      // submits the labels queue after the pages; the crawl job runs the forms change guard.
+      // submits the labels queue and then the donor queue after the pages; the crawl job runs
+      // the forms change guard.
       expect(entry.steps.length, label).toBe(
-        label === PHRASES_JOB || label === SUBMIT_JOB || label === CRAWL_JOB ? 4 : 3,
+        label === SUBMIT_JOB ? 5 : label === PHRASES_JOB || label === CRAWL_JOB ? 4 : 3,
       );
       expect(entry.steps[2]?.uses, label).toBeUndefined();
       expect(entry.steps[2]?.run, label).toMatch(/^(if .*; then )?pnpm run pipeline /);
@@ -1329,7 +1333,9 @@ describe('the stage 6 workflows', () => {
     for (const flow of [submit, collect]) {
       expect(flow.env, flow.name).toBeUndefined();
       for (const [id, entry] of Object.entries(flow.jobs)) {
-        expect(entry.env, `${flow.name} ${id}`).toEqual(AI_ENV);
+        // Only the daily submit runs the donor step, so only it receives the donors sub-cap.
+        const expected = flow === submit && id === 'ai-submit' ? SUBMIT_ENV : AI_ENV;
+        expect(entry.env, `${flow.name} ${id}`).toEqual(expected);
       }
     }
     expect(crawl.env).toBeUndefined();
@@ -1415,6 +1421,30 @@ describe('the stage 6 workflows', () => {
     expect(steps[2]?.run?.trim()).toBe('pnpm run pipeline ai-submit');
     expect(steps[3]?.run?.trim()).toBe('pnpm run pipeline ai-submit --kind label');
     expect(steps[3]?.uses).toBeUndefined();
+  });
+
+  it('ai-submit --kind donor runs after the label step in the pipeline-ai group', () => {
+    const entry = job(submit, 'ai-submit');
+    const commands = entry.steps.map((step) => step.run?.trim() ?? '');
+    const label = commands.indexOf('pnpm run pipeline ai-submit --kind label');
+    const donor = commands.indexOf('pnpm run pipeline ai-submit --kind donor');
+    expect(label).toBeGreaterThan(-1);
+    // Right after the labels, as the last step, with no condition: without the key or with the
+    // model switched off the command itself skips and the job passes.
+    expect(donor).toBe(label + 1);
+    expect(donor).toBe(entry.steps.length - 1);
+    expect(entry.steps[donor]?.if).toBeUndefined();
+    expect(entry.concurrency).toEqual(ONE_WRITER);
+    expect(entry.if).toBe(SUBMIT_DAILY_IF);
+    expect(entry.env?.['AI_DONORS_BUDGET_USD']).toBe('${{ vars.AI_DONORS_BUDGET_USD }}');
+    // No other job submits the donor queue, and no other job reads its sub-cap.
+    for (const flow of [submit, collect]) {
+      for (const [id, other] of Object.entries(flow.jobs)) {
+        if (flow === submit && id === 'ai-submit') continue;
+        expect(JSON.stringify(other.steps), `${flow.name} ${id}`).not.toContain('--kind donor');
+        expect(other.env?.['AI_DONORS_BUDGET_USD'], `${flow.name} ${id}`).toBeUndefined();
+      }
+    }
   });
 
   it('both AI workflows pass AI_LABELS_BUDGET_USD and stay in the pipeline-ai group', () => {

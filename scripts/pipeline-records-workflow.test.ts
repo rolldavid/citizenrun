@@ -262,7 +262,7 @@ describe('pipeline-records workflow', () => {
         }
       }
     }
-    expect(uploads).toBe(11);
+    expect(uploads).toBe(12);
   });
 
   it('no run script interpolates an input', () => {
@@ -304,6 +304,7 @@ describe('pipeline-records workflow', () => {
       'weekly',
       'daily',
       'lobbying',
+      'categories',
       'dispatch',
       'hand-off',
       'notice-list',
@@ -314,6 +315,7 @@ describe('pipeline-records workflow', () => {
       '47 10 * * *',
       '37 11 * * *',
       '41 12 2 1,4,7,10 *',
+      '07 13 * * *',
     ]);
     const command = asMap(dispatchInputs(MONEY).command, 'command input');
     expect(command.options).toEqual([
@@ -328,6 +330,7 @@ describe('pipeline-records workflow', () => {
       'money-bundle',
       'money-state',
       'money-lobbying',
+      'money-categories --bulk',
     ]);
     expect(Object.keys(dispatchInputs(MONEY))).toEqual([
       'command',
@@ -354,6 +357,7 @@ describe('pipeline-records workflow', () => {
       'money-bundle',
       'money-state',
       'money-lobbying',
+      'money-categories --bulk',
     ]);
     expect(script).not.toContain('money-notice-list');
   });

@@ -17,7 +17,17 @@ import { FormExportError, openFormSession, pacing } from '../../lib/fetch/form-e
 import type { FormSession, FormStep } from '../../lib/fetch/form-export.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { AmountFormatError, parseCents } from '../../money/amounts.ts';
+import type { CategoryResult, ContributorHash } from '../../money/categories/classify.ts';
 import { cycleOfDate } from '../../money/period.ts';
+import {
+  CategoryCentsTally,
+  IndividualSums,
+  NO_CATEGORY,
+  countColumnReadable,
+  organisationProposal,
+  textColumnReadable,
+  unclassifiedStateClassifier,
+} from '../../money/state/rows-individuals.ts';
 import { datedCyclesSince } from '../../money/state/scope.ts';
 import type {
   AdapterReport,
@@ -25,6 +35,7 @@ import type {
   ContributorCategory,
   StateAdapterEntry,
   StateAdapterProfile,
+  StateClassifier,
   StateContributionRow,
   StateFiler,
   StateMoneyAdapter,
@@ -290,6 +301,28 @@ export type NcRow = {
   readonly amountCents: number;
   readonly contributorClass: string;
   readonly organisationName: string | null;
+  /** An organisation's row: the classifier's proposal; null on an individual's row. */
+  readonly industryKey: string | null;
+  /** An individual's row: the classifier's answer, decided inside the parser. */
+  readonly category: CategoryResult;
+  /** An individual's keyed hash of name and ZIP code; null on any other row or with no name. */
+  readonly contributor: ContributorHash | null;
+  /** True when the export gave the columns the hash is made from. */
+  readonly counted: boolean;
+};
+
+/** An individual's ZIP code: hashed with `Name` to count contributors. */
+export const NC_COUNT_COLUMNS = { zip: 'Zip Code' } as const;
+/** An individual's employer and occupation: read for the classifier only where recorded. */
+export const NC_TEXT_COLUMNS = {
+  employer: "Employer's Name/Specific Field",
+  occupation: 'Profession/Job Title',
+} as const;
+
+/** What the export parser classifies with: the run's classifier and the recorded header. */
+export type NcReader = {
+  readonly classifier: StateClassifier;
+  readonly recorded: readonly string[] | null;
 };
 
 /** Each logical column's header name: the first of its names the header holds. */
@@ -313,11 +346,15 @@ export function ncColumnsRead(header: readonly string[]): string[] {
 }
 
 /**
- * One export as rows. Only the columns of NC_COLUMNS are read: an individual's `Name` is never
- * read, and no address, profession, employer or purpose column is. `committees` maps each
- * committee id to its name as filed.
+ * One export as rows. Only the columns of NC_COLUMNS are read, and on an individual's row the name
+ * and ZIP code, hashed here, and the profession and employer where the recorded header names them,
+ * classified here; each is dropped before the row is kept (12b invariant 6; D-946). No address or
+ * purpose column is read. `committees` maps each committee id to its name as filed.
  */
-export function parseNcExport(bytes: Uint8Array): {
+export function parseNcExport(
+  bytes: Uint8Array,
+  reader: NcReader = { classifier: unclassifiedStateClassifier(), recorded: null },
+): {
   header: string[];
   rows: NcRow[];
   committees: ReadonlyMap<string, string>;
@@ -341,6 +378,15 @@ export function parseNcExport(bytes: Uint8Array): {
     },
   });
   const col = resolveColumns(header);
+  const present = new Set(header);
+  const { classifier } = reader;
+  const counting = countColumnReadable(NC_COUNT_COLUMNS.zip, present, reader.recorded);
+  const employerRead = textColumnReadable(NC_TEXT_COLUMNS.employer, present, reader.recorded);
+  const occupationRead = textColumnReadable(NC_TEXT_COLUMNS.occupation, present, reader.recorded);
+  const optional = (record: Record<string, string | undefined>, column: string): string | null => {
+    const value = (record[column] ?? '').trim();
+    return value === '' ? null : value;
+  };
   const rows: NcRow[] = [];
   const committees = new Map<string, string>();
   for (const record of records) {
@@ -373,12 +419,51 @@ export function parseNcExport(bytes: Uint8Array): {
       continue;
     }
     const category = categoryOf(type);
+    if (category === 'individual') {
+      const name = optional(record, col.name);
+      const contributor =
+        counting && name !== null
+          ? classifier.hash(name, optional(record, NC_COUNT_COLUMNS.zip))
+          : null;
+      const result = classifier.classify(
+        {
+          kind: 'individual',
+          employer: employerRead ? optional(record, NC_TEXT_COLUMNS.employer) : null,
+          occupation: occupationRead ? optional(record, NC_TEXT_COLUMNS.occupation) : null,
+        },
+        contributor,
+        amountCents,
+      );
+      rows.push({
+        filerId,
+        reportName,
+        date,
+        amountCents,
+        contributorClass: type,
+        organisationName: null,
+        industryKey: null,
+        category: result,
+        contributor,
+        counted: counting,
+      });
+      continue;
+    }
     let organisationName: string | null = null;
     if (category === 'organisation' || category === 'party_caucus') {
-      const name = (record[col.name] ?? '').trim();
-      organisationName = name === '' ? null : name;
+      organisationName = optional(record, col.name);
     }
-    rows.push({ filerId, reportName, date, amountCents, contributorClass: type, organisationName });
+    rows.push({
+      filerId,
+      reportName,
+      date,
+      amountCents,
+      contributorClass: type,
+      organisationName,
+      industryKey: organisationProposal(classifier, organisationName, amountCents),
+      category: NO_CATEGORY,
+      contributor: null,
+      counted: false,
+    });
   }
   return { header, rows, committees, dropped };
 }
@@ -575,6 +660,8 @@ export async function ncClearance(
 export type NcAdapterDeps = {
   readonly openSession?: (ctx: RunContext) => Promise<FormSession>;
   readonly sources?: () => Promise<readonly SourceEntry[]>;
+  /** The run's classifier pass; one that classifies nothing when absent. */
+  readonly classifier?: StateClassifier;
 };
 
 /** A form session's failure as the adapter's own error. */
@@ -611,6 +698,8 @@ export function makeNcSbeCfAdapter(
   deps: NcAdapterDeps = {},
 ): StateMoneyAdapter & { report(): AdapterReport } {
   const sources = deps.sources ?? (() => loadSources());
+  const classifier = deps.classifier ?? unclassifiedStateClassifier();
+  const tally = new CategoryCentsTally();
   const openSession =
     deps.openSession ??
     ((ctx: RunContext) => openFormSession(pipelineFetcherOf(ctx.fetcher), ctx.log));
@@ -664,7 +753,7 @@ export function makeNcSbeCfAdapter(
       } catch (error) {
         throw adapterError(error);
       }
-      const parsed = parseNcExport(bytes);
+      const parsed = parseNcExport(bytes, { classifier, recorded: entry.fields ?? null });
       checkHeader(ctx, entry, parsed.header);
       for (const [reason, count] of Object.entries(parsed.dropped)) {
         bump(dropped, reason, count);
@@ -844,14 +933,7 @@ export function makeNcSbeCfAdapter(
       const reportIdOf = (row: NcRow): string =>
         ncReportId(groups.get(row.filerId) ?? null, row.reportName);
 
-      type Total = {
-        filerId: string;
-        contributorClass: string;
-        cents: number;
-        date: string;
-        reportId: string;
-      };
-      const totals = new Map<string, Total>();
+      const sums = new IndividualSums(tally);
       for (const row of rows) {
         if (!wanted.has(row.filerId) || row.date < window.from || row.date > window.to) {
           continue;
@@ -865,44 +947,24 @@ export function makeNcSbeCfAdapter(
             amountCents: row.amountCents,
             contributorClass: row.contributorClass,
             organisationName: row.organisationName,
+            industryKey: row.industryKey,
+            contributorsCapped: null,
           } satisfies StateContributionRow;
           continue;
         }
-        const key = JSON.stringify([row.filerId, row.contributorClass]);
-        const known = totals.get(key);
-        if (known === undefined) {
-          totals.set(key, {
-            filerId: row.filerId,
-            contributorClass: row.contributorClass,
-            cents: row.amountCents,
-            date: row.date,
-            reportId,
-          });
-          continue;
-        }
-        known.cents += row.amountCents;
-        if (
-          row.date > known.date ||
-          (row.date === known.date && byteOrder(reportId, known.reportId) > 0)
-        ) {
-          known.date = row.date;
-          known.reportId = reportId;
-        }
+        sums.add({
+          filerId: row.filerId,
+          contributorClass: row.contributorClass,
+          reportId,
+          date: row.date,
+          amountCents: row.amountCents,
+          category: row.category,
+          classified: true,
+          contributor: row.contributor,
+          counted: row.counted,
+        });
       }
-      const ordered = [...totals.values()].sort(
-        (a, b) =>
-          byteOrder(a.filerId, b.filerId) || byteOrder(a.contributorClass, b.contributorClass),
-      );
-      for (const total of ordered) {
-        yield {
-          filerId: total.filerId,
-          reportId: total.reportId,
-          date: total.date,
-          amountCents: total.cents,
-          contributorClass: total.contributorClass,
-          organisationName: null,
-        } satisfies StateContributionRow;
-      }
+      yield* sums.rows();
     },
 
     report(): AdapterReport {
@@ -923,6 +985,7 @@ export function makeNcSbeCfAdapter(
         rowsDropped: Object.entries(dropped)
           .map(([reason, count]) => ({ reason, count }))
           .sort((a, b) => byteOrder(a.reason, b.reason)),
+        categoryCents: tally.snapshot(),
       };
     },
   };
@@ -932,5 +995,5 @@ export const ncSbeCfEntry: StateAdapterEntry = {
   id: 'nc-sbe-cf',
   state: NC_STATE,
   profile: ncSbeCfProfile,
-  create: () => makeNcSbeCfAdapter(),
+  create: (classifier) => makeNcSbeCfAdapter({ classifier }),
 };

@@ -1,0 +1,40 @@
+form_id: nd-petition-certificate-of-nomination
+sha256: 62ac5813f9461b82160f8b0efafa6f29c548c3ca04114ec5b382d802f340f8bc
+flatten: true
+rows_per_sheet: null
+# The candidate's first and last names, addresses and party boxes are separate fields the runner
+# has no value for; the signers sign on page 2, which has no signature field.
+never_fill: []
+fields:
+  - {
+      pdf_name: 'form1[0].page1[0].officeSeeking[0]',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Page 1, "Office Candidate is Seeking".',
+    }
+  - {
+      pdf_name: 'form1[0].page1[0].districtName[0]',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Page 1, "Jurisdiction/District Name (if applicable)".',
+    }
+  - {
+      pdf_name: 'form1[0].page2[0].officeSeeking[0]',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Page 2, the signers'' sheet: "Office Being Sought".',
+    }
+  - {
+      pdf_name: 'form1[0].page2[0].districtName[0]',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Page 2, the signers'' sheet: "Jurisdiction/District (if applicable)".',
+    }

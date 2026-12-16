@@ -55,6 +55,7 @@ export { monthPartitionName } from '../sql/partitions.ts';
 export type { MonthPartitionParent } from '../sql/partitions.ts';
 export * from './factories-money.ts';
 export * from './money-lobbying.ts';
+export * from './money-categories.ts';
 export * from './factories-records.ts';
 export {
   MONEY_GATE_CASES,

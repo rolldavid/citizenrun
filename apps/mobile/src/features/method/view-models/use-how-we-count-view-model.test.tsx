@@ -59,6 +59,7 @@ const METHOD: MoneyMethod = {
   notShown: [],
   topics: null,
   loaded: { version: '2026-11-20.1', loadedAt: '2026-11-20T09:00:00.000Z' },
+  donorCategories: null,
 };
 
 function moneyTopic(issueId: string): NonNullable<MoneyMethod['topics']>[number] {

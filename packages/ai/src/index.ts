@@ -57,6 +57,8 @@ export {
   type TagOnlyInput,
   type TagOnlyParse,
 } from './tag-only.ts';
+export * from './donor-categories.ts';
+export * from './prompts/donor-category-v1.ts';
 export * from './screening.ts';
 export {
   MODERATION_POLICY_LINE,
