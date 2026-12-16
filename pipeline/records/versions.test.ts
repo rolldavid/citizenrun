@@ -718,6 +718,65 @@ describe('textToLabel (rules 5 and 6)', () => {
     expect(whole.basis).toBe('whole');
   });
 
+  it('stores a verbatim signal between dump controls without changing the text or its hash', () => {
+    const evidence = 'The appropriation is rescinded.';
+    const text = 'Section 1\tFirst item\r' + evidence + '\u007fNext item\u0000';
+    const row = stateVersion([]);
+    const invalid = RecordsVersionRowSchema.safeParse({
+      ...row,
+      code_half: { mixed: true, quote: text },
+    });
+    expect(invalid.error?.issues).toContainEqual(
+      expect.objectContaining({
+        path: ['code_half', 'quote'],
+        code: 'custom',
+      }),
+    );
+    for (const source of [
+      { abstract: text, rawText: null },
+      { abstract: null, rawText: text },
+    ]) {
+      const out = textToLabel({ tier: 'state', title: 'Fixture', ...source });
+      expect(out.codeHalf).toEqual({ mixed: true, quote: evidence });
+      expect(out.units[0]?.text).toBe(text);
+      expect(out.units[0]?.sha256).toBe(createHash('sha256').update(text).digest('hex'));
+      expect(RecordsVersionRowSchema.parse({ ...row, code_half: out.codeHalf }).code_half).toEqual(
+        out.codeHalf,
+      );
+    }
+  });
+
+  it('keeps heading evidence and never stitches text across a tab', () => {
+    const abstract = 'Introduction\tTitle I—Schools\tPart two\rTitle II—Revenue';
+    const out = textToLabel({ tier: 'state', abstract, rawText: null, title: 'Fixture' });
+    expect(out.codeHalf).toEqual({ mixed: true, quote: 'Title I—Schools' });
+    const rawText = '\tDIVISION A—Funding\tcontinued\nDIVISION B—Schools';
+    expect(textToLabel({ tier: 'state', rawText, abstract, title: 'Fixture' }).codeHalf).toEqual({
+      mixed: true,
+      quote: 'DIVISION A—Funding',
+    });
+  });
+
+  it('bounds a late mixed signal by UTF-16 length with intact code points at both edges', () => {
+    const rawText = '𝔄'.repeat(400) + ' rescission ' + '𝔄'.repeat(400);
+    const out = textToLabel({ tier: 'state', title: 'Fixture', rawText, abstract: null });
+    const quote = out.codeHalf.quote;
+    if (quote === null) throw new Error('expected the rescission excerpt');
+    expect(quote).toContain('rescission');
+    expect(rawText).toContain(quote);
+    expect(quote.length).toBeLessThanOrEqual(600);
+    expect(Buffer.from(quote).toString('utf8')).toBe(quote);
+    expect(
+      RecordsVersionRowSchema.parse({ ...stateVersion([]), code_half: out.codeHalf }).code_half,
+    ).toEqual(out.codeHalf);
+  });
+
+  it('does not split the last character of an excerpt starting with its signal', () => {
+    const rawText = 'rescission ' + '𝔄'.repeat(400);
+    const out = textToLabel({ tier: 'state', title: 'Fixture', rawText, abstract: null });
+    expect(out.codeHalf.quote).toBe('rescission ' + '𝔄'.repeat(294));
+  });
+
   it('abstract wins over text', () => {
     const out = textToLabel({
       tier: 'state',
