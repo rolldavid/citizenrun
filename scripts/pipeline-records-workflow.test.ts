@@ -1086,6 +1086,8 @@ describe('pipeline-records workflow', () => {
       'pnpm run pipeline ai-submit --kind label',
       'pnpm run pipeline ai-submit --kind minutes',
       'pnpm run pipeline ai-submit --kind donor',
+      'pnpm run pipeline summaries-due',
+      'pnpm run pipeline ai-submit --kind summary',
     ]);
     expect(asMap(submit.env, 'env').AI_MINUTES_BUDGET_USD).toBe(
       '${{ vars.AI_MINUTES_BUDGET_USD }}',
