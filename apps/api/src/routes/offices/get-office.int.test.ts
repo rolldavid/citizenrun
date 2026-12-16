@@ -822,8 +822,8 @@ describe('GET /v1/offices/:idOrSlug scores', () => {
     });
     expect(detail.impactInputs).toEqual({
       issues: [
-        { issueId: starred, starred: true, a: 0.9, relevance: 3 },
-        { issueId: other, starred: false, a: 0.7, relevance: 2 },
+        { issueId: starred, starred: true, a: 0.9, relevance: 3, relevanceBasis: 'default' },
+        { issueId: other, starred: false, a: 0.7, relevance: 2, relevanceBasis: 'default' },
       ],
       scale: 0.8,
       pivot: 1,
@@ -849,7 +849,7 @@ describe('GET /v1/offices/:idOrSlug scores', () => {
     expect(detail.opportunity).toBe(30);
     expect(detail.headlineIssue).toMatchObject({ issueId: at(ids, 4), a: 0.9, impact: 60 });
     expect(detail.impactInputs.issues).toEqual([
-      { issueId: at(ids, 4), starred: false, a: 0.9, relevance: 2 },
+      { issueId: at(ids, 4), starred: false, a: 0.9, relevance: 2, relevanceBasis: 'default' },
     ]);
   });
 
@@ -872,7 +872,7 @@ describe('GET /v1/offices/:idOrSlug scores', () => {
     expect(absent.headlineIssueId).toBeNull();
     expect(absent.headlineIssue).toBeNull();
     expect(absent.impactInputs.issues).toEqual([
-      { issueId: at(ids, 9), starred: false, a: 0.9, relevance: 0 },
+      { issueId: at(ids, 9), starred: false, a: 0.9, relevance: 0, relevanceBasis: 'default' },
     ]);
   });
 
@@ -884,7 +884,7 @@ describe('GET /v1/offices/:idOrSlug scores', () => {
     }
     const office = await cityOffice({ easeInputs: stored });
     const detail = await detailOf(office.slug);
-    expect(detail.easeInputs).toHaveLength(8);
+    expect(detail.easeInputs).toHaveLength(10);
     expect(detail.easeInputs).toEqual(
       stored.map((row) => ({
         key: row.key,
@@ -1020,8 +1020,8 @@ describe('GET /v1/offices/:idOrSlug scores', () => {
     expect(own.impactInputs.issues.map((issue) => issue.issueId)).toEqual(ids.slice(0, 3));
     const forB = await detailOf(office.slug, { auth: b.auth });
     expect(forB.impactInputs.issues).toEqual([
-      { issueId: at(ids, 3), starred: false, a: 0.7, relevance: 2 },
-      { issueId: at(ids, 4), starred: true, a: 0.9, relevance: 2 },
+      { issueId: at(ids, 3), starred: false, a: 0.7, relevance: 2, relevanceBasis: 'default' },
+      { issueId: at(ids, 4), starred: true, a: 0.9, relevance: 2, relevanceBasis: 'default' },
     ]);
     expect(forB.headlineIssueId).toBe(at(ids, 4));
     const loggedOut = await detailOf(office.slug);
