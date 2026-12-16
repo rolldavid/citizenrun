@@ -187,8 +187,10 @@ export const common = {
     },
     share: {
       share: 'Share',
+      shareImage: 'Share image',
       shareLink: 'Share link',
       copyLink: 'Copy link',
+      downloadImage: 'Download image',
       copied: 'Link copied',
       failed: "Couldn't share. Try another way.",
     },
