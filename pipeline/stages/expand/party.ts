@@ -1,13 +1,30 @@
 // Party committees (PIPE-expand step 6, D-318, D-673): one party jurisdiction per county of
 // stage 1's county layer and per party, whether or not the county has a government, with its
-// approximate district standing in through the county and its committee offices.
+// approximate district standing in through the county and its committee offices. In a rollout state
+// electing precinct seats on the primary ballot, a county whose 2020 voting districts are all actual
+// gets one precinct office per voting district and party in place of the county stand-in (D-318).
 import { BDistrictFallbackSchema, BDistrictSchema, BJurisdictionSchema } from '@citizenrun/shared';
-import type { BDistrict, BDistrictFallback, BGeometry, BJurisdiction } from '@citizenrun/shared';
+import type {
+  BDistrict,
+  BDistrictFallback,
+  BGeometry,
+  BJurisdiction,
+  FieldMetaRow,
+} from '@citizenrun/shared';
 import { citedMeta } from '../../templates/output.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { GeometryInputMissing } from '../shared/geometry-rows.ts';
+import { patternMatches } from './match.ts';
 import { appliesTo, entryOffices } from './offices.ts';
 import type { DraftOffice, EntryTarget, OfficeContext } from './offices.ts';
+import {
+  PRECINCT_OFFICE_TYPE,
+  countyVtds,
+  precinctTargets,
+  precinctTitle,
+  seatsFromRule,
+  vtdName20,
+} from './precincts.ts';
 
 export type FallbackRowFn = (key: string, via: readonly BGeometry[]) => Promise<BGeometry>;
 
@@ -26,18 +43,99 @@ export function partyLabel(party: string): string {
     .join(' ');
 }
 
+/**
+ * A party office, marked for the bundle writer's precinct ramp when it has two forms: `precinct` for
+ * an office on a voting district, `county` for the county stand-in it replaces. Unmarked otherwise.
+ */
+export type PartyDraft = DraftOffice & { readonly ramp?: 'precinct' | 'county' };
+
+/** Stage 1's `tiger:vtd:` districts of the state and the counties whose voting districts are all actual. */
+export type PrecinctInput = {
+  readonly districts: readonly BDistrict[];
+  readonly allActualCounties: ReadonlySet<string>;
+};
+
 export type PartyCommittees = {
   readonly jurisdictions: readonly BJurisdiction[];
   readonly districts: readonly BDistrict[];
   readonly fallbacks: readonly BDistrictFallback[];
   readonly geometry: readonly BGeometry[];
-  readonly drafts: readonly DraftOffice[];
+  readonly drafts: readonly PartyDraft[];
+  /** The county stand-in offices the precinct offices of `drafts` replace, marked `county`. */
+  readonly standIns: readonly PartyDraft[];
 };
+
+type PrecinctSeats = {
+  readonly seats: number;
+  readonly meta: FieldMetaRow;
+  readonly templateSeats: number | null;
+};
+
+/**
+ * The seats of a precinct office whose entry cites no count: the count the cited seats rule states,
+ * else 1 at low with the rule's proof (D-318: one or more seats per precinct). Null when the entry
+ * cites its own count, which entryOffices already gives.
+ */
+function precinctSeats(
+  ctx: OfficeContext,
+  committee: PartyCommittee,
+  entry: OfficeEntry,
+): PrecinctSeats | null {
+  if (entry.seats.count !== null) {
+    return null;
+  }
+  const meta = citedMeta(ctx.out, 'party_committee.seats_rule', committee.seats_rule);
+  const stated = seatsFromRule(committee.seats_rule.value);
+  if (stated === null) {
+    return { seats: 1, meta: { ...meta, confidence: 'low' }, templateSeats: null };
+  }
+  return { seats: stated, meta, templateSeats: meta.confidence === 'medium' ? stated : null };
+}
+
+/**
+ * Whether the template marks the entry as elected precinct by precinct in the party jurisdiction
+ * `name` (`per_precinct`: true, or a name pattern the name matches).
+ */
+function electedPerPrecinct(entry: OfficeEntry, path: string, name: string): boolean {
+  const flag = entry.per_precinct;
+  if (flag === undefined) {
+    return false;
+  }
+  return (
+    flag === true || patternMatches(flag.name_pattern, name, `${path}.per_precinct.name_pattern`)
+  );
+}
+
+/** A precinct office from the draft entryOffices made on a voting district's target. */
+function precinctDraft(
+  draft: DraftOffice,
+  name20: string,
+  seats: PrecinctSeats | null,
+): PartyDraft {
+  const title = precinctTitle(draft.office.title, name20);
+  if (seats === null) {
+    return { ...draft, office: { ...draft.office, title }, ramp: 'precinct' };
+  }
+  return {
+    ...draft,
+    office: {
+      ...draft.office,
+      title,
+      seats: seats.seats,
+      field_meta: { ...draft.office.field_meta, seats: seats.meta },
+    },
+    ref: { ...draft.ref, seats: seats.seats, template_seats: seats.templateSeats },
+    ramp: 'precinct',
+  };
+}
 
 /**
  * The party jurisdictions, districts, fallback and geometry rows and offices of the state, for each
  * `tiger:county:` district (by key) and each party of the template, in that order. None when the
- * template's selection is `none`.
+ * template's selection is `none`. With `vtd` and `rollout` in a primary-ballot precinct state, each
+ * `party-precinct-committee` entry marked `per_precinct` of a county whose voting districts are all
+ * actual makes one office per voting district (by key) in place of its county stand-in, which goes
+ * to `standIns`; every other entry and county is as without them.
  */
 export async function partyCommittees(input: {
   readonly template: StateTemplate;
@@ -46,6 +144,8 @@ export async function partyCommittees(input: {
   readonly geometry: ReadonlyMap<string, BGeometry>;
   readonly countyZone?: ((countyGeoid: string) => string | null) | undefined;
   readonly fallbackRow: FallbackRowFn;
+  readonly vtd?: PrecinctInput | null | undefined;
+  readonly rollout?: boolean | undefined;
 }): Promise<PartyCommittees> {
   const committee = input.template.party_committee;
   const out: {
@@ -53,14 +153,21 @@ export async function partyCommittees(input: {
     districts: BDistrict[];
     fallbacks: BDistrictFallback[];
     geometry: BGeometry[];
-    drafts: DraftOffice[];
-  } = { jurisdictions: [], districts: [], fallbacks: [], geometry: [], drafts: [] };
+    drafts: PartyDraft[];
+    standIns: PartyDraft[];
+  } = { jurisdictions: [], districts: [], fallbacks: [], geometry: [], drafts: [], standIns: [] };
   const selection = committee.selection.value;
   if (selection === 'none') {
     return out;
   }
   const selectionMeta = citedMeta(input.ctx.out, 'party_committee.selection', committee.selection);
   const state = input.ctx.state;
+  const vtd = input.vtd ?? null;
+  const precinctState =
+    vtd !== null &&
+    input.rollout === true &&
+    committee.unit === 'precinct' &&
+    selection === 'primary_ballot';
   const counties = input.districts
     .filter((d) => d.source_key.startsWith(COUNTY_PREFIX))
     .sort((a, b) => byteOrder(a.source_key, b.source_key));
@@ -70,6 +177,11 @@ export async function partyCommittees(input: {
     if (viaRow === undefined) {
       throw new GeometryInputMissing(county.source_key);
     }
+    const vtds =
+      precinctState && vtd.allActualCounties.has(geoid)
+        ? countyVtds(state, geoid, vtd.districts)
+        : [];
+    const vtdNames = new Map(vtds.map((d) => [d.source_key, d.name]));
     for (const party of committee.parties) {
       const jurisdictionKey = `party:${state}:${geoid}:${party}`;
       const districtKey = `county_approx:${jurisdictionKey}`;
@@ -137,7 +249,35 @@ export async function partyCommittees(input: {
         const made = entryOffices(input.template, entry, path, target, input.ctx, {
           atLargeOnly: true,
         });
-        out.drafts.push(...made.drafts);
+        // Only an entry the template marks as elected precinct by precinct: a convention delegate
+        // or a committee member elected by ward or township keeps its one office per county.
+        if (
+          vtds.length === 0 ||
+          entry.office_type !== PRECINCT_OFFICE_TYPE ||
+          !electedPerPrecinct(entry, path, name)
+        ) {
+          out.drafts.push(...made.drafts);
+          return;
+        }
+        out.standIns.push(...made.drafts.map((d): PartyDraft => ({ ...d, ramp: 'county' })));
+        const seats = precinctSeats(input.ctx, committee, entry);
+        const targets = precinctTargets({
+          state,
+          county: geoid,
+          party,
+          vtdDistricts: vtds,
+          jurisdictionKey,
+          jurisdictionName: name,
+          selection,
+          meta: selectionMeta,
+        });
+        for (const precinct of targets) {
+          const name20 = vtdName20(vtdNames.get(precinct.ownDistrictKey) ?? '');
+          const one = entryOffices(input.template, entry, path, precinct, input.ctx, {
+            atLargeOnly: true,
+          });
+          out.drafts.push(...one.drafts.map((d) => precinctDraft(d, name20, seats)));
+        }
       });
     }
   }

@@ -1,3 +1,5 @@
+import { BDistrictSchema, BOfficeSchema } from '@citizenrun/shared';
+import type { BDistrict } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { ZZ_BLOCKS } from '../../__fixtures__/s04/zz-blocks.ts';
 import { ZZ_KNOWN_REFS } from '../../__fixtures__/s04/zz-known-refs.ts';
@@ -21,7 +23,7 @@ import { GeometryInputMissing } from '../shared/geometry-rows.ts';
 import { fallbackRow, unionRow } from '../shared/geometry-rows.ts';
 import { loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
-import { expandState } from './expand-state.ts';
+import { expandState, precinctInputOf } from './expand-state.ts';
 import type { ExpandInput, ExpandOutput } from './expand-state.ts';
 import { countyBlockSums } from './population.ts';
 import type { BlockSumInput } from './population.ts';
@@ -1383,5 +1385,94 @@ describe('expandState', () => {
     );
     // Neither unit gets the step 3 placeholder: only the unmatched library district does.
     expect(out.counts['placeholder']).toBe(1);
+  });
+});
+
+describe('expandState: precinct seats', () => {
+  /** An invented actual voting district of ZZ in stage 1's form. */
+  function vtd(county: string, code: string, name20: string, at: number): BDistrict {
+    const key = `tiger:vtd:${county}${code}`;
+    return BDistrictSchema.parse({
+      source_key: key,
+      jurisdiction_key: `state:${ZZ_STATE}`,
+      name: `Precinct ${name20} (2020 map)`,
+      level: 'special',
+      geometry_quality: 'exact',
+      geom_hash: exactGeometry(key, box(at, 0, at + 0.01, 0.01)).geom_hash,
+      population: 100,
+      population_18: 80,
+      lean: null,
+      lean_basis: null,
+      field_meta: {},
+    });
+  }
+
+  // Fixture County's two voting districts are all actual; Fixture Second County also has a pseudo one.
+  const VTDS = [
+    vtd('99001', '000001', '1', 0.01),
+    vtd('99001', '000002', 'North 2', 0.02),
+    vtd('99003', '000001', '1', 0.03),
+  ];
+  const COUNTS = [
+    { county_geoid: '99001', actual: 2, pseudo: 0 },
+    { county_geoid: '99003', actual: 1, pseudo: 1 },
+  ];
+
+  it('the vtd input takes the voting districts and the counties all actual', () => {
+    const stage1 = zzStage1();
+    const got = precinctInputOf([...stage1.districts, ...VTDS], COUNTS);
+    expect(got?.districts.map((d) => d.source_key)).toEqual(VTDS.map((d) => d.source_key));
+    expect([...(got?.allActualCounties ?? [])]).toEqual(['99001']);
+    expect(precinctInputOf(stage1.districts, null)).toBeNull();
+  });
+
+  it('both forms are written for a rollout county', async () => {
+    const stage1 = zzStage1();
+    const districts = [...stage1.districts, ...VTDS];
+    const vtdInput = precinctInputOf(districts, COUNTS);
+    const out = await expandState(await input({ districts, vtd: vtdInput, rollout: true }));
+    const precinct = (slug: string) => out.officeRefs.find((r) => r.slug === slug)?.ramp;
+    const committees = out.offices.filter((o) => o.office_type_id === 'party-precinct-committee');
+    const byCounty = (geoid: string) =>
+      committees
+        .filter((o) => o.jurisdiction_key.split(':')[2] === geoid)
+        .map((o) => [o.jurisdiction_key, o.district_key, precinct(o.slug) ?? null]);
+
+    // Fixture County: each party's stand-in, marked `county`, beside its two precinct offices.
+    expect(byCounty('99001')).toEqual(
+      expect.arrayContaining([
+        ['party:ZZ:99001:democratic', 'county_approx:party:ZZ:99001:democratic', 'county'],
+        ['party:ZZ:99001:democratic', 'tiger:vtd:99001000001', 'precinct'],
+        ['party:ZZ:99001:democratic', 'tiger:vtd:99001000002', 'precinct'],
+        ['party:ZZ:99001:republican', 'county_approx:party:ZZ:99001:republican', 'county'],
+        ['party:ZZ:99001:republican', 'tiger:vtd:99001000001', 'precinct'],
+        ['party:ZZ:99001:republican', 'tiger:vtd:99001000002', 'precinct'],
+      ]),
+    );
+    expect(byCounty('99001')).toHaveLength(6);
+    // A county with a pseudo voting district, and one with none read, keep the stand-in alone.
+    for (const geoid of ['99003', '99005']) {
+      expect(byCounty(geoid)).toEqual([
+        [`party:ZZ:${geoid}:democratic`, `county_approx:party:ZZ:${geoid}:democratic`, null],
+        [`party:ZZ:${geoid}:republican`, `county_approx:party:ZZ:${geoid}:republican`, null],
+      ]);
+    }
+    // Both forms get their elections; the marker is in the refs only, never in an office row.
+    for (const o of committees.filter((c) => c.jurisdiction_key.includes(':99001:'))) {
+      expect(out.elections.filter((e) => e.office_key === o.slug).map((e) => e.kind)).toEqual([
+        'primary',
+        'primary',
+      ]);
+      expect(o).not.toHaveProperty('ramp');
+      expect(BOfficeSchema.parse(o)).toEqual(o);
+    }
+    expect(check(out, 'slug_unique')?.passed).toBe(true);
+
+    // Outside the rollout the same input makes no precinct office and marks nothing.
+    const plain = await expandState(await input({ districts, vtd: vtdInput, rollout: false }));
+    expect(plain.officeRefs.some((r) => r.ramp !== undefined)).toBe(false);
+    expect(
+      plain.offices.filter((o) => o.office_type_id === 'party-precinct-committee'),
+    ).toHaveLength(6);
   });
 });

@@ -45,7 +45,11 @@ export type PlacedContest = {
 /** The seat label forms a rule may read (PIPE-contest-inventory step 4). */
 const LABEL_NUMBER = /^\d{1,3}$/;
 const LABEL_WORD = /^(WARD|DISTRICT|POSITION|SEAT|ZONE|AREA)\s+[0-9A-Z]{1,4}$/;
-/** The kind words a seat label may start with; a template district label is compared without it. */
+/**
+ * The kind words a seat label may start with; a template district label is compared without it.
+ * `precinct` is read only from a template label: a Texas commissioners court seat stands on
+ * `parent_fallback:<county>:precinct-<n>`, and its contest's label is the number.
+ */
 const SEAT_WORDS: ReadonlySet<string> = new Set([
   'ward',
   'district',
@@ -53,6 +57,7 @@ const SEAT_WORDS: ReadonlySet<string> = new Set([
   'seat',
   'zone',
   'area',
+  'precinct',
 ]);
 const INVENTORY_KINDS: ReadonlySet<string> = new Set([
   'county',

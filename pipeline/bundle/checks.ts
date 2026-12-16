@@ -9,6 +9,7 @@ import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { FULL_FILES } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import type { BundleInputs } from './inputs.ts';
+import type { PrecinctRamp } from './merge.ts';
 
 /** A check as the manifest carries it (B-manifest `checks`). */
 export type ManifestCheck = {
@@ -235,6 +236,27 @@ export function integrityCheck(
     passed: failures.size === 0,
     detail: cut(failures.detail()),
     ...(failures.size === 0 ? {} : { failures: failures.counts() }),
+  };
+}
+
+/** The name of the precinct ramp's check (PIPE-bundle-writer step 4). */
+export const PRECINCT_RAMP_CHECK = 'precinct_ramp';
+
+/**
+ * The non-blocking `precinct_ramp` check: P, the previous full bundle's precinct offices, the
+ * bundle's own, and the rollout states held back (`none` when none is).
+ */
+export function precinctRampCheck(
+  ramp: Pick<PrecinctRamp, 'previous' | 'bundle' | 'held'>,
+): ManifestCheck {
+  return {
+    name: PRECINCT_RAMP_CHECK,
+    passed: true,
+    detail: cut(
+      `previous=${String(ramp.previous)} bundle=${String(ramp.bundle)} held=${
+        ramp.held.length === 0 ? 'none' : ramp.held.join(',')
+      }`,
+    ),
   };
 }
 
