@@ -34,7 +34,8 @@ export const ND_CERTIFIED_LABEL = 'Official 2022 General Election Results';
 /**
  * The June primaries and November generals the Secretary of State's Election Results page links on
  * this site, by date, with the site's election id; null: the site's default election
- * (data/sources.yaml `nd-results` notes). The 2026 elections are on another site.
+ * (data/sources.yaml `nd-results` notes). The 2026 elections are on another site
+ * (`nd-enr-results`).
  */
 export const ND_ELECTIONS: Readonly<Record<string, string | null>> = Object.freeze({
   '2018-06-12': 'YWxkP9oDgHk.',

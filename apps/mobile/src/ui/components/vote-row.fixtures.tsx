@@ -8,7 +8,7 @@ const open = (): void => undefined;
 // Every measure, body, party and program here is invented.
 const RECEIPT = {
   label: 'Official record · clerk.example.org',
-  accessibilityLabel: 'Sources for this vote',
+  accessibilityLabel: 'Official record · clerk.example.org',
   onPress: open,
 };
 const PARTIES = { text: 'Fixture Party A 12 yes, 14 no; Fixture Party B 19 yes, 4 no' };

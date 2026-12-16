@@ -1,11 +1,12 @@
 import { join } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import { describe, expect, it } from 'vitest';
+import { loadPrecinctRollout } from '../lib/data-files.ts';
 import { parseYaml } from '../lib/yaml.ts';
 import { checkTemplates } from '../stages/s03-templates.ts';
 import { repoRoot } from '../stages/shared/repo.ts';
 import { loadReferenceIds } from '../stages/shared/reference.ts';
-import { defaultTemplatesDir, readTemplateFile } from './load.ts';
+import { defaultTemplatesDir, listTemplateFiles, readTemplateFile } from './load.ts';
 import { StateTemplateSchema } from './schema.ts';
 import { asWritten } from './testing.ts';
 
@@ -27,6 +28,46 @@ describe('data/templates', () => {
       loadReference: () => loadReferenceIds(repoRoot()),
     });
     expect(lines.filter((line) => !line.ok)).toEqual([]);
+  }, 60_000);
+
+  it('only the entries elected precinct by precinct are marked per_precinct', async () => {
+    const marked: string[] = [];
+    for (const file of await listTemplateFiles(defaultTemplatesDir())) {
+      const template = StateTemplateSchema.parse(
+        parseYaml(await readTemplateFile(file.path), file.path),
+      );
+      for (const entry of template.party_committee.offices) {
+        if (entry.per_precinct !== undefined) {
+          const narrow = entry.per_precinct === true ? '' : ` ${entry.per_precinct.name_pattern}`;
+          marked.push(`${template.state} ${entry.key}${narrow}`);
+        }
+      }
+    }
+    // South Dakota's state convention delegates are a county's delegation, and Franklin County's
+    // Ohio committee members are elected by township and city ward: neither is marked.
+    expect(marked).toEqual([
+      'AZ precinct-committeeman',
+      'FL precinct-committee-member',
+      'ID precinct-committeeman',
+      'IL precinct-committeeperson',
+      'IN democratic-precinct-committeeman',
+      'IN republican-precinct-committeeman',
+      'MI precinct-delegate',
+      'MT precinct-committee-male',
+      'MT precinct-committee-female',
+      'NJ county-committee-member',
+      'NY county-committee-member',
+      'OH county-central-committee-member ^(?!Franklin County ).*$',
+      'PA county-committee-member',
+      'SD precinct-committee-member',
+      'TX precinct-chair',
+      'WA precinct-committee-officer',
+    ]);
+    // Every rollout state has an entry to make precinct offices from.
+    const states = new Set(marked.map((line) => line.slice(0, 2)));
+    for (const row of await loadPrecinctRollout()) {
+      expect(states.has(row.state), row.state).toBe(true);
+    }
   }, 60_000);
 
   it.each(PILOTS)(

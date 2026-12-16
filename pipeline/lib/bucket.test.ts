@@ -1,8 +1,10 @@
+import { createLogger } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   BucketKeyError,
   RECORDS_PREFIXES,
   bucketKeys,
+  createDataBucket,
   equalTreatmentKey,
   form3lCacheKey,
   isPrivateKey,
@@ -139,5 +141,37 @@ describe('the Form 3L cache key', () => {
   it('isPrivateKey is true for it', () => {
     expect(isPrivateKey(form3lCacheKey(2026, 'C99999101'))).toBe(true);
     expect(loggedKey(form3lCacheKey(2026, 'C99999101'))).toBe('funding-private/txn/');
+  });
+});
+
+describe('a dry run of the store bucket', () => {
+  // Every answer below comes from memory: the endpoint is never reached.
+  const dry = () =>
+    createDataBucket(
+      {
+        bucket: 'fixture',
+        endpoint: 'http://127.0.0.1:9',
+        region: 'us-east-1',
+        accessKeyId: 'fixture',
+        secretAccessKey: 'fixture',
+        forcePathStyle: true,
+      },
+      {
+        dryRun: true,
+        log: createLogger({ service: 'pipeline', level: 'error', sink: () => undefined }),
+      },
+    );
+
+  it('reads back a page it fetched under cache/ and counts the write', async () => {
+    const bucket = dry();
+    await bucket.putBytes('cache/raw/page', Buffer.from('<a href="x.zip">'), 'text/html');
+    expect(Buffer.from((await bucket.getBytes('cache/raw/page')) ?? []).toString()).toBe(
+      '<a href="x.zip">',
+    );
+    expect(await bucket.head('cache/raw/page')).toMatchObject({
+      size: 16,
+      contentType: 'text/html',
+    });
+    expect(bucket.dryRunCounts().get('cache')).toEqual({ objects: 1, bytes: 16 });
   });
 });

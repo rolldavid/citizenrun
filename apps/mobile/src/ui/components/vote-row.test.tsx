@@ -46,7 +46,7 @@ const PRESSABLE = '[role="button"], [role="link"], a, button';
 const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
-const RECEIPT_NAME = 'Sources for this vote';
+const RECEIPT_NAME = 'Official record · clerk.example.org';
 // The text styles a row uses, as family and size.
 const LABEL = ['PlusJakartaSans-SemiBold', 14] as const;
 const BODY = ['PlusJakartaSans-Regular', 16] as const;
@@ -215,6 +215,8 @@ describe('VoteRow', () => {
       // Its one target is the receipt row, a button named in words.
       const receipt = screen.getByRole('button', { name: RECEIPT_NAME });
       expect(row.contains(receipt), state).toBe(true);
+      // What it is called holds the words it shows.
+      expect(receipt.getAttribute('aria-label'), state).toContain(receipt.textContent);
       expect(document.querySelectorAll(PRESSABLE), state).toHaveLength(1);
       // The chevron is hidden: the name says what the row opens.
       expect(receipt.querySelector('svg')?.closest('[aria-hidden="true"]'), state).not.toBeNull();
