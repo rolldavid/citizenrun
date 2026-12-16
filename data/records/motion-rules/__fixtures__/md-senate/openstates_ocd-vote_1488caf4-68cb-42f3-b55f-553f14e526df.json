@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-05 19:00:04.126943+00",
+      "2024-11-13 13:14:03.928262+00",
+      "{}",
+      "ocd-vote/1488caf4-68cb-42f3-b55f-553f14e526df",
+      "",
+      "SB 428    SB 560    SB 563   SB 655    SB 736   SB 770   SB 853",
+      "{passage}",
+      "2024-02-25",
+      "pass",
+      "ocd-bill/7abe0a16-c660-453e-bc32-b70bbbdaad36",
+      null,
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "0",
+      "http://mgaleg.maryland.gov/2024RS/votes/senate/0437.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "441183a9-8a04-419c-82d1-07912f306206",
+        "yes",
+        "47",
+        "ocd-vote/1488caf4-68cb-42f3-b55f-553f14e526df"
+      ],
+      [
+        "020c9e64-a00b-4595-9526-38ecdf4280f1",
+        "no",
+        "0",
+        "ocd-vote/1488caf4-68cb-42f3-b55f-553f14e526df"
+      ],
+      [
+        "6d892d86-ea01-476f-96d8-b7205e2f2fc0",
+        "not voting",
+        "0",
+        "ocd-vote/1488caf4-68cb-42f3-b55f-553f14e526df"
+      ],
+      [
+        "55a8d4fa-bf7e-457d-9c06-5bc4ff940ab0",
+        "excused",
+        "0",
+        "ocd-vote/1488caf4-68cb-42f3-b55f-553f14e526df"
+      ],
+      [
+        "f1e012d0-43e1-4de4-8f3d-173f9cf48755",
+        "absent",
+        "0",
+        "ocd-vote/1488caf4-68cb-42f3-b55f-553f14e526df"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-19 09:01:37.496672+00",
+      "2024-11-14 17:55:46.411537+00",
+      "{\"date_effective\": \"July 1, 2024\"}",
+      "ocd-bill/7abe0a16-c660-453e-bc32-b70bbbdaad36",
+      "SB 428",
+      "Garrett County Alcoholic Beverages Act of 2024",
+      "{bill}",
+      "{}",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "2024-01-19",
+      "2024-05-16",
+      "Approved by the Governor - Chapter 1044",
+      "2024-04-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "55c67d86-88c5-4d8f-a350-08d1d2c04ce9",
+        "First - Garrett County Alcoholic Beverages Act of 2024",
+        "",
+        "ocd-bill/7abe0a16-c660-453e-bc32-b70bbbdaad36",
+        "{}",
+        ""
+      ],
+      [
+        "57a2ccc4-0d10-4272-b923-374a2f5bab55",
+        "Third - Garrett County Alcoholic Beverages Act of 2024",
+        "",
+        "ocd-bill/7abe0a16-c660-453e-bc32-b70bbbdaad36",
+        "{}",
+        ""
+      ],
+      [
+        "b1c1011c-93b5-47a0-a8aa-d275cff0fa1c",
+        "Chapter - Garrett County Alcoholic Beverages Act of 2024",
+        "",
+        "ocd-bill/7abe0a16-c660-453e-bc32-b70bbbdaad36",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

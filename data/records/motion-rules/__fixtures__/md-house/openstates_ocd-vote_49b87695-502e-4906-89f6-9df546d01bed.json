@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-20 18:22:32.742095+00",
+      "2025-11-25 04:10:33.100941+00",
+      "{}",
+      "ocd-vote/49b87695-502e-4906-89f6-9df546d01bed",
+      "",
+      "On Third Reading                                                                                            (Emerg)",
+      "{passage}",
+      "2025-03-08",
+      "pass",
+      "ocd-bill/83ee0c96-dd1a-419a-98d8-edd20182cb5d",
+      null,
+      "dc0455ff-3b4f-40a8-94ff-4d798546202a",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "0",
+      "http://mgaleg.maryland.gov/2025RS/votes/house/0714.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "22d82735-443e-4811-bc00-3858441f25a4",
+        "yes",
+        "127",
+        "ocd-vote/49b87695-502e-4906-89f6-9df546d01bed"
+      ],
+      [
+        "2e744f13-4aca-4264-a106-5f3db9acdecd",
+        "no",
+        "11",
+        "ocd-vote/49b87695-502e-4906-89f6-9df546d01bed"
+      ],
+      [
+        "e3871aed-386e-4d8f-a5ec-82d3b916b881",
+        "not voting",
+        "0",
+        "ocd-vote/49b87695-502e-4906-89f6-9df546d01bed"
+      ],
+      [
+        "0a289fe2-dc0b-4117-b6a6-13187af93e91",
+        "excused",
+        "0",
+        "ocd-vote/49b87695-502e-4906-89f6-9df546d01bed"
+      ],
+      [
+        "f3bf7b47-c2ac-43d9-a2cd-3ccd835898ab",
+        "absent",
+        "3",
+        "ocd-vote/49b87695-502e-4906-89f6-9df546d01bed"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-07 11:42:40.146243+00",
+      "2025-12-04 06:39:38.499265+00",
+      "{\"date_effective\": \"Upon Enactment\"}",
+      "ocd-bill/83ee0c96-dd1a-419a-98d8-edd20182cb5d",
+      "HB 1265",
+      "Education - Reportable Offenses and Prohibited Behavior on School Grounds - Alterations",
+      "{bill}",
+      "{}",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "dc0455ff-3b4f-40a8-94ff-4d798546202a",
+      "2025-02-07",
+      "2025-03-18",
+      "Hearing 3/27 at 1:00 p.m. (Education, Energy, and the Environment)",
+      "2025-03-17",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4399e32d-dd93-48ef-8e2d-fd99f87a4a43",
+        "First - Juveniles - Arrests for Reportable Offenses",
+        "",
+        "ocd-bill/83ee0c96-dd1a-419a-98d8-edd20182cb5d",
+        "{}",
+        ""
+      ],
+      [
+        "e10fa2eb-c890-41c6-a4e8-6b6c5ed39b08",
+        "Racial Equity Impact Note",
+        "",
+        "ocd-bill/83ee0c96-dd1a-419a-98d8-edd20182cb5d",
+        "{}",
+        ""
+      ],
+      [
+        "e7da5f0e-fbc3-4503-b883-0860efeee628",
+        "Third - Education - Reportable Offenses and Prohibited Behavior on School Grounds - Alterations",
+        "",
+        "ocd-bill/83ee0c96-dd1a-419a-98d8-edd20182cb5d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

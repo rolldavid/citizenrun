@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-19 19:18:12.505142+00",
+      "2025-11-25 04:02:44.887372+00",
+      "{}",
+      "ocd-vote/df2b8fce-1524-48e1-bf7b-2d88e014c58b",
+      "",
+      "On Third Reading                                                                                       (Const)",
+      "{passage}",
+      "2025-03-03",
+      "pass",
+      "ocd-bill/4f646e24-7302-4309-a2ad-19b328c04289",
+      null,
+      "dc0455ff-3b4f-40a8-94ff-4d798546202a",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "0",
+      "http://mgaleg.maryland.gov/2025RS/votes/house/0475.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2db5db0e-79c7-4686-bba6-4c898ca1672d",
+        "yes",
+        "139",
+        "ocd-vote/df2b8fce-1524-48e1-bf7b-2d88e014c58b"
+      ],
+      [
+        "404dcffe-76d8-4dda-af97-2ba44942c128",
+        "no",
+        "0",
+        "ocd-vote/df2b8fce-1524-48e1-bf7b-2d88e014c58b"
+      ],
+      [
+        "00322863-6e64-4018-88f7-6ca3239103a1",
+        "not voting",
+        "1",
+        "ocd-vote/df2b8fce-1524-48e1-bf7b-2d88e014c58b"
+      ],
+      [
+        "79010607-f480-4740-81a5-da21f29c0740",
+        "excused",
+        "0",
+        "ocd-vote/df2b8fce-1524-48e1-bf7b-2d88e014c58b"
+      ],
+      [
+        "573914cb-150a-4014-ad08-a1bccb9dcd7b",
+        "absent",
+        "1",
+        "ocd-vote/df2b8fce-1524-48e1-bf7b-2d88e014c58b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-29 09:13:57.126004+00",
+      "2025-12-04 06:41:09.408541+00",
+      "{}",
+      "ocd-bill/4f646e24-7302-4309-a2ad-19b328c04289",
+      "HB 788",
+      "Judiciary Department - Commission on Judicial Disabilities - Temporary Appointment",
+      "{bill}",
+      "{}",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "dc0455ff-3b4f-40a8-94ff-4d798546202a",
+      "2025-01-29",
+      "2025-05-25",
+      "Assigned a chapter number, enactment subject to constitutional referendum - Chapter 848",
+      "2025-04-02",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d0708170-1b4b-4ff7-bbf0-215ec372549a",
+        "First - Judiciary Department - Commission on Judicial Disabilities - Temporary Appointment",
+        "",
+        "ocd-bill/4f646e24-7302-4309-a2ad-19b328c04289",
+        "{}",
+        ""
+      ],
+      [
+        "0788ee28-4fac-4b51-8658-8dcec7231bb2",
+        "Third - Judiciary Department - Commission on Judicial Disabilities - Temporary Appointment",
+        "",
+        "ocd-bill/4f646e24-7302-4309-a2ad-19b328c04289",
+        "{}",
+        ""
+      ],
+      [
+        "30239d5f-d109-4d63-8619-68ab688c588c",
+        "Chapter - Judiciary Department - Commission on Judicial Disabilities - Temporary Appointment",
+        "",
+        "ocd-bill/4f646e24-7302-4309-a2ad-19b328c04289",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

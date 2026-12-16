@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-25 12:29:05.014687+00",
+      "2025-11-25 04:05:08.404688+00",
+      "{}",
+      "ocd-vote/523211ec-a0d5-4910-8818-02a9492dc3c1",
+      "",
+      "HB 346      HB 472   HB 564   HB 566     HB 569    HB 571",
+      "{passage}",
+      "2025-03-09",
+      "pass",
+      "ocd-bill/0ea1fd2f-b86d-4391-b6a9-4b54e3bf961a",
+      null,
+      "dc0455ff-3b4f-40a8-94ff-4d798546202a",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "0",
+      "http://mgaleg.maryland.gov/2025RS/votes/house/0829.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3c097571-8c07-4c4e-b71d-71e99d299a3c",
+        "yes",
+        "139",
+        "ocd-vote/523211ec-a0d5-4910-8818-02a9492dc3c1"
+      ],
+      [
+        "b4bb98ce-bfe3-4967-82d3-50dcf74ba4ca",
+        "no",
+        "0",
+        "ocd-vote/523211ec-a0d5-4910-8818-02a9492dc3c1"
+      ],
+      [
+        "e442a947-d60e-4a9e-bb94-124e5a36be1a",
+        "not voting",
+        "0",
+        "ocd-vote/523211ec-a0d5-4910-8818-02a9492dc3c1"
+      ],
+      [
+        "a53fb360-8cc3-4c90-8450-6086c1d13422",
+        "excused",
+        "0",
+        "ocd-vote/523211ec-a0d5-4910-8818-02a9492dc3c1"
+      ],
+      [
+        "2b89b17a-a657-492d-866c-4b06fe2b0af4",
+        "absent",
+        "2",
+        "ocd-vote/523211ec-a0d5-4910-8818-02a9492dc3c1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-11 08:58:36.89544+00",
+      "2025-12-04 06:52:26.188846+00",
+      "{\"date_effective\": \"July 1, 2025\"}",
+      "ocd-bill/0ea1fd2f-b86d-4391-b6a9-4b54e3bf961a",
+      "HB 346",
+      "Baltimore City - Alcoholic Beverages - 43rd Alcoholic Beverages District - Class B-D-7 Licenses",
+      "{bill}",
+      "{}",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "dc0455ff-3b4f-40a8-94ff-4d798546202a",
+      "2025-01-13",
+      "2025-05-20",
+      "Approved by the Governor - Chapter 805",
+      "2025-04-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "48f4c7c0-9ce5-4297-a378-f57b4a9345d2",
+        "First - Baltimore City - Alcoholic Beverages - 43rd Alcoholic Beverages District - Class B-D-7 Licenses",
+        "",
+        "ocd-bill/0ea1fd2f-b86d-4391-b6a9-4b54e3bf961a",
+        "{}",
+        ""
+      ],
+      [
+        "e6526105-73b6-426a-9fc7-8d962418a5e0",
+        "Third - Baltimore City - Alcoholic Beverages - 43rd Alcoholic Beverages District - Class B-D-7 Licenses",
+        "",
+        "ocd-bill/0ea1fd2f-b86d-4391-b6a9-4b54e3bf961a",
+        "{}",
+        ""
+      ],
+      [
+        "db9eeaaa-7251-4a1b-8039-7a99f7ec0d05",
+        "Chapter - Baltimore City - Alcoholic Beverages - 43rd Alcoholic Beverages District - Class B-D-7 Licenses",
+        "",
+        "ocd-bill/0ea1fd2f-b86d-4391-b6a9-4b54e3bf961a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

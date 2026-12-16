@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-08 12:39:22.504666+00",
+      "2026-11-11 17:14:14.20022+00",
+      "{}",
+      "ocd-vote/9bc400dc-428d-42a0-a094-4dc7591a3f30",
+      "",
+      "FLA Del. Buckel /393423/1    Motion to Lay Over    Motion to Not Allow",
+      "{passage}",
+      "2026-03-19",
+      "pass",
+      "ocd-bill/54168023-d9c5-42a5-90d2-4457293fa96c",
+      null,
+      "c8ba93dd-68e5-4c82-a8e9-e617d3dcab8c",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "0",
+      "http://mgaleg.maryland.gov/2026RS/votes/house/1052.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0cbd9620-ea05-4f4b-8245-148e7cc5931f",
+        "yes",
+        "88",
+        "ocd-vote/9bc400dc-428d-42a0-a094-4dc7591a3f30"
+      ],
+      [
+        "1e5b51cc-20c1-4fa7-94dc-5cf3de1cf8db",
+        "no",
+        "37",
+        "ocd-vote/9bc400dc-428d-42a0-a094-4dc7591a3f30"
+      ],
+      [
+        "5e3e4d6f-82ac-4be9-9c44-51261bcf4ab3",
+        "not voting",
+        "11",
+        "ocd-vote/9bc400dc-428d-42a0-a094-4dc7591a3f30"
+      ],
+      [
+        "c8a705b5-5304-40f9-b283-9c379dc3a810",
+        "excused",
+        "0",
+        "ocd-vote/9bc400dc-428d-42a0-a094-4dc7591a3f30"
+      ],
+      [
+        "da6cc665-89bf-4108-966e-d1268862bb83",
+        "absent",
+        "5",
+        "ocd-vote/9bc400dc-428d-42a0-a094-4dc7591a3f30"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-22 07:01:50.109284+00",
+      "2026-10-30 15:43:28.416355+00",
+      "{\"date_effective\": \"October 1, 2026, October 1, 2029\"}",
+      "ocd-bill/54168023-d9c5-42a5-90d2-4457293fa96c",
+      "SB 323",
+      "Juvenile Court - Jurisdiction, Detention, and Confinement (Youth Charging Reform Act)",
+      "{bill}",
+      "{Age,Arrests,\"Committees and Commissions\",\"Correctional Institutions\",\"Crimes and Punishments\",Fingerprinting,Hearings,Jurisdiction,\"Juvenile Facilities\",\"Juvenile Justice and Delinquency\",\"Juvenile Law\",\"Pretrial Detention or Release\",Privacy,\"Protection and Peace Orders\",Records,Reports,\"Restrictive Housing\",\"Standards and Best Practices\",Time,Trials,Violence}",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "c8ba93dd-68e5-4c82-a8e9-e617d3dcab8c",
+      "2026-01-22",
+      "2026-05-26",
+      "Approved by the Governor - Chapter 609",
+      "2026-04-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "de666929-9fb7-4bd0-bed4-df796cb30a0b",
+        "First - Juvenile Court - Jurisdiction (Youth Charging Reform Act)",
+        "",
+        "ocd-bill/54168023-d9c5-42a5-90d2-4457293fa96c",
+        "{}",
+        ""
+      ],
+      [
+        "f3ffa247-7252-4b37-b01b-a24996953bcf",
+        "Third - Juvenile Court - Jurisdiction, Detention, and Confinement (Youth Charging Reform Act)",
+        "",
+        "ocd-bill/54168023-d9c5-42a5-90d2-4457293fa96c",
+        "{}",
+        ""
+      ],
+      [
+        "b855114d-2659-4af3-8dfe-65c50cbec1ba",
+        "Racial Equity Impact Note",
+        "",
+        "ocd-bill/54168023-d9c5-42a5-90d2-4457293fa96c",
+        "{}",
+        ""
+      ],
+      [
+        "7d35df50-3abb-43ca-ab8d-6db82562a18b",
+        "Chapter - Juvenile Court - Jurisdiction, Detention, and Confinement (Youth Charging Reform Act)",
+        "",
+        "ocd-bill/54168023-d9c5-42a5-90d2-4457293fa96c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

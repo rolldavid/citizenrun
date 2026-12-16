@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-12 18:53:32.458571+00",
+      "2024-11-13 13:14:36.643683+00",
+      "{}",
+      "ocd-vote/ef90bb51-c8c0-4aa8-9cd7-ac7f07f1c49a",
+      "",
+      "Conference Committee Report - Adoption",
+      "{passage}",
+      "2024-03-24",
+      "pass",
+      "ocd-bill/13949539-edc4-43db-b00b-f3da8075c037",
+      null,
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "0",
+      "http://mgaleg.maryland.gov/2024RS/votes/senate/1432.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0244cd34-ea32-4fa3-9409-c4f0172cf3db",
+        "yes",
+        "30",
+        "ocd-vote/ef90bb51-c8c0-4aa8-9cd7-ac7f07f1c49a"
+      ],
+      [
+        "51054720-1bb8-4427-8bc7-af64a11fb82c",
+        "no",
+        "15",
+        "ocd-vote/ef90bb51-c8c0-4aa8-9cd7-ac7f07f1c49a"
+      ],
+      [
+        "6e96ad68-d017-4138-96f0-d0c6c8432ba5",
+        "not voting",
+        "2",
+        "ocd-vote/ef90bb51-c8c0-4aa8-9cd7-ac7f07f1c49a"
+      ],
+      [
+        "a20bd9de-c729-4d73-b467-9969aeaf6168",
+        "excused",
+        "0",
+        "ocd-vote/ef90bb51-c8c0-4aa8-9cd7-ac7f07f1c49a"
+      ],
+      [
+        "b2cf5737-1036-4855-b257-6e009db18bea",
+        "absent",
+        "0",
+        "ocd-vote/ef90bb51-c8c0-4aa8-9cd7-ac7f07f1c49a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-07 04:10:41.054503+00",
+      "2024-11-14 18:03:08.499938+00",
+      "{\"date_effective\": \"July 1, 2024\"}",
+      "ocd-bill/13949539-edc4-43db-b00b-f3da8075c037",
+      "SB 1",
+      "Electricity and Gas - Retail Supply - Regulation and Consumer Protection",
+      "{bill}",
+      "{}",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "2023-10-11",
+      "2024-05-09",
+      "Approved by the Governor - Chapter 537",
+      "2024-04-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4e97c0b8-0051-44fb-8466-2cb62043f469",
+        "First - Electricity and Gas - Retail Supply - Regulation and Consumer Protection",
+        "",
+        "ocd-bill/13949539-edc4-43db-b00b-f3da8075c037",
+        "{}",
+        ""
+      ],
+      [
+        "3eadaa3d-1d97-47fe-a844-2751d7e599cf",
+        "Third - Electricity and Gas - Retail Supply - Regulation and Consumer Protection",
+        "",
+        "ocd-bill/13949539-edc4-43db-b00b-f3da8075c037",
+        "{}",
+        ""
+      ],
+      [
+        "be4fb04b-1bee-4324-85c8-d9b4cbb0fca6",
+        "Enrolled - Electricity and Gas - Retail Supply - Regulation and Consumer Protection",
+        "",
+        "ocd-bill/13949539-edc4-43db-b00b-f3da8075c037",
+        "{}",
+        ""
+      ],
+      [
+        "2c518eba-2a69-454a-b16a-04ed4a854a6d",
+        "Chapter - Electricity and Gas - Retail Supply - Regulation and Consumer Protection",
+        "",
+        "ocd-bill/13949539-edc4-43db-b00b-f3da8075c037",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

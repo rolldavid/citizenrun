@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-17 18:04:33.77616+00",
+      "2026-11-30 16:02:33.613899+00",
+      "{}",
+      "ocd-vote/c4050aa2-f8c4-4086-b0df-02cc67a52d01",
+      "",
+      "FLA Del. Buckel /133323/1           Ruled out of order    Decision of the Chair",
+      "{passage}",
+      "2026-08-03",
+      "pass",
+      "ocd-bill/5a7b1f19-3520-40ab-ac55-a7399131add0",
+      null,
+      "42577287-4384-4cac-9158-18b5bc2d6dd0",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "0",
+      "http://mgaleg.maryland.gov/2026S1/votes/house/1742.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "60589e19-b745-4ad1-af82-6d46e9b0d49e",
+        "yes",
+        "96",
+        "ocd-vote/c4050aa2-f8c4-4086-b0df-02cc67a52d01"
+      ],
+      [
+        "3b71a0bb-3539-4425-92d2-41cefbc6195b",
+        "no",
+        "36",
+        "ocd-vote/c4050aa2-f8c4-4086-b0df-02cc67a52d01"
+      ],
+      [
+        "66a046a7-d347-4f6a-b809-19fd67bc6552",
+        "not voting",
+        "6",
+        "ocd-vote/c4050aa2-f8c4-4086-b0df-02cc67a52d01"
+      ],
+      [
+        "1527199b-c578-48d4-938d-beda2642e95f",
+        "excused",
+        "0",
+        "ocd-vote/c4050aa2-f8c4-4086-b0df-02cc67a52d01"
+      ],
+      [
+        "8768dfe9-a4b7-4de5-ba8b-84060ff027d2",
+        "absent",
+        "3",
+        "ocd-vote/c4050aa2-f8c4-4086-b0df-02cc67a52d01"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-11-17 17:48:59.287185+00",
+      "2026-11-26 14:47:14.853833+00",
+      "{}",
+      "ocd-bill/5a7b1f19-3520-40ab-ac55-a7399131add0",
+      "HB 2100",
+      "Election Districts - General Assembly and Representatives in Congress",
+      "{bill}",
+      "{\"Constitutional Amendments\",Elections,\"General Assembly\",Jurisdiction,\"Plans and Proposals\",\"Reapportionment and Redistricting\",\"State Government - General Assembly\",\"Supreme Court of Maryland\"}",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "42577287-4384-4cac-9158-18b5bc2d6dd0",
+      "2026-07-29",
+      "2026-08-05",
+      "Approved by the Governor, assigned a chapter number, enactment subject to constitutional referendum - Chapter 881",
+      "2026-08-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "148ba725-7ba2-4d15-b450-ddfc963bddb1",
+        "First - Election Districts - General Assembly and Representatives in Congress",
+        "",
+        "ocd-bill/5a7b1f19-3520-40ab-ac55-a7399131add0",
+        "{}",
+        ""
+      ],
+      [
+        "4377dd8c-76e3-4279-8368-ad6175df8137",
+        "Third - Election Districts - General Assembly and Representatives in Congress",
+        "",
+        "ocd-bill/5a7b1f19-3520-40ab-ac55-a7399131add0",
+        "{}",
+        ""
+      ],
+      [
+        "f84545ea-66f2-45aa-afd6-916b3df7b199",
+        "Chapter - Election Districts - General Assembly and Representatives in Congress",
+        "",
+        "ocd-bill/5a7b1f19-3520-40ab-ac55-a7399131add0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

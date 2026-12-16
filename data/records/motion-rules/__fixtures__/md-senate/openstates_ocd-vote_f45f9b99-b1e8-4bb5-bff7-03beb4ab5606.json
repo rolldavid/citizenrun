@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-06 17:02:49.575142+00",
+      "2025-11-25 03:54:38.298951+00",
+      "{}",
+      "ocd-vote/f45f9b99-b1e8-4bb5-bff7-03beb4ab5606",
+      "",
+      "Motion To Special Order by Senator Ready",
+      "{passage}",
+      "2025-03-22",
+      "fail",
+      "ocd-bill/10db5aad-06c2-4c56-a06f-bb75c7a4801b",
+      null,
+      "dc0455ff-3b4f-40a8-94ff-4d798546202a",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "0",
+      "http://mgaleg.maryland.gov/2025RS/votes/senate/1164.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "63caec0a-1bcf-4c15-aa5e-19a45aacd5e7",
+        "yes",
+        "14",
+        "ocd-vote/f45f9b99-b1e8-4bb5-bff7-03beb4ab5606"
+      ],
+      [
+        "181123e6-f4b6-4598-a104-9e7b26579258",
+        "no",
+        "29",
+        "ocd-vote/f45f9b99-b1e8-4bb5-bff7-03beb4ab5606"
+      ],
+      [
+        "a558e97d-170e-43a0-991b-baa305e5a438",
+        "not voting",
+        "4",
+        "ocd-vote/f45f9b99-b1e8-4bb5-bff7-03beb4ab5606"
+      ],
+      [
+        "07a675fd-3341-4371-b113-25addf1dea56",
+        "excused",
+        "0",
+        "ocd-vote/f45f9b99-b1e8-4bb5-bff7-03beb4ab5606"
+      ],
+      [
+        "3fd445bb-049c-4593-89d3-3a6ecfda5ab9",
+        "absent",
+        "0",
+        "ocd-vote/f45f9b99-b1e8-4bb5-bff7-03beb4ab5606"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-30 09:16:25.955418+00",
+      "2025-12-04 06:46:32.976353+00",
+      "{\"date_effective\": \"Upon Enactment\"}",
+      "ocd-bill/10db5aad-06c2-4c56-a06f-bb75c7a4801b",
+      "SB 683",
+      "Catastrophic Event Account and Federal Government Shutdown Employee Assistance Loan Fund, Protection of Federal Benefits, and Powers of the Attorney General - Alterations (Protect Our Federal Workers Act)",
+      "{bill}",
+      "{}",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "dc0455ff-3b4f-40a8-94ff-4d798546202a",
+      "2025-01-30",
+      "2025-04-07",
+      "Referred Rules and Executive Nominations",
+      "2025-04-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d08a4b57-6b1b-49f5-a0d6-5cadcda83623",
+        "First - Catastrophic Event Account and Federal Government Shutdown Employee Assistance Loan Fund - Alterations (Protect Our Federal Workers Act)",
+        "",
+        "ocd-bill/10db5aad-06c2-4c56-a06f-bb75c7a4801b",
+        "{}",
+        ""
+      ],
+      [
+        "d8756cd4-34c2-4b06-9815-d4eaa22d726d",
+        "Third - Catastrophic Event Account and Federal Government Shutdown Employee Assistance Loan Fund, Protection of Federal Benefits, and Powers of the Attorney General - Alterations (Protect Our Federal Workers Act)",
+        "",
+        "ocd-bill/10db5aad-06c2-4c56-a06f-bb75c7a4801b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

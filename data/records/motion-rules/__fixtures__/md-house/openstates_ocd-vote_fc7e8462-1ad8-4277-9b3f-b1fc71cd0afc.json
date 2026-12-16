@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-11 18:55:04.816109+00",
+      "2024-11-13 13:04:57.551919+00",
+      "{}",
+      "ocd-vote/fc7e8462-1ad8-4277-9b3f-b1fc71cd0afc",
+      "",
+      "On Third Reading and Final Passage (Hse concurred)",
+      "{passage}",
+      "2024-03-25",
+      "pass",
+      "ocd-bill/27b6fd5c-2fd6-4057-88fe-2cc6c758ac63",
+      null,
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "0",
+      "http://mgaleg.maryland.gov/2024RS/votes/house/1464.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "341d3d70-b092-4ca1-9a2a-506d36f16c36",
+        "yes",
+        "108",
+        "ocd-vote/fc7e8462-1ad8-4277-9b3f-b1fc71cd0afc"
+      ],
+      [
+        "38fbe90a-a570-47c3-aa5d-cc0f934a5f58",
+        "no",
+        "21",
+        "ocd-vote/fc7e8462-1ad8-4277-9b3f-b1fc71cd0afc"
+      ],
+      [
+        "19622e1a-280f-4055-9b32-3fafdebee386",
+        "not voting",
+        "4",
+        "ocd-vote/fc7e8462-1ad8-4277-9b3f-b1fc71cd0afc"
+      ],
+      [
+        "56655944-fd96-4515-90ef-43aa239f532f",
+        "excused",
+        "0",
+        "ocd-vote/fc7e8462-1ad8-4277-9b3f-b1fc71cd0afc"
+      ],
+      [
+        "dd575003-e416-4eca-83f3-a5d9a8e9b9b8",
+        "absent",
+        "8",
+        "ocd-vote/fc7e8462-1ad8-4277-9b3f-b1fc71cd0afc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-07 04:11:02.949427+00",
+      "2024-11-14 18:03:04.843687+00",
+      "{\"date_effective\": \"Upon Enactment\"}",
+      "ocd-bill/27b6fd5c-2fd6-4057-88fe-2cc6c758ac63",
+      "HB 253",
+      "Cannabis Reform - Alterations",
+      "{bill}",
+      "{}",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "2023-10-19",
+      "2024-04-25",
+      "Approved by the Governor - Chapter 241",
+      "2024-04-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d12bec78-bae8-4313-89ef-1e4197d8f786",
+        "First - Cannabis Reform - Alterations",
+        "",
+        "ocd-bill/27b6fd5c-2fd6-4057-88fe-2cc6c758ac63",
+        "{}",
+        ""
+      ],
+      [
+        "09b6dcb2-d456-4877-9b5d-83ab1a8812bb",
+        "Third - Cannabis Reform - Alterations",
+        "",
+        "ocd-bill/27b6fd5c-2fd6-4057-88fe-2cc6c758ac63",
+        "{}",
+        ""
+      ],
+      [
+        "c31dcc79-55a4-4279-89fe-33ab02a557ee",
+        "Enrolled - Cannabis Reform - Alterations",
+        "",
+        "ocd-bill/27b6fd5c-2fd6-4057-88fe-2cc6c758ac63",
+        "{}",
+        ""
+      ],
+      [
+        "5e638913-5576-4c1d-b32d-9d63198b20b6",
+        "Chapter - Cannabis Reform - Alterations",
+        "",
+        "ocd-bill/27b6fd5c-2fd6-4057-88fe-2cc6c758ac63",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

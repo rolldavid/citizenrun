@@ -1,0 +1,69 @@
+# DATA-records-motion-rules fixtures: what the rules give on each saved record.
+openstates_ocd-vote_030da01d-76da-4612-ac40-d72d4101db8b.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_0de112e7-49cc-42d6-bebd-2e988aa342d8.json:
+  kind: amendment
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_1c266344-ef4a-4dc0-ac38-9597c209cd5a.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_2d2808f0-8983-44c0-a0ef-993ccafbfcf1.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_2fdba47b-076e-4bb4-b203-bd900c45191f.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+openstates_ocd-vote_4626009f-06c0-4d22-84a8-937277c4fafb.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_49b87695-502e-4906-89f6-9df546d01bed.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_523211ec-a0d5-4910-8818-02a9492dc3c1.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_554bff1c-6814-4c85-9ff9-ccbd3226850b.json:
+  kind: amendment
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_5c952659-7870-4b12-9ac7-13abc6db4080.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_72bcdb6c-c79d-4fea-9335-df5f6a686b6c.json:
+  kind: amendment
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_9bc400dc-428d-42a0-a094-4dc7591a3f30.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_a51c75e7-6c04-47bf-9f65-5792b7199015.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_c4050aa2-f8c4-4086-b0df-02cc67a52d01.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_df2b8fce-1524-48e1-bf7b-2d88e014c58b.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_f9c3fa3c-e92a-44d4-90a2-a2bb9ab47a73.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+openstates_ocd-vote_fc7e8462-1ad8-4277-9b3f-b1fc71cd0afc.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version

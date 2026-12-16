@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-05 18:57:02.203127+00",
+      "2024-11-13 13:09:31.002419+00",
+      "{}",
+      "ocd-vote/dd67f7f1-0876-4ea4-a2d9-8f4a4741245f",
+      "",
+      "On Third Reading",
+      "{passage}",
+      "2024-02-10",
+      "pass",
+      "ocd-bill/d8b8a538-c02f-4858-96d9-df34cdb892e5",
+      null,
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "0",
+      "http://mgaleg.maryland.gov/2024RS/votes/senate/0176.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "00b58b07-5b06-4f0d-8a6e-45a8586159dd",
+        "yes",
+        "46",
+        "ocd-vote/dd67f7f1-0876-4ea4-a2d9-8f4a4741245f"
+      ],
+      [
+        "1ceec296-4c45-4cc1-ae72-373bd0ee2b31",
+        "no",
+        "0",
+        "ocd-vote/dd67f7f1-0876-4ea4-a2d9-8f4a4741245f"
+      ],
+      [
+        "236ceac6-ccde-4227-9aeb-cde13919e522",
+        "not voting",
+        "0",
+        "ocd-vote/dd67f7f1-0876-4ea4-a2d9-8f4a4741245f"
+      ],
+      [
+        "f1f18f8f-85b3-465d-9e2b-ad7ac49d30c3",
+        "excused",
+        "0",
+        "ocd-vote/dd67f7f1-0876-4ea4-a2d9-8f4a4741245f"
+      ],
+      [
+        "312e20e6-fe33-4fdc-bf1f-21a2eae2eb46",
+        "absent",
+        "1",
+        "ocd-vote/dd67f7f1-0876-4ea4-a2d9-8f4a4741245f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-07 04:10:48.397945+00",
+      "2024-11-14 17:54:44.097873+00",
+      "{\"date_effective\": \"October 1, 2024\"}",
+      "ocd-bill/d8b8a538-c02f-4858-96d9-df34cdb892e5",
+      "SB 144",
+      "Medical Records - Fees - Attorneys Representing Patients",
+      "{bill}",
+      "{}",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "2023-08-14",
+      "2024-05-16",
+      "Approved by the Governor - Chapter 837",
+      "2024-03-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "dd6ae65a-2fa7-47bb-8903-bee0017f9cdc",
+        "First - Medical Records - Fees - Attorneys Representing Patients",
+        "",
+        "ocd-bill/d8b8a538-c02f-4858-96d9-df34cdb892e5",
+        "{}",
+        ""
+      ],
+      [
+        "3a3f8394-2542-4d8d-bda7-32f0458774e4",
+        "Third - Medical Records - Fees - Attorneys Representing Patients",
+        "",
+        "ocd-bill/d8b8a538-c02f-4858-96d9-df34cdb892e5",
+        "{}",
+        ""
+      ],
+      [
+        "8be3af21-d35f-40d4-a0ad-64ff7fc7a7a6",
+        "Chapter - Medical Records - Fees - Attorneys Representing Patients",
+        "",
+        "ocd-bill/d8b8a538-c02f-4858-96d9-df34cdb892e5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

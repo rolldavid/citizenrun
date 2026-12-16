@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-10 00:45:55.182338+00",
+      "2024-11-13 13:12:11.807651+00",
+      "{}",
+      "ocd-vote/33b7751b-7f32-4d42-891f-4d58713f25e5",
+      "",
+      "Motion to concur with the House amendments",
+      "{passage}",
+      "2024-03-19",
+      "pass",
+      "ocd-bill/aec5474b-014c-461c-b02a-f1a6e327642d",
+      null,
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "0",
+      "http://mgaleg.maryland.gov/2024RS/votes/senate/1207.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a4b3b106-86b0-4f92-907f-b68b08cb14db",
+        "yes",
+        "35",
+        "ocd-vote/33b7751b-7f32-4d42-891f-4d58713f25e5"
+      ],
+      [
+        "c8689de9-7dd6-41e3-80f5-aaade62170c4",
+        "no",
+        "12",
+        "ocd-vote/33b7751b-7f32-4d42-891f-4d58713f25e5"
+      ],
+      [
+        "2625218e-9e4d-4e61-a40f-6474281d056b",
+        "not voting",
+        "0",
+        "ocd-vote/33b7751b-7f32-4d42-891f-4d58713f25e5"
+      ],
+      [
+        "f7a19cd7-214a-40b2-8cf4-f83c713ab309",
+        "excused",
+        "0",
+        "ocd-vote/33b7751b-7f32-4d42-891f-4d58713f25e5"
+      ],
+      [
+        "e95fcb44-456d-48e5-9421-a1250316a6d1",
+        "absent",
+        "0",
+        "ocd-vote/33b7751b-7f32-4d42-891f-4d58713f25e5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-27 09:17:05.570018+00",
+      "2024-11-14 17:53:27.140724+00",
+      "{\"date_effective\": \"October 1, 2024\"}",
+      "ocd-bill/aec5474b-014c-461c-b02a-f1a6e327642d",
+      "SB 669",
+      "State Government - Attorney General - Reports",
+      "{bill}",
+      "{}",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "2024-01-29",
+      "2024-05-09",
+      "Approved by the Governor - Chapter 440",
+      "2024-04-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fb246401-b862-4dc6-8a7a-27a01f2efdb0",
+        "First - State Government - Attorney General - Reports",
+        "",
+        "ocd-bill/aec5474b-014c-461c-b02a-f1a6e327642d",
+        "{}",
+        ""
+      ],
+      [
+        "0c7aef6d-f6a5-4b8e-a266-a088ec28afcb",
+        "Third - State Government - Attorney General - Publication of Documents",
+        "",
+        "ocd-bill/aec5474b-014c-461c-b02a-f1a6e327642d",
+        "{}",
+        ""
+      ],
+      [
+        "4c8e565c-8aaf-4f8d-9a52-bf3c6ecaf9b7",
+        "Enrolled - State Government - Attorney General - Reports",
+        "",
+        "ocd-bill/aec5474b-014c-461c-b02a-f1a6e327642d",
+        "{}",
+        ""
+      ],
+      [
+        "d145366d-bcb9-49d6-9c06-b2a332a9a24f",
+        "Chapter - State Government - Attorney General - Reports",
+        "",
+        "ocd-bill/aec5474b-014c-461c-b02a-f1a6e327642d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
