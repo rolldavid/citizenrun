@@ -329,6 +329,59 @@ describe('what Ease is worked out from', () => {
   it('an office with no stored inputs has none', () => {
     expect(presentEaseInputs(UNKNOWN.office, t, ctx)).toEqual([]);
   });
+
+  it('the turnout and cash advantage rows are worded, with the benchmark the input read', () => {
+    const row = (key: EaseRow['key'], over: Partial<EaseRow>): EaseRow => ({
+      key,
+      value: null,
+      known: false,
+      sourceUrl: null,
+      checkedAt: null,
+      contribution: 0,
+      note: null,
+      ...over,
+    });
+    const benchmark = {
+      medianReceiptsCents: 10_000_000,
+      sample: 7,
+      cycles: [2024, 2022],
+      groupLevel: 'state' as const,
+      checkedAt: '2026-11-01T00:00:00.000Z',
+    };
+    const office = officeWith({
+      easeInputs: [
+        row('cash_advantage', { value: 5000, known: true, contribution: -0.075 }),
+        row('turnout', { value: 1840, known: true, note: 'turnout_registered' }),
+      ],
+      winPath: { ...OFFICE.winPath, money: { ...OFFICE.winPath.money, benchmark } },
+    });
+    const inputs = presentEaseInputs(office, t, ctx);
+    expect(inputs.map((input) => [input.id, input.sentence])).toEqual([
+      [
+        'cash_advantage',
+        "The holder's campaign cash is 50% of what winners here usually raise ($100,000).",
+      ],
+      ['turnout', 'Turnout used to estimate the votes to win: 18.4%.'],
+      ['turnout-note', t('office:ease.note.turnoutRegistered')],
+    ]);
+    // A national benchmark the win path does not hold leaves the sentence out, never a wrong amount.
+    const national = presentEaseInputs(
+      officeWith({
+        easeInputs: [
+          row('cash_advantage', { value: 2500, known: true, note: 'benchmark_national' }),
+          row('turnout', {}),
+        ],
+        winPath: { ...OFFICE.winPath, money: { ...OFFICE.winPath.money, benchmark } },
+      }),
+      t,
+      ctx,
+    );
+    expect(national.map((input) => [input.id, input.sentence, input.unknownLabel])).toEqual([
+      ['cash_advantage', null, t('office:ease.input.cashAdvantageUnknown')],
+      ['cash_advantage-note', t('office:ease.note.benchmarkNational'), ''],
+      ['turnout', null, t('office:ease.input.turnoutUnknown')],
+    ]);
+  });
 });
 
 describe('what Impact is worked out from', () => {
@@ -370,7 +423,15 @@ describe('what Impact is worked out from', () => {
         termYears: 1,
         impactInputs: {
           ...board.office.impactInputs,
-          issues: [{ issueId: 'public-money', starred: true, a: 0.9, relevance: 2 }],
+          issues: [
+            {
+              issueId: 'public-money',
+              starred: true,
+              a: 0.9,
+              relevance: 2,
+              relevanceBasis: 'default',
+            },
+          ],
         },
       },
       board.issues,

@@ -980,6 +980,102 @@ describe('loadMoneyBundle', () => {
       fixture: { version: 'sample-20261116T120000Z-money' },
     });
     expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
-    expect(result.stats.gates).toHaveLength(19);
+    expect(result.stats.gates).toHaveLength(21);
+  });
+});
+
+describe('new money', () => {
+  /** The base rows with person A's federal total for `cycle` set to `cents`. */
+  function withTotal(cycle: number, cents: number): ReturnType<typeof withChange> {
+    return withChange(world, (rows) => {
+      const row = rows.money_person_cycles.find(
+        (entry) => entry.person_key === world.personA && entry.cycle === cycle,
+      );
+      if (row === undefined) {
+        throw new Error('The fixture has no such person cycle.');
+      }
+      row.total_receipts_cents = cents;
+    });
+  }
+
+  async function noticeJobs(): Promise<{ data: unknown; delay: number }[]> {
+    return db.execute<{ data: unknown; delay: number }>(
+      sql`select data, round(extract(epoch from (start_after - created_on)))::int as delay
+          from pgboss.job where name = 'notify.event' order by created_on, id`,
+      'objects',
+    );
+  }
+
+  async function newMoneyPeopleOf(bundleId: string) {
+    const row = await one<{ stats: unknown }>(
+      sql`select stats from data_bundles where id = ${bundleId}::uuid`,
+    );
+    return KindBundleStatsSchema.parse(row.stats).new_money_people;
+  }
+
+  it("a load that raises one person's covered total enqueues one new_money for the scope", async () => {
+    await loaded(baseMoneyRows(world));
+    const { bundleId, result } = await load(withTotal(2026, 2_500_000));
+    expect(firstFailedGate(result)).toBeNull();
+    expect(result.stats.new_money_people).toEqual({ federal: [world.personAId] });
+    expect(await newMoneyPeopleOf(bundleId)).toEqual({ federal: [world.personAId] });
+    expect(await noticeJobs()).toEqual([
+      { data: { event: 'new_money', bundleId, scope: 'federal' }, delay: 1800 },
+    ]);
+  });
+
+  it('an unchanged total enqueues nothing', async () => {
+    await loaded(baseMoneyRows(world));
+    const { bundleId } = await load(baseMoneyRows(world));
+    expect(await newMoneyPeopleOf(bundleId)).toEqual({ federal: [] });
+    expect(await noticeJobs()).toEqual([]);
+  });
+
+  it("a scope's first load enqueues nothing", async () => {
+    const { bundleId } = await load(baseMoneyRows(world));
+    expect(await newMoneyPeopleOf(bundleId)).toEqual({ federal: [] });
+    expect(await noticeJobs()).toEqual([]);
+  });
+
+  it('a changed total of an older cycle or of a row not covered enqueues nothing', async () => {
+    await loaded(baseMoneyRows(world));
+    const older = await load(withTotal(2024, 3_000_000));
+    expect(await newMoneyPeopleOf(older.bundleId)).toEqual({ federal: [] });
+    const pending = withTotal(2026, 2_500_000);
+    for (const row of pending.money_person_cycles) {
+      if (row.cycle === 2026) {
+        row.coverage = 'not_covered';
+      }
+    }
+    const notCovered = await load(pending);
+    expect(firstFailedGate(notCovered.result)).toBeNull();
+    expect(await newMoneyPeopleOf(notCovered.bundleId)).toEqual({ federal: [] });
+    expect(await noticeJobs()).toEqual([]);
+  });
+
+  it('a rejected load enqueues nothing', async () => {
+    await loaded(baseMoneyRows(world));
+    // A live receipt with no filer: money_gate_01's assertion fails inside the load transaction.
+    await db.execute(
+      sql`insert into money_receipts (id, source_key, scope, cycle, channel, entity_id, state_filer_id, recipient_kind,
+                                      amount_net_cents, gross_cents, voids_cents, refunds_cents, count, count_kind,
+                                      small_group, built_from, earmark_text, through, source_files, source_url,
+                                      filer_status, checked_at)
+          values (${civicId('money_receipts', 'ZZ:2026:ZZ-1:fec:C99999901:state_direct')}::uuid,
+                  'ZZ:2026:ZZ-1:fec:C99999901:state_direct', 'ZZ', 2026, 'state_direct',
+                  ${civicId('donor_entities', fec(FIXTURE_GIVER))}::uuid, 'ZZ-1', 'campaign',
+                  100000, 100000, 0, 0, null, 'none', false, 'state_file', false, '2026-03-31',
+                  null, 'https://www.fec.gov/data/', 'complete', now())`,
+    );
+    const { bundleId, result } = await load(withTotal(2026, 2_500_000));
+    expect(result.status).toBe('rejected');
+    expect(firstFailedGate(result)).toBe('money_gate_01');
+    expect(await newMoneyPeopleOf(bundleId)).toBeUndefined();
+    const total = await one<{ cents: number }>(
+      sql`select total_receipts_cents::int as cents from money_person_cycles
+          where person_id = ${world.personAId}::uuid and cycle = 2026`,
+    );
+    expect(total.cents).toBe(2_000_000);
+    expect(await noticeJobs()).toEqual([]);
   });
 });

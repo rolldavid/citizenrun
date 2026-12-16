@@ -1,5 +1,11 @@
 import { appEvents, moderationFlags, uploads, userConsents, users } from '@citizenrun/db';
-import { insertConsent, insertRateCounter, insertUpload, insertUser } from '@citizenrun/db/testing';
+import {
+  insertConsent,
+  insertRateCounter,
+  insertUpload,
+  insertUser,
+  insertUserAffinity,
+} from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, MeSchema } from '@citizenrun/shared';
 import type { ErrorCode, Me } from '@citizenrun/shared';
 import { avatarKeys } from '@citizenrun/shared/storage';
@@ -475,6 +481,42 @@ describe('PATCH /v1/me', () => {
     const left = Math.ceil((windowStart.getTime() + MINUTE_MS - now().getTime()) / SECOND_MS);
     expect(response.headers.get('retry-after')).toBe(String(left));
     expect((await userRow(user.id)).name).toBe(user.name);
+  });
+
+  it('turning personalisation off keeps the weights', async () => {
+    const { db } = testApp.deps;
+    // GET /v1/feed may write feed_features, which has no default partition.
+    await db.execute(sql`select os_ensure_month_partitions('feed_features', 2)`);
+    const { user, auth } = await member({ personalize: true });
+    await insertUserAffinity(db, { userId: user.id, kind: 'issue', key: 'schools', weight: 0.3 });
+    await insertUserAffinity(db, {
+      userId: user.id,
+      kind: 'card_type',
+      key: 'post',
+      weight: -0.2,
+    });
+    const me = await expectMe(await patchMe({ personalize: false }, { auth }));
+    expect(me.personalize).toBe(false);
+    expect((await userRow(user.id)).personalize).toBe(false);
+    const rows = await db.execute<{ kind: string; key: string; weight: number }>(
+      sql`select kind, key, weight from user_affinities where user_id = ${user.id}::uuid
+          order by kind, key`,
+      'objects',
+    );
+    expect(rows.map((row) => [row.kind, row.key])).toEqual([
+      ['card_type', 'post'],
+      ['issue', 'schools'],
+    ]);
+    expect(Number(rows[0]?.weight)).toBeCloseTo(-0.2, 6);
+    expect(Number(rows[1]?.weight)).toBeCloseTo(0.3, 6);
+    // The next snapshot is on the rules arm.
+    const feed = await testApp.request.get('/v1/feed', { auth });
+    expect(feed.status).toBe(200);
+    const arms = await db.execute<{ arm: string }>(
+      sql`select arm from feed_snapshots where user_id = ${user.id}::uuid`,
+      'objects',
+    );
+    expect(arms.map((row) => row.arm)).toEqual(['rules']);
   });
 
   it('name, bio and link markers appear in no log line', async () => {

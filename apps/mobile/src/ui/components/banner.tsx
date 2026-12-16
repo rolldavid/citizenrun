@@ -57,9 +57,14 @@ export function Banner({ kind, text, action = null, testID }: BannerProps): JSX.
     return null;
   }
 
-  const stacked = layout.isNarrow && action !== null;
+  // The text size in use, as a share of the size the type roles are drawn at.
+  const scale = theme.textScale * layout.fontScale;
+  // Beside the sentence the action takes its own width first. On a narrow screen, and on any phone
+  // with larger text, what it leaves is a column too narrow to read: the action goes under.
+  const stacked =
+    action !== null && (layout.isNarrow || (layout.breakpoint === 'compact' && scale > 1));
   // One line of the sentence at the text size in use: the icon is centered on it.
-  const line = typeRoles.body.lineHeight * theme.textScale * layout.fontScale;
+  const line = typeRoles.body.lineHeight * scale;
   // The shell's banner runs the width of the screen, so it keeps clear of the side insets itself;
   // a screen's own stands inside the screen's box.
   const left = layout.gutter + (inSlot ? insets.left : 0);

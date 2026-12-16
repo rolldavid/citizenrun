@@ -128,7 +128,14 @@ describe('the money readers of the summary files', () => {
       committeeRefundsCents: 25_000,
       individualItemisedCents: 358_017_652,
       individualUnitemisedCents: 3_056_104,
+      candidateContributionsCents: 0,
+      candidateLoansCents: 0,
       coverageEnd: '2026-11-23',
+    });
+    // H6NJ05221: Cand_Contribution 101 and Cand_Loan 56322.66, the candidate's own money (D-943).
+    expect(rows.find((row) => row.candidateId === 'H6NJ05221')).toMatchObject({
+      candidateContributionsCents: 10_100,
+      candidateLoansCents: 5_632_266,
     });
     // A candidate with no report yet has an empty coverage end: null, never a guessed date.
     expect(rows.some((row) => row.coverageEnd === null)).toBe(true);
@@ -150,6 +157,12 @@ describe('the money readers of the summary files', () => {
       'Total_Receipts',
     );
     await expect(candidateRows(candidate)).rejects.toBeInstanceOf(HeaderMismatchError);
+    const noLoans = withRenamedColumn(
+      await fixtureText('candidate_summary_2026.excerpt.csv'),
+      'Cand_Loan',
+      'Cand_Loans',
+    );
+    await expect(candidateRows(noLoans)).rejects.toBeInstanceOf(HeaderMismatchError);
   });
 
   it('no street-address pattern appears in any output row', async () => {

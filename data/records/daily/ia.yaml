@@ -1,0 +1,20 @@
+# DATA-records-daily (Iowa). Sessions: the row of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2025-2026 Regular Session, read 2026-12-16; the dump
+# holds no row for the 2027-2028 General Assembly. Own source: the Legislature's floor-vote listing,
+# which lists the bill roll calls of both chambers for a session with each tally and a PDF of the
+# member votes, read 2026-12-16; amendment roll calls are printed in the daily journals (PDF).
+state: IA
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:ia/government'
+  sessions:
+    - id: '2025-2026'
+      name: '2025-2026 Regular Session'
+      start: 2025-01-13
+      end: 2026-05-03
+own_source:
+  host: www.legis.iowa.gov
+  listing_url: 'https://www.legis.iowa.gov/legislation/findLegislation/floorVotes?chamberID=H'
+  format: html
+  parser: null
+  reason: 'no parser yet: the floor-vote listing is one HTML page per session with each bill roll call of both chambers, its tally and a PDF of the member votes; amendment roll calls appear only in the daily journals, as PDF'
+chambers: [ia-house, ia-senate]

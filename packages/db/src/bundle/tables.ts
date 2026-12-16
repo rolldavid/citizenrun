@@ -50,6 +50,7 @@ const STAGING_ORDER = [
   'power_phrases',
   'search_synonyms',
   'forms',
+  'filings', // kept in staging for J-filings.match; no civic table upserts it
   'parties',
   'elector_contests',
   'finance_report_deadlines', // D-945
@@ -59,8 +60,8 @@ const STAGING_ORDER = [
   'office_pay_years', // D-1024: after offices, whose ids it names
 ] as const satisfies readonly BundleFileName[];
 
-/** The revision whose files the loader stages: forms one revision before the writer may emit them (the writer's rule binds the writer only). */
-export const STAGED_FILES_REVISION = Math.max(LOADER_SCHEMA_REVISION, 2);
+/** The revision whose files the loader stages: forms and filings before the writer may emit them (the writer's rule binds the writer only). */
+export const STAGED_FILES_REVISION = Math.max(LOADER_SCHEMA_REVISION, 4);
 
 /** PIPE-loader's staging order for the full-bundle files of every revision up to STAGED_FILES_REVISION. */
 export const FULL_FILES = STAGING_ORDER.filter((name) =>
@@ -86,6 +87,7 @@ export const ROW_SCHEMAS: { readonly [F in FullFile | 'zip_centroids' | 'geometr
   power_phrases: BPowerPhrasesSchema,
   search_synonyms: BSearchSynonymSchema,
   forms: BFormSchema,
+  filings: BFilingSchema,
   parties: BPartySchema,
   elector_contests: BElectorContestSchema,
   finance_report_deadlines: BFinanceReportDeadlineSchema,
@@ -115,6 +117,7 @@ export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: Civic
   power_phrases: null, // keyed by the power id
   search_synonyms: null, // keyed by the term
   forms: 'forms',
+  filings: 'candidacies', // the candidacy a new key would create (PIPE-loader)
   parties: null, // keyed by the party key
   elector_contests: 'elector_contests',
   finance_report_deadlines: 'finance_report_deadlines',
@@ -128,15 +131,25 @@ export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: Civic
 /**
  * D-958: the full-bundle files whose load step does not exist yet. A bundle whose revision includes
  * one may carry it: each line is checked against its row schema and counted as `deferred:<file>`,
- * and nothing is staged or loaded. A file leaves this list when its load step is built.
+ * and nothing is staged or loaded. A file leaves this list when its load step is built; none is
+ * deferred now that filings are staged for J-filings.match.
  */
-export const DEFERRED_FILES = ['filings'] as const satisfies readonly BundleFileName[];
-export type DeferredFile = (typeof DEFERRED_FILES)[number];
+export const DEFERRED_FILES: readonly BundleFileName[] = [];
+export type DeferredFile = BundleFileName;
 
 /** The strict row schema each deferred file is checked against. */
-export const DEFERRED_ROW_SCHEMAS: { readonly [F in DeferredFile]: z.ZodType } = {
-  filings: BFilingSchema,
-};
+export const DEFERRED_ROW_SCHEMAS: { readonly [F in DeferredFile]?: z.ZodType } = {};
+
+/**
+ * The files whose staged rows outlive the load: J-filings.match reads them (PIPE-loader step 9).
+ * `filing_sources` holds one row per manifest `filing_sources` entry (PIPE-loader step 2).
+ */
+export const MATCH_FILES = ['filings', 'results', 'filing_sources'] as const;
+
+/** True when the manifest carries a file J-filings.match reads: then the load keeps them and enqueues the match. */
+export function needsMatch(manifest: { files: readonly { name: string }[] }): boolean {
+  return manifest.files.some((file) => file.name === 'filings' || file.name === 'results');
+}
 
 /** True when `name` is a file of DEFERRED_FILES. */
 export function isDeferredFile(name: string): name is DeferredFile {

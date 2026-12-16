@@ -11,7 +11,7 @@ import type {
   RunPlanStep,
 } from '@citizenrun/shared';
 
-import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+import { fixtureOfficeSummary, fixtureWinPathNotKnown } from '@/lib/view-models/__fixtures__/civic';
 
 // The run plan's base data: the invented office Fixture County Treasurer of Wren County in the state ZZ,
 // a declaration on it and three invented forms. Nothing here is a real place, office, form or person.
@@ -228,6 +228,14 @@ export const fixtureRunOffice = {
       note: null,
     },
   ],
+  rankInputs: {
+    payFactor: null,
+    paySort: { cents: null, basis: null },
+    relevanceBasis: null,
+    confidenceFactor: null,
+    turnout: null,
+    retentionOnly: null,
+  },
   entrenched: null,
   decidedIn: 'general',
   lean: { points: null, basis: null, approximate: false },
@@ -244,6 +252,7 @@ export const fixtureRunOffice = {
   declaredRunners: [],
   declaredRunnersCount: 0,
   financeReports: [],
+  winPath: fixtureWinPathNotKnown,
   changedAt: FIXTURE_RUN_CHECKED_AT,
 } satisfies OfficeDetail;
 

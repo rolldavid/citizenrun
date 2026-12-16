@@ -190,6 +190,18 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
 
   // Rules 3 and 4: seats, and staggered groups against the body size.
   for (const { path, entry, scope } of offices) {
+    if (
+      entry.per_precinct !== undefined &&
+      (scope !== 'party_committee' ||
+        entry.office_type !== 'party-precinct-committee' ||
+        template.party_committee.unit !== 'precinct')
+    ) {
+      errors.push({
+        path: `${path}.per_precinct`,
+        message:
+          'per_precinct belongs to a precinct committee entry of a party committee elected by precinct',
+      });
+    }
     if (entry.elected_in_part !== undefined) {
       // D-993 item 1: a body elected in part with no stated split is at large, with no group.
       if (entry.placeholder === true || entry.seats.arrangement !== 'at_large') {

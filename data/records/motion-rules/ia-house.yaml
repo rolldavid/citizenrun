@@ -1,0 +1,44 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes each roll call as the question the Speaker
+# puts, as the House Journal prints it: "Shall the bill pass?" is the passage of a bill, on its
+# third reading or again after the House concurs in the Senate's amendments; "Shall the joint
+# resolution be adopted and agreed to?" and "Shall the resolution be adopted?" are the adoption of
+# a resolution; "Shall the House concur in the Senate amendment H-<n>?" is a concurrence. An
+# amendment is numbered H-<n> or S-<n>, with a letter for a division of it; amendments to
+# amendments name both numbers. A vote to suspend the rules to take up an amendment and a vote to
+# set a time certain are other floor motions.
+body: ia-house
+version: '2026.1'
+rules:
+  - id: ia-house-amendment-to-amendment
+    match:
+      {
+        question_pattern: '^Shall amendment [HS]-[0-9]+[A-Z]?,? to (the )?((committee|Senate|House) )?amendment [HS]-[0-9]+[A-Z]?,? be adopted\??$',
+      }
+    kind: amendment
+  - id: ia-house-amendment
+    match: { question_pattern: '^Shall amendment [HS]-[0-9]+[A-Z]?(, as amended,)? be adopted\??$' }
+    kind: amendment
+  - id: ia-house-suspend-rules-to-consider-amendment
+    match:
+      {
+        question_pattern: '^Shall the rules be suspended to consider amendment [HS]-[0-9]+[A-Z]?(,? to (the )?((committee|Senate|House) )?amendment [HS]-[0-9]+[A-Z]?|, as amended)?\?$',
+      }
+    kind: procedure
+  - id: ia-house-time-certain
+    match: { question_pattern: '^Shall time certain be set at .+\?$' }
+    kind: procedure
+  - id: ia-house-concur-in-senate-amendment
+    match:
+      { question_pattern: '^Shall the House concur in the Senate amendment [HS]-[0-9]+[A-Z]?\?$' }
+    kind: passage
+  - id: ia-house-bill-pass
+    match: { question_pattern: '^Shall the bill pass\?( #[0-9]+)?$' }
+    kind: passage
+  - id: ia-house-joint-resolution-adopted
+    match: { question: 'Shall the joint resolution be adopted and agreed to?' }
+    kind: passage
+  - id: ia-house-resolution-adopted
+    match: { question: 'Shall the resolution be adopted?' }
+    kind: passage
+default: unknown

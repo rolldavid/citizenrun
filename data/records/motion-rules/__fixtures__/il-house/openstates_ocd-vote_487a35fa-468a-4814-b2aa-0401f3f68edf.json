@@ -1,0 +1,164 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-09 12:01:24.721207+00",
+      "2026-11-22 07:56:04.471757+00",
+      "{}",
+      "ocd-vote/487a35fa-468a-4814-b2aa-0401f3f68edf",
+      "",
+      "Third Reading",
+      "{}",
+      "2026-04-08",
+      "pass",
+      "ocd-bill/8036209b-7d4c-4684-b0b5-c4f57239a826",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/house/10400HB4539_04082026_027000T.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "26cd9864-13ea-4dbf-936b-2c286b115020",
+        "yes",
+        "102",
+        "ocd-vote/487a35fa-468a-4814-b2aa-0401f3f68edf"
+      ],
+      [
+        "1aa6458b-7b62-4591-a4fc-4974c11a7f8d",
+        "no",
+        "2",
+        "ocd-vote/487a35fa-468a-4814-b2aa-0401f3f68edf"
+      ],
+      [
+        "830cc1e3-db70-4132-9628-afd4aa8a24f0",
+        "other",
+        "1",
+        "ocd-vote/487a35fa-468a-4814-b2aa-0401f3f68edf"
+      ],
+      [
+        "2f045656-4eb1-46fb-affa-0b805b4e3d41",
+        "excused",
+        "8",
+        "ocd-vote/487a35fa-468a-4814-b2aa-0401f3f68edf"
+      ],
+      [
+        "81c07ba5-7393-4a07-b6ed-c598be55cb1c",
+        "absent",
+        "0",
+        "ocd-vote/487a35fa-468a-4814-b2aa-0401f3f68edf"
+      ],
+      [
+        "21943983-d7f1-4c57-a0ff-3c550102ad93",
+        "not voting",
+        "5",
+        "ocd-vote/487a35fa-468a-4814-b2aa-0401f3f68edf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-23 03:51:53.138971+00",
+      "2026-10-28 07:14:42.018389+00",
+      "{}",
+      "ocd-bill/8036209b-7d4c-4684-b0b5-c4f57239a826",
+      "HB 4539",
+      "DCFS-MINIMUM AGE-PERPETRATOR",
+      "{bill}",
+      "{}",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2026-01-22",
+      "2026-04-10",
+      "Referred to Assignments",
+      "2026-04-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b83112d0-7e77-4376-bf7a-0404f13c1722",
+        "Introduced",
+        "",
+        "ocd-bill/8036209b-7d4c-4684-b0b5-c4f57239a826",
+        "{}",
+        ""
+      ],
+      [
+        "472272f7-2ada-4b90-81ed-e12f33f9c0b0",
+        "Engrossed",
+        "",
+        "ocd-bill/8036209b-7d4c-4684-b0b5-c4f57239a826",
+        "{}",
+        ""
+      ],
+      [
+        "bb7e4bdc-3fbd-43e9-bbd2-7c14e7dd293c",
+        "House Amendment 001",
+        "",
+        "ocd-bill/8036209b-7d4c-4684-b0b5-c4f57239a826",
+        "{}",
+        ""
+      ],
+      [
+        "c2fe6a2a-fa28-4cb1-9ba1-b527dbb73b1d",
+        "House Amendment 002",
+        "",
+        "ocd-bill/8036209b-7d4c-4684-b0b5-c4f57239a826",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

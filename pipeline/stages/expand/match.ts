@@ -82,6 +82,14 @@ export function templatePatternErrors(template: StateTemplate): readonly string[
   });
   template.party_committee.offices.forEach((entry, j) => {
     entryPattern(`party_committee.offices.${String(j)}`, entry.applies_to?.name_pattern);
+    const perPrecinct = entry.per_precinct;
+    if (
+      perPrecinct !== undefined &&
+      perPrecinct !== true &&
+      compile(perPrecinct.name_pattern) === null
+    ) {
+      bad.push(`party_committee.offices.${String(j)}.per_precinct.name_pattern`);
+    }
   });
   return bad;
 }

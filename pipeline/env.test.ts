@@ -1,8 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AI_SHARE_USD } from '@citizenrun/ai';
+import { AI_SHARE_USD, SUMMARY_BUDGET_MAX_USD } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
-import { EnvError, LABELS_BUDGET_MAX_USD, PipelineEnvSchema, loadEnv } from './env.ts';
+import {
+  DONORS_BUDGET_MAX_USD,
+  EnvError,
+  LABELS_BUDGET_MAX_USD,
+  MINUTES_BUDGET_DEFAULT_USD,
+  MINUTES_BUDGET_MAX_USD,
+  PipelineEnvSchema,
+  loadEnv,
+} from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import { fixtureContext } from './extract/queue.fixtures.ts';
 import { parseArgs } from './lib/args.ts';
@@ -68,6 +76,28 @@ describe('loadEnv', () => {
     expect(env.ANTHROPIC_API_KEY).toBeNull();
     expect(env.AI_BUDGET_USD).toBe(42);
     expect(env.AI_LABELS_BUDGET_USD).toBe(5);
+    expect(env.AI_DONORS_BUDGET_USD).toBe(10);
+    expect(env.AI_SUMMARY_BUDGET_USD).toBe(3);
+  });
+
+  it('AI_SUMMARY_BUDGET_USD parses 3 and 10, refuses 11 naming the variable, unset is null', () => {
+    const { log } = captureLogger();
+    expect(SUMMARY_BUDGET_MAX_USD).toBe(10);
+    expect(loadEnv({ ...BASE, AI_SUMMARY_BUDGET_USD: '3' }, log).AI_SUMMARY_BUDGET_USD).toBe(3);
+    expect(loadEnv({ ...BASE, AI_SUMMARY_BUDGET_USD: '10' }, log).AI_SUMMARY_BUDGET_USD).toBe(10);
+    expect(loadEnv({ ...BASE, AI_SUMMARY_BUDGET_USD: '2.5' }, log).AI_SUMMARY_BUDGET_USD).toBe(2.5);
+    for (const value of ['11', '10.01', '100', '-1', 'three']) {
+      const message = envErrorMessage(() =>
+        loadEnv({ ...BASE, AI_SUMMARY_BUDGET_USD: value }, log),
+      );
+      expect(message).toContain('AI_SUMMARY_BUDGET_USD');
+    }
+    expect(loadEnv(BASE, log).AI_SUMMARY_BUDGET_USD).toBeNull();
+    expect(loadEnv({ ...BASE, AI_SUMMARY_BUDGET_USD: '' }, log).AI_SUMMARY_BUDGET_USD).toBeNull();
+    const above = envErrorMessage(() =>
+      loadEnv({ ...BASE, AI_BUDGET_USD: '2', AI_SUMMARY_BUDGET_USD: '3' }, log),
+    );
+    expect(above).toContain('AI_SUMMARY_BUDGET_USD');
   });
 
   it('FEC_API_KEY unset is null and logged once', () => {
@@ -275,6 +305,34 @@ describe('loadEnv', () => {
     expect(AI_SHARE_USD.screening).toBe(8);
   });
 
+  it('AI_MINUTES_BUDGET_USD is 10 when unset, accepts 0 to 200, and stays within AI_BUDGET_USD', () => {
+    const { log } = captureLogger();
+    expect(MINUTES_BUDGET_DEFAULT_USD).toBe(10);
+    expect(MINUTES_BUDGET_MAX_USD).toBe(200);
+    expect(loadEnv(BASE, log).AI_MINUTES_BUDGET_USD).toBe(10);
+    expect(loadEnv({ ...BASE, AI_MINUTES_BUDGET_USD: '' }, log).AI_MINUTES_BUDGET_USD).toBe(10);
+    expect(loadEnv(readExample(), log).AI_MINUTES_BUDGET_USD).toBe(10);
+    expect(loadEnv({ ...BASE, AI_MINUTES_BUDGET_USD: '0' }, log).AI_MINUTES_BUDGET_USD).toBe(0);
+    expect(loadEnv({ ...BASE, AI_MINUTES_BUDGET_USD: '12.5' }, log).AI_MINUTES_BUDGET_USD).toBe(
+      12.5,
+    );
+    expect(loadEnv({ ...BASE, AI_MINUTES_BUDGET_USD: '200' }, log).AI_MINUTES_BUDGET_USD).toBe(200);
+    for (const value of ['200.01', '201', '-1', 'ten']) {
+      const message = envErrorMessage(() =>
+        loadEnv({ ...BASE, AI_MINUTES_BUDGET_USD: value }, log),
+      );
+      expect(message).toContain('AI_MINUTES_BUDGET_USD');
+    }
+    const above = envErrorMessage(() =>
+      loadEnv({ ...BASE, AI_BUDGET_USD: '42', AI_MINUTES_BUDGET_USD: '43' }, log),
+    );
+    expect(above).toContain('AI_MINUTES_BUDGET_USD');
+    expect(
+      loadEnv({ ...BASE, AI_BUDGET_USD: '42', AI_MINUTES_BUDGET_USD: '42' }, log)
+        .AI_MINUTES_BUDGET_USD,
+    ).toBe(42);
+  });
+
   it('AI_LABELS_BUDGET_USD accepts 60 and 100, and refuses 101', () => {
     const { log } = captureLogger();
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '60' }, log).AI_LABELS_BUDGET_USD).toBe(60);
@@ -327,6 +385,34 @@ describe('loadEnv', () => {
     const { log } = captureLogger();
     expect(loadEnv(BASE, log).AI_LABELS_BUDGET_USD).toBeNull();
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '' }, log).AI_LABELS_BUDGET_USD).toBeNull();
+  });
+
+  it('AI_DONORS_BUDGET_USD: 50 parses and 50.01 fails', () => {
+    const { log, lines } = captureLogger();
+    expect(DONORS_BUDGET_MAX_USD).toBe(50);
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '50' }, log).AI_DONORS_BUDGET_USD).toBe(50);
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '0' }, log).AI_DONORS_BUDGET_USD).toBe(0);
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '10' }, log).AI_DONORS_BUDGET_USD).toBe(10);
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '49.99' }, log).AI_DONORS_BUDGET_USD).toBe(
+      49.99,
+    );
+    for (const value of ['50.01', '51', '100', '-1', '10.125', 'ten']) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: value }, log));
+      expect(message, value).toContain('AI_DONORS_BUDGET_USD');
+      expect(message, value).not.toContain(value);
+    }
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('50.01');
+  });
+
+  it('AI_DONORS_BUDGET_USD unset is null', () => {
+    const { log } = captureLogger();
+    expect(loadEnv(BASE, log).AI_DONORS_BUDGET_USD).toBeNull();
+    expect(loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '' }, log).AI_DONORS_BUDGET_USD).toBeNull();
+    // The labels sub-cap does not stand in for it, nor it for the labels sub-cap.
+    const labelsOnly = loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '5' }, log);
+    expect(labelsOnly.AI_DONORS_BUDGET_USD).toBeNull();
+    const donorsOnly = loadEnv({ ...BASE, AI_DONORS_BUDGET_USD: '10' }, log);
+    expect(donorsOnly.AI_LABELS_BUDGET_USD).toBeNull();
   });
 
   it('FEC_API_KEY of DEMO_KEY fails naming the variable and not the value', () => {

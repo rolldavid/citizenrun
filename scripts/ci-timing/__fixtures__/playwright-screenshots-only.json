@@ -1,0 +1,80 @@
+{
+  "suites": [
+    {
+      "title": "journeys/office.spec.ts",
+      "specs": [
+        {
+          "title": "the office page",
+          "file": "journeys/office.spec.ts",
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "unexpected",
+              "results": [
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  120 pixels (ratio 0.01 of all image pixels) are different."
+                    }
+                  ]
+                },
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  120 pixels (ratio 0.01 of all image pixels) are different."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "the search page",
+          "file": "journeys/office.spec.ts",
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "expected",
+              "results": [
+                {
+                  "status": "passed",
+                  "errors": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "the map page",
+          "file": "journeys/office.spec.ts",
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "flaky",
+              "results": [
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "Error: locator.click: Timeout 5000ms exceeded."
+                    }
+                  ]
+                },
+                {
+                  "status": "passed",
+                  "errors": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "suites": []
+    }
+  ],
+  "errors": [],
+  "stats": {}
+}

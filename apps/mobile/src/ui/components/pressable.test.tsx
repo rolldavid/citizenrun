@@ -33,21 +33,33 @@ vi.mock('react-native', async (importOriginal) => {
   };
 });
 
+// What happened to a pressed link, in order: a case's own notes, and each address the router followed.
+const followed = vi.hoisted(() => {
+  const state: { order: string[] } = { order: [] };
+  return state;
+});
+
 // The router's link hands `href`, the link role, `target` and `rel` to its one child as plain
-// props, and the web's press target reads the last two only from its own anchor prop. This stand-in
-// does what the router does, so the cases below see the anchor a browser would get.
+// props, and the web's press target reads the last two only from its own anchor prop. It also hands
+// the child a press handler of its own, which runs after the child's and follows the address. This
+// stand-in does what the router does, so the cases below see the anchor a browser would get and the
+// order a press runs in.
 vi.mock('expo-router', () => ({
   Link: (props: {
     href: string;
     target?: string;
     rel?: string;
-    children: ReactElement;
+    children: ReactElement<{ onPress?: (event: unknown) => void }>;
   }): ReactElement =>
     cloneElement(props.children, {
       href: props.href,
       role: 'link',
       target: props.target,
       rel: props.rel,
+      onPress: (event: unknown) => {
+        props.children.props.onPress?.(event);
+        followed.order.push(`follow ${props.href}`);
+      },
     } as Record<string, unknown>), // the child's props are not known to the stand-in
 }));
 
@@ -180,6 +192,7 @@ function movePointer(element: HTMLElement, type: 'pointerenter' | 'pointerleave'
 
 afterEach(() => {
   vi.useRealTimers();
+  followed.order = [];
 });
 
 describe('Pressable', () => {
@@ -285,6 +298,99 @@ describe('Pressable', () => {
     expect(enabled.getAttribute('aria-disabled')).toBeNull();
     expect(enabled.getAttribute('tabindex')).toBe('0');
     expect(enabled.style.cursor).toBe('pointer');
+  });
+
+  it('a control that waits is inactive, and keeps its Tab stop and its focus (D-971)', () => {
+    const onPress = vi.fn();
+    const onLongPress = vi.fn();
+    const element = draw({ onPress, onLongPress, haptic: 'light', state: { busy: true } });
+    fireEvent.click(element);
+    pressKey(element, 'Enter');
+    pressKey(element, ' ');
+    expect(onPress).not.toHaveBeenCalled();
+    expect(hapticsFake.calls).toEqual([]);
+    expect(nativeProps().onLongPress).toBeUndefined();
+    // It says it is disabled, and busy.
+    expect(element.getAttribute('aria-busy')).toBe('true');
+    expect(element.getAttribute('aria-disabled')).toBe('true');
+    // The attribute alone: the element is not switched off, so it stays a Tab stop and holds focus.
+    expect(element.hasAttribute('disabled')).toBe(false);
+    expect(element.getAttribute('tabindex')).toBe('0');
+    expect(document.activeElement).toBe(element);
+    // A phone hears the same from the state, and its press target is not switched off either.
+    expect(nativeProps()['aria-disabled']).toBe(true);
+    expect(nativeProps().disabled).toBeUndefined();
+
+    // Every role, an element that is no button among them.
+    const row = draw({ role: 'switch', onPress, state: { checked: true, busy: true } });
+    pressKey(row, ' ');
+    expect(onPress).not.toHaveBeenCalled();
+    expect(row.getAttribute('aria-disabled')).toBe('true');
+    expect(row.getAttribute('tabindex')).toBe('0');
+
+    // A control that is not waiting says nothing of the kind, to the page or to a phone.
+    const idle = draw({ onPress, state: { busy: false } });
+    expect(idle.getAttribute('aria-disabled')).toBeNull();
+    expect(nativeProps()['aria-disabled']).toBe(false);
+    fireEvent.click(idle);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('the wait ends, and the control is active again', () => {
+    cleanup();
+    const onPress = vi.fn();
+    const probe = (busy: boolean, disabled = false): ReactElement => (
+      <Pressable
+        role="button"
+        label="Open the office"
+        testID={PROBE}
+        onPress={onPress}
+        disabled={disabled}
+        state={{ busy }}
+      >
+        {line}
+      </Pressable>
+    );
+    const view = renderWithProviders(probe(true));
+    const element = screen.getByTestId(PROBE);
+    act(() => {
+      element.focus();
+    });
+    expect(element.getAttribute('aria-disabled')).toBe('true');
+    view.rerender(probe(false));
+    // The same element, with the focus it had while it waited.
+    expect(screen.getByTestId(PROBE)).toBe(element);
+    expect(document.activeElement).toBe(element);
+    expect(element.getAttribute('aria-disabled')).toBeNull();
+    fireEvent.click(element);
+    expect(onPress).toHaveBeenCalledTimes(1);
+
+    // A control that waits and is disabled as well is disabled: it leaves the Tab order.
+    view.rerender(probe(true, true));
+    expect(element.getAttribute('aria-disabled')).toBe('true');
+    expect(element.getAttribute('tabindex')).toBe('-1');
+    // When it is no longer disabled it still waits, and says so.
+    view.rerender(probe(true));
+    expect(element.getAttribute('aria-disabled')).toBe('true');
+    expect(element.getAttribute('tabindex')).toBe('0');
+    view.rerender(probe(false));
+    expect(element.getAttribute('aria-disabled')).toBeNull();
+  });
+
+  it('a link that waits is not followed', () => {
+    const onPress = vi.fn();
+    const link = draw({
+      role: 'link',
+      href: '/office/fixture-office',
+      onPress,
+      state: { busy: true },
+    });
+    expect(link.tagName).not.toBe('A');
+    expect(link.getAttribute('href')).toBeNull();
+    expect(link.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(link);
+    pressKey(link, 'Enter');
+    expect(onPress).not.toHaveBeenCalled();
   });
 
   it('Enter and Space press a button, once each', () => {
@@ -679,6 +785,63 @@ describe('Pressable', () => {
       element.blur();
     });
     expect(seen.at(-1)).toEqual({ hovered: false, focused: false });
+  });
+
+  it('calls onPress then follows href', () => {
+    const address = '/office/fixture-office';
+    const link = draw({
+      role: 'link',
+      href: address,
+      onPress: () => {
+        followed.order.push('onPress');
+      },
+    });
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe(address);
+    // The page loads nothing: the router keeps the browser from following the anchor itself.
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+    });
+    // The control's own handler first, then the address, exactly once each.
+    fireEvent.click(link);
+    expect(followed.order).toEqual(['onPress', `follow ${address}`]);
+    // The handler never keeps the link from being followed, and a haptic changes nothing of it.
+    followed.order = [];
+    const felt = draw({
+      role: 'link',
+      href: address,
+      haptic: 'light',
+      onPress: () => {
+        followed.order.push('onPress');
+      },
+    });
+    felt.addEventListener('click', (event) => {
+      event.preventDefault();
+    });
+    fireEvent.click(felt);
+    expect(followed.order).toEqual(['onPress', `follow ${address}`]);
+    // A link with an address and no handler is followed as before.
+    followed.order = [];
+    const plain = draw({ role: 'link', href: address });
+    plain.addEventListener('click', (event) => {
+      event.preventDefault();
+    });
+    fireEvent.click(plain);
+    expect(followed.order).toEqual([`follow ${address}`]);
+    // A link that waits, and a disabled one, run neither.
+    followed.order = [];
+    for (const off of [{ state: { busy: true } }, { disabled: true }]) {
+      const still = draw({
+        role: 'link',
+        href: address,
+        onPress: () => {
+          followed.order.push('onPress');
+        },
+        ...off,
+      });
+      fireEvent.click(still);
+    }
+    expect(followed.order).toEqual([]);
   });
 
   it('an in-app address renders an anchor in the same tab', () => {

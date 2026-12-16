@@ -42,6 +42,8 @@ import {
   readStageRows,
 } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { loadSocrataVoteSets } from '../lib/data-files-minutes.ts';
+import type { SocrataVoteSetsFile } from '../lib/data-files-minutes.ts';
 import { OWN_WORDS_STAGE, PERSON_QUOTES_FILE } from './own-words.ts';
 import { byteOrder } from './bundle-assemble.ts';
 
@@ -55,6 +57,8 @@ export type RecordsBundleInputs = {
   readonly audits: ReadonlyMap<string, RecordsAuditsFile>;
   /** The issue ids of `data/issues.yaml`. */
   readonly issues: readonly string[];
+  /** The listed Socrata vote sets (`data/records/socrata-vote-sets.yaml`); the repository's when absent. */
+  readonly socrataVoteSets?: SocrataVoteSetsFile | null;
 };
 
 /** The repository's own files under `data/`. */
@@ -69,6 +73,7 @@ export async function loadRecordsBundleInputs(): Promise<RecordsBundleInputs> {
     fairness: files.fairness ?? [],
     audits: files.audits,
     issues: [...issues].sort((a, b) => a.sort - b.sort).map((issue) => issue.id),
+    socrataVoteSets: loadSocrataVoteSets(dataDir()),
   };
 }
 

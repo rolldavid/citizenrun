@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 07:48:23.175727+00",
+      "2026-10-27 07:48:23.175744+00",
+      "{\"vote_requirement\": \"SM\"}",
+      "ocd-vote/c2fbb0ed-c507-4128-93fd-82f7fcdcb72e",
+      "",
+      "Motion to Suspend Rules on HB 245.",
+      "{}",
+      "2025-08-12",
+      "fail",
+      "ocd-bill/9f472bb4-fbdb-4b8a-ba2c-1320cf0d8f9f",
+      null,
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "0",
+      "HB 245 in 153#57632#SM#lower#2025-08-12"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "866c8454-7390-42f4-9d01-ee7e20b824f3",
+        "yes",
+        "15",
+        "ocd-vote/c2fbb0ed-c507-4128-93fd-82f7fcdcb72e"
+      ],
+      [
+        "426257a7-143d-48c9-8595-d9d98b667e0d",
+        "no",
+        "6",
+        "ocd-vote/c2fbb0ed-c507-4128-93fd-82f7fcdcb72e"
+      ],
+      [
+        "fd90f379-5dab-4abe-a4ae-8dd2dce3bb6c",
+        "other",
+        "20",
+        "ocd-vote/c2fbb0ed-c507-4128-93fd-82f7fcdcb72e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-08-07 22:26:03.729419+00",
+      "2026-11-19 19:42:53.782069+00",
+      "{}",
+      "ocd-bill/9f472bb4-fbdb-4b8a-ba2c-1320cf0d8f9f",
+      "HB 245",
+      "AN ACT TO AMEND TITLE 14 OF THE DELAWARE CODE RELATING TO LIMITATION ON PUBLIC SCHOOLS' TAX RATE AFTER GENERAL REASSESSMENT.",
+      "{bill}",
+      "{}",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "2025-08-07",
+      "2026-03-25",
+      "Tabled in Committee",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fe5d773c-db89-49b5-b268-05dd34999653",
+        "Bill Text",
+        "",
+        "ocd-bill/9f472bb4-fbdb-4b8a-ba2c-1320cf0d8f9f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

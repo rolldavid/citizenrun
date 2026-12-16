@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-10 02:51:38.1654+00",
+      "2023-02-14 02:21:06.628302+00",
+      "{}",
+      "ocd-vote/6efd7580-c02a-474e-9279-bd1dddd3336d",
+      "",
+      "Rules Suspended: Ayes 63 Nays 0 Abs/Excd 7, read in full as required –",
+      "{passage}",
+      "2023-01-09",
+      "pass",
+      "ocd-bill/0e63930f-ff7a-4b74-8064-785ff5b792a1",
+      null,
+      "6eaad726-3942-45f6-863b-f2bb057fe184",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d0658843-3b3e-407c-af98-bfc2d05f27b0",
+        "yes",
+        "63",
+        "ocd-vote/6efd7580-c02a-474e-9279-bd1dddd3336d"
+      ],
+      [
+        "aeb524b4-4e39-4d0e-ba6e-624ac58016bb",
+        "no",
+        "0",
+        "ocd-vote/6efd7580-c02a-474e-9279-bd1dddd3336d"
+      ],
+      [
+        "27d30358-3fb5-4b7d-83c0-8891bf3b6f43",
+        "absent",
+        "7",
+        "ocd-vote/6efd7580-c02a-474e-9279-bd1dddd3336d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 21:57:22.445993+00",
+      "2023-01-16 21:02:04.489297+00",
+      "{}",
+      "ocd-bill/0e63930f-ff7a-4b74-8064-785ff5b792a1",
+      "HCR 1",
+      "GOVERNOR’S ADDRESS – States findings of the Legislature and provides for a joint session of the House and Senate to hear a message from the Governor.",
+      "{\"concurrent resolution\"}",
+      "{GOVERNOR,\"RESOLUTIONS, CONCURRENT\",SPEECH}",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "6eaad726-3942-45f6-863b-f2bb057fe184",
+      "2023-01-09",
+      "2023-01-16",
+      "Delivered to Secretary of State at 8:17 a.m. on January 13, 2023",
+      "2023-01-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7558959b-5e32-44a8-a09b-b2a1a226d155",
+        "Bill Text",
+        "",
+        "ocd-bill/0e63930f-ff7a-4b74-8064-785ff5b792a1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

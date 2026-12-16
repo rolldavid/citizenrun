@@ -14,20 +14,22 @@ import { typography } from '@/ui/typography';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { FIXTURE_ALT_TEXT } from './__fixtures__/fixture-canvas';
+import { FIXTURE_PAGER_LABEL, fixturePagerPageName } from './__fixtures__/fixture-pager';
+import { pressOrder } from './__fixtures__/following-link';
 import { CardShell } from './card-shell';
 import type { CardShellProps } from './card-shell';
 import { GROUND, PREVIEW, STATES } from './card-shell.fixtures';
 import { MediaBoxContext, MediaTapLayer } from './media-tap-layer';
 import type { MediaBoxContextValue } from './media-tap-layer';
 
-// The router: `push` is recorded, and the link stand-in is the one every other test draws, so a
-// case sees the anchor a browser would get. `useRouter` is what a media box with an address and a
-// double tap asks for.
+// The router: `push` is recorded, and the link stand-in gives its child the anchor a browser would
+// get and follows it after the child's own press, as the router's link does, so a case reads the
+// order of the two. `useRouter` is what a media box with an address and a double tap asks for.
 const router = vi.hoisted(() => ({ push: vi.fn<(href: string) => void>() }));
 
 vi.mock('expo-router', async () => {
-  const { TestLink } = await import('@/test/router');
-  return { Link: TestLink, useRouter: (): { push: (href: string) => void } => router };
+  const { FollowingLink } = await import('./__fixtures__/following-link');
+  return { Link: FollowingLink, useRouter: (): { push: (href: string) => void } => router };
 });
 
 // The image library draws nothing in jsdom: a picture is a box that says its key.
@@ -88,6 +90,9 @@ const STATE_NAMES = [
 /** The states whose box holds media. */
 const MEDIA_STATE_NAMES = ['mediaBox', 'mediaBoxNoLink'] as const;
 
+/** The states a feed card adds: the repost line, the open callback, the header's link, the pager box. */
+const FEED_STATE_NAMES = ['withRepost', 'withOnOpen', 'withTitleHref', 'pagerBox'] as const;
+
 type StateName = (typeof STATE_NAMES)[number];
 type CanvasShellProps = CardShellProps & { box: { kind: 'canvas' } };
 
@@ -99,6 +104,8 @@ const REASON = 'In your county';
 const MATCH = 'Matches Property taxes';
 const CLOSING = 'Filing closes Fri, Nov 27. Confirm with your election office.';
 const POST_PAGE = '/p/fixture-1';
+const AUTHOR_PAGE = '/u/dana.okafor';
+const REPOSTED = 'Reposted by Renee Castillo and 2 others';
 const MEDIA_CARD = 'probe.card';
 const PICTURE = 'probe.picture';
 const PHONE = { width: 390, height: 844 } as const;
@@ -178,7 +185,7 @@ function ProbeMedia(): JSX.Element {
 
 /** A card whose box holds the probe media, in place of whatever was drawn before. */
 function drawMedia(
-  given: Partial<Pick<CardShellProps, 'href' | 'onDoubleTap'>>,
+  given: Partial<Pick<CardShellProps, 'href' | 'onDoubleTap' | 'onOpen'>>,
   options: RenderWithProvidersOptions = {},
   at: { width: number; height: number } = PHONE,
 ): HTMLElement {
@@ -206,9 +213,16 @@ function largeHeart(card: HTMLElement): SVGPathElement | null {
   );
 }
 
+/** The order things happen in from now on: a case's own notes, and each link the router follows. */
+function following(): string[] {
+  pressOrder.length = 0;
+  return pressOrder;
+}
+
 afterEach(() => {
   vi.useRealTimers();
   router.push.mockClear();
+  pressOrder.length = 0;
 });
 
 describe('CardShell', () => {
@@ -255,7 +269,23 @@ describe('CardShell', () => {
   });
 
   it('the fixtures hold the seven canvas states, then the media states', () => {
-    expect(Object.keys(STATES)).toEqual([...STATE_NAMES, ...MEDIA_STATE_NAMES]);
+    expect(Object.keys(STATES)).toEqual([
+      ...STATE_NAMES,
+      ...MEDIA_STATE_NAMES,
+      ...FEED_STATE_NAMES,
+    ]);
+    for (const state of FEED_STATE_NAMES) {
+      expect(STATES[state].testID, state).toBe(`gallery.card-shell-${kebab(state)}`);
+    }
+    expect(STATES.withRepost.repost).toEqual({ text: REPOSTED });
+    expect(STATES.withRepost.box.kind).toBe('media');
+    expect(STATES.withOnOpen.box.kind).toBe('canvas');
+    expect(STATES.withOnOpen.href).toBe(OFFICE_PAGE);
+    expect(STATES.withOnOpen.onOpen).toBeTypeOf('function');
+    expect(STATES.withTitleHref.header.titleHref).toBe(AUTHOR_PAGE);
+    expect(STATES.withTitleHref.header.onOpenMenu).toBeTypeOf('function');
+    expect(STATES.pagerBox.box).toMatchObject({ kind: 'pager', label: FIXTURE_PAGER_LABEL });
+    expect('href' in STATES.pagerBox).toBe(false);
     expect(STATES.mediaBox.box.kind).toBe('media');
     expect(STATES.mediaBox.href).toBe(POST_PAGE);
     expect(STATES.mediaBox.onDoubleTap).toBeTypeOf('function');
@@ -438,15 +468,280 @@ describe('CardShell', () => {
   });
 
   it('title link', () => {
-    draw(STATES.titleLink);
-    const title = screen.getByTestId('gallery.card-shell-title-link-title');
-    expect(title.getAttribute('role')).toBe('link');
-    expect(title.getAttribute('href')).toBe(OFFICE_PAGE);
-    expect(within(title).getByText(REASON)).toBeTruthy();
-    // Without it the title is plain text.
+    const card = draw(STATES.titleLink);
+    const link = screen.getByTestId('gallery.card-shell-title-link-header');
+    expect(link.getAttribute('role')).toBe('link');
+    expect(link.getAttribute('href')).toBe(OFFICE_PAGE);
+    // Named by every word it shows (WCAG 2.5.3).
+    expect(link.getAttribute('aria-label')).toBe(`${REASON} ${MATCH}`);
+    expect(within(link).getByText(REASON)).toBeTruthy();
+    expect(within(link).getByText(MATCH)).toBeTruthy();
+    // The header is as high as it is without the link.
+    expect(headerOf(card).contains(link)).toBe(true);
+    // Without it the header is plain: no part of it is pressed.
     draw(STATES.canvas);
-    expect(screen.queryByTestId('gallery.card-shell-canvas-title')).toBeNull();
+    expect(screen.queryByTestId('gallery.card-shell-canvas-header')).toBeNull();
     expect(screen.getByText(REASON).closest('[role="link"]')).toBeNull();
+  });
+
+  it('renders the states of a feed card', () => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    for (const theme of ['light', 'dark'] as const) {
+      for (const scale of [1, 1.3]) {
+        for (const at of [PHONE, DESKTOP]) {
+          for (const state of FEED_STATE_NAMES) {
+            const props: CardShellProps = STATES[state];
+            const card = draw(props, { theme, textScale: scale }, at);
+            const name = `${state} ${theme} ${String(scale)} ${String(at.width)}`;
+            // The card is the one every item is: a group, a raised surface at the card radius.
+            expect(card.getAttribute('role'), name).toBe('group');
+            expect(card.style.backgroundColor, name).toBe(written(color[theme].surface));
+            expect(card.style.borderRadius, name).toBe(`${String(radius.card)}px`);
+            expect(card.style.boxShadow, name).toBe(drawnShadow(theme, 'card'));
+            expect(within(card).getByText(props.header.title), name).toBeTruthy();
+            // Its box is 4:5 whatever it holds.
+            expect(groundOf(card), name).toBeTruthy();
+            // Everything a person can press has a name, a role and an id of the card's own.
+            for (const control of card.querySelectorAll<HTMLElement>(
+              '[role="link"], [role="button"]',
+            )) {
+              expect(control.getAttribute('aria-label') ?? '', name).not.toBe('');
+              expect(control.getAttribute('data-testid') ?? '', name).toMatch(
+                /^gallery\.card-shell-/,
+              );
+            }
+            const ids = [...card.querySelectorAll('[data-testid]')].map((part) =>
+              String(part.getAttribute('data-testid')),
+            );
+            expect(new Set(ids).size, name).toBe(ids.length);
+            // Nothing in it is on its way in (MO-feed-enter), under reduced motion or not.
+            for (const part of card.querySelectorAll<HTMLElement>('*')) {
+              expect(part.style.animationName, name).toBe('');
+            }
+          }
+        }
+      }
+    }
+    cleanup();
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    errors.mockRestore();
+    warnings.mockRestore();
+  });
+
+  it('draws the repost header above the header row', () => {
+    const card = draw(STATES.withRepost);
+    const line = within(card).getByText(REPOSTED);
+    const title = within(card).getByText('Dana Okafor');
+    // The line comes before the header's title, as it is read.
+    expect(line.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // It is the card's first part, at the card's own padding, above the header row.
+    const [first, second] = [...card.children];
+    expect(first?.contains(line)).toBe(true);
+    expect(first instanceof HTMLElement && first.style.paddingLeft).toBe(
+      `${String(space.cardPadding)}px`,
+    );
+    expect(second).toBe(headerOf(card));
+    // One caption line in the secondary color, beside the small repost icon; no link of its own.
+    expect(line.style.color).toBe(written(color.light.textSecondary));
+    expect(parseFloat(line.style.fontSize)).toBe(typography.caption.style.fontSize);
+    const row = screen.getByTestId('gallery.card-shell-with-repost-repost');
+    expect(row.contains(line)).toBe(true);
+    expect(row.querySelector('svg')?.getAttribute('width')).toBe(String(size.icon.small));
+    expect(row.getAttribute('role')).toBeNull();
+    expect(line.closest('[role="link"]')).toBeNull();
+    // The card under it is the original: its header, box and meta, unchanged.
+    expect(card.children).toHaveLength(4);
+    // A line that goes somewhere is a link under the id its caller names.
+    draw({
+      ...STATES.withRepost,
+      repost: { text: REPOSTED, href: AUTHOR_PAGE, testID: 'feed.repost-header' },
+    });
+    const link = screen.getByTestId('feed.repost-header');
+    expect(link.getAttribute('role')).toBe('link');
+    expect(link.getAttribute('href')).toBe(AUTHOR_PAGE);
+    expect(link.getAttribute('aria-label')).toBe(REPOSTED);
+    // Without one, and with null, the card starts at its header.
+    expect(draw(STATES.mediaBox).firstElementChild).toBe(
+      headerOf(screen.getByTestId('gallery.card-shell-media-box')),
+    );
+    const none = draw({ ...STATES.withRepost, repost: null });
+    expect(none.firstElementChild).toBe(headerOf(none));
+    expect(within(none).queryByText(REPOSTED)).toBeNull();
+  });
+
+  it('calls onOpen before following href', () => {
+    const order = following();
+    draw({
+      ...STATES.withOnOpen,
+      onOpen: () => {
+        order.push('onOpen');
+      },
+    });
+    const box = screen.getByTestId('gallery.card-shell-with-on-open-box');
+    expect(box.getAttribute('role')).toBe('link');
+    expect(box.getAttribute('href')).toBe(OFFICE_PAGE);
+    fireEvent.click(box);
+    expect(order).toEqual(['onOpen', `follow ${OFFICE_PAGE}`]);
+    // Without the callback the box is followed all the same.
+    order.length = 0;
+    draw(STATES.canvas);
+    fireEvent.click(screen.getByTestId('gallery.card-shell-canvas-box'));
+    expect(order).toEqual([`follow ${OFFICE_PAGE}`]);
+  });
+
+  it('the header is one link when titleHref is set', () => {
+    const order = following();
+    const card = draw({
+      ...STATES.withTitleHref,
+      onOpen: () => {
+        order.push('onOpen');
+      },
+    });
+    const link = screen.getByTestId('gallery.card-shell-with-title-href-header');
+    expect(link.getAttribute('role')).toBe('link');
+    expect(link.getAttribute('href')).toBe(AUTHOR_PAGE);
+    expect(link.getAttribute('aria-label')).toMatch(/^Dana Okafor @dana\.okafor/);
+    // The leading element and both lines are in it.
+    const header = headerOf(card);
+    const avatar = header.querySelector<HTMLElement>(
+      `[style*="width: ${String(size.avatar.sm)}px"]`,
+    );
+    expect(avatar !== null && link.contains(avatar)).toBe(true);
+    expect(within(link).getByText('Dana Okafor')).toBeTruthy();
+    expect(within(link).getByText('@dana.okafor')).toBeTruthy();
+    // A target as high as the smallest one, which leaves the header as high as it was.
+    const row = link.firstElementChild;
+    expect(row instanceof HTMLElement && row.style.minHeight).toBe(`${String(size.target)}px`);
+    // The menu button is a target of its own, beside the link and outside it.
+    const menu = screen.getByTestId('gallery.card-shell-with-title-href-menu');
+    expect(header.contains(menu)).toBe(true);
+    expect(link.contains(menu)).toBe(false);
+    expect(within(header).getAllByRole('link')).toEqual([link]);
+    // A press tells the screen once, then goes to the author.
+    fireEvent.click(link);
+    expect(order).toEqual(['onOpen', `follow ${AUTHOR_PAGE}`]);
+    // The menu opens nothing.
+    fireEvent.click(menu);
+    expect(order).toHaveLength(2);
+  });
+
+  it('a box with onOpen and no href is a button', () => {
+    const order = following();
+    const onOpen = vi.fn();
+    draw({ ...STATES.noHref, onOpen });
+    const box = screen.getByTestId('gallery.card-shell-no-href-box');
+    expect(box.getAttribute('role')).toBe('button');
+    expect(box.getAttribute('aria-label')).toBe(FIXTURE_ALT_TEXT.known);
+    expect(box.hasAttribute('href')).toBe(false);
+    expect(screen.queryByRole('link')).toBeNull();
+    fireEvent.click(box);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    // It goes nowhere.
+    expect(order).toEqual([]);
+    expect(router.push).not.toHaveBeenCalled();
+    // The canvas under it still reaches no screen reader, and a press does not scale it.
+    const ground = groundOf(screen.getByTestId('gallery.card-shell-no-href'));
+    expect(ground.getAttribute('aria-hidden')).toBe('true');
+    expect(box.contains(ground)).toBe(false);
+  });
+
+  it('a media box hands onOpen to its layer', () => {
+    // With no double tap the layer is a real link: the callback runs, then the address is followed.
+    const order = following();
+    drawMedia({
+      href: POST_PAGE,
+      onOpen: () => {
+        order.push('onOpen');
+      },
+    });
+    expect(context().onOpen).toBeTypeOf('function');
+    const layer = screen.getByTestId(`${MEDIA_CARD}-media`);
+    expect(layer.getAttribute('href')).toBe(POST_PAGE);
+    fireEvent.click(layer);
+    expect(order).toEqual(['onOpen', `follow ${POST_PAGE}`]);
+    expect(router.push).not.toHaveBeenCalled();
+
+    // With a double tap the press waits, then the callback runs once before the router is asked.
+    vi.useFakeTimers();
+    const onOpen = vi.fn();
+    drawMedia({ href: POST_PAGE, onDoubleTap: vi.fn(), onOpen });
+    fireEvent.click(screen.getByTestId(`${MEDIA_CARD}-media`));
+    expect(onOpen).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(gesture.doubleTapMs);
+    });
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(router.push.mock.calls).toEqual([[POST_PAGE]]);
+    expect(onOpen.mock.invocationCallOrder[0]).toBeLessThan(
+      router.push.mock.invocationCallOrder[0] ?? 0,
+    );
+    // A double tap opens nothing, so it tells the screen nothing.
+    onOpen.mockClear();
+    router.push.mockClear();
+    const media = screen.getByTestId(`${MEDIA_CARD}-media`);
+    fireEvent.click(media);
+    fireEvent.click(media);
+    act(() => {
+      vi.advanceTimersByTime(gesture.doubleTapMs);
+    });
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it('the pager box is a labelled group that does not hide its child', () => {
+    for (const at of [PHONE, DESKTOP]) {
+      const card = draw(STATES.pagerBox, {}, at);
+      const box = within(card).getByRole('group', { name: FIXTURE_PAGER_LABEL });
+      expect(box.getAttribute('data-testid')).toBe('gallery.card-shell-pager-box-box');
+      // Drawn as a canvas box is: 4:5, as wide as the card, on the surface, with no rule.
+      expect(box).toBe(groundOf(card));
+      expect(box.style.width).toBe(card.style.width);
+      expect(box.style.backgroundColor).toBe(written(color.light.surface));
+      expect(box.style.borderWidth).toBe('');
+      // Not cut: a carousel's pager buttons stand outside its edges.
+      expect(box.style.overflow).toBe('');
+      // What it holds is read as it is: each page's own link is reached by its role and its name.
+      expect(box.hasAttribute('aria-hidden')).toBe(false);
+      expect(box.closest('[aria-hidden="true"]')).toBeNull();
+      const pages = within(box).getAllByRole('link');
+      expect(pages.map((page) => page.getAttribute('aria-label'))).toEqual([
+        fixturePagerPageName(1),
+        fixturePagerPageName(2),
+      ]);
+      // The box is no press target itself.
+      expect(box.getAttribute('href')).toBeNull();
+      expect(box.hasAttribute('tabindex')).toBe(false);
+    }
+    // An address and a callback given beside a pager do not apply to it.
+    const order = following();
+    const onOpen = vi.fn();
+    const card = draw({ ...STATES.pagerBox, href: OFFICE_PAGE, onOpen });
+    const box = within(card).getByRole('group', { name: FIXTURE_PAGER_LABEL });
+    expect(box.getAttribute('href')).toBeNull();
+    fireEvent.click(box);
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(order).toEqual([]);
+  });
+
+  it('renders the canvas in the first frame', () => {
+    for (const state of ['canvas', 'withOnOpen'] as const) {
+      for (const reducedMotion of [false, true]) {
+        // Read as it is first drawn: no timer has run, and nothing has been pressed.
+        const card = draw(STATES[state], { reducedMotion });
+        const drawing = groundOf(card).querySelector('svg');
+        expect(drawing, state).not.toBeNull();
+        expect(drawing?.querySelector('text'), state).not.toBeNull();
+        // Nothing round the canvas is on its way in: no fade, no rise, no entering animation.
+        for (let part = drawing?.parentElement ?? null; part !== null; part = part.parentElement) {
+          expect(['', '1'], state).toContain(part.style.opacity);
+          expect(['', 'scale(1)'], state).toContain(part.style.transform);
+          expect(part.style.transition, state).toBe('');
+          expect(part.style.animationName, state).toBe('');
+        }
+      }
+    }
   });
 
   it('loading is a skeleton only', () => {

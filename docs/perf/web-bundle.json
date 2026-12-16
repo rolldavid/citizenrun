@@ -7,14 +7,17 @@
     "packages/shared/src/forms/",
     "apps/mobile/src/ui/components/composer.tsx",
     "apps/mobile/src/ui/components/cropper.tsx",
+    "apps/mobile/src/features/explore/map/",
+    "apps/mobile/src/features/explore/components/explore-map-parts",
+    "apps/mobile/src/platform/map/",
     "apps/mobile/src/features/record/"
   ],
   "settled": {
     "(tabs)/index": {
-      "bytes": 1080000,
+      "bytes": 1081000,
       "date": "2026-12-09",
       "question": "O-30, server rendering for the public routes",
-      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +3090 bytes from the focus, larger text and crop fixes after merging main (1080382 bytes)"
     },
     "office/[slug]/index": {
       "bytes": 1036000,
@@ -23,42 +26,48 @@
       "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
     },
     "u/[handle]": {
-      "bytes": 1011000,
+      "bytes": 1012000,
       "date": "2026-12-09",
       "question": "O-30, server rendering for the public routes",
-      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +319 bytes from four state results source credits (1010023 bytes)"
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +319 bytes from four state results source credits (1010023 bytes), +1127 bytes from the focus, larger text and crop fixes (1011150 bytes)"
+    },
+    "p/[id]": {
+      "bytes": 965000,
+      "date": "2026-12-16",
+      "question": "O-30, server rendering for the public routes",
+      "note": "measured 2026-12-16 at 963992 bytes: +7682 bytes from the feed cache patches, the feed origin, the repost header and the share image items on the post page (D-1053, ceiling 970000); re-measured 2026-12-16: +115 bytes from the card header link's name (964107 bytes)"
     }
   },
   "baseline": {
     "(tabs)/index": {
-      "entry": 322534,
-      "common": 749473,
-      "route": 553,
-      "total": 1072560
+      "entry": 330606,
+      "common": 697845,
+      "route": 554,
+      "total": 1029005
     },
     "office/[slug]/index": {
-      "entry": 322534,
-      "common": 705804,
-      "route": 568,
-      "total": 1028906
+      "entry": 330606,
+      "common": 678387,
+      "route": 564,
+      "total": 1009557
     },
     "c/[slug]/index": {
-      "entry": 322534,
-      "common": 589952,
+      "entry": 330606,
+      "common": 619317,
       "route": 568,
-      "total": 913054
+      "total": 950491
     },
     "u/[handle]": {
-      "entry": 322534,
-      "common": 679076,
-      "route": 574,
-      "total": 1002184
+      "entry": 330606,
+      "common": 626097,
+      "route": 572,
+      "total": 957275
     },
     "p/[id]": {
-      "entry": 322534,
-      "common": 609067,
-      "route": 563,
-      "total": 932164
+      "entry": 330606,
+      "common": 620821,
+      "route": 564,
+      "total": 951991
     }
   }
 }

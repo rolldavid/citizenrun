@@ -1,0 +1,29 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes the House's floor roll calls as the reading
+# line of the bill's status, cut before the tally: "Read Third Time in Full – PASSED - 63-7-0", or,
+# when the House passes a bill the day it is read, "Rules Suspended: Ayes 68 Nays 1 Abs/Excd 1, read
+# in full as required – PASSED - ..." (the suspension count is part of the text; the roll call is
+# the passage). The same line serves bills read again as amended in either chamber, concurrent
+# resolutions, joint resolutions and memorials. A tally on a status line of its own reads
+# "passage": a veto override ("House vote to override veto - PASSED"), a passage after a day's hold,
+# or the vote on the bill after a reconsideration. "Motion to reconsider" decides only whether the
+# vote is taken again; "Reconsidered – Previously Read in Full" is the measure passing again.
+body: id-house
+version: '2026.1'
+rules:
+  - id: id-house-motion-to-reconsider
+    match: { question_pattern: '^Motion to reconsider$' }
+    kind: procedure
+  - id: id-house-reconsidered-passage
+    match: { question_pattern: '^Reconsidered – Previously Read in Full –$' }
+    kind: passage
+  - id: id-house-third-reading
+    match:
+      {
+        question_pattern: '^((Rules Suspended: Ayes [0-9]+ Nays [0-9]+ Abs/Excd [0-9]+, read in full as required|Read third time in full( as amended( in (House|Senate))?)?) – ?)+$',
+      }
+    kind: passage
+  - id: id-house-tally-line
+    match: { question: 'passage' }
+    kind: passage
+default: unknown

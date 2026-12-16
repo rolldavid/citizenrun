@@ -34,9 +34,12 @@ import type { Fact } from '../lib/facts.ts';
 import { PARTY_LABEL_RANK, normaliseParty, partyName } from '../lib/party.ts';
 import type { PartyAliases, PrintedPartyLabel } from '../lib/party.ts';
 import type { StageId, StageMeta } from '../lib/runner.ts';
+import { stateElections } from '../stages/shared/elections-io.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
 import { appendAll } from '../lib/arrays.ts';
+import { RECORD_ACTIVITY_ON, withRecordActivity } from './record-activity.ts';
+import type { PowerIssues, RecordActivityRecords } from './record-activity.ts';
 
 /** The rows of the full-bundle files of revisions 0 to 2. */
 export type AssembledRows = {
@@ -101,7 +104,7 @@ export type AssembledState = {
   readonly origins: OriginIndex;
   /**
    * This step's counts for the coverage stats (`holder_office_missing`, `holder_left_to_local`,
-   * `fact_row_missing`).
+   * `fact_row_missing`, `known_elections_superseded`).
    */
   readonly counts: Readonly<Record<string, number>>;
 };
@@ -257,14 +260,28 @@ function record<T extends { source_key: string }>(
   return [...rows];
 }
 
-function assembleState(input: StateInputs): {
+/** What the body-level record count of B-offices reads (D-948); null when it is not written. */
+type RecordActivityContext = {
+  readonly records: RecordActivityRecords;
+  readonly powers: readonly PowerIssues[];
+} | null;
+
+function assembleState(
+  input: StateInputs,
+  activity: RecordActivityContext = null,
+): {
   state: AssembledState;
   geometry: BGeometry[];
   refs: OfficeRefRow[];
   assets: AssetRow[];
 } {
   const origins: Origins = new Map();
-  const counts = { holder_office_missing: 0, holder_left_to_local: 0, fact_row_missing: 0 };
+  const counts = {
+    holder_office_missing: 0,
+    holder_left_to_local: 0,
+    fact_row_missing: 0,
+    known_elections_superseded: 0,
+  };
   const { base, known, coops, expand, deadlines, people: s09 } = input;
   const rows = emptyRows();
 
@@ -290,8 +307,21 @@ function assembleState(input: StateInputs): {
     ...record(origins, 'offices', expand.offices, 's04-expand', expand.meta),
   ];
   rows.office_powers = [...known.office_powers, ...coops.office_powers, ...expand.office_powers];
+  // The body-level record count of each office whose body has records (D-948); never a member's vote.
+  if (activity !== null) {
+    rows.offices = withRecordActivity(
+      rows.offices,
+      rows.office_powers,
+      input.state,
+      activity.records,
+      activity.powers,
+    );
+  }
+  // Stage 2's elections of an office stage 4 dates are left out (D-940, `stateElections`).
+  const elections = stateElections(known.elections, expand.elections);
+  counts.known_elections_superseded = elections.superseded;
   rows.elections = [
-    ...record(origins, 'elections', known.elections, 's02-known', known.meta),
+    ...record(origins, 'elections', elections.known, 's02-known', known.meta),
     ...record(origins, 'elections', expand.elections, 's04-expand', expand.meta),
   ];
   rows.filing_tracks = record(
@@ -504,8 +534,11 @@ export function assemble(inputs: BundleInputs): Assembled {
   const geometry = new Map<string, readonly BGeometry[]>();
   const officeRefs = new Map<string, OfficeRefRow>();
   const assets = new Map<string, AssetRow>();
+  const records = inputs.records ?? null;
+  const activity: RecordActivityContext =
+    RECORD_ACTIVITY_ON && records !== null ? { records, powers: inputs.powers ?? [] } : null;
   for (const input of inputs.states) {
-    const built = assembleState(input);
+    const built = assembleState(input, activity);
     states.push(built.state);
     geometry.set(input.state, built.geometry);
     for (const ref of built.refs) {
@@ -520,7 +553,7 @@ export function assemble(inputs: BundleInputs): Assembled {
   let electorContests: BElectorContest[] = [];
   const nation = inputs.nation ?? null;
   if (nation !== null) {
-    const built = assembleState(nation);
+    const built = assembleState(nation, activity);
     const statePeople = new Set(
       states.flatMap((state) => state.rows.people.map((person) => person.source_key)),
     );

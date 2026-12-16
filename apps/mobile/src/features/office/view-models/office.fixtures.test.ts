@@ -27,6 +27,11 @@ describe('the office fixtures', () => {
         'officeStale',
         'officeNotFound',
         'officeReady',
+        'officeMapStill',
+        'officeMapApproximate',
+        'officeMapNoOutline',
+        'officeMapSpecial',
+        'officeMapLongName',
         'officeSignedOut',
         'officeAllUnknown',
         'officePayNotKnown',
@@ -103,7 +108,7 @@ describe('the office fixtures', () => {
   });
 
   it('the ready office carries every score with its inputs', () => {
-    const { office, mapRow } = dataOf(officeFixtures.officeReady);
+    const { office, where } = dataOf(officeFixtures.officeReady);
     expect(office).toMatchObject({
       impact: 72,
       impactMode: 'personal',
@@ -164,7 +169,7 @@ describe('the office fixtures', () => {
       'filing_fee',
     ]);
     expect(office.outline).not.toBeNull();
-    expect(mapRow.onOpen).not.toBeNull();
+    expect(where.onOpen).not.toBeNull();
   });
 
   it('the score states differ where their names say', () => {
@@ -200,7 +205,7 @@ describe('the office fixtures', () => {
       lean: { points: null, basis: null, approximate: false },
     });
     expect(unknown.office.impactInputs.issues).toEqual([]);
-    expect(unknown.mapRow.onOpen).toBeNull();
+    expect(unknown.where.onOpen).toBeNull();
     expect(dataOf(officeFixtures.officeLowConfidence).office).toMatchObject({
       easeConfidence: 'low',
       votesEstimated: true,
@@ -208,7 +213,7 @@ describe('the office fixtures', () => {
     const single = dataOf(officeFixtures.officeSingleIssue).office;
     expect(single.impactMode).toBe('single_issue');
     expect(single.impactInputs.issues).toEqual([
-      { issueId: 'property-taxes', starred: false, a: 0.9, relevance: 3 },
+      { issueId: 'property-taxes', starred: false, a: 0.9, relevance: 3, relevanceBasis: 'quoted' },
     ]);
     const approximate = dataOf(officeFixtures.officeApproximate).office;
     expect(approximate.district.geometryQuality).not.toBe('exact');

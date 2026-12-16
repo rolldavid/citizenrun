@@ -1,0 +1,164 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-15 08:14:41.887618+00",
+      "2026-11-25 10:52:06.504651+00",
+      "{}",
+      "ocd-vote/6c7944ce-53f1-43c6-8fe0-9f8bb58d1891",
+      "",
+      "Third Reading",
+      "{}",
+      "2026-04-14",
+      "pass",
+      "ocd-bill/1fff05ca-2f62-4a26-894b-8c56ff7fc9c2",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/senate/10400SB2921_04142026_001000T.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "959eb3ab-408e-46e4-915a-c6a45ceb69b6",
+        "yes",
+        "52",
+        "ocd-vote/6c7944ce-53f1-43c6-8fe0-9f8bb58d1891"
+      ],
+      [
+        "df9b66fc-f48e-4335-ab02-57f8085bd10d",
+        "no",
+        "1",
+        "ocd-vote/6c7944ce-53f1-43c6-8fe0-9f8bb58d1891"
+      ],
+      [
+        "0addefb3-8b46-4f90-a2f5-ef4934adb230",
+        "other",
+        "0",
+        "ocd-vote/6c7944ce-53f1-43c6-8fe0-9f8bb58d1891"
+      ],
+      [
+        "e502895a-8edc-4460-a0e8-48c1226c82a3",
+        "excused",
+        "0",
+        "ocd-vote/6c7944ce-53f1-43c6-8fe0-9f8bb58d1891"
+      ],
+      [
+        "a948ff30-8254-4910-b39c-e3de902a1c43",
+        "absent",
+        "0",
+        "ocd-vote/6c7944ce-53f1-43c6-8fe0-9f8bb58d1891"
+      ],
+      [
+        "c2479748-8bef-42a1-b084-483625f4e3ba",
+        "not voting",
+        "6",
+        "ocd-vote/6c7944ce-53f1-43c6-8fe0-9f8bb58d1891"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-28 02:17:04.699933+00",
+      "2026-10-28 10:51:28.321999+00",
+      "{}",
+      "ocd-bill/1fff05ca-2f62-4a26-894b-8c56ff7fc9c2",
+      "SB 2921",
+      "INS-EYE MEDICATION COVERAGE",
+      "{bill}",
+      "{}",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2026-01-27",
+      "2026-07-24",
+      "Public Act . . . . . . . . . 104-0649",
+      "2026-05-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "77369183-ac9f-4515-81f1-f1b3cef5e167",
+        "Introduced",
+        "",
+        "ocd-bill/1fff05ca-2f62-4a26-894b-8c56ff7fc9c2",
+        "{}",
+        ""
+      ],
+      [
+        "a2c11f4c-e698-42b6-87af-e468d8093648",
+        "Engrossed",
+        "",
+        "ocd-bill/1fff05ca-2f62-4a26-894b-8c56ff7fc9c2",
+        "{}",
+        ""
+      ],
+      [
+        "cc90a543-0861-4ac8-a733-466ef88ef6f2",
+        "Enrolled",
+        "",
+        "ocd-bill/1fff05ca-2f62-4a26-894b-8c56ff7fc9c2",
+        "{}",
+        ""
+      ],
+      [
+        "76c8ee06-217a-46cd-b7a2-db998f83e2a1",
+        "Senate Amendment 001",
+        "",
+        "ocd-bill/1fff05ca-2f62-4a26-894b-8c56ff7fc9c2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

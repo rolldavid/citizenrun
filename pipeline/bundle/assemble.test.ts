@@ -29,6 +29,7 @@ import {
   jurisdiction,
   office,
   person,
+  power,
   proof,
   stageMeta,
   stateInputs,
@@ -389,11 +390,58 @@ describe('assemble', () => {
     );
     const state = out.states[0];
     expect(state?.rows.elections).toEqual([known, expanded]);
+    expect(state?.counts['known_elections_superseded']).toBe(0);
     expect(state?.origins.get(`elections|${known.source_key}`)).toEqual({
       origin: 's02-known',
       finishedAt: '2026-11-19T00:00:00.000Z',
     });
     expect(state?.origins.get(`elections|${expanded.source_key}`)?.origin).toBe('s04-expand');
+  });
+
+  it("stage 2's federal generals of an office stage 4 dates give way to stage 4's rows", () => {
+    // Stage 2 ran before the state had a rules module, so it wrote the federal generals (D-940);
+    // stage 4 ran after, with the module, and dated the same offices.
+    const house = 'zz-fixture-state-u-s-representative-district-1';
+    const senate = 'zz-fixture-state-u-s-senator-class-1';
+    const other = 'zz-fixture-state-u-s-senator-class-2';
+    const knownMeta = stageMeta('s02-known', 'ZZ', { finished_at: '2026-11-19T00:00:00.000Z' });
+    const stale = [
+      election(house, '2026-11-03'),
+      election(house, '2028-11-07'),
+      election(senate, '2030-11-05'),
+      election(other, '2026-11-03'),
+    ];
+    const dated = [
+      election(house, '2028-08-04', {
+        source_key: `${house}|2028-08-04|primary|republican`,
+        kind: 'primary',
+        party: 'republican',
+      }),
+      election(house, '2028-11-07'),
+      election(senate, '2030-11-05'),
+    ];
+    const out = assemble(
+      inputs(
+        stateInputs({
+          known: {
+            meta: knownMeta,
+            offices: [office(house), office(senate), office(other)],
+            elections: stale,
+          },
+          expand: {
+            meta: stageMeta('s04-expand', 'ZZ', { finished_at: '2026-11-20T00:00:00.000Z' }),
+            elections: dated,
+          },
+        }),
+      ),
+    );
+    const state = out.states[0];
+    expect(state?.rows.elections).toEqual([stale[3], ...dated]);
+    expect(state?.counts['known_elections_superseded']).toBe(3);
+    expect(state?.origins.get(`elections|${house}|2028-11-07|general|`)?.origin).toBe('s04-expand');
+    expect(state?.origins.get(`elections|${house}|2026-11-03|general|`)).toBeUndefined();
+    const check = integrityCheck(combineRows(out.states), new Map());
+    expect(check.detail).not.toContain('duplicate.elections');
   });
 
   it('a floterial district reaches the bundle', () => {
@@ -1154,5 +1202,57 @@ describe('finance report deadlines and campaign links', () => {
     expect(out.states[0]?.rows.finance_report_deadlines).toEqual([]);
     expect(out.states[0]?.rows.campaign_links).toEqual([]);
     expect(combineRows(out.states).campaign_links).toEqual([]);
+  });
+});
+
+describe('the body-level record count', () => {
+  const house = office('zz-house-1', { office_type_id: 'state-house' });
+  const house2 = office('zz-house-2', { office_type_id: 'state-house' });
+  const clerk = office('zz-county-clerk');
+  const state = stateInputs({
+    known: {
+      offices: [house, house2, clerk],
+      office_powers: [
+        power('zz-house-1', 'rent-tenant-rules'),
+        power('zz-house-2', 'rent-tenant-rules'),
+      ],
+    },
+  });
+  const records: NonNullable<BundleInputs['records']> = {
+    today: '2026-12-16',
+    bodies: [
+      {
+        source_key: 'zz-house',
+        state: 'ZZ',
+        office_type_ids: ['state-house'],
+        jurisdiction_key: null,
+        sort: 1,
+      },
+    ],
+    rollCalls: [
+      { bodyKey: 'zz-house', date: '2026-03-01', measureKey: 'm-rent' },
+      { bodyKey: 'zz-house', date: '2026-03-02', measureKey: 'm-rent' },
+      { bodyKey: 'zz-house', date: '2023-03-02', measureKey: 'm-rent' },
+    ],
+    labels: [{ measureKey: 'm-rent', issueId: 'rent-housing', withdrawn: false }],
+  };
+  const powers = [{ id: 'rent-tenant-rules', issues: ['rent-housing'] }];
+
+  it('sets record_activity on every seat of a body with records, and on no other office', () => {
+    const out = assemble({ ...inputs(state), records, powers });
+    const offices = out.states[0]?.rows.offices ?? [];
+    expect(offices.map((row) => [row.slug, row.record_activity])).toEqual([
+      ['zz-house-1', 2],
+      ['zz-house-2', 2],
+      ['zz-county-clerk', undefined],
+    ]);
+    expect(Object.hasOwn(offices[2] ?? {}, 'record_activity')).toBe(false);
+  });
+
+  it('without a records output no office carries a count', () => {
+    for (const without of [{ ...inputs(state) }, { ...inputs(state), records: null, powers }]) {
+      const offices = assemble(without).states[0]?.rows.offices ?? [];
+      expect(offices.some((row) => Object.hasOwn(row, 'record_activity'))).toBe(false);
+    }
   });
 });

@@ -1,7 +1,8 @@
 # The records runs on the daily clock (D-945): Congress every two hours, the state legislatures
 # and the local bodies once a day. This workflow shares the concurrency group of
 # pipeline-records.yml, so one records publisher runs at a time, and its name is that group's,
-# as the workflow rules require of every scheduled workflow.
+# as the workflow rules require of every scheduled workflow. Both queue the runs that wait
+# (queue: max), so a newer run never replaces a waiting one.
 name: pipeline-records
 
 on:
@@ -22,6 +23,7 @@ permissions:
 concurrency:
   group: pipeline-records
   cancel-in-progress: false
+  queue: max
 
 # The staging jobs read the staging Environment's data bucket and run once staging exists; the
 # promotion runs once production exists (D-561). Logs print counts only, and no artifact holds a

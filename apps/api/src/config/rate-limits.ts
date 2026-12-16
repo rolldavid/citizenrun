@@ -61,6 +61,11 @@ export const RATE_LIMIT_POLICIES = {
   web_static: [{ subject: 'ip', action: 'web_static', limit: 1200, window: '1m', store: 'memory' }], // E-WEB-04
   web_page: [{ subject: 'ip', action: 'web_page', limit: 240, window: '1m', store: 'memory' }], // E-WEB-05
   web_seo: [{ subject: 'ip', action: 'web_seo', limit: 120, window: '1m', store: 'memory' }], // E-WEB-03
+  web_og: [{ subject: 'ip', action: 'web_og', limit: 120, window: '1m', store: 'memory' }], // E-WEB-14
+  // E-WEB-14: renders, checked inside the handler on a miss of both caches; no route names it
+  web_og_render: [
+    { subject: 'ip', action: 'web_og_render', limit: 20, window: '1m', store: 'memory' },
+  ],
   // E-OFF-01, E-OFF-02, E-PPL-01: one per-address budget for the logged-out civic reads (CTL-43, CTL-39)
   civic_read: [
     { subject: 'user', action: 'civic', limit: 600, window: '1m', store: 'db' },
@@ -139,6 +144,10 @@ export const RATE_LIMIT_POLICIES = {
     { subject: 'user', action: 'comment_del', limit: 30, window: '1m', store: 'db' },
   ], // E-CMT-03
   'report.create': [{ subject: 'user', action: 'report', limit: 10, window: '1m', store: 'db' }], // E-SAFE-01
+  // The one build per 30 seconds is checked in the feed service, not here.
+  'feed.read': [{ subject: 'user', action: 'feed', limit: 120, window: '1m', store: 'db' }], // E-FEED-01
+  'feed.events': [{ subject: 'user', action: 'feed_ev', limit: 6, window: '1m', store: 'db' }], // E-FEED-02
+  'feed.hide': [{ subject: 'user', action: 'feed_hide', limit: 60, window: '1m', store: 'db' }], // E-FEED-03
   // D-854: a /v1 request that no route's metadata matches
   'v1.unmatched': [
     { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },

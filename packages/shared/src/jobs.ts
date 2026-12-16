@@ -44,6 +44,15 @@ export const JOB_NAMES = [
   'reports.sla',
   'ai.ledger-sync',
   'replay.log',
+  // m6
+  'suggestions.build',
+  'affinity.decay',
+  'ml.export',
+  'models.poll',
+  'partitions.ensure',
+  // m8
+  'filings.poll',
+  'filings.match',
   // m14
   'money.poll',
   'money.load',
@@ -106,6 +115,13 @@ export const JOB_POLICIES = {
   'reports.sla': 'stately',
   'ai.ledger-sync': 'stately',
   'replay.log': 'standard',
+  'suggestions.build': 'stately',
+  'affinity.decay': 'stately',
+  'ml.export': 'stately',
+  'models.poll': 'stately',
+  'partitions.ensure': 'stately',
+  'filings.poll': 'singleton',
+  'filings.match': 'singleton',
   'money.poll': 'singleton',
   'money.load': 'singleton',
   'record-reports.export': 'stately',
@@ -125,9 +141,14 @@ export const OpsAlertKindSchema = z.enum([
   'dump_stale',
   'connections_high',
   'db_size_high',
+  'db_logging_paused',
+  'partition_missing',
   'bundle_stale',
   'bundle_rejected',
   'bundle_held',
+  'bundle_blocked',
+  'filings_withdrawal_gate',
+  'model_rejected',
   'push_credentials',
   'cost_projection',
   'legal_hold_expiring',
@@ -190,6 +211,10 @@ export const GroupedPushTypeSchema = z.enum([
   'follow',
   'tag',
   'public_declaration',
+  'new_filing',
+  'new_registration',
+  'new_vote',
+  'new_money',
 ]);
 export type GroupedPushType = z.infer<typeof GroupedPushTypeSchema>;
 
@@ -218,6 +243,11 @@ export const DeadlineChangeSchema = z
 export type DeadlineChange = z.infer<typeof DeadlineChangeSchema>;
 export type DeadlineChangeField = DeadlineChange['field'];
 
+// A records body's key, as record-notices.send carries it.
+const RecordBodyKey = z.string().regex(/^[a-z0-9:_-]{1,80}$/);
+// A money scope: federal, or a state's two-letter code.
+const MoneyScope = z.string().regex(/^(federal|[A-Z]{2})$/);
+
 /** The events a `notify.event` job turns into notifications (D-432). */
 export const NotifyEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('like'), postId: Id, actorId: Id }).strict(),
@@ -232,6 +262,13 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
     })
     .strict(),
   z.object({ event: z.literal('post_live'), postId: Id }).strict(),
+  z
+    .object({ event: z.literal('new_candidacy'), candidacyId: Id, bundleId: Id.nullable() })
+    .strict(),
+  // A candidacy that is only committee_registered (D-945).
+  z
+    .object({ event: z.literal('new_registration'), candidacyId: Id, bundleId: Id.nullable() })
+    .strict(),
   z.object({ event: z.literal('public_declaration'), declarationId: Id }).strict(),
   z
     .object({
@@ -278,6 +315,10 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
         (alert.subjectType === 'record_report'),
       { message: 'a record report alert names a record report' },
     ),
+  // The roll calls a records load inserted for one body, read from the bundle's stats (D-945).
+  z.object({ event: z.literal('new_votes'), bundleId: Id, bodyKey: RecordBodyKey }).strict(),
+  // The people whose covered cycle total a money load changed in one scope (D-948).
+  z.object({ event: z.literal('new_money'), bundleId: Id, scope: MoneyScope }).strict(),
 ]);
 export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 
@@ -447,6 +488,14 @@ export const JOB_PAYLOADS = {
   'reports.sla': ReportsSlaPayloadSchema,
   'ai.ledger-sync': AiLedgerSyncPayloadSchema,
   'replay.log': ReplayLogPayloadSchema,
+  'suggestions.build': Empty,
+  'affinity.decay': Empty,
+  'ml.export': Empty,
+  'models.poll': Empty,
+  'partitions.ensure': Empty,
+  'filings.poll': Empty,
+  // approved: the bundle's load was approved by an admin, so the new-candidacy hold is skipped.
+  'filings.match': z.object({ bundleId: Id, approved: z.boolean() }).strict(),
   'money.poll': Empty,
   'money.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),
   'record-reports.export': Empty,

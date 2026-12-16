@@ -2822,3 +2822,29 @@ describe('loadBundle with government employment', () => {
     }
   });
 });
+
+describe('loadBundle and the body-level record count', () => {
+  async function recordActivityOf(slug: string): Promise<number | null> {
+    return only(
+      await query<{ record_activity: number | null }>(
+        sql`select record_activity from offices where slug = ${slug}`,
+      ),
+    ).record_activity;
+  }
+
+  it('an office row with no record_activity loads it as null and leaves changed_at alone', async () => {
+    const db = getTestDb();
+    const first = await loadFixture(db, input(0), { now: NOW });
+    expect(first.result.status).toBe('loaded');
+    expect(await recordActivityOf(officeSlug(1))).toBeNull();
+    // A count the bundle no longer carries is not kept: the column is loaded as stored.
+    await db.execute(sql`update offices set record_activity = 7 where slug = ${officeSlug(1)}`);
+    const { bundleId, result } = await loadFixture(db, input(1), { now: LATER });
+    expect(result.status).toBe('loaded');
+    expect(await recordActivityOf(officeSlug(1))).toBeNull();
+    const updates = (await changesOf(bundleId)).filter((change) => change.table_name === 'offices');
+    expect(updates).toHaveLength(1);
+    expect(updates[0]?.before).toMatchObject({ record_activity: 7 });
+    expect((await office(officeSlug(1))).changed_at).toBe(NOW.toISOString());
+  });
+});

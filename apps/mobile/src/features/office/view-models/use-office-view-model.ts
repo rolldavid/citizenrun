@@ -1,12 +1,21 @@
+import { useMapStyle } from '../data/use-map-style';
 import type { PublicDeclarationView } from '@citizenrun/shared';
 import { useMemo, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
-import { navigateTo, openExploreOnOffice, publicPageUrl, signInHref } from '@/lib/navigation';
+import { getI18n } from '@/lib/i18n';
+import {
+  navigateTo,
+  openExploreOnOffice,
+  publicPageUrl,
+  signInHref,
+  useFeedOriginReporter,
+} from '@/lib/navigation';
 import { useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
 import type { ItemMenu } from '@/lib/view-models/common.types';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
+import { runStateFor } from '@/lib/view-models/run-state';
 import { links } from '@/platform/links';
 
 import { useOfficePostPages } from '../data/office-posts';
@@ -18,7 +27,7 @@ import { useOfficeDeclarations } from '../data/use-office-declarations';
 import { useOfficeToggles } from '../data/use-office-toggles';
 import { useRunOffice } from '../data/use-run-office';
 
-import { buildOffice } from './office.build';
+import { buildOffice, officeActionEvent } from './office.build';
 import type { OfficeReadyData, OfficeViewModel } from './office.types';
 
 /** The page's own menu: Share alone; a declaration is reported from its row. */
@@ -51,7 +60,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
   // 'absent' and 'unknown' (before the session is read) both count as signed out here.
   const signedIn = useSessionPresence() === 'present';
   const toggles = useOfficeToggles();
-  const { run } = useRunOffice();
+  const { run, pendingOfficeId } = useRunOffice();
   const officeId = office.data?.id ?? null;
   const candidates = useOfficeCandidates(officeId, showAll);
   const declaredRunners = useOfficeDeclarations({
@@ -61,8 +70,12 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
   });
   const report = useFieldReport(officeId);
   const online = useIsOnline();
+  const mapStyle = useMapStyle(office.data?.outline != null && online);
+
   const postPages = useOfficePostPages(officeId);
   const { vm: shareMenu, open: openShareMenu } = useShareMenu();
+  // The feed item this page was opened from, if any: actions on the office report to it.
+  const feed = useFeedOriginReporter(`/office/${slug}`);
   const reportFlow = useReportFlow();
   const blockFlow = useBlockFlow();
 
@@ -95,9 +108,28 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
     return true;
   };
 
+  /** Reports the action to the feed item the page was opened from, when it turns the action on. */
+  const reportAction = (action: 'follow' | 'bookmark' | 'run'): void => {
+    if (detail === undefined) {
+      return;
+    }
+    const event = officeActionEvent(action, {
+      following: detail.viewer.following,
+      bookmarked: detail.viewer.bookmarked,
+      runState: runStateFor(detail, true).runState,
+    });
+    if (event !== null) {
+      feed.report(event);
+    }
+  };
+
   const callbacks = {
     onRun: () => {
       if (detail !== undefined) {
+        // A press that sends nothing (signed out, offline, or a Run already on its way) reports nothing.
+        if (signedIn && online && pendingOfficeId !== detail.id) {
+          reportAction('run');
+        }
         run(detail, { openPlan: true });
       }
     },
@@ -105,12 +137,14 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
       if (signInFirst() || detail === undefined) {
         return;
       }
+      reportAction('follow');
       toggles.setFollowing(detail.id, !detail.viewer.following);
     },
     onToggleBookmark: () => {
       if (signInFirst() || detail === undefined) {
         return;
       }
+      reportAction('bookmark');
       toggles.setBookmarked(detail.id, !detail.viewer.bookmarked);
     },
     onShowAll: () => {
@@ -139,17 +173,23 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
       if (detail === undefined || issues.data === undefined) {
         return null;
       }
-      // A link request (D-541): the share image is not fetched before milestone 6.
+      // The office's image with its page link (D-541); the menu reports the share to the feed item.
       const share = (): void => {
-        openShareMenu({
-          kind: 'link',
-          url: publicPageUrl(`/office/${detail.slug}`),
-          title: detail.title,
-        });
+        openShareMenu(
+          {
+            kind: 'office',
+            officeId: detail.id,
+            url: publicPageUrl(`/office/${detail.slug}`),
+            title: detail.title,
+            locale: getI18n().language,
+          },
+          { feedOrigin: feed.origin },
+        );
       };
       return {
         ...buildOffice({
           office: detail,
+          meta: mapStyle.data,
           issues: issues.data,
           signedIn,
           allCandidates: candidates.items,

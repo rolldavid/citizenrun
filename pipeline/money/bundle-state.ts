@@ -33,6 +33,9 @@ export const STATE_FILES = [
 ] as const satisfies readonly (keyof MoneyRows)[];
 export type StateFileName = (typeof STATE_FILES)[number];
 
+/** The state run's category breakdowns (D-946); an output written before them has none. */
+export const STATE_BREAKDOWNS_FILE = 'money_category_breakdowns';
+
 export const STATE_QUEUE_FILE = 'queue-state-links.json';
 export const STATE_REPORT_FILE = 'report-state.json';
 
@@ -47,6 +50,8 @@ export type StateInput = {
   readonly meta: StageMeta;
   readonly table: StateDonorTable;
   readonly rows: StateRows;
+  /** The state's `money_category_breakdowns` rows as objects; money_gate_16 parses them. */
+  readonly breakdowns: readonly Record<string, unknown>[];
   /** `queue-state-links.json` and `report-state.json` as the run wrote them. */
   readonly queue: Uint8Array;
   readonly report: Uint8Array;
@@ -75,8 +80,12 @@ export function builtTableSha(meta: StageMeta): string | null {
   return check === undefined ? null : (TABLE_SHA.exec(check.detail)?.[1] ?? null);
 }
 
-async function looseRows(ctx: RunContext, state: string, file: string): Promise<unknown[]> {
-  const out: unknown[] = [];
+async function looseRows(
+  ctx: RunContext,
+  state: string,
+  file: string,
+): Promise<Record<string, unknown>[]> {
+  const out: Record<string, unknown>[] = [];
   for await (const row of readStageRows(ctx.bucket, STATE_STAGE, state, file, LooseRowSchema)) {
     out.push(row);
   }
@@ -112,11 +121,15 @@ async function judge(ctx: RunContext, repoRoot: string, state: string): Promise<
     return { kind: 'left', reason: 'state_stale_table' };
   }
   const rows: Partial<Record<StateFileName, unknown[]>> = {};
+  let breakdowns: Record<string, unknown>[] = [];
   let queue: Uint8Array | null;
   let report: Uint8Array | null;
   try {
     for (const file of STATE_FILES) {
       rows[file] = await looseRows(ctx, state, file);
+    }
+    if (listed.has(STATE_BREAKDOWNS_FILE)) {
+      breakdowns = await looseRows(ctx, state, STATE_BREAKDOWNS_FILE);
     }
     queue = await ctx.bucket.getBytes(
       bucketKeys.stageOut(STATE_STAGE, state, stageFileObjectName(STATE_QUEUE_FILE)),
@@ -139,7 +152,7 @@ async function judge(ctx: RunContext, repoRoot: string, state: string): Promise<
   }
   return {
     kind: 'carried',
-    input: { state, meta, table, rows: rows as unknown as StateRows, queue, report },
+    input: { state, meta, table, rows: rows as unknown as StateRows, breakdowns, queue, report },
   };
 }
 

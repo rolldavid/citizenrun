@@ -43,7 +43,7 @@ const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
 /** Synthetic test media: 1600 by 2000, flat shapes only. */
 const PHOTO_FILE = resolve(MOBILE_DIR, 'e2e/fixtures/photo-1600x2000.jpg');
 const CAPTION = 'Fixture caption from the photo post journey.';
-/** How long a photo post may take from E-POST-01's answer to live (T:1266). */
+/** How long a photo post may take from E-POST-01's answer to live. */
 const LIVE_WITHIN_MS = 10_000;
 const LIVE_POLL_MS = 500;
 /** The post page's author row at expanded, whose second line ends with the post's age. */
@@ -52,6 +52,10 @@ const POST_AUTHOR = `[data-testid="${post.author}"]`;
 const SeedFactsSchema = z.object({ officeWithDeadline: z.string().min(1) });
 const OfficeSchema = z.object({ id: z.string().min(1), title: z.string().min(1) }).loose();
 const CreatedPostSchema = z.object({ id: z.string().min(1) }).loose();
+/** The office ids of an office search, in the order E-EXP-04 lists them. */
+const OfficeSearchSchema = z
+  .object({ items: z.array(z.object({ office: z.object({ id: z.string() }).loose() }).loose()) })
+  .loose();
 /** E-POST-01's body carries the id the app made for the post (D-239). */
 const CreatePostBodySchema = z.object({ id: z.string().min(1) }).loose();
 
@@ -171,8 +175,18 @@ test('a photo post goes live and shows on the profile', async ({
     await page.getByTestId(post.tagRow).click();
     await expect(page.getByTestId(post.tagSheet)).toBeVisible();
     await page.getByTestId(post.tagOfficeSearch.id('search')).fill(office.title);
-    // A result row's id names its kind; the office searched for by its whole title comes first.
-    await page.getByTestId(post.tagOfficeResult.id('office')).first().click();
+    // A result row's id names its kind. Several offices may share a title, so the row is the one
+    // at this office's place in the same search the picker asks (offices, ten at most).
+    const query = new URLSearchParams({ q: office.title, type: 'office', limit: '10' });
+    const found = await page.request.get(`${operationPath('search')}?${query.toString()}`, {
+      headers: await apiHeaders(page),
+    });
+    expect(found.ok(), 'GET /v1/search answers').toBe(true);
+    const place = OfficeSearchSchema.parse(await found.json()).items.findIndex(
+      (item) => item.office.id === office.id,
+    );
+    expect(place, 'the office is among the search results').toBeGreaterThanOrEqual(0);
+    await page.getByTestId(post.tagOfficeResult.id('office')).nth(place).click();
     const chosen = page.getByTestId(post.tagOfficeChosen.id(office.id));
     await expect(chosen).toBeVisible();
     await expect(chosen).toContainText(office.title);

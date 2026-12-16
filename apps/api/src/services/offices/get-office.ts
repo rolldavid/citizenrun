@@ -1,9 +1,15 @@
 import type { Db } from '@citizenrun/db';
-import { FieldMetaRowSchema, localDateTimeIn } from '@citizenrun/shared';
+import {
+  FieldMetaRowSchema,
+  holdersUpNext,
+  localDateTimeIn,
+  WIN_MONEY_HOLDERS,
+} from '@citizenrun/shared';
 import type {
   CandidacyView,
   ElectionView,
   OfficeDetail,
+  OfficeSummary,
   ResultView,
   UserIssue,
 } from '@citizenrun/shared';
@@ -22,6 +28,7 @@ import {
 } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
+import { personPositions } from '../people/positions.ts';
 import {
   countDeclaredRunners,
   DECLARED_RUNNERS_ON_OFFICE_PAGE,
@@ -33,6 +40,9 @@ import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 import { resolveOffice } from './resolve-office.ts';
+import { buildWinPathMoney } from './win-path-money.ts';
+import type { HolderUpNextRef } from './win-path-money.ts';
+import { buildWinPathRecord } from './win-path-record.ts';
 
 // E-OFF-01: the office page. The summary keys come from L-office-summary; the page's own reads run
 // in parallel, each on a pooled connection of its own. Nothing is written.
@@ -341,13 +351,80 @@ async function readCandidates(
   };
 }
 
-/** OfficeDetail of one office for a viewer (null when logged out); null when the office does not resolve. Also called by the public office page with a null viewer (D-165). */
+/** The current holders up next in L-holders-up-next order, at most WIN_MONEY_HOLDERS, as the win path builders take them. */
+export function winHoldersUpNext(
+  officeholders: readonly OfficeholderInput[],
+  office: Pick<OfficeSummary, 'seats' | 'bodySize'>,
+): HolderUpNextRef[] {
+  const byPerson = new Map(officeholders.map((holder) => [holder.person.id, holder]));
+  return holdersUpNext(
+    officeholders.map((holder) => ({
+      personId: holder.person.id,
+      since: holder.since,
+      // readOfficeholders reads current holders only.
+      until: null,
+      seatUpNext: holder.seatUpNext,
+      termLimited: holder.termLimited,
+      notRunning: holder.notRunning,
+      cashOnHandCents: holder.cashOnHandCents,
+      cashAsOf: holder.cashAsOf,
+      cashSourceUrl: holder.cashSourceUrl,
+    })),
+    office.seats,
+    office.bodySize,
+  )
+    .slice(0, WIN_MONEY_HOLDERS)
+    .flatMap((scoring) => {
+      const holder = byPerson.get(scoring.personId);
+      return holder === undefined
+        ? []
+        : [
+            {
+              personId: holder.person.id,
+              slug: holder.person.slug,
+              name: holder.person.name,
+              cashOnHandCents: holder.cashOnHandCents,
+              cashAsOf: holder.cashAsOf,
+            },
+          ];
+    });
+}
+
+/**
+ * The issues the record part reads (D-943): a personal viewer's issues, starred first, then
+ * issues.sort; otherwise (logged out, a viewer with no issues, a public page) the office's
+ * impactIssueId when there is one.
+ */
+export function winIssueIds(
+  summary: Pick<OfficeSummary, 'impactMode' | 'impactIssueId'>,
+  viewerIssues: ReadonlyArray<UserIssue & { sort: number }>,
+): string[] {
+  if (summary.impactMode === 'personal' && viewerIssues.length > 0) {
+    return [...viewerIssues]
+      .sort((a, b) => Number(b.starred) - Number(a.starred) || a.sort - b.sort)
+      .map((issue) => issue.issueId);
+  }
+  return summary.impactIssueId === null ? [] : [summary.impactIssueId];
+}
+
+/**
+ * OfficeDetail of one office for a viewer (null when logged out); null when the office does not
+ * resolve. The public office page calls it with a null viewer and `publicPage` true, which builds
+ * every part exactly as for a logged-out viewer (D-165, D-949).
+ */
 export async function loadOfficeDetail(
   deps: Deps,
-  input: { idOrSlug: string; viewerId: string | null; singleIssueId: string | null; now: Date },
+  input: {
+    idOrSlug: string;
+    viewerId: string | null;
+    singleIssueId: string | null;
+    now: Date;
+    publicPage?: boolean;
+  },
 ): Promise<OfficeDetail | null> {
   const { db } = deps;
   const { viewerId, now } = input;
+  const publicPage = input.publicPage ?? false;
   const office = await resolveOffice(db, input.idOrSlug);
   if (office === null) {
     return null;
@@ -359,6 +436,7 @@ export async function loadOfficeDetail(
     singleIssueId: input.singleIssueId,
     now,
     ctx,
+    publicPage,
   });
   const entry = summaries.get(office.id);
   if (entry === undefined) {
@@ -373,6 +451,44 @@ export async function loadOfficeDetail(
     readOfficeholders(db, { officeId, viewerId, now, ctx }),
     readCandidates(db, { officeId, today, viewerId, now, ctx }),
   ]);
+  const viewerIssuesRead = readViewerIssues(db, viewerId);
+  // Parts (c) and (d) of the win path: one call of each builder once the holders and issues are read.
+  const winParts = Promise.all([people, viewerIssuesRead]).then(async ([[holderList], issues]) => {
+    const holders = winHoldersUpNext(holderList.officeholders, summary);
+    return Promise.all([
+      buildWinPathMoney(deps, {
+        officeId,
+        state: summary.state,
+        officeTypeId: summary.officeTypeId,
+        level: summary.level,
+        holdersUpNext: holders,
+        publicPage,
+        now,
+      }),
+      buildWinPathRecord(deps, {
+        officeId,
+        holdersUpNext: holders,
+        viewerIssueIds: winIssueIds(summary, issues),
+        publicPage,
+        now,
+      }),
+    ]);
+  });
+  // Every person listed gets positions on the viewer's issues, in one batch (D-949 item 4).
+  const positionsRead = Promise.all([people, viewerIssuesRead]).then(
+    ([[holderList, candidateList], issues]) =>
+      personPositions(deps, {
+        people: [
+          ...holderList.officeholders.map((holder) => holder.person),
+          ...candidateList.candidates.map((candidacy) => candidacy.person),
+        ].map((person) => ({ personId: person.id, slug: person.slug })),
+        viewerIssueIds: winIssueIds(summary, issues),
+        fallbackIssueId: summary.impactIssueId,
+        mode: 'row',
+        publicPage,
+        now,
+      }),
+  );
   const [
     row,
     powers,
@@ -386,6 +502,8 @@ export async function loadOfficeDetail(
     electorContests,
     fundingPointer,
     financeReports,
+    [winMoney, winRecord],
+    positions,
   ] = await Promise.all([
     readDetailRow(db, officeId),
     readPowers(db, officeId),
@@ -403,7 +521,7 @@ export async function loadOfficeDetail(
       });
       return [holderList, candidateList, pointers] as const;
     }),
-    readViewerIssues(db, viewerId),
+    viewerIssuesRead,
     listDeclaredRunners(db, {
       officeId,
       viewerId,
@@ -421,6 +539,8 @@ export async function loadOfficeDetail(
         )
       : null,
     loadFinanceReports(db, { ids: [officeId], now, ctx }),
+    winParts,
+    positionsRead,
   ]);
   if (row === null) {
     return null;
@@ -460,10 +580,12 @@ export async function loadOfficeDetail(
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
       recordPointers,
+      positions,
       fundingPointer,
       declaredRunners: runners.items,
       declaredRunnersCount: runnersCount,
       financeReports: financeReports.get(officeId) ?? [],
+      win: { row: entry.row, money: winMoney, record: winRecord, today },
     },
     (column) => {
       ctx.log.warn('civic.field_meta_invalid', { column });

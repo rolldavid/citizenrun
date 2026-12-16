@@ -6,6 +6,7 @@ import { createRouter } from '../router.ts';
 import type { ApiEnv, RouteContext } from '../router.ts';
 import { shellHandler, webOnly } from '../web/catch-all.ts';
 import { registerDocumentRoutes } from '../web/documents/routes.ts';
+import { ogRoutes } from '../web/og.ts';
 import { robotsHandler } from '../web/robots.ts';
 import { staticFiles } from '../web/static.ts';
 import { registerUnsubscribeRoutes } from '../web/unsubscribe.ts';
@@ -14,6 +15,7 @@ import { registerCalendarRoutes } from './calendar/index.ts';
 import { registerCommentRoutes } from './comments/index.ts';
 import { registerDevRoutes } from './dev/index.ts';
 import { registerExploreRoutes } from './explore/index.ts';
+import { registerFeedRoutes } from './feed/index.ts';
 import { registerFormRoutes } from './forms/index.ts';
 import { registerFundingRoutes } from './funding/index.ts';
 import { registerGeoRoutes } from './geo/index.ts';
@@ -74,10 +76,14 @@ export function registerRoutes(
   registerUserRoutes(v1, deps, ctx);
   registerPostRoutes(v1, deps, ctx);
   registerCommentRoutes(v1, deps, ctx);
+  registerFeedRoutes(v1, deps, ctx);
   if (options.devMailbox) {
     registerDevRoutes(v1, deps, ctx);
   }
   app.route('/v1', v1);
+
+  // D-163 row 2: the share images, outside /v1 so no session is read.
+  app.route('/og', ogRoutes(deps));
 
   // D-163 row 4: the tile routes, the map file routes, then the /tiles and /map fallback, last in the row.
   registerTileRoutes(app, deps);

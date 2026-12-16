@@ -12,8 +12,10 @@ import {
   getTestDb,
   insertConsent,
   insertDeclaration,
+  insertFeedHide,
   insertOffice,
   insertUser,
+  insertUserAffinity,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { ExportFileSchema, resolveNotificationSettings } from '@citizenrun/shared';
@@ -226,6 +228,36 @@ describe('the export file', () => {
     ]);
   });
 
+  it('lists hidden items and feed weights', async () => {
+    const now = new FakeClock().now();
+    const media = await getTestBucket('media');
+    const kind = await insertEveryKind(getTestDb(), media, testKeys(), now);
+    // A second hide sorts after the first by its time, and the other user's hide is not listed.
+    const later = new Date(now.getTime() + 60_000);
+    const second = await insertFeedHide(getTestDb(), { userId: kind.user.id, createdAt: later });
+    await insertFeedHide(getTestDb(), { userId: kind.other.id, createdAt: now });
+    await insertUserAffinity(getTestDb(), {
+      userId: kind.user.id,
+      kind: 'card_type',
+      key: 'run_against',
+      weight: -0.25,
+    });
+
+    const file = await buildExportFile(getTestDb(), media, kind.user.id, now, NO_FEATURE_ROWS);
+
+    expect(file.feedHides).toEqual([
+      { itemKey: kind.feed.hiddenKey, createdAt: now.toISOString() },
+      { itemKey: second.itemKey, createdAt: later.toISOString() },
+    ]);
+    expect(file.affinities.map((affinity) => [affinity.kind, affinity.key])).toEqual([
+      ['card_type', 'run_against'],
+      ['issue', 'schools'],
+    ]);
+    expect(file.affinities[0]?.weight).toBeCloseTo(-0.25, 6);
+    expect(file.affinities[1]?.weight).toBeCloseTo(0.1, 6);
+    expect(ExportFileSchema.parse(file)).toEqual(file);
+  });
+
   it('lists bookmarks with the office slug', async () => {
     const now = new FakeClock().now();
     const media = await getTestBucket('media');
@@ -394,7 +426,7 @@ describe('the export file', () => {
     const plain = await buildExportFile(db, media, empty.id, now, NO_FEATURE_ROWS);
 
     const settings = file.account.notificationSettings;
-    expect(settings.items).toHaveLength(16);
+    expect(settings.items).toHaveLength(19);
     expect(settings.items.map((item) => item.type)).toEqual(
       defaults.items.map((item) => item.type),
     );

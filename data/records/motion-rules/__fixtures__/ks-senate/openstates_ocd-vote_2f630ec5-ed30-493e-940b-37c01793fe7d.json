@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-17 22:42:37.466802+00",
+      "2026-11-28 22:38:58.632514+00",
+      "{}",
+      "ocd-vote/2f630ec5-ed30-493e-940b-37c01793fe7d",
+      "",
+      "Challenge ruling of the chair",
+      "{passage}",
+      "2025-01-29",
+      "pass",
+      "ocd-bill/c7d05f50-42af-4c35-ad40-a02a3a0f614a",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year1/senate/legislative_days/day012_20250129/vote_records/vote_17_0866.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8648cab2-89da-4bf7-8faf-2bb868c30aa4",
+        "yes",
+        "31",
+        "ocd-vote/2f630ec5-ed30-493e-940b-37c01793fe7d"
+      ],
+      [
+        "97796559-28a1-4da6-8b60-2d68417bca3d",
+        "no",
+        "9",
+        "ocd-vote/2f630ec5-ed30-493e-940b-37c01793fe7d"
+      ],
+      [
+        "ce7f5d59-8fd5-44c9-b8b0-f651e01b61cc",
+        "absent",
+        "0",
+        "ocd-vote/2f630ec5-ed30-493e-940b-37c01793fe7d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-14 22:02:56.685467+00",
+      "2026-07-08 22:48:22.085533+00",
+      "{}",
+      "ocd-bill/c7d05f50-42af-4c35-ad40-a02a3a0f614a",
+      "SCR 1602",
+      "Encouraging the governor to fully cooperate with federal enforcement of immigration laws.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2025-01-14",
+      "2025-04-10",
+      "Enrolled and presented to Secretary of State on Friday, April 4, 2025",
+      "2025-03-20",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "95e1f022-c063-45c0-a847-121ecdd2d695",
+        "Enrolled",
+        "",
+        "ocd-bill/c7d05f50-42af-4c35-ad40-a02a3a0f614a",
+        "{}",
+        ""
+      ],
+      [
+        "b29668c3-a6dc-42d9-83eb-5f72b6fda6fd",
+        "{As Amended by Senate Committee of the Whole}",
+        "",
+        "ocd-bill/c7d05f50-42af-4c35-ad40-a02a3a0f614a",
+        "{}",
+        ""
+      ],
+      [
+        "bf54c516-99ec-42ae-9d79-9e40af95c33f",
+        "As Amended by Senate Committee",
+        "",
+        "ocd-bill/c7d05f50-42af-4c35-ad40-a02a3a0f614a",
+        "{}",
+        ""
+      ],
+      [
+        "69764783-6d17-4913-bc18-7f8be66506c9",
+        "As Introduced",
+        "",
+        "ocd-bill/c7d05f50-42af-4c35-ad40-a02a3a0f614a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

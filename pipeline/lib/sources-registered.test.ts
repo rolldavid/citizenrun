@@ -4,8 +4,14 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { isReadSource, loadSnapshotSources, loadSources, sourceHosts } from './data-files.ts';
-import { RECORD_HOST_CLASSES } from './fetch/hosts.ts';
+import {
+  isReadSource,
+  loadSnapshotSources,
+  loadSources,
+  sourceHostRules,
+  sourceHosts,
+} from './data-files.ts';
+import { RECORD_HOST_CLASSES, isForbiddenHost } from './fetch/hosts.ts';
 import { repoRoot } from './paths.ts';
 
 const DECLARATION = /export\s+const\s+SOURCE_IDS\s*=\s*\[([^\]]*)\]\s*as\s+const/g;
@@ -271,5 +277,185 @@ describe("Washington's lobbying datasets", () => {
         new RegExp(`Dropped at parse: [^.]*\\b${dropped}\\b`),
       );
     }
+  });
+});
+
+/** The local vote sources and the platforms that are never read (12b 1.8). */
+const LOCAL_VOTE_SOURCES = [
+  { id: 'socrata-vote-catalog', kind: 'dataset', fetchClass: 'api', cadence: 'monthly' },
+  { id: 'minutes-sites', kind: 'crawl_host', fetchClass: 'crawl', cadence: 'daily' },
+] as const;
+
+const FORBIDDEN_PLATFORM_SOURCES = [
+  { id: 'boarddocs', hosts: ['go.boarddocs.com', 'boarddocs.com'] },
+  { id: 'civicweb', hosts: ['civicweb.net'] },
+  { id: 'civicclerk-portal', hosts: ['www.civicclerk.com', 'portal.civicclerk.com'] },
+  { id: 'municode-meetings', hosts: ['municodemeetings.com', 'meetings.municode.com'] },
+] as const;
+
+/** The meeting platforms beyond Legistar whose terms allow reading, with a client host each serves. */
+const MEETING_PLATFORM_SOURCES = [
+  { id: 'primegov', fetchClass: 'api', clientHost: 'okc.primegov.com' },
+  { id: 'escribe', fetchClass: 'crawl', clientHost: 'pub-arcata.escribemeetings.com' },
+  { id: 'granicus-peak', fetchClass: 'crawl', clientHost: 'chanhassen.granicus.com' },
+] as const;
+
+describe('the local vote sources', () => {
+  it('each is registered and read, with its class, cadence and a schedule', async () => {
+    const sources = await loadSources();
+    for (const want of LOCAL_VOTE_SOURCES) {
+      const entry = sources.find((candidate) => candidate.id === want.id);
+      expect(entry, want.id).toBeDefined();
+      if (entry === undefined) {
+        continue;
+      }
+      expect(entry.kind, want.id).toBe(want.kind);
+      expect(isReadSource(entry), want.id).toBe(true);
+      expect(entry.fetch_class, want.id).toBe(want.fetchClass);
+      expect(entry.cadence, want.id).toBe(want.cadence);
+      expect(entry.schedule, want.id).toBeDefined();
+      expect(new URL(entry.url).protocol, want.id).toBe('https:');
+    }
+  });
+
+  it('the catalog is read from api.us.socrata.com with its terms and robots reading', async () => {
+    const sources = await loadSources();
+    const catalog = sources.find((entry) => entry.id === 'socrata-vote-catalog');
+    expect(catalog?.url).toBe('https://api.us.socrata.com/api/catalog/v1');
+    expect(catalog === undefined ? [] : sourceHosts(catalog)).toEqual(['api.us.socrata.com']);
+    expect(RECORD_HOST_CLASSES['api.us.socrata.com']).toBe('api');
+    expect(catalog?.terms_url).not.toBeNull();
+    expect(catalog?.terms_read_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(catalog?.robots_checked_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(catalog?.attribution).not.toBeNull();
+    // It finds sets and shows none of its own data.
+    expect(catalog?.credit).toBe(false);
+    // The ward and district searches keep their own row on the same host.
+    const wards = sources.find((entry) => entry.id === 'socrata-catalog');
+    expect(wards === undefined ? [] : sourceHosts(wards)).toEqual(['api.us.socrata.com']);
+  });
+
+  it('the minutes sites read each host under its own robots and terms', async () => {
+    const sources = await loadSources();
+    const minutes = sources.find((entry) => entry.id === 'minutes-sites');
+    expect(minutes?.basis).toContain('pipeline-state/records/minutes-index/');
+    expect(minutes?.notes ?? '').toMatch(
+      /^URL pattern: per unit, from the unit's validated website/,
+    );
+    expect(minutes?.hosts).toBeUndefined();
+  });
+
+  it('BoardDocs, CivicWeb, the CivicClerk portals and Municode Meetings are forbidden and never read', async () => {
+    const sources = await loadSources();
+    const rules = sourceHostRules(sources);
+    for (const want of FORBIDDEN_PLATFORM_SOURCES) {
+      const entry = sources.find((candidate) => candidate.id === want.id);
+      expect(entry?.forbidden, want.id).toBe(true);
+      expect(entry === undefined ? true : isReadSource(entry), want.id).toBe(false);
+      expect(entry?.fields, want.id).toBeUndefined();
+      expect(entry?.schedule, want.id).toBeUndefined();
+      expect(entry?.robots_checked_on, want.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(entry?.basis, want.id).toMatch(/^Never fetched\./);
+      expect(entry === undefined ? [] : sourceHosts(entry), want.id).toEqual(want.hosts);
+      for (const host of want.hosts) {
+        expect(rules.forbiddenHosts, host).toContain(host);
+      }
+    }
+  });
+
+  it('the CivicClerk API tenants keep their own entry, which no forbidden host covers', async () => {
+    const sources = await loadSources();
+    const civic = sources.find((entry) => entry.id === 'civicclerk-votes');
+    expect(civic?.forbidden).toBe(false);
+    expect(civic === undefined ? false : isReadSource(civic)).toBe(true);
+    const forbidden = sourceHostRules(sources).forbiddenHosts;
+    for (const host of civic === undefined ? [] : sourceHosts(civic)) {
+      expect(
+        forbidden.filter((listed) => host === listed || host.endsWith(`.${listed}`)),
+        host,
+      ).toEqual([]);
+    }
+  });
+});
+
+describe('the meeting platforms beyond Legistar', () => {
+  it('PrimeGov, eScribe and Granicus Peak are registered and read, with their terms and robots reading', async () => {
+    const sources = await loadSources();
+    for (const want of MEETING_PLATFORM_SOURCES) {
+      const entry = sources.find((candidate) => candidate.id === want.id);
+      expect(entry, want.id).toBeDefined();
+      if (entry === undefined) {
+        continue;
+      }
+      expect(entry.kind, want.id).toBe('dataset');
+      expect(entry.forbidden, want.id).toBe(false);
+      expect(isReadSource(entry), want.id).toBe(true);
+      expect(entry.fetch_class, want.id).toBe(want.fetchClass);
+      expect(entry.cadence, want.id).toBe('daily');
+      expect(entry.schedule, want.id).toBeDefined();
+      expect(entry.terms_url, want.id).not.toBeNull();
+      expect(entry.terms_read_on, want.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(entry.robots_checked_on, want.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(entry.attribution, want.id).not.toBeNull();
+      // No screen shows their records yet, so they are not credits.
+      expect(entry.credit, want.id).toBe(false);
+      expect(new URL(entry.url).hostname, want.id).toBe(want.clientHost);
+      expect(entry.notes ?? '', want.id).toMatch(/^URL pattern: per client, https:\/\//);
+    }
+  });
+
+  it('no forbidden host covers a client host of an allowed platform', async () => {
+    const sources = await loadSources();
+    const rules = sourceHostRules(sources);
+    for (const want of MEETING_PLATFORM_SOURCES) {
+      expect(isForbiddenHost(want.clientHost, rules), want.clientHost).toBe(false);
+    }
+  });
+
+  it('every Municode Meetings client host is refused, and the Municode library keeps its own entry', async () => {
+    const sources = await loadSources();
+    const rules = sourceHostRules(sources);
+    for (const host of [
+      'sheboygan-wi.municodemeetings.com',
+      'norman-ok.municodemeetings.com',
+      'meetings.municode.com',
+    ]) {
+      expect(isForbiddenHost(host, rules), host).toBe(true);
+    }
+    expect(isForbiddenHost('library.municode.com', rules)).toBe(false);
+    const library = sources.find((entry) => entry.id === 'us-library-municode-com');
+    expect(library?.forbidden).toBe(false);
+  });
+});
+
+describe('the donor category sources', () => {
+  it('each new source is registered with its terms, robots date and a publication cadence', async () => {
+    const sources = await loadSources();
+    for (const id of [
+      'census-naics-2022',
+      'census-naics-index-2022',
+      'fec-committee-types',
+      'fec-transaction-types',
+    ]) {
+      const entry = sources.find((candidate) => candidate.id === id);
+      expect(entry, id).toBeDefined();
+      expect(entry?.kind, id).toBe('dataset');
+      expect(entry?.fetch_class, id).toBe('dataset');
+      expect(entry?.cadence, id).toBe('on_publication');
+      expect(entry?.publication?.every_days, id).toBeGreaterThan(0);
+      expect(entry?.terms_url, id).toMatch(/^https:\/\//);
+      expect(entry?.terms_read_on, id).not.toBeNull();
+      expect(entry?.robots_checked_on, id).not.toBeNull();
+      expect(entry !== undefined && isReadSource(entry), id).toBe(true);
+    }
+  });
+
+  it('the FEC files the categories read carry the daily and on-publication cadences', async () => {
+    const sources = await loadSources();
+    const cadence = (id: string) => sources.find((entry) => entry.id === id)?.cadence;
+    expect(cadence('fec-indiv')).toBe('on_publication');
+    expect(sources.find((entry) => entry.id === 'fec-indiv')?.publication?.every_days).toBe(7);
+    expect(cadence('fec-raw')).toBe('daily');
+    expect(cadence('fec-rss')).toBe('daily');
   });
 });

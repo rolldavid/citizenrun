@@ -14,6 +14,19 @@ import type { LocalOutput } from './local.ts';
 import { localTagJobs } from './local.ts';
 import { readPeopleFacts } from './own-words-people.ts';
 import { reviewedPriorOffice } from './prior-office.ts';
+import { buildContext } from './build-testing.ts';
+import { buildMinutesBodies } from './build-minutes.ts';
+import { readMinutesOutput } from './minutes.ts';
+import { publishLocalPeople } from './__fixtures__/local/zz-local-stage.ts';
+import {
+  MINUTES_BODY,
+  MINUTES_NOW,
+  TAG_QUOTE,
+  minutesAudits,
+  writeMinutesBodies,
+  writeMinutesOutput,
+} from './__fixtures__/minutes-bundle/zz-minutes-bundle.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   CITY,
   cityBuildInputs,
@@ -294,5 +307,107 @@ describe('buildLocalBodies', () => {
     expect(out.rows.position_claims).toEqual([]);
     expect(out.checks.some((line) => line.name.startsWith('local_claim'))).toBe(false);
     expect(out.rows.record_bodies?.[0]?.stage).not.toBe('directed');
+  });
+});
+
+describe('buildMinutesBodies', () => {
+  /** A memory bucket with the fixture people, the minutes body and its output of two meetings. */
+  async function minutesWorld(opts: { readonly failed?: boolean } = {}) {
+    const bucket = createMemoryBucket();
+    const ctx = buildContext(bucket, { now: MINUTES_NOW });
+    await publishLocalPeople(bucket);
+    await writeMinutesBodies(bucket);
+    const rows = await writeMinutesOutput(ctx, { meetings: 2, ...opts });
+    return { ctx, rows, people: await readPeopleFacts(ctx) };
+  }
+
+  it("a minutes output older than 15 days turns the state's minutes bodies no_vote_data", async () => {
+    const { ctx, rows, people } = await minutesWorld();
+    for (const version of rows.versions) {
+      await putTagFindings(ctx.bucket, {
+        versionKey: version.source_key,
+        textSha256: version.text_sha256 ?? '',
+        tags: [{ issue: 'public-money', quote: TAG_QUOTE }],
+      });
+    }
+    const audits = new Map([['ZZ', minutesAudits('2025-12-10')]]);
+    const fresh = await buildMinutesBodies(ctx, 'ZZ', { people, minutesAudits: audits });
+    expect(fresh.output).toBe('read');
+    expect(fresh.rows.record_bodies?.[0]).toMatchObject({
+      source_key: MINUTES_BODY,
+      coverage: 'votes',
+      stage: 'listed',
+    });
+    expect(fresh.rows.roll_calls?.length).toBe(2);
+    for (const rollCall of fresh.rows.roll_calls ?? []) {
+      expect(rollCall).toMatchObject({ read_from: 'minutes' });
+      expect(rollCall.source_quote?.length).toBeGreaterThanOrEqual(20);
+    }
+    // Within the 15 days the same output is read; a day past them it is not.
+    // The age counts from the output's own finish time.
+    const output = await readMinutesOutput(ctx, 'ZZ');
+    if (output === null) throw new Error('no minutes output');
+    const finished = Date.parse(output.finishedAt);
+    const within = new Date(finished + (LOCAL_OUTPUT_MAX_AGE_DAYS - 1) * 86_400_000);
+    const kept = await buildMinutesBodies(
+      { ...ctx, now: within, today: within.toISOString().slice(0, 10) },
+      'ZZ',
+      { people, minutesAudits: audits },
+    );
+    expect(kept.output).toBe('read');
+    const later = new Date(finished + (LOCAL_OUTPUT_MAX_AGE_DAYS + 1) * 86_400_000);
+    const stale = await buildMinutesBodies(
+      { ...ctx, now: later, today: later.toISOString().slice(0, 10) },
+      'ZZ',
+      { people, minutesAudits: audits },
+    );
+    expect(stale.output).toBe('stale');
+    expect(stale.rows.record_bodies?.[0]).toMatchObject({
+      source_key: MINUTES_BODY,
+      coverage: 'no_vote_data',
+      coverage_reason: 'stale_output',
+      stage: 'off',
+    });
+    for (const name of ['roll_calls', 'member_votes', 'measures', 'measure_labels'] as const) {
+      expect(stale.rows[name], name).toEqual([]);
+    }
+    expect(stale.checks.find((line) => line.name === `recall:${MINUTES_BODY}`)?.detail).toBe(
+      'stage=off; reason=coverage',
+    );
+  });
+
+  it('a failed minutes body is no_vote_data adapter_failed, and a body with no tag sends no roll call', async () => {
+    const failed = await minutesWorld({ failed: true });
+    const out = await buildMinutesBodies(failed.ctx, 'ZZ', {
+      people: failed.people,
+      minutesAudits: new Map(),
+    });
+    expect(out.rows.record_bodies?.[0]).toMatchObject({
+      coverage: 'no_vote_data',
+      coverage_reason: 'adapter_failed',
+      stage: 'off',
+    });
+    expect(out.rows.roll_calls).toEqual([]);
+    const untagged = await minutesWorld();
+    const quiet = await buildMinutesBodies(untagged.ctx, 'ZZ', {
+      people: untagged.people,
+      minutesAudits: new Map(),
+    });
+    expect(quiet.rows.record_bodies?.[0]).toMatchObject({ coverage: 'votes', stage: 'off' });
+    expect(quiet.rows.roll_calls).toEqual([]);
+    // Each selected item's tag document is queued for tag_only.
+    expect(quiet.tagJobs.map((entry) => entry.body)).toEqual([MINUTES_BODY, MINUTES_BODY]);
+    expect(quiet.checks.find((line) => line.name === `motion_rules:${MINUTES_BODY}`)?.detail).toBe(
+      'stage=off; reason=minutes_audit',
+    );
+    // A scope with no minutes bodies file has none.
+    expect(
+      (
+        await buildMinutesBodies(untagged.ctx, 'MI', {
+          people: untagged.people,
+          minutesAudits: new Map(),
+        })
+      ).bodies,
+    ).toEqual([]);
   });
 });

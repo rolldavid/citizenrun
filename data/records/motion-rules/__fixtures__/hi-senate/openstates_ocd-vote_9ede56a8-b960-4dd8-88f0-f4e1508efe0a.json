@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-28 07:00:17.561549+00",
+      "2026-11-30 06:58:27.6121+00",
+      "{}",
+      "ocd-vote/9ede56a8-b960-4dd8-88f0-f4e1508efe0a",
+      "",
+      "Report Adopted; Passed Third Reading.",
+      "{passage}",
+      "2026-03-10",
+      "pass",
+      "ocd-bill/e83c4b29-a3d8-4433-a118-1bccec8685f9",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "0",
+      "34#SB2667#2026-03-10#Report Adopted; Passed Third Reading. Ayes, 22; Aye(s) with reservations: none.  Noes, 3 (Senator(s) Awa, DeCorte, Fevella).  Excused, 0 (none).  Transmitted to House."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "08b2e2f1-9ae6-4af0-a0b4-9296e0f27cae",
+        "yes",
+        "22",
+        "ocd-vote/9ede56a8-b960-4dd8-88f0-f4e1508efe0a"
+      ],
+      [
+        "616776a7-ddbc-47c1-bd28-660c959a3f17",
+        "no",
+        "3",
+        "ocd-vote/9ede56a8-b960-4dd8-88f0-f4e1508efe0a"
+      ],
+      [
+        "803cae64-d4cb-4b2f-9c4d-b89741435c53",
+        "not voting",
+        "0",
+        "ocd-vote/9ede56a8-b960-4dd8-88f0-f4e1508efe0a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-23 22:12:40.912675+00",
+      "2026-10-31 06:08:00.597338+00",
+      "{\"current_referral\": \"TRN, JHA\"}",
+      "ocd-bill/e83c4b29-a3d8-4433-a118-1bccec8685f9",
+      "SB 2667",
+      "RELATING TO TRANSPORTATION.",
+      "{bill}",
+      "{\"Oversized Commercial Vehicles\",Penalties,Restrictions,Towing,\"Traffic Code\"}",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-23",
+      "2026-05-27",
+      "Act 044, 05/27/2026 (Gov. Msg. No. 1144).",
+      "2026-05-06",
+      "[{\"url\": \"https://capitol.hawaii.gov/sessions/session2026/bills/GM1144_.PDF\", \"expires\": null, \"citation\": \"44\", \"effective\": null, \"publication\": \"Hawaii 2026 Acts\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "bdf33790-e1d5-4206-bfd8-810a822eba3d",
+        "SB2667_HD2",
+        "",
+        "ocd-bill/e83c4b29-a3d8-4433-a118-1bccec8685f9",
+        "{}",
+        ""
+      ],
+      [
+        "96fffd67-ea91-46da-86bb-db583bf23ed4",
+        "SB2667_CD1",
+        "",
+        "ocd-bill/e83c4b29-a3d8-4433-a118-1bccec8685f9",
+        "{}",
+        ""
+      ],
+      [
+        "a943b70a-26db-4ff6-b12b-3061238b359a",
+        "SB2667_SD1",
+        "",
+        "ocd-bill/e83c4b29-a3d8-4433-a118-1bccec8685f9",
+        "{}",
+        ""
+      ],
+      [
+        "26b65731-3d6a-488a-8762-671bd8a85334",
+        "SB2667_HD1",
+        "",
+        "ocd-bill/e83c4b29-a3d8-4433-a118-1bccec8685f9",
+        "{}",
+        ""
+      ],
+      [
+        "41e14f5b-829b-42c9-87d1-5e71362fc37e",
+        "SB2667",
+        "",
+        "ocd-bill/e83c4b29-a3d8-4433-a118-1bccec8685f9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -448,6 +448,8 @@ export const blur = {
 
 /** Named opacities. Outside these and the gradient, glow and shadow tokens, nothing is drawn at partial opacity. */
 export const opacity = {
+  // Outside the selected district on an embedded map.
+  mapVeil: 0.6,
   mapDim: 0.4, // districts other than the selected one
   skeletonLow: 0.55, // the low point of the loading pulse
   pulseLow: 0.25, // the low point of the map deadline pulse
@@ -645,6 +647,8 @@ export const gesture = {
  * number is a token.
  */
 export const mapStyle = {
+  // Width divided by height for a district preview.
+  districtMapAspect: 2,
   districtLine: 1.5,
   levelLine: 1.5,
   noDataLine: 1,

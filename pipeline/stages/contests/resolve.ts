@@ -45,7 +45,11 @@ export type PlacedContest = {
 /** The seat label forms a rule may read (PIPE-contest-inventory step 4). */
 const LABEL_NUMBER = /^\d{1,3}$/;
 const LABEL_WORD = /^(WARD|DISTRICT|POSITION|SEAT|ZONE|AREA)\s+[0-9A-Z]{1,4}$/;
-/** The kind words a seat label may start with; a template district label is compared without it. */
+/**
+ * The kind words a seat label may start with; a template district label is compared without it.
+ * `precinct` is read only from a template label: a Texas commissioners court seat stands on
+ * `parent_fallback:<county>:precinct-<n>`, and its contest's label is the number.
+ */
 const SEAT_WORDS: ReadonlySet<string> = new Set([
   'ward',
   'district',
@@ -53,6 +57,7 @@ const SEAT_WORDS: ReadonlySet<string> = new Set([
   'seat',
   'zone',
   'area',
+  'precinct',
 ]);
 const INVENTORY_KINDS: ReadonlySet<string> = new Set([
   'county',
@@ -358,14 +363,20 @@ function officeLabel(office: InventoryOfficeRef): string {
   return titled?.[1] === undefined ? 'all' : kebab(titled[1]);
 }
 
+/** The placing rule's office title, and whether a template office must carry it (`match_title`). */
+export type RuleTitle = { readonly text: string; readonly required: boolean };
+
 /**
  * The office slug an inventory key resolves to in a state's offices: the stage 4 office made for
  * the key (identity contest:<key>), else the one template office of the same unit, type and seat
- * label (its district's label, or its title's label part); null when there is none or several.
+ * label (its district's label, or its title's label part). When several share them (a township's
+ * clerk and treasurer, both township officers), or when the rule requires it, only an office whose
+ * title ends with the placing rule's `title` (`Clerk`) counts; null when there is none or several.
  */
 export function inventoryOfficeSlug(
   key: string,
   offices: readonly InventoryOfficeRef[],
+  ruleTitle: RuleTitle | null = null,
 ): string | null {
   const own = offices.find((office) => office.identity === `contest:${key}`);
   if (own !== undefined) return own.slug;
@@ -381,7 +392,16 @@ export function inventoryOfficeSlug(
       seatToken(officeLabel(office)) === seat,
   );
   const [only] = matches;
-  return only !== undefined && matches.length === 1 ? only.slug : null;
+  if (only !== undefined && matches.length === 1 && ruleTitle?.required !== true) return only.slug;
+  if (ruleTitle === null || matches.length === 0) return null;
+  const wanted = foldTokens(ruleTitle.text);
+  if (wanted.length === 0) return null;
+  const titled = matches.filter((office) => {
+    const tokens = foldTokens(office.title ?? '');
+    return tokens.length >= wanted.length && endsWithTokens(tokens, wanted);
+  });
+  const [one] = titled;
+  return one !== undefined && titled.length === 1 ? one.slug : null;
 }
 
 /** A contest of a results source to its inventory key and office slug, or why it has none. */
@@ -399,6 +419,9 @@ export function resolveInventoryContest<G extends PlaceableGroup>(
   | { readonly reason: 'no_office' } {
   const placed = placeGroup(group, ctx.rules, ctx.units, ctx.state);
   if ('reason' in placed) return placed;
-  const officeSlug = inventoryOfficeSlug(placed.key, ctx.offices);
+  const officeSlug = inventoryOfficeSlug(placed.key, ctx.offices, {
+    text: placed.rule.title,
+    required: placed.rule.match_title === true,
+  });
   return officeSlug === null ? { reason: 'no_office' } : { officeSlug, key: placed.key };
 }

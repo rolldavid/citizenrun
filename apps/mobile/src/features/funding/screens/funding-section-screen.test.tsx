@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import type { JSX } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { reportFlowStates } from '@/features/record';
+import { reportFlowStates } from '@/features/record/fixtures';
 import type { RecordReportFlow, ReportSheetTarget } from '@/features/record';
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';

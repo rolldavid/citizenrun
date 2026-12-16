@@ -1,5 +1,11 @@
 import type { Db } from '@citizenrun/db';
-import { insertMoneyScope, insertStateLobbyingRow } from '@citizenrun/db/testing';
+import {
+  FIXTURE_BREAKDOWN_URL,
+  insertDonorCategory,
+  insertMoneyCategoryBreakdown,
+  insertMoneyScope,
+  insertStateLobbyingRow,
+} from '@citizenrun/db/testing';
 import { PersonMoneySchema, StateLobbyingLineSchema } from '@citizenrun/shared';
 import { findForbiddenKeys } from '@citizenrun/shared/record';
 import type { StateLobbyingLine } from '@citizenrun/shared';
@@ -214,5 +220,129 @@ describe("a person's state lobbying lines", () => {
     for (const line of logged) {
       expect(line.raw).not.toContain('elsewhere.example.org');
     }
+  });
+});
+
+describe("a period's sources", () => {
+  const CAMPAIGN = {
+    fecId: 'C99040001',
+    name: 'FIXTURE SOURCES FOR CONGRESS',
+    candidateId: 'H9ZZ04001',
+    group: 'house',
+  };
+
+  async function moneyOf(personId: string) {
+    return PersonMoneySchema.parse(
+      await okBody(await testApp.request.get(`/v1/people/${personId}/money`)),
+    );
+  }
+
+  it('a period carries sources under the same visibility', async () => {
+    const db = testApp.deps.db;
+    const industry = await insertDonorCategory(db, { code: 'naics-11', sort: 10 });
+    const group = await insertDonorCategory(db, {
+      code: 'ig-labor',
+      kind: 'interest_group',
+      sort: 20,
+    });
+    const funded = await insertFundedPerson(db, {
+      name: 'Fixture Sources',
+      slug: 'fixture-sources',
+      campaign: CAMPAIGN,
+    });
+    const person = { id: funded.person.id, sourceKey: funded.person.sourceKey };
+    await insertMoneyCategoryBreakdown(db, { person });
+    await insertMoneyCategoryBreakdown(db, {
+      person,
+      givers: 'committees',
+      baseCents: 4_000,
+      lines: [
+        { code: 'naics-11', cents: 1_000 },
+        { code: 'ig-labor', cents: 3_000 },
+      ],
+      smallerCents: null,
+      notClassifiedCents: 0,
+      agreement: 'agrees',
+      secondSourceCents: 4_010,
+    });
+    await insertMoneyCategoryBreakdown(db, { person, cycle: 2024 });
+    await insertMoneyCategoryBreakdown(db, { person, scope: STATE });
+
+    // Funding off: nothing is sent.
+    await expectEnvelope(await testApp.request.get(`/v1/people/${person.id}/money`), 'not_found');
+
+    await turnFundingOn(testApp);
+    const money = await moneyOf(person.id);
+    expect(money.periods.map((p) => p.cycle)).toEqual([2026]);
+    expect(money.periods[0]?.sources).toEqual({
+      individuals: {
+        givers: 'individuals',
+        baseCents: 1_250,
+        lines: [
+          { code: 'naics-11', kind: 'industry', name: industry.name, cents: 900, shareBp: 7200 },
+        ],
+        smallerCents: 350,
+        smallerIncludesNotClassified: false,
+        notClassifiedCents: 0,
+        classifiedShareBp: 10_000,
+        agreement: 'no_second_source',
+        secondSourceCents: null,
+      },
+      individualsWithheld: null,
+      committees: {
+        givers: 'committees',
+        baseCents: 4_000,
+        lines: [
+          { code: 'naics-11', kind: 'industry', name: industry.name, cents: 1_000, shareBp: 2500 },
+          {
+            code: 'ig-labor',
+            kind: 'interest_group',
+            name: group.name,
+            cents: 3_000,
+            shareBp: 7500,
+          },
+        ],
+        smallerCents: null,
+        smallerIncludesNotClassified: false,
+        notClassifiedCents: 0,
+        classifiedShareBp: 10_000,
+        agreement: 'agrees',
+        secondSourceCents: 4_010,
+      },
+      schemeVersion: 'fixture-1',
+      sourceUrl: FIXTURE_BREAKDOWN_URL,
+      checkedAt: expect.stringMatching(/Z$/) as unknown,
+    });
+    expect(findForbiddenKeys(money)).toEqual([]);
+  });
+
+  it('a period with no breakdown sends null, and a withheld one sends no amount', async () => {
+    const db = testApp.deps.db;
+    await insertDonorCategory(db, { code: 'naics-11', sort: 10 });
+    await turnFundingOn(testApp);
+    const plain = await insertFundedPerson(db, {
+      name: 'Fixture Plain',
+      slug: 'fixture-plain',
+      campaign: CAMPAIGN,
+    });
+    expect((await moneyOf(plain.person.id)).periods[0]?.sources).toBeNull();
+
+    const few = await insertFundedPerson(db, {
+      name: 'Fixture Few',
+      slug: 'fixture-few',
+      campaign: { ...CAMPAIGN, fecId: 'C99040002', candidateId: 'H9ZZ04002' },
+    });
+    await insertMoneyCategoryBreakdown(db, {
+      person: { id: few.person.id, sourceKey: few.person.sourceKey },
+      withheld: 'few_contributors',
+      baseCents: null,
+      lines: [],
+      smallerCents: null,
+      notClassifiedCents: null,
+    });
+    const sources = (await moneyOf(few.person.id)).periods[0]?.sources;
+    expect(sources?.individuals).toBeNull();
+    expect(sources?.individualsWithheld).toBe('few_contributors');
+    expect(sources?.committees).toBeNull();
   });
 });

@@ -749,11 +749,12 @@ describe('ActivityScreenView', () => {
       draw(fixtures.activityLongText, COMPACT, { textScale });
       const all = rows();
       expect(all).toHaveLength(2);
-      // Each row's sentence is cut at three lines; the one other limit is the app bar's title.
+      // At the default size each row's sentence is cut at three lines; with larger text it is
+      // drawn whole (06a section 9 rule 6). The one other limit is the app bar's title.
       const limits = texts.props
         .map((props) => props['numberOfLines'])
         .filter((lines) => lines !== undefined);
-      expect(limits).toEqual([1, 3, 3]);
+      expect(limits).toEqual(textScale === 1 ? [1, 3, 3] : [1]);
       for (const sentence of texts.props.filter((props) => props['numberOfLines'] === 3)) {
         expect(sentence['style']).not.toHaveProperty('height');
         expect(sentence['style']).not.toHaveProperty('maxHeight');

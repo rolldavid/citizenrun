@@ -2,25 +2,56 @@ import { createHash } from 'node:crypto';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { color, issue } from '@citizenrun/shared';
+import { assertNever, BRAND, color, issue } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { createElement, Fragment } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import sharp from 'sharp';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { DEADLINE_FIXTURES } from '../__fixtures__/deadline.fixtures.ts';
+import { HEADLINE_FIXTURES } from '../__fixtures__/headline.fixtures.ts';
 import {
+  FEED_RUN_AGAINST_FIXTURES,
   FIXTURE_CTX,
   NO_PHOTO_OPTIONS,
   RUN_AGAINST_FIXTURES,
 } from '../__fixtures__/office.fixtures.ts';
+import { POSTER_FIXTURES } from '../__fixtures__/poster.fixtures.ts';
+import { SHARE_FIXTURES } from '../__fixtures__/share.fixtures.ts';
+import { KIND_THUMBNAIL_FIXTURES } from '../__fixtures__/thumbnail.fixtures.ts';
 import { canvasColorsFrom } from '../colors.ts';
-import type { CanvasColors } from '../colors.ts';
+import type { CanvasColors, CardTheme } from '../colors.ts';
+import type { CanvasPage } from '../feed.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
+import { buildConfirmDistrictsModel } from '../model/confirm-districts.ts';
+import { buildDeadlineModel } from '../model/deadline.ts';
+import type { HeadlineModel } from '../model/headline-parts.ts';
+import { buildSpotlightTitleModel } from '../model/issue-spotlight.ts';
+import { buildStoryModel } from '../model/nationwide-story.ts';
+import { buildNewFilingModel } from '../model/new-filing.ts';
+import { buildPaidTitleModel } from '../model/paid-offices.ts';
+import { buildResultsModel } from '../model/results.ts';
 import { altText, buildRunAgainstModel } from '../model/run-against.ts';
+import { buildSetLocationModel } from '../model/set-location.ts';
+import { buildShareModel } from '../model/share.ts';
+import { buildSleeperModel } from '../model/sleeper-win.ts';
+import type { ThumbModel } from '../model/thumbnail.ts';
+import {
+  buildDeadlineThumb,
+  buildPosterThumb,
+  buildStatementThumb,
+  buildStoryThumb,
+  buildTitleThumb,
+} from '../model/thumbnail-kinds.ts';
 import { fontAttrs, Text } from '../primitives/dom.ts';
 import { CardCanvas } from '../templates/card-canvas.tsx';
+import { DeadlineCanvas } from '../templates/deadline.tsx';
+import { HeadlineCanvas } from '../templates/headline.tsx';
 import { HelloCard } from '../templates/hello-card.tsx';
+import { PosterCanvas } from '../templates/poster.tsx';
+import { ShareCanvas } from '../templates/share.tsx';
+import { KindThumbnailCanvas } from '../templates/thumbnail-kinds.tsx';
 import {
   assertFontFiles,
   CardMarkupError,
@@ -28,6 +59,7 @@ import {
   renderCardPng,
 } from './render-png.ts';
 import {
+  CARD_COLORS,
   cardT,
   FONT_DIR,
   goldenBytes,
@@ -197,6 +229,187 @@ afterEach(() => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+/** A canvas of the feed, poster, deadline, headline, thumbnail or share templates, as its golden test builds and draws it, under its golden name. */
+type FeedShareFixture = {
+  /** The template, or for a thumbnail the kind it stands for. */
+  template: string;
+  name: string;
+  themes: readonly CardTheme[];
+  size: { width: number; height: number };
+  element: (colors: CanvasColors) => ReactElement;
+};
+
+const BOTH_THEMES: readonly CardTheme[] = ['light', 'dark'];
+const CARD_SIZE = { width: 540, height: 675 };
+const SHARE_SIZE = { width: 1080, height: 1350 };
+const GOLDEN_DIR = join(import.meta.dirname, '../__golden__');
+
+// The two catalogs the feed and share fixtures are drawn with, loaded before any case.
+let feedEn: TFunction | undefined;
+let feedPseudo: TFunction | undefined;
+
+beforeAll(async () => {
+  feedEn = await cardT('en');
+  feedPseudo = await cardT('pseudo');
+});
+
+function feedT(locale: 'en' | 'pseudo'): TFunction {
+  const t = locale === 'en' ? feedEn : feedPseudo;
+  if (t === undefined) {
+    throw new Error('the catalog is not loaded');
+  }
+  return t;
+}
+
+function drawn<T>(value: T | null, name: string): T {
+  if (value === null) {
+    throw new Error(`${name} has no canvas`);
+  }
+  return value;
+}
+
+function namesOf<K extends string>(record: Readonly<Record<K, unknown>>): K[] {
+  return Object.keys(record) as K[]; // the keys of a fixture record are its own names
+}
+
+function headlineModel(name: keyof typeof HEADLINE_FIXTURES): HeadlineModel | null {
+  const F = HEADLINE_FIXTURES;
+  const t = feedT('en');
+  switch (name) {
+    case 'spotlightTitle':
+      return buildSpotlightTitleModel(F[name], t, FIXTURE_CTX);
+    case 'paidTitle':
+      return buildPaidTitleModel(F[name], t, FIXTURE_CTX);
+    case 'newFiling':
+    case 'newFilingLongOffice':
+      return buildNewFilingModel(F[name], t, FIXTURE_CTX);
+    case 'story':
+    case 'storyWithFacts':
+      return buildStoryModel(F[name], t, FIXTURE_CTX);
+    case 'setLocation':
+      return buildSetLocationModel(t);
+    case 'confirmDistricts':
+      return buildConfirmDistrictsModel(t);
+    default:
+      return assertNever(name);
+  }
+}
+
+function kindThumbModel(name: keyof typeof KIND_THUMBNAIL_FIXTURES): ThumbModel | null {
+  const K = KIND_THUMBNAIL_FIXTURES;
+  const t = feedT('en');
+  switch (name) {
+    case 'poster':
+      return buildPosterThumb(K.poster, t, FIXTURE_CTX);
+    case 'deadline':
+      return buildDeadlineThumb(K.deadline, t, FIXTURE_CTX);
+    case 'titlePage':
+      return buildTitleThumb(K.titlePage, t, FIXTURE_CTX);
+    case 'statement':
+      return buildStatementThumb(K.statement, t, FIXTURE_CTX);
+    case 'storyStatement':
+      return buildStoryThumb(K.storyStatement, t, FIXTURE_CTX);
+    default:
+      return assertNever(name);
+  }
+}
+
+/** Every feed and share fixture: its models are built when it is drawn, once the catalogs are loaded. */
+const FEED_AND_SHARE_FIXTURES: readonly FeedShareFixture[] = [
+  ...namesOf(FEED_RUN_AGAINST_FIXTURES).map((name): FeedShareFixture => {
+    const fixture = FEED_RUN_AGAINST_FIXTURES[name];
+    return {
+      template: 'run-against',
+      name: `run-against.${name}`,
+      themes: BOTH_THEMES,
+      size: CARD_SIZE,
+      element: (colors) => {
+        const t = feedT(fixture.drawLocale);
+        const page: CanvasPage = {
+          key: fixture.data.office.id,
+          officeId: fixture.data.office.id,
+          template: 'run_against',
+          model: buildRunAgainstModel(fixture.data, t, FIXTURE_CTX, {
+            stickerAllowed: fixture.stickerAllowed,
+            photoHrefFor: fixture.photo ? photoDataUri : () => null,
+          }),
+          alt: altText(fixture.data, t, FIXTURE_CTX),
+        };
+        return createElement(CardCanvas, { page, colors, width: CARD_SIZE.width });
+      },
+    };
+  }),
+  ...namesOf(POSTER_FIXTURES).map((name): FeedShareFixture => {
+    const fixture = POSTER_FIXTURES[name];
+    return {
+      template: 'poster',
+      name: `poster.${name}`,
+      themes: BOTH_THEMES,
+      size: CARD_SIZE,
+      element: (colors) => {
+        const model =
+          fixture.kind === 'sleeper_win'
+            ? buildSleeperModel(fixture.data, feedT('en'), FIXTURE_CTX)
+            : buildResultsModel(fixture.data, feedT('en'), FIXTURE_CTX);
+        return createElement(PosterCanvas, { model, colors, width: CARD_SIZE.width });
+      },
+    };
+  }),
+  ...namesOf(DEADLINE_FIXTURES).map((name): FeedShareFixture => ({
+    template: 'deadline',
+    name: `deadline.${name}`,
+    themes: BOTH_THEMES,
+    size: CARD_SIZE,
+    element: (colors) =>
+      createElement(DeadlineCanvas, {
+        model: drawn(buildDeadlineModel(DEADLINE_FIXTURES[name], feedT('en'), FIXTURE_CTX), name),
+        colors,
+        width: CARD_SIZE.width,
+      }),
+  })),
+  ...namesOf(HEADLINE_FIXTURES).map((name): FeedShareFixture => ({
+    template: 'headline',
+    name: `headline.${name}`,
+    themes: BOTH_THEMES,
+    size: CARD_SIZE,
+    element: (colors) =>
+      createElement(HeadlineCanvas, {
+        model: drawn(headlineModel(name), name),
+        colors,
+        width: CARD_SIZE.width,
+      }),
+  })),
+  ...namesOf(KIND_THUMBNAIL_FIXTURES).map((name): FeedShareFixture => ({
+    template: `thumbnail.${name}`,
+    name: `thumbnail.${name}`,
+    themes: BOTH_THEMES,
+    size: CARD_SIZE,
+    element: (colors) =>
+      createElement(KindThumbnailCanvas, {
+        model: drawn(kindThumbModel(name), name),
+        colors,
+        width: CARD_SIZE.width,
+      }),
+  })),
+  ...namesOf(SHARE_FIXTURES).map((name): FeedShareFixture => ({
+    template: 'share',
+    name: `share.${name}`,
+    // The short-link fixture is drawn in the light theme only, as its golden is.
+    themes: name === 'share' ? BOTH_THEMES : ['light'],
+    size: SHARE_SIZE,
+    element: (colors) =>
+      createElement(ShareCanvas, {
+        model: buildShareModel(SHARE_FIXTURES[name].data, feedT('en'), FIXTURE_CTX, {
+          photoDataUri: null,
+          link: SHARE_FIXTURES[name].link,
+          brand: { displayName: BRAND.displayName, slug: BRAND.slug },
+        }),
+        colors,
+        width: SHARE_SIZE.width,
+      }),
+  })),
+];
 
 describe('renderCardPng', () => {
   it('fonts are the committed files', () => {
@@ -559,6 +772,12 @@ describe('plain canvas markup', () => {
         spike: false,
       }),
     ),
+    ...FEED_AND_SHARE_FIXTURES.map((fixture): CardFixture => ({
+      name: fixture.name,
+      markup: () => renderToStaticMarkup(fixture.element(LIGHT)),
+      colors: LIGHT,
+      spike: false,
+    })),
   ];
 
   /** The problems of one rule of the plain-canvas scan. */
@@ -571,8 +790,8 @@ describe('plain canvas markup', () => {
     );
   }
 
-  it('covers the hello card and the six office fixtures', () => {
-    expect(CARD_FIXTURES.map((fixture) => fixture.name)).toEqual([
+  it('covers the hello card, the twelve office fixtures and every feed and share fixture', () => {
+    expect(CARD_FIXTURES.slice(0, 13).map((fixture) => fixture.name)).toEqual([
       'hello',
       'run-against known',
       'run-against allUnknown',
@@ -580,7 +799,19 @@ describe('plain canvas markup', () => {
       'run-against lowConfidence',
       'run-against longTitle',
       'run-against titleNotDrawable',
+      'run-against runForNoHolder',
+      'run-against runForLongTitle',
+      'run-against runForNoIssue',
+      'run-against runForTitleNotDrawable',
+      'run-against runForAmpersand',
+      'run-against openSeatKeepsIssueKicker',
     ]);
+    // Fourteen feed canvases, seven posters, five deadlines, eight headline cards, five thumbnails
+    // of the other kinds and two share images.
+    expect(CARD_FIXTURES.slice(13).map((fixture) => fixture.name)).toEqual(
+      FEED_AND_SHARE_FIXTURES.map((fixture) => fixture.name),
+    );
+    expect(FEED_AND_SHARE_FIXTURES).toHaveLength(41);
   });
 
   for (const fixture of CARD_FIXTURES) {
@@ -810,4 +1041,61 @@ describe('renderer guards', () => {
     expect([...png.subarray(0, 8)]).toEqual(PNG_SIGNATURE);
     expect(ihdrSize(png)).toEqual({ width: 10, height: 10 });
   });
+});
+
+describe('every card template renders', () => {
+  /** The templates the feed and the share image draw: four canvases, the thumbnails of the five other kinds, and the share image. */
+  const TEMPLATES = [
+    'run-against',
+    'poster',
+    'deadline',
+    'headline',
+    'thumbnail.poster',
+    'thumbnail.deadline',
+    'thumbnail.titlePage',
+    'thumbnail.statement',
+    'thumbnail.storyStatement',
+    'share',
+  ];
+  const RENDER_TIMEOUT_MS = 120_000;
+
+  it('every template has a fixture', () => {
+    for (const template of TEMPLATES) {
+      expect(
+        FEED_AND_SHARE_FIXTURES.filter((fixture) => fixture.template === template).length,
+        template,
+      ).toBeGreaterThan(0);
+    }
+    expect(new Set(FEED_AND_SHARE_FIXTURES.map((fixture) => fixture.template))).toEqual(
+      new Set(TEMPLATES),
+    );
+  });
+
+  for (const template of TEMPLATES) {
+    it(
+      `every ${template} fixture renders to its golden PNG`,
+      async () => {
+        const own = FEED_AND_SHARE_FIXTURES.filter((fixture) => fixture.template === template);
+        expect(own.length).toBeGreaterThan(0);
+        for (const fixture of own) {
+          for (const theme of fixture.themes) {
+            const png = await renderCardPng(fixture.element(CARD_COLORS[theme]), {
+              ...fixture.size,
+              fontDir: FONT_DIR,
+            });
+            expect(ihdrSize(png), `${fixture.name} ${theme}`).toEqual(fixture.size);
+            // Read, never written: the golden tests own these files.
+            const golden = new Uint8Array(
+              readFileSync(join(GOLDEN_DIR, `${fixture.name}.${theme}.png`)),
+            );
+            expect(
+              await pixelDiffRatio(png, golden),
+              `${fixture.name} ${theme}`,
+            ).toBeLessThanOrEqual(0.01);
+          }
+        }
+      },
+      RENDER_TIMEOUT_MS,
+    );
+  }
 });

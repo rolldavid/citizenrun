@@ -1,66 +1,66 @@
 import { createElement } from 'react';
 import type { ComponentType, ReactElement } from 'react';
 
-import { ActivityScreenView, activityFixtures } from '@/features/activity';
-import {
-  ReauthSheet,
-  SignInScreenView,
-  WelcomeScreenView,
-  reauthFixtures,
-  signInFixtures,
-  welcomeFixtures,
-} from '@/features/auth';
-import { ExploreScreenView, exploreFixtures } from '@/features/explore';
-import { HomeScreenView, homeFixtures } from '@/features/feed';
+import { ActivityScreenView } from '@/features/activity';
+import { activityFixtures } from '@/features/activity/fixtures';
+import { ReauthSheet, SignInScreenView, WelcomeScreenView } from '@/features/auth';
+import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
+import { ExploreScreenView } from '@/features/explore';
+import { exploreFixtures } from '@/features/explore/fixtures';
+import { HomeScreenView } from '@/features/feed';
+import { homeFixtures } from '@/features/feed/fixtures';
 import {
   CommitteeScreenView,
   FundingSectionScreenView,
   PersonFundingScreenView,
+} from '@/features/funding';
+import {
   committeeFixtures,
   fundingSectionFixtures,
   personFundingFixtures,
   personSectionFixtures,
-} from '@/features/funding';
-import {
-  CorrectionsScreenView,
-  HowWeCountScreenView,
-  correctionsFixtures,
-  howWeCountFixtures,
-} from '@/features/method';
-import { OfficeScreenView, officeFixtures } from '@/features/office';
-import { CreateScreenView, PostScreenView, createFixtures, postFixtures } from '@/features/post';
+} from '@/features/funding/fixtures';
+import { CorrectionsScreenView, HowWeCountScreenView } from '@/features/method';
+import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
+import { officeFixtures } from '@/features/office/fixtures';
+import { OfficeScreenView } from '@/features/office/preview';
+import { CreateScreenView, PostScreenView } from '@/features/post';
+import { createFixtures, postFixtures } from '@/features/post/fixtures';
 import {
   OnboardingHandleScreenView,
   OnboardingIssuesScreenView,
   OnboardingLocationScreenView,
   OnboardingPhotoScreenView,
   OnboardingRevealScreenView,
+} from '@/features/onboarding';
+import {
   handleFixtures,
   issuesFixtures,
   locationFixtures,
   photoFixtures,
   revealFixtures,
-} from '@/features/onboarding';
+} from '@/features/onboarding/fixtures';
+import { OwnProfileScreenView, PersonScreenView, UserProfileScreenView } from '@/features/profile';
 import {
-  OwnProfileScreenView,
-  PersonScreenView,
-  UserProfileScreenView,
   ownProfileFixtures,
   personFixtures,
   userProfileFixtures,
-} from '@/features/profile';
+} from '@/features/profile/fixtures';
 import {
   MeasureScreenView,
   PersonRecordScreenView,
   RecordIssueScreenView,
   RecordSectionScreenView,
+} from '@/features/record';
+import {
   measureFixtures,
   personRecordFixtures,
   recordIssueFixtures,
   recordSectionFixtures,
-} from '@/features/record';
-import { RunPlanScreenView, runPlanFixtures } from '@/features/run';
-import { safetyFixtures } from '@/features/safety';
+} from '@/features/record/fixtures';
+import { RunPlanScreenView } from '@/features/run';
+import { runPlanFixtures } from '@/features/run/fixtures';
+import { safetyFixtures } from '@/features/safety/fixtures';
 import {
   SettingsAboutScreenView,
   SettingsAccountScreenView,
@@ -75,6 +75,8 @@ import {
   SettingsPrivacyScreenView,
   SettingsProfileScreenView,
   SettingsScreenView,
+} from '@/features/settings';
+import {
   settingsAboutFixtures,
   settingsAccountFixtures,
   settingsAppearanceFixtures,
@@ -88,7 +90,7 @@ import {
   settingsNotificationsFixtures,
   settingsPrivacyFixtures,
   settingsProfileFixtures,
-} from '@/features/settings';
+} from '@/features/settings/fixtures';
 import {
   AdultsOnlyScreenView,
   AgreementsScreenView,
@@ -99,6 +101,8 @@ import {
   SystemErrorScreenView,
   SystemUpdateScreenView,
   UnavailableInStateScreenView,
+} from '@/features/system';
+import {
   adultsOnlyFixtures,
   agreementsFixtures,
   notFoundFixtures,
@@ -107,12 +111,12 @@ import {
   suspendedFixtures,
   systemErrorFixtures,
   systemUpdateFixtures,
-} from '@/features/system';
+} from '@/features/system/fixtures';
 import type { RootLayoutScreenViewProps, RootViewModel } from '@/features/system';
 import { NowOverrideContext } from '@/lib/now';
 import type { NavItemId } from '@/ui/shells/app-shell';
 
-import { withLiveExploreMap, withLiveRevealMap } from './live-map';
+import { withDistrictStyle, withLiveExploreMap, withLiveRevealMap } from './live-map';
 import { RootLayoutFixtureView } from './screens/fixture-screen';
 import { SafetyPreviewScreenView } from './screens/safety-preview-screen';
 import type { SafetyPreviewViewModel } from './screens/safety-preview-screen';
@@ -273,7 +277,14 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   ),
   // A pushed page: a direct load of it keeps no navigation item lit (PC6B-11).
   'office-slug': defineScreen(
-    OfficeScreenView,
+    withDistrictStyle(
+      OfficeScreenView,
+      (vm) => (vm.status === 'ready' ? vm.data.where.style : null),
+      (vm, style) =>
+        vm.status === 'ready'
+          ? { ...vm, data: { ...vm.data, where: { ...vm.data.where, style } } }
+          : vm,
+    ),
     officeFixtures,
     { mode: 'app', active: null },
     { now: OFFICE_FIXTURE_TIME },
@@ -287,7 +298,21 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   // A pushed page too: the officeholder page keeps no navigation item lit on a direct load. Its
   // own states, then its Record and Funding blocks', which the funding feature holds.
   'c-slug': defineScreen(
-    PersonScreenView,
+    withDistrictStyle(
+      PersonScreenView,
+      (vm) =>
+        vm.status === 'ready' && vm.data.where?.status === 'ready' ? vm.data.where.map.style : null,
+      (vm, style) =>
+        vm.status === 'ready' && vm.data.where?.status === 'ready'
+          ? {
+              ...vm,
+              data: {
+                ...vm.data,
+                where: { ...vm.data.where, map: { ...vm.data.where.map, style } },
+              },
+            }
+          : vm,
+    ),
     { ...personFixtures, ...personSectionFixtures },
     { mode: 'app', active: null },
   ),

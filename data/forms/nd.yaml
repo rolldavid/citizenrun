@@ -1,0 +1,114 @@
+# North Dakota's official candidate forms (PIPE-forms, D-334): the state's own SFN forms that the
+# Secretary of State's candidate pages link (State, Legislative, Judicial; Federal; Local Government),
+# each kept in the state's eforms library on www.nd.gov. A county, city or soil conservation district
+# candidate files the same state forms with the county or city auditor. School board candidates
+# file a statement with the school district's business manager (N.D.C.C. 15.1-09-08), which has no
+# state form here; township officers are chosen at the annual meeting and party precinct seats at
+# caucus, with no form.
+- id: nd-petition-certificate-of-nomination
+  kind: petition
+  title: Petition/Certificate of Nomination (SFN 2704)
+  office_types: &filers
+    - us-senate
+    - us-house
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - insurance-commissioner
+    - statewide-executive-other
+    - utility-commission
+    - state-education-board
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - county-row-other
+    - mayor
+    - city-council
+    - soil-water-conservation-board
+    - water-district-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.nd.gov/eforms/Doc/sfn02704.pdf
+  field_map: data/forms/nd/nd-petition-certificate-of-nomination.fieldmap.yaml
+- id: nd-affidavit-of-candidacy
+  kind: declaration
+  title: Affidavit of Candidacy (SFN 2703)
+  office_types: *filers
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.nd.gov/eforms/Doc/sfn02703.pdf
+  field_map: data/forms/nd/nd-affidavit-of-candidacy.fieldmap.yaml
+- id: nd-certificate-of-endorsement
+  kind: other
+  title: Certificate of Endorsement (SFN 17196)
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - insurance-commissioner
+    - statewide-executive-other
+    - utility-commission
+    - state-senate
+    - state-house
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.nd.gov/eforms/Doc/sfn17196.pdf
+  field_map: data/forms/nd/nd-certificate-of-endorsement.fieldmap.yaml
+- id: nd-certificate-of-write-in-candidacy
+  kind: declaration
+  title: Certificate of Write-In Candidacy (SFN 50599)
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - insurance-commissioner
+    - statewide-executive-other
+    - utility-commission
+    - state-education-board
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.nd.gov/eforms/Doc/sfn50599.pdf
+  field_map: data/forms/nd/nd-certificate-of-write-in-candidacy.fieldmap.yaml
+- id: nd-statement-of-interests
+  kind: other
+  title: Statement of Interests (SFN 10172)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.nd.gov/eforms/Doc/sfn10172.pdf
+  field_map: data/forms/nd/nd-statement-of-interests.fieldmap.yaml
+- id: nd-local-campaign-disclosure-statement
+  kind: other
+  title: Campaign Disclosure Statement – County, City, or School Board Candidates (SFN 53970)
+  office_types:
+    - county-commission
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - county-row-other
+    - mayor
+    - city-council
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.nd.gov/eforms/Doc/sfn53970.pdf
+  field_map: data/forms/nd/nd-local-campaign-disclosure-statement.fieldmap.yaml

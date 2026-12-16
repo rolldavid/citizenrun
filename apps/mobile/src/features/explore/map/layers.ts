@@ -173,6 +173,28 @@ export function buildRevealLayers(shown: number, tokens: MapThemeTokens): MapLay
   ];
 }
 
+export function buildDistrictMapLayers(tokens: MapThemeTokens): MapLayerSpec[] {
+  const filter: StyleExpression = ['==', ['get', 'kind'], 'district'];
+  const layout = { 'line-join': 'miter' } as const;
+  return [
+    ...buildMaskLayers(tokens),
+    layer('cr-dmap-veil', 'fill', OVERLAY_SOURCE_ID, null, ANCHOR_FILL, {
+      filter: ['==', ['get', 'kind'], 'veil'],
+      paint: { 'fill-color': tokens.mask, 'fill-opacity': tokens.veil },
+    }),
+    layer('cr-dmap-casing', 'line', OVERLAY_SOURCE_ID, null, ANCHOR_LINE, {
+      filter,
+      layout,
+      paint: { 'line-color': tokens.lineCasing, 'line-width': tokens.dims.selectionCasing },
+    }),
+    layer('cr-dmap-line', 'line', OVERLAY_SOURCE_ID, null, ANCHOR_LINE, {
+      filter,
+      layout,
+      paint: { 'line-color': tokens.selection, 'line-width': tokens.dims.selectionLine },
+    }),
+  ];
+}
+
 function visibility(visible: boolean): 'visible' | 'none' {
   return visible ? 'visible' : 'none';
 }

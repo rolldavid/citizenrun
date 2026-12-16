@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-01-18 09:04:54.700019+00",
+      "2024-01-18 09:04:54.700041+00",
+      "{}",
+      "ocd-vote/2a006dda-f4e4-4fe3-bab6-6f687b9c321f",
+      "",
+      "Motion to adopt the CCR. Substitute motion to not adopt, send back to conference committee and appoint a new conference. Motion failed.",
+      "{passage}",
+      "2024-01-17",
+      "fail",
+      "ocd-bill/623e892e-d7ad-4711-9cb2-eb73e664ab02",
+      null,
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "http://www.kslegislature.org/li/b2023_24/measures/vote_view/je_20240117164318_345574/"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "016629cb-505c-4905-839b-2807a2147b30",
+        "yes",
+        "11",
+        "ocd-vote/2a006dda-f4e4-4fe3-bab6-6f687b9c321f"
+      ],
+      [
+        "07ae0551-9547-4463-bc5f-269908c5a09f",
+        "no",
+        "24",
+        "ocd-vote/2a006dda-f4e4-4fe3-bab6-6f687b9c321f"
+      ],
+      [
+        "66869501-6d5c-4153-b639-c919678da155",
+        "abstain",
+        "0",
+        "ocd-vote/2a006dda-f4e4-4fe3-bab6-6f687b9c321f"
+      ],
+      [
+        "9842b10e-5f74-4dc1-a428-4ff4eed49510",
+        "absent",
+        "5",
+        "ocd-vote/2a006dda-f4e4-4fe3-bab6-6f687b9c321f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-02 18:39:10.33877+00",
+      "2024-09-05 09:21:05.573428+00",
+      "{\"status\": \"enacted\"}",
+      "ocd-bill/623e892e-d7ad-4711-9cb2-eb73e664ab02",
+      "HB 2284",
+      "Providing an income tax rate of 5.25% for individuals, exempting all social security benefits from Kansas income tax, increasing the standard deduction by a cost-of-living adjustment, increasing the Kansas personal exemption, decreasing the privilege tax normal tax, establishing a 0% state rate for sales and use taxes for food and food ingredients on April 1, 2024, and increasing the extent of property tax exemption for residential property from the statewide school levy.",
+      "{bill}",
+      "{}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "2023-02-02",
+      "2024-02-20",
+      "Motion to Reconsider Failed",
+      "2024-01-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "586f2d5e-5585-4eee-ba28-26d756e9b69e",
+        "As introduced",
+        "",
+        "ocd-bill/623e892e-d7ad-4711-9cb2-eb73e664ab02",
+        "{}",
+        ""
+      ],
+      [
+        "8d02a307-884d-46fb-be84-5bd64c9ee4f1",
+        "As Amended by Senate Committee",
+        "",
+        "ocd-bill/623e892e-d7ad-4711-9cb2-eb73e664ab02",
+        "{}",
+        ""
+      ],
+      [
+        "dc0b41c6-e876-4d14-9036-5979cebda5cd",
+        "Enrolled",
+        "",
+        "ocd-bill/623e892e-d7ad-4711-9cb2-eb73e664ab02",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

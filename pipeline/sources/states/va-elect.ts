@@ -3,8 +3,10 @@
 // filer's phone, email and address are never read; it turns each candidate campaign committee's
 // free-text office and district labels into a chamber and a district by majority and recency, keeps
 // the latest amendment of each report period, and reads the Schedule A rows of a window's reports:
-// organisations by name, individuals only as in-memory totals per filer and class. Every file is
-// streamed through the fetcher and parsed in memory; nothing is stored (INV-75, INV-86).
+// organisations by name, individuals only as in-memory totals per filer, class and category, the
+// name and ZIP code hashed and the employer and occupation (where the recorded header names them)
+// classified inside the row reader, then dropped (12b invariant 6; D-946). Every file is streamed
+// through the fetcher and parsed in memory; nothing is stored (INV-75, INV-86).
 import { Transform } from 'node:stream';
 import type { Readable } from 'node:stream';
 import { parse } from 'csv-parse';
@@ -12,12 +14,22 @@ import { loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { AmountFormatError, parseCents } from '../../money/amounts.ts';
+import type { ContributorHash } from '../../money/categories/classify.ts';
+import {
+  CategoryCentsTally,
+  IndividualSums,
+  countColumnReadable,
+  organisationProposal,
+  textColumnReadable,
+  unclassifiedStateClassifier,
+} from '../../money/state/rows-individuals.ts';
 import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
 import type {
   AdapterReport,
   Chamber,
   StateAdapterEntry,
   StateAdapterProfile,
+  StateClassifier,
   StateContributionRow,
   StateFiler,
   StateMoneyAdapter,
@@ -76,6 +88,37 @@ export const VA_SCHEDULE_A_COLUMNS = [
   'TransactionDate',
   'Amount',
 ] as const;
+/** An individual's given name and ZIP code: hashed with `LastOrCompanyName` to count contributors. */
+export const VA_COUNT_COLUMNS = { first: 'FirstName', zip: 'ZipCode' } as const;
+/** An individual's employer and occupation: read for the classifier only where recorded. */
+export const VA_TEXT_COLUMNS = {
+  employer: 'NameOfEmployer',
+  occupation: 'OccupationOrTypeOfBusiness',
+} as const;
+
+/** Which optional columns of a `ScheduleA.csv` header a read may take. */
+export type VaReadable = {
+  readonly count: boolean;
+  readonly employer: boolean;
+  readonly occupation: boolean;
+};
+
+/** The optional columns of a `ScheduleA.csv` header the run may read, against the recorded fields. */
+export function vaReadable(
+  header: readonly string[],
+  recorded: readonly string[] | null,
+): VaReadable {
+  const present = new Set(header);
+  return {
+    count:
+      countColumnReadable(VA_COUNT_COLUMNS.first, present, recorded) &&
+      countColumnReadable(VA_COUNT_COLUMNS.zip, present, recorded),
+    employer: textColumnReadable(VA_TEXT_COLUMNS.employer, present, recorded),
+    occupation: textColumnReadable(VA_TEXT_COLUMNS.occupation, present, recorded),
+  };
+}
+
+const NOTHING_READABLE: VaReadable = { count: false, employer: false, occupation: false };
 
 /** One monthly file is at most this large. */
 const VA_MAX_BYTES = 200_000_000;
@@ -597,7 +640,11 @@ function checkHeader(header: readonly string[], columns: readonly string[]): voi
 // ---------------------------------------------------------------------------------------------
 // The adapter
 
-export type VaAdapterDeps = { readonly sources?: () => Promise<readonly SourceEntry[]> };
+export type VaAdapterDeps = {
+  readonly sources?: () => Promise<readonly SourceEntry[]>;
+  /** The run's classifier pass; one that classifies nothing when absent. */
+  readonly classifier?: StateClassifier;
+};
 
 type KnownReport = {
   readonly filerId: string;
@@ -606,19 +653,14 @@ type KnownReport = {
   readonly superseded: boolean;
 };
 
-type IndividualTotal = {
-  readonly filerId: string;
-  readonly contributorClass: string;
-  cents: number;
-  date: string;
-  reportId: string;
-};
-
 /** One fresh `va-elect` adapter: it keeps its filers' reports and its counts in memory. */
 export function makeVaElectAdapter(
   deps: VaAdapterDeps = {},
 ): StateMoneyAdapter & { report(): AdapterReport } {
   const sources = deps.sources ?? (() => loadSources());
+  const classifier = deps.classifier ?? unclassifiedStateClassifier();
+  const tally = new CategoryCentsTally();
+  let recordedList: readonly string[] | null = null;
   const dropped: Record<string, number> = {};
   let rowsRead = 0;
   let requests = 0;
@@ -637,6 +679,7 @@ export function makeVaElectAdapter(
     recorded ??= (async () => {
       const entry = (await sources()).find((source) => source.id === VA_DATASET_ID);
       const fields = entry?.fields ?? null;
+      recordedList = fields;
       if (fields === null) {
         ctx.log.info('va_elect.fields_unrecorded', {
           datasetId: VA_DATASET_ID,
@@ -656,6 +699,7 @@ export function makeVaElectAdapter(
     file: 'Report.csv' | 'ScheduleA.csv',
     columns: readonly string[],
     onRow: (row: CsvRow) => void,
+    onHeader: (header: readonly string[]) => void = () => undefined,
   ): Promise<'read' | 'absent'> => {
     today = ctx.today;
     requests += 1;
@@ -666,6 +710,7 @@ export function makeVaElectAdapter(
           body,
           (header) => {
             checkHeader(header, columns);
+            onHeader(header);
           },
           onRow,
         );
@@ -789,91 +834,107 @@ export function makeVaElectAdapter(
       const tail = plusMonths(window.to, VA_SCHEDULE_A_TAIL_MONTHS);
       const last = tail < ctx.today ? tail : ctx.today;
       const named: StateContributionRow[] = [];
-      const totals = new Map<string, IndividualTotal>();
+      const sums = new IndividualSums(tally, reportOrder);
+      let readable = NOTHING_READABLE;
+      const optional = (row: CsvRow, column: string): string | null => {
+        const value = cell(row, column);
+        return value === '' ? null : value;
+      };
       for (const month of monthsBetween(window.from, last)) {
-        await streamMonth(ctx, month, 'ScheduleA.csv', VA_SCHEDULE_A_COLUMNS, (row) => {
-          const reportId = cell(row, 'ReportId');
-          const report = inWindow.get(reportId);
-          if (report === undefined) {
-            if (superseded.has(reportId)) {
-              bump('superseded_original');
-              duplicatesRemoved += 1;
-            }
-            return;
-          }
-          let amountCents: number;
-          let date: string | null;
-          try {
-            amountCents = parseCents(cleanAmount(cell(row, 'Amount')));
-            date = parseSourceDate(cell(row, 'TransactionDate'));
-          } catch (error) {
-            if (error instanceof AmountFormatError || error instanceof RowInvalid) {
-              bump('row_invalid');
+        await streamMonth(
+          ctx,
+          month,
+          'ScheduleA.csv',
+          VA_SCHEDULE_A_COLUMNS,
+          (row) => {
+            const reportId = cell(row, 'ReportId');
+            const report = inWindow.get(reportId);
+            if (report === undefined) {
+              if (superseded.has(reportId)) {
+                bump('superseded_original');
+                duplicatesRemoved += 1;
+              }
               return;
             }
-            throw error;
-          }
-          if (date === null) {
-            date = report.endDate;
-            bump('date_from_report');
-          }
-          const contributorClass = cell(row, 'IsIndividual');
-          if (contributorClass === 'True') {
-            const key = JSON.stringify([report.filerId, contributorClass]);
-            const total = totals.get(key);
-            if (total === undefined) {
-              totals.set(key, {
+            let amountCents: number;
+            let date: string | null;
+            try {
+              amountCents = parseCents(cleanAmount(cell(row, 'Amount')));
+              date = parseSourceDate(cell(row, 'TransactionDate'));
+            } catch (error) {
+              if (error instanceof AmountFormatError || error instanceof RowInvalid) {
+                bump('row_invalid');
+                return;
+              }
+              throw error;
+            }
+            if (date === null) {
+              date = report.endDate;
+              bump('date_from_report');
+            }
+            const contributorClass = cell(row, 'IsIndividual');
+            if (contributorClass === 'True') {
+              let contributor: ContributorHash | null = null;
+              if (readable.count) {
+                const name = [
+                  optional(row, VA_COUNT_COLUMNS.first),
+                  optional(row, 'LastOrCompanyName'),
+                ]
+                  .filter((part): part is string => part !== null)
+                  .join(' ');
+                contributor =
+                  name === '' ? null : classifier.hash(name, optional(row, VA_COUNT_COLUMNS.zip));
+              }
+              const category = classifier.classify(
+                {
+                  kind: 'individual',
+                  employer: readable.employer ? optional(row, VA_TEXT_COLUMNS.employer) : null,
+                  occupation: readable.occupation
+                    ? optional(row, VA_TEXT_COLUMNS.occupation)
+                    : null,
+                },
+                contributor,
+                amountCents,
+              );
+              sums.add({
                 filerId: report.filerId,
                 contributorClass,
-                cents: amountCents,
-                date,
                 reportId,
+                date,
+                amountCents,
+                category,
+                classified: true,
+                contributor,
+                counted: readable.count,
               });
-            } else {
-              total.cents += amountCents;
-              if (
-                date > total.date ||
-                (date === total.date && reportOrder(reportId, total.reportId) > 0)
-              ) {
-                total.date = date;
-                total.reportId = reportId;
+              return;
+            }
+            let organisationName: string | null = null;
+            if (contributorClass === 'False') {
+              const name = cell(row, 'LastOrCompanyName');
+              organisationName = name === '' ? null : name;
+              if (organisationName === null) {
+                bump('organisation_unnamed');
               }
             }
-            return;
-          }
-          let organisationName: string | null = null;
-          if (contributorClass === 'False') {
-            const name = cell(row, 'LastOrCompanyName');
-            organisationName = name === '' ? null : name;
-            if (organisationName === null) {
-              bump('organisation_unnamed');
-            }
-          }
-          named.push({
-            filerId: report.filerId,
-            reportId,
-            date,
-            amountCents,
-            contributorClass,
-            organisationName,
-          });
-        });
+            named.push({
+              filerId: report.filerId,
+              reportId,
+              date,
+              amountCents,
+              contributorClass,
+              organisationName,
+              industryKey: organisationProposal(classifier, organisationName, amountCents),
+              contributorsCapped: null,
+            });
+          },
+          (header) => {
+            readable = vaReadable(header, recordedList);
+          },
+        );
       }
       yield* named;
-      const ordered = [...totals.values()].sort(
-        (a, b) =>
-          byteOrder(a.filerId, b.filerId) || byteOrder(a.contributorClass, b.contributorClass),
-      );
-      for (const total of ordered) {
-        yield {
-          filerId: total.filerId,
-          reportId: total.reportId,
-          date: total.date,
-          amountCents: total.cents,
-          contributorClass: total.contributorClass,
-          organisationName: null,
-        };
-      }
+      yield* sums.rows();
     },
 
     report() {
@@ -897,6 +958,7 @@ export function makeVaElectAdapter(
           .filter(([, count]) => count > 0)
           .sort(([a], [b]) => byteOrder(a, b))
           .map(([reason, count]) => ({ reason, count })),
+        categoryCents: tally.snapshot(),
       };
     },
   };
@@ -906,5 +968,5 @@ export const vaElectEntry: StateAdapterEntry = {
   id: 'va-elect',
   state: 'VA',
   profile: vaElectProfile,
-  create: () => makeVaElectAdapter(),
+  create: (classifier) => makeVaElectAdapter({ classifier }),
 };

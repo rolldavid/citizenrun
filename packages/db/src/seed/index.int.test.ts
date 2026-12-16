@@ -37,7 +37,7 @@ const STEPS_DIR = new URL('./steps/', import.meta.url);
 const NOW = new Date('2027-03-05T22:17:42.123Z');
 // The full seed loads the sample bundle; every case that runs it may take longer than the default.
 const SEED_TIMEOUT_MS = 300_000;
-// The tables steps 010, 030, 040 and 050 write.
+// The tables steps 010, 030, 040, 050 and 060 write.
 const SEEDED_TABLES = [
   'auth_identities',
   'blocks',
@@ -54,15 +54,19 @@ const SEEDED_TABLES = [
   'post_tags',
   'posts',
   'reports',
+  'suggestions',
   'uploads',
   'user_consents',
   'user_districts',
   'user_issues',
   'users',
 ];
-// The tables only the loader writes (step 020), each holding rows once the sample is loaded.
+// The tables only the loader and its filing match write (step 020), each holding rows once the
+// sample is loaded.
 const CIVIC_TABLES = [
   'bundle_changes',
+  'candidacies',
+  'candidacy_filings',
   'data_bundles',
   'district_display',
   'district_fallbacks',
@@ -80,6 +84,7 @@ const CIVIC_TABLES = [
   'person_aliases',
   'results',
   'search_synonyms',
+  'unmatched_filings',
   'zip_centroids',
 ];
 // The tables only the money loader writes (step 090), empty while no sample money folder exists.
@@ -178,6 +183,15 @@ async function rowCounts(db: Db): Promise<Record<string, number>> {
   return counts;
 }
 
+// Every suggestion as `user target_type target_id reason`, sorted, for set equality.
+async function suggestionKeys(db: Db): Promise<string[]> {
+  return texts(
+    db,
+    sql`select concat_ws(' ', user_id::text, target_type, target_id::text, reason) as value
+        from suggestions order by 1`,
+  );
+}
+
 describe('runSeed', () => {
   it('runs every step in order', async () => {
     const files = readdirSync(STEPS_DIR)
@@ -192,6 +206,7 @@ describe('runSeed', () => {
       '030-locations',
       '040-declarations',
       '050-posts',
+      '060-feed',
       '090-money-records',
     ]);
     expect(SEED_STEPS.filter((step) => step.ownTransactions === true).map((s) => s.name)).toEqual([
@@ -250,6 +265,7 @@ describe('runSeed', () => {
     const before = await rowCounts(db);
     await runSeed(db, { appEnv: 'local', allowStaging: false, now: NOW, ...(await seedOptions()) });
     const first = await rowCounts(db);
+    const firstSuggestions = await suggestionKeys(db);
     await runSeed(db, {
       appEnv: 'local',
       allowStaging: false,
@@ -257,6 +273,8 @@ describe('runSeed', () => {
       ...(await seedOptions()),
     });
     expect(await rowCounts(db)).toEqual(first);
+    // Step 060 replaces each seed user's suggestions: the same rows after a run at another anchor.
+    expect(await suggestionKeys(db)).toEqual(firstSuggestions);
     // Step 040's rows: ten declarations, one copy of each seed notification, one export.
     const [declarations] = await db.execute<{ n: number }>(
       sql`select count(*)::int as n from declarations`,
@@ -312,6 +330,69 @@ describe('runSeed', () => {
     const postKeys = await seedPostMediaKeys(db);
     expect(postKeys).toHaveLength(163 * 2 + 4 * 3);
     expect((await listTestKeys('media', 'posts/')).sort()).toEqual(postKeys);
+  });
+
+  it('060-feed writes suggestions for every seed user', { timeout: SEED_TIMEOUT_MS }, async () => {
+    const db = getTestDb();
+    await runSeed(db, { appEnv: 'local', allowStaging: false, now: NOW, ...(await seedOptions()) });
+    const seedIds = Object.values(SEED_USER_IDS);
+    const off = await texts(
+      db,
+      sql`select id::text as value from users
+          where id = any(${sql.param(seedIds)}::uuid[]) and not personalize`,
+    );
+    expect(off).toEqual([SEED_USER_IDS['44']]);
+    const on = await texts(
+      db,
+      sql`select id::text as value from users
+          where id = any(${sql.param(seedIds)}::uuid[]) and personalize`,
+    );
+    expect(on).toHaveLength(seedIds.length - 1);
+
+    const [own] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from suggestions where user_id = ${SEED_USER_IDS['01']}::uuid`,
+      'objects',
+    );
+    expect(own?.n).toBeGreaterThanOrEqual(1);
+    const [most] = await db.execute<{ n: number | null }>(
+      sql`select max(n)::int as n from (select count(*) as n from suggestions group by user_id) c`,
+      'objects',
+    );
+    expect(most?.n ?? 0).toBeLessThanOrEqual(30);
+    const [selfOrFollowed] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from suggestions s
+          where (s.target_type = 'user' and s.target_id = s.user_id)
+             or exists (select 1 from follows f
+                        where f.follower_id = s.user_id and f.target_type = s.target_type
+                          and f.target_id = s.target_id)`,
+      'objects',
+    );
+    expect(selfOrFollowed?.n).toBe(0);
+    const [blocked] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from suggestions
+          where target_type = 'user'
+            and ((user_id = ${SEED_USER_IDS['10']}::uuid and target_id = ${SEED_USER_IDS['11']}::uuid)
+              or (user_id = ${SEED_USER_IDS['11']}::uuid and target_id = ${SEED_USER_IDS['10']}::uuid))`,
+      'objects',
+    );
+    expect(blocked?.n).toBe(0);
+    const reasons = await texts(
+      db,
+      sql`select distinct reason as value from suggestions where target_type = 'user' order by 1`,
+    );
+    for (const reason of reasons) {
+      expect(['co_follow', 'declared_in_district', 'posts_in_district']).toContain(reason);
+    }
+    const counts = await rowCounts(db);
+    for (const name of [
+      'feed_events',
+      'feed_snapshots',
+      'feed_seen',
+      'feed_hides',
+      'user_affinities',
+    ]) {
+      expect(counts[name], name).toBe(0);
+    }
   });
 
   it('marks every person and account as fake', { timeout: SEED_TIMEOUT_MS }, async () => {
@@ -387,7 +468,7 @@ describe('runSeed', () => {
       steps: [sanity, users, loadsNothing, loadsNoMoney],
     });
     const counts = await rowCounts(db);
-    expect(RECORD_TABLES).toHaveLength(14);
+    expect(RECORD_TABLES).toHaveLength(15);
     for (const name of [...CIVIC_TABLES, ...MONEY_TABLES, ...RECORD_TABLES]) {
       expect(counts[name] ?? 0, name).toBe(0);
     }

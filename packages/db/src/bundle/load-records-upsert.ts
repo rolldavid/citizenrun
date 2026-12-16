@@ -5,8 +5,8 @@ import type { Tx } from '../client.ts';
 import { measurePartOf, partsOf, personMapCte } from './load-records-effective.ts';
 
 // Step 7 of PIPE-records-loader, inside the load transaction: bodies and families, then each
-// staged measure-part file, then each staged body-part file, then quotes, label changes and person
-// documents, then the deletions in foreign-key order. Each upsert writes every column its row schema carries, maps
+// staged measure-part file, then each staged body-part file, then quotes, label changes, person
+// documents and position summaries, then the deletions in foreign-key order. Each upsert writes every column its row schema carries, maps
 // `_key` references back to ids by joins on source_key (offices by slug, people through the person
 // map) and writes a row only when a value differs, so the same content twice writes nothing.
 // Measures, bodies and families are retired, never deleted.
@@ -276,6 +276,9 @@ function specs(c: RecordsUpsertContext): Partial<Record<RecordsBundleFileName, U
         text('not_counted_reason'),
         text('source_url'),
         instant('checked_at'),
+        // A row of a revision before ROLL_CALL_SOURCE_REVISION carries neither field: structured, no quote.
+        fixed('read_from', sql`coalesce(${field('read_from')}, 'structured')`),
+        text('source_quote'),
       ],
       from: fromStaged(b, 'roll_calls'),
     },
@@ -352,6 +355,22 @@ function specs(c: RecordsUpsertContext): Partial<Record<RecordsBundleFileName, U
         instant('checked_at'),
       ],
       from: fromStaged(b, 'person_documents'),
+    },
+    position_summaries: {
+      table: 'position_summaries',
+      conflict: ['id'],
+      columns: [
+        ...idAndKey,
+        fixed('person_id', PERSON),
+        text('issue_id'),
+        text('input_hash'),
+        int('tier'),
+        text('model'),
+        text('prompt_version'),
+        instant('generated_at'),
+        json('sentences'),
+      ],
+      from: fromStaged(b, 'position_summaries'),
     },
   };
 }
@@ -594,6 +613,22 @@ export async function applyRecordsUpsert(tx: Tx, c: RecordsUpsertContext): Promi
     });
   }
 
+  // The position summaries (T-position_summaries, D-943): the rows the file no longer has are
+  // deleted first, so a pair whose key changed never meets its old row, then the file is upserted
+  // by id. A bundle that lists no position_summaries file leaves no summary: none was built
+  // against its records.
+  addTally(tallies, 'position_summaries', {
+    retired: await countOf(
+      tx,
+      c,
+      staged('position_summaries')
+        ? sql`delete from position_summaries p
+              where ${notStaged(b, 'position_summaries', sql`p.source_key`)}`
+        : sql`delete from position_summaries p`,
+    ),
+  });
+  await up('position_summaries');
+
   // 6. Deletions, in foreign-key order.
   if (staged('member_votes')) {
     addTally(tallies, 'member_votes', {
@@ -662,6 +697,7 @@ export async function applyRecordsUpsert(tx: Tx, c: RecordsUpsertContext): Promi
     'person_quotes',
     'label_changes',
     'person_documents',
+    'position_summaries',
   ] as const;
   for (const table of tables) {
     const tally = tallies.get(table) ?? { inserted: 0, updated: 0, retired: 0 };

@@ -1,4 +1,4 @@
-import { FIXTURE_LIVE_STYLE_URL } from '@/features/explore';
+import { FIXTURE_LIVE_STYLE_URL } from '@/features/explore/fixtures';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import {

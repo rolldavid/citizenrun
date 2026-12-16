@@ -125,6 +125,7 @@ export {
   type PowerScoreRow,
 } from './sql/search.ts';
 export { recomputeHeadlineDeadlines } from './sql/headline-deadline.ts';
+export { buildSuggestionsFor } from './sql/suggestions.ts';
 export {
   activeUser,
   establishedAuthor,
@@ -158,3 +159,8 @@ export {
   type BundleStats,
   type GateResult,
 } from './bundle/stats.ts';
+export { matchFilings } from './bundle/match.ts';
+export type { MatchOptions, MatchResult } from './bundle/match.ts';
+export { closeFromResults } from './bundle/results-close.ts';
+export { applyFilingDecision, FilingDecisionError } from './bundle/apply-filing-decision.ts';
+export type { FilingDecision } from './bundle/apply-filing-decision.ts';

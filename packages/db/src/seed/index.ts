@@ -19,6 +19,7 @@ import { step as sampleBundle } from './steps/020-sample-bundle.ts';
 import { step as locations } from './steps/030-locations.ts';
 import { step as declarations } from './steps/040-declarations.ts';
 import { step as posts } from './steps/050-posts.ts';
+import { step as feed } from './steps/060-feed.ts';
 import { step as moneyRecords } from './steps/090-money-records.ts';
 
 export { SeedError } from './step.ts';
@@ -50,7 +51,7 @@ export type SeedStep =
     };
 
 /** The queues the seed's steps send to, created when missing (the seed runs before the worker). */
-export const SEED_QUEUES = ['score.issues', 'score.offices'] as const;
+export const SEED_QUEUES = ['score.issues', 'score.offices', 'filings.match'] as const;
 
 /** Creates each queue of SEED_QUEUES that pg-boss does not find, with its JOB_POLICIES policy and pg-boss's other defaults (D-827). */
 export async function ensureSeedQueues(boss: PgBoss): Promise<void> {
@@ -77,6 +78,7 @@ export const SEED_STEPS: readonly SeedStep[] = [
   locations,
   declarations,
   posts,
+  feed,
   moneyRecords,
 ].sort(byName);
 

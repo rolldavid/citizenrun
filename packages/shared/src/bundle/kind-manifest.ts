@@ -31,6 +31,9 @@ export const KindFileNameSchema = z.enum([
   'entity_topic_links',
   'issue_money_lists',
   'state_lobbying_rows',
+  'donor_categories',
+  'money_category_breakdowns',
+  'money_win_benchmarks',
   'record_bodies',
   'issue_families',
   'measures',
@@ -51,6 +54,7 @@ export const KindFileNameSchema = z.enum([
   'committee_seats',
   'member_attendance',
   'executive_action_labels',
+  'position_summaries',
 ]);
 
 /** One fetched text an ethics quote grounds in: its SHA-256 (the rows' quote_text_sha256), the UTF-8 object's path and size. */
@@ -163,5 +167,9 @@ export const KindBundleStatsSchema = z.strictObject({
   overrides_retired: z.int().min(0).nullable(),
   report_resolutions: z.int().min(0).nullable(),
   holds_orphaned: z.int().min(0).nullable(),
+  // The roll calls a records load inserted per body key, and the people whose covered cycle total
+  // a money load changed per scope: what the new_votes and new_money events read (D-945, D-948).
+  new_roll_calls: z.record(z.string(), z.array(z.uuid()).max(500)).optional(),
+  new_money_people: z.record(z.string(), z.array(z.uuid()).max(2000)).optional(),
 });
 export type KindBundleStats = z.infer<typeof KindBundleStatsSchema>;

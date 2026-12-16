@@ -1,0 +1,202 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-18 12:52:59.233269+00",
+      "2024-06-18 12:52:59.233289+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/15c03649-15bc-4d42-9b9e-fd321c729e06",
+      "",
+      "Placed on suspense file",
+      "{}",
+      "2024-06-17T07:00:00+00:00",
+      "fail",
+      "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+      null,
+      "4afff259-c0ff-42d7-b4b6-e9254e23bd5b",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202320240AB2943#5"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "60c054f4-773a-47b5-9a29-6d60a3337cba",
+        "yes",
+        "1",
+        "ocd-vote/15c03649-15bc-4d42-9b9e-fd321c729e06"
+      ],
+      [
+        "5fa7e31b-bc60-474f-a4b4-0a1726c89562",
+        "no",
+        "3",
+        "ocd-vote/15c03649-15bc-4d42-9b9e-fd321c729e06"
+      ],
+      [
+        "e2222b7a-a210-403b-9aa3-03ebeb2ccd64",
+        "other",
+        "3",
+        "ocd-vote/15c03649-15bc-4d42-9b9e-fd321c729e06"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-16 21:22:19.085111+00",
+      "2024-11-15 12:26:35.451355+00",
+      "{\"tags\": [\"fiscal committee\", \"local program\"], \"impact_clause\": \"An act to amend Sections 487, 836, 853.6, and 1001.82 of, and to add Sections 372.7, 496.6, and 1203g to, the Penal Code, relating to\\n\\t\\t  crimes.\"}",
+      "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+      "AB 2943",
+      "Crimes: shoplifting.",
+      "{bill}",
+      "{Crimes,shoplifting}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "4afff259-c0ff-42d7-b4b6-e9254e23bd5b",
+      "2024-02-15",
+      "2024-08-16",
+      "Chaptered by Secretary of State - Chapter 168, Statutes of 2024.",
+      "2024-08-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "96d18059-6677-418b-bca4-1a7cbeb5f4e3",
+        "AB2943",
+        "",
+        "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+        "{}",
+        ""
+      ],
+      [
+        "43ce916a-cdce-49d7-8a39-690824ec7dae",
+        "02/15/24 - Introduced",
+        "2024-02-15",
+        "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+        "{}",
+        ""
+      ],
+      [
+        "c12ffc58-543e-4f65-be74-67978af4c825",
+        "04/03/24 - Amended Assembly",
+        "2024-04-03",
+        "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+        "{}",
+        ""
+      ],
+      [
+        "85c3ce89-ac09-4cbc-b30f-c930b4964f90",
+        "04/11/24 - Amended Assembly",
+        "2024-04-11",
+        "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+        "{}",
+        ""
+      ],
+      [
+        "4a438cda-5cbf-4e75-b0e1-0a4116b4a049",
+        "05/20/24 - Amended Assembly",
+        "2024-05-20",
+        "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+        "{}",
+        ""
+      ],
+      [
+        "db24050f-0df2-473e-8d1f-0f88a520f05d",
+        "06/05/24 - Amended Senate",
+        "2024-06-05",
+        "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+        "{}",
+        ""
+      ],
+      [
+        "8147315a-a4fa-41c7-b8c7-bc6374d75027",
+        "06/20/24 - Amended Senate",
+        "2024-06-20",
+        "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+        "{}",
+        ""
+      ],
+      [
+        "017c0c14-bbe1-4b63-b740-9df593af46b9",
+        "06/29/24 - Amended Senate",
+        "2024-06-29",
+        "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+        "{}",
+        ""
+      ],
+      [
+        "3a030fdd-4ede-41fa-8097-2ebab0356237",
+        "08/05/24 - Amended Senate",
+        "2024-08-05",
+        "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+        "{}",
+        ""
+      ],
+      [
+        "d25e9e69-7559-4611-8bf8-d3fe1dde2452",
+        "08/12/24 - Enrolled",
+        "2024-08-12",
+        "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+        "{}",
+        ""
+      ],
+      [
+        "9e8796ea-c62e-43b1-9424-abe1ca2386b8",
+        "08/16/24 - Chaptered",
+        "2024-08-16",
+        "ocd-bill/93c6ed58-90ab-4d1d-83f7-c6952b4954b6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

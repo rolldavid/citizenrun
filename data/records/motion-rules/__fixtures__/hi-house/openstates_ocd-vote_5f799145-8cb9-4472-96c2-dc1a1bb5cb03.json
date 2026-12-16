@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-31 07:44:00.28741+00",
+      "2026-10-31 07:44:00.28743+00",
+      "{}",
+      "ocd-vote/5f799145-8cb9-4472-96c2-dc1a1bb5cb03",
+      "",
+      "Passed Third Reading.",
+      "{passage}",
+      "2026-02-24",
+      "pass",
+      "ocd-bill/e355b946-6f00-468d-bf4e-10d7567bff7e",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "0",
+      "3#HB9#2026-02-24#Passed Third Reading with none voting aye with reservations; none voting no (0) and none excused (0).  Transmitted to Senate."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fcfe8df7-d1f6-48d0-94c2-c040f2501d33",
+        "yes",
+        "50",
+        "ocd-vote/5f799145-8cb9-4472-96c2-dc1a1bb5cb03"
+      ],
+      [
+        "2322fd33-47a5-40c1-82ff-6793c70dfc79",
+        "no",
+        "0",
+        "ocd-vote/5f799145-8cb9-4472-96c2-dc1a1bb5cb03"
+      ],
+      [
+        "de104ef6-3487-4a57-bd6f-30e1e396832b",
+        "not voting",
+        "0",
+        "ocd-vote/5f799145-8cb9-4472-96c2-dc1a1bb5cb03"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-21 09:02:46.031208+00",
+      "2026-11-26 06:50:54.130088+00",
+      "{\"current_referral\": \"PSM/WLA\"}",
+      "ocd-bill/e355b946-6f00-468d-bf4e-10d7567bff7e",
+      "HB 9",
+      "DESIGNATING HAWAII AS A PURPLE HEART STATE.",
+      "{bill}",
+      "{Hawaii,\"Purple Heart State\"}",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2025-01-09",
+      "2026-03-10",
+      "Referred to PSM/WLA.",
+      "2026-02-24",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b14fd19f-cc6b-4ac4-9064-8e9119b2632b",
+        "HB9_HD1",
+        "",
+        "ocd-bill/e355b946-6f00-468d-bf4e-10d7567bff7e",
+        "{}",
+        ""
+      ],
+      [
+        "bf778aba-51ca-4d84-8626-80cdc24a0e59",
+        "HB9",
+        "",
+        "ocd-bill/e355b946-6f00-468d-bf4e-10d7567bff7e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

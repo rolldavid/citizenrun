@@ -295,6 +295,43 @@ describe('validateTemplateText', () => {
     ]);
   });
 
+  it('per_precinct sits only on a precinct committee entry of a committee elected by precinct', () => {
+    const message =
+      'per_precinct belongs to a precinct committee entry of a party committee elected by precinct';
+    // The fixture's precinct committee entry is flagged already.
+    expect(
+      errorsOf(
+        brokenZz(() => undefined),
+        zzContext(),
+      ),
+    ).toEqual([]);
+    const ward = brokenZz((t) => {
+      at(t, 'party_committee').unit = 'ward';
+    });
+    expect(errorsOf(ward, zzContext())).toEqual([
+      { path: 'party_committee.offices.0.per_precinct', message },
+    ]);
+    const countyType = brokenZz((t) => {
+      at(t, 'party_committee', 'offices', 0).office_type = 'party-committee';
+    });
+    expect(errorsOf(countyType, zzContext())).toEqual([
+      { path: 'party_committee.offices.0.per_precinct', message },
+    ]);
+    // A name pattern narrows the jurisdictions electing by precinct.
+    const narrowed = brokenZz((t) => {
+      at(t, 'party_committee', 'offices', 0).per_precinct = {
+        name_pattern: '^(?!Fixture County )',
+      };
+    });
+    expect(errorsOf(narrowed, zzContext())).toEqual([]);
+    const council = brokenZz((t) => {
+      at(t, 'government_types', 1, 'offices', 0).per_precinct = true;
+    });
+    expect(errorsOf(council, zzContext())).toEqual([
+      { path: 'government_types.1.offices.0.per_precinct', message },
+    ]);
+  });
+
   it('rule 9: a state-house entry for NE fails at its path', () => {
     expect(STATES_WITHOUT_SLDL.has('NE')).toBe(true);
     const text = brokenZz((t) => {

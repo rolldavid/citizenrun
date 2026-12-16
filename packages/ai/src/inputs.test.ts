@@ -1,6 +1,7 @@
-// TEST-records-ai-inputs (INV-72): a label, screen, tag or own-words request is built only from a
-// measure's or an executive document's own words, a matter's title and text, or a page's own text;
-// no field of its inputs can hold a person's vote, party, tally, sponsor or name.
+// TEST-records-ai-inputs (INV-72): a label, screen, tag, own-words or minutes request is built only
+// from a measure's or an executive document's own words, a matter's title and text, a page's own
+// text, or a body's name and its minutes; no field of its inputs can hold a person's vote, party,
+// tally, sponsor or name.
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { AI_MODEL } from './config.ts';
 import {
@@ -16,6 +17,12 @@ import {
 } from './labels.ts';
 import type { LabelDocumentInput, LabelMeasureInput, ScreenItemInput } from './labels.ts';
 import { toMessageParams } from './messages.ts';
+import {
+  MinutesInputSchema,
+  buildMinutesRequest,
+  minutesCustomId,
+  toMinutesInput,
+} from './minutes.ts';
 import { OwnWordsInputSchema, buildOwnWordsRequest, toOwnWordsInput } from './own-words.ts';
 import type { OwnWordsInput } from './own-words.ts';
 import { LABEL_RULES_V1 } from './prompts/label-v1.ts';
@@ -145,6 +152,37 @@ describe('label and own-words inputs', () => {
     });
     expect(serialised).toContain('fixture rental housing');
     expect(serialised).not.toContain(MARKER);
+  });
+
+  it('no marker reaches either minutes request', () => {
+    // The minutes input is the body's name, the meeting date and the text: no roster, no party,
+    // no earlier vote (R3). Matching a printed name to a person is code.
+    expect(Object.keys(MinutesInputSchema.shape).sort()).toEqual([
+      'bodyName',
+      'meetingDate',
+      'text',
+    ]);
+    const minutesRow: Readonly<Record<string, unknown>> = {
+      ...FIXTURE_CONTEXT,
+      bodyName: 'Fixture Town Board',
+      meetingDate: '2026-10-06',
+      text: 'Motion to approve the fixture budget. Ayes: Fixture Member 1, Fixture Member 2.',
+      roster: [{ name: MARKER, party: MARKER }],
+      earlier_votes: [{ vote: MARKER }],
+    };
+    for (const pass of ['A', 'B'] as const) {
+      const item = buildMinutesRequest(
+        minutesCustomId('b'.repeat(64), pass),
+        toMinutesInput(minutesRow),
+        { attempt: 1 },
+      );
+      const serialised = JSON.stringify({
+        custom_id: item.customId,
+        params: toMessageParams(AI_MODEL, item.request),
+      });
+      expect(serialised).toContain('Fixture Town Board');
+      expect(serialised).not.toContain(MARKER);
+    }
   });
 
   it("the document input holds an order's own words only", () => {

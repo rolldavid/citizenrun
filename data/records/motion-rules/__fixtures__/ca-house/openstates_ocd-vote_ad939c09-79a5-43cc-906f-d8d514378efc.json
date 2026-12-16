@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-09-17 07:54:10.449614+00",
+      "2026-01-29 00:55:42.004209+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/ad939c09-79a5-43cc-906f-d8d514378efc",
+      "",
+      "SB 851 Cervantes Senate Second Reading By Pellerin",
+      "{}",
+      "2025-09-13T08:09:35+00:00",
+      "pass",
+      "ocd-bill/cb10d46a-eb40-47ed-be34-b14508600cde",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260SB851#5"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1d01ac68-f071-42e0-a7f9-0f656e565cb6",
+        "yes",
+        "60",
+        "ocd-vote/ad939c09-79a5-43cc-906f-d8d514378efc"
+      ],
+      [
+        "5f4a71e7-e4e1-49e4-8b5d-c4b0430bda83",
+        "no",
+        "19",
+        "ocd-vote/ad939c09-79a5-43cc-906f-d8d514378efc"
+      ],
+      [
+        "fb933c0f-7e74-4660-b8a3-6e5c979f1dfc",
+        "other",
+        "1",
+        "ocd-vote/ad939c09-79a5-43cc-906f-d8d514378efc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-28 06:07:09.075904+00",
+      "2026-10-27 21:05:56.754424+00",
+      "{\"tags\": [\"fiscal committee\", \"local program\", \"urgency\"], \"impact_clause\": \"An act to amend Sections 15371, 15372, 15375, 15400, 18545, 18568, 19006, 19101, 19212, 19215, 19284, and 19290 of, and to add Section 21 to, the Elections Code, relating to elections, and declaring the urgency thereof, to take effect immediately.\"}",
+      "ocd-bill/cb10d46a-eb40-47ed-be34-b14508600cde",
+      "SB 851",
+      "Elections.",
+      "{bill}",
+      "{Elections}",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2025-02-27",
+      "2025-10-01",
+      "Chaptered by Secretary of State. Chapter 238, Statutes of 2025.",
+      "2025-09-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ad8117ff-605f-409e-a2b9-497e1fbc6e91",
+        "SB851",
+        "",
+        "ocd-bill/cb10d46a-eb40-47ed-be34-b14508600cde",
+        "{}",
+        ""
+      ],
+      [
+        "5470ae04-58b4-4168-8142-0a54018889db",
+        "02/27/25 - Introduced",
+        "2025-02-27",
+        "ocd-bill/cb10d46a-eb40-47ed-be34-b14508600cde",
+        "{}",
+        ""
+      ],
+      [
+        "344956d8-3829-4497-ae43-5ad01a4cdcd4",
+        "09/03/25 - Amended Assembly",
+        "2025-09-03",
+        "ocd-bill/cb10d46a-eb40-47ed-be34-b14508600cde",
+        "{}",
+        ""
+      ],
+      [
+        "7ceff8e2-7745-4684-8265-c76679c5189e",
+        "09/09/25 - Amended Assembly",
+        "2025-09-09",
+        "ocd-bill/cb10d46a-eb40-47ed-be34-b14508600cde",
+        "{}",
+        ""
+      ],
+      [
+        "9d2475a9-5e91-4016-a2ca-a6b97e5405c1",
+        "09/18/25 - Enrolled",
+        "2025-09-18",
+        "ocd-bill/cb10d46a-eb40-47ed-be34-b14508600cde",
+        "{}",
+        ""
+      ],
+      [
+        "33148192-7fda-4c23-b2f6-2ac7da4b8c90",
+        "10/01/25 - Chaptered",
+        "2025-10-01",
+        "ocd-bill/cb10d46a-eb40-47ed-be34-b14508600cde",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

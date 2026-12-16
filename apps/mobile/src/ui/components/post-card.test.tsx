@@ -11,19 +11,21 @@ import { motion } from '@/ui/motion';
 import { color, fixed, gesture, size } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
+import { pressOrder } from './__fixtures__/following-link';
 import type { ActionRowProps } from './action-row';
 import { PostCard } from './post-card';
 import type { PostCardProps } from './post-card';
 import { GROUND, PREVIEW, STATES } from './post-card.fixtures';
 
-// The router: `push` is recorded, and the link stand-in is the one every other test draws, so a
+// The router: `push` is recorded, and the link stand-in gives its child the anchor a browser would
+// get and follows it after the child's own press, as the router's link does, so a
 // case sees the anchor a browser would get. `useRouter` is what a media box with an address and a
 // double tap asks for.
 const router = vi.hoisted(() => ({ push: vi.fn<(href: string) => void>() }));
 
 vi.mock('expo-router', async () => {
-  const { TestLink } = await import('@/test/router');
-  return { Link: TestLink, useRouter: (): { push: (href: string) => void } => router };
+  const { FollowingLink } = await import('./__fixtures__/following-link');
+  return { Link: FollowingLink, useRouter: (): { push: (href: string) => void } => router };
 });
 
 // The image library draws nothing in jsdom: a picture is a box that says its key.
@@ -76,6 +78,8 @@ const STATE_NAMES = [
   'removed',
   'failed',
   'longName',
+  'reposted',
+  'repostedWithNote',
 ] as const;
 
 /** The states whose box holds what the author alone sees of a post that is not live. */
@@ -92,9 +96,14 @@ const PETITION = 'https://example.test/petition';
 const THREE_LINES = 66;
 const WHOLE = 400;
 
+const REPOSTED = 'Reposted by Renee Castillo and 2 others';
+const REPOSTED_ONE = 'Reposted by Renee Castillo';
+const REPOSTER = 'test_renee_castillo';
+
 afterEach(() => {
   vi.useRealTimers();
   router.push.mockClear();
+  pressOrder.length = 0;
 });
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
@@ -136,9 +145,18 @@ function headerOf(card: HTMLElement): HTMLElement {
   return header;
 }
 
+/** The header's one link: the avatar and the two lines, to the author. */
+function headerLinkOf(card: HTMLElement): HTMLElement {
+  const link = headerOf(card).querySelector<HTMLElement>('[role="link"]');
+  if (link === null) {
+    throw new Error("the card's header is no link");
+  }
+  return link;
+}
+
 /** What a card's header says beside its avatar: the title, then the line under it. */
 function wordsOf(card: HTMLElement): string {
-  return headerOf(card).children[1]?.textContent ?? '';
+  return headerLinkOf(card).firstElementChild?.children[1]?.textContent ?? '';
 }
 
 /** The 4:5 box of a card: what holds its media. */
@@ -224,7 +242,7 @@ describe('PostCard', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the seventeen states', () => {
+  it('the fixtures hold the seventeen states, then the two of a repost', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       const props = ALL[state];
@@ -272,9 +290,11 @@ describe('PostCard', () => {
     const card = draw(STATES.photo);
     expect(card.getAttribute('role')).toBe('group');
     // The author, the menu, the media, the four actions, the office and the comments, in order.
-    expect(within(card).getByRole('link', { name: 'Dana Okafor' }).getAttribute('href')).toBe(
-      '/u/dana.okafor',
-    );
+    expect(
+      within(card)
+        .getByRole('link', { name: `Dana Okafor @dana.okafor · ${CONTEXT}` })
+        .getAttribute('href'),
+    ).toBe('/u/dana.okafor');
     expect(within(card).getByRole('button', { name: 'More actions' })).toBeTruthy();
     expect(within(card).getByRole('link', { name: 'Photo by Dana Okafor' })).toBe(
       screen.getByTestId('gallery.post-card-photo-media'),
@@ -293,7 +313,7 @@ describe('PostCard', () => {
       expect(draw(props).getAttribute('data-testid'), state).toBe(props.testID);
     }
     draw(STATES.photo);
-    for (const part of ['title', 'menu', 'media', 'caption', 'office', 'comments', 'age-live']) {
+    for (const part of ['header', 'menu', 'media', 'caption', 'office', 'comments', 'age-live']) {
       expect(screen.getByTestId(`gallery.post-card-photo-${part}`), part).toBeTruthy();
     }
   });
@@ -321,9 +341,15 @@ describe('PostCard', () => {
 
   it('the header line', () => {
     const card = draw(STATES.photo);
-    const title = screen.getByTestId('gallery.post-card-photo-title');
+    // The avatar and the two lines are one link to the author, named by every word it shows.
+    const link = screen.getByTestId('gallery.post-card-photo-header');
+    expect(link).toBe(headerLinkOf(card));
+    expect(link.getAttribute('href')).toBe('/u/dana.okafor');
+    expect(link.getAttribute('aria-label')).toBe(`Dana Okafor @dana.okafor · ${CONTEXT}`);
+    const title = within(link).getByText('Dana Okafor');
     expect(title.textContent).toBe('Dana Okafor');
-    expect(title.getAttribute('href')).toBe('/u/dana.okafor');
+    // The menu button stands beside the link, outside it.
+    expect(link.contains(screen.getByTestId('gallery.post-card-photo-menu'))).toBe(false);
     // One line under it: the handle in `meta`, then the context, in the secondary color.
     const handle = within(card).getAllByText('@dana.okafor')[0];
     const line = handle?.parentElement;
@@ -333,7 +359,7 @@ describe('PostCard', () => {
     expect(parseFloat(handle?.style.fontSize ?? '')).toBe(typography.meta.style.fontSize);
     expect(handle?.style.fontFamily).toBe(typography.meta.style.fontFamily);
     // A `sm` avatar before the words.
-    const avatar = headerOf(card).firstElementChild;
+    const avatar = link.firstElementChild?.firstElementChild;
     expect(avatar instanceof HTMLElement && avatar.style.width).toBe(`${String(size.avatar.sm)}px`);
     // No context: the handle alone.
     const plain = draw(STATES.noContext);
@@ -344,8 +370,9 @@ describe('PostCard', () => {
 
   it('no name, no repeat', () => {
     const card = draw(STATES.noName);
-    const title = screen.getByTestId('gallery.post-card-no-name-title');
-    expect(title.textContent).toBe('@dana.okafor');
+    const link = screen.getByTestId('gallery.post-card-no-name-header');
+    expect(link.getAttribute('aria-label')).toBe(`@dana.okafor ${CONTEXT}`);
+    expect(within(link).getAllByText('@dana.okafor')).toHaveLength(1);
     // The line under it holds the context alone: the header writes the handle once.
     const context = within(card).getByText(CONTEXT);
     expect(context.textContent).toBe(CONTEXT);
@@ -495,6 +522,106 @@ describe('PostCard', () => {
       vi.advanceTimersByTime(motion.duration.heartHold);
     });
     expect(largeHeart(liked)).toBeNull();
+  });
+
+  it('reposted draws the header and no note', () => {
+    const card = draw(STATES.reposted);
+    const id = 'gallery.post-card-reposted';
+    // The line stands above the header: one caption sentence, which goes nowhere here.
+    const line = within(card).getByText(REPOSTED);
+    expect(card.firstElementChild?.contains(line)).toBe(true);
+    expect(card.children[1]).toBe(headerOf(card));
+    expect(line.style.color).toBe(written(color.light.textSecondary));
+    expect(parseFloat(line.style.fontSize)).toBe(typography.caption.style.fontSize);
+    expect(line.closest('[role="link"]')).toBeNull();
+    expect(screen.getByTestId(`${id}-repost`).contains(line)).toBe(true);
+    // The card under it is the original, unchanged: its author, its caption, its actions.
+    expect(headerLinkOf(card).getAttribute('href')).toBe('/u/dana.okafor');
+    expect(screen.getByTestId(`${id}-caption`).textContent).toBe(`@dana.okafor ${CAPTION}`);
+    expect(screen.getByTestId(`${id}-actions`)).toBeTruthy();
+    // A group of reposters shows no note: the meta block starts with the caption.
+    expect(screen.queryByTestId(`${id}-note`)).toBeNull();
+    const meta = card.lastElementChild;
+    expect(meta?.firstElementChild?.contains(screen.getByTestId(`${id}-caption`))).toBe(true);
+    // A post that is no repost has no line above its header.
+    const plain = draw(STATES.photo);
+    expect(plain.firstElementChild).toBe(headerOf(plain));
+    expect(within(plain).queryByText(REPOSTED)).toBeNull();
+  });
+
+  it("a single reposter's note is the first meta row", () => {
+    const card = draw(STATES.repostedWithNote);
+    const id = 'gallery.post-card-reposted-with-note';
+    // The line names the one reposter and goes to their page.
+    const line = screen.getByRole('link', { name: REPOSTED_ONE });
+    expect(line.getAttribute('href')).toBe(`/u/${REPOSTER}`);
+    expect(card.firstElementChild?.contains(line)).toBe(true);
+    // The note reads as a caption does: the reposter's handle in `meta`, then the words in `body`.
+    const note = screen.getByTestId(`${id}-note`);
+    expect(note.textContent).toBe(`@${REPOSTER} ${STATES.repostedWithNote.note?.text ?? ''}`);
+    const handle = note.firstElementChild;
+    expect(handle?.textContent).toBe(`@${REPOSTER}`);
+    expect(handle instanceof HTMLElement ? parseFloat(handle.style.fontSize) : null).toBe(
+      typography.meta.style.fontSize,
+    );
+    expect(parseFloat(note.style.fontSize)).toBe(typography.body.style.fontSize);
+    // It comes first in the meta block, before the original's own caption.
+    const meta = card.lastElementChild;
+    const caption = screen.getByTestId(`${id}-caption`);
+    expect(meta?.firstElementChild?.contains(note)).toBe(true);
+    expect(note.compareDocumentPosition(caption) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(caption.textContent).toBe(`@dana.okafor ${CAPTION}`);
+    // A long note is cut as a caption is, and its word draws the rest.
+    measureCaption(id, THREE_LINES, THREE_LINES);
+    layOut(`${id}-note-lines`, THREE_LINES);
+    layOut(`${id}-note-whole`, WHOLE);
+    fireEvent.click(screen.getByTestId(`${id}-note-more`));
+    expect(screen.queryByTestId(`${id}-note-more`)).toBeNull();
+    // Null, the row is left out.
+    draw({ ...STATES.repostedWithNote, note: null });
+    expect(screen.queryByTestId(`${id}-note`)).toBeNull();
+  });
+
+  it('the author link and the box both call onOpen', () => {
+    // A box with no double tap is a real link: the callback, then the post's page.
+    const { actions: _actions, ...noActions } = STATES.photo;
+    draw({
+      ...noActions,
+      actions: null,
+      onOpen: () => {
+        pressOrder.push('onOpen');
+      },
+    });
+    fireEvent.click(screen.getByTestId('gallery.post-card-photo-media'));
+    expect(pressOrder).toEqual(['onOpen', `follow ${POST_PAGE}`]);
+    // The author's header link tells the screen too, then goes to the author.
+    pressOrder.length = 0;
+    fireEvent.click(screen.getByTestId('gallery.post-card-photo-header'));
+    expect(pressOrder).toEqual(['onOpen', 'follow /u/dana.okafor']);
+
+    // In the feed the box waits for a second press: the callback runs once, before the router is asked.
+    vi.useFakeTimers();
+    pressOrder.length = 0;
+    const onOpen = vi.fn();
+    draw({ ...STATES.photo, onOpen });
+    fireEvent.click(screen.getByTestId('gallery.post-card-photo-media'));
+    expect(onOpen).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(gesture.doubleTapMs);
+    });
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(router.push.mock.calls).toEqual([[POST_PAGE]]);
+    expect(onOpen.mock.invocationCallOrder[0]).toBeLessThan(
+      router.push.mock.invocationCallOrder[0] ?? 0,
+    );
+    fireEvent.click(screen.getByTestId('gallery.post-card-photo-header'));
+    expect(onOpen).toHaveBeenCalledTimes(2);
+    expect(pressOrder).toEqual(['follow /u/dana.okafor']);
+    // The menu, the actions, the tagged office and the comments line open nothing of the item.
+    fireEvent.click(screen.getByTestId('gallery.post-card-photo-menu'));
+    fireEvent.click(screen.getByTestId('gallery.post-card-photo-office'));
+    fireEvent.click(screen.getByTestId('gallery.post-card-photo-comments'));
+    expect(onOpen).toHaveBeenCalledTimes(2);
   });
 
   it('one press opens the post', () => {

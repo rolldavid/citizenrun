@@ -819,8 +819,56 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-deadline-card',
+    path: '/dev/gallery?only=deadline-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-filing-card',
+    path: '/dev/gallery?only=filing-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-spotlight-carousel',
+    path: '/dev/gallery?only=spotlight-carousel',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-prompt-card',
+    path: '/dev/gallery?only=prompt-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-post-card',
     path: '/dev/gallery?only=post-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-repost-header',
+    path: '/dev/gallery?only=repost-header',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-suggested-follows',
+    path: '/dev/gallery?only=suggested-follows',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-new-posts-pill',
+    path: '/dev/gallery?only=new-posts-pill',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-feed-end',
+    path: '/dev/gallery?only=feed-end',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -963,6 +1011,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-get-app-card',
+    path: '/dev/gallery?only=get-app-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-deadline-ledger',
+    path: '/dev/gallery?only=deadline-ledger',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-banner',
     path: '/dev/gallery?only=banner',
     auth: 'none',
@@ -1091,6 +1151,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-committee-totals',
     path: '/dev/gallery?only=committee-totals',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-basis-sheet',
+    path: '/dev/gallery?only=basis-sheet',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1697,8 +1763,56 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-deadline-card-x130',
+    path: '/dev/gallery?only=deadline-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-filing-card-x130',
+    path: '/dev/gallery?only=filing-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-spotlight-carousel-x130',
+    path: '/dev/gallery?only=spotlight-carousel&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-prompt-card-x130',
+    path: '/dev/gallery?only=prompt-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-post-card-x130',
     path: '/dev/gallery?only=post-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-repost-header-x130',
+    path: '/dev/gallery?only=repost-header&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-suggested-follows-x130',
+    path: '/dev/gallery?only=suggested-follows&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-new-posts-pill-x130',
+    path: '/dev/gallery?only=new-posts-pill&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-feed-end-x130',
+    path: '/dev/gallery?only=feed-end&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1841,6 +1955,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-get-app-card-x130',
+    path: '/dev/gallery?only=get-app-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-deadline-ledger-x130',
+    path: '/dev/gallery?only=deadline-ledger&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-banner-x130',
     path: '/dev/gallery?only=banner&textScale=1.3',
     auth: 'none',
@@ -1969,6 +2095,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-committee-totals-x130',
     path: '/dev/gallery?only=committee-totals&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-basis-sheet-x130',
+    path: '/dev/gallery?only=basis-sheet&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -3117,6 +3249,31 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug/officeNotFound',
     auth: 'none',
   },
+  {
+    id: 'office-slug-office-map-still',
+    path: '/dev/screens/office-slug/officeMapStill',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-map-approximate',
+    path: '/dev/screens/office-slug/officeMapApproximate',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-map-no-outline',
+    path: '/dev/screens/office-slug/officeMapNoOutline',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-map-special',
+    path: '/dev/screens/office-slug/officeMapSpecial',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-map-long-name',
+    path: '/dev/screens/office-slug/officeMapLongName',
+    auth: 'none',
+  },
   { id: 'office-slug-office-ready', path: '/dev/screens/office-slug/officeReady', auth: 'none' },
   {
     id: 'office-slug-office-ready-sources',
@@ -3486,6 +3643,22 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'c-slug-person-loading', path: '/dev/screens/c-slug/personLoading', auth: 'none' },
   { id: 'c-slug-person-error', path: '/dev/screens/c-slug/personError', auth: 'none' },
   { id: 'c-slug-person-offline', path: '/dev/screens/c-slug/personOffline', auth: 'none' },
+  { id: 'c-slug-person-seat-map', path: '/dev/screens/c-slug/personSeatMap', auth: 'none' },
+  {
+    id: 'c-slug-person-seat-map-loading',
+    path: '/dev/screens/c-slug/personSeatMapLoading',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-seat-map-approximate',
+    path: '/dev/screens/c-slug/personSeatMapApproximate',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-no-current-seat',
+    path: '/dev/screens/c-slug/personNoCurrentSeat',
+    auth: 'none',
+  },
   {
     id: 'c-slug-person-officeholder',
     path: '/dev/screens/c-slug/personOfficeholder',
@@ -4388,6 +4561,76 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'how-we-count-how-we-count-full',
+    path: '/dev/screens/how-we-count/howWeCountFull',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-money-only',
+    path: '/dev/screens/how-we-count/howWeCountMoneyOnly',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-record-only',
+    path: '/dev/screens/how-we-count/howWeCountRecordOnly',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-topics-not-published',
+    path: '/dev/screens/how-we-count/howWeCountTopicsNotPublished',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-topic-open',
+    path: '/dev/screens/how-we-count/howWeCountTopicOpen',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-topic-loading',
+    path: '/dev/screens/how-we-count/howWeCountTopicLoading',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-topic-more-failed',
+    path: '/dev/screens/how-we-count/howWeCountTopicMoreFailed',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-basis-under-review',
+    path: '/dev/screens/how-we-count/howWeCountBasisUnderReview',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-record-part-loading',
+    path: '/dev/screens/how-we-count/howWeCountRecordPartLoading',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-record-part-error',
+    path: '/dev/screens/how-we-count/howWeCountRecordPartError',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-record-empty',
+    path: '/dev/screens/how-we-count/howWeCountRecordEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-long-phrases',
+    path: '/dev/screens/how-we-count/howWeCountLongPhrases',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-text-scale',
+    path: '/dev/screens/how-we-count/howWeCountTextScale?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-report-open',
+    path: '/dev/screens/how-we-count/howWeCountReportOpen',
+    auth: 'none',
+  },
+  {
     id: 'corrections-corrections-loading',
     path: '/dev/screens/corrections/correctionsLoading',
     auth: 'none',
@@ -4430,6 +4673,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'corrections-corrections-stale',
     path: '/dev/screens/corrections/correctionsStale',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-record',
+    path: '/dev/screens/corrections/correctionsRecord',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-record-only',
+    path: '/dev/screens/corrections/correctionsRecordOnly',
     auth: 'none',
   },
   // The person's Funding page, the committee page and the Funding section alone, each in the app's
@@ -4537,6 +4790,26 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'committees-id-committee-stale',
     path: '/dev/screens/committees-id/committeeStale',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-listed',
+    path: '/dev/screens/committees-id/committeeListed',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-topic-under-review',
+    path: '/dev/screens/committees-id/committeeTopicUnderReview',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-topic-focus',
+    path: '/dev/screens/committees-id/committeeTopicFocus',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-listed-logged-out',
+    path: '/dev/screens/committees-id/committeeListedLoggedOut',
     auth: 'none',
   },
   {
@@ -5172,6 +5445,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'explore-explore-map',
     path: '/dev/screens/explore/exploreMap',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-opened-on-office',
+    path: '/dev/screens/explore/exploreMapOpenedOnOffice',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-cleared-from-office',
+    path: '/dev/screens/explore/exploreMapClearedFromOffice',
     auth: 'none',
   },
   {

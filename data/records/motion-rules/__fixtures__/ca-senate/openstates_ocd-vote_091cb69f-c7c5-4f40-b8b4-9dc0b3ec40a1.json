@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-04 08:44:57.556579+00",
+      "2025-08-30 08:59:18.319748+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/091cb69f-c7c5-4f40-b8b4-9dc0b3ec40a1",
+      "",
+      "3rd Reading SB274 Cervantes Motion to Reconsider",
+      "{passage}",
+      "2025-06-03T07:00:00+00:00",
+      "pass",
+      "ocd-bill/505ef9bc-84f9-4b91-8db9-be04639e310d",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260SB274#6"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e0b2646e-ed01-4ba8-b79e-cdf622550339",
+        "yes",
+        "27",
+        "ocd-vote/091cb69f-c7c5-4f40-b8b4-9dc0b3ec40a1"
+      ],
+      [
+        "98fbfd87-ac7f-4431-9d01-70a5a986bcb2",
+        "no",
+        "10",
+        "ocd-vote/091cb69f-c7c5-4f40-b8b4-9dc0b3ec40a1"
+      ],
+      [
+        "094adff3-fe08-45b5-97e4-067f0989a73b",
+        "other",
+        "3",
+        "ocd-vote/091cb69f-c7c5-4f40-b8b4-9dc0b3ec40a1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-05 05:52:03.267543+00",
+      "2026-10-27 21:21:31.141213+00",
+      "{\"tags\": [\"fiscal committee\", \"local program\"], \"impact_clause\": \"An act to amend Sections 1798.90.5, 1798.90.51, 1798.90.52, 1798.90.53, 1798.90.54, and 1798.90.55 of, and to add Sections 1798.90.56 and 1798.90.57 to, the Civil Code, relating to personal information.\"}",
+      "ocd-bill/505ef9bc-84f9-4b91-8db9-be04639e310d",
+      "SB 274",
+      "Automated license plate recognition systems.",
+      "{bill}",
+      "{Automatedlicenseplaterecognitionsystems}",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2025-02-04",
+      "2026-03-02",
+      "Veto sustained.",
+      "2025-09-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8adb8284-8102-4ff9-8bfb-6fd2c70ec9a9",
+        "SB274",
+        "",
+        "ocd-bill/505ef9bc-84f9-4b91-8db9-be04639e310d",
+        "{}",
+        ""
+      ],
+      [
+        "23e1cdb4-8666-4c05-b7b2-501e68899cd0",
+        "02/04/25 - Introduced",
+        "2025-02-04",
+        "ocd-bill/505ef9bc-84f9-4b91-8db9-be04639e310d",
+        "{}",
+        ""
+      ],
+      [
+        "e1ca6e6d-0978-4ad1-9666-f38752ccfa4b",
+        "03/26/25 - Amended Senate",
+        "2025-03-26",
+        "ocd-bill/505ef9bc-84f9-4b91-8db9-be04639e310d",
+        "{}",
+        ""
+      ],
+      [
+        "d4b314e2-adeb-443e-898c-0f9d58842059",
+        "04/10/25 - Amended Senate",
+        "2025-04-10",
+        "ocd-bill/505ef9bc-84f9-4b91-8db9-be04639e310d",
+        "{}",
+        ""
+      ],
+      [
+        "e44348b6-84ca-44aa-bd1f-90a72dfec51b",
+        "05/01/25 - Amended Senate",
+        "2025-05-01",
+        "ocd-bill/505ef9bc-84f9-4b91-8db9-be04639e310d",
+        "{}",
+        ""
+      ],
+      [
+        "422c0d18-3aad-4184-8547-2552d002d056",
+        "05/23/25 - Amended Senate",
+        "2025-05-23",
+        "ocd-bill/505ef9bc-84f9-4b91-8db9-be04639e310d",
+        "{}",
+        ""
+      ],
+      [
+        "f50e662f-451f-433c-9a8f-4114baafa06b",
+        "07/17/25 - Amended Assembly",
+        "2025-07-17",
+        "ocd-bill/505ef9bc-84f9-4b91-8db9-be04639e310d",
+        "{}",
+        ""
+      ],
+      [
+        "0831be03-9be2-4698-8d53-36fd0dbf1b66",
+        "09/05/25 - Amended Assembly",
+        "2025-09-05",
+        "ocd-bill/505ef9bc-84f9-4b91-8db9-be04639e310d",
+        "{}",
+        ""
+      ],
+      [
+        "1fd06b5c-26a2-428a-bd23-ac71a2b126fe",
+        "09/17/25 - Enrolled",
+        "2025-09-17",
+        "ocd-bill/505ef9bc-84f9-4b91-8db9-be04639e310d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

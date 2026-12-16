@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-03 23:17:23.789582+00",
+      "2026-02-03 23:17:23.789607+00",
+      "{}",
+      "ocd-vote/71e92d44-b62e-488a-a244-5d59d88f5dc7",
+      "",
+      "The committee(s) on  AEN recommend(s) that the measure be PASSED, WITH AMENDMENTS.",
+      "{passage}",
+      "2026-01-28",
+      "pass",
+      "ocd-bill/fbed4c29-b784-453f-a349-3dfd171404ac",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "0",
+      "2#SB2160#2026-01-28#The committee(s) on  AEN recommend(s) that the measure be PASSED, WITH AMENDMENTS.  The votes in AEN were as follows: 4 Aye(s): Senator(s) Gabbard, Richards, DeCoite, Rhoads; Aye(s) with reservations: none ; 1 No(es): Senator(s) Awa; and 0 Excused: none."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ae1fbf54-b39e-4350-99e6-a205a3b0cc6b",
+        "yes",
+        "4",
+        "ocd-vote/71e92d44-b62e-488a-a244-5d59d88f5dc7"
+      ],
+      [
+        "b5ea9a44-2be2-478c-a8e8-91eac139f40b",
+        "no",
+        "1",
+        "ocd-vote/71e92d44-b62e-488a-a244-5d59d88f5dc7"
+      ],
+      [
+        "df8efd5a-8848-4e15-9499-bbb838b52633",
+        "not voting",
+        "0",
+        "ocd-vote/71e92d44-b62e-488a-a244-5d59d88f5dc7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-21 09:00:37.033311+00",
+      "2026-11-26 06:34:49.910905+00",
+      "{\"current_referral\": \"AEN, WAM/CPN\"}",
+      "ocd-bill/fbed4c29-b784-453f-a349-3dfd171404ac",
+      "SB 2160",
+      "RELATING TO BEEKEEPING.",
+      "{bill}",
+      "{\"Apiary Program\",\"Appropriation ($)\",Beekeepers,\"Best Management Practices\",DAB,\"Industry Standards\",\"Limitation on Liability\",Registration}",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-14",
+      "2026-02-03",
+      "Reported from AEN (Stand. Com. Rep. No. 2106) with recommendation of passage on Second Reading, as amended (SD 1) and referral to WAM/CPN.",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4f9c30bd-efb5-48c4-8808-ffe94638f4c3",
+        "SB2160_SD1",
+        "",
+        "ocd-bill/fbed4c29-b784-453f-a349-3dfd171404ac",
+        "{}",
+        ""
+      ],
+      [
+        "32f761d5-e6d2-4e5f-ae2a-bd5b2a2a3641",
+        "SB2160",
+        "",
+        "ocd-bill/fbed4c29-b784-453f-a349-3dfd171404ac",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

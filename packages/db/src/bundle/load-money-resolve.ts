@@ -88,12 +88,16 @@ export function staged(bundleId: string, file: MoneyKindFileName): SQL {
               where s.bundle_id = ${bundleId}::uuid and s.file = ${file} and s.part = '')`;
 }
 
-/** The distinct person keys of the staged finance links, person cycles and state lobbying rows. */
+/** The files whose rows may name a person key, and are skipped while it is pending (F9). */
+const PERSON_KEY_FILES = sql`('finance_filer_links', 'money_person_cycles', 'state_lobbying_rows',
+                              'money_category_breakdowns')`;
+
+/** The distinct person keys of the staged finance links, person cycles, state lobbying rows and category breakdowns. */
 export async function stagedPersonKeys(db: Db, bundleId: string): Promise<string[]> {
   const rows = await db.execute<{ key: string }>(
     sql`select distinct s.data ->> 'person_key' as key from staging.money_records_rows s
         where s.bundle_id = ${bundleId}::uuid
-          and s.file in ('finance_filer_links', 'money_person_cycles', 'state_lobbying_rows')
+          and s.file in ${PERSON_KEY_FILES}
           and s.data ->> 'person_key' is not null
         order by 1`,
     'objects',
@@ -117,8 +121,8 @@ export const RECEIPT_LINK_MATCH = sql`
       and l.data ->> 'state_filer_id' = r.data ->> 'state_filer_id'))`;
 
 /**
- * Deletes from staging the links, person cycles and state lobbying rows whose person key is
- * pending, and every staged receipt that has a matching staged link and whose matching links are
+ * Deletes from staging the links, person cycles, state lobbying rows and category breakdowns
+ * whose person key is pending, and every staged receipt that has a matching staged link and whose matching links are
  * all pending (found before the links are deleted). Returns how many rows were skipped.
  */
 export async function skipPendingRows(
@@ -147,7 +151,7 @@ export async function skipPendingRows(
     sql`with gone as (
           delete from staging.money_records_rows s
           where s.bundle_id = ${bundleId}::uuid
-            and s.file in ('finance_filer_links', 'money_person_cycles', 'state_lobbying_rows')
+            and s.file in ${PERSON_KEY_FILES}
             and (s.data ->> 'person_key') = any(${keys}::text[])
           returning 1
         )
@@ -185,8 +189,8 @@ export async function firstFailures(
 }
 
 /**
- * The `references` check of step 3 over the staged rows: every entity, group, office, election
- * and issue a row names resolves, every person key resolves (unknown keys fail), and no two
+ * The `references` check of step 3 over the staged rows: every entity, group, office, election,
+ * office type and issue a row names resolves, every person key resolves (unknown keys fail), and no two
  * staged person cycles resolve to one person, scope and cycle.
  */
 export async function checkReferences(
@@ -228,6 +232,9 @@ export async function checkReferences(
       where (x.data ->> 'entity_key' is not null and not ${entityStaged('entity_key')})
          or (x.data ->> 'issue_id' is not null
              and not exists (select 1 from issues i where i.id = x.data ->> 'issue_id'))
+    union all
+    select 'money_win_benchmarks', x.line from ${staged(b, 'money_win_benchmarks')} x
+      where not exists (select 1 from office_types t where t.id = x.data ->> 'office_type_id')
     union all
     select 'money_person_cycles', x.line from ${staged(b, 'money_person_cycles')} x
       where (x.data ->> 'office_key' is not null

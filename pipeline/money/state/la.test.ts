@@ -45,6 +45,9 @@ import { parseCents } from '../amounts.ts';
 import type { StatePerson } from './inputs.ts';
 import { proposeLinks, usedLinks } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, personTotals } from './rows.ts';
+import { unclassifiedStateClassifier } from './rows-individuals.ts';
+import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
+import type { StateClassifier } from './types.ts';
 import { buildStatePersonCycles, stateScopeRow, windowsFor } from './scope.ts';
 import type {
   Chamber,
@@ -254,6 +257,7 @@ type Setup = {
   fields?: readonly string[] | null;
   today?: Date;
   bucket?: MemoryBucket;
+  classifier?: StateClassifier;
 };
 
 function setup(input: Setup = {}) {
@@ -269,6 +273,7 @@ function setup(input: Setup = {}) {
       }),
     loadPairs: () => Promise.resolve({ pairs: input.pairs ?? BOB_PAIRS, found: true }),
     sources: sourcesWith(input.fields === undefined ? header() : input.fields),
+    ...(input.classifier === undefined ? {} : { classifier: input.classifier }),
   });
   return { adapter, ctx, fetcher, lines, bucket, files: input.files ?? servedFixture() };
 }
@@ -825,7 +830,7 @@ describe('the la-ethics registry entry and fixtures', () => {
     expect(laEthicsProfile.chamberOf('state-senate')).toBe('senate');
     expect(laEthicsProfile.chamberOf('governor')).toBeNull();
     expect(Object.values(laEthicsProfile.classes)).not.toContain('party_caucus');
-    expect(laEthicsEntry.create().id).toBe('la-ethics');
+    expect(laEthicsEntry.create(unclassifiedStateClassifier()).id).toBe('la-ethics');
   });
 
   it('every committed fixture under __fixtures__/la is either named zz- with no sidecar, or has a sidecar holding only url, fetchedAt, sha256, contentType and, together or not at all, originalSha256 and transformations; the sidecar of contributions.csv holds an originalSha256 of 64 lower-case hex characters different from its sha256, an entry beginning `cut to ` and a `redacted: ` entry that lists the renaming', async () => {
@@ -868,5 +873,52 @@ describe('the la-ethics registry entry and fixtures', () => {
     for (const sidecar of sidecars) {
       expect(files).toContain(sidecar.slice(0, -'.meta.json'.length));
     }
+  });
+});
+
+describe('the la-ethics contributor classifier', () => {
+  /** Seven made-up individuals of filer 90003 in 2023, after the fixture's own rows. */
+  function withIndividuals(): string {
+    const made = [1, 2, 3, 4, 5, 6, 7].map(
+      (n) =>
+        `90003,Fixturetwo,Lee,F102,10-P,100399,IND,Fixture Person ${String(n)},123 Fixture St,,Testville,ZZ,00000,CONTRIB,Fixture,03/0${String(n)}/2023,10.00,`,
+    );
+    return `${fixtureText().trimEnd()}\n${made.join('\n')}\n`;
+  }
+
+  it('the classifier gets no employer or occupation (the file has none) and no name reaches a row', async () => {
+    const classifier = recordingClassifier();
+    const run = setup({ files: servedFixture(withIndividuals()), classifier });
+    await collect(run.adapter.filers(run.ctx));
+    const rows = await collect(run.adapter.contributions(run.ctx, windowOf(['90003'])));
+    const individual = classifier.texts.filter((text) => text.kind === 'individual');
+    expect(individual.length).toBeGreaterThan(0);
+    expect(individual.every((text) => text.employer === null && text.occupation === null)).toBe(
+      true,
+    );
+    const text = JSON.stringify(rows);
+    for (const marker of ['Fixture Person', '123 Fixture St']) {
+      expect(text).not.toContain(marker);
+    }
+    expect(classifier.hashes()).toBeGreaterThanOrEqual(7);
+  });
+
+  it('contributorsCapped counts distinct contributors up to five', async () => {
+    const run = setup({
+      files: servedFixture(withIndividuals()),
+      classifier: recordingClassifier(),
+    });
+    await collect(run.adapter.filers(run.ctx));
+    const rows = await collect(run.adapter.contributions(run.ctx, windowOf(['90003'])));
+    const ind = rows.filter((row) => row.contributorClass === 'IND');
+    expect(ind).toHaveLength(1);
+    expect(ind[0]?.contributorsCapped).toBe(5);
+    // The fixture's own rows alone: one name and one ZIP code, one contributor.
+    const plain = setup({ classifier: recordingClassifier() });
+    await collect(plain.adapter.filers(plain.ctx));
+    const own = await collect(plain.adapter.contributions(plain.ctx, windowOf(['90003'])));
+    expect(
+      own.filter((row) => row.contributorClass === 'IND').map((r) => r.contributorsCapped),
+    ).toEqual([1]);
   });
 });

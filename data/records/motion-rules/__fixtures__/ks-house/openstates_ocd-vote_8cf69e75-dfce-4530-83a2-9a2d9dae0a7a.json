@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-26 01:28:41.725004+00",
+      "2024-01-10 09:01:04.175191+00",
+      "{}",
+      "ocd-vote/8cf69e75-dfce-4530-83a2-9a2d9dae0a7a",
+      "",
+      "Committee of the Whole - Amendment by Representative Miller, V. was rejected",
+      "{passage}",
+      "2023-01-25",
+      "fail",
+      "ocd-bill/85079ee3-d386-4ed5-8d9e-4b055ff223a6",
+      null,
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "http://www.kslegislature.org/li/b2023_24/measures/vote_view/je_20230125124419_113198/"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2f8d615e-c10c-41fd-80d7-946db40ec5ed",
+        "yes",
+        "49",
+        "ocd-vote/8cf69e75-dfce-4530-83a2-9a2d9dae0a7a"
+      ],
+      [
+        "cbacca9c-88a9-4ecc-a04a-6960f8f92ba1",
+        "no",
+        "70",
+        "ocd-vote/8cf69e75-dfce-4530-83a2-9a2d9dae0a7a"
+      ],
+      [
+        "5db52c89-9dca-48c2-8c48-2b51616b22aa",
+        "abstain",
+        "0",
+        "ocd-vote/8cf69e75-dfce-4530-83a2-9a2d9dae0a7a"
+      ],
+      [
+        "25674e49-f89c-4865-9860-10497b6ca04e",
+        "absent",
+        "6",
+        "ocd-vote/8cf69e75-dfce-4530-83a2-9a2d9dae0a7a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-10 00:04:58.605941+00",
+      "2024-03-05 03:10:52.776753+00",
+      "{\"status\": \"introduced\"}",
+      "ocd-bill/85079ee3-d386-4ed5-8d9e-4b055ff223a6",
+      "HR 6004",
+      "Providing the permanent rules of the House of Representatives for the 2023-2024 biennium.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      null,
+      null,
+      "",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

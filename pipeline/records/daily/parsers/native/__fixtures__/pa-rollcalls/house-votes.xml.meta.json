@@ -1,0 +1,10 @@
+{
+  "url": "https://www.palegis.us/house/rss/session/votes",
+  "fetchedAt": "2026-12-16T12:21:26.175Z",
+  "contentType": "application/xml;charset=UTF-8",
+  "originalSha256": "9dabeb0b8d5b458575869dac448d620a3d3925e3da0e396e40b9636eb8be6ca0",
+  "transformations": [
+    "kept the channel's head and its first three items (roll calls 1624, 1625 and 1626) and the closing tags, each byte for byte, joined by a line break"
+  ],
+  "sha256": "d10574ba4d29de58350a0850c34923f1799e81850abfe0248ddc5d37cd6b5ade"
+}

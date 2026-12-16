@@ -48,9 +48,12 @@ export const explore = {
   },
   sort: {
     opportunity: 'Opportunity',
-    impact: 'Impact',
-    ease: 'Ease',
-    pay: 'Pay',
+    overall: 'Best overall',
+    impact: 'Biggest impact on my issues',
+    ease: 'Easiest',
+    pay: 'Most pay',
+    payTerm: 'Most pay over the term',
+    payHourly: 'Most pay per hour',
     deadline: 'Filing deadline',
   },
   filters: {
@@ -100,6 +103,8 @@ export const explore = {
     keyboardHint:
       'Arrow keys move the map. Plus and minus zoom. Enter opens what is at the centre. The list shows the same offices.',
     touchHint: 'The list shows the same offices.',
+    districtMapAlt: 'Map with {{place}} highlighted',
+    selectionCleared: 'Showing the whole map.',
     miniOpen: 'Show {{place}} on the map',
     miniApproximate: 'Check which district you live in.',
     levelSwitchLabel: 'District level',

@@ -1,9 +1,15 @@
 import { ApiError } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
-import { reportFlowStates } from '@/features/record';
+import { reportFlowStates } from '@/features/record/fixtures';
 
-import { buildCommittee, committeeNotFound, isCommitteeId } from './committee.build';
+import {
+  buildCommittee,
+  committeeFocusFrom,
+  committeeNotFound,
+  isCommitteeId,
+  topicListHref,
+} from './committee.build';
 import { committeeDetail, SHARE_MENU_CLOSED } from './money-fixture-builders';
 
 // The record feature's index, which this reads through, also exports its screens.
@@ -28,6 +34,7 @@ const noop = (): void => undefined;
 const DETAIL = committeeDetail();
 const BIND = {
   focus: null,
+  topicListHref,
   report: reportFlowStates.reportIdleSignedIn,
   share: noop,
   shareMenu: SHARE_MENU_CLOSED,
@@ -86,5 +93,52 @@ describe('buildCommittee', () => {
         bind: BIND,
       }),
     ).toEqual({ status: 'notFound' });
+  });
+});
+
+describe('topic list href', () => {
+  it("leads to that topic's list on How we count", () => {
+    expect(topicListHref('climate')).toBe('/how-we-count#topic-climate');
+    expect(topicListHref('defund-israel')).toBe('/how-we-count#topic-defund-israel');
+    const vm = buildCommittee({ fecId: 'C00000001', committee: READY, error: null, bind: BIND });
+    if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
+    expect(vm.data.topicListHref('healthcare')).toBe('/how-we-count#topic-healthcare');
+  });
+});
+
+describe('committeeFocusFrom', () => {
+  it('fact wins, then platform, then topic', () => {
+    expect(committeeFocusFrom({ fact: 'a|b', platform: '1', topic: 'climate' })).toEqual({
+      param: 'fact',
+      value: 'a|b',
+    });
+    expect(committeeFocusFrom({ platform: '1', topic: 'climate' })).toEqual({
+      param: 'platform',
+      value: '1',
+    });
+    expect(committeeFocusFrom({ topic: 'climate' })).toEqual({ param: 'topic', value: 'climate' });
+    expect(committeeFocusFrom({})).toBeNull();
+  });
+
+  it('an unknown topic is ignored', () => {
+    expect(committeeFocusFrom({ topic: 'xyz' })).toBeNull();
+    expect(committeeFocusFrom({ topic: '' })).toBeNull();
+    expect(committeeFocusFrom({ topic: 'topic-climate' })).toBeNull();
+  });
+
+  it('platform other than 1 is ignored', () => {
+    expect(committeeFocusFrom({ platform: 'yes' })).toBeNull();
+    expect(committeeFocusFrom({ platform: '0', topic: 'healthcare' })).toEqual({
+      param: 'topic',
+      value: 'healthcare',
+    });
+  });
+
+  it('an array takes its first item', () => {
+    expect(committeeFocusFrom({ topic: ['healthcare', 'climate'] })).toEqual({
+      param: 'topic',
+      value: 'healthcare',
+    });
+    expect(committeeFocusFrom({ platform: ['1', '0'] })).toEqual({ param: 'platform', value: '1' });
   });
 });

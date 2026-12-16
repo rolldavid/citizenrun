@@ -139,6 +139,7 @@ export function makeHolder(overrides: Partial<Holder> = {}): Holder {
     cashSourceUrl: null,
     recordPointer: { countedVotes: 12, issuesCounted: null },
     fundingPointer: { cycle: 2026 },
+    positions: null,
     ...overrides,
   });
 }

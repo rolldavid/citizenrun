@@ -2,11 +2,7 @@ import type { OfficeDetail } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  markNavigationReady,
-  resetNavigationState,
-  takePendingExploreOffice,
-} from '@/lib/navigation';
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
@@ -387,21 +383,20 @@ describe('useOfficeViewModel', () => {
   it("the mini map row opens Explore's map", async () => {
     stub.use([ISSUES, detailRoute(json(200, OFFICE))]);
     const hook = await loaded();
-    const onOpen = readyOf(hook.result.current).mapRow.onOpen;
+    const onOpen = readyOf(hook.result.current).where.onOpen;
     expect(onOpen).not.toBeNull();
 
     act(() => {
       onOpen?.();
     });
 
-    expect(routerCalls).toEqual([{ op: 'push', path: '/explore?view=map' }]);
-    expect(takePendingExploreOffice()).toEqual(OFFICE);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/explore?view=map&office=${OFFICE.slug}` }]);
   });
 
   it('an office with no outline has no map row tap', async () => {
     stub.use([ISSUES, detailRoute(json(200, { ...OFFICE, outline: null }))]);
     const hook = await loaded();
-    expect(readyOf(hook.result.current).mapRow.onOpen).toBeNull();
+    expect(readyOf(hook.result.current).where.onOpen).toBeNull();
     expect(routerCalls).toEqual([]);
   });
 
@@ -450,7 +445,7 @@ describe('useOfficeViewModel', () => {
     expect(declaredRunners.onShowAll).not.toBeNull();
   });
 
-  it('shares the office link', async () => {
+  it('shares the office image with its link', async () => {
     stub.use([ISSUES, detailRoute(json(200, OFFICE)), postsRoute([])]);
     const hook = await loaded();
     const data = readyOf(hook.result.current);
@@ -464,12 +459,15 @@ describe('useOfficeViewModel', () => {
     await waitFor(() => {
       expect(readyOf(hook.result.current).shareMenu.open).toBe(true);
     });
-    const [prepared] = shareFake.calls;
-    expect(shareFake.calls).toHaveLength(1);
-    expect(prepared?.op).toBe('prepare');
-    // A link request: the share image is not fetched before milestone 6.
-    expect(prepared?.kind).toBe('link');
-    expect(prepared?.url.endsWith(`/office/${SLUG}`)).toBe(true);
+    // The page link and the office image are prepared together.
+    expect(shareFake.calls.map((call) => [call.op, call.kind])).toEqual([
+      ['prepare', 'link'],
+      ['prepare', 'office'],
+    ]);
+    for (const call of shareFake.calls) {
+      expect(call.url.endsWith(`/office/${SLUG}`)).toBe(true);
+    }
+    expect(readyOf(hook.result.current).shareMenu.items).toEqual(['shareImage', 'shareLink']);
   });
 
   it('a declared runner can be reported', async () => {

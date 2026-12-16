@@ -8,6 +8,7 @@ import { typography } from '@/ui/typography';
 
 import { InteractionPreview } from './pressable';
 import type { InteractionPreviewState } from './pressable';
+import { ProfileDetails } from './profile-details';
 import { RecordSection } from './record-section';
 import type { RecordSectionProps } from './record-section';
 import { GROUND, PREVIEW, STATES } from './record-section.fixtures';
@@ -326,6 +327,23 @@ describe('RecordSection', () => {
       house !== undefined &&
         house.compareDocumentPosition(houseLine) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it('a profile that folds the detail away keeps the lead count at the weight of a sentence', () => {
+    const { lead } = STATES.directed.bodies[0].summary;
+    cleanup();
+    const labels = { open: 'See votes by issue', close: 'Hide votes by issue' };
+    renderWithProviders(
+      <ProfileDetails.Provider value={{ record: labels, funding: labels }}>
+        <RecordSection {...STATES.directed} />
+      </ProfileDetails.Provider>,
+    );
+    // The detail is folded behind its control, and the lead stands alone in the card.
+    expect(screen.getByTestId('person.record-details')).toBeTruthy();
+    const drawn = screen.getByText(lead);
+    // A count is never set heavier than the sentences around it.
+    expect(drawn.style.fontFamily).toBe(typography.body.style.fontFamily);
+    expect(drawn.style.fontFamily).not.toBe(typography.bodyStrong.style.fontFamily);
   });
 
   it('the order is the order given', () => {

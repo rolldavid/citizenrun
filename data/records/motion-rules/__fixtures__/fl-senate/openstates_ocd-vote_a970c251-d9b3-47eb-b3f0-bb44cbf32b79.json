@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-27 20:28:07.524543+00",
+      "2024-01-10 06:39:18.53937+00",
+      "{}",
+      "ocd-vote/a970c251-d9b3-47eb-b3f0-bb44cbf32b79",
+      "",
+      "Motion to Co-Introduce",
+      "{passage}",
+      "2023-04-27T10:28:00-04:00",
+      "pass",
+      "ocd-bill/b69ccfef-073a-4fec-8bff-59e9198973f1",
+      null,
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "44078db1-45b7-4653-b560-7385c0733357",
+        "yes",
+        "39",
+        "ocd-vote/a970c251-d9b3-47eb-b3f0-bb44cbf32b79"
+      ],
+      [
+        "d210d30f-f2ef-474f-9913-52247ca5a08b",
+        "no",
+        "0",
+        "ocd-vote/a970c251-d9b3-47eb-b3f0-bb44cbf32b79"
+      ],
+      [
+        "08a6445e-19fa-4488-8d3d-95ab77d6f5b8",
+        "not voting",
+        "1",
+        "ocd-vote/a970c251-d9b3-47eb-b3f0-bb44cbf32b79"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-09 15:37:29.854929+00",
+      "2024-01-10 06:01:34.025338+00",
+      "{}",
+      "ocd-bill/b69ccfef-073a-4fec-8bff-59e9198973f1",
+      "SB 612",
+      "Blood Clot and Pulmonary Embolism Policy Workgroup",
+      "{bill}",
+      "{\"public health\"}",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "2023-02-09",
+      "2023-06-06",
+      "Chapter No. 2023-192",
+      "2023-05-03",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cde8caf2-6d6f-4049-a13c-2bfb6d735801",
+        "S 612 Filed",
+        "",
+        "ocd-bill/b69ccfef-073a-4fec-8bff-59e9198973f1",
+        "{}",
+        ""
+      ],
+      [
+        "b1275e1e-1b94-4247-bc45-e78dc07c5216",
+        "S 612 c1",
+        "",
+        "ocd-bill/b69ccfef-073a-4fec-8bff-59e9198973f1",
+        "{}",
+        ""
+      ],
+      [
+        "d3ee9b25-9924-497b-9b8c-335d89d8ff0a",
+        "S 612 er",
+        "",
+        "ocd-bill/b69ccfef-073a-4fec-8bff-59e9198973f1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

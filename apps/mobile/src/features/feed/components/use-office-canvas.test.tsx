@@ -1,3 +1,4 @@
+import type { CanvasPage, RunAgainstModel } from '@citizenrun/cards';
 import { daysUntil } from '@citizenrun/shared';
 import { act, renderHook } from '@testing-library/react';
 import type { JSX, ReactNode } from 'react';
@@ -21,6 +22,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** The page's model as a Run-against model: only that model has both a top and source lines. */
+function runAgainstModel(page: CanvasPage): RunAgainstModel {
+  const { model } = page;
+  if (!('top' in model) || !('sources' in model)) {
+    throw new Error(`expected a run-against page, got ${page.template}`);
+  }
+  return model;
+}
+
 describe('useOfficeCanvas', () => {
   it('builds the run-against page for an office', () => {
     vi.useFakeTimers();
@@ -37,8 +47,8 @@ describe('useOfficeCanvas', () => {
     expect(page.alt).toContain('Votes to win not known yet.');
     expect(page.alt).toContain('Filing closes in 110 days, on Friday, March 5, 2027.');
     // The canvas names the office too, and prints the lines of its two proofs.
-    expect(page.model.top.title).not.toBeNull();
-    expect(page.model.sources).toEqual([
+    expect(runAgainstModel(page).top.title).not.toBeNull();
+    expect(runAgainstModel(page).sources).toEqual([
       'Pay: example.test, Nov 9.',
       'Filing: example.test, Nov 9.',
     ]);
@@ -47,9 +57,9 @@ describe('useOfficeCanvas', () => {
   it('draws no sticker', () => {
     const office = fixtureOfficeSummary({ openSeat: 'vacant' });
     const { result } = renderHook(() => useOfficeCanvas(office), { wrapper: Wrapper });
-    expect(result.current.model.top.sticker).toBeNull();
+    expect(runAgainstModel(result.current).top.sticker).toBeNull();
     // And no photo: the drawing stands in its place.
-    expect(result.current.model.top.photoHref).toBeNull();
+    expect(runAgainstModel(result.current).top.photoHref).toBeNull();
     expect(result.current.alt).toContain('Open seat.');
   });
 

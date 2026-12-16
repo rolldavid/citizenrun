@@ -20,6 +20,8 @@ const SOURCE_SUFFIXES: Readonly<Record<LocalSource, readonly CaseSuffix[]>> = Ob
   legistar: ['items', 'votes', 'event'],
   civicclerk: ['meeting'],
   socrata: ['rows'],
+  // A minutes body has no action table, so no case of its replies is saved.
+  minutes: [],
 });
 
 export type LocalCaseRequest = {

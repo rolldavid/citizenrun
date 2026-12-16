@@ -6,10 +6,14 @@ donors:
     name: Fixture Builders Association
     spellings: [FIXTURE BUILDERS ASSOCIATION, FIXTURE BUILDERS ASSN]
     decided_on: 2026-05-01
+    category: ig-business-assoc
+    category_quote: Builders Association
   - key: state:ZZ:fixture-teachers-union
     name: Fixture Teachers Union
     spellings: [FIXTURE TEACHERS UNION]
     decided_on: 2026-05-01
+    category: ig-labor
+    category_quote: Teachers Union
   - key: state:ZZ:fixture-party-caucus
     name: Fixture Party Caucus
     spellings: [FIXTURE PARTY CAUCUS]

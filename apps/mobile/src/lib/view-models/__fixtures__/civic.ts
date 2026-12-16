@@ -3,12 +3,78 @@ import type {
   FieldMeta,
   OfficeLastResult,
   OfficeSummary,
+  OfficeWinLine,
+  WinPath,
 } from '@citizenrun/shared';
 
 // An invented office for the screens that list offices: the County Treasurer of Fixture County in
 // the state ZZ. Its figures are the reference card's; nothing here is a real place or office.
 
 const CHECKED_AT = '2026-11-09T12:00:00.000Z';
+
+/** The win line of an office with no facts: every part null and not known (D-943). */
+export const fixtureWinLineNotKnown: OfficeWinLine = {
+  result: null,
+  turnout: null,
+  votes: null,
+  ballot: null,
+  money: null,
+  record: null,
+  notKnown: ['result', 'votes', 'ballot', 'money', 'record'],
+};
+
+/** The win path of an office with nothing known: every part not_known with no page to check (D-943). */
+export const fixtureWinPathNotKnown: WinPath = {
+  result: {
+    status: 'not_known',
+    general: null,
+    retention: null,
+    turnout: null,
+    conflict: false,
+    checkUrl: null,
+  },
+  votes: {
+    status: 'not_known',
+    votesToWin: null,
+    votesLow: null,
+    votesHigh: null,
+    estimated: null,
+    basis: null,
+    ease: null,
+    easeConfidence: null,
+    decidedIn: null,
+    openSeat: null,
+    electionDate: null,
+    electionKind: null,
+    proof: { sourceUrl: null, checkedAt: null },
+    checkUrl: null,
+  },
+  money: { status: 'not_known', holders: [], benchmark: null, checkUrl: null },
+  record: {
+    status: 'not_known',
+    personId: null,
+    name: null,
+    topics: [],
+    recordHref: null,
+    checkUrl: null,
+  },
+  ballot: {
+    status: 'not_known',
+    electionDate: null,
+    electionKind: null,
+    deadline: null,
+    filingStatus: 'no_election',
+    feeCents: null,
+    signatures: null,
+    whereToFile: null,
+    conflict: false,
+    proof: { sourceUrl: null, checkedAt: null },
+    runPlanHref: null,
+    obligations: [],
+    support: [],
+    checkUrl: null,
+  },
+};
 
 function fixtureProof(sourceUrl: string, quote: string): FieldMeta {
   return {
@@ -107,6 +173,7 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
     payMaxCents: null,
     payMaxPeriod: null,
     payMaxAnnualCents: null,
+    paySort: { cents: null, basis: null },
     hoursPerWeek: 20,
     fitsDayJob: null,
     fullTime: false,
@@ -119,6 +186,7 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
     impactMode: 'personal',
     impactIssueId: null,
     opportunity: null,
+    overall: null,
     votesToWin: null,
     votesLow: null,
     votesHigh: null,
@@ -140,6 +208,7 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
     openSeat: null,
     lastResult: LAST_RESULTS[overrides.id ?? TREASURER_ID] ?? null,
     electoral: null,
+    winLine: fixtureWinLineNotKnown,
     fieldMeta: {
       payAnnualCents: fixtureProof(
         'https://example.test/fixture-county/budget',

@@ -1,12 +1,17 @@
 import {
   accountNoticeRow,
   adminAlertRow,
+  claimPromptRow,
   commentRow,
   deadlineChangedRow,
   declarations,
   followRow,
   likeRow,
   likes,
+  newFilingRow,
+  newMoneyRow,
+  newRegistrationRow,
+  newVoteRow,
   notifications,
   publicDeclarationRow,
   replyRow,
@@ -18,23 +23,38 @@ import {
   getTestDb,
   insertBlock,
   insertBookmark,
+  insertCandidacy,
+  insertClaim,
   insertComment,
   insertDataBundle,
   insertDataExport,
   insertDeclaration,
   insertElection,
   insertFollow,
+  insertIssueFamily,
   insertJurisdiction,
   insertLegalHold,
   insertLike,
+  insertMeasure,
+  insertMeasureLabel,
+  insertMeasureVersion,
+  insertMemberVote,
+  insertMoneyPersonCycle,
+  insertMoneyScope,
   insertOffice,
+  insertOfficeholder,
   insertPerson,
   insertPost,
   insertPostTag,
+  insertPushToken,
+  insertRecordBody,
+  insertRecordHold,
   insertRemovalRequest,
   insertReport,
   insertRepost,
+  insertRollCall,
   insertUser,
+  setUserIssues,
 } from '@citizenrun/db/testing';
 import type { DeclarationOverrides } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
@@ -43,8 +63,10 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { CaptureMailer } from '../../testing/fakes/mailer.ts';
+import { FakePush } from '../../testing/fakes/push.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
 import { notifyEvent } from './event.ts';
+import { notifyPush } from './push.ts';
 
 // J-notify.event and TEST-notify-rules' rows: the declaration half of `new filing or
 // public declaration`, `deadline changed`, `decisions and notices`, and the social rows (like,
@@ -1633,5 +1655,822 @@ describe('J-notify.event social storage', () => {
     ]) {
       expect(text).not.toContain(forbidden);
     }
+  });
+});
+
+describe('J-notify.event new_candidacy', () => {
+  // pg-boss puts a next-slot job one second past the boundary; the database clock may lag a little.
+  const FILING_SLOT_MS = 60_000;
+  const SLOT_TOLERANCE = 3000;
+
+  async function filed(status = 'filed', bundleId: string | null = null) {
+    const db = getTestDb();
+    const jurisdiction = await insertJurisdiction(db, {
+      name: 'Fixture County',
+      state: 'ZZ',
+      timezone: 'America/New_York',
+    });
+    const officeRow = await insertOffice(db, { jurisdictionId: jurisdiction.id, state: 'ZZ' });
+    const election = await insertElection(db, { officeId: officeRow.id });
+    const person = await insertPerson(db, { name: 'Fixture Filer' });
+    const candidacy = await insertCandidacy(db, {
+      personId: person.id,
+      electionId: election.id,
+      status,
+    });
+    const event = {
+      event: 'new_candidacy',
+      candidacyId: candidacy.id,
+      bundleId,
+    } satisfies NotifyEvent;
+    return {
+      officeId: officeRow.id,
+      electionId: election.id,
+      personId: person.id,
+      candidacyId: candidacy.id,
+      event,
+    };
+  }
+
+  async function follower(officeId: string, overrides: Record<string, unknown> = {}) {
+    const db = getTestDb();
+    const user = await insertUser(db, overrides);
+    await insertFollow(db, { followerId: user.id, targetType: 'office', targetId: officeId });
+    return user;
+  }
+
+  async function declarer(officeId: string, overrides: Record<string, unknown> = {}) {
+    const db = getTestDb();
+    const user = await insertUser(db, overrides);
+    await insertDeclaration(db, { userId: user.id, officeId });
+    return user;
+  }
+
+  function idsOf(subject: { officeId: string; personId: string; candidacyId: string }) {
+    return {
+      candidacyId: subject.candidacyId,
+      officeId: subject.officeId,
+      personId: subject.personId,
+    };
+  }
+
+  it('new filing reaches followers and declarers', async () => {
+    const subject = await filed();
+    const fan = await follower(subject.officeId);
+    // A declarer with a pending claim on the person is not asked again: new_filing.
+    const claimed = await declarer(subject.officeId);
+    await insertClaim(getTestDb(), {
+      userId: claimed.id,
+      personId: subject.personId,
+      status: 'pending',
+    });
+    await run(subject.event);
+    const expected = newFilingRow(idsOf(subject));
+    expect(expected.target).toEqual({
+      type: 'office',
+      id: subject.officeId,
+      candidacy_id: subject.candidacyId,
+      person_id: subject.personId,
+    });
+    expect(expected.dedupeKey).toBe(`new_filing:${subject.candidacyId}`);
+    expect(await rows()).toEqual(
+      [fan.id, claimed.id].sort().map((userId) => stored(expected, userId)),
+    );
+    expect(await peekQueue('notify.email')).toEqual([]);
+  });
+
+  it('a declarer with tools on and no claim gets claim_prompt only', async () => {
+    const subject = await filed();
+    const asked = await declarer(subject.officeId);
+    // Following the office too does not add a new_filing row.
+    await insertFollow(getTestDb(), {
+      followerId: asked.id,
+      targetType: 'office',
+      targetId: subject.officeId,
+    });
+    await run(subject.event);
+    const expected = claimPromptRow(idsOf(subject));
+    expect(expected.target).toEqual({
+      type: 'person',
+      id: subject.personId,
+      office_id: subject.officeId,
+      candidacy_id: subject.candidacyId,
+    });
+    expect(await rows()).toEqual([stored(expected, asked.id)]);
+  });
+
+  it('a claim prompt is pinned and a new filing is not', async () => {
+    const subject = await filed();
+    const fan = await follower(subject.officeId);
+    const asked = await declarer(subject.officeId);
+    await run(subject.event);
+    const [filing] = await rows(fan.id);
+    const [prompt] = await rows(asked.id);
+    expect(filing).toMatchObject({
+      type: 'new_filing',
+      pinned: false,
+      actorId: null,
+      groupKey: null,
+    });
+    expect(prompt).toMatchObject({
+      type: 'claim_prompt',
+      pinned: true,
+      actorId: null,
+      groupKey: null,
+    });
+  });
+
+  it('candidate tools off in the state turn the prompt into a new filing', async () => {
+    const subject = await filed();
+    const asked = await declarer(subject.officeId);
+    await getTestDb().execute(
+      sql`update state_rules set candidate_tools = false where state = 'ZZ'`,
+    );
+    await run(subject.event);
+    expect((await rows(asked.id)).map((row) => row.type)).toEqual(['new_filing']);
+  });
+
+  it('committee_registered, withdrawn, disqualified and a reported candidacy notify nobody', async () => {
+    for (const status of ['committee_registered', 'withdrawn', 'disqualified']) {
+      const subject = await filed(status);
+      await follower(subject.officeId);
+      await run(subject.event);
+    }
+    const reported = await filed();
+    await follower(reported.officeId);
+    await insertReport(getTestDb(), {
+      targetType: 'candidacy',
+      targetId: reported.candidacyId,
+      status: 'open',
+    });
+    await run(reported.event);
+    expect(await rows()).toEqual([]);
+    expect(logLines('notify.event.dropped').map((line) => line.reason)).toEqual([
+      'not_notifiable',
+      'not_notifiable',
+      'not_notifiable',
+      'reported',
+    ]);
+  });
+
+  it("a reverted bundle's notice is dropped", async () => {
+    const bundle = await insertDataBundle(getTestDb(), { status: 'reverted' });
+    const subject = await filed('filed', bundle.id);
+    await follower(subject.officeId);
+    await run(subject.event);
+    expect(await rows()).toEqual([]);
+    expect(logLines('notify.event.dropped').map((line) => line.reason)).toEqual([
+      'bundle_not_loaded',
+    ]);
+  });
+
+  it("a loaded bundle's notice is written", async () => {
+    const bundle = await insertDataBundle(getTestDb(), { status: 'loaded' });
+    const subject = await filed('filed', bundle.id);
+    const fan = await follower(subject.officeId);
+    await run(subject.event);
+    expect((await rows()).map((row) => row.userId)).toEqual([fan.id]);
+  });
+
+  it('a second run inserts nothing and enqueues nothing', async () => {
+    const subject = await filed();
+    await follower(subject.officeId);
+    await declarer(subject.officeId);
+    await run(subject.event);
+    const jobs = (await peekQueue('notify.push')).map((job) => job.id);
+    await run(subject.event, '2027-03-02T16:00:00.000Z');
+    expect(await rows()).toHaveLength(2);
+    expect((await peekQueue('notify.push')).map((job) => job.id)).toEqual(jobs);
+  });
+
+  it('new_filing pushes are debounced 60 seconds per user', async () => {
+    const first = await filed();
+    const fan = await follower(first.officeId);
+    await run(first.event);
+    // A second candidacy on the same office within the slot waits for the next one.
+    const second = await insertCandidacy(getTestDb(), {
+      electionId: first.electionId,
+      status: 'filed',
+    });
+    await run({ event: 'new_candidacy', candidacyId: second.id, bundleId: null });
+    const jobs = (await peekQueue('notify.push')).filter(
+      (job) => job.singletonKey === `${fan.id}:new_filing`,
+    );
+    expect(jobs.map((job) => job.data)).toEqual([
+      { kind: 'group', userId: fan.id, type: 'new_filing', sessionIds: null },
+      { kind: 'group', userId: fan.id, type: 'new_filing', sessionIds: null },
+    ]);
+    const [now, next] = jobs;
+    expect(now?.startAfter.getTime()).toBeLessThanOrEqual(Date.now() + SLOT_TOLERANCE);
+    expect((next?.startAfter.getTime() ?? 0) % FILING_SLOT_MS).toBeLessThan(SLOT_TOLERANCE);
+    expect(next?.startAfter.getTime()).toBeLessThanOrEqual(
+      Date.now() + FILING_SLOT_MS + SLOT_TOLERANCE,
+    );
+  });
+
+  it('claim_prompt is pushed once per row', async () => {
+    const subject = await filed();
+    const asked = await declarer(subject.officeId);
+    await run(subject.event);
+    const [prompt] = await getTestDb()
+      .select({ id: notifications.id })
+      .from(notifications)
+      .where(eq(notifications.userId, asked.id));
+    expect((await peekQueue('notify.push')).map((job) => job.data)).toEqual([
+      { kind: 'notification', notificationId: prompt?.id, sessionIds: null },
+    ]);
+  });
+
+  it('a push setting turned off sends no push but keeps the row', async () => {
+    const subject = await filed();
+    const fan = await follower(subject.officeId, {
+      notificationSettings: { new_filing: { push: false, email: false } },
+    });
+    await run(subject.event);
+    expect((await rows(fan.id)).map((row) => row.type)).toEqual(['new_filing']);
+    expect(await peekQueue('notify.push')).toEqual([]);
+  });
+
+  it('a suspended recipient gets nothing', async () => {
+    const subject = await filed();
+    await follower(subject.officeId, SUSPENDED);
+    await declarer(subject.officeId, SUSPENDED);
+    await run(subject.event);
+    expect(await rows()).toEqual([]);
+  });
+});
+
+// The record and money alerts and registrations (D-945, D-948): their still-true rules, recipients,
+// rows and pushes.
+
+const ISSUE_A = 'rent-housing';
+const ISSUE_B = 'utility-bills';
+const ISSUE_C = 'data-centers-ai';
+const ISSUE_D = 'climate';
+// A night in Chicago before any row's id time, so the group read finds the rows (as push.int.test).
+const PUSH_NIGHT = '2026-03-02T03:30:00.000Z';
+const PUSH_DAY = '2026-03-02T18:00:00.000Z';
+const FILING_WINDOW_MS = 60_000;
+const ALERT_WINDOW_MS = 900_000;
+const SLOT_SLACK_MS = 3000;
+
+async function setFlag(key: 'records_on' | 'funding_on', enabled: boolean): Promise<void> {
+  await getTestDb().execute(sql`update app_flags set enabled = ${enabled} where key = ${key}`);
+}
+
+function dropReasons(): unknown[] {
+  return logLines('notify.event.dropped').map((line) => line.reason);
+}
+
+async function followerOf(officeId: string, overrides: Record<string, unknown> = {}) {
+  const user = await insertUser(getTestDb(), overrides);
+  await insertFollow(getTestDb(), {
+    followerId: user.id,
+    targetType: 'office',
+    targetId: officeId,
+  });
+  return user;
+}
+
+describe('J-notify.event new_registration', () => {
+  async function registered(status = 'committee_registered', bundleId: string | null = null) {
+    const db = getTestDb();
+    const jurisdiction = await insertJurisdiction(db, {
+      name: 'Fixture County',
+      state: 'ZZ',
+      timezone: 'America/New_York',
+    });
+    const officeRow = await insertOffice(db, { jurisdictionId: jurisdiction.id, state: 'ZZ' });
+    const election = await insertElection(db, { officeId: officeRow.id });
+    const person = await insertPerson(db, { name: 'Fixture Registrant' });
+    const candidacy = await insertCandidacy(db, {
+      personId: person.id,
+      electionId: election.id,
+      status,
+    });
+    const event = {
+      event: 'new_registration',
+      candidacyId: candidacy.id,
+      bundleId,
+    } satisfies NotifyEvent;
+    return { officeId: officeRow.id, personId: person.id, candidacyId: candidacy.id, event };
+  }
+
+  it("reaches a follower and a declarer once each, and the candidate's own claimant once", async () => {
+    const db = getTestDb();
+    const subject = await registered();
+    const fan = await followerOf(subject.officeId);
+    const declarer = await insertUser(db);
+    await insertDeclaration(db, { userId: declarer.id, officeId: subject.officeId });
+    // A claimant of the person who declared on the office and follows it: one row, no prompt.
+    const claimant = await followerOf(subject.officeId);
+    await insertDeclaration(db, { userId: claimant.id, officeId: subject.officeId });
+    await insertClaim(db, { userId: claimant.id, personId: subject.personId, status: 'pending' });
+    await run(subject.event);
+    const expected = newRegistrationRow({
+      candidacyId: subject.candidacyId,
+      officeId: subject.officeId,
+      personId: subject.personId,
+    });
+    expect(expected.target).toEqual({
+      type: 'candidacy',
+      id: subject.candidacyId,
+      office_id: subject.officeId,
+      person_id: subject.personId,
+    });
+    expect(await rows()).toEqual(
+      [fan.id, declarer.id, claimant.id].sort().map((userId) => stored(expected, userId)),
+    );
+    expect((await pushJobs()).map((job) => job.singletonKey).sort()).toEqual(
+      [fan.id, declarer.id, claimant.id].map((id) => `${id}:new_registration`).sort(),
+    );
+    expect(await peekQueue('notify.email')).toEqual([]);
+  });
+
+  it('pushes are debounced 60 seconds per user', async () => {
+    const subject = await registered();
+    const fan = await followerOf(subject.officeId);
+    await run(subject.event);
+    const jobs = await peekQueue('notify.push');
+    expect(jobs.map((job) => job.data)).toEqual([
+      { kind: 'group', userId: fan.id, type: 'new_registration', sessionIds: null },
+    ]);
+    expect(jobs[0]?.startAfter.getTime()).toBeLessThanOrEqual(
+      Date.now() + FILING_WINDOW_MS + SLOT_SLACK_MS,
+    );
+  });
+
+  it("a reverted bundle's notice is dropped", async () => {
+    const bundle = await insertDataBundle(getTestDb(), { kind: 'filings', status: 'reverted' });
+    const subject = await registered('committee_registered', bundle.id);
+    await followerOf(subject.officeId);
+    await run(subject.event);
+    expect(await rows()).toEqual([]);
+    expect(dropReasons()).toEqual(['bundle_not_loaded']);
+  });
+
+  it('a candidacy that filed before the job ran is dropped, as new_filing tells it', async () => {
+    const subject = await registered('filed');
+    await followerOf(subject.officeId);
+    await run(subject.event);
+    expect(await rows()).toEqual([]);
+    expect(dropReasons()).toEqual(['not_notifiable']);
+  });
+
+  it('a withdrawn or a reported registration notifies nobody', async () => {
+    const withdrawn = await registered('withdrawn');
+    await followerOf(withdrawn.officeId);
+    await run(withdrawn.event);
+    const reported = await registered();
+    await followerOf(reported.officeId);
+    await insertReport(getTestDb(), {
+      targetType: 'candidacy',
+      targetId: reported.candidacyId,
+      status: 'open',
+    });
+    await run(reported.event);
+    expect(await rows()).toEqual([]);
+    expect(dropReasons()).toEqual(['not_notifiable', 'reported']);
+  });
+
+  it('a second run writes nothing and enqueues nothing', async () => {
+    const subject = await registered();
+    await followerOf(subject.officeId);
+    await run(subject.event);
+    const jobs = (await peekQueue('notify.push')).map((job) => job.id);
+    await run(subject.event, '2027-03-02T16:00:00.000Z');
+    expect(await rows()).toHaveLength(1);
+    expect((await peekQueue('notify.push')).map((job) => job.id)).toEqual(jobs);
+  });
+
+  it('a suspended follower gets nothing', async () => {
+    const subject = await registered();
+    await followerOf(subject.officeId, SUSPENDED);
+    await run(subject.event);
+    expect(await rows()).toEqual([]);
+  });
+});
+
+type VoteWorld = {
+  body: { id: string; sourceKey: string };
+  officeId: string;
+  holder: { id: string; sourceKey: string };
+};
+
+/** A House body at `listed`, a House office in ZZ and its holder, with `records_on` on. */
+async function voteWorld(): Promise<VoteWorld> {
+  const db = getTestDb();
+  await setFlag('records_on', true);
+  const body = await insertRecordBody(db, {
+    congress: 'us-house',
+    stage: 'listed',
+    listedOn: '2026-01-05',
+  });
+  const jurisdiction = await insertJurisdiction(db, {
+    name: 'Fixture County',
+    state: 'ZZ',
+    timezone: 'America/New_York',
+  });
+  const officeRow = await insertOffice(db, {
+    jurisdictionId: jurisdiction.id,
+    officeTypeId: 'us-house',
+  });
+  const holder = await insertPerson(db, { name: 'Fixture Holder' });
+  await insertOfficeholder(db, { personId: holder.id, officeId: officeRow.id });
+  return {
+    body: { id: body.id, sourceKey: body.sourceKey },
+    officeId: officeRow.id,
+    holder: { id: holder.id, sourceKey: holder.sourceKey },
+  };
+}
+
+/** A roll call of the body on a new measure, labelled on `issueId` when given, the holder voting. */
+async function holderVote(w: VoteWorld, voteDate: string, issueId: string | null, option = 'yes') {
+  const db = getTestDb();
+  const measure = await insertMeasure(db, { bodyId: w.body.id });
+  const measureRef = { id: measure.id, sourceKey: measure.sourceKey };
+  const version = await insertMeasureVersion(db, { measure: measureRef });
+  if (issueId !== null) {
+    const family = await insertIssueFamily(db, { issueId });
+    await insertMeasureLabel(db, {
+      version: { id: version.id, sourceKey: version.sourceKey, measureId: measure.id },
+      family: { id: family.id, sourceKey: family.sourceKey, issueId },
+    });
+  }
+  const rollCall = await insertRollCall(db, {
+    body: w.body,
+    measure: measureRef,
+    version: { id: version.id, sourceKey: version.sourceKey },
+    voteDate,
+  });
+  await insertMemberVote(db, {
+    rollCall: { id: rollCall.id, measureVersionId: version.id },
+    person: w.holder,
+    option,
+  });
+  return { rollCall, measure };
+}
+
+async function recordsBundle(rollCallIds: readonly string[], status = 'loaded') {
+  return insertDataBundle(getTestDb(), {
+    kind: 'records',
+    status,
+    stats: { new_roll_calls: { 'us-house': [...rollCallIds] } },
+  });
+}
+
+describe('J-notify.event new_votes', () => {
+  it('with records_on off writes nothing', async () => {
+    const w = await voteWorld();
+    const { rollCall } = await holderVote(w, '2027-03-01', null);
+    await followerOf(w.officeId);
+    const bundle = await recordsBundle([rollCall.id]);
+    await setFlag('records_on', false);
+    await run({ event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' });
+    expect(await rows()).toEqual([]);
+    expect(dropReasons()).toEqual(['switch_off']);
+  });
+
+  it("a reverted bundle's votes are dropped", async () => {
+    const w = await voteWorld();
+    const { rollCall } = await holderVote(w, '2027-03-01', null);
+    await followerOf(w.officeId);
+    const bundle = await recordsBundle([rollCall.id], 'reverted');
+    await run({ event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' });
+    expect(await rows()).toEqual([]);
+    expect(dropReasons()).toEqual(['bundle_not_loaded']);
+  });
+
+  it('a follower with no issues gets one row with the count, and a 15-minute push', async () => {
+    const w = await voteWorld();
+    const first = await holderVote(w, '2027-03-01', ISSUE_A);
+    const newest = await holderVote(w, '2027-03-02', null);
+    const fan = await followerOf(w.officeId);
+    const bundle = await recordsBundle([first.rollCall.id, newest.rollCall.id]);
+    await run({ event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' });
+    const expected = newVoteRow({
+      officeId: w.officeId,
+      personId: w.holder.id,
+      bundleId: bundle.id,
+      voteDate: '2027-03-02',
+      rollCallCount: 2,
+      issueIds: [],
+      headlineRollCallId: newest.rollCall.id,
+    });
+    expect(await rows()).toEqual([stored(expected, fan.id)]);
+    const jobs = await peekQueue('notify.push');
+    expect(jobs.map((job) => [job.data, job.singletonKey])).toEqual([
+      [{ kind: 'group', userId: fan.id, type: 'new_vote', sessionIds: null }, `${fan.id}:new_vote`],
+    ]);
+    expect(jobs[0]?.startAfter.getTime()).toBeLessThanOrEqual(
+      Date.now() + ALERT_WINDOW_MS + SLOT_SLACK_MS,
+    );
+    expect(await peekQueue('notify.email')).toEqual([]);
+  });
+
+  it('a follower whose issues match one labelled measure gets the row with that issue', async () => {
+    const w = await voteWorld();
+    const labelled = await holderVote(w, '2027-03-01', ISSUE_A);
+    const unlabelled = await holderVote(w, '2027-03-02', null);
+    const other = await holderVote(w, '2027-03-02', ISSUE_D);
+    const fan = await followerOf(w.officeId);
+    await setUserIssues(getTestDb(), fan.id, [{ issueId: ISSUE_B }, { issueId: ISSUE_A }]);
+    const bundle = await recordsBundle([
+      labelled.rollCall.id,
+      unlabelled.rollCall.id,
+      other.rollCall.id,
+    ]);
+    await run({ event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' });
+    const [row] = await rows(fan.id);
+    expect(row?.target).toEqual({
+      type: 'office',
+      id: w.officeId,
+      person_id: w.holder.id,
+      vote_date: '2027-03-01',
+      roll_call_count: 1,
+      issue_ids: [ISSUE_A],
+      headline_roll_call_id: labelled.rollCall.id,
+    });
+    expect(row?.groupKey).toBe(`new_vote:${w.officeId}:2027-03-01`);
+  });
+
+  it("the headline is the newest vote on the follower's first issue in sort order", async () => {
+    const w = await voteWorld();
+    const onA = await holderVote(w, '2027-03-01', ISSUE_A);
+    const onC = await holderVote(w, '2027-03-02', ISSUE_C);
+    const fan = await followerOf(w.officeId);
+    await setUserIssues(getTestDb(), fan.id, [{ issueId: ISSUE_C }, { issueId: ISSUE_A }]);
+    const bundle = await recordsBundle([onA.rollCall.id, onC.rollCall.id]);
+    await run({ event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' });
+    const [row] = await rows(fan.id);
+    expect(row?.target).toMatchObject({
+      roll_call_count: 2,
+      vote_date: '2027-03-02',
+      issue_ids: [ISSUE_A, ISSUE_C],
+      headline_roll_call_id: onA.rollCall.id,
+    });
+  });
+
+  it('a follower whose issues match none gets nothing; an unlabelled vote reaches only those with none', async () => {
+    const w = await voteWorld();
+    const labelled = await holderVote(w, '2027-03-01', ISSUE_A);
+    const unlabelled = await holderVote(w, '2027-03-02', null);
+    const picky = await followerOf(w.officeId);
+    await setUserIssues(getTestDb(), picky.id, [{ issueId: ISSUE_D }]);
+    const open = await followerOf(w.officeId);
+    const bundle = await recordsBundle([labelled.rollCall.id, unlabelled.rollCall.id]);
+    await run({ event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' });
+    expect(await rows(picky.id)).toEqual([]);
+    expect((await rows(open.id)).map((row) => row.type)).toEqual(['new_vote']);
+  });
+
+  it('a held headline vote gives way to the next unheld one, and all held write nothing', async () => {
+    const db = getTestDb();
+    const w = await voteWorld();
+    const older = await holderVote(w, '2027-03-01', null);
+    const newer = await holderVote(w, '2027-03-02', null);
+    const fan = await followerOf(w.officeId);
+    await insertRecordHold(db, {
+      targetType: 'member_vote',
+      targetId: newer.rollCall.id,
+      personId: w.holder.id,
+      measureId: newer.measure.id,
+      targetKey: `${newer.rollCall.sourceKey}|${w.holder.sourceKey}`,
+    });
+    const bundle = await recordsBundle([older.rollCall.id, newer.rollCall.id]);
+    const payload = { event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' } as const;
+    await run(payload);
+    const [row] = await rows(fan.id);
+    expect(row?.target).toMatchObject({
+      roll_call_count: 1,
+      vote_date: '2027-03-01',
+      headline_roll_call_id: older.rollCall.id,
+    });
+    // The older measure's label held too: no vote is left, so no row.
+    await db.execute(sql`delete from notifications`);
+    await insertRecordHold(db, {
+      targetType: 'measure_label',
+      targetId: older.measure.id,
+      measureId: older.measure.id,
+      targetKey: older.measure.sourceKey,
+    });
+    await run(payload);
+    expect(await rows()).toEqual([]);
+  });
+
+  it('a holder who did not vote in the roll calls is not told of', async () => {
+    const w = await voteWorld();
+    const { rollCall } = await holderVote(w, '2027-03-01', null);
+    // Another office's follower, whose holder cast no vote in the bundle.
+    const quiet = await voteWorldOffice();
+    await followerOf(quiet);
+    await followerOf(w.officeId);
+    const bundle = await recordsBundle([rollCall.id]);
+    await run({ event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' });
+    const written = await rows();
+    expect(written).toHaveLength(1);
+    expect(written[0]?.target).toMatchObject({ id: w.officeId });
+  });
+
+  it('a second run writes nothing and enqueues nothing', async () => {
+    const w = await voteWorld();
+    const { rollCall } = await holderVote(w, '2027-03-01', null);
+    await followerOf(w.officeId);
+    const bundle = await recordsBundle([rollCall.id]);
+    const payload = { event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' } as const;
+    await run(payload);
+    const jobs = (await peekQueue('notify.push')).map((job) => job.id);
+    await run(payload, '2027-03-02T16:00:00.000Z');
+    expect(await rows()).toHaveLength(1);
+    expect((await peekQueue('notify.push')).map((job) => job.id)).toEqual(jobs);
+  });
+
+  it('the push carries the vote and waits out quiet hours (the existing helper)', async () => {
+    const w = await voteWorld();
+    const { rollCall, measure } = await holderVote(w, '2027-03-01', null, 'not_voting');
+    const fan = await followerOf(w.officeId);
+    await insertPushToken(getTestDb(), { userId: fan.id, timezone: 'America/Chicago' });
+    const bundle = await recordsBundle([rollCall.id]);
+    await run({ event: 'new_votes', bundleId: bundle.id, bodyKey: 'us-house' });
+    const payload = { kind: 'group', userId: fan.id, type: 'new_vote', sessionIds: null } as const;
+    await getTestDb().execute(sql`delete from pgboss.job where name = 'notify.push'`);
+
+    const night = new FakePush();
+    const deferred = await runJob(notifyPush, payload, {
+      clock: new FakeClock(PUSH_NIGHT),
+      push: night,
+    });
+    expect(deferred.outcome, String(deferred.error)).toBe('completed');
+    expect(night.messages).toEqual([]);
+    const waiting = await peekQueue('notify.push');
+    expect(waiting.map((job) => job.data)).toEqual([payload]);
+    expect(waiting[0]?.startAfter.toISOString()).toBe('2026-03-02T14:00:00.000Z');
+
+    const day = new FakePush();
+    const sent = await runJob(notifyPush, payload, { clock: new FakeClock(PUSH_DAY), push: day });
+    expect(sent.outcome, String(sent.error)).toBe('completed');
+    const [message] = day.messages;
+    expect(message?.body).toContain('Fixture Holder');
+    expect(message?.body).toContain('voted Not voting on');
+    expect(message?.body).toContain(measure.identifier);
+    expect(message?.body).toContain(measure.title);
+    expect(message?.data).toMatchObject({ t: 'new_vote' });
+    expect(message?.channelId).toBe('civic');
+  });
+});
+
+/** Another House office in ZZ, with a holder who voted in nothing. */
+async function voteWorldOffice(): Promise<string> {
+  const db = getTestDb();
+  const jurisdiction = await insertJurisdiction(db, { name: 'Fixture County', state: 'ZZ' });
+  const officeRow = await insertOffice(db, {
+    jurisdictionId: jurisdiction.id,
+    officeTypeId: 'us-house',
+  });
+  await insertOfficeholder(db, { officeId: officeRow.id });
+  return officeRow.id;
+}
+
+type MoneyWorld = {
+  holderOffice: string;
+  raceOffice: string;
+  holder: string;
+  challenger: string;
+};
+
+const MONEY_CYCLE = 2026;
+
+/**
+ * Funding on, the federal scope loaded, a holder of one office and a filed candidate for another's
+ * next election, each with a covered 2026 total.
+ */
+async function moneyWorld(): Promise<MoneyWorld> {
+  const db = getTestDb();
+  await setFlag('funding_on', true);
+  await insertMoneyScope(db);
+  const jurisdiction = await insertJurisdiction(db, { name: 'Fixture County', state: 'ZZ' });
+  const holderOffice = await insertOffice(db, { jurisdictionId: jurisdiction.id });
+  const raceOffice = await insertOffice(db, { jurisdictionId: jurisdiction.id });
+  const holder = await insertPerson(db, { name: 'Fixture Moneyholder' });
+  const challenger = await insertPerson(db, { name: 'Fixture Challenger' });
+  await insertOfficeholder(db, { personId: holder.id, officeId: holderOffice.id });
+  const election = await insertElection(db, { officeId: raceOffice.id });
+  await db.execute(
+    sql`update offices set next_election_id = ${election.id}::uuid where id = ${raceOffice.id}::uuid`,
+  );
+  await insertCandidacy(db, { personId: challenger.id, electionId: election.id, status: 'filed' });
+  for (const person of [holder, challenger]) {
+    await insertMoneyPersonCycle(db, {
+      person: { id: person.id, sourceKey: person.sourceKey },
+      cycle: MONEY_CYCLE,
+      coverage: 'covered',
+      totalReceiptsCents: 12_345_678,
+      through: '2026-09-30',
+    });
+  }
+  return {
+    holderOffice: holderOffice.id,
+    raceOffice: raceOffice.id,
+    holder: holder.id,
+    challenger: challenger.id,
+  };
+}
+
+async function moneyBundle(personIds: readonly string[], status = 'loaded') {
+  return insertDataBundle(getTestDb(), {
+    kind: 'money',
+    status,
+    stats: { new_money_people: { federal: [...personIds] } },
+  });
+}
+
+describe('J-notify.event new_money', () => {
+  it('with funding_on off writes nothing', async () => {
+    const w = await moneyWorld();
+    await followerOf(w.holderOffice);
+    const bundle = await moneyBundle([w.holder]);
+    await setFlag('funding_on', false);
+    await run({ event: 'new_money', bundleId: bundle.id, scope: 'federal' });
+    expect(await rows()).toEqual([]);
+    expect(dropReasons()).toEqual(['switch_off']);
+  });
+
+  it("a reverted bundle's money is dropped", async () => {
+    const w = await moneyWorld();
+    await followerOf(w.holderOffice);
+    const bundle = await moneyBundle([w.holder], 'reverted');
+    await run({ event: 'new_money', bundleId: bundle.id, scope: 'federal' });
+    expect(await rows()).toEqual([]);
+    expect(dropReasons()).toEqual(['bundle_not_loaded']);
+  });
+
+  it("the holder's and the filed challenger's followers each get one row by the same rule", async () => {
+    const w = await moneyWorld();
+    const holderFan = await followerOf(w.holderOffice);
+    const raceFan = await followerOf(w.raceOffice);
+    const bundle = await moneyBundle([w.holder, w.challenger]);
+    await run({ event: 'new_money', bundleId: bundle.id, scope: 'federal' });
+    const forHolder = newMoneyRow({
+      officeId: w.holderOffice,
+      personId: w.holder,
+      bundleId: bundle.id,
+      scope: 'federal',
+      cycle: MONEY_CYCLE,
+    });
+    const forRace = newMoneyRow({
+      officeId: w.raceOffice,
+      personId: w.challenger,
+      bundleId: bundle.id,
+      scope: 'federal',
+      cycle: MONEY_CYCLE,
+    });
+    expect(await rows(holderFan.id)).toEqual([stored(forHolder, holderFan.id)]);
+    expect(await rows(raceFan.id)).toEqual([stored(forRace, raceFan.id)]);
+    expect((await pushJobs()).map((job) => job.singletonKey).sort()).toEqual(
+      [`${holderFan.id}:new_money`, `${raceFan.id}:new_money`].sort(),
+    );
+  });
+
+  it('a held cycle row sends nothing', async () => {
+    const w = await moneyWorld();
+    await followerOf(w.holderOffice);
+    await insertRecordHold(getTestDb(), {
+      targetType: 'finance_link',
+      personId: w.holder,
+      targetKey: `fixture-finance-link-${w.holder}`,
+    });
+    const bundle = await moneyBundle([w.holder]);
+    await run({ event: 'new_money', bundleId: bundle.id, scope: 'federal' });
+    expect(await rows()).toEqual([]);
+  });
+
+  it('a second run writes nothing', async () => {
+    const w = await moneyWorld();
+    await followerOf(w.holderOffice);
+    const bundle = await moneyBundle([w.holder]);
+    const payload = { event: 'new_money', bundleId: bundle.id, scope: 'federal' } as const;
+    await run(payload);
+    const jobs = (await peekQueue('notify.push')).map((job) => job.id);
+    await run(payload, '2027-03-02T16:00:00.000Z');
+    expect(await rows()).toHaveLength(1);
+    expect((await peekQueue('notify.push')).map((job) => job.id)).toEqual(jobs);
+  });
+
+  it('the push carries the total in whole dollars and its date', async () => {
+    const w = await moneyWorld();
+    const fan = await followerOf(w.holderOffice);
+    await insertPushToken(getTestDb(), { userId: fan.id, timezone: 'America/Chicago' });
+    const bundle = await moneyBundle([w.holder]);
+    await run({ event: 'new_money', bundleId: bundle.id, scope: 'federal' });
+    const push = new FakePush();
+    const sent = await runJob(
+      notifyPush,
+      { kind: 'group', userId: fan.id, type: 'new_money', sessionIds: null },
+      { clock: new FakeClock(PUSH_DAY), push },
+    );
+    expect(sent.outcome, String(sent.error)).toBe('completed');
+    expect(push.messages.map((message) => message.body)).toEqual([
+      expect.stringContaining('has raised $123,457 this cycle, as of Sep 30, 2026.'),
+    ]);
   });
 });

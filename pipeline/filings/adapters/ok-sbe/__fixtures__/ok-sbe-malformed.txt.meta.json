@@ -1,0 +1,11 @@
+{
+  "url": "https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2026-candidate-filing-archives/2026-candidate-list-book.pdf",
+  "fetchedAt": "2026-11-29T17:44:29.811Z",
+  "sha256": "1b20e5491afde7218f264a230b6efc84de620aa1645c3b495a51d47e2067dd64",
+  "contentType": "text/plain",
+  "originalSha256": "934e15ecb759d6798c3a89a372206a34b327a056f9bb870a407f5a54098e2877",
+  "transformations": [
+    "the cut file ok-sbe-2026-11-29.txt, with every transformation its sidecar lists",
+    "its first #PART line removed"
+  ]
+}

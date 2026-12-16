@@ -1,0 +1,164 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-23 23:07:41.129899+00",
+      "2026-02-23 23:07:41.129929+00",
+      "{}",
+      "ocd-vote/29f523d8-07d2-4a6a-8cb8-e65aef514d71",
+      "",
+      "retained",
+      "{passage}",
+      "2026-02-23",
+      "fail",
+      "ocd-bill/456be3e3-bad2-498c-a62a-add30daee27c",
+      null,
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "ocd-organization/c3d4c85b-888e-4188-b903-a251b957c162",
+      "0",
+      "https://apps.azleg.gov/api/BillStatusFloorAction?billStatusId=85000&billStatusActionId=241338&includeVotes=true1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "868ea131-d9b2-4f04-81e9-8b5a9dd09af0",
+        "yes",
+        "0",
+        "ocd-vote/29f523d8-07d2-4a6a-8cb8-e65aef514d71"
+      ],
+      [
+        "fe289293-f2f0-438a-ad70-c47b1caae119",
+        "no",
+        "0",
+        "ocd-vote/29f523d8-07d2-4a6a-8cb8-e65aef514d71"
+      ],
+      [
+        "8ecad532-7cfe-4e0f-aeac-4f463ab50aed",
+        "other",
+        "0",
+        "ocd-vote/29f523d8-07d2-4a6a-8cb8-e65aef514d71"
+      ],
+      [
+        "2159ad3c-f2a6-40cd-92da-a394f0bcfd8c",
+        "absent",
+        "0",
+        "ocd-vote/29f523d8-07d2-4a6a-8cb8-e65aef514d71"
+      ],
+      [
+        "d71283c1-2f61-4458-abfc-3108d5d4a9d6",
+        "excused",
+        "0",
+        "ocd-vote/29f523d8-07d2-4a6a-8cb8-e65aef514d71"
+      ],
+      [
+        "9c26cd3a-8d83-4906-9710-996ba8da7b03",
+        "not voting",
+        "0",
+        "ocd-vote/29f523d8-07d2-4a6a-8cb8-e65aef514d71"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-27 02:12:59.440998+00",
+      "2026-10-30 22:10:03.94806+00",
+      "{}",
+      "ocd-bill/456be3e3-bad2-498c-a62a-add30daee27c",
+      "SB 1431",
+      "municipalities; planned communities; design; prohibition",
+      "{bill}",
+      "{}",
+      "ocd-organization/c3d4c85b-888e-4188-b903-a251b957c162",
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "2026-01-27",
+      "2026-06-12",
+      "DPA",
+      "2026-06-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "36b91bad-1605-40d3-adb8-8d110ce6c8c4",
+        "Introduced Version",
+        "",
+        "ocd-bill/456be3e3-bad2-498c-a62a-add30daee27c",
+        "{}",
+        ""
+      ],
+      [
+        "c2a105e5-b595-4bab-bb08-0f67ea7a3706",
+        "Senate Engrossed Version (03/02/2026)",
+        "",
+        "ocd-bill/456be3e3-bad2-498c-a62a-add30daee27c",
+        "{}",
+        ""
+      ],
+      [
+        "e04ffd22-e44e-4ea1-bd6b-00699904e8d1",
+        "House Engrossed Version",
+        "",
+        "ocd-bill/456be3e3-bad2-498c-a62a-add30daee27c",
+        "{}",
+        ""
+      ],
+      [
+        "49794a5b-ecf7-4d01-b8b3-fb99d013fae6",
+        "HOUSE - Floor Amend to Bill - Volk - passed",
+        "",
+        "ocd-bill/456be3e3-bad2-498c-a62a-add30daee27c",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

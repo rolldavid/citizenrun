@@ -121,3 +121,36 @@ export const DROPPED_FIELD_PATTERNS: readonly RegExp[] = [
 export function isDroppedField(name: string): boolean {
   return DROPPED_FIELD_PATTERNS.some((pattern) => pattern.test(name));
 }
+
+/**
+ * The Schedule A record types the contributor classifier reads (PIPE-money-categories): itemised
+ * receipts from individuals (Forms 3 and 3X line 11(a)(i), Form 3P line 17(a)) and from political
+ * committees (lines 11(b) and 11(c); 17(b) and 17(c)). Upper case.
+ */
+export const CLASSIFIER_RECORD_TYPES: {
+  readonly individual: readonly string[];
+  readonly organisation: readonly string[];
+} = {
+  individual: ['SA11AI', 'SA17A'],
+  organisation: ['SA11B', 'SA11C', 'SA17B', 'SA17C'],
+};
+
+/**
+ * The mapping's names of the fields the classifier callback receives. The texts among them are
+ * read inside the line function, handed to the callback and never kept (12b invariant 6); an
+ * organisation's row gives the giving committee's FEC id only. None of them is a kept field.
+ */
+export const CLASSIFIER_FIELDS = {
+  entityType: 'entity_type', // PIPE-money-categories
+  organisationName: 'contributor_organization_name', // PIPE-money-categories
+  lastName: 'contributor_last_name', // PIPE-money-categories
+  firstName: 'contributor_first_name', // PIPE-money-categories
+  middleName: 'contributor_middle_name', // PIPE-money-categories
+  zip: 'contributor_zip_code', // PIPE-money-categories
+  employer: 'contributor_employer', // PIPE-money-categories
+  occupation: 'contributor_occupation', // PIPE-money-categories
+  donorCommitteeId: 'donor_committee_fec_id', // PIPE-money-categories
+  memoCode: 'memo_code', // PIPE-money-categories
+  amount: 'contribution_amount', // PIPE-money-categories
+  date: 'contribution_date', // PIPE-money-categories
+} as const;

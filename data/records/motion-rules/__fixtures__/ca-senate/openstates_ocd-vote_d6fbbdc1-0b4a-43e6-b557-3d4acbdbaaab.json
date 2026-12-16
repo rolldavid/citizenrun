@@ -1,0 +1,194 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-08-31 10:28:16.391374+00",
+      "2026-08-31 10:28:16.391464+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/d6fbbdc1-0b4a-43e6-b557-3d4acbdbaaab",
+      "",
+      "That the measure be returned to Senate Floor for consideration. Ordered to third reading.",
+      "{}",
+      "2026-08-28T07:00:00+00:00",
+      "pass",
+      "ocd-bill/d30869a3-1a9d-464b-bf50-c12602d274f3",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260AB1156#10"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "61f16895-cbf4-4247-a661-88eb01eada0f",
+        "yes",
+        "5",
+        "ocd-vote/d6fbbdc1-0b4a-43e6-b557-3d4acbdbaaab"
+      ],
+      [
+        "6061d81c-ce1d-4853-bdce-0dccf422a1cc",
+        "no",
+        "1",
+        "ocd-vote/d6fbbdc1-0b4a-43e6-b557-3d4acbdbaaab"
+      ],
+      [
+        "d2e61e5f-9576-4878-a426-bb4f6e70c792",
+        "other",
+        "1",
+        "ocd-vote/d6fbbdc1-0b4a-43e6-b557-3d4acbdbaaab"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-21 06:02:06.068039+00",
+      "2026-11-10 09:24:01.245055+00",
+      "{\"tags\": [\"fiscal committee\"], \"impact_clause\": \"An act to amend Sections 51283 and 51295 of the Government Code, relating to agricultural lands.\"}",
+      "ocd-bill/d30869a3-1a9d-464b-bf50-c12602d274f3",
+      "AB 1156",
+      "Williamson Act contracts: cancellation fees: photovoltaic solar facilities.",
+      "{bill}",
+      "{WilliamsonActcontracts,cancellationfees,photovoltaicsolarfacilities}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2025-02-20",
+      "2026-09-30",
+      "Chaptered by Secretary of State - Chapter 875, Statutes of 2026.",
+      "2026-08-31",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "70d4eb6d-0853-49ed-b73e-1c42349c7139",
+        "AB1156",
+        "",
+        "ocd-bill/d30869a3-1a9d-464b-bf50-c12602d274f3",
+        "{}",
+        ""
+      ],
+      [
+        "7fe249a8-36e6-44df-96e9-e499fdf4040f",
+        "02/20/25 - Introduced",
+        "2025-02-20",
+        "ocd-bill/d30869a3-1a9d-464b-bf50-c12602d274f3",
+        "{}",
+        ""
+      ],
+      [
+        "7b224942-95b4-47d4-8374-0037ab1ad27e",
+        "03/20/25 - Amended Assembly",
+        "2025-03-20",
+        "ocd-bill/d30869a3-1a9d-464b-bf50-c12602d274f3",
+        "{}",
+        ""
+      ],
+      [
+        "ff1c00ea-45ee-43a8-827d-3ec176df8102",
+        "05/05/25 - Amended Assembly",
+        "2025-05-05",
+        "ocd-bill/d30869a3-1a9d-464b-bf50-c12602d274f3",
+        "{}",
+        ""
+      ],
+      [
+        "21566364-3f11-45c6-8a1c-d22b7583a932",
+        "05/23/25 - Amended Assembly",
+        "2025-05-23",
+        "ocd-bill/d30869a3-1a9d-464b-bf50-c12602d274f3",
+        "{}",
+        ""
+      ],
+      [
+        "313645be-5595-4651-9739-e63551198db3",
+        "07/22/25 - Amended Senate",
+        "2025-07-22",
+        "ocd-bill/d30869a3-1a9d-464b-bf50-c12602d274f3",
+        "{}",
+        ""
+      ],
+      [
+        "8741e1c4-3225-46c8-934d-48b9163d7040",
+        "09/09/25 - Amended Senate",
+        "2025-09-09",
+        "ocd-bill/d30869a3-1a9d-464b-bf50-c12602d274f3",
+        "{}",
+        ""
+      ],
+      [
+        "48d976fc-2831-45ea-818e-6b15c3b86830",
+        "08/27/26 - Amended Senate",
+        "2026-08-27",
+        "ocd-bill/d30869a3-1a9d-464b-bf50-c12602d274f3",
+        "{}",
+        ""
+      ],
+      [
+        "0be3afae-b42c-4635-8195-0c1a446b5558",
+        "09/04/26 - Enrolled",
+        "2026-09-04",
+        "ocd-bill/d30869a3-1a9d-464b-bf50-c12602d274f3",
+        "{}",
+        ""
+      ],
+      [
+        "1a5c7416-e1c1-4c1e-9c1d-ffcdd2db6d1c",
+        "09/30/26 - Chaptered",
+        "2026-09-30",
+        "ocd-bill/d30869a3-1a9d-464b-bf50-c12602d274f3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

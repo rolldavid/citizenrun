@@ -244,6 +244,7 @@ function surfaceProps(overrides: Partial<MapSurfaceProps> = {}): MapSurfaceProps
     maxZoom: 16,
     attributionPosition: 'bottom-right',
     attributionCompact: false,
+    focusable: true,
     attributionButton: true,
     webStyle: { css: CSS, cssVariables: { '--cr-map-attrib-text': 'inherit' } },
     onStatus: () => undefined,
@@ -374,11 +375,16 @@ describe('loading the library', () => {
     expect(map.keyboardSupported).toBe(true);
   });
 
-  it('the web keeps the library control whatever the caller asks of the phone button', async () => {
+  it('a passive preview leaves credit and focus to its host', async () => {
     const map = await load();
     expect(map.ownAttribution).toBe(false);
-    const { glMap } = await mount(map, surfaceProps({ attributionButton: false }));
-    expect(glMap.calls.filter((call) => call[0] === 'addControl')).toHaveLength(1);
+    const { glMap } = await mount(
+      map,
+      surfaceProps({ attributionButton: false, focusable: false }),
+    );
+    expect(glMap.calls.filter((call) => call[0] === 'addControl')).toHaveLength(0);
+    expect(glMap.canvas.tabIndex).toBe(-1);
+    expect(glMap.canvas.getAttribute('aria-hidden')).toBe('true');
   });
 });
 
@@ -479,6 +485,7 @@ describe('the web map surface', () => {
       maxPitch: 0,
       attributionControl: false,
       keyboard: true,
+      interactive: true,
     });
     expect(glMap.options).not.toHaveProperty('transformRequest');
     expect(glMap.touchZoomRotate.disableRotation).toHaveBeenCalledTimes(1);

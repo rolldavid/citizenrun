@@ -1,7 +1,7 @@
 import type { CapturedLine } from '@citizenrun/db/testing';
 import { createLogger } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
-import { FakeClock } from '@citizenrun/shared/testing';
+import { FakeClock, seededRandom } from '@citizenrun/shared/testing';
 import type { Deps } from '../deps.ts';
 import { createLifecycle } from '../lib/lifecycle.ts';
 import { FakeIdentityProviders } from './fakes/identity.ts';
@@ -21,6 +21,9 @@ function noService(): never {
   ) as never; // the proxy satisfies no member by design: any read throws
 }
 
+// The seed of the unit dependencies' random source (TEST-harness-clock).
+const UNIT_RNG_SEED = 20261116;
+
 function parseLine(raw: string): Record<string, unknown> {
   const value: unknown = JSON.parse(raw);
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -31,7 +34,9 @@ function parseLine(raw: string): Record<string, unknown> {
 /**
  * The dependencies of a middleware unit test: the test environment, a fake clock, a capture
  * mailer, a logger whose lines land in `logs`, a fresh drain state, the test key ring, a fake
- * outbound fetch with no routes, the fake sign-in key sets, and no database, queue, bucket or legal pages. It imports nothing that starts the database harness, so unit projects can use it.
+ * outbound fetch with no routes, the fake sign-in key sets, a seeded random source, and no
+ * database, queue, bucket, legal pages or feed model cache. It imports nothing that starts the
+ * database harness, so unit projects can use it.
  */
 export function createUnitDeps(
   overrides: { env?: Record<string, string | undefined>; clock?: FakeClock } = {},
@@ -59,6 +64,9 @@ export function createUnitDeps(
     outbound: createFakeOutbound().fetch,
     identityKeys: new FakeIdentityProviders(clock).keys,
     documents: noService(),
+    modelCache: noService(),
+    rng: seededRandom(UNIT_RNG_SEED),
+    fontDir: noService(),
     logs,
   };
 }

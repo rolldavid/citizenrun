@@ -375,6 +375,40 @@ function inPartyOrder(tallies: readonly { party: string }[]): boolean {
   return true;
 }
 
+/** Where a roll call was read from: a structured source, or a body's published minutes (D-942 O-Q). */
+export const ROLL_CALL_READ_FROM = ['structured', 'minutes'] as const;
+export type RollCallReadFrom = (typeof ROLL_CALL_READ_FROM)[number];
+/** The length bounds of a minutes roll call's vote sentence, in characters as Postgres counts them. */
+export const ROLL_CALL_QUOTE_MIN = 20;
+export const ROLL_CALL_QUOTE_MAX = 1200;
+
+const SURROGATE_PAIR = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
+/** Characters as Postgres' char_length counts them: code points, so a surrogate pair is one. */
+function codePoints(value: string): number {
+  return value.length - (value.match(SURROGATE_PAIR)?.length ?? 0);
+}
+
+/**
+ * roll_calls_source_quote_check: a structured roll call has no quote; a minutes one has its vote
+ * sentence of 20 to 1,200 characters. A row of a revision before ROLL_CALL_SOURCE_REVISION carries
+ * neither field and reads as structured with no quote.
+ */
+export function rollCallSourceQuoteValid(row: {
+  readonly read_from?: RollCallReadFrom | undefined;
+  readonly source_quote?: string | null | undefined;
+}): boolean {
+  const readFrom = row.read_from ?? 'structured';
+  const quote = row.source_quote ?? null;
+  if (readFrom === 'structured') {
+    return quote === null;
+  }
+  return (
+    quote !== null &&
+    codePoints(quote) >= ROLL_CALL_QUOTE_MIN &&
+    codePoints(quote) <= ROLL_CALL_QUOTE_MAX
+  );
+}
+
 export const BRollCallSchema = z
   .strictObject({
     source_key: SourceKeySchema,
@@ -408,9 +442,19 @@ export const BRollCallSchema = z
       .nullable(),
     source_url: SafeUrlSchema,
     checked_at: IsoInstantSchema,
+    // D-942 O-Q: optional, so a row of an earlier revision still parses and loads as structured.
+    read_from: z.enum(ROLL_CALL_READ_FROM).optional(),
+    source_quote: z
+      .string()
+      .min(ROLL_CALL_QUOTE_MIN)
+      .max(ROLL_CALL_QUOTE_MAX)
+      .refine((q) => !q.includes('\u0000'), 'no NUL character')
+      .nullable()
+      .optional(),
   })
   .superRefine((r, ctx) => {
     check(ctx, ROLL_CALL_SOURCE_KEY.test(r.source_key), 'roll_calls_source_key_check');
+    check(ctx, rollCallSourceQuoteValid(r), 'roll_calls_source_quote_check');
     const passage = r.kind === 'passage' || r.kind === 'fast_track';
     check(
       ctx,
@@ -721,6 +765,43 @@ export const BPersonDocumentSchema = z
     );
   });
 
+/** The longest sentence of a position summary, in characters (code points; D-943). records_gate_15 holds each stored sentence to it. */
+export const POSITION_SUMMARY_SENTENCE_MAX = 240;
+/** The most sentences a position summary keeps (T-position_summaries). */
+export const POSITION_SUMMARY_SENTENCES_MAX = 4;
+
+/** One sentence of a position summary and the record keys (L-record-keys) of the items it cites. */
+export const PositionSummarySentenceSchema = z.strictObject({
+  // The row bounds the text loosely; records_gate_15 refuses one over POSITION_SUMMARY_SENTENCE_MAX.
+  text: text(2000),
+  cites: z.array(SourceKeySchema).min(1).max(100),
+});
+
+/**
+ * B-position_summaries (T-position_summaries, D-943): a model-written summary of a person's
+ * record on one issue, each sentence citing the person's record items by their record keys. The
+ * loader computes the row's id from its source key.
+ */
+export const BPositionSummarySchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // <person key>|<issue id>
+    person_key: PersonKeySchema,
+    issue_id: IssueIdSchema,
+    input_hash: Sha256Schema, // position_summaries_hash_check
+    tier: z.int().min(1).max(4), // position_summaries_tier_check
+    model: text(100),
+    prompt_version: text(40),
+    generated_at: IsoInstantSchema,
+    sentences: z.array(PositionSummarySentenceSchema).min(1).max(POSITION_SUMMARY_SENTENCES_MAX), // position_summaries_sentences_check
+  })
+  .superRefine((p, ctx) => {
+    check(
+      ctx,
+      p.source_key === `${p.person_key}|${p.issue_id}`,
+      'source_key must be the person key and the issue id',
+    );
+  });
+
 /** The files of a revision 7 records bundle, in load order. */
 export const RECORDS_FILES_R7 = [
   'record_bodies',
@@ -757,8 +838,12 @@ export const RECORDS_SERVICE_REVISION = 19;
 export const RECORDS_FILES_R25 = [...RECORDS_FILES_R19, 'executive_action_labels'] as const;
 /** The first revision of the executive action labels file; a bundle below it has none. */
 export const EXECUTIVE_LABELS_REVISION = 25;
-/** Any file a records bundle may carry and the loader stages; a file a lower revision lacks leaves its table untouched. */
-export type RecordsLoadFileName = (typeof RECORDS_FILES_R25)[number];
+/** The first revision whose roll calls may carry read_from and source_quote (D-942 O-Q); no file is added. */
+export const ROLL_CALL_SOURCE_REVISION = 27;
+/** The files of a revision 29 records bundle, in load order: revision 25's and the position summaries, after every row they cite. */
+export const RECORDS_FILES_R29 = [...RECORDS_FILES_R25, 'position_summaries'] as const;
+/** Any file a records bundle may carry and the loader stages; a file a lower revision lacks leaves its table untouched, except position_summaries (T-position_summaries). */
+export type RecordsLoadFileName = (typeof RECORDS_FILES_R29)[number];
 /** The files the pipeline's records writer composes: every file but the executive actions and their labels, which the bundle adds itself. */
 export type RecordsBundleFileName = Exclude<
   RecordsLoadFileName,
@@ -789,6 +874,7 @@ export const RECORDS_FILE_PART: { readonly [F in RecordsLoadFileName]: RecordsFi
   committee_seats: 'scope',
   member_attendance: 'body',
   executive_action_labels: 'scope',
+  position_summaries: 'none',
 };
 
 /** The strict row schema of each records file. */
@@ -813,6 +899,7 @@ export const RECORDS_ROW_SCHEMAS: { readonly [F in RecordsLoadFileName]: z.ZodTy
   committee_seats: BCommitteeSeatSchema,
   member_attendance: BMemberAttendanceSchema,
   executive_action_labels: BExecutiveActionLabelSchema,
+  position_summaries: BPositionSummarySchema,
 };
 
 export type BRecordBody = z.infer<typeof BRecordBodySchema>;
@@ -827,4 +914,5 @@ export type BRecordBodyMember = z.infer<typeof BRecordBodyMemberSchema>;
 export type BPositionClaim = z.infer<typeof BPositionClaimSchema>;
 export type BPersonQuote = z.infer<typeof BPersonQuoteSchema>;
 export type BPersonDocument = z.infer<typeof BPersonDocumentSchema>;
+export type BPositionSummary = z.infer<typeof BPositionSummarySchema>;
 export type Evidence = z.infer<typeof EvidenceSchema>;

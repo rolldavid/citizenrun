@@ -1,0 +1,428 @@
+{
+ "results": [
+  {
+   "resource": {
+    "name": "Dallas City Council Voting Record",
+    "id": "ts5d-gdq6",
+    "attribution": "City of Dallas",
+    "type": "dataset",
+    "updatedAt": "2026-11-20T19:23:59.000Z",
+    "columns_name": [
+     "DATE",
+     "AGENDA_ITEM_NUMBER",
+     "AGENDA ITEM DESCRIPTION",
+     "VOTE_ID",
+     "AGENDA_ID",
+     "FINAL ACTION TAKEN",
+     "VOTER NAME",
+     "DISTRICT",
+     "VOTE CAST",
+     "ITEM_TYPE",
+     "TITLE"
+    ],
+    "columns_field_name": [
+     "date",
+     "agenda_item_number",
+     "agenda_item_description",
+     "vote_id",
+     "agenda_id",
+     "final_action_taken",
+     "voter_name",
+     "district",
+     "vote",
+     "item_type",
+     "title"
+    ],
+    "columns_datatype": [
+     "Calendar date",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Number",
+     "Text",
+     "Text",
+     "Text"
+    ]
+   },
+   "metadata": {
+    "domain": "www.dallasopendata.com",
+    "license": "Open Data Commons Attribution License"
+   }
+  },
+  {
+   "resource": {
+    "name": "Council Voting Data",
+    "id": "f9mn-vti8",
+    "attribution": null,
+    "type": "dataset",
+    "updatedAt": "2026-12-15T19:03:47.000Z",
+    "columns_name": [
+     "Meeting Id",
+     "Meeting Date",
+     "Agenda Id",
+     "Agenda Link",
+     "Motion Number",
+     "Heading",
+     "Title",
+     "Bylaw",
+     "Minutes Section ID",
+     "Vote Id",
+     "Vote",
+     "Committee",
+     "Committee Name",
+     "Member Type",
+     "Member",
+     "Result",
+     "Vote Rule",
+     "Yeas",
+     "Nays",
+     "Yea Percent",
+     "Attendance Status",
+     "DMIS Id",
+     "MotionGroupId",
+     "Minutes Doc ID",
+     "Vote Description",
+     "Motion ID",
+     "Is Recorded Vote"
+    ],
+    "columns_field_name": [
+     "meeting_id",
+     "meeting_date",
+     "agenda_id",
+     "agenda_link",
+     "motion_number",
+     "heading",
+     "title",
+     "bylaw",
+     "minutes_section_id",
+     "vote_id",
+     "vote",
+     "committee",
+     "committee_name",
+     "member_type",
+     "member",
+     "result",
+     "vote_rule",
+     "yeas",
+     "nays",
+     "yea_percent",
+     "attendance_status",
+     "dmis_id",
+     "motiongroupid",
+     "minutes_doc_id",
+     "vote_description",
+     "motion_id",
+     "is_recorded_vote"
+    ],
+    "columns_datatype": [
+     "Number",
+     "Calendar date",
+     "Number",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Number",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Number",
+     "Number",
+     "Number",
+     "Text",
+     "Number",
+     "Number",
+     "Number",
+     "Text",
+     "Number",
+     "Text"
+    ]
+   },
+   "metadata": {
+    "domain": "data.winnipeg.ca",
+    "license": "Canada Open Government Licence"
+   }
+  },
+  {
+   "resource": {
+    "name": "City of Austin Council Voting Record",
+    "id": "3c89-i35a",
+    "attribution": "City of Austin, Texas - data.austintexas.gov",
+    "type": "dataset",
+    "updatedAt": "2026-12-15T06:11:11.000Z",
+    "columns_name": [
+     "ACTION TAKEN",
+     "VOTE_ID",
+     "ITEM NUMBER",
+     "MEETING TYPE",
+     "VOTER NAME",
+     "DISTRICT",
+     "MEETING ITEM DESCRIPTION",
+     "TITLE",
+     "VOTE CAST",
+     "ITEM_ID",
+     "MEETING DATE"
+    ],
+    "columns_field_name": [
+     "action_taken",
+     "vote_id",
+     "meeting_item_number",
+     "meeting_type",
+     "voter_name",
+     "voter_district",
+     "item_description",
+     "voter_title",
+     "vote_cast",
+     "item_id",
+     "meeting_date"
+    ],
+    "columns_datatype": [
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Number",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Calendar date"
+    ]
+   },
+   "metadata": {
+    "domain": "datahub.austintexas.gov",
+    "license": "Public Domain"
+   }
+  },
+  {
+   "resource": {
+    "name": "Chicago Public Schools - Local School Council Voting Districts 2020-2022",
+    "id": "a3hw-pyw5",
+    "attribution": "Chicago Public Schools",
+    "type": "dataset",
+    "updatedAt": "2020-03-05T22:07:54.000Z",
+    "columns_name": [
+     "Type",
+     "BOARD_REPO",
+     "SCHOOL_NAM",
+     "SCHOOL_ID",
+     "the_geom"
+    ],
+    "columns_field_name": [
+     "type",
+     "board_repo",
+     "school_nam",
+     "school_id",
+     "the_geom"
+    ],
+    "columns_datatype": [
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "MultiPolygon"
+    ]
+   },
+   "metadata": {
+    "domain": "data.cityofchicago.org",
+    "license": "See Terms of Use"
+   }
+  },
+  {
+   "resource": {
+    "name": "City Council Legislation: Bills and Local Laws",
+    "id": "6ctv-n46c",
+    "attribution": "New York City Council (NYCC)",
+    "type": "dataset",
+    "updatedAt": "2025-04-03T00:31:19.000Z",
+    "columns_name": [
+     "Primary Sponsor",
+     "Matter ID",
+     "Summary",
+     "Committee",
+     "Previous File Number",
+     "Intro Date",
+     "Title",
+     "Modified Date",
+     "File Number",
+     "Agenda Date",
+     "Enacted Date",
+     "Status",
+     "Passed Date",
+     "Name",
+     "Local Law Number"
+    ],
+    "columns_field_name": [
+     "primary_sponsor",
+     "matter_id",
+     "summary",
+     "committee",
+     "previous_file_number",
+     "intro_date",
+     "title",
+     "modified_date",
+     "file_num",
+     "agenda_date",
+     "enacted_date",
+     "status",
+     "passed_date",
+     "name",
+     "law_number"
+    ],
+    "columns_datatype": [
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Calendar date",
+     "Text",
+     "Calendar date",
+     "Text",
+     "Calendar date",
+     "Calendar date",
+     "Text",
+     "Calendar date",
+     "Text",
+     "Text"
+    ]
+   },
+   "metadata": {
+    "domain": "data.cityofnewyork.us"
+   }
+  },
+  {
+   "resource": {
+    "name": "City Council Roll Call Votes 2016-2017",
+    "id": "43xr-6qqz",
+    "attribution": "City Clerk",
+    "type": "dataset",
+    "updatedAt": "2024-09-23T22:41:40.000Z",
+    "columns_name": [
+     "ResolutionID",
+     "ResolutionShortTitle",
+     "DocumentTypeName",
+     "MeetingID",
+     "MeetingDate",
+     "Tim_Toomey",
+     "VoteAbsent",
+     "MeetingDescript",
+     "David_Maher",
+     "Marc_McGovern",
+     "Denise_Simmons",
+     "VoteResultName",
+     "Nadeem_Mazen",
+     "Craig_Kelley",
+     "Jan_Devereux",
+     "Leland_Cheung",
+     "Dennis_Carlone",
+     "VotePresent",
+     "VoteAbstain",
+     "VoteNo",
+     "VoteYes"
+    ],
+    "columns_field_name": [
+     "resolutionid",
+     "resolutionshorttitle",
+     "documenttypename",
+     "meetingid",
+     "meetingdate",
+     "tim_toomey",
+     "voteabsent",
+     "meetingdescript",
+     "david_maher",
+     "marc_mcgovern",
+     "denise_simmons",
+     "voteresultname",
+     "nadeem_mazen",
+     "craig_kelley",
+     "jan_devereux",
+     "leland_cheung",
+     "dennis_carlone",
+     "votepresent",
+     "voteabstain",
+     "voteno",
+     "voteyes"
+    ],
+    "columns_datatype": [
+     "Number",
+     "Text",
+     "Text",
+     "Number",
+     "Calendar date",
+     "Text",
+     "Number",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Number",
+     "Number",
+     "Number",
+     "Number"
+    ]
+   },
+   "metadata": {
+    "domain": "data.cambridgema.gov",
+    "license": "Open Data Commons Public Domain Dedication and License"
+   }
+  },
+  {
+   "resource": {
+    "name": "2010 Primary - Election Results by precinct (complete eCanvass dataset)",
+    "id": "4h7u-3cfs",
+    "attribution": "King County Elections",
+    "type": "dataset",
+    "updatedAt": "2018-04-30T17:08:18.000Z",
+    "columns_name": [
+     "PRECINCT",
+     "COUNT",
+     "Candidate",
+     "RACE",
+     "CONGRESSIONAL",
+     "LEGISLATIVE DISTRICT",
+     "COUNTY COUNCIL"
+    ],
+    "columns_field_name": [
+     "precinct",
+     "count",
+     "candidate",
+     "race",
+     "congressional",
+     "legislative_district",
+     "county_council"
+    ],
+    "columns_datatype": [
+     "Text",
+     "Number",
+     "Text",
+     "Text",
+     "Number",
+     "Number",
+     "Number"
+    ]
+   },
+   "metadata": {
+    "domain": "data.kingcounty.gov",
+    "license": "Public Domain"
+   }
+  }
+ ],
+ "resultSetSize": 111
+}

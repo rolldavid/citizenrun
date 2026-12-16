@@ -1,5 +1,7 @@
-// Stage `s13-records-local` (PIPE-records-legistar steps 2 to 5): every listed local client of the
-// states asked, inside one request budget per run and one process for every state; a cumulative
+// Stage `s13-records-local` (PIPE-records-legistar steps 2 to 5 and 7): every listed local client of
+// the states asked, inside one request budget per run and one process for every state (the daily
+// run, D-945: each client's head pass by change, then the month's discovery pass, then the
+// backfills and texts with what is left); a cumulative
 // snapshot of what each source published in the body's window; and per state the body's roll
 // calls, linked member votes (through the state's alias table only), service rows, measures,
 // versions with their tag documents, the selection, a person-match queue and a status row per body.
@@ -24,6 +26,8 @@ import { SOCRATA_SETS } from '../sources/socrata-votes.ts';
 import { readRecordsRows, writeIngestReport, writeRecordsRows, writeRecordsState } from './io.ts';
 import type { TagJob } from './label-queue.ts';
 import { LOCAL_REFRESH_MAX_DAYS, LOCAL_RUN_REQUEST_BUDGET } from './local-constants.ts';
+import { LOCAL_DISCOVERY_DAILY_MAX, continueMonthlyDiscovery } from './local-discover.ts';
+import type { MonthlyDiscoveryResult } from './local-discover.ts';
 import {
   EMPTY_SNAPSHOT,
   fetchSelectedTexts,
@@ -105,8 +109,15 @@ export class LocalScopeError extends Error {
 
 export type LocalRunOptions = {
   readonly states: readonly string[] | 'all';
+  /**
+   * `--with-discovery` (PIPE-records-legistar step 7, D-945): after the head passes, the month's
+   * Legistar discovery pass continues with at most `LOCAL_DISCOVERY_DAILY_MAX` of the run's requests.
+   */
+  readonly withDiscovery?: boolean;
   /** Tests only: the run's request budget per host; the command line never sets it. */
   readonly requestBudget?: number;
+  /** Tests only: the discovery pass's most requests in the run; the command line never sets it. */
+  readonly discoveryBudget?: number;
   /** Tests only: the records files; the repository's by default. */
   readonly files?: LoadedRecordsFiles;
 };
@@ -843,9 +854,37 @@ function localModule(
 }
 
 /**
+ * The month's discovery pass inside the run's budget (D-945): at most `LOCAL_DISCOVERY_DAILY_MAX`
+ * of the requests left on the Legistar host; the opener only when the run has not requested the
+ * host yet. A failure of the pass is logged and never fails the run's votes.
+ */
+async function runDiscoveryShare(
+  ctx: RunContext,
+  files: LoadedRecordsFiles,
+  budget: HostBudget,
+  perHost: number,
+  most: number,
+): Promise<MonthlyDiscoveryResult | null> {
+  const left = budget.remaining(LEGISTAR_HOST);
+  try {
+    return await continueMonthlyDiscovery(ctx, {
+      files,
+      budget: Math.min(most, left),
+      openHost: left === perHost,
+    });
+  } catch (error) {
+    ctx.log.error('local_discover.failed', {
+      error: error instanceof Error ? error.name : 'unknown',
+    });
+    return null;
+  }
+}
+
+/**
  * Stage `s13-records-local` for `opts.states` (`all`: every state with a local body): inputs, the
- * bodies in `sort` order, every client's head pass, then the backfills, then the selected matters'
- * texts inside one request budget per host; each body's status and derived rows; per state the
+ * bodies in `sort` order, every client's head pass, then (with `withDiscovery`) the month's
+ * discovery pass, then the backfills, then the selected matters' texts inside one request budget
+ * per host; each body's status and derived rows; per state the
  * output (`_meta.json` last), then its version maps and selections; last the client state, for
  * the clients of the states whose output was committed. Throws LocalScopeError for a named state
  * with no local body, the people reader's FullBundleMissingError with no published full bundle,
@@ -887,11 +926,21 @@ export async function runRecordsLocal(
       return { body, client, input, run: null };
     });
 
-  // 3. Fetch: head passes, then backfills, then texts, inside one budget for the run.
+  // 3. Fetch: head passes, then the month's discovery, then backfills, then texts, inside one
+  // budget for the run.
   const perHost = opts.requestBudget ?? LOCAL_RUN_REQUEST_BUDGET;
   const budgeted = withRequestBudget(ctx, perHost);
   for (const work of works) {
     if (work.input !== null) work.run = await runClientHead(budgeted.ctx, work.input);
+  }
+  if (opts.withDiscovery === true) {
+    await runDiscoveryShare(
+      budgeted.ctx,
+      files,
+      budgeted.budget,
+      perHost,
+      opts.discoveryBudget ?? LOCAL_DISCOVERY_DAILY_MAX,
+    );
   }
   const backfillOrder = works
     .filter((work) => work.input !== null && work.run?.headCompleted === true)

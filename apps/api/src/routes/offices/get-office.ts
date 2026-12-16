@@ -12,9 +12,11 @@ import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { LOGGED_OUT_VIEWER_CACHE_CONTROL } from '../../services/civic/cache.ts';
+import { winLineNeedsNoStore } from '../../services/civic/loaders.ts';
 import { loadOfficeDetail } from '../../services/offices/get-office.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
+const NO_STORE = 'no-store';
 
 /** E-OFF-01 `GET /v1/offices/:idOrSlug`: the office page, logged out or signed in. */
 export const getOfficeRoute = defineRoute({
@@ -48,7 +50,11 @@ type GetOfficeInput = {
   out: { param: GetOfficeParams; query: GetOfficeQuery };
 };
 
-/** The handler of E-OFF-01. A logged-out answer is private to the browser (L-cache-headers). */
+/**
+ * The handler of E-OFF-01. A logged-out answer is private to the browser (L-cache-headers); one
+ * with a known money or record part, a win line money or record item, or any listed person's
+ * positions, is no-store.
+ */
 export function getOfficeHandler(deps: Deps): Handler<RouterEnv, string, GetOfficeInput> {
   return async (c) => {
     const { idOrSlug } = c.req.valid('param');
@@ -64,7 +70,16 @@ export function getOfficeHandler(deps: Deps): Handler<RouterEnv, string, GetOffi
     if (detail === null) {
       throw new ApiError('not_found');
     }
-    if (viewer === null) {
+    // A known money or record part or item, or positions sent, is never kept by a cache (PC12C-01).
+    if (
+      detail.winPath.money.status === 'known' ||
+      detail.winPath.record.status === 'known' ||
+      winLineNeedsNoStore([detail]) ||
+      detail.officeholders.some((holder) => holder.positions !== null) ||
+      detail.candidates.some((candidacy) => candidacy.positions !== null)
+    ) {
+      c.header('Cache-Control', NO_STORE);
+    } else if (viewer === null) {
       c.header('Cache-Control', LOGGED_OUT_VIEWER_CACHE_CONTROL);
     }
     return respond(c, OfficeDetailSchema, detail);

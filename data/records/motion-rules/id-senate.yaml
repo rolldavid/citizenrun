@@ -1,0 +1,32 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes the Senate's floor roll calls as the reading
+# line of the bill's status, cut before the tally: "Read third time in full – PASSED - 26-9-0",
+# "Read third time as amended in the Senate – ...", or, when the Senate passes a bill the day it is
+# read, "Rules Suspended (2/3 Vote - Read in full as required) – PASSED - ..." (the roll call is the
+# passage); "Read in full –" adopts a concurrent resolution or a joint memorial. Some lines repeat a
+# reading clause or join two. A tally on a status line of its own reads "passage" (a passage after
+# a hold, or the vote on the bill after a reconsideration); "Senate vote to override veto" passes the
+# bill over the veto or fails to. Votes of the House filed under the Senate keep the House's texts
+# ("Rules Suspended: Ayes ..."; "Motion to reconsider"; "Reconsidered – Previously Read in Full").
+body: id-senate
+version: '2026.1'
+rules:
+  - id: id-senate-motion-to-reconsider
+    match: { question_pattern: '^Motion to reconsider$' }
+    kind: procedure
+  - id: id-senate-reconsidered-passage
+    match: { question_pattern: '^Reconsidered – Previously Read in Full –$' }
+    kind: passage
+  - id: id-senate-veto-override
+    match: { question_pattern: '^Senate vote to override veto$' }
+    kind: passage
+  - id: id-senate-third-reading
+    match:
+      {
+        question_pattern: '^((Rules Suspended \(2/3 Vote -? ?Read in full as required\)|Rules Suspended: Ayes [0-9]+ Nays [0-9]+ Abs/Excd [0-9]+, read in full as required|Read third time( in full)?( as amended( in the (Senate|House))?)?|Read in full) – ?)+$',
+      }
+    kind: passage
+  - id: id-senate-tally-line
+    match: { question: 'passage' }
+    kind: passage
+default: unknown

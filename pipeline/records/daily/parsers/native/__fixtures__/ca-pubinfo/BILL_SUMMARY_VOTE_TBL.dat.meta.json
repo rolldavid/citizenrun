@@ -1,0 +1,10 @@
+{
+  "url": "https://downloads.leginfo.legislature.ca.gov/pubinfo_daily_Mon.zip",
+  "fetchedAt": "2026-12-16T12:27:46.386Z",
+  "contentType": "application/zip",
+  "originalSha256": "4d6db4cd60678a7ed515e73825b3fc4a5cfdc2b1459d7818945cd924cca10659",
+  "transformations": [
+    "extracted BILL_SUMMARY_VOTE_TBL.dat from the zip, byte for byte"
+  ],
+  "sha256": "53ee927cbe8548e2ec7609900e9d3b5553d8af112db216b7c2ebf686c91cac14"
+}

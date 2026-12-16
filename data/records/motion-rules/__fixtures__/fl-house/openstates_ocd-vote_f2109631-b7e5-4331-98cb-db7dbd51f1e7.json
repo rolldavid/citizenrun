@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-04 18:30:28.25851+00",
+      "2024-02-29 23:13:25.946371+00",
+      "{}",
+      "ocd-vote/f2109631-b7e5-4331-98cb-db7dbd51f1e7",
+      "",
+      "Passage, Third Reading",
+      "{passage}",
+      "2023-04-04T11:38:00-04:00",
+      "pass",
+      "ocd-bill/6ffa1a5d-d106-4e55-b312-91d7310daa58",
+      null,
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "944ee61f-0f3f-4e12-bb14-fa3ac9f67154",
+        "yes",
+        "92",
+        "ocd-vote/f2109631-b7e5-4331-98cb-db7dbd51f1e7"
+      ],
+      [
+        "01768d65-b2a9-4cbd-b97a-49e97920b61d",
+        "no",
+        "17",
+        "ocd-vote/f2109631-b7e5-4331-98cb-db7dbd51f1e7"
+      ],
+      [
+        "c9cb44f9-0d03-4744-85f9-2ec15cb883c2",
+        "not voting",
+        "10",
+        "ocd-vote/f2109631-b7e5-4331-98cb-db7dbd51f1e7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-29 22:58:29.546383+00",
+      "2023-09-24 15:35:32.079926+00",
+      "{}",
+      "ocd-bill/6ffa1a5d-d106-4e55-b312-91d7310daa58",
+      "SB 2506",
+      "Capitol Complex",
+      "{bill}",
+      "{\"conference committee\",\"criminal procedure and corrections\",\"public business\",\"public lands and property\"}",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "2023-03-23",
+      "2023-06-16",
+      "Chapter No. 2023-242, companion bill(s) passed, see SB 2500 (Ch. 2023-239)",
+      "2023-05-05",
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2022/265.111\", \"expires\": null, \"citation\": \"265.111\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/272.09\", \"expires\": null, \"citation\": \"272.09\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/281.01\", \"expires\": null, \"citation\": \"281.01\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2022/943.60\", \"expires\": null, \"citation\": \"943.60\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2d1b503d-2818-4223-a20b-d19780f60255",
+        "S 2506 pb",
+        "",
+        "ocd-bill/6ffa1a5d-d106-4e55-b312-91d7310daa58",
+        "{}",
+        ""
+      ],
+      [
+        "471dd1e0-f71e-4fc4-9cb5-722a9644a8dc",
+        "S 2506 Filed",
+        "",
+        "ocd-bill/6ffa1a5d-d106-4e55-b312-91d7310daa58",
+        "{}",
+        ""
+      ],
+      [
+        "33a4f01e-63d4-4dcd-977e-fbc3c5b2cf13",
+        "S 2506 e1",
+        "",
+        "ocd-bill/6ffa1a5d-d106-4e55-b312-91d7310daa58",
+        "{}",
+        ""
+      ],
+      [
+        "976e8221-92d4-4b4a-8e3b-db5e208bbb60",
+        "S 2506 er",
+        "",
+        "ocd-bill/6ffa1a5d-d106-4e55-b312-91d7310daa58",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

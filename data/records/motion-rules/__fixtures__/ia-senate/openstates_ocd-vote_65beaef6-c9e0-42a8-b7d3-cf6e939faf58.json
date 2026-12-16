@@ -1,0 +1,184 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-15 12:13:43.871356+00",
+      "2026-11-29 07:45:33.823117+00",
+      "{}",
+      "ocd-vote/65beaef6-c9e0-42a8-b7d3-cf6e939faf58",
+      "",
+      "Shall the bill pass? #2",
+      "{passage}",
+      "2025-05-14T05:00:00+00:00",
+      "pass",
+      "ocd-bill/e25e4538-bf67-46ea-abf0-309b0501ebf0",
+      null,
+      "fbb80d5c-c2fe-4886-ad7a-4fb5eed14326",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f91928c0-12b5-441e-ab6e-42f2aee0e13a",
+        "yes",
+        "39",
+        "ocd-vote/65beaef6-c9e0-42a8-b7d3-cf6e939faf58"
+      ],
+      [
+        "b57e78ef-94bf-4162-bf78-4cadb1b09f56",
+        "no",
+        "0",
+        "ocd-vote/65beaef6-c9e0-42a8-b7d3-cf6e939faf58"
+      ],
+      [
+        "70df366a-a399-47d4-9dce-7c61fa8af00a",
+        "absent",
+        "11",
+        "ocd-vote/65beaef6-c9e0-42a8-b7d3-cf6e939faf58"
+      ],
+      [
+        "7433a687-6f7f-4bac-ba30-a92e36165000",
+        "abstain",
+        "0",
+        "ocd-vote/65beaef6-c9e0-42a8-b7d3-cf6e939faf58"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-05-15 02:24:14.50569+00",
+      "2026-10-31 16:49:33.986654+00",
+      "{}",
+      "ocd-bill/e25e4538-bf67-46ea-abf0-309b0501ebf0",
+      "SF 660",
+      "A bill for an act relating to sports wagering and tourism, making appropriations, and including effective date provisions.",
+      "{bill}",
+      "{appropriations,\"county government\",\"education department\",gambling,\"public safety department\",receipts,\"salaries and wages\",\"special education\",\"sports wagering\"}",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "fbb80d5c-c2fe-4886-ad7a-4fb5eed14326",
+      "2025-05-14",
+      "2025-06-27",
+      "Explanations of votes.",
+      "2025-05-14",
+      "[{\"url\": \"https://www.legis.iowa.gov/docs/publications/iactc/91.1/CH0160.pdf\", \"expires\": null, \"citation\": \"Chapter 160\", \"effective\": null, \"publication\": \"IA Acts, 2025-2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f50ac56d-94e2-4915-878e-9b972ea82a33",
+        "Enrolled with Governor's Action",
+        "",
+        "ocd-bill/e25e4538-bf67-46ea-abf0-309b0501ebf0",
+        "{}",
+        ""
+      ],
+      [
+        "ae4f232f-5d18-4907-ba6a-9af43138c8d2",
+        "Reprinted",
+        "",
+        "ocd-bill/e25e4538-bf67-46ea-abf0-309b0501ebf0",
+        "{}",
+        ""
+      ],
+      [
+        "ac33fe39-fdc1-4ca5-99e3-c0ce28b02f22",
+        "Reprinted Marked Up",
+        "",
+        "ocd-bill/e25e4538-bf67-46ea-abf0-309b0501ebf0",
+        "{}",
+        ""
+      ],
+      [
+        "dca0e7f9-06f7-4344-84e1-6eb539a7dac9",
+        "Introduced",
+        "",
+        "ocd-bill/e25e4538-bf67-46ea-abf0-309b0501ebf0",
+        "{}",
+        ""
+      ],
+      [
+        "bd15cce7-fd5d-42d6-8c43-20285dc7484c",
+        "Amendment S-3192",
+        "",
+        "ocd-bill/e25e4538-bf67-46ea-abf0-309b0501ebf0",
+        "{}",
+        "amendment"
+      ],
+      [
+        "0aeec24c-6a84-4a6f-a7e2-eac77e8ec7c2",
+        "Amendment H-1360",
+        "",
+        "ocd-bill/e25e4538-bf67-46ea-abf0-309b0501ebf0",
+        "{}",
+        "amendment"
+      ],
+      [
+        "06525e98-a297-422f-9986-64b32386808e",
+        "Amendment S-3194",
+        "",
+        "ocd-bill/e25e4538-bf67-46ea-abf0-309b0501ebf0",
+        "{}",
+        "amendment"
+      ],
+      [
+        "61dccfda-e265-4a0b-b1c0-584546fd13bc",
+        "Signed Enrolled Bill (PDF)",
+        "",
+        "ocd-bill/e25e4538-bf67-46ea-abf0-309b0501ebf0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

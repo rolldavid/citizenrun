@@ -1,4 +1,4 @@
-import { issues } from '@citizenrun/db';
+import { issues, users } from '@citizenrun/db';
 import {
   insertConsent,
   insertConsents,
@@ -21,7 +21,7 @@ import {
 import type { ErrorCode, Me } from '@citizenrun/shared';
 import { avatarKeys } from '@citizenrun/shared/storage';
 import { marker } from '@citizenrun/shared/testing';
-import { asc, sql } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { flagsOf } from '../../deps.ts';
 import { signIn, signInAdmin } from '../../testing/auth.ts';
@@ -469,7 +469,7 @@ describe('GET /v1/me notifications', () => {
   it('notification settings resolve the stored object', async () => {
     const { auth } = await newUser({ notificationSettings: { like: { push: false } } });
     const settings = (await readMe(auth)).notificationSettings;
-    expect(settings.items).toHaveLength(16);
+    expect(settings.items).toHaveLength(19);
     const defaults = resolveNotificationSettings({});
     expect(settings).toEqual({
       items: defaults.items.map((item) => (item.type === 'like' ? { ...item, push: false } : item)),
@@ -505,6 +505,39 @@ describe('GET /v1/me notifications', () => {
     expect(heldMe.bio).toBe('Fixture held bio.');
     const none = await newUser({ tagPolicy: 'none' });
     expect((await readMe(none.auth)).tagPolicy).toBe('none');
+  });
+
+  it('personalize is returned', async () => {
+    const { user, auth } = await newUser();
+    expect((await readMe(auth)).personalize).toBe(true);
+    await testApp.deps.db.update(users).set({ personalize: false }).where(eq(users.id, user.id));
+    const response = await getMe({ auth });
+    expect(response.status).toBe(200);
+    expect(MeSchema.parse(await response.json()).personalize).toBe(false);
+  });
+
+  it('personalize is written and returned', async () => {
+    const { user, auth } = await newUser();
+    expect((await readMe(auth)).personalize).toBe(true);
+    const patched = await testApp.request.patch(PATH, { auth, body: { personalize: false } });
+    expect(patched.status).toBe(200);
+    expect(MeSchema.parse(await patched.json()).personalize).toBe(false);
+    expect((await readMe(auth)).personalize).toBe(false);
+    // A body without the key leaves it.
+    const unchanged = await testApp.request.patch(PATH, { auth, body: { tagPolicy: 'none' } });
+    expect(MeSchema.parse(await unchanged.json()).personalize).toBe(false);
+    expect((await readMe(auth)).personalize).toBe(false);
+    // Not a boolean: 400, and the stored value stays.
+    const refused = await testApp.request.patch(PATH, { auth, body: { personalize: 'no' } });
+    await expectEnvelope(refused, 'invalid_request');
+    const [row] = await testApp.deps.db
+      .select({ personalize: users.personalize })
+      .from(users)
+      .where(eq(users.id, user.id));
+    expect(row?.personalize).toBe(false);
+    const back = await testApp.request.patch(PATH, { auth, body: { personalize: true } });
+    expect(MeSchema.parse(await back.json()).personalize).toBe(true);
+    expect((await readMe(auth)).personalize).toBe(true);
   });
 
   it('a flag turned off shows enabled false with its message', async () => {

@@ -19,6 +19,7 @@ import {
   insertOffice,
   insertOfficeholder,
   insertPerson,
+  insertRecordBody,
   insertResult,
   insertUser,
   setOfficeIssues,
@@ -29,18 +30,24 @@ import {
   ElectionViewSchema,
   OfficeDetailSchema,
   OfficeSummarySchema,
+  payFactor,
   PersonDetailSchema,
   PersonSummarySchema,
   ResultViewSchema,
 } from '@citizenrun/shared';
 import { civicPhotoKey } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { asc, eq, inArray } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { asc, eq, inArray, sql } from 'drizzle-orm';
+import type { OfficeWinLine } from '@citizenrun/shared';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { loadOfficeDetail } from '../offices/get-office.ts';
 import { listMyBookmarks } from '../offices/list-my-bookmarks.ts';
+import { buildWinLineMoney } from '../offices/win-path-money.ts';
+import type * as WinPathMoney from '../offices/win-path-money.ts';
+import { buildWinLineRecord } from '../offices/win-path-record.ts';
+import type * as WinPathRecord from '../offices/win-path-record.ts';
 import { loadPersonDetail } from '../people/get-person.ts';
 import {
   civicReadContextOf,
@@ -51,8 +58,24 @@ import {
   loadPartyNames,
   loadPersonSummaries,
   loadResultViews,
+  winLineNeedsNoStore,
 } from './loaders.ts';
 import { personSummaryRows } from './person-summary.ts';
+
+// The win line's two builders, through the module seam: the real ones unless a test says otherwise.
+vi.mock('../offices/win-path-money.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof WinPathMoney>();
+  return { ...actual, buildWinLineMoney: vi.fn(actual.buildWinLineMoney) };
+});
+vi.mock('../offices/win-path-record.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof WinPathRecord>();
+  return { ...actual, buildWinLineRecord: vi.fn(actual.buildWinLineRecord) };
+});
+
+afterEach(() => {
+  vi.mocked(buildWinLineMoney).mockClear();
+  vi.mocked(buildWinLineRecord).mockClear();
+});
 
 // Noon on 2027-03-05 in Chicago. Every civic row is a factory row of the fixture state ZZ.
 const NOW = new Date('2027-03-05T18:00:00.000Z');
@@ -442,6 +465,66 @@ describe('loadOfficeSummaries', () => {
     expect(await summaryOf(office.id)).toMatchObject({
       featuredOfficeholder: null,
       featuredHolderSince: null,
+    });
+  });
+
+  it('overall is Opportunity times both factors, rounded', async () => {
+    const db = testApp.deps.db;
+    const ids = await issueIds();
+    const viewer = await insertUser(db);
+    await setUserIssues(db, viewer.id, [{ issueId: at(ids, 0), starred: true }]);
+    // Impact 100 × (0.9 × 3 / 3) × 0.8 = 72 and Ease 84: Opportunity 60.48 (L-overall row R1).
+    const scored = { scale: '0.8', pivot: '1', termFactor: '1', ease: '84', rankBase: '0.672' };
+    const paid = await chicagoOffice({
+      ...scored,
+      payKind: 'salary',
+      payAnnualCents: 17_400_000,
+      paySortCents: 17_400_000,
+      paySortBasis: 'annual',
+      payFactor: String(payFactor({ cents: 17_400_000, basis: 'annual' })),
+      relevanceBasis: 'quoted',
+      confidenceFactor: '1',
+    });
+    // Pay not known (0.6) on the national default map (0.85): 60.48 × 0.51 = 30.8448.
+    const unknownPay = await chicagoOffice({
+      ...scored,
+      payFactor: '0.6',
+      relevanceBasis: 'default',
+      confidenceFactor: '0.85',
+    });
+    // Scored before the rank columns were stored: no factor, so no overall.
+    const notRescored = await chicagoOffice(scored);
+    const noEase = await chicagoOffice({
+      ...scored,
+      ease: null,
+      rankBase: null,
+      payFactor: '0.6',
+      confidenceFactor: '0.85',
+    });
+    for (const office of [paid, unknownPay, notRescored, noEase]) {
+      await setOfficeIssues(db, office.id, [{ issueId: at(ids, 0), relevance: 3 }]);
+    }
+    const paidSummary = await summaryOf(paid.id, viewer.id);
+    expect(OfficeSummarySchema.parse(paidSummary)).toEqual(paidSummary);
+    // 60.48 × 0.9942954106857487 = 60.134986438274076.
+    expect(paidSummary).toMatchObject({
+      impact: 72,
+      opportunity: 60,
+      overall: 60,
+      paySort: { cents: 17_400_000, basis: 'annual' },
+    });
+    expect(await summaryOf(unknownPay.id, viewer.id)).toMatchObject({
+      opportunity: 60,
+      overall: 31,
+      paySort: { cents: null, basis: null },
+    });
+    expect(await summaryOf(notRescored.id, viewer.id)).toMatchObject({
+      opportunity: 60,
+      overall: null,
+    });
+    expect(await summaryOf(noEase.id, viewer.id)).toMatchObject({
+      opportunity: null,
+      overall: null,
     });
   });
 
@@ -1932,5 +2015,342 @@ describe('the national offices', () => {
     );
     expect(sheriff.electorContests).toEqual([]);
     expect(sheriff.electoral).toBeNull();
+  });
+});
+
+describe('the win line', () => {
+  const MONEY_PROOF = {
+    sourceUrl: 'https://example.test/fixture-money-summary',
+    checkedAt: '2027-01-15T10:00:00.000Z',
+  };
+
+  function moneyItem(personId: string, name: string): NonNullable<OfficeWinLine['money']> {
+    return {
+      personId,
+      name,
+      cycle: 2026,
+      totalReceiptsCents: 152_000_000,
+      largestKind: 'individuals',
+      benchmarkCents: 98_000_000,
+      proof: MONEY_PROOF,
+    };
+  }
+
+  /** The money builder answering every office with a holder; the record builder answering each shown but not known. */
+  function stubBuilders(): void {
+    vi.mocked(buildWinLineMoney).mockImplementationOnce((_deps, input) =>
+      Promise.resolve(
+        new Map(
+          input.offices.flatMap((office) =>
+            office.holder === null
+              ? []
+              : [[office.officeId, moneyItem(office.holder.personId, office.holder.name)] as const],
+          ),
+        ),
+      ),
+    );
+    vi.mocked(buildWinLineRecord).mockImplementationOnce((_deps, input) =>
+      Promise.resolve(new Map(input.offices.map((office) => [office.officeId, null] as const))),
+    );
+  }
+
+  it('winLine for an unopposed office', async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice();
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      totalVotes: 18000,
+      winnerVotes: 18000,
+      marginVotes: null,
+      contested: false,
+      certified: true,
+    });
+    const summary = await summaryOf(office.id);
+    expect(OfficeSummarySchema.parse(summary).winLine.result).toEqual({
+      kind: 'unopposed',
+      year: 2024,
+      certified: true,
+    });
+  });
+
+  it('winLine turnout falls back to adults', async () => {
+    const db = testApp.deps.db;
+    const district = await insertDistrict(db, { population18: 12000 });
+    const office = await insertOffice(db, { districtId: district.id });
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      totalVotes: 3720,
+      marginVotes: 410,
+      contested: true,
+      certified: true,
+    });
+    expect((await summaryOf(office.id)).winLine).toMatchObject({
+      result: { kind: 'margin', year: 2024, marginVotes: 410, marginPoints: 11, seats: 1 },
+      turnout: { rateBp: 3100, baseKind: 'adults' },
+    });
+  });
+
+  it('a newer retention result replaces the general', async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice();
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2018-11-06',
+      marginVotes: 900,
+      totalVotes: 40000,
+      contested: true,
+      certified: true,
+    });
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      kind: 'retention',
+      yesVotes: 61200,
+      noVotes: 28800,
+      retained: true,
+      certified: true,
+    });
+    const summary = await summaryOf(office.id);
+    expect(summary.winLine.result).toEqual({
+      kind: 'retained',
+      year: 2024,
+      yesPoints: 68,
+      certified: true,
+    });
+    // The general stays the card's last result.
+    expect(summary.lastResult?.electionDate).toBe('2018-11-06');
+    const lost = await chicagoOffice();
+    await insertResult(db, {
+      officeId: lost.id,
+      electionDate: '2024-11-05',
+      kind: 'retention',
+      yesVotes: 28800,
+      noVotes: 28800,
+      retained: false,
+    });
+    expect((await summaryOf(lost.id)).winLine.result).toMatchObject({
+      kind: 'not_retained',
+      yesPoints: 50,
+      certified: false,
+    });
+  });
+
+  // D-1049: the stored outcome under the state's cited threshold, never yes against no, and the
+  // results list and the win line say the same.
+  it('a retention outcome is the stored one: a loss above 50%, a tie kept, none stated', async () => {
+    const db = testApp.deps.db;
+    const cases = [
+      // A 60% rule: 56% yes lost.
+      { yesVotes: 56000, noVotes: 44000, retained: false, kind: 'not_retained', yesPoints: 56 },
+      // An at_least 50% rule: a tie is kept.
+      { yesVotes: 40000, noVotes: 40000, retained: true, kind: 'retained', yesPoints: 50 },
+      // No outcome stated: the yes share only.
+      { yesVotes: 61200, noVotes: 28800, retained: null, kind: 'retention', yesPoints: 68 },
+    ] as const;
+    for (const each of cases) {
+      const office = await chicagoOffice();
+      const row = await insertResult(db, {
+        officeId: office.id,
+        electionDate: '2024-11-05',
+        kind: 'retention',
+        yesVotes: each.yesVotes,
+        noVotes: each.noVotes,
+        retained: each.retained,
+        certified: true,
+      });
+      const line = OfficeSummarySchema.parse(await summaryOf(office.id)).winLine;
+      expect(line.result, each.kind).toEqual({
+        kind: each.kind,
+        year: 2024,
+        yesPoints: each.yesPoints,
+        certified: true,
+      });
+      const view = (await loadResultViews(db, { ids: [row.id] })).get(row.id);
+      expect(view?.retention, each.kind).toMatchObject({
+        retained: each.retained,
+        yesPct: each.yesPoints,
+      });
+    }
+  });
+
+  it('notKnown lists the null parts', async () => {
+    const bare = await chicagoOffice();
+    expect((await summaryOf(bare.id)).winLine).toEqual({
+      result: null,
+      turnout: null,
+      votes: null,
+      ballot: null,
+      money: null,
+      record: null,
+      // The money and record items are not shown (the builders show none), so not listed.
+      notKnown: ['result', 'votes', 'ballot'],
+    });
+    const scored = await chicagoOffice({ votesToWin: 2200, votesEstimated: true });
+    await electionWithTrack(scored.id, { feeCents: 5000, signatures: null });
+    const line = (await summaryOf(scored.id)).winLine;
+    expect(line).toMatchObject({
+      votes: { votesToWin: 2200, estimated: true },
+      ballot: {
+        deadline: { date: '2027-04-01', time: '12:00', timezone: ZONE },
+        feeCents: 5000,
+        signatures: null,
+      },
+    });
+    expect(line.notKnown).toEqual(['result']);
+  });
+
+  it('E-OFF-01 and a list page carry winLine', async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice({ votesToWin: 4523, votesEstimated: false });
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      totalVotes: 52000,
+      marginVotes: 5400,
+      contested: true,
+      certified: true,
+    });
+    const expected = {
+      result: {
+        kind: 'margin',
+        year: 2024,
+        marginVotes: 5400,
+        marginPoints: 10.4,
+        seats: 1,
+        certified: true,
+      },
+      votes: { votesToWin: 4523, estimated: false },
+    };
+    const detail = await loadOfficeDetail(testApp.deps, {
+      idOrSlug: office.slug,
+      viewerId: null,
+      singleIssueId: null,
+      now: NOW,
+    });
+    expect(OfficeDetailSchema.parse(detail).winLine).toMatchObject(expected);
+    const viewer = await insertUser(db);
+    await insertBookmark(db, { userId: viewer.id, officeId: office.id });
+    const page = await listMyBookmarks(testApp.deps, viewer.id, { limit: 20 }, NOW);
+    expect(OfficeSummarySchema.parse(page.items[0]).winLine).toMatchObject(expected);
+  });
+
+  it("a list page's winLine carries money and record from the builders", async () => {
+    const db = testApp.deps.db;
+    const held = await chicagoOffice();
+    const holder = await insertPerson(db, { name: 'Fixture Holder' });
+    await insertOfficeholder(db, {
+      officeId: held.id,
+      personId: holder.id,
+      cashOnHandCents: 1_250_000,
+      cashAsOf: '2026-12-31',
+    });
+    const empty = await chicagoOffice();
+    const ids = await issueIds();
+    const viewer = await insertUser(db);
+    // Starred first, then issues.sort.
+    await setUserIssues(db, viewer.id, [
+      { issueId: at(ids, 0), starred: false },
+      { issueId: at(ids, 2), starred: true },
+    ]);
+    stubBuilders();
+    const summaries = await loadOfficeSummaries(db, {
+      ids: [held.id, empty.id],
+      viewerId: viewer.id,
+      now: NOW,
+      ctx: ctx(),
+    });
+    // One call of each builder for the whole page.
+    expect(vi.mocked(buildWinLineMoney)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(buildWinLineRecord)).toHaveBeenCalledTimes(1);
+    const recordInput = vi.mocked(buildWinLineRecord).mock.calls[0]?.[1];
+    expect(recordInput?.viewerIssueIds).toEqual([at(ids, 2), at(ids, 0)]);
+    expect(recordInput?.publicPage).toBe(false);
+    const moneyInput = vi.mocked(buildWinLineMoney).mock.calls[0]?.[1];
+    expect(moneyInput?.offices.find((office) => office.officeId === held.id)?.holder).toEqual({
+      personId: holder.id,
+      slug: holder.slug,
+      name: 'Fixture Holder',
+      cashOnHandCents: 1_250_000,
+      cashAsOf: '2026-12-31',
+    });
+    const heldLine = OfficeSummarySchema.parse(summaries.get(held.id)).winLine;
+    expect(heldLine.money).toEqual(moneyItem(holder.id, 'Fixture Holder'));
+    expect(heldLine.record).toBeNull();
+    // Shown but not known: the record is listed; the money of the office with no holder is not shown.
+    expect(heldLine.notKnown).toEqual(['result', 'votes', 'ballot', 'record']);
+    const emptyLine = summaries.get(empty.id)?.winLine;
+    expect(emptyLine?.money).toBeNull();
+    expect(emptyLine?.notKnown).toEqual(['result', 'votes', 'ballot', 'record']);
+    expect(winLineNeedsNoStore(summaries.values())).toBe(true);
+  });
+
+  it("a live body's card keeps its holder for the win line's items (12c 13.1)", async () => {
+    const db = testApp.deps.db;
+    await insertRecordBody(db, { congress: 'us-house', stage: 'listed', listedOn: '2026-01-05' });
+    const office = await insertOffice(db, { officeTypeId: 'us-house', seats: 1, bodySize: null });
+    const holder = await insertPerson(db, { name: 'Fixture Holder' });
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      personId: holder.id,
+      since: '2025-01-03',
+      until: null,
+    });
+    await db.execute(sql`update app_flags set enabled = true where key = 'records_on'`);
+    stubBuilders();
+    const summary = (
+      await loadOfficeSummaries(db, { ids: [office.id], viewerId: null, now: NOW, ctx: ctx() })
+    ).get(office.id);
+    // L-22 takes the portrait off the card; the win line still names the holder up next.
+    expect(summary?.featuredOfficeholder).toBeNull();
+    const moneyHolder = vi.mocked(buildWinLineMoney).mock.calls[0]?.[1].offices[0]?.holder;
+    expect(moneyHolder).toMatchObject({ personId: holder.id, name: 'Fixture Holder' });
+    expect(vi.mocked(buildWinLineRecord).mock.calls[0]?.[1].offices[0]?.holder).toEqual(
+      moneyHolder,
+    );
+    expect(summary?.winLine.money).toEqual(moneyItem(holder.id, 'Fixture Holder'));
+  });
+
+  it("the public page's winLine carries money and record as the logged-out read does", async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice();
+    const holder = await insertPerson(db, { name: 'Fixture Holder' });
+    await insertOfficeholder(db, { officeId: office.id, personId: holder.id });
+    stubBuilders();
+    const loggedOut = await loadOfficeSummaries(db, {
+      ids: [office.id],
+      viewerId: null,
+      now: NOW,
+      ctx: ctx(),
+    });
+    stubBuilders();
+    const publicPage = await loadOfficeSummaries(db, {
+      ids: [office.id],
+      viewerId: null,
+      now: NOW,
+      ctx: ctx(),
+      publicPage: true,
+    });
+    expect(publicPage.get(office.id)?.winLine).toEqual(loggedOut.get(office.id)?.winLine);
+    expect(publicPage.get(office.id)?.winLine.money).toEqual(
+      moneyItem(holder.id, 'Fixture Holder'),
+    );
+    const calls = vi.mocked(buildWinLineRecord).mock.calls;
+    expect(calls.map((call) => [call[1].publicPage, call[1].viewerIssueIds])).toEqual([
+      [false, []],
+      [true, []],
+    ]);
+  });
+
+  it('a list with a known money or record item is no-store', async () => {
+    const office = await chicagoOffice();
+    const plain = await summaryOf(office.id);
+    expect(winLineNeedsNoStore([plain])).toBe(false);
+    const withMoney = {
+      ...plain,
+      winLine: { ...plain.winLine, money: moneyItem(randomUUID(), 'Fixture Holder') },
+    };
+    expect(winLineNeedsNoStore([plain, withMoney])).toBe(true);
   });
 });

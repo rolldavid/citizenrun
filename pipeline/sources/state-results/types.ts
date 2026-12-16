@@ -71,6 +71,7 @@ export type ResultsSourceId =
   | 'mi-sos-results'
   | 'mo-sos-results'
   | 'nd-results'
+  | 'nd-enr-results'
   | 'nh-sos-results'
   | 'nm-sos-results'
   | 'nv-sos-results'
@@ -90,7 +91,11 @@ export type ResultsResolver = 'filing_map' | 'inventory';
 export interface StateResultsSource {
   readonly id: ResultsSourceId;
   readonly state: ResultsState;
-  /** 'robots' or 'terms' when no allowed machine-readable path exists: no request is made. */
+  /**
+   * 'robots' or 'terms' when no allowed machine-readable path exists: no request is made. 'robots'
+   * is the coverage name of a host that challenges the fetcher or takes no connection; robots.txt
+   * itself refuses nothing (D-982).
+   */
   readonly status: 'export' | 'robots' | 'terms';
   /** Absent: 'filing_map' (the four sources written before the contest inventory). */
   readonly resolver?: ResultsResolver;

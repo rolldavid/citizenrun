@@ -6,7 +6,6 @@ import { BOfficeSchema, BOfficeholderSchema, BPersonSchema } from '@citizenrun/s
 import type { BOfficeholder } from '@citizenrun/shared';
 import { z } from 'zod';
 import { loadParseContext } from '../filings/context.ts';
-import type { ContestOffice } from '../filings/types.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { FactSchema } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
@@ -315,15 +314,6 @@ const OfficeholderFields = z.object({
   person_key: z.string(),
   until: z.string().nullable(),
 });
-const OfficeFields = z.object({
-  slug: z.string(),
-  title: z.string(),
-  jurisdiction_key: z.string(),
-  district_key: z.string(),
-  office_type_id: z.string(),
-  seats: z.int().nullable(),
-  placeholder: z.boolean(),
-});
 
 /** The edition record's download date, or the edition itself when the record is unreadable. */
 async function downloadedOn(ctx: RunContext, dataset: string, edition: string): Promise<string> {
@@ -368,23 +358,10 @@ async function financeStep(
     source_url: edition.sourceUrl,
   };
 
-  // The state's offices and current holders: stage 9's and the expanded offices, and the known
-  // offices and holders of stage 2 (legislators among them), the first row of each key kept.
+  // The state's offices and current holders: the expanded and the known offices of stage 4 and
+  // stage 2 (legislators' seats among them, D-1048), and stage 9's holders, then stage 2's (the
+  // legislators), the first row of each key kept.
   const parse = await loadParseContext(ctx, state, ctx.today);
-  const offices = new Map<string, ContestOffice>(parse.offices.map((o) => [o.slug, o]));
-  for (const row of (await loadStageRows(ctx, 's02-known', state, 'offices', OfficeFields)) ?? []) {
-    if (!offices.has(row.slug)) {
-      offices.set(row.slug, {
-        slug: row.slug,
-        title: row.title,
-        jurisdictionKey: row.jurisdiction_key,
-        districtKey: row.district_key,
-        officeTypeId: row.office_type_id,
-        seats: row.seats,
-        placeholder: row.placeholder,
-      });
-    }
-  }
   const holders = new Map<string, { officeSlug: string; personKey: string; until: string | null }>(
     parse.officeholders.map((h) => [
       h.key,
@@ -425,7 +402,7 @@ async function financeStep(
   for await (const balance of adapter.balances(ctx)) {
     balances.push(balance);
   }
-  const officeList = [...offices.values()];
+  const officeList = parse.offices;
   const result = balanceFacts({
     balances,
     officeholders: refs,

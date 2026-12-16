@@ -190,7 +190,9 @@ describe('FamilyLines', () => {
     for (const state of STATE_NAMES) {
       const fixture = ALL[state];
       const root = draw(fixture);
-      const rule = within(root).queryByRole('button', { name: RULE_LABEL });
+      const side = fixture.sideRule === null ? null : fixture.lines[fixture.sideRule.index];
+      // The name is the line, then what it opens: it holds the visible text.
+      const rule = within(root).queryByRole('button', { name: `${side ?? ''} ${RULE_LABEL}` });
       expect(rule === null, state).toBe(fixture.sideRule === null);
       if (rule !== null && fixture.sideRule !== null) {
         // The side line is a button that says what it opens and that it is closed.

@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import {
+  PRECINCT_RAMP_CHECK,
   copyStage1Checks,
   failureCounts,
   integrityCheck,
   manifestCheck,
   personalDataCheck,
+  precinctRampCheck,
 } from './checks.ts';
 import type { BundleInputs } from './inputs.ts';
 import {
@@ -417,6 +419,23 @@ describe('failureCounts', () => {
       name: 'personal_data',
       passed: true,
       detail: 'matches=0',
+    });
+  });
+});
+
+describe('precinct_ramp', () => {
+  it('precinct_ramp records the counts', () => {
+    expect(
+      precinctRampCheck({ previous: 40_000, bundle: 98_500, held: ['TX', 'PA', 'NY'] }),
+    ).toEqual({
+      name: PRECINCT_RAMP_CHECK,
+      passed: true,
+      detail: 'previous=40000 bundle=98500 held=TX,PA,NY',
+    });
+    expect(precinctRampCheck({ previous: 0, bundle: 0, held: [] })).toEqual({
+      name: 'precinct_ramp',
+      passed: true,
+      detail: 'previous=0 bundle=0 held=none',
     });
   });
 });

@@ -124,6 +124,7 @@ const NEW_USER_ME = {
     webVideoOpen: { enabled: true, message: null },
     dmsOpen: { enabled: true, message: null },
   },
+  personalize: true,
 };
 
 function picks(count: number, starred = 0) {
@@ -166,7 +167,21 @@ describe('Me', () => {
       'tagPolicy',
       'bioHeld',
       'flags',
+      'personalize',
     ]);
+  });
+
+  it('Me holds personalize', () => {
+    expect(MeSchema.shape.personalize).toBeDefined();
+    expect(MeSchema.parse(NEW_USER_ME).personalize).toBe(true);
+    expect(MeSchema.parse({ ...NEW_USER_ME, personalize: false }).personalize).toBe(false);
+    const without = Object.fromEntries(
+      Object.entries(NEW_USER_ME).filter(([key]) => key !== 'personalize'),
+    );
+    expect(MeSchema.safeParse(without).success).toBe(false);
+    expect(MeSchema.safeParse({ ...NEW_USER_ME, personalize: null }).success).toBe(false);
+    expect(UpdateMeBodySchema.parse({ personalize: false })).toEqual({ personalize: false });
+    expect(UpdateMeBodySchema.safeParse({ personalize: 'no' }).success).toBe(false);
   });
 
   it('Me carries tagPolicy, bioHeld and flags', () => {
@@ -340,6 +355,8 @@ describe('ExportFile', () => {
     reportsFiled: [],
     fieldReportsFiled: [],
     copyrightStrikes: [],
+    feedHides: [],
+    affinities: [],
     recordReportsFiled: [],
     repliesWritten: [],
   };
@@ -363,6 +380,8 @@ describe('ExportFile', () => {
       'reportsFiled',
       'fieldReportsFiled',
       'copyrightStrikes',
+      'feedHides',
+      'affinities',
       'recordReportsFiled',
       'repliesWritten',
     ]);
@@ -459,6 +478,29 @@ describe('ExportFile', () => {
       Object.entries(file).filter(([key]) => key !== 'posts'),
     );
     expect(ExportFileSchema.safeParse(withoutPosts).success).toBe(false);
+  });
+
+  it('ExportFile carries feedHides and affinities', () => {
+    const shape = Object.keys(ExportFileSchema.shape);
+    const after = shape.indexOf('copyrightStrikes');
+    expect(shape.slice(after + 1, after + 3)).toEqual(['feedHides', 'affinities']);
+    const file = {
+      ...EMPTY_FILE,
+      feedHides: [{ itemKey: 'office:0190a8a0-0000-7000-8000-000000000002', createdAt: AT }],
+      affinities: [{ kind: 'issue', key: 'schools', weight: 0.1 }],
+    };
+    expect(ExportFileSchema.parse(file)).toEqual(file);
+    const withoutAffinities = Object.fromEntries(
+      Object.entries(file).filter(([key]) => key !== 'affinities'),
+    );
+    expect(ExportFileSchema.safeParse(withoutAffinities).success).toBe(false);
+    expect(
+      ExportFileSchema.safeParse({ ...file, feedHides: [{ itemKey: 'suggestions' }] }).success,
+    ).toBe(false);
+    expect(
+      ExportFileSchema.safeParse({ ...file, affinities: [{ kind: 'issue', key: 'schools' }] })
+        .success,
+    ).toBe(false);
   });
 
   it('the export file holds the record reports the user filed', () => {
@@ -872,6 +914,9 @@ describe('notification settings', () => {
       'new_filing',
       'public_declaration',
       'claim_prompt',
+      'new_registration',
+      'new_vote',
+      'new_money',
       'deadline_reminder',
       'deadline_changed',
       'claim_decision',
@@ -879,6 +924,7 @@ describe('notification settings', () => {
       'account_notice',
       'message',
     ]);
+    expect(SettableNotificationTypeSchema.options).toHaveLength(19);
     expect([...EMAIL_CHANNEL_TYPES]).toEqual([
       'deadline_reminder',
       'deadline_changed',
@@ -899,6 +945,23 @@ describe('notification settings', () => {
         .success,
     ).toBe(false);
     expect(NotificationSettingsSchema.safeParse({ items }).success).toBe(false);
+  });
+
+  it('the record and money types take push only', () => {
+    for (const type of ['new_registration', 'new_vote', 'new_money'] as const) {
+      expect(
+        UpdateNotificationSettingsBodySchema.safeParse({ items: [{ type, push: false }] }).success,
+        type,
+      ).toBe(true);
+      expect(
+        fieldIssues(
+          UpdateNotificationSettingsBodySchema.safeParse({ items: [{ type, email: true }] }),
+        ),
+        type,
+      ).toEqual([{ path: 'items.0.email', code: 'custom', params: { code: 'not_allowed' } }]);
+    }
+    const every = SettableNotificationTypeSchema.options.map((type) => ({ type, push: true }));
+    expect(UpdateNotificationSettingsBodySchema.safeParse({ items: every }).success).toBe(true);
   });
 
   it('settings update', () => {

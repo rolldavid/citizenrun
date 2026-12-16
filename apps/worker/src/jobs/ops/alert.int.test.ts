@@ -19,6 +19,8 @@ const SAMPLES = {
   dump_stale: { hoursSinceNewest: 40 },
   connections_high: { count: 85, max: 100 },
   db_size_high: { gb: 15, pct: '30%' },
+  db_logging_paused: { flag: 'feed_features_on', pct: '70%' },
+  partition_missing: { table: 'feed_events' },
   bundle_stale: { hoursSince: 49 },
   bundle_rejected: {
     bundleId: '0195d2c4-0000-7000-8000-000000000002',
@@ -29,6 +31,9 @@ const SAMPLES = {
     bundleId: '0195d2c4-0000-7000-8000-000000000002',
     version: '20270115T060000Z-full',
   },
+  bundle_blocked: { bundleId: '0195d2c4-0000-7000-8000-000000000002' },
+  filings_withdrawal_gate: { bundleId: '0195d2c4-0000-7000-8000-000000000002', state: 'WA' },
+  model_rejected: { name: 'feed_engage', version: '20270104-aaaaaaa', reason: 'parity_failed' },
   push_credentials: {},
   cost_projection: { line: 'storage', value: 700_000_000_000, projected: 1050, threshold: 1000 },
   legal_hold_expiring: { holdId: '0190a3c4-0000-7000-8000-000000000001' },
@@ -99,6 +104,17 @@ describe('J-ops.alert', () => {
     const [email] = result.mailer.sent;
     expect(email?.subject).toBe(`[${APP_NAME} ci] Items need attention: moderation`);
     expect(email?.text.startsWith('21 items of moderation were stuck or overdue.')).toBe(true);
+  });
+
+  it('the model rejected alert names the model and the code', async () => {
+    const result = await runJob(opsAlertJob, {
+      kind: 'model_rejected',
+      values: SAMPLES.model_rejected,
+    });
+    expect(result.outcome).toBe('completed');
+    const [email] = result.mailer.sent;
+    expect(email?.subject).toBe(`[${APP_NAME} ci] Model feed_engage 20270104-aaaaaaa rejected`);
+    expect(email?.text.startsWith('The model failed registration: parity_failed.')).toBe(true);
   });
 
   it('one email to every admin address', async () => {

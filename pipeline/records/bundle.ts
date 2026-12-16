@@ -15,7 +15,7 @@ import {
   BUNDLE_SCHEMA_REVISION,
 } from '@citizenrun/shared';
 import type { BExecutiveActionLabel } from '@citizenrun/shared';
-import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R25 } from '@citizenrun/shared/kinds';
+import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R29 } from '@citizenrun/shared/kinds';
 import type {
   BIssueFamily,
   BMeasureLabel,
@@ -36,6 +36,8 @@ import { bucketKeys, recordsReportKey } from '../lib/bucket.ts';
 import { loadExecutiveActionIssuesSync } from '../lib/data-files.ts';
 import type { ExecutiveActionIssuesFile } from '../lib/data-files.ts';
 import { dataDir } from '../lib/paths.ts';
+import { appendAll } from '../lib/arrays.ts';
+import { loadSocrataVoteSets } from '../lib/data-files-minutes.ts';
 import { StageOutputMismatchError, StageOutputMissingError } from '../lib/runner.ts';
 import type { RunContext, StageResult } from '../lib/runner.ts';
 import { fairnessSigned } from './claims.ts';
@@ -95,7 +97,12 @@ import {
   readLabelsPublished,
   writeLabelsPublished,
 } from './bundle-labels.ts';
-import { copyReviewQueues, localDatasets } from './bundle-local.ts';
+import {
+  MINUTES_BODY_PREFIX,
+  copyReviewQueues,
+  localDatasets,
+  minutesBodyKeys,
+} from './bundle-local.ts';
 import {
   SCOPE_REPORT_FILES,
   copyCommitteeQueues,
@@ -118,6 +125,15 @@ import { ruleLabels } from './executive-labels.ts';
 import type { HolderIndex } from './executive-holders.ts';
 import { EXECUTIVE_STAGE, latestExecutiveOutput } from './executive-io.ts';
 import { applyVisibility } from './bundle-visibility.ts';
+import {
+  POSITION_SUMMARIES_FILE,
+  encodePositionSummaries,
+  positionSummariesFingerprint,
+  positionSummaryCandidates,
+  resolvableSummaries,
+} from './summary-bundle.ts';
+import { loadMeasureSource } from './summary-measure.ts';
+import type { MeasureSource } from './summary-measure.ts';
 import {
   encodeRecordsFiles,
   filePath,
@@ -143,6 +159,8 @@ export type RecordsBundleOptions = {
   readonly inputs?: RecordsBundleInputs;
   /** data/sources.yaml; read from `data/` when absent. */
   readonly sources?: SourcesFile;
+  /** The position summaries' pairs (PIPE-ai-summary); read only when a findings file exists. */
+  readonly summarySource?: (ctx: RunContext) => Promise<MeasureSource>;
 };
 
 export type RecordsBundleOutcome = { result: StageResult; published: string | null };
@@ -191,7 +209,7 @@ async function freeVersion(ctx: RunContext): Promise<string> {
 type ScopeOutput = NonNullable<Awaited<ReturnType<typeof readScopeOutput>>> & { scope: string };
 
 function loadOrder(name: RecordsLoadFileName): number {
-  return RECORDS_FILES_R25.indexOf(name);
+  return RECORDS_FILES_R29.indexOf(name);
 }
 
 /** The committee and attendance rows of every scope, and what the committees outputs add to the inputs. */
@@ -687,6 +705,8 @@ async function loadInputs(
     }
     outputs.push({ ...output, scope });
   }
+  // The minutes bodies are in no `bodies.yaml`: each scope output's rows name them (D-942 O-Q).
+  appendAll(bodies, minutesBodyKeys(outputs.map((output) => output.rows.record_bodies)));
   const quotes: Loaded['quotes'] = [];
   const missing: string[] = [];
   for (const scope of scopes) {
@@ -913,6 +933,8 @@ export async function runRecordsBundle(
 
   // 3. Nothing new: the last good bundle stays.
   const executive = await loadExecutiveParts(ctx, loaded.outputs);
+  // PIPE-ai-summary: the current pairs' summaries are an input of their own.
+  const summaries = await positionSummaryCandidates(ctx, opts.summarySource ?? loadMeasureSource);
   const fingerprint = Object.fromEntries(
     Object.entries({
       ...(await inputFingerprint(ctx, {
@@ -925,6 +947,9 @@ export async function runRecordsBundle(
       })),
       ...loaded.service.fingerprint,
       ...executive.fingerprint,
+      ...(summaries.rows.length === 0
+        ? {}
+        : { [POSITION_SUMMARIES_FILE]: positionSummariesFingerprint(summaries.rows) }),
     }).sort(([a], [b]) => byteOrder(a, b)),
   );
   const last = await ctx.bucket.readIndexFile(lastBundleKey(), LastRecordsBundleSchema);
@@ -975,7 +1000,10 @@ export async function runRecordsBundle(
   ctx.log.info('records.reports_copied', { version, files: copied });
 
   // 11. The gates; the rows parse with their schemas first.
-  const localParts = localMeasureParts(loaded.inputs.bodies);
+  const localParts = [
+    ...localMeasureParts(loaded.inputs.bodies),
+    ...loaded.bodies.filter((key) => key.startsWith(MINUTES_BODY_PREFIX)),
+  ];
   const parts = rowParts(rows, merged.measureOrigin, new Set(localParts));
   const service = mergeService(loaded.service.scopes);
   const preliminary: GateResult[] = [schemaValidCheck(rows)];
@@ -1048,12 +1076,37 @@ export async function runRecordsBundle(
       localParts,
       service,
     });
-    const local = await localDatasets(ctx, loaded.inputs.bodies, rows, sources);
+    const local = await localDatasets(
+      ctx,
+      loaded.inputs.bodies,
+      rows,
+      sources,
+      loaded.inputs.socrataVoteSets === undefined
+        ? loadSocrataVoteSets(dataDir())
+        : loaded.inputs.socrataVoteSets,
+    );
     encoded.push({
       name: 'person_documents',
       part: '',
       path: filePath('person_documents', ''),
       ...encodePersonDocuments(documents.rows),
+    });
+    // PIPE-ai-summary step 8: every bundle carries the file, so a summary gone is removed.
+    const shipped = resolvableSummaries(summaries.rows, {
+      ...rows,
+      executive_actions: executive.parts.flatMap((part) => part.rows),
+      executive_action_labels: executive.parts.flatMap((part) => part.labels),
+    });
+    ctx.log.info('records.position_summaries', {
+      rows: shipped.rows.length,
+      unresolved: shipped.unresolved,
+      stale: summaries.stale,
+    });
+    encoded.push({
+      name: POSITION_SUMMARIES_FILE,
+      part: '',
+      path: filePath(POSITION_SUMMARIES_FILE, ''),
+      ...encodePositionSummaries(shipped.rows),
     });
     // The manifest lists the files in the load order (stable: parts keep their order).
     encoded.sort((a, b) => loadOrder(a.name) - loadOrder(b.name));

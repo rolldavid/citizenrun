@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-24 21:55:24.277015+00",
+      "2026-10-21 10:09:47.298405+00",
+      "{}",
+      "ocd-vote/936a8875-b087-4b45-b381-5921628d2920",
+      "",
+      "Lay over the bill until May 15th.",
+      "{passage}",
+      "2026-04-22",
+      "pass",
+      "ocd-bill/888db4e7-1e2b-4f81-a0c5-1ccc692dba08",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6cbc6d64-959d-4a4a-b55f-8def14c73e3d",
+        "yes",
+        "11",
+        "ocd-vote/936a8875-b087-4b45-b381-5921628d2920"
+      ],
+      [
+        "4dfe61b0-6a20-49f5-85e6-eb84d85fa03f",
+        "no",
+        "0",
+        "ocd-vote/936a8875-b087-4b45-b381-5921628d2920"
+      ],
+      [
+        "ea634419-b1fe-4302-9898-1268abdf4cbc",
+        "other",
+        "2",
+        "ocd-vote/936a8875-b087-4b45-b381-5921628d2920"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-16 21:19:48.793468+00",
+      "2026-07-17 02:20:07.651673+00",
+      "{}",
+      "ocd-bill/888db4e7-1e2b-4f81-a0c5-1ccc692dba08",
+      "SB 140",
+      "Exempt Drugs from Prescription Drug Affordability Board Reviews",
+      "{bill}",
+      "{Insurance}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-03-16",
+      "2026-04-22",
+      "House Committee on Health & Human Services Postpone Indefinitely",
+      "2026-04-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "775c0424-2b69-42fd-b9ef-49d78de206b3",
+        "Reengrossed",
+        "2026-04-13",
+        "ocd-bill/888db4e7-1e2b-4f81-a0c5-1ccc692dba08",
+        "{}",
+        ""
+      ],
+      [
+        "03d744da-68bf-4b4e-a6fd-b57cfc751cc5",
+        "Engrossed",
+        "2026-04-09",
+        "ocd-bill/888db4e7-1e2b-4f81-a0c5-1ccc692dba08",
+        "{}",
+        ""
+      ],
+      [
+        "e10af956-dcae-4cb4-82ad-fee028a4f18b",
+        "Introduced",
+        "2026-03-16",
+        "ocd-bill/888db4e7-1e2b-4f81-a0c5-1ccc692dba08",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -12,7 +12,7 @@ import {
 } from '@/lib/view-models/__fixtures__/social';
 import type { BlockFlow, ReportFlow } from '@/lib/view-models/common.types';
 
-import { buildUserProfile } from './user-profile.build';
+import { buildUserProfile, userFollowEvent } from './user-profile.build';
 import type { UserProfileHandlers } from './user-profile.build';
 
 const VIEWER_ID = '01890000-0000-7000-8000-000000000001';
@@ -135,5 +135,37 @@ describe('buildUserProfile', () => {
     const toggleFollow = vi.fn<UserProfileHandlers['toggleFollow']>();
     build({ handlers: handlers({ toggleFollow }) }).onToggleFollow?.();
     expect(toggleFollow.mock.calls).toEqual([[PROFILE]]);
+  });
+});
+
+describe('userFollowEvent', () => {
+  it('another user not followed reports follow', () => {
+    expect(
+      userFollowEvent({
+        ...PROFILE,
+        isSelf: false,
+        viewer: { ...PROFILE.viewer, following: false },
+      }),
+    ).toBe('follow');
+  });
+
+  it('a followed user reports nothing', () => {
+    expect(
+      userFollowEvent({
+        ...PROFILE,
+        isSelf: false,
+        viewer: { ...PROFILE.viewer, following: true },
+      }),
+    ).toBeNull();
+  });
+
+  it("one's own profile reports nothing", () => {
+    expect(
+      userFollowEvent({
+        ...PROFILE,
+        isSelf: true,
+        viewer: { ...PROFILE.viewer, following: false },
+      }),
+    ).toBeNull();
   });
 });

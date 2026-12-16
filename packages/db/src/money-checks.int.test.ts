@@ -1,11 +1,26 @@
+import { randomBytes } from 'node:crypto';
+import { cpSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { newId } from '@citizenrun/shared';
+import { runMigrations } from './migrator.ts';
 import { recordOverrides } from './schema/disputes.ts';
-import { moneyScopes } from './schema/money.ts';
+import { donorCategories, moneyCategoryBreakdowns, moneyScopes } from './schema/money.ts';
+import {
+  connectHarnessClient,
+  databaseUrlFor,
+  dropDatabase,
+  harnessSettings,
+} from './testing/settings.ts';
 import {
   getTestDb,
+  insertDonorCategory,
+  insertMoneyCategoryBreakdown,
+  makeDonorCategory,
+  makeMoneyCategoryBreakdown,
   insertDonorEntity,
   insertDonorEntityName,
   insertEntityGroup,
@@ -812,4 +827,356 @@ describe('the dispute tables', () => {
     );
     expect(await countOf(sql`select count(*)::int as n from record_notices`)).toBe(2);
   });
+});
+
+/** The folder suffix of the migration that adds the two category tables. */
+const CATEGORY_MIGRATION = '_add_money_category_breakdowns';
+const categoryScratchDatabases: string[] = [];
+const categoryScratchFolders: string[] = [];
+
+afterAll(async () => {
+  const { databaseUrl } = harnessSettings();
+  const admin = await connectHarnessClient(databaseUrl, 'os-test-money-checks');
+  try {
+    for (const name of categoryScratchDatabases) {
+      await dropDatabase(admin, name);
+    }
+  } finally {
+    await admin.end();
+  }
+  for (const folder of categoryScratchFolders) {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+/** A federal money scope as the code before the migration writes it: no category_split. */
+const PREVIOUS_CODE_SCOPE = `insert into money_scopes
+  (id, source_key, scope, topic_lines_live, cycles, current_cycle, periods, window_rule, rule_m, checked_at)
+  values ($1, 'federal', 'federal', false, '{2026}', 2026, '[]'::jsonb, 'fec_period', '{}'::jsonb, now())`;
+
+describe('the donor category tables', () => {
+  async function person(): Promise<{ id: string; sourceKey: string }> {
+    const row = await insertPerson(getTestDb());
+    return { id: row.id, sourceKey: row.sourceKey };
+  }
+
+  it('a category, a person breakdown, a committee breakdown and a withheld one insert', async () => {
+    const db = getTestDb();
+    await insertDonorCategory(db, { code: 'naics-11', sort: 10 });
+    await insertDonorCategory(db, { code: 'ig-labor', kind: 'interest_group', sort: 20 });
+    await insertDonorCategory(db, { code: 'st-retired', kind: 'status', sort: 30 });
+    const p = await person();
+    await insertMoneyCategoryBreakdown(db, { person: p });
+    await insertMoneyCategoryBreakdown(db, { person: p, givers: 'committees' });
+    await insertMoneyCategoryBreakdown(db, { entity: await committee(), givers: 'committees' });
+    await insertMoneyCategoryBreakdown(db, {
+      person: p,
+      cycle: 2024,
+      withheld: 'few_contributors',
+      baseCents: null,
+      lines: [],
+      smallerCents: null,
+      notClassifiedCents: null,
+    });
+    await insertMoneyCategoryBreakdown(db, {
+      person: p,
+      scope: 'ZZ',
+      cycle: 2025,
+      smallerIncludesNotClassified: true,
+      notClassifiedCents: null,
+      agreement: 'conflict',
+      secondSourceCents: 2_000,
+    });
+    expect(await countOf(sql`select count(*)::int as n from money_category_breakdowns`)).toBe(5);
+    expect(await countOf(sql`select count(*)::int as n from donor_categories`)).toBe(3);
+  });
+
+  it('a scope stores its category split, and a scope without one reads null', async () => {
+    const db = getTestDb();
+    const split = [
+      {
+        cycle: 2026,
+        givers: 'individuals',
+        rule_bp: 6_000,
+        model_bp: 0,
+        review_bp: 0,
+        filed_code_bp: 0,
+        not_classified_bp: 4_000,
+      },
+    ];
+    await insertMoneyScope(db);
+    await insertMoneyScope(db, {
+      ...STATE_SCOPE,
+      scope: 'ZZ',
+      sourceKey: 'ZZ',
+      categorySplit: split,
+    });
+    const rows = await db.execute<{ scope: string; category_split: unknown }>(
+      sql`select scope, category_split from money_scopes order by scope collate "C"`,
+      'objects',
+    );
+    expect(rows).toEqual([
+      { scope: 'ZZ', category_split: split },
+      { scope: 'federal', category_split: null },
+    ]);
+  });
+
+  it('category checks', async () => {
+    const db = getTestDb();
+    for (const code of ['naics-1', 'NAICS-11', 'naics-11-333', 'ig-', 'other']) {
+      await expectCheck(
+        db.insert(donorCategories).values(makeDonorCategory({ code })),
+        'donor_categories_code_check',
+      );
+    }
+    await expectCheck(
+      db.insert(donorCategories).values(makeDonorCategory({ kind: 'sector' })),
+      'donor_categories_kind_check',
+    );
+    await expectCheck(
+      db.insert(donorCategories).values(makeDonorCategory({ basisUrl: 'http://www.census.gov/' })),
+      'donor_categories_basis_url_check',
+    );
+    await insertDonorCategory(db, { code: 'naics-21', sort: 500 });
+    expect(
+      await refusal(
+        db.insert(donorCategories).values(makeDonorCategory({ code: 'naics-22', sort: 500 })),
+      ),
+    ).toMatchObject({ code: UNIQUE_VIOLATION, constraint: 'donor_categories_sort_key' });
+  });
+
+  it('each breakdown check rejects its violating row', async () => {
+    const db = getTestDb();
+    const p = await person();
+    const entity = await committee();
+    const insert = (overrides: Parameters<typeof makeMoneyCategoryBreakdown>[0]) =>
+      db.insert(moneyCategoryBreakdowns).values(makeMoneyCategoryBreakdown(overrides));
+    // subject
+    await expectCheck(
+      insert({ person: p, entityId: entity.id }),
+      'money_category_breakdowns_subject_check',
+    );
+    await expectCheck(
+      insert({ entity, personId: p.id, subjectKind: 'committee' }),
+      'money_category_breakdowns_subject_check',
+    );
+    await expectCheck(
+      insert({ person: p, subjectKind: 'office' }),
+      'money_category_breakdowns_subject_check',
+    );
+    // withheld
+    const withheld = {
+      person: p,
+      withheld: 'few_contributors',
+      baseCents: null,
+      lines: [],
+      smallerCents: null,
+      notClassifiedCents: null,
+    } as const;
+    await expectCheck(
+      insert({ ...withheld, givers: 'committees' }),
+      'money_category_breakdowns_withheld_check',
+    );
+    await expectCheck(
+      insert({ ...withheld, lines: [{ code: 'naics-11', cents: 1 }] }),
+      'money_category_breakdowns_withheld_check',
+    );
+    await expectCheck(
+      insert({ ...withheld, baseCents: 10 }),
+      'money_category_breakdowns_withheld_check',
+    );
+    await expectCheck(
+      insert({ ...withheld, withheld: 'hidden' }),
+      'money_category_breakdowns_withheld_check',
+    );
+    await expectCheck(
+      insert({ person: p, baseCents: null }),
+      'money_category_breakdowns_withheld_check',
+    );
+    await expectCheck(
+      insert({ person: p, baseCents: -1 }),
+      'money_category_breakdowns_withheld_check',
+    );
+    // amounts
+    await expectCheck(
+      insert({ person: p, smallerCents: -1 }),
+      'money_category_breakdowns_amounts_check',
+    );
+    await expectCheck(
+      insert({ person: p, notClassifiedCents: -1 }),
+      'money_category_breakdowns_amounts_check',
+    );
+    // smaller
+    await expectCheck(
+      insert({ person: p, smallerIncludesNotClassified: true }),
+      'money_category_breakdowns_smaller_check',
+    );
+    await expectCheck(
+      insert({
+        person: p,
+        smallerIncludesNotClassified: true,
+        smallerCents: null,
+        notClassifiedCents: null,
+      }),
+      'money_category_breakdowns_smaller_check',
+    );
+    // agreement
+    await expectCheck(
+      insert({ person: p, agreement: 'agrees' }),
+      'money_category_breakdowns_agreement_check',
+    );
+    await expectCheck(
+      insert({ person: p, secondSourceCents: 1_250 }),
+      'money_category_breakdowns_agreement_check',
+    );
+    await expectCheck(
+      insert({ person: p, agreement: 'unknown', secondSourceCents: 1 }),
+      'money_category_breakdowns_agreement_check',
+    );
+    // lines length and shape
+    await expectCheck(
+      insert({
+        person: p,
+        lines: Array.from({ length: 65 }, () => ({ code: 'naics-11', cents: 0 })),
+      }),
+      'money_category_breakdowns_lines_check',
+    );
+    await expectCheck(
+      insert({ person: p, lines: { code: 'naics-11' } }),
+      'money_category_breakdowns_lines_check',
+    );
+    // URL, scope, givers, cycle
+    await expectCheck(
+      insert({ person: p, sourceUrl: 'http://www.fec.gov/' }),
+      'money_category_breakdowns_source_url_check',
+    );
+    await expectCheck(
+      insert({ person: p, scope: 'zz', sourceKey: 'cat|fixture|scope' }),
+      'money_category_breakdowns_scope_check',
+    );
+    await expectCheck(
+      insert({ person: p, givers: 'parties', sourceKey: 'cat|fixture|givers' }),
+      'money_category_breakdowns_givers_check',
+    );
+    await expectCheck(
+      insert({ person: p, cycle: 2102, sourceKey: 'cat|fixture|cycle' }),
+      'money_category_breakdowns_cycle_check',
+    );
+    // A fact column has no default (12a 1.1).
+    expect(
+      await refusal(
+        db.execute(
+          sql`insert into money_category_breakdowns
+                (id, source_key, scope, cycle, subject_kind, person_id, givers, base_cents, lines,
+                 agreement, scheme_version, source_url, checked_at)
+              values (${newId()}::uuid, 'cat|fixture|default', 'federal', 2026, 'person',
+                      ${p.id}::uuid, 'individuals', 0, '[]'::jsonb, 'no_second_source', 'fixture-1',
+                      'https://www.fec.gov/', now())`,
+        ),
+      ),
+    ).toMatchObject({ code: NOT_NULL_VIOLATION, column: 'smaller_includes_not_classified' });
+    // One row per source_key.
+    await insertMoneyCategoryBreakdown(db, { person: p });
+    expect(await refusal(insert({ person: p, id: newId() }))).toMatchObject({
+      code: UNIQUE_VIOLATION,
+      constraint: 'money_category_breakdowns_source_key_key',
+    });
+  });
+
+  it(
+    'applies on a database at the previous head while the previous code still writes',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith(CATEGORY_MIGRATION));
+      expect(ours).toHaveLength(1);
+      const folder = mkdtempSync(join(tmpdir(), 'os-mcat-'));
+      categoryScratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      const own = join(folder, ours[0] ?? '');
+      const held = mkdtempSync(join(tmpdir(), 'os-mcat-held-'));
+      categoryScratchFolders.push(held);
+      cpSync(own, held, { recursive: true });
+      rmSync(own, { recursive: true, force: true });
+
+      const name = `os_t_mcat_${randomBytes(3).toString('hex')}`;
+      const { databaseUrl } = harnessSettings();
+      const admin = await connectHarnessClient(databaseUrl, 'os-test-money-checks');
+      try {
+        await admin.query(`create database ${admin.escapeIdentifier(name)} template template0`);
+      } finally {
+        await admin.end();
+      }
+      categoryScratchDatabases.push(name);
+      const url = databaseUrlFor(databaseUrl, name);
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-money-checks');
+      try {
+        const tables = `select table_name from information_schema.tables
+                        where table_name in ('donor_categories', 'money_category_breakdowns')
+                        order by 1`;
+        expect((await client.query(tables)).rowCount).toBe(0);
+        await client.query(PREVIOUS_CODE_SCOPE, [newId()]);
+
+        cpSync(held, own, { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        const created = await client.query<{ table_name: string }>(tables);
+        expect(created.rows.map((row) => row.table_name)).toEqual([
+          'donor_categories',
+          'money_category_breakdowns',
+        ]);
+        // The previous code's row reads null, and its insert, naming no category_split, still succeeds.
+        const before = await client.query<{ category_split: unknown }>(
+          `select category_split from money_scopes`,
+        );
+        expect(before.rows).toEqual([{ category_split: null }]);
+        await client.query(`delete from money_scopes`);
+        await client.query(PREVIOUS_CODE_SCOPE, [newId()]);
+        const constraints = await client.query<{ name: string }>(
+          `select conname as name from pg_constraint
+           where conrelid in ('donor_categories'::regclass, 'money_category_breakdowns'::regclass)
+           order by conname`,
+        );
+        expect(constraints.rows.map((row) => row.name)).toEqual(
+          [
+            'donor_categories_pkey',
+            'donor_categories_code_check',
+            'donor_categories_kind_check',
+            'donor_categories_basis_url_check',
+            'donor_categories_sort_key',
+            'money_category_breakdowns_pkey',
+            'money_category_breakdowns_source_key_key',
+            'money_category_breakdowns_person_id_fkey',
+            'money_category_breakdowns_entity_id_fkey',
+            'money_category_breakdowns_scope_check',
+            'money_category_breakdowns_subject_check',
+            'money_category_breakdowns_givers_check',
+            'money_category_breakdowns_withheld_check',
+            'money_category_breakdowns_amounts_check',
+            'money_category_breakdowns_smaller_check',
+            'money_category_breakdowns_agreement_check',
+            'money_category_breakdowns_lines_check',
+            'money_category_breakdowns_source_url_check',
+            'money_category_breakdowns_cycle_check',
+          ].sort(),
+        );
+        const indexes = await client.query<{ indexname: string; indexdef: string }>(
+          `select indexname, indexdef from pg_indexes
+           where indexname in ('money_category_breakdowns_person', 'money_category_breakdowns_entity')
+           order by indexname`,
+        );
+        expect(indexes.rows.map((row) => row.indexname)).toEqual([
+          'money_category_breakdowns_entity',
+          'money_category_breakdowns_person',
+        ]);
+        expect(indexes.rows[0]?.indexdef).toContain('WHERE (entity_id IS NOT NULL)');
+        expect(indexes.rows[1]?.indexdef).toContain('WHERE (person_id IS NOT NULL)');
+      } finally {
+        await client.end();
+      }
+    },
+  );
 });

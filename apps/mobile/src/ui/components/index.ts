@@ -99,8 +99,26 @@ export { ProgressRing } from './progress-ring';
 export type { ProgressRingProps } from './progress-ring';
 export { ProgressCard } from './progress-card';
 export type { ProgressCardProps } from './progress-card';
-export * from './office-card';
-export * from './post-card';
+// The two cards share their meta rows and their caption with the cards built on them, by file:
+// only the cards themselves reach `@/ui`.
+export { OfficeCard } from './office-card';
+export type { OfficeCardProps } from './office-card';
+export * from './deadline-card';
+export * from './filing-card';
+export * from './spotlight-carousel';
+export * from './prompt-card';
+export { PostCard } from './post-card';
+export type { PostCardProps } from './post-card';
+export * from './repost-header';
+// The feed's chrome and the right column's modules: each file also exports the cap it draws to
+// for its own test; `@/ui` takes the components alone.
+export { SuggestedFollows } from './suggested-follows';
+export type { SuggestedFollowsProps } from './suggested-follows';
+export * from './new-posts-pill';
+export * from './feed-end';
+export * from './get-app-card';
+export { DeadlineLedger } from './deadline-ledger';
+export type { DeadlineLedgerProps } from './deadline-ledger';
 export * from './media-carousel';
 export * from './video-player';
 // C-MediaGrid's file also exports its layout rule for its own test; `@/ui` takes the grid alone.
@@ -167,5 +185,6 @@ export * from './record-coverage';
 export * from './topic-money-line';
 export * from './reply-editor';
 export * from './record-pointer';
+export * from './basis-sheet';
 export { ICONS, ICON_NAMES } from '@/ui/icons';
 export type { IconName } from '@/ui/icons';

@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-08-23 07:42:03.231573+00",
+      "2026-10-15 03:26:24.740305+00",
+      "{}",
+      "ocd-vote/d2594009-28a8-4ff4-b51d-79c26cd83511",
+      "",
+      "CS/CS/HB 1451",
+      "{passage}",
+      "2026-03-12T05:31:00-04:00",
+      "pass",
+      "ocd-bill/b6cff629-a24e-4fc6-8277-ecf808161786",
+      null,
+      "600d4b2f-c596-4e41-ae55-fbd7de90c206",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ef90b067-f00e-44a2-aeba-04c2abeacfdc",
+        "yes",
+        "79",
+        "ocd-vote/d2594009-28a8-4ff4-b51d-79c26cd83511"
+      ],
+      [
+        "1202812b-287b-477d-a742-ca76dbcae551",
+        "no",
+        "24",
+        "ocd-vote/d2594009-28a8-4ff4-b51d-79c26cd83511"
+      ],
+      [
+        "a493c8ce-5002-4a28-a39b-05c9fe586c7f",
+        "not voting",
+        "14",
+        "ocd-vote/d2594009-28a8-4ff4-b51d-79c26cd83511"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-09 23:33:49.041523+00",
+      "2026-06-30 16:04:18.732262+00",
+      "{}",
+      "ocd-bill/b6cff629-a24e-4fc6-8277-ecf808161786",
+      "HB 1451",
+      "Utility Services",
+      "{bill}",
+      "{\"subject index\"}",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "600d4b2f-c596-4e41-ae55-fbd7de90c206",
+      "2026-01-09",
+      "2026-06-12",
+      "Chapter No. 2026-135",
+      "2026-03-13",
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2025/180.19\", \"expires\": null, \"citation\": \"180.19\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2025/180.191\", \"expires\": null, \"citation\": \"180.191\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4ad6d5d3-6441-413d-b273-c1464981f553",
+        "H 1451 Filed",
+        "",
+        "ocd-bill/b6cff629-a24e-4fc6-8277-ecf808161786",
+        "{}",
+        ""
+      ],
+      [
+        "4797530f-349a-4a09-9bf5-cbc1cd9eaba5",
+        "H 1451 c1",
+        "",
+        "ocd-bill/b6cff629-a24e-4fc6-8277-ecf808161786",
+        "{}",
+        ""
+      ],
+      [
+        "41b998f7-1bed-40e6-b612-8cc23cc9aed3",
+        "H 1451 c2",
+        "",
+        "ocd-bill/b6cff629-a24e-4fc6-8277-ecf808161786",
+        "{}",
+        ""
+      ],
+      [
+        "90cdbb15-f5c4-48cf-9dd4-fe23a63e0c46",
+        "H 1451 e1",
+        "",
+        "ocd-bill/b6cff629-a24e-4fc6-8277-ecf808161786",
+        "{}",
+        ""
+      ],
+      [
+        "b03033cc-a03e-41f1-9986-c9e7fd7e4064",
+        "H 1451 er",
+        "",
+        "ocd-bill/b6cff629-a24e-4fc6-8277-ecf808161786",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 // The source registers and override files under data/ (PIPE-data-registers): one strict schema and
 // one loader each.
+import { existsSync, readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   BSearchSynonymSchema,
@@ -34,8 +36,10 @@ import {
   loadScreenKeywords,
   validateRecordsDir,
 } from './data-files-records.ts';
-import { validateFundingDir } from './data-files-funding.ts';
-import { parseDataFile, readIfPresentSync } from './data-files-yaml.ts';
+import { DONOR_CATEGORIES_FILE, DonorCategoriesFileSchema } from './data-files-categories.ts';
+import { loadFundingDir as loadFundingFolder, validateFundingDir } from './data-files-funding.ts';
+import type { StateDonorsFile } from './data-files-funding.ts';
+import { dataFileLabel, parseDataFile, readIfPresentSync } from './data-files-yaml.ts';
 import { loadOwnerSaves } from './data-files-owner-saves.ts';
 import { API_KEY_VARIABLES } from './fetch/hosts.ts';
 import type { ApiKeyVariable, SourceHostRules } from './fetch/hosts.ts';
@@ -46,7 +50,9 @@ import { normaliseParty } from './party.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
 import { waveJurisdictions } from './waves.ts';
-import { DataFileError, readYamlFile } from './yaml.ts';
+import { fragmentFileName } from '../templates/fragments.ts';
+import { isTemplateFolder, listTemplateFiles } from '../templates/load.ts';
+import { DataFileError, parseYamlWith, readYamlFile } from './yaml.ts';
 
 const HostnameSchema = z
   .string()
@@ -1449,6 +1455,111 @@ export async function loadElectoralVotes(dir: string = dataDir()): Promise<Elect
   return deepFreeze(file);
 }
 
+// --- data/precinct-rollout.yaml (PIPE-data-registers, PIPE-precincts) ---
+
+/** The states admitted to precinct party seats, in rollout order (PIPE-bundle-writer's precinct ramp). */
+export const PrecinctRolloutSchema = z
+  .array(z.strictObject({ state: StateCodeSchema }))
+  .max(PIPELINE_STATES.length)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.state)) {
+        ctx.addIssue({ code: 'custom', path: [i, 'state'], message: 'the state is listed twice' });
+      }
+      seen.add(row.state);
+    });
+  });
+export type PrecinctRolloutRow = z.infer<typeof PrecinctRolloutSchema>[number];
+
+const PRECINCT_ROLLOUT_FILE = 'precinct-rollout.yaml';
+
+/** The two party committee fields that make a state a precinct-seat state (D-318). */
+const PrecinctSeatFieldsSchema = z.looseObject({
+  party_committee: z
+    .looseObject({
+      selection: z.looseObject({ value: z.unknown() }).nullish(),
+      unit: z.unknown(),
+    })
+    .nullish(),
+});
+
+/**
+ * The text that holds a template's `party_committee`: a template file, or the `party` fragment of a
+ * template folder, the one fragment that may carry the key; null for a folder without that fragment.
+ */
+async function partyCommitteeText(path: string): Promise<string | null> {
+  if (!(await isTemplateFolder(path))) {
+    return readFile(path, 'utf8');
+  }
+  const fragment = join(path, fragmentFileName('party'));
+  return existsSync(fragment) ? readFile(fragment, 'utf8') : null;
+}
+
+/**
+ * Of `states`, those whose template under `templatesDir` elects party committee seats by precinct
+ * on the primary ballot (`party_committee.selection` `primary_ballot`, `unit` `precinct`). A state
+ * with no template is not one. Only the templates of `states` are read.
+ */
+export async function precinctSeatStates(
+  templatesDir: string,
+  states: readonly string[],
+): Promise<ReadonlySet<string>> {
+  const wanted = new Set(states);
+  const out = new Set<string>();
+  for (const file of await listTemplateFiles(templatesDir)) {
+    if (!wanted.has(file.state)) {
+      continue;
+    }
+    const text = await partyCommitteeText(file.path);
+    if (text === null) {
+      continue;
+    }
+    const committee = parseYamlWith(
+      text,
+      `data/templates/${file.state.toLowerCase()}`,
+      PrecinctSeatFieldsSchema,
+    ).party_committee;
+    if (committee?.selection?.value === 'primary_ballot' && committee.unit === 'precinct') {
+      out.add(file.state);
+    }
+  }
+  return out;
+}
+
+/** Every row whose state is not a precinct-seat state, as problems; empty when valid. */
+export function checkPrecinctRollout(
+  rows: readonly PrecinctRolloutRow[],
+  precinctStates: ReadonlySet<string>,
+): readonly string[] {
+  const problems: string[] = [];
+  rows.forEach((row, i) => {
+    if (!precinctStates.has(row.state)) {
+      problems.push(
+        `[${String(i)}] (${row.state}): the state's template does not elect precinct committee seats on the primary ballot`,
+      );
+    }
+  });
+  return problems;
+}
+
+/**
+ * The rollout, validated by its schema and against the templates of its states (PIPE-precincts);
+ * throws DataFileError.
+ */
+export async function loadPrecinctRollout(
+  dir: string = dataDir(),
+  templatesDir: string = join(dir, 'templates'),
+): Promise<readonly PrecinctRolloutRow[]> {
+  const rows = await readYamlFile(join(dir, PRECINCT_ROLLOUT_FILE), PrecinctRolloutSchema);
+  const precinctStates = await precinctSeatStates(
+    templatesDir,
+    rows.map((row) => row.state),
+  );
+  refuseProblems(PRECINCT_ROLLOUT_FILE, checkPrecinctRollout(rows, precinctStates));
+  return deepFreeze(rows);
+}
+
 // --- data/records/executive-action-issues.yaml (DATA-records-executive-action-issues) ---
 
 const EXECUTIVE_ACTION_ISSUES_FILE = join('records', 'executive-action-issues.yaml');
@@ -1613,6 +1724,61 @@ export type {
   ScreenKeywordsFile,
 } from './data-files-records.ts';
 
+// --- DATA-funding-state-donors' categories against the donor scheme (D-946) ---
+
+/**
+ * Every `category` a state donor carries is a published code of the donor scheme of kind industry
+ * or interest group. Problems name the file and the path, never a value.
+ */
+export function stateDonorCategoryProblems(
+  stateDonors: ReadonlyMap<string, StateDonorsFile>,
+  scheme: readonly { readonly code: string; readonly kind: string }[],
+): string[] {
+  const kinds = new Map(scheme.map((category) => [category.code, category.kind]));
+  const problems: string[] = [];
+  for (const [state, file] of [...stateDonors].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    file.donors.forEach((donor, i) => {
+      if (donor.category === undefined) return;
+      const kind = kinds.get(donor.category);
+      if (kind !== 'industry' && kind !== 'interest_group') {
+        problems.push(
+          `data/funding/states/${state}/donors.yaml: donors.${String(i)}.category: not an industry or interest group of the donor scheme`,
+        );
+      }
+    });
+  }
+  return problems;
+}
+
+/**
+ * The start-of-command check of the state donors' categories: with no funding folder, or no donor
+ * carrying a category, there is nothing to check; the files' own problems are their loaders'.
+ */
+export async function checkStateDonorCategories(dir: string = dataDir()): Promise<void> {
+  await Promise.resolve();
+  if (!existsSync(join(dir, 'funding'))) return;
+  let stateDonors: ReadonlyMap<string, StateDonorsFile>;
+  try {
+    stateDonors = loadFundingFolder(dir).stateDonors;
+  } catch (error) {
+    if (error instanceof DataFileError) return;
+    throw error;
+  }
+  const carrying = [...stateDonors.values()].some((file) =>
+    file.donors.some((donor) => donor.category !== undefined),
+  );
+  if (!carrying) return;
+  const path = join(dir, DONOR_CATEGORIES_FILE);
+  if (!existsSync(path)) {
+    throw new DataFileError([`${dataFileLabel(path)}: missing`]);
+  }
+  const scheme = parseDataFile(readFileSync(path, 'utf8'), path, DonorCategoriesFileSchema);
+  const problems = stateDonorCategoryProblems(stateDonors, scheme.categories);
+  if (problems.length > 0) {
+    throw new DataFileError(problems);
+  }
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -1642,6 +1808,8 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     fecMappingSource: loadFecMappingSource,
     // The funding files of DATA-funding-* under data/funding/ (states/<ST>/donors.yaml included).
     funding: validateFundingDir,
+    // DATA-funding-state-donors' `category` against DATA-funding-donor-categories (D-946).
+    stateDonorCategories: checkStateDonorCategories,
     // PIPE-owner-saves: the files the owner saves by hand.
     ownerSaves: loadOwnerSaves,
     // DATA-records-*: the body registry, overrides, corrections, audits, fairness, own-words

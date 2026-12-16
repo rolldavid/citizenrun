@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-15 05:50:38.0626+00",
+      "2023-02-15 05:50:38.062615+00",
+      "{}",
+      "ocd-vote/4278f10e-3e5c-4eb9-85a2-04706a29fec8",
+      "",
+      "The recommendation of the committee(s) on  HWN is to NOT ADVISE AND CONSENT to the nomination(s).",
+      "{passage}",
+      "2023-02-14",
+      "fail",
+      "ocd-bill/c86ddc66-179a-4e88-9397-a103efed4252",
+      null,
+      "cca45c92-5b68-42ea-9b3f-c8556070ce12",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7a00a743-6917-4432-8357-f163ce7a8ee7",
+        "yes",
+        "4",
+        "ocd-vote/4278f10e-3e5c-4eb9-85a2-04706a29fec8"
+      ],
+      [
+        "044937a3-5204-4ea3-b973-3f23f26734a4",
+        "no",
+        "1",
+        "ocd-vote/4278f10e-3e5c-4eb9-85a2-04706a29fec8"
+      ],
+      [
+        "2d53c20c-7a7f-4231-8de4-20f7630d7b0f",
+        "not voting",
+        "0",
+        "ocd-vote/4278f10e-3e5c-4eb9-85a2-04706a29fec8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-31 00:58:12.241407+00",
+      "2023-02-18 01:46:32.108534+00",
+      "{\"current_referral\": \"HWN\"}",
+      "ocd-bill/c86ddc66-179a-4e88-9397-a103efed4252",
+      "GM 511",
+      "Submitting for consideration and confirmation as the Chairperson, Department of Hawaiian Homelands, Gubernatorial Nominee, IKAIKA ANDERSON, for a term to expire 12-31-2026.",
+      "{proclamation}",
+      "{Chairperson,\"Department of Hawaiian Homelands\"}",
+      "ocd-organization/73058dca-37f9-4907-ac94-1f4ffd680586",
+      "cca45c92-5b68-42ea-9b3f-c8556070ce12",
+      "2023-01-30",
+      "2023-02-17",
+      "Nominee(s) Ikaika Anderson withdrawn by Governor. (Gov. Msg. No. 521)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "135548b2-989a-45bd-8935-71b842ada636",
+        "GM511",
+        "",
+        "ocd-bill/c86ddc66-179a-4e88-9397-a103efed4252",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

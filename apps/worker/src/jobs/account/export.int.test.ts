@@ -78,6 +78,7 @@ describe('J-account.export', () => {
     const file = ExportFileSchema.parse(JSON.parse(text ?? ''));
     expect(Object.keys(file).sort()).toEqual([
       'account',
+      'affinities',
       'blocks',
       'bookmarks',
       'comments',
@@ -85,6 +86,7 @@ describe('J-account.export', () => {
       'copyrightStrikes',
       'declarations',
       'districts',
+      'feedHides',
       'fieldReportsFiled',
       'follows',
       'formatVersion',
@@ -264,6 +266,14 @@ describe('J-account.export', () => {
     expect(file.copyrightStrikes).toEqual([
       { noticeRef: kind.social.noticeRef, upheldAt: at, withdrawnAt: null },
     ]);
+    // The hidden item with when it was hidden, and the feed weight with its kind and key.
+    expect(file.feedHides).toEqual([
+      { itemKey: kind.feed.hiddenKey, createdAt: kind.feed.hiddenAt },
+    ]);
+    expect(file.affinities).toEqual([
+      { kind: kind.feed.affinity.kind, key: kind.feed.affinity.key, weight: expect.any(Number) },
+    ]);
+    expect(file.affinities[0]?.weight).toBeCloseTo(0.1, 6);
   });
 
   it('media URLs only for live and held posts not under a hold', async () => {
@@ -357,6 +367,19 @@ describe('J-account.export', () => {
     ]) {
       expect(text.includes(value), "another user's data").toBe(false);
     }
+    // The feed logs, the items shown, the snapshot and the feed session are not exported.
+    for (const value of [
+      kind.feed.eventKey,
+      kind.feed.featureKey,
+      kind.feed.seenKey,
+      kind.feed.snapshotId,
+      kind.feed.sessionId,
+    ]) {
+      expect(value).not.toBe(kind.feed.hiddenKey);
+      expect(text.includes(value), 'a feed log value').toBe(false);
+    }
+    expect(text).toContain(kind.feed.hiddenKey);
+    expect(ExportFileSchema.safeParse(JSON.parse(text)).success).toBe(true);
   });
 
   it('the file parses with ExportFile', async () => {
@@ -503,7 +526,7 @@ describe('J-account.export', () => {
       expect.objectContaining({ isPublic: false, ballotLine: 'independent' }),
     );
     expect(text).not.toContain(kind.run.otherDeclarationId);
-    expect(file.account.notificationSettings.items).toHaveLength(16);
+    expect(file.account.notificationSettings.items).toHaveLength(19);
   });
 
   it('raises the export notice once', async () => {

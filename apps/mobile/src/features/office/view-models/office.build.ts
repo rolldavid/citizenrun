@@ -1,4 +1,6 @@
+import { districtMapModel } from '@/lib/view-models/district-map';
 import type {
+  MapMeta,
   OfficeCandidateView,
   Issue,
   OfficeDetail,
@@ -6,7 +8,8 @@ import type {
   PublicDeclarationView,
 } from '@citizenrun/shared';
 
-import type { PersonEntry, UserEntry } from '@/lib/view-models/common.types';
+import type { FeedOriginEvent } from '@/lib/navigation';
+import type { OfficeActions, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
@@ -14,6 +17,7 @@ import type { FieldReportState } from '../data/use-field-report';
 import type { OfficeReadyData, OfficeSocialKey } from './office.types';
 
 export type OfficeBuildInput = {
+  meta?: MapMeta | null;
   office: OfficeDetail;
   issues: readonly Issue[];
   signedIn: boolean;
@@ -34,9 +38,28 @@ export type OfficeBuildInput = {
     onSelectIssue: (issueId: string) => void;
     onOpenSource: (url: string) => void;
     onRefresh: () => void;
-    onOpenMap: (office: OfficeDetail) => void; // MAP-mini-map: opens Explore's map on the office's district
+    onOpenMap: (slug: string) => void; // MAP-mini-map: opens Explore's map on the office's district
   };
 };
+
+/** The feed event an office action reports when the page was opened from a feed item; null when it reports none. */
+export function officeActionEvent(
+  action: 'follow' | 'bookmark' | 'run',
+  actions: Pick<OfficeActions, 'following' | 'bookmarked' | 'runState'>,
+): FeedOriginEvent | null {
+  switch (action) {
+    case 'follow':
+      // An unfollow reports nothing.
+      return actions.following ? null : 'follow';
+    case 'bookmark':
+      return actions.bookmarked ? null : 'bookmark';
+    case 'run':
+      // Pressing a running Run opens the plan and reports nothing.
+      return actions.runState === 'idle' ? 'run' : null;
+    default:
+      return null;
+  }
+}
 
 /** A person's row: a link to their page, or none for a person kept only on a roster. */
 function personEntry(person: PersonSummary): PersonEntry {
@@ -107,15 +130,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
       holder,
       entry: personEntry(holder.person),
     })),
-    // MAP-mini-map: an office with no outline has no district to open the map on.
-    mapRow: {
-      onOpen:
-        office.outline !== null
-          ? () => {
-              callbacks.onOpenMap(office);
-            }
-          : null,
-    },
+    where: districtMapModel(office, input.meta ?? null, callbacks.onOpenMap),
     fieldReport: input.signedIn
       ? {
           status: fieldReport.status,

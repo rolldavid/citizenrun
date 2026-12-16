@@ -1,3 +1,4 @@
+import { DONOR_PROMPT_VERSION } from '@citizenrun/ai';
 import type { AiClient } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
 import { EnvError } from '../env.ts';
@@ -10,7 +11,13 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { FakeAi } from '../testing/fakes/ai.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { writeOpenMarker } from './batch-files.ts';
-import { ledgerMonth, readStopped } from './ledger.ts';
+import {
+  aiSummariesTotalKey,
+  ledgerMonth,
+  readLedgerObjects,
+  readStopped,
+  readSummariesStopped,
+} from './ledger.ts';
 import { aiCommands, requireAiBudget, requireLabelsBudget, skipWithoutKey } from './commands.ts';
 import { customIdFor } from './prompts.ts';
 import { queueKey, readQueue, writeIncoming, writeQueue } from './queue.ts';
@@ -19,6 +26,31 @@ import { FIXTURE_NOW, fixtureContext, fixtureEntry, storedEntry } from './queue.
 import { S06_CRAWL_FILES, UnitRowSchema } from './stage6-files.ts';
 import type { UnitRow } from './stage6-files.ts';
 import { runSubmit, selectUrgent } from './submit.ts';
+import { loadCategoryFiles } from '../lib/data-files-categories.ts';
+import type { CategoryFiles } from '../lib/data-files-categories.ts';
+import { categoryInputHash } from '../money/categories/cache.ts';
+import {
+  CATEGORY_QUEUE_KEY,
+  readCategoryQueue,
+  writeCategoryQueue,
+} from '../money/categories/queue.ts';
+import type { CategoryQueueEntry } from '../money/categories/queue.ts';
+import {
+  fixtureOutputs as fixtureSummaryOutputs,
+  fixtureTierOf,
+} from '../records/__fixtures__/summaries/zz-outputs.ts';
+import {
+  FixtureLabels,
+  fixtureMeasure as fixtureLabelMeasure,
+  labelContext,
+  labelEntry,
+  submitDeps,
+} from '../records/label-queue.fixtures.ts';
+import { customIdForLabel, runLabelSubmit, writeLabelQueue } from '../records/label-queue.ts';
+import { runSummariesDue } from '../records/summary-due.ts';
+import type { MeasureSource } from '../records/summary-measure.ts';
+import { currentPairs, readSummaryQueue } from '../records/summary-queue.ts';
+import type { SummaryTiersFile } from '../records/summary-tiers.ts';
 
 /** Records every method called on the bucket, reads and writes alike. */
 function watchedBucket(inner: DataBucket): { bucket: DataBucket; calls: string[] } {
@@ -482,5 +514,278 @@ describe('ai-submit --urgent', () => {
       }),
     ]);
     expect(calls).toEqual([]);
+  });
+});
+
+describe('ai-submit --kind donor', () => {
+  let files: CategoryFiles | null = null;
+  const categoryFiles = async (): Promise<CategoryFiles> => {
+    files ??= await loadCategoryFiles();
+    return files;
+  };
+
+  async function waiting(text: string): Promise<CategoryQueueEntry> {
+    const scheme = (await categoryFiles()).scheme.scheme_version;
+    return {
+      hash: categoryInputHash(scheme, DONOR_PROMPT_VERSION, 'employer', text),
+      field: 'employer',
+      text,
+      cents: 100,
+      scheme_version: scheme,
+      prompt_version: DONOR_PROMPT_VERSION,
+      attempt: 1,
+      batch_id: null,
+      enqueued_on: '2026-11-20',
+    };
+  }
+
+  function donorCommand(ai: AiClient | null, donorAiOn?: boolean | null) {
+    const found = aiCommands({
+      aiFor: () => ai,
+      categoryFiles,
+      ...(donorAiOn === undefined ? {} : { donorAiOn }),
+    }).find((c) => c.name === 'ai-submit');
+    if (found === undefined) throw new Error('no ai-submit command');
+    return found;
+  }
+
+  it('without the key ai-submit --kind donor logs no_key', async () => {
+    const inner = createMemoryBucket();
+    const { bucket, calls } = watchedBucket(inner);
+    const aiCalls: string[] = [];
+    const { log, lines } = captureLogger();
+    const ctx = withEnv(fixtureContext(bucket, { log }), {
+      ANTHROPIC_API_KEY: null,
+      AI_DONORS_BUDGET_USD: 10,
+    });
+    lines.length = 0;
+    const exit = await donorCommand(refusingAi(aiCalls), true).run(
+      ctx,
+      parseArgs(['ai-submit', '--kind', 'donor']),
+      null,
+    );
+    expect(exit).toBe(0);
+    expect(lines.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({
+        event: 'ai.skipped',
+        command: 'ai-submit --kind donor',
+        reason: 'no_key',
+      }),
+    ]);
+    expect(calls).toEqual([]);
+    expect(aiCalls).toEqual([]);
+  });
+
+  it('with DONOR_AI_ON false it logs donor_ai_off and leaves the queue', async () => {
+    const inner = createMemoryBucket();
+    await writeCategoryQueue(inner, [await waiting('FIXTURE EMPLOYER 1')]);
+    const before = await inner.getBytes(CATEGORY_QUEUE_KEY);
+    // The measured switch as committed (null until the measurement) and an explicit false.
+    for (const donorAiOn of [undefined, false, null]) {
+      const { bucket, calls } = watchedBucket(inner);
+      const aiCalls: string[] = [];
+      const { log, lines } = captureLogger();
+      const ctx = withEnv(fixtureContext(bucket, { log }), { AI_DONORS_BUDGET_USD: 10 });
+      lines.length = 0;
+      const exit = await donorCommand(refusingAi(aiCalls), donorAiOn).run(
+        ctx,
+        parseArgs(['ai-submit', '--kind', 'donor']),
+        null,
+      );
+      expect(exit).toBe(0);
+      expect(lines.map((line) => line.parsed)).toEqual([
+        expect.objectContaining({
+          event: 'ai.skipped',
+          command: 'ai-submit --kind donor',
+          reason: 'donor_ai_off',
+        }),
+      ]);
+      expect(calls).toEqual([]);
+      expect(aiCalls).toEqual([]);
+    }
+    expect(await inner.getBytes(CATEGORY_QUEUE_KEY)).toEqual(before);
+  });
+
+  it('with the switch on it needs AI_DONORS_BUDGET_USD and refuses --urgent', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const ctx = fixtureContext(bucket, { log });
+    const submit = donorCommand(new FakeAi(), true);
+    expect(await submit.run(ctx, parseArgs(['ai-submit', '--kind', 'donor']), null)).toBe(2);
+    expect(lines.find((line) => line.parsed.event === 'env.invalid')?.parsed).toMatchObject({
+      variables: ['AI_DONORS_BUDGET_USD'],
+    });
+    expect(await submit.run(ctx, urgentArgs(['--kind', 'donor']), null)).toBe(2);
+    expect(bucket.keys()).toEqual([]);
+  });
+
+  it('a reservation over the sub-cap writes donors-stopped.json and page submission continues', async () => {
+    const bucket = createMemoryBucket();
+    await writeCategoryQueue(bucket, [await waiting('FIXTURE EMPLOYER 1')]);
+    const page = await storedEntry(bucket, 'Council members are paid $52,941 per year.');
+    await writeQueue(bucket, [page]);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.script(customIdFor(page), { kind: 'findings', findings: [] });
+    const { log, lines } = captureLogger();
+    const ctx = withEnv(fixtureContext(bucket, { log, runId: 'submit-1' }), {
+      AI_DONORS_BUDGET_USD: 0,
+    });
+    const submit = donorCommand(ai, true);
+    expect(await submit.run(ctx, parseArgs(['ai-submit', '--kind', 'donor']), null)).toBe(0);
+    const month = ledgerMonth(FIXTURE_NOW);
+    expect(await bucket.head(`ai-ledger/${month}/donors-stopped.json`)).not.toBeNull();
+    expect(await readStopped(bucket, month)).toBeNull();
+    expect(ai.batches).toEqual([]);
+    expect((await readCategoryQueue(bucket)).map((entry) => entry.batch_id)).toEqual([null]);
+    expect(lines.find((line) => line.parsed.event === 'donor_submit.done')?.parsed).toMatchObject({
+      stopped: 'donors_exhausted',
+    });
+
+    // The page queue goes on under the same month.
+    expect(await submit.run(ctx, parseArgs(['ai-submit']), null)).toBe(0);
+    expect(ai.batches.map((batch) => batch.customIds)).toEqual([[customIdFor(page)]]);
+    expect(await readQueue(bucket)).toEqual([]);
+
+    // A later donor run stops at the file before any reservation.
+    lines.length = 0;
+    expect(await submit.run(ctx, parseArgs(['ai-submit', '--kind', 'donor']), null)).toBe(0);
+    expect(
+      lines.find((line) => line.parsed.event === 'donor_submit.stopped')?.parsed,
+    ).toMatchObject({ reason: 'donors_exhausted' });
+    expect(ai.batches).toHaveLength(1);
+  });
+});
+
+describe('ai-submit --kind summary', () => {
+  const TIERS_ON: SummaryTiersFile = {
+    version: 'fixture-1',
+    enabled: true,
+    tiers: [
+      {
+        tier: 1,
+        on: true,
+        max_items: 40,
+        max_output_tokens: 400,
+        max_sentences: 4,
+        min_regen_days: 0,
+      },
+      {
+        tier: 2,
+        on: true,
+        max_items: 25,
+        max_output_tokens: 300,
+        max_sentences: 3,
+        min_regen_days: 0,
+      },
+      {
+        tier: 3,
+        on: true,
+        max_items: 15,
+        max_output_tokens: 220,
+        max_sentences: 2,
+        min_regen_days: 14,
+      },
+      {
+        tier: 4,
+        on: true,
+        max_items: 10,
+        max_output_tokens: 160,
+        max_sentences: 2,
+        min_regen_days: 30,
+      },
+    ],
+  };
+  const SOURCE: MeasureSource = {
+    outputs: fixtureSummaryOutputs(),
+    holds: new Set(),
+    tierOf: fixtureTierOf,
+    topicNameOf: (issue) => (issue === 'rent-housing' ? 'Rent and housing costs' : null),
+    tiers: TIERS_ON,
+  };
+
+  function summaryCommand(ai: AiClient | null, summaries: () => Promise<MeasureSource>) {
+    const found = aiCommands({ aiFor: () => ai, summaries }).find((c) => c.name === 'ai-submit');
+    if (found === undefined) throw new Error('no ai-submit command');
+    return found;
+  }
+
+  it('without the key, then without AI_SUMMARY_BUDGET_USD, it skips before any bucket call', async () => {
+    for (const [env, reason] of [
+      [{ ANTHROPIC_API_KEY: null, AI_SUMMARY_BUDGET_USD: 3 }, 'no_key'],
+      [{ AI_SUMMARY_BUDGET_USD: null }, 'no_summary_budget'],
+    ] as const) {
+      const { bucket, calls } = watchedBucket(createMemoryBucket());
+      const aiCalls: string[] = [];
+      const { log, lines } = captureLogger();
+      const ctx = withEnv(fixtureContext(bucket, { log }), env);
+      lines.length = 0;
+      const exit = await summaryCommand(refusingAi(aiCalls), () =>
+        Promise.reject(new Error('never read')),
+      ).run(ctx, parseArgs(['ai-submit', '--kind', 'summary']), null);
+      expect(exit).toBe(0);
+      expect(lines.map((line) => line.parsed)).toEqual([
+        expect.objectContaining({
+          event: 'ai.skipped',
+          command: 'ai-submit --kind summary',
+          reason,
+        }),
+      ]);
+      expect(calls).toEqual([]);
+      expect(aiCalls).toEqual([]);
+    }
+  });
+
+  it('the summary kind reserves on its line', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = withEnv(fixtureContext(bucket), { AI_SUMMARY_BUDGET_USD: 3 });
+    await runSummariesDue(ctx, { source: () => Promise.resolve(SOURCE) });
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    for (const pair of currentPairs(SOURCE)) {
+      ai.script(`P${pair.hash.slice(0, 40)}`, { kind: 'json', value: { sentences: [] } });
+    }
+    const exit = await summaryCommand(ai, () => Promise.resolve(SOURCE)).run(
+      ctx,
+      parseArgs(['ai-submit', '--kind', 'summary']),
+      null,
+    );
+    expect(exit).toBe(0);
+    expect(ai.batches).toHaveLength(1);
+    const month = ledgerMonth(FIXTURE_NOW);
+    const entries = (await readLedgerObjects(bucket, month)).flatMap((o) => o.entries);
+    expect(entries.length).toBeGreaterThan(0);
+    expect(entries.every((entry) => entry.line === 'summaries')).toBe(true);
+    // The run has the sub-cap, so the summaries total is written beside the month total.
+    expect(await bucket.head(aiSummariesTotalKey(month))).not.toBeNull();
+    expect(await readSummaryQueue(bucket)).toEqual([]);
+  });
+
+  it('a refusal on the summaries line leaves the label submission running', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = withEnv(labelContext(bucket), { AI_SUMMARY_BUDGET_USD: 0 });
+    await runSummariesDue(ctx, { source: () => Promise.resolve(SOURCE) });
+    const labels = new FixtureLabels();
+    const sha = await labels.addMeasure(bucket, fixtureLabelMeasure());
+    const entry = labelEntry('label_a', sha);
+    await writeLabelQueue(bucket, [entry]);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.script(customIdForLabel(entry), { kind: 'json', value: {} });
+    const exit = await summaryCommand(ai, () => Promise.resolve(SOURCE)).run(
+      ctx,
+      parseArgs(['ai-submit', '--kind', 'summary']),
+      null,
+    );
+    expect(exit).toBe(0);
+    const month = ledgerMonth(FIXTURE_NOW);
+    expect(await readSummariesStopped(bucket, month)).toMatchObject({
+      reason: 'summaries_exhausted',
+    });
+    expect(await readStopped(bucket, month)).toBeNull();
+    expect(ai.batches).toEqual([]);
+    expect(await readSummaryQueue(bucket)).toHaveLength(1);
+
+    // The labels queue is submitted in the same month.
+    const report = await runLabelSubmit(ctx, submitDeps(labels, ai));
+    expect(report).toMatchObject({ reserved: 1, stopped: null });
+    expect(ai.batches.map((batch) => batch.customIds)).toEqual([[customIdForLabel(entry)]]);
   });
 });

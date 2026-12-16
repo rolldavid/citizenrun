@@ -346,6 +346,7 @@ describe('the revision 25 records files', () => {
     expect([...RECORDS_FILES_R25]).toEqual([...RECORDS_FILES_R19, 'executive_action_labels']);
     expect(RECORDS_FILE_PART.executive_action_labels).toBe('scope');
     expect(RECORDS_ROW_SCHEMAS.executive_action_labels).toBe(BExecutiveActionLabelSchema);
-    expect(EXECUTIVE_LABELS_REVISION).toBe(BUNDLE_SCHEMA_REVISION);
+    expect(EXECUTIVE_LABELS_REVISION).toBe(25);
+    expect(EXECUTIVE_LABELS_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
   });
 });

@@ -1,3 +1,4 @@
+import { FIXTURE_LIVE_STYLE_URL } from '@/lib/view-models/__fixtures__/district-map';
 import { toPartyLabel } from '@citizenrun/shared';
 import type {
   OfficeCandidateView,
@@ -20,6 +21,10 @@ import {
   fixtureReportFlow,
   fixtureShareMenu,
 } from '@/lib/view-models/__fixtures__/social';
+import {
+  fixtureWinLineNotKnown,
+  fixtureWinPathNotKnown,
+} from '@/lib/view-models/__fixtures__/civic';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import { declaredRunnerEntry } from './office.build';
@@ -155,6 +160,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     cashSourceUrl: null,
     fundingPointer: null,
     recordPointer: null,
+    positions: null,
   };
 }
 
@@ -384,6 +390,7 @@ const OFFICE: OfficeDetail = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  paySort: { cents: 5290000, basis: 'annual' },
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
   fullTime: false,
@@ -396,6 +403,7 @@ const OFFICE: OfficeDetail = {
   impactMode: 'personal',
   impactIssueId: null,
   opportunity: 46,
+  overall: 37,
   votesToWin: 2100,
   votesLow: 1050,
   votesHigh: 3150,
@@ -416,6 +424,7 @@ const OFFICE: OfficeDetail = {
   openSeat: null,
   lastResult: null,
   electoral: null,
+  winLine: fixtureWinLineNotKnown,
   retiredAt: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
   officeTypeName: 'County Treasurer',
@@ -486,9 +495,15 @@ const OFFICE: OfficeDetail = {
   },
   impactInputs: {
     issues: [
-      { issueId: 'property-taxes', starred: true, a: 0.9, relevance: 3 },
-      { issueId: 'corporate-subsidies', starred: false, a: 0.7, relevance: 1 },
-      { issueId: 'rent-housing', starred: false, a: 0.7, relevance: 0 },
+      { issueId: 'property-taxes', starred: true, a: 0.9, relevance: 3, relevanceBasis: 'quoted' },
+      {
+        issueId: 'corporate-subsidies',
+        starred: false,
+        a: 0.7,
+        relevance: 1,
+        relevanceBasis: 'default',
+      },
+      { issueId: 'rent-housing', starred: false, a: 0.7, relevance: 0, relevanceBasis: 'default' },
     ],
     scale: 0.75,
     pivot: 1,
@@ -498,6 +513,14 @@ const OFFICE: OfficeDetail = {
     label: 'high',
   },
   easeInputs: EASE_INPUTS,
+  rankInputs: {
+    payFactor: 0.9455547707284595,
+    paySort: { cents: 5290000, basis: 'annual' },
+    relevanceBasis: 'default',
+    confidenceFactor: 0.85,
+    turnout: { rateBp: 1000, baseKind: 'adults', measured: false },
+    retentionOnly: false,
+  },
   entrenched: false,
   decidedIn: 'general',
   lean: { points: 4.2, basis: 'precinct', approximate: false },
@@ -525,6 +548,7 @@ const OFFICE: OfficeDetail = {
   declaredRunners: [],
   declaredRunnersCount: 0,
   financeReports: [],
+  winPath: fixtureWinPathNotKnown,
   changedAt: CHECKED_AT,
   fieldMeta: {
     payAnnualCents: proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'),
@@ -641,7 +665,7 @@ const officeReadyData: OfficeReadyData = {
     },
   ],
   posts: null,
-  mapRow: { onOpen: noop },
+  where: { district: OFFICE.district, outline: OFFICE.outline, style: null, onOpen: noop },
   fieldReport: FIELD_REPORT_IDLE,
   share: noop,
   shareMenu: fixtureShareMenu(),
@@ -653,10 +677,20 @@ const officeReadyData: OfficeReadyData = {
 };
 
 /** A ready state whose Run slot is what runStateFor answers for its office. */
-function ready(data: OfficeReadyData, stale = false): OfficeViewModel {
+function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewModel {
+  const { outline, district } = data.office;
+  const where = {
+    district,
+    outline,
+    onOpen: outline === null ? null : noop,
+    style:
+      still || stale || outline === null
+        ? null
+        : { styleUrl: FIXTURE_LIVE_STYLE_URL, styleUrlDark: FIXTURE_LIVE_STYLE_URL, sources: [] },
+  };
   return {
     status: 'ready',
-    data: { ...data, actions: { ...data.actions, ...runStateFor(data.office, true) } },
+    data: { ...data, where, actions: { ...data.actions, ...runStateFor(data.office, true) } },
     refreshing: false,
     stale,
   };
@@ -749,6 +783,7 @@ function candidacy(
     campaignLinks: [],
     fundingPointer: null,
     recordPointer: null,
+    positions: null,
   };
 }
 
@@ -896,6 +931,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     ease: null,
     easeConfidence: null,
     opportunity: null,
+    overall: null,
     votesToWin: null,
     votesLow: null,
     votesHigh: null,
@@ -920,7 +956,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     results: [],
   }),
   officeholders: [],
-  mapRow: { onOpen: null },
+  where: { district: OFFICE.district, outline: null, style: null, onOpen: null },
 });
 
 export const officePayNotKnown: OfficeViewModel = ready(
@@ -1213,7 +1249,15 @@ export const officeSingleIssue: OfficeViewModel = ready({
     impactIssueId: 'property-taxes',
     impactInputs: {
       ...OFFICE.impactInputs,
-      issues: [{ issueId: 'property-taxes', starred: false, a: 0.9, relevance: 3 }],
+      issues: [
+        {
+          issueId: 'property-taxes',
+          starred: false,
+          a: 0.9,
+          relevance: 3,
+          relevanceBasis: 'quoted',
+        },
+      ],
     },
   }),
   singleIssue: { issueId: 'property-taxes', onSelect: noop },
@@ -1378,3 +1422,22 @@ export const officeRecordPointerNoIssues: OfficeViewModel = withRecordPointer({
   ...RECORD_POINTER,
   issuesCounted: null,
 });
+
+export const officeMapStill = ready(officeReadyData, false, true);
+export const officeMapApproximate = ready(
+  withOffice({ district: { ...OFFICE.district, geometryQuality: 'county_approx' } }),
+);
+export const officeMapNoOutline = ready(withOffice({ outline: null }));
+export const officeMapSpecial = ready(
+  withOffice({
+    district: { ...OFFICE.district, level: 'special', name: 'Fixture Wren Water District' },
+  }),
+);
+export const officeMapLongName = ready(
+  withOffice({
+    district: {
+      ...OFFICE.district,
+      name: 'Fixture Wren County Regional Water and Soil Conservation District',
+    },
+  }),
+);

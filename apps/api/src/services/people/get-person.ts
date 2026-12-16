@@ -8,6 +8,7 @@ import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { partyLabelInOffice } from '../offices/office-detail.ts';
 import { resolveRecordContext } from '../records/context.ts';
+import { personPositions, viewerPositionIssues } from './positions.ts';
 import { personFunding, personRecordKey } from './record-keys.ts';
 import { resolvePerson } from './resolve-person.ts';
 
@@ -156,13 +157,18 @@ async function readCandidacies(
   });
 }
 
-/** PersonDetail for a viewer (null when logged out); null when the person does not resolve. Also called by the public person page (D-165). */
+/**
+ * PersonDetail for a viewer (null when logged out); null when the person does not resolve. Also
+ * called by the public person page (D-165) with `publicPage`, which reads as a logged-out viewer
+ * (D-949 item 2).
+ */
 export async function loadPersonDetail(
   deps: Deps,
-  input: { idOrSlug: string; viewerId: string | null; now: Date },
+  input: { idOrSlug: string; viewerId: string | null; now: Date; publicPage?: boolean },
 ): Promise<PersonDetail | null> {
   const { db } = deps;
   const { viewerId, now } = input;
+  const publicPage = input.publicPage ?? false;
   const person = await resolvePerson(db, input.idOrSlug);
   if (person === null) {
     return null;
@@ -181,13 +187,27 @@ export async function loadPersonDetail(
   }
   // The record context is resolved once for the request; both keys read it.
   const recordCtx = resolveRecordContext(deps, now);
-  const [detail, seats, candidacies, links, record, funding] = await Promise.all([
+  const [detail, seats, candidacies, links, record, funding, positions] = await Promise.all([
     readDetail(db, summary.id),
     readSeats(db, { personId: summary.id, partyLabel: summary.partyLabel, now, ctx }),
     readCandidacies(db, { personId: summary.id, viewerId, now, ctx }),
     loadCampaignLinks(db, { ids: [summary.id] }),
     recordCtx.then((context) => personRecordKey(db, context, summary.id)),
     recordCtx.then((context) => personFunding(db, context, summary.id)),
+    // The person page's "On your issues" (D-949 item 4): the viewer's issues, else the person's own.
+    (publicPage ? Promise.resolve([]) : viewerPositionIssues(db, viewerId)).then(
+      async (viewerIssueIds) =>
+        (
+          await personPositions(deps, {
+            people: [{ personId: summary.id, slug: summary.slug }],
+            viewerIssueIds,
+            fallbackIssueId: null,
+            mode: 'page',
+            publicPage,
+            now,
+          })
+        ).get(summary.id) ?? null,
+    ),
   ]);
   if (detail === null) {
     return null;
@@ -216,6 +236,7 @@ export async function loadPersonDetail(
     campaignLinks: (links.get(summary.id) ?? []).map((entry) => entry.view),
     record,
     funding,
+    positions,
     claimedBy: null,
     followerCount: detail.followerCount,
     tools: { claims: false, links: false, help: false },

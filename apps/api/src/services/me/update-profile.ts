@@ -136,8 +136,8 @@ async function screenChangedBio(
 }
 
 /**
- * E-ME-02: edits name, bio, link, locale and the tag policy; screens the name, the link and the bio
- * (step 4); attaches an avatar upload (consumed and
+ * E-ME-02: edits name, bio, link, locale, the tag policy and personalize; screens the name, the
+ * link and the bio (step 4); attaches an avatar upload (consumed and
  * sent to `media.process.image` in the same transaction, advancing onboarding from `photo`) or
  * removes the avatar (one `uploads.cleanup` per old key). Never writes `email` or `role`. Nothing
  * here is logged: no name, bio, link or upload key.
@@ -216,6 +216,10 @@ export async function updateProfile(
     }
     if (body.tagPolicy !== undefined) {
       changes.tagPolicy = body.tagPolicy;
+    }
+    // Turning personalisation off deletes nothing: the weights stay, unread and unwritten (INV-20).
+    if (body.personalize !== undefined) {
+      changes.personalize = body.personalize;
     }
     if (body.avatarUploadKey === null) {
       changes.avatarKey = null;

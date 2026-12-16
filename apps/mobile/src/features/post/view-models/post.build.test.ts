@@ -13,6 +13,7 @@ import {
   buildCommentEntries,
   commentsStatusOf,
   composerMode,
+  postActionEvent,
   shownPost,
   tagEntries,
   tagHref,
@@ -137,5 +138,25 @@ describe('the post builder', () => {
     expect(second?.menu.onReport).toBeNull();
     second?.menu.onDelete?.();
     expect(handlers.onDelete).toHaveBeenCalledWith(own);
+  });
+});
+
+describe('postActionEvent', () => {
+  it('like reports only when it likes', () => {
+    const post = fixturePost();
+    expect(postActionEvent('like', { ...post, viewer: { ...post.viewer, liked: false } })).toBe(
+      'like',
+    );
+    expect(
+      postActionEvent('like', { ...post, viewer: { ...post.viewer, liked: true } }),
+    ).toBeNull();
+  });
+
+  it('comment always reports', () => {
+    const post = fixturePost();
+    expect(postActionEvent('comment', post)).toBe('comment');
+    expect(postActionEvent('comment', { ...post, viewer: { ...post.viewer, liked: true } })).toBe(
+      'comment',
+    );
   });
 });

@@ -1,0 +1,11 @@
+{
+  "url": "https://www.arkleg.state.ar.us/Bills/Detail?id=HB1001&ddBienniumSession=2025%2F2025R",
+  "fetchedAt": "2026-12-16T12:23:20.808Z",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "de216b59e742cb7a26766e668abf3d0d55b87c03751fcbfd3057f98a81b70024",
+  "transformations": [
+    "wrote each CRLF line ending as LF, the repository line ending",
+    "kept the bill's heading line and its Bill Status History (lines 501 to 765), each byte for byte"
+  ],
+  "sha256": "9ae9f0f96c1c308bb46905ba2a9d0eead8e7df440db5712859d05baff13a548f"
+}

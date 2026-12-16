@@ -1,0 +1,23 @@
+# DATA-records-daily (Idaho). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2026 and 2027 regular sessions, read 2026-12-16. Own
+# source: the Legislature's bill listing for the 2026 session (the 2027 listing is not yet posted),
+# whose bill pages carry every floor roll call of both chambers, opened 2026-12-16.
+state: ID
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:id/government'
+  sessions:
+    - id: '2026'
+      name: '68th Legislature, 2nd Regular Session (2026)'
+      start: 2026-01-05
+      end: 2026-04-10
+    - id: '2027'
+      name: '69th Legislature, 1st Regular Session (2027)'
+      start: 2027-01-11
+      end: 2027-04-02
+own_source:
+  host: legislature.idaho.gov
+  listing_url: 'https://legislature.idaho.gov/sessioninfo/2026/legislation/'
+  format: html
+  parser: null
+  reason: "no parser yet: the session's bill listing links one status page per bill, which records each floor roll call of both chambers under the day's date with its tally and the members voting aye, nay and absent or excused"
+chambers: [id-house, id-senate]

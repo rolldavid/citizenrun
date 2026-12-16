@@ -1,4 +1,6 @@
 import { STATE_CODES } from '../constants/geo.ts';
+import { FEED_REASON_LABEL_KEYS } from '../feed/reasons.ts';
+import { cards } from './en/cards.ts';
 import { funding } from './en/funding.ts';
 import { method } from './en/method.ts';
 import { record } from './en/record.ts';
@@ -14,9 +16,17 @@ const EMAIL_STATUS = 'built from Me.emailStatus';
 const OFFICE_TYPE_SHORT =
   "CARD-text-fold: the office type's short name drawn when an office title cannot be drawn";
 
+const STORY_STATEMENT =
+  "CARD-nationwide-story: the story's statement, one per office type, keyed by the type's id in camelCase";
+const SPOTLIGHT_SENTENCE =
+  "CARD-issue-spotlight: the title page's sentence, one per issue, keyed by the issue's id in camelCase";
+const SPOTLIGHT_NEAR_SENTENCE =
+  "CARD-issue-spotlight: the title page's sentence for the viewer's own districts, one per issue";
+
 const EASE_NOTE = 'office:ease.note.<note in camelCase>, from ease_inputs[].note (L-ease-inputs)';
 const EFFORT_ROW =
   "office:effort.<key> for each effort.assumptions[] row; filingFeeUnknown when the fee's value is null (L-ease-labels)";
+const OFFICE_SORT = 'explore:sort.<OfficeSort in camelCase>, the sorts the office list query takes';
 const IMPACT_LEVEL = 'common:impact.<ImpactLevel>, from impactLevel (L-impact-label)';
 const REVEAL_SUMMARY =
   'onboarding:reveal.summaryOneOffice or summaryManyOffices, picked by the plural category of the office count (SCR-onboarding-reveal)';
@@ -24,6 +34,7 @@ const REVEAL_SUMMARY =
 const TEMPLATE = 'rendered by renderLine from RenderedLine.template';
 const NESTED_PHRASE = 'nested phrase rendered by renderLine from a code in RenderedLine.values';
 const ENUMERATED = 'keyed by the enumerated value the API sends';
+const FEED_REASON_LABEL = 'returned by reasonLabelKey and translated from FeedReasonView.labelKey';
 
 /** One entry per key of a catalog family: `<namespace>:<prefix>.<key>` for each key of the object. */
 function family(
@@ -108,12 +119,24 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'cards:officeType.pensionBoard', reason: OFFICE_TYPE_SHORT },
   { key: 'cards:officeType.partyPrecinctCommittee', reason: OFFICE_TYPE_SHORT },
   { key: 'cards:officeType.partyCommittee', reason: OFFICE_TYPE_SHORT },
+  ...family('cards', 'story', cards.story, STORY_STATEMENT),
+  ...family('cards', 'spotlight', cards.spotlight, SPOTLIGHT_SENTENCE),
+  ...family('cards', 'spotlightNear', cards.spotlightNear, SPOTLIGHT_NEAR_SENTENCE),
   { key: 'office:ease.note.leanApproximate', reason: EASE_NOTE },
   { key: 'office:ease.note.signaturesUnknown', reason: EASE_NOTE },
   { key: 'office:ease.note.feeUnknown', reason: EASE_NOTE },
   { key: 'office:ease.note.filingClosed', reason: EASE_NOTE },
   { key: 'office:ease.note.votesEstimated', reason: EASE_NOTE },
   { key: 'office:ease.note.primaryDecides', reason: EASE_NOTE },
+  { key: 'office:ease.note.turnoutRegistered', reason: EASE_NOTE },
+  { key: 'office:ease.note.turnoutAdults', reason: EASE_NOTE },
+  { key: 'office:ease.note.turnoutTable', reason: EASE_NOTE },
+  { key: 'office:ease.note.openSeatDerived', reason: EASE_NOTE },
+  { key: 'office:ease.note.retentionOnly', reason: EASE_NOTE },
+  { key: 'office:ease.note.benchmarkNational', reason: EASE_NOTE },
+  { key: 'explore:sort.overall', reason: OFFICE_SORT },
+  { key: 'explore:sort.payTerm', reason: OFFICE_SORT },
+  { key: 'explore:sort.payHourly', reason: OFFICE_SORT },
   { key: 'office:effort.conversationsPerVote', reason: EFFORT_ROW },
   { key: 'office:effort.conversationsPerHour', reason: EFFORT_ROW },
   { key: 'office:effort.paperworkHours', reason: EFFORT_ROW },
@@ -161,4 +184,9 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   ...family('method', 'statusName', method.statusName, ENUMERATED),
   ...family('method', 'statusMeaning', method.statusMeaning, ENUMERATED),
   ...family('method', 'statusShown', method.statusShown, ENUMERATED),
+  { key: 'method:coverage.republican', reason: ENUMERATED },
+  { key: 'method:coverage.democratic', reason: ENUMERATED },
+  { key: 'method:coverage.both', reason: ENUMERATED },
+  { key: 'method:coverage.neither', reason: ENUMERATED },
+  ...FEED_REASON_LABEL_KEYS.map((key) => ({ key, reason: FEED_REASON_LABEL })),
 ];

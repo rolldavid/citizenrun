@@ -3,11 +3,13 @@ export {
   insertAiSpend,
   insertClientError,
   insertRateCounter,
+  insertSurveyCount,
   insertUsageCounter,
   insertWorkerHeartbeat,
   makeAiSpend,
   makeClientError,
   makeRateCounter,
+  makeSurveyCount,
   makeUsageCounter,
   makeWorkerHeartbeat,
 } from './ops.ts';
@@ -35,7 +37,9 @@ export type {
 export {
   FIXTURE_BLURHASH,
   insertBlock,
+  insertClaim,
   insertComment,
+  insertHelpOffer,
   insertLike,
   insertPost,
   insertPostMedia,
@@ -43,7 +47,9 @@ export {
   insertRepost,
   insertUpload,
   makeBlock,
+  makeClaim,
   makeComment,
+  makeHelpOffer,
   makeLike,
   makePost,
   makePostMedia,
@@ -118,6 +124,7 @@ export {
   insertOfficeholder,
   insertPerson,
   insertPersonAlias,
+  insertPersonMerge,
   insertUnmatchedFiling,
   makeCandidacy,
   makeCandidacyFiling,
@@ -125,6 +132,7 @@ export {
   makeOfficeholder,
   makePerson,
   makePersonAlias,
+  makePersonMerge,
   makeUnmatchedFiling,
 } from './people.ts';
 export type { CandidacyFilingOverrides, CandidacyOverrides } from './people.ts';
@@ -138,8 +146,33 @@ export {
   tileVersionOf,
 } from './bundles.ts';
 export type { BundleChangeOverrides } from './bundles.ts';
-export { insertSearchLogRow, makeSearchLogRow } from './feed.ts';
-export type { SearchLogRowOverrides } from './feed.ts';
+export {
+  ensureMonthPartition,
+  insertFeedEvent,
+  insertFeedFeature,
+  insertFeedHide,
+  insertFeedSeen,
+  insertFeedSnapshot,
+  insertModelVersion,
+  insertSearchLogRow,
+  insertSuggestion,
+  insertUserAffinity,
+  makeFeedEvent,
+  makeFeedFeature,
+  makeFeedHide,
+  makeFeedSeen,
+  makeFeedSnapshot,
+  makeModelVersion,
+  makeSearchLogRow,
+  makeSuggestion,
+  makeUserAffinity,
+} from './feed.ts';
+export type {
+  FeedEventOverrides,
+  FeedFeatureOverrides,
+  FeedSnapshotOverrides,
+  SearchLogRowOverrides,
+} from './feed.ts';
 export {
   insertAdminAction,
   insertBookmark,

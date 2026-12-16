@@ -1,20 +1,28 @@
 // The AI commands of the command line (D-562). Without ANTHROPIC_API_KEY each logs
 // `ai.skipped` and exits 0 before any bucket read or write.
-import { LABEL_CACHE } from '@citizenrun/ai';
+import { DONOR_AI_ON, DONOR_CACHE, LABEL_CACHE } from '@citizenrun/ai';
 import type { AiClient } from '@citizenrun/ai';
 import type { Command } from '../cli.ts';
-import { EnvError } from '../env.ts';
+import { EnvError, MINUTES_BUDGET_DEFAULT_USD } from '../env.ts';
 import type { PipelineEnv } from '../env.ts';
 import type { ParsedArgs } from '../lib/args.ts';
+import { loadCategoryFiles } from '../lib/data-files-categories.ts';
+import type { CategoryFiles } from '../lib/data-files-categories.ts';
+import { runDonorSubmit } from '../money/categories/queue.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { runStage } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { labelQueueKey, runLabelSubmit } from '../records/label-queue.ts';
+import { loadMeasureSource } from '../records/summary-measure.ts';
+import type { MeasureSource } from '../records/summary-measure.ts';
+import { runSummarySubmit } from '../records/summary-queue.ts';
 import type { LabelResolver, LabelSubmitDeps } from '../records/label-queue.ts';
 import { s06Extract } from '../stages/s06-extract.ts';
 import { listOpenMarkers } from './batch-files.ts';
 import { MAX_CALIBRATION_PAGES, runCalibrate } from './calibrate.ts';
 import { runCollect } from './collect.ts';
+import { runMinutesSubmit } from './minutes-submit.ts';
+import type { MinutesResolver } from './minutes-submit.ts';
 import { runSubmit } from './submit.ts';
 
 export type AiCommandDeps = { readonly aiFor: (env: PipelineEnv) => AiClient | null };
@@ -30,6 +38,37 @@ export type LabelCommandDeps = {
     held: ReadonlySet<string>;
   } | null>;
 };
+
+/**
+ * The minutes source of `ai-submit --kind minutes` (D-942 O-Q): the resolver giving each queued
+ * pass its body's name, meeting date and stored text, or null when no minutes source exists yet.
+ */
+export type MinutesCommandDeps = {
+  minutes: (ctx: RunContext) => Promise<MinutesResolver | null>;
+};
+
+/**
+ * The donor category source of `ai-submit --kind donor` and of `ai-collect` (D-946): the switch the
+ * measurement sets (DONOR_AI_ON) and the four category files.
+ */
+export type DonorCommandDeps = {
+  readonly donorAiOn: boolean | null;
+  readonly categoryFiles: () => Promise<CategoryFiles>;
+};
+
+/**
+ * The position summary source of `ai-submit --kind summary` (PIPE-ai-summary): the newest records
+ * build outputs and the repository's files; `loadMeasureSource` when absent.
+ */
+export type SummaryCommandDeps = {
+  readonly summaries: (ctx: RunContext) => Promise<MeasureSource>;
+};
+
+type AllDeps = AiCommandDeps &
+  Partial<LabelCommandDeps> &
+  Partial<MinutesCommandDeps> &
+  Partial<DonorCommandDeps> &
+  Partial<SummaryCommandDeps>;
 
 /** Logs `ai.skipped` once and returns true when the key is not set (D-562). */
 export function skipWithoutKey(ctx: RunContext, command: string): boolean {
@@ -54,6 +93,15 @@ export function requireLabelsBudget(env: PipelineEnv): number {
     throw new EnvError(['AI_LABELS_BUDGET_USD']);
   }
   return env.AI_LABELS_BUDGET_USD;
+}
+
+/** The month's `donors` sub-cap in dollars; throws EnvError naming AI_DONORS_BUDGET_USD when it is not set. */
+export function requireDonorsBudget(env: PipelineEnv): number {
+  const budget = env.AI_DONORS_BUDGET_USD ?? null;
+  if (budget === null) {
+    throw new EnvError(['AI_DONORS_BUDGET_USD']);
+  }
+  return budget;
 }
 
 /** A usage line for a command whose words are wrong: exit 2. */
@@ -84,8 +132,14 @@ function aiSetup(
   return { ai, budgetUsd };
 }
 
-const SUBMIT_USAGE = 'ai-submit [--kind pages|label] [--urgent] [--dry-run]';
-const SUBMIT_KINDS: ReadonlySet<string> = new Set(['pages', 'label']);
+const SUBMIT_USAGE = 'ai-submit [--kind pages|label|minutes|donor|summary] [--urgent] [--dry-run]';
+const SUBMIT_KINDS: ReadonlySet<string> = new Set([
+  'pages',
+  'label',
+  'minutes',
+  'donor',
+  'summary',
+]);
 const SUBMIT_FLAGS: ReadonlySet<string> = new Set(['kind', 'urgent']);
 /** `--urgent` takes no value: the command line hands it on as the flag `urgent` with this value. */
 const URGENT = 'urgent';
@@ -145,8 +199,104 @@ async function runLabelSubmitCommand(
   return report.exitCode;
 }
 
+/**
+ * `ai-submit --kind minutes` (D-942 O-Q): the no_key skip first, before any bucket read; then the
+ * budget, the `minutes` sub-cap (AI_MINUTES_BUDGET_USD, 10 dollars when unset), the minutes
+ * source, and the submit of the queue's minutes passes.
+ */
+async function runMinutesSubmitCommand(
+  ctx: RunContext,
+  deps: AiCommandDeps & Partial<MinutesCommandDeps>,
+): Promise<number> {
+  if (skipWithoutKey(ctx, 'ai-submit --kind minutes')) {
+    return 0;
+  }
+  const setup = aiSetup(ctx, deps);
+  if (setup === 2) {
+    return 2;
+  }
+  const resolve = deps.minutes === undefined ? null : await deps.minutes(ctx);
+  if (resolve === null) {
+    ctx.log.info('minutes_submit.no_source', {});
+    return 0;
+  }
+  const report = await runMinutesSubmit(ctx, {
+    ...setup,
+    minutesBudgetUsd: ctx.env.AI_MINUTES_BUDGET_USD ?? MINUTES_BUDGET_DEFAULT_USD,
+    resolve,
+  });
+  return report.exitCode;
+}
+
+/**
+ * `ai-submit --kind donor` (PIPE-money-categories, D-946): the no_key skip first, before any bucket
+ * read; then `donor_ai_off` unless the measurement switched the model on, leaving the queue as it
+ * is; then both budgets and the submit of the donor queue on the `donors` line.
+ */
+async function runDonorSubmitCommand(ctx: RunContext, deps: AllDeps): Promise<number> {
+  const command = 'ai-submit --kind donor';
+  if (skipWithoutKey(ctx, command)) {
+    return 0;
+  }
+  const on = deps.donorAiOn === undefined ? DONOR_AI_ON : deps.donorAiOn;
+  if (on !== true) {
+    ctx.log.info('ai.skipped', { command, reason: 'donor_ai_off' });
+    return 0;
+  }
+  const setup = aiSetup(ctx, deps);
+  if (setup === 2) {
+    return 2;
+  }
+  let donorsBudgetUsd: number;
+  try {
+    donorsBudgetUsd = requireDonorsBudget(ctx.env);
+  } catch (error) {
+    if (error instanceof EnvError) {
+      ctx.log.error('env.invalid', { variables: [...error.variables] });
+      return 2;
+    }
+    throw error;
+  }
+  const files = await (deps.categoryFiles ?? (() => loadCategoryFiles()))();
+  const report = await runDonorSubmit(ctx, {
+    ...setup,
+    donorsBudgetUsd,
+    files,
+    cache: DONOR_CACHE === true,
+    workflow: 'ai-submit',
+  });
+  return report.exitCode;
+}
+
+/**
+ * `ai-submit --kind summary` (PIPE-ai-summary): the no_key and no_summary_budget skips first,
+ * before any bucket read; then the pipeline budget and the submit of the summaries queue on the
+ * `summaries` line.
+ */
+async function runSummarySubmitCommand(ctx: RunContext, deps: AllDeps): Promise<number> {
+  const command = 'ai-submit --kind summary';
+  if (skipWithoutKey(ctx, command)) {
+    return 0;
+  }
+  const summariesBudgetUsd = ctx.env.AI_SUMMARY_BUDGET_USD ?? null;
+  if (summariesBudgetUsd === null) {
+    ctx.log.warn('ai.skipped', { command, reason: 'no_summary_budget' });
+    return 0;
+  }
+  const setup = aiSetup(ctx, deps);
+  if (setup === 2) {
+    return 2;
+  }
+  const report = await runSummarySubmit(ctx, {
+    ...setup,
+    summariesBudgetUsd,
+    source: deps.summaries ?? loadMeasureSource,
+  });
+  return report.exitCode;
+}
+
 /** `ai-submit`, `ai-calibrate` and `ai-collect`; the command line registers every command this returns. */
-export function aiCommands(deps: AiCommandDeps & Partial<LabelCommandDeps>): readonly Command[] {
+export function aiCommands(deps: AllDeps): readonly Command[] {
   return [
     {
       name: 'ai-submit',
@@ -166,6 +316,15 @@ export function aiCommands(deps: AiCommandDeps & Partial<LabelCommandDeps>): rea
         const urgent = urgentFlag !== undefined;
         if (kind === 'label') {
           return runLabelSubmitCommand(ctx, deps);
+        }
+        if (kind === 'minutes') {
+          return runMinutesSubmitCommand(ctx, deps);
+        }
+        if (kind === 'donor') {
+          return runDonorSubmitCommand(ctx, deps);
+        }
+        if (kind === 'summary') {
+          return runSummarySubmitCommand(ctx, deps);
         }
         if (skipWithoutKey(ctx, urgent ? 'ai-submit --urgent' : 'ai-submit')) {
           return 0;
@@ -228,6 +387,7 @@ export function aiCommands(deps: AiCommandDeps & Partial<LabelCommandDeps>): rea
         }
         const report = await runCollect(ctx, {
           ...setup,
+          ...(deps.categoryFiles === undefined ? {} : { categoryFiles: deps.categoryFiles }),
           rebuildStates: async (runCtx, states) => {
             await runStage(s06Extract, runCtx, states, { dryRun });
           },
