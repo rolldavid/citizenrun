@@ -100,6 +100,14 @@ async function reject(db: Db, bundleId: string, stats: BundleStats): Promise<Pre
   return { ok: false, stats };
 }
 
+async function bundleRowKind(db: Db, bundleId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ kind: dataBundles.kind })
+    .from(dataBundles)
+    .where(eq(dataBundles.id, bundleId));
+  return row?.kind ?? null;
+}
+
 async function previousGeometryVersion(db: Db): Promise<string | null> {
   // index: data_bundles_loaded
   const [row] = await db.execute<{ version: string | null }>(
@@ -135,9 +143,12 @@ export async function prepareLoad(
     const gates = [{ name: 'schema_compatible', passed: false, detail: 'manifest invalid' }];
     return reject(db, bundleId, { ...emptyStats(), gates });
   }
-  const filings = manifest.kind === 'filings';
+  // The kind the row was inserted with decides what the manifest must be; a manifest of another
+  // kind fails schema_compatible (B-manifest).
+  const kind = (await bundleRowKind(db, bundleId)) === 'filings' ? 'filings' : 'full';
+  const filings = kind === 'filings';
   const base = filings ? filingsStats(manifest) : initialStats(manifest);
-  const gates: GateResult[] = [checkCompatibility(manifest, filings ? 'filings' : 'full')];
+  const gates: GateResult[] = [checkCompatibility(manifest, kind)];
   if (gates[0]?.passed === true) {
     gates.push(checkPipelineChecks(manifest));
   }
