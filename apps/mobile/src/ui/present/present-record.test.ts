@@ -235,7 +235,8 @@ describe('presentVoteRow', () => {
       provisionQuote: null,
       receipt: {
         label: 'Official record · clerk.example.org',
-        accessibilityLabel: 'Sources for this vote',
+        // The spoken name holds the words the row shows.
+        accessibilityLabel: 'Official record · clerk.example.org',
         onPress: bind.onOpenReceipt,
       },
       underReview: null,
@@ -264,6 +265,16 @@ describe('presentVoteRow', () => {
     const bare = presentVoteRow(voteRow({ links: [] }), t, ctx, rowBind()).props;
     expect(bare.receipt?.label).toBe('Sources for this vote');
     expect(bare.receipt?.accessibilityLabel).toBe('Sources for this vote');
+  });
+
+  it("a receipt row's spoken name holds the words it shows", () => {
+    // With an official page the row shows where the record is, and is named by the same words.
+    const linked = presentVoteRow(voteRow(), t, ctx, rowBind()).props.receipt;
+    expect(linked?.label).toBe('Official record · clerk.example.org');
+    expect(linked?.accessibilityLabel).toContain(linked?.label ?? '');
+    // With none it shows the words that open its sources, and is named by them.
+    const bare = presentVoteRow(voteRow({ links: [] }), t, ctx, rowBind()).props.receipt;
+    expect(bare?.accessibilityLabel).toContain(bare?.label ?? '');
   });
 
   it('party tallies joined in order', () => {
