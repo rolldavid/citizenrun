@@ -10,7 +10,7 @@ state: 'DE'
 calendar_pages:
   - url: https://elections.delaware.gov/public/calendar/municipal.html
     scope: city
-    notes: 'The Department of Elections municipal elections calendar: each municipality''s election date'
+    notes: "The Department of Elections municipal elections calendar: each municipality's election date"
   - url: https://elections.delaware.gov/municipality/index.html
     scope: city
     notes: 'Municipal election notices and candidate solicitations the Department posts for municipalities'
@@ -37,20 +37,20 @@ government_types:
           count:
             value: 1
             source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
-            quote: 'The City''s Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term.'
+            quote: "The City's Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term."
             citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
           source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
-          quote: 'The City''s Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term.'
+          quote: "The City's Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term."
           citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal'
         stagger: []
         term_years:
           value: 4
           source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
-          quote: 'The City''s Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term.'
+          quote: "The City's Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term."
           citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal'
         term_limit_terms: null
         schedule: de_muni_wilmington
