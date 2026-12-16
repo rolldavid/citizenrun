@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-21 06:21:34.226415+00",
+      "2023-02-21 06:21:34.226429+00",
+      "{}",
+      "ocd-vote/ce303bfa-a879-484b-8477-e3204f74d522",
+      "",
+      "HB 1116 - Wesco - 3rd Reading",
+      "{passage}",
+      "2023-02-20T16:47:59-05:00",
+      "pass",
+      "ocd-bill/c9650c44-05d0-4704-a060-daac8d6cada7",
+      null,
+      "8121d749-5356-4364-be42-9e9266a7c0c5",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "95d51290-735e-46b5-9ce7-8615c4137a15",
+        "yes",
+        "73",
+        "ocd-vote/ce303bfa-a879-484b-8477-e3204f74d522"
+      ],
+      [
+        "928d6ab6-9fad-4369-9293-3183fe39b868",
+        "no",
+        "24",
+        "ocd-vote/ce303bfa-a879-484b-8477-e3204f74d522"
+      ],
+      [
+        "62810c21-df08-4a5c-9683-201b45a88101",
+        "excused",
+        "3",
+        "ocd-vote/ce303bfa-a879-484b-8477-e3204f74d522"
+      ],
+      [
+        "a85a5e73-f9f6-4c41-b384-898de987d45b",
+        "not voting",
+        "0",
+        "ocd-vote/ce303bfa-a879-484b-8477-e3204f74d522"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-10 03:46:52.564271+00",
+      "2023-03-21 03:34:12.866126+00",
+      "{}",
+      "ocd-bill/c9650c44-05d0-4704-a060-daac8d6cada7",
+      "HB 1116",
+      "Various elections matters.",
+      "{bill}",
+      "{\"APPORTIONMENT AND REDISTRICTING\",\"CRIMES AND OFFENSES generally\",\"CRIMES AND OFFENSES, Offenses Against Public Administration\",\"ELECTIONS, Conduct of Elections\",\"ELECTIONS, Voters and Voting; Registration\"}",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "8121d749-5356-4364-be42-9e9266a7c0c5",
+      "2023-01-10",
+      "2023-03-20",
+      "Committee report: amend do pass adopted; reassigned to Committee on Tax and Fiscal Policy",
+      "2023-02-20",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d6911ce4-9870-4236-8b2d-91691899cf6b",
+        "House Bill (S)",
+        "2023-03-20",
+        "ocd-bill/c9650c44-05d0-4704-a060-daac8d6cada7",
+        "{}",
+        ""
+      ],
+      [
+        "fbddc596-03cf-4222-9511-db6c91834c41",
+        "Introduced House Bill (H)",
+        "2023-01-09",
+        "ocd-bill/c9650c44-05d0-4704-a060-daac8d6cada7",
+        "{}",
+        ""
+      ],
+      [
+        "547a3a44-88e1-4151-b064-6af68f3e8286",
+        "House Bill (H)",
+        "2023-01-26",
+        "ocd-bill/c9650c44-05d0-4704-a060-daac8d6cada7",
+        "{}",
+        ""
+      ],
+      [
+        "a037602f-4c0d-470a-811a-4c733c65579b",
+        "House Bill (H)",
+        "2023-02-09",
+        "ocd-bill/c9650c44-05d0-4704-a060-daac8d6cada7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
