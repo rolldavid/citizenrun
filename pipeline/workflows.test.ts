@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
+import { parseCron } from './lib/cron.ts';
 import { loadSources } from './lib/data-files.ts';
 import { repoRoot } from './lib/paths.ts';
 import { DOCUMENT_SCOPES } from './records/documents.ts';
@@ -2789,10 +2790,27 @@ describe('the schedules of data/sources.yaml', () => {
         AnyWorkflowSchema.parse(parse(text(schedule.workflow)) as unknown);
       flows.set(schedule.workflow, flow);
       const crons = (flow.on.schedule ?? []).map((row) => row.cron);
-      expect(crons, where).toContain(schedule.cron);
       const target = flow.jobs[schedule.job];
       expect(target, where).toBeDefined();
-      expect(admits(target?.if, schedule.cron), where).toBe(true);
+      if (schedule.workflow === 'pipeline-records-daily.yml' && schedule.job === 'congress') {
+        // The first slot has an additional task. Check the combined schedule against every
+        // source, including the minute, calendar fields and absence of duplicate hours.
+        const slots = crons.filter((cron) => admits(target?.if, cron));
+        expect(slots, where).toHaveLength(2);
+        const { hours, ...calendar } = parseCron(schedule.cron);
+        const actual = slots.flatMap((cron) => {
+          const { hours: times, ...fields } = parseCron(cron);
+          expect(fields, where).toEqual(calendar);
+          return [...times];
+        });
+        expect(
+          actual.sort((a, b) => a - b),
+          where,
+        ).toEqual([...hours].sort((a, b) => a - b));
+      } else {
+        expect(crons, where).toContain(schedule.cron);
+        expect(admits(target?.if, schedule.cron), where).toBe(true);
+      }
     }
     expect(jobs).toBeGreaterThan(50);
   });
