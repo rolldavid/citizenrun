@@ -218,3 +218,153 @@ describe('the North Carolina contest map', () => {
     expect(ncDistrictText('CITY OF RALEIGH CITY COUNCIL AT-LARGE')).toBeNull();
   });
 });
+
+// Contests from the State Board's 2026 list. The inventory labels a numbered seat with
+// three digits and gives a whole-unit seat the same title without the suffix.
+function inventoryContext(
+  kind: string,
+  unit: string,
+  officeTypeId: string,
+  body: string,
+  whole: string,
+): ParseContext {
+  const key = 'census:123456';
+  const title = `${unit} ${body}`;
+  const seats = ['', '001', '002', '004'].map((code) => ({
+    code,
+    districtKey: code === '' ? whole : `parent_fallback:${key}:${code}`,
+  }));
+  return {
+    ...ncParseContext,
+    jurisdictions: [{ key, name: unit, kind, parentKey: null }],
+    districts: seats.map(({ code, districtKey }) => ({
+      key: districtKey,
+      jurisdictionKey: key,
+      name: code === '' ? unit : `${unit} ${code}`,
+    })),
+    offices: seats.map(({ code, districtKey }) => ({
+      slug: code === '' ? 'whole-unit' : `seat-${code}`,
+      jurisdictionKey: key,
+      districtKey,
+      officeTypeId,
+      title: code === '' ? title : `${title}, ${code}`,
+      seats: 1,
+      placeholder: false,
+    })),
+    elections: [],
+  };
+}
+
+describe('North Carolina local contest inventory', () => {
+  const county = inventoryContext(
+    'county',
+    'Cumberland County',
+    'county-commission',
+    'Board of Commissioners',
+    'tiger:county:37051',
+  );
+  const school = inventoryContext(
+    'school_district',
+    'Anson County Schools',
+    'school-board',
+    'Board of Education',
+    'tiger:unsd:3700180',
+  );
+  const city = inventoryContext(
+    'city',
+    'Archdale city',
+    'city-council',
+    'Council',
+    'tiger:place:3701720',
+  );
+  const contest = 'CUMBERLAND COUNTY BOARD OF COMMISSIONERS';
+  const first = row(`${contest} DISTRICT 01`, 'CUMBERLAND', '2026-11-03');
+
+  it('distinguishes the whole county from its numbered seats', () => {
+    expect(resolveOffice(first, county)).toBe('seat-001');
+    expect(resolveOffice(row(`${contest} AT-LARGE`, 'CUMBERLAND', '2026-03-03'), county)).toBe(
+      'whole-unit',
+    );
+  });
+
+  it('places a school board district and the at-large contest on separate offices', () => {
+    expect(
+      resolveOffice(row('ANSON COUNTY BOARD OF EDUCATION AT-LARGE', 'ANSON', '2026-11-03'), school),
+    ).toBe('whole-unit');
+    expect(
+      resolveOffice(
+        row('ANSON COUNTY BOARD OF EDUCATION DISTRICT 02', 'ANSON', '2026-03-03'),
+        school,
+      ),
+    ).toBe('seat-002');
+  });
+
+  it('places a city ward across county lines and recognises council member wording', () => {
+    expect(
+      resolveOffice(row('CITY OF ARCHDALE CITY COUNCIL WARD 04', null, '2026-11-03'), city),
+    ).toBe('seat-004');
+    const council = inventoryContext(
+      'city',
+      'Albemarle city',
+      'city-council',
+      'Council',
+      'tiger:place:3700680',
+    );
+    expect(
+      resolveOffice(
+        row('CITY OF ALBEMARLE CITY COUNCIL MEMBER DISTRICT 02', 'STANLY', '2026-11-03'),
+        council,
+      ),
+    ).toBe('seat-002');
+    expect(
+      resolveOffice(
+        row('CITY OF ALBEMARLE CITY COUNCIL MEMBER AT-LARGE', 'STANLY', '2026-11-03'),
+        council,
+      ),
+    ).toBe('whole-unit');
+  });
+
+  it('leaves ambiguous, conflicting and incomplete evidence unresolved', () => {
+    const [office] = county.offices.filter((o) => o.slug === 'seat-001');
+    if (office === undefined) {
+      expect.fail('the context has a first district');
+    }
+    expect(resolveOffice(first, { ...county, offices: [office] })).toBe('seat-001');
+    expect(
+      resolveOffice(first, { ...county, offices: [office, { ...office, slug: 'duplicate' }] }),
+    ).toBeNull();
+    expect(
+      resolveOffice(first, { ...county, offices: [{ ...office, placeholder: true }] }),
+    ).toBeNull();
+    expect(
+      resolveOffice(first, {
+        ...county,
+        offices: [{ ...office, title: 'Cumberland County Board of Commissioners, 004' }],
+      }),
+    ).toBeNull();
+    expect(resolveOffice(first, { ...county, districts: [] })).toBeNull();
+    expect(
+      resolveOffice(first, {
+        ...county,
+        districts: county.districts.map((d) => ({ ...d, jurisdictionKey: 'other' })),
+      }),
+    ).toBeNull();
+    expect(resolveOffice({ ...first, jurisdiction_text: 'ANSON' }, county)).toBeNull();
+    for (const tail of [
+      'DISTRICT 03',
+      'DISTRICT 00',
+      'DISTRICT 01 SEAT 01',
+      'DISTRICT 01 (UNEXPIRED)',
+      'CHAIRMAN',
+      'AT-LARGE',
+      '',
+    ]) {
+      expect(
+        resolveOffice(row(`${contest} ${tail}`, 'CUMBERLAND', '2026-11-03'), {
+          ...county,
+          offices: [office],
+        }),
+      ).toBeNull();
+    }
+  });
+});

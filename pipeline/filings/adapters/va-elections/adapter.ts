@@ -30,7 +30,7 @@ import type {
   RawPart,
   RawSnapshot,
 } from '../../types.ts';
-import { resolveOffice } from './contest-map.ts';
+import { isLocalSpecial, resolveOffice } from './contest-map.ts';
 import { resolveVaElection } from './elections.ts';
 import { vaNotRunningFacts, vaQuote, vaRowFacts } from './facts.ts';
 import { VA_INDEX_URL, VA_SOURCE_ID, VA_STATE, listPageUrls } from './pages.ts';
@@ -376,15 +376,18 @@ function readRecord(record: readonly string[], parse: ParseContext): Read | null
   };
   const officeHint = resolveOffice(draft, parse);
   const election = resolveVaElection(label, officeHint, parse) ?? first;
+  // A dated general list may explicitly mark individual contests as special.
+  const kind = election.kind === 'general' && isLocalSpecial(office) ? 'special' : election.kind;
   const seats = cell(record, COLUMN.seats);
   const term = cell(record, COLUMN.term);
   return {
     row: { ...draft, election_date: election.date },
-    electionKind: election.kind,
+    electionKind: kind,
     officeHint,
     incumbent,
     facts: vaRowFacts({
-      officeSlug: factOffice(officeHint, parse),
+      // A vacancy does not establish a regular term or the number of seats on a body.
+      officeSlug: kind === 'special' ? null : factOffice(officeHint, parse),
       seatsText: seats,
       termText: term,
       quote: vaQuote({ locality, office, district, seats, term }),
@@ -450,7 +453,7 @@ function parseVaLists(raw: Uint8Array, parse: ParseContext): ParseResult {
       continue;
     }
     facts.push(...read.facts);
-    if (read.officeHint !== null) {
+    if (read.officeHint !== null && read.electionKind !== 'special') {
       const byOffice =
         pageOffices.get(read.row.source_url) ?? new Map<string, { incumbentText: string }[]>();
       pageOffices.set(read.row.source_url, byOffice);

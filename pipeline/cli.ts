@@ -1,7 +1,15 @@
 // The pipeline's command line: pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 // [--plan-out <path>]. The only file of the package that writes to the console.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAiClient } from '@citizenrun/ai';
@@ -302,6 +310,7 @@ import { listLines, loadLine, runOwnerSavesLoad } from './owner-saves/load.ts';
 import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
+import { deliverySummary } from './ops/delivery.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
 import {
@@ -3187,6 +3196,13 @@ const opsSnapshotCommand: Command = {
   },
   async run(ctx, args) {
     const result = await runOpsSnapshot(ctx, { repoRoot: repoRoot() });
+    const summaryPath = ctx.env.GITHUB_STEP_SUMMARY;
+    if (!args.dryRun && summaryPath && ctx.env.GITHUB_JOB === 'ops') {
+      const report = await deliverySummary(ctx.bucket, result.snapshot);
+      appendFileSync(summaryPath, report.markdown);
+      for (const warning of report.warnings)
+        console.log('::warning title=Data delivery::' + warning);
+    }
     for (const line of snapshotLines(result)) {
       console.log(args.dryRun ? `dry run ${line}` : line);
     }

@@ -7,6 +7,7 @@ import {
   fixtureFilingSource,
   fixtureVersion,
   getTestDb,
+  getTestObject,
   insertBundleChange,
   insertClaim,
   insertDataBundle,
@@ -22,7 +23,12 @@ import {
   resetStorage,
   writeFixtureBundle,
 } from '@citizenrun/db/testing';
-import { civicId, personSlug } from '@citizenrun/shared';
+import {
+  civicId,
+  personSlug,
+  filingMatchReceiptKey,
+  FilingMatchReceiptSchema,
+} from '@citizenrun/shared';
 import type { BFiling, BundleManifest, JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
@@ -263,6 +269,16 @@ describe('J-filings.match', () => {
     expect(delay).toBeLessThan(NOTICE_DELAY_MS + TIME_TOLERANCE_MS);
     const stats = await statsOf(bundle.id);
     expect(stats.matched_at).not.toBeNull();
+    const bytes = await getTestObject('data', filingMatchReceiptKey(bundle.version));
+    expect(bytes).not.toBeNull();
+    const text = new TextDecoder().decode(bytes ?? new Uint8Array());
+    const receipt = FilingMatchReceiptSchema.parse(JSON.parse(text));
+    expect(receipt.version).toBe(bundle.version);
+    expect(receipt.status).toBe('matched');
+    expect(receipt.outcome).toEqual(stats.match);
+    expect(receipt.inventory.active).toBeGreaterThan(0);
+    expect(text).not.toContain(row.filing_key);
+    expect(text).not.toContain('Newcomer');
     expect(stats.match).toEqual({
       known: 0,
       matched: 0,
