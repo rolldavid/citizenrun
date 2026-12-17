@@ -191,6 +191,23 @@ beforeEach(async () => {
 });
 
 describe('the bundle writer', () => {
+  it('stops a full bundle if known office inputs changed after planning and accepts their rebuild', async () => {
+    const { bucket, deps } = await setup();
+    const ctx = await context(bucket, T1);
+    // Change the file hash without changing the fixture rows' meaning.
+    await rewriteStageOutput(ctx, 's02-known', 'ZZ', { office_refs: (rows) => rows.reverse() });
+    expect(await runBundle(ctx, NO_RERUN, deps)).toEqual({
+      status: 'stopped',
+      reason: 'checks_failed',
+      failed: [
+        'calendar_stale:ZZ:s02-known/s04-expand',
+        'calendar_stale:ZZ:s02-known/s05-deadlines',
+      ],
+    });
+    await expectNothingPublished(bucket);
+    expect((await runBundle(await context(bucket, T2), FULL, deps)).status).toBe('published');
+  });
+
   it('writes every file, the manifest and the pointers', async () => {
     const { bucket, deps } = await setup();
     const result = await runBundle(await context(bucket, T1), FULL, deps);
