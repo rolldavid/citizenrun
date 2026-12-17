@@ -121,16 +121,33 @@ function seatWordsOf(m: RegExpExecArray, body: string): string {
 // Office titles from the North Carolina rows of data/local-contests.yaml and the
 // corresponding whole-unit TIGER layer for an expressly at-large contest.
 const BOARD_INVENTORY = new Map([
-  ['county-commission', { title: 'board of commissioners', layer: 'county' }],
-  ['school-board', { title: 'board of education', layer: 'unsd' }],
-  ['city-council', { title: 'council', layer: 'place' }],
+  ['county-commission', { title: 'board of commissioners', whole: /^tiger:county:37\d{3}$/u }],
+  ['school-board', { title: 'board of education', whole: /^tiger:unsd:37\d{5}$/u }],
+  ['city-council', { title: 'council', whole: /^tiger:place:37\d{5}$/u }],
 ]);
 
-/**
- * The inventory writes a numbered district as a padded label (Board of Commissioners, 002).
- * The State Board writes DISTRICT 02. Require the same seat in the title and the district,
- * even when the inventory contains just one member of the board.
- */
+/** A numbered inventory label may be padded or explicitly labelled. A seat or an area
+ * is not interchangeable with a district even when their numbers agree. */
+function numberedLabels(words: string): string[] {
+  const match = /^(district|dist\.?|ward|area|seat) (\d{1,3})$/u.exec(words);
+  if (match === null || Number(match[2]) === 0) {
+    return [];
+  }
+  const type = match[1] ?? '';
+  const kind = type.startsWith('dist') ? 'district' : type;
+  const number = String(Number(match[2]));
+  const labels: string[] = [];
+  for (let width = number.length; width <= 3; width += 1) {
+    const code = number.padStart(width, '0');
+    labels.push(`${kind}-${code}`);
+    if (kind === 'district' || kind === 'ward') {
+      labels.push(code);
+    }
+  }
+  return labels;
+}
+
+/** Both the inventory title and district must identify the contest's seat, even on a partial board. */
 function boardSeat(
   offices: readonly ContestOffice[],
   m: RegExpExecArray,
@@ -138,50 +155,83 @@ function boardSeat(
   parse: ParseContext,
 ): string | null {
   const words = seatWordsOf(m, named(m, 'body'));
-  if (!offices.some((o) => /^parent_fallback:.*:\d{3}$/u.test(o.districtKey))) {
-    return pickOne(bySeat(offices, words), row, parse);
-  }
-
   const [first] = offices;
   if (first === undefined || offices.some((o) => o.jurisdictionKey !== first.jurisdictionKey)) {
     return null;
+  }
+  const municipal = first.officeTypeId === 'city-council';
+  if (municipal && !offices.some((o) => /^parent_fallback:.*:\d{3}$/u.test(o.districtKey))) {
+    return pickOne(bySeat(offices, words), row, parse);
   }
   const unit = parse.jurisdictions.find((j) => j.key === first.jurisdictionKey);
   const board = BOARD_INVENTORY.get(first.officeTypeId);
   if (unit === undefined || board === undefined || m[0].endsWith(')')) {
     return null;
   }
-  if (first.officeTypeId === 'city-council' && !named(m, 'body').includes('council')) {
+  if (municipal && !named(m, 'body').includes('council')) {
     return null;
   }
-  const county = named(m, 'county');
+  const county =
+    named(m, 'county') ||
+    /^(?<county>.+) county(?: public)?$/u.exec(named(m, 'unit'))?.groups?.['county'];
   if (
-    county !== '' &&
+    county !== undefined &&
     row.jurisdiction_text !== null &&
     normaliseOfficeText(row.jurisdiction_text).replace(/ county$/u, '') !== county
   ) {
     return null;
   }
-  const title = normaliseOfficeText(unit.name) + ' ' + board.title;
   const seat = words.replace(/^member /u, '');
-  const number = /^(?:district|ward) (\d{1,3})$/u.exec(seat)?.[1];
-  const code = number?.padStart(3, '0') ?? '';
-  if (code === '000' || (code === '' && seat !== 'at-large' && seat !== 'at large')) {
+  if (row.district_text !== null && normaliseOfficeText(row.district_text) !== seat) {
     return null;
   }
+  // Preserve the school-system hint in older contexts with only a whole-body placeholder.
+  // A placeholder never identifies a member or contributes office facts.
+  if (
+    offices.length === 1 &&
+    first.placeholder &&
+    first.officeTypeId === 'school-board' &&
+    first.title === unit.name &&
+    board.whole.test(first.districtKey) &&
+    (seat === '' ||
+      seat === 'at large' ||
+      seat === 'at-large' ||
+      numberedLabels(seat).length > 0) &&
+    parse.districts.some(
+      (d) => d.key === first.districtKey && d.jurisdictionKey === unit.key && d.name === unit.name,
+    )
+  ) {
+    return first.slug;
+  }
+  const whole =
+    seat === 'at-large' ||
+    seat === 'at large' ||
+    (seat === '' && !municipal && offices.length === 1);
+  const labels = numberedLabels(seat);
+  const prefix = `parent_fallback:${unit.key}:`;
   const matches = offices.filter((office) =>
-    code === ''
-      ? office.districtKey.startsWith(`tiger:${board.layer}:37`)
-      : office.districtKey === `parent_fallback:${unit.key}:${code}`,
+    whole
+      ? board.whole.test(office.districtKey)
+      : labels.some((label) => office.districtKey === prefix + label),
   );
   const [only] = matches;
   if (matches.length !== 1 || only === undefined || only.placeholder) {
     return null;
   }
-  const district = parse.districts.find((d) => d.key === only.districtKey);
-  return district?.jurisdictionKey === unit.key &&
-    district.name === (code === '' ? unit.name : `${unit.name} ${code}`) &&
-    normaliseOfficeText(only.title) === (code === '' ? title : `${title}, ${code}`)
+  const districts = parse.districts.filter((d) => d.key === only.districtKey);
+  const [district] = districts;
+  if (
+    districts.length !== 1 ||
+    district?.jurisdictionKey !== unit.key ||
+    parse.offices.filter((o) => o.slug === only.slug).length !== 1
+  ) {
+    return null;
+  }
+  const label = whole ? '' : only.districtKey.slice(prefix.length).replace('-', ' ');
+  const title = `${unit.name} ${board.title}`;
+  return normaliseOfficeText(district.name) ===
+    normaliseOfficeText(whole ? unit.name : `${unit.name} ${label}`) &&
+    normaliseOfficeText(only.title) === normaliseOfficeText(whole ? title : `${title}, ${label}`)
     ? only.slug
     : null;
 }
@@ -246,9 +296,13 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
       String.raw`(?<county>.+?) county (?<body>board of commissioners|bd of commissioners)${TAIL}${NOTE}`,
     ),
     resolve: (m, row, parse) => {
+      const units = countyNamed(parse, named(m, 'county'));
+      if (units.length !== 1) {
+        return null;
+      }
       const offices = officesIn(
         parse,
-        countyNamed(parse, named(m, 'county')),
+        units,
         (office) => office.officeTypeId === 'county-commission',
       );
       return boardSeat(offices, m, row, parse);
@@ -256,37 +310,30 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
   },
   {
     id: 'school-board',
-    test: rx(String.raw`(?<unit>.+?) (?:schools )?(?<body>board of education)${TAIL}${NOTE}`),
+    test: rx(
+      String.raw`(?<unit>.+?) (?:schools )?(?<body>(?:board|bd) of (?:education|ed))${TAIL}${NOTE}`,
+    ),
     resolve: (m, row, parse) => {
       const unit = named(m, 'unit');
       const isBoard = (office: ContestOffice): boolean => office.officeTypeId === 'school-board';
-      const byName = officesIn(
-        parse,
-        jurisdictionsNamed(parse, 'school_district', [
-          `${unit} schools`,
-          `${unit} public schools`,
-          `${unit} city schools`,
-        ]),
-        isBoard,
-      );
-      let offices = byName;
+      let units = jurisdictionsNamed(parse, 'school_district', [
+        `${unit} schools`,
+        `${unit} public schools`,
+        `${unit} city schools`,
+      ]);
       const county = /^(?<county>.+) county$/u.exec(unit)?.groups?.['county'];
-      if (offices.length === 0 && county !== undefined) {
-        // `DURHAM COUNTY BOARD OF EDUCATION` is the board of the one school system of that county
-        // whose name the contest does not spell out (Durham Public Schools).
-        const counties = new Set(countyNamed(parse, county).map((unitOf) => unitOf.key));
-        offices = officesIn(
-          parse,
-          parse.jurisdictions.filter(
-            (candidate) =>
-              candidate.kind === 'school_district' &&
-              candidate.parentKey !== null &&
-              counties.has(candidate.parentKey),
-          ),
-          isBoard,
+      if (units.length === 0 && county !== undefined && !m[0].startsWith(`${unit} schools `)) {
+        // A county may contain multiple systems even if only one has an office in this context.
+        const parents = countyNamed(parse, county);
+        if (parents.length !== 1) {
+          return null;
+        }
+        units = parse.jurisdictions.filter(
+          (candidate) =>
+            candidate.kind === 'school_district' && candidate.parentKey === parents[0]?.key,
         );
       }
-      return boardSeat(offices, m, row, parse);
+      return units.length === 1 ? boardSeat(officesIn(parse, units, isBoard), m, row, parse) : null;
     },
   },
   {

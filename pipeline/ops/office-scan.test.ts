@@ -1,0 +1,84 @@
+import { BundlePointerSchema } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import {
+  BEFORE_AS_OF,
+  BEFORE_VERSION,
+  editionRows,
+  writeBundle,
+} from './office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
+import { prioritizeBodies, priorityKey, readPriorities } from './office-priority.ts';
+import { publishPriorities, rankUnits, scanOffices } from './office-scan.ts';
+
+const version = BEFORE_VERSION;
+const day = '2027-05-01';
+async function bundle() {
+  const bucket = createMemoryBucket();
+  const rows = editionRows('before');
+  await writeBundle(bucket, {
+    version,
+    createdAt: BEFORE_AS_OF,
+    rows: { ...rows, office_powers: [], results: [] },
+  });
+  return bucket;
+}
+async function publish(bucket: Awaited<ReturnType<typeof bundle>>) {
+  await bucket.putJson(
+    bucketKeys.pointer('full'),
+    {
+      kind: 'full',
+      version,
+      manifest: 'bundles/' + version + '/manifest.json',
+      published_at: BEFORE_AS_OF,
+    },
+    BundlePointerSchema,
+  );
+  return publishPriorities(bucket, version, day);
+}
+
+describe('scheduled office evidence', () => {
+  it('scans a pinned edition, reduces every body to a single hint and reports only counts', async () => {
+    const bucket = await bundle();
+    const { markdown, missing } = await publish(bucket);
+    expect(markdown).toContain('| KY |');
+    expect(markdown).not.toMatch(/fixture:|Fixture Candidate|https?:/);
+    expect(missing).toContain('OH');
+    const ranks = await readPriorities(bucket, 'WA', day);
+    expect(ranks.size).toBeGreaterThan(0);
+    expect(await readPriorities(bucket, 'WA', '2027-05-04')).toEqual(new Map());
+    expect(await readPriorities(bucket, 'WA', '2027-04-30')).toEqual(new Map());
+    const { states } = await scanOffices(bucket, version, day);
+    expect(states.get('KY')?.holders).toBe(2);
+    expect(states.get('WA')?.holders).toBe(1);
+    expect(states.get('KY')?.closing).toBeGreaterThan(0);
+    expect(states.get('KY')?.needsBasics).toBe(0);
+    // A fee on a different filing path cannot fill a gap on the closing track.
+    expect(states.get('KY')?.needsThreshold).toBe(1);
+  });
+  it('rejects changed or missing files and superseded publications before writing priorities', async () => {
+    const bucket = await bundle();
+    await expect(publishPriorities(bucket, version, day)).rejects.toThrow(/Publication changed/);
+    await bucket.delete([bucketKeys.bundleFile(version, 'elections.ndjson.gz')]);
+    await expect(publish(bucket)).rejects.toThrow(/file_missing/);
+    expect(await bucket.head(priorityKey('KY'))).toBeNull();
+  });
+  it('keeps urgent work ahead of larger late gaps without starving unranked bodies', () => {
+    const keys = rankUnits([
+      { unit: 'b', missing: 17, closing: null, page: true },
+      { unit: 'c', missing: 4, closing: '2027-05-05', page: false },
+      { unit: 'd', missing: 1, closing: '2027-05-04', page: false },
+    ]);
+    expect(keys).toEqual(['d', 'c', 'b']);
+    const ranks = new Map(keys.map((k, i) => [k, i]));
+    const bodies = ['a', 'b', 'c', 'd', 'e'].map((unit_key) => ({ unit_key }));
+    expect(prioritizeBodies(bodies, ranks).map((b) => b.unit_key)).toEqual([
+      'd',
+      'a',
+      'c',
+      'e',
+      'b',
+    ]);
+    expect(prioritizeBodies(bodies, new Map())).toEqual(bodies);
+  });
+});

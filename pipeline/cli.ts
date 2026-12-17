@@ -311,6 +311,7 @@ import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { deliverySummary } from './ops/delivery.ts';
+import { publishPriorities } from './ops/office-scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
 import {
@@ -3202,6 +3203,25 @@ const opsSnapshotCommand: Command = {
       appendFileSync(summaryPath, report.markdown);
       for (const warning of report.warnings)
         console.log('::warning title=Data delivery::' + warning);
+      // This runs in the scheduled operations job and on an explicit operations refresh.
+      const coverage = result.snapshot.coverage;
+      if (coverage) {
+        try {
+          const priorities = await publishPriorities(ctx.bucket, coverage.version, ctx.today);
+          appendFileSync(summaryPath, '\n' + priorities.markdown);
+          if (priorities.missing.length)
+            console.log('::warning title=Office inventory::Missing state inventory');
+        } catch {
+          console.error(
+            '::error title=Office inventory::Could not verify the publication or save the next crawl priorities',
+          );
+          return 1;
+        }
+      } else {
+        console.log(
+          '::warning title=Office inventory::No publication available for crawl priorities',
+        );
+      }
     }
     for (const line of snapshotLines(result)) {
       console.log(args.dryRun ? `dry run ${line}` : line);

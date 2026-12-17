@@ -2,7 +2,7 @@
 // family whose markup is regular: a Finalsite school site's constituent directory, an h-card list
 // (CivicPlus staff widgets and other sites that mark people up as microformats), a CivicPlus
 // directory listing, and a table with a header row (a Legistar body's member grid and any table
-// headed Name, Title, District, Term ...). Each member is read as the page writes it: the name,
+// headed Name, Title, District, Term ...), or repeated council roster labels. Each member gives the name,
 // its title, the seat label, the term dates as written and the member's own page on the site, with
 // the run of text that names them as its quote. A phone, an email address or a street address is
 // never read, never part of a quote and never part of a member page link (D-084). Pure.
@@ -25,6 +25,7 @@ export const MEMBER_FAMILIES = [
   'civicplus_directory',
   'legistar',
   'table',
+  'council_roster',
 ] as const;
 export type MemberFamily = (typeof MEMBER_FAMILIES)[number];
 
@@ -631,19 +632,188 @@ function civicplusDirectoryMembers($: CheerioAPI, pageUrl: string): Found[] {
 }
 
 // ---------------------------------------------------------------------------------------------
+// A council page with repeated, self-contained labels. Never join a name in one
+// record to a title in the next, or infer membership from a bare link or a seat map.
+const COUNCIL_HEADING =
+  /^(?:(?:current|meet (?:the|your)) )?(?:(?:city|village|town) )?council(?: members| roster)?:?$/iu;
+const OTHER_ROSTER =
+  /\b(?:former|past|previous|retired|candidates?|elections?|nominees?|vacanc(?:y|ies)|vacant|archives?|history|historical|applicants?|deceased|elect|alumni)\b/iu;
+const ORDINAL_WARDS = [
+  'first',
+  'second',
+  'third',
+  'fourth',
+  'fifth',
+  'sixth',
+  'seventh',
+  'eighth',
+  'ninth',
+  'tenth',
+];
+const LABEL_FIRST =
+  /^((?:council )?(?:ward [1-9]\d?|at[- ]large)|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) ward(?: council(?:lor|or|man|woman|member)| representative| member)?)(?:[:,] | [-–—] |\n)(.+)$/iu;
+const LABEL_LAST = /^(.+)(?: [-–—] |\n)(ward [1-9]\d?|(?:member )?at[- ]large)$/iu;
+const COUNCIL_TITLE = /^(council(?:man|woman| ?member))[ \n](.+)$/iu;
+const TRAILING_COUNCIL_TITLE = /^(.+)[ \n]((?:at[- ]large )?council(?:man|woman| ?member))$/iu;
+
+function councilLabel(text: string): { name: string; title: string } | null {
+  if (text.length > 120 || looksPersonal(text) || STAFF.test(text) || OTHER_ROSTER.test(text))
+    return null;
+  const first = LABEL_FIRST.exec(text) ?? COUNCIL_TITLE.exec(text);
+  const last = LABEL_LAST.exec(text) ?? TRAILING_COUNCIL_TITLE.exec(text);
+  const name = first?.[2] ?? last?.[1];
+  const title = first?.[1] ?? last?.[2];
+  if (
+    !name ||
+    !title ||
+    MEMBER_WORDS.test(name) ||
+    OFFICER_WORDS.test(name) ||
+    seatLabelOf(name) !== null
+  )
+    return null;
+  // Do not let a trailing role, two people or an abbreviated surname become a name.
+  if (
+    !/^\p{Lu}[\p{L}'’-]+(?: (?:\p{Lu}\.|\p{Lu}[\p{L}'’-]+)){0,2} \p{Lu}[\p{L}'’-]+(?: (?:Jr|Sr)\.)?$/u.test(
+      name,
+    ) ||
+    /\b(?:maps?|links?|information|details|read|more|vacated|and|mayor|ward|district|seat|term|city|village|town|vacancy|phone|fax|public|records|pdf|open|vacant|address|website|staff|number)\b/iu.test(
+      name,
+    ) ||
+    memberName(name)?.name.full !== name
+  )
+    return null;
+  return { name, title };
+}
+
+function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
+  if (!keys.tight.includes('council')) return [];
+  const main = $('main').first();
+  const root = main.length ? main : $('body');
+  const excluded = 'nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"]';
+  const pageTitle = $('title').text();
+  if (
+    OTHER_ROSTER.test(pageTitle) ||
+    OTHER_ROSTER.test(keys.tight) ||
+    /\b(?:19|20)\d{2}\b/u.test(pageTitle)
+  )
+    return [];
+  let councilPage = false;
+  let memberHeadings = false;
+  let councilLevel = 0;
+  let requireCouncilTitle = false;
+  const out: Found[] = [];
+  const names = new Set<string>();
+  const wards = new Set<string>();
+  for (const node of root.find('li,p,h1,h2,h3,h4,h5,h6').toArray()) {
+    const row = $(node);
+    if (row.closest(excluded).length || row.find('li,p').length) continue;
+    const text = words(row.text());
+    const heading = /^h[1-6]$/u.test(node.tagName) ? Number(node.tagName.slice(1)) : 0;
+    if (heading === 1)
+      councilPage =
+        COUNCIL_HEADING.test(text) &&
+        isQuoteGrounded(text, keys) &&
+        Boolean(node.sourceCodeLocation?.endTag);
+    // In a combined directory each h3 identifies a single office. A clerk's h3 is
+    // one non-member record, not a section that governs subsequent sibling h3s.
+    if (heading === 1 || heading === 2) {
+      memberHeadings =
+        councilPage &&
+        heading === 2 &&
+        /\bcouncil members and committees:?$/iu.test(text) &&
+        !STAFF.test(text) &&
+        isQuoteGrounded(text, keys) &&
+        Boolean(node.sourceCodeLocation?.endTag);
+    }
+    if (memberHeadings && heading !== 3) continue;
+    if (heading && COUNCIL_HEADING.test(text)) {
+      councilLevel = node.sourceCodeLocation?.endTag && isQuoteGrounded(text, keys) ? heading : 0;
+      requireCouncilTitle = false;
+      continue;
+    }
+    if (!memberHeadings && !councilLevel) continue;
+    // Bare ward labels stop at the next heading. A subordinate heading can still
+    // introduce explicit council titles, unless it identifies a different roster.
+    if (!heading && !/ward|at[- ]large|council(?:man|woman| ?member)/iu.test(text)) continue;
+    const quote = linesOf($, row).join('\n');
+    const label = councilLabel(quote);
+    if (
+      memberHeadings &&
+      (!label ||
+        !/^(?:council at[- ]large|[a-z]+ ward(?: [a-z]+)?|ward [1-9]\d?)$/iu.test(label.title))
+    )
+      continue;
+    if (heading && !label) {
+      if (
+        heading <= councilLevel ||
+        STAFF.test(text) ||
+        /\b(?:19|20)\d{2}\b/u.test(text) ||
+        /\b(?:staff|employees?|offices?|departments?|committees?|boards?|commissions?|past|archives?)\b/iu.test(
+          text,
+        )
+      )
+        councilLevel = 0;
+      requireCouncilTitle = true;
+      continue;
+    }
+    if (
+      row.find('[hidden],[aria-hidden="true"],del,s').length ||
+      row.find('a').length > 1 ||
+      !node.sourceCodeLocation?.endTag
+    )
+      continue;
+    if (
+      row
+        .parents('main,section,article,ul,ol')
+        .toArray()
+        .some((p) => !p.sourceCodeLocation?.endTag)
+    )
+      continue;
+    if (
+      !label ||
+      (!memberHeadings && requireCouncilTitle && !/\bcouncil/iu.test(label.title)) ||
+      !isQuoteGrounded(quote, keys)
+    )
+      continue;
+    const key = label.name.toLowerCase();
+    const ordinal = ORDINAL_WARDS.findIndex((word) =>
+      label.title.toLowerCase().startsWith(word + ' ward'),
+    );
+    const seat = ordinal < 0 ? seatLabelOf(label.title) : 'Ward ' + String(ordinal + 1);
+    if (names.has(key) || (seat !== null && wards.has(seat))) return [];
+    names.add(key);
+    if (seat !== null && seat !== AT_LARGE_LABEL) wards.add(seat);
+    out.push({
+      family: 'council_roster',
+      nameText: label.name,
+      titleText: label.title,
+      seatText: seat,
+      term: null,
+      memberPage: words(row.find('a').text()).includes(label.name)
+        ? memberPageOf(row, pageUrl)
+        : null,
+      quote,
+      termQuote: null,
+    });
+  }
+  return out.length >= 2 ? out : [];
+}
+
 // A page's member list
 
 function emptySkips(): Record<MemberSkip, number> {
   return Object.fromEntries(MEMBER_SKIPS.map((skip) => [skip, 0])) as Record<MemberSkip, number>;
 }
 
-function foundBy($: CheerioAPI, family: MemberFamily, pageUrl: string): Found[] {
+function foundBy($: CheerioAPI, family: MemberFamily, pageUrl: string, keys: TextKeys): Found[] {
   switch (family) {
     case 'finalsite':
     case 'hcard': {
       const spec = CARD_SPECS.find((s) => s.family === family);
       return spec === undefined ? [] : cardMembers($, spec, pageUrl);
     }
+    case 'council_roster':
+      return councilRoster($, pageUrl, keys);
     case 'civicplus_directory':
       return civicplusDirectoryMembers($, pageUrl);
     case 'legistar':
@@ -658,14 +828,14 @@ function foundBy($: CheerioAPI, family: MemberFamily, pageUrl: string): Found[] 
  * are the keys of the page's main text, which every quote must be found in (PIPE-grounding).
  */
 export function readMembers(html: string, pageUrl: string, keys: TextKeys): MemberList {
-  const $ = load(html);
+  const $ = load(html, { sourceCodeLocationInfo: keys.tight.includes('council') });
   $('script, style, noscript, template').remove();
   const skippedAll = emptySkips();
   for (const family of MEMBER_FAMILIES) {
     const skipped = emptySkips();
     const members: BodyMember[] = [];
     const seen = new Set<string>();
-    for (const found of foundBy($, family, pageUrl)) {
+    for (const found of foundBy($, family, pageUrl, keys)) {
       const outcome = finish(found, keys);
       if ('skip' in outcome) {
         skipped[outcome.skip] += 1;

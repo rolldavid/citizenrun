@@ -35,6 +35,7 @@ import type { PageIndexRow, UnitRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
+import { prioritizeBodies, readPriorities } from '../ops/office-priority.ts';
 import { loadStateBodies } from './local/bodies.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 
@@ -690,7 +691,16 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
         }
       }
 
-      // D-1017 B1: every registered body page, the largest units first, within the time budget.
+      // Keep every existing host and budget restriction. Alternate urgent evidence gaps
+      // with the population-ordered queue, retaining that order if the report is unavailable.
+      let ranks = new Map<string, number>();
+      if (bodies.length) {
+        try {
+          ranks = await readPriorities(ctx.bucket, state, ctx.today);
+        } catch {
+          ctx.log.warn('crawl.priority_unavailable', { state });
+        }
+      }
       const bodyOrder = [...bodies].sort((a, b) => {
         const pa = run.jurisdictionPopulation(a.unit_key);
         const pb = run.jurisdictionPopulation(b.unit_key);
@@ -701,7 +711,13 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
         }
         return byString(a.unit_key, b.unit_key);
       });
-      for (const body of bodyOrder) {
+      const scheduled = prioritizeBodies(bodyOrder, ranks);
+      ctx.log.info('crawl.priority', {
+        state,
+        requested: ranks.size,
+        available: scheduled.filter((b) => ranks.has(b.unit_key)).length,
+      });
+      for (const body of scheduled) {
         if (deps.clock.now() >= started + deps.budgetMs) {
           run.counts.over_budget_bodies += 1;
           continue;

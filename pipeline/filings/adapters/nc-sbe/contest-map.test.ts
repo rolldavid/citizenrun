@@ -324,6 +324,114 @@ describe('North Carolina local contest inventory', () => {
     ).toBe('whole-unit');
   });
 
+  it('matches abbreviations without dropping the county, seat or body', () => {
+    const countyRow = row(
+      'CUMBERLAND COUNTY BD OF COMMISSIONERS DIST 2',
+      'CUMBERLAND COUNTY',
+      '2026-03-03',
+    );
+    expect(resolveOffice(countyRow, county)).toBe('seat-002');
+    expect(resolveOffice({ ...countyRow, district_text: 'DIST 1' }, county)).toBeNull();
+    for (const body of ['BD OF EDUCATION', 'BOARD OF ED', 'BD OF ED']) {
+      const filing = row(`ANSON COUNTY SCHOOLS ${body} DIST 02`, 'ANSON', '2026-11-03');
+      expect(resolveOffice(filing, school)).toBe('seat-002');
+      expect(resolveOffice({ ...filing, jurisdiction_text: 'OTHER' }, school)).toBeNull();
+    }
+  });
+
+  it('requires the label in the district key, name and official title to agree', () => {
+    const [district] = school.districts.filter((d) => d.key.endsWith(':002'));
+    const [office] = school.offices.filter((o) => o.slug === 'seat-002');
+    if (district === undefined || office === undefined) {
+      expect.fail('a numbered school board seat is required');
+    }
+    const filing = (seat: string) =>
+      row(`ANSON COUNTY BOARD OF EDUCATION ${seat}`, 'ANSON', '2026-11-03');
+    for (const [key, label, contestLabel] of [
+      ['2', '2', 'DIST 02'],
+      ['02', '02', 'DISTRICT 2'],
+      ['district-2', 'District 2', 'DISTRICT 002'],
+      ['seat-02', 'Seat 02', 'SEAT 2'],
+      ['area-2', 'Area 2', 'AREA 02'],
+    ] as const) {
+      const districtKey = `parent_fallback:${office.jurisdictionKey}:${key}`;
+      const replacement = {
+        ...office,
+        slug: 'labelled-seat',
+        districtKey,
+        title: `Anson County Schools Board of Education, ${label}`,
+      };
+      const districts = [{ ...district, key: districtKey, name: `Anson County Schools ${label}` }];
+      const single = { ...school, offices: [replacement], districts };
+      expect(resolveOffice(filing(contestLabel), single)).toBe(replacement.slug);
+      expect(resolveOffice(filing('DISTRICT 1'), single)).toBeNull();
+      expect(resolveOffice(filing('AT LARGE'), single)).toBeNull();
+      expect(resolveOffice(filing(contestLabel), { ...single, districts: [district] })).toBeNull();
+      if (contestLabel.startsWith('DIST')) {
+        expect(
+          resolveOffice(filing(contestLabel), {
+            ...school,
+            offices: [office, replacement],
+            districts: [district, ...districts],
+          }),
+        ).toBeNull();
+      } else {
+        expect(resolveOffice(filing('DISTRICT 2'), single)).toBeNull();
+        expect(resolveOffice(filing(contestLabel), school)).toBeNull();
+      }
+    }
+  });
+
+  it('does not turn a lone whole-county office into a named district or chair', () => {
+    const whole = { ...county, offices: county.offices.filter((o) => o.slug === 'whole-unit') };
+    const filing = (tail: string) => row(`${contest} ${tail}`, 'CUMBERLAND', '2026-11-03');
+    expect(resolveOffice(filing('AT LARGE'), whole)).toBe('whole-unit');
+    expect(resolveOffice(filing(''), whole)).toBe('whole-unit');
+    expect(resolveOffice(filing(''), county)).toBeNull();
+    for (const tail of ['DISTRICT 02', 'CHAIRMAN', 'AT-LARGE (UNEXPIRED)', 'SEAT 1']) {
+      expect(resolveOffice(filing(tail), whole)).toBeNull();
+    }
+    expect(
+      resolveOffice(filing('AT LARGE'), {
+        ...whole,
+        offices: whole.offices.map((o) => ({
+          ...o,
+          title: 'Cumberland County Commissioners Chair',
+        })),
+      }),
+    ).toBeNull();
+    expect(
+      resolveOffice(filing('AT LARGE'), {
+        ...whole,
+        jurisdictions: [
+          ...whole.jurisdictions,
+          { key: 'other', kind: 'county', name: 'Cumberland County', parentKey: null },
+        ],
+      }),
+    ).toBeNull();
+  });
+
+  it('cannot infer the county school system from one office among two child districts', () => {
+    const more = {
+      ...ncParseContext,
+      jurisdictions: [
+        ...ncParseContext.jurisdictions,
+        {
+          key: 'other',
+          kind: 'school_district',
+          name: 'Other Schools',
+          parentKey: 'census:171094',
+        },
+      ],
+    };
+    expect(
+      resolveOffice(
+        row('DURHAM COUNTY BOARD OF EDUCATION DISTRICT 01', 'DURHAM', '2026-03-03'),
+        more,
+      ),
+    ).toBeNull();
+  });
+
   it('leaves ambiguous, conflicting and incomplete evidence unresolved', () => {
     const [office] = county.offices.filter((o) => o.slug === 'seat-001');
     if (office === undefined) {
