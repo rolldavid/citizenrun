@@ -1838,7 +1838,7 @@ export type DailyMerge = {
 /**
  * The state's monthly output with its daily rows merged by roll-call key (D-945): a roll call the
  * monthly output holds, by key or as the same vote, keeps the monthly row; a member vote both hold
- * keeps the dump's option, and a differing one is a conflict; every other daily row is added.
+ * keeps the dump's option, and a differing one is a conflict. Only new roll calls add member votes.
  */
 export function mergeDailyAdditions(monthly: IngestOutput | null, daily: DailyRows): DailyMerge {
   const base: IngestOutput = monthly ?? { ...EMPTY_DAILY, datasets: {} };
@@ -1860,6 +1860,7 @@ export function mergeDailyAdditions(monthly: IngestOutput | null, daily: DailyRo
   const votes = reconcileMemberVotes(
     base.memberVotes,
     daily.memberVotes.filter((vote) => keys.has(vote.roll_call_key)),
+    new Set(added.map(sourceKeyOf)),
   );
   return {
     output: {
@@ -1878,7 +1879,7 @@ export function mergeDailyAdditions(monthly: IngestOutput | null, daily: DailyRo
 }
 
 /** The last run's daily rows with this run's, a row read again taking this run's copy. */
-function combineDaily(previous: DailyRows | null, next: DailyRows): DailyRows {
+export function combineDaily(previous: DailyRows | null, next: DailyRows): DailyRows {
   const newest = <T>(older: readonly T[], newer: readonly T[], key: (row: T) => string): T[] => {
     const out = new Map<string, T>();
     for (const row of older) out.set(key(row), row);
@@ -1886,9 +1887,15 @@ function combineDaily(previous: DailyRows | null, next: DailyRows): DailyRows {
     return [...out.values()];
   };
   const old = previous ?? EMPTY_DAILY;
+  // Re-read events replace their full member list, including any newly withheld votes.
+  const refreshed = new Set(next.rollCalls.map(sourceKeyOf));
   return {
     rollCalls: newest(old.rollCalls, next.rollCalls, sourceKeyOf),
-    memberVotes: newest(old.memberVotes, next.memberVotes, sourceKeyOf),
+    memberVotes: newest(
+      old.memberVotes.filter((row) => !refreshed.has(row.roll_call_key)),
+      next.memberVotes,
+      sourceKeyOf,
+    ),
     members: newest(old.members, next.members, memberKeyOf),
     measures: newest(old.measures, next.measures, sourceKeyOf),
     versions: newest(old.versions, next.versions, sourceKeyOf),

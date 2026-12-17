@@ -2,7 +2,11 @@ import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadRecordsFiles, loadRubricFilesSync } from '../lib/data-files-records.ts';
+import {
+  MotionRulesFileSchema,
+  loadRecordsFiles,
+  loadRubricFilesSync,
+} from '../lib/data-files-records.ts';
 import type { LoadedRecordsFiles, RubricFile } from '../lib/data-files-records.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { censusState, mergeAliases } from './intake-census.ts';
@@ -169,6 +173,28 @@ describe('censusState', () => {
     expect(samples.filter((s) => s.set === 'repeat_passage').map((s) => [s.bill, s.date])).toEqual([
       ['HB 1', '2023-01-10'],
       ['HB 1', '2023-02-01'],
+    ]);
+  });
+
+  it('keeps distinct rulings on the same motion visible in the report', async () => {
+    const file = withRules.motionRules.get('zz-house');
+    if (!file) throw new Error('no rules');
+    const qualified = MotionRulesFileSchema.parse({
+      ...file,
+      rules: [
+        {
+          id: 'zz-qualified',
+          kind: 'procedure',
+          match: { question: 'Third reading', measure_title_pattern: 'on roads$' },
+        },
+        ...file.rules,
+      ],
+    });
+    const out = await census({ ...withRules, motionRules: new Map([['zz-house', qualified]]) });
+    const groups = out.motions.get('zz-house')?.filter((g) => g.motionText === 'Third reading');
+    expect(groups?.map((g) => [g.ruleId, g.kind, g.events])).toEqual([
+      ['zz-passage', 'passage', 3],
+      ['zz-qualified', 'procedure', 1],
     ]);
   });
 
