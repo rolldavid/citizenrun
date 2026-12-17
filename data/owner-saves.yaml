@@ -985,6 +985,18 @@
     kind: none
   consumer: null
   closed: false
+- id: ak-doe-results-precinct
+  state: AK
+  title: 'Alaska Division of Elections general election precinct returns'
+  url: https://www.elections.alaska.gov/election-results/
+  folder: ak
+  save_as: 'ENRbyPrecinct.csv'
+  also_named: ['GA_ENR_Precinct_State_of_Alaska.csv']
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
 - id: la-sos-results-workbooks
   state: LA
   title: 'Louisiana Secretary of State election results workbooks from 2018'

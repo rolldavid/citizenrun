@@ -260,7 +260,17 @@ export async function parseLaWorkbook(
   date: string,
 ): Promise<readonly ContestTally[]> {
   const sheets = await readWorkbook(raw);
-  if (sheets[0]?.name !== MULTI_PARISH_SHEET || sheets[1]?.name !== MULTI_PARISH_PRECINCT_SHEET) {
+  // The December 2023 local election has just these two parish sheets. Each still
+  // has to pass the standard state, date, contest and vote checks below.
+  const localOnly =
+    date === '2023-12-16' &&
+    sheets.length === 2 &&
+    sheets[0]?.name === 'Cameron' &&
+    sheets[1]?.name === 'St. Landry';
+  if (
+    !localOnly &&
+    (sheets[0]?.name !== MULTI_PARISH_SHEET || sheets[1]?.name !== MULTI_PARISH_PRECINCT_SHEET)
+  ) {
     throw new ResultsFormatError(
       SOURCE_ID,
       'the workbook does not open with the multi-parish sheets',
@@ -277,7 +287,7 @@ export const laResults: StateResultsSource = {
   id: SOURCE_ID,
   state: 'LA',
   status: 'export',
-  parserVersion: 2,
+  parserVersion: 3,
 
   listDates(): Promise<readonly string[] | null> {
     // The workbook host lists nothing; the dates come from the state's elections.
