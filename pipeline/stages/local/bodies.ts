@@ -19,12 +19,7 @@ import {
 } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { z } from 'zod';
-import {
-  BODIES_FILE,
-  BODIES_STAGE,
-  GoverningBodyRowSchema,
-  loadGoverningBodies,
-} from '../../crawl/registry-schema.ts';
+import { GoverningBodyRowSchema, loadGoverningBodies } from '../../crawl/registry-schema.ts';
 import type {
   GoverningBodyEntry,
   GoverningBodyRole,
@@ -48,7 +43,7 @@ import { canonicalJson } from '../../lib/confidence.ts';
 import type { Fact } from '../../lib/facts.ts';
 import { checkHours, checkPay } from '../../lib/plausibility.ts';
 import type { RunContext, StageId } from '../../lib/runner.ts';
-import { loadStageRows } from '../shared/stage-io.ts';
+import { loadStoredBodies } from '../../crawl/stored-bodies.ts';
 import { officeLabel } from './match.ts';
 
 /** The stage the facts are written by unless the caller names another. */
@@ -662,8 +657,7 @@ export async function loadStateBodies(
   state: string,
   entries?: readonly GoverningBodyEntry[],
 ): Promise<readonly GoverningBodyRow[]> {
-  const discovered =
-    (await loadStageRows(ctx, BODIES_STAGE, state, BODIES_FILE, GoverningBodyRowSchema)) ?? [];
+  const discovered = (await loadStoredBodies(ctx, state)) ?? [];
   const byUnit = new Map(discovered.map((body) => [body.unit_key, body]));
   for (const entry of entries ?? (await loadGoverningBodies())) {
     if (entry.state !== state) continue;

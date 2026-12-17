@@ -19,10 +19,7 @@ import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import {
-  BODIES_FILE,
-  BODIES_STAGE,
   CRAWL_CATEGORIES,
-  GoverningBodyRowSchema,
   ListedBySchema,
   REGISTRY_PAGES_MAX,
   RegistryStateSchema,
@@ -30,6 +27,7 @@ import {
   loadCrawlRegistries,
   loadGoverningBodies,
 } from './registry-schema.ts';
+import { loadStoredBodies } from './stored-bodies.ts';
 import type {
   CategorisedEntry,
   CrawlCategory,
@@ -539,10 +537,7 @@ export async function buildInventory(
     state === 'US'
       ? []
       : await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema);
-  const bodies =
-    state === 'US'
-      ? []
-      : await loadStageRows(ctx, BODIES_STAGE, state, BODIES_FILE, GoverningBodyRowSchema);
+  const bodies = state === 'US' ? [] : await loadStoredBodies(ctx, state);
   const { sites, counts } = assembleInventory(state, units, loaded, bodies);
   await ctx.bucket.putBytes(crawlSitesKey(state), encodeNdjsonGz(sites), NDJSON_GZ_TYPE);
   ctx.log.info('crawl.inventory', {

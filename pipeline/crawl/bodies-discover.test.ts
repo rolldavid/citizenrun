@@ -696,6 +696,18 @@ describe('the stage', () => {
     expect(urls().every((url) => url.startsWith(`${S}/`))).toBe(true);
     expect(found.counts.read).toBe(1);
 
+    // A cached body whose last page was retired must be rediscovered inside the refresh window.
+    const retried = await discoverBodies(harness(COUNTY_SITE, NOW).ctx, 'ZZ', unitsOf([COUNTY]), {
+      registers: REGISTERS,
+      previous: { bodies: [], units: [previousUnit] },
+      budgetMinutes: null,
+      unitsInFlight: 1,
+      refreshDays: 30,
+      clock: () => NOW.getTime(),
+    });
+    expect(retried.counts.read).toBe(1);
+    expect(retried.bodies.map((b) => b.unit_key)).toEqual([previousUnit.unit_key]);
+
     const stopped = await discoverBodies(harness({}, NOW).ctx, 'ZZ', units, {
       registers: REGISTERS,
       previous: { bodies: [], units: [] },

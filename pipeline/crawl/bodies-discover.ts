@@ -55,6 +55,7 @@ import {
   loadGoverningBodies,
   personalMatch,
 } from './registry-schema.ts';
+import { loadStoredBodies } from './stored-bodies.ts';
 import type {
   BodyFoundVia,
   BodyPlatform,
@@ -1166,7 +1167,12 @@ export async function discoverBodies(
 }> {
   const started = opts.clock();
   const previousBody = new Map(opts.previous.bodies.map((row) => [row.unit_key, row]));
-  const previousUnit = new Map(opts.previous.units.map((row) => [row.unit_key, row]));
+  // A cached success cannot stand when all of its pages were retired. Retry the unit.
+  const previousUnit = new Map(
+    opts.previous.units
+      .filter((row) => row.outcome !== 'body' || previousBody.has(row.unit_key))
+      .map((row) => [row.unit_key, row]),
+  );
   const results = new Map<string, { body: GoverningBodyRow | null; unit: BodyUnitRow }>();
   const keep = (unit: BodyUnit, fallback: UnitOutcome) => {
     const before = previousUnit.get(unit.key);
@@ -1330,9 +1336,7 @@ export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModu
           : await options.extraCandidates(ctx, state);
       const units = planBodyUnits(state, jurisdictions, listing, registers.legistarClients, extra);
       const previous = {
-        bodies:
-          (await loadStageRows(ctx, BODIES_STAGE, state, BODIES_FILE, GoverningBodyRowSchema)) ??
-          [],
+        bodies: (await loadStoredBodies(ctx, state)) ?? [],
         units:
           (await loadStageRows(ctx, BODIES_STAGE, state, BODY_UNITS_FILE, BodyUnitRowSchema)) ?? [],
       };
