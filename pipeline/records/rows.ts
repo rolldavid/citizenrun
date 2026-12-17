@@ -173,7 +173,7 @@ export const RecordsRollCallRowSchema = z.strictObject({
   /** Null for a quorum call, an adjournment or a nomination with no measure. */
   measure_key: MeasureKeySchema.nullable(),
   measure_type: MeasureTypeSchema.nullable(),
-  /** What match.statute reads. */
+  /** What match.statute and match.measure_title_pattern read. */
   measure_title: text(2000).nullable(),
   yes_count: z.int().min(0),
   no_count: z.int().min(0),

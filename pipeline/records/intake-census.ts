@@ -275,7 +275,8 @@ function memberFigures(rows: readonly BRecordBodyMember[]) {
 function motionGroups(rollCalls: readonly ClassifiedRollCall[]): MotionGroupRow[] {
   const groups = new Map<string, ClassifiedRollCall[]>();
   for (const row of rollCalls) {
-    const key = JSON.stringify([row.motion_text, row.procedure.join(','), row.measure_type]);
+    // The same question can decide different things depending on the measure title.
+    const key = JSON.stringify([row.motion_text, row.procedure, row.measure_type, row.rule_id]);
     const list = groups.get(key) ?? [];
     list.push(row);
     groups.set(key, list);

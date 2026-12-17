@@ -8,7 +8,7 @@ import { recordsBuildCases } from './build-cases.ts';
 import { buildContext, fixtureInputs, writeFixtureHome } from './build-testing.ts';
 import { readScopeOutput } from './bundle-rows.ts';
 import type { ScopeRows } from './bundle-rows.ts';
-import { mergeDailyAdditions, writeDailyAdditions } from './openstates.ts';
+import { combineDaily, mergeDailyAdditions, writeDailyAdditions } from './openstates.ts';
 import type { DailyRows } from './openstates.ts';
 import {
   NOW,
@@ -142,6 +142,24 @@ describe("records-build --scope <ST> merges the state's daily rows by roll-call 
     expect(rows?.member_votes.filter((vote) => vote.roll_call_key === DAILY_VOTE)).toHaveLength(4);
     // The monthly roll calls are all still there.
     expect(rows?.roll_calls.map((row) => row.source_key)).toContain(WA_VOTES.passageA);
+  });
+
+  it('a cached option cannot fill a gap in a refreshed roll call', () => {
+    const previous = dailyRows();
+    const next = { ...previous, memberVotes: previous.memberVotes.slice(1) };
+    const unrelated = washingtonIngest();
+    const combined = combineDaily(
+      {
+        ...previous,
+        rollCalls: [...previous.rollCalls, ...unrelated.rollCalls],
+        memberVotes: [...previous.memberVotes, ...unrelated.memberVotes],
+      },
+      next,
+    );
+    expect(combined.memberVotes).toEqual([...unrelated.memberVotes, ...next.memberVotes]);
+    const merged = mergeDailyAdditions({ ...next, datasets: {} }, previous);
+    expect(merged.output.memberVotes).toEqual(next.memberVotes);
+    expect(merged.conflicts).toEqual([]);
   });
 
   it("the monthly row stands: a member's other option is a conflict, the same vote under another id a duplicate", () => {
