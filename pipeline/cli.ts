@@ -1,7 +1,15 @@
 // The pipeline's command line: pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 // [--plan-out <path>]. The only file of the package that writes to the console.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAiClient } from '@citizenrun/ai';
@@ -26,7 +34,7 @@ import { bodiesDiscoverStage } from './crawl/bodies-discover.ts';
 import { CRAWL_CATEGORIES, loadCrawlRegistries } from './crawl/registry-schema.ts';
 import type { CrawlCategory } from './crawl/registry-schema.ts';
 import { SHARD_BUDGET_MINUTES, gatherSizingInput, sizeCrawl } from './crawl/sizing.ts';
-import { groupByHost, stagesNotRun, templateHosts } from './bundle/stage-plan.ts';
+import { calendarPlan, stagesNotRun } from './bundle/stage-plan.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleDeps, BundleRunResult } from './bundle/writer.ts';
 import {
@@ -302,6 +310,7 @@ import { listLines, loadLine, runOwnerSavesLoad } from './owner-saves/load.ts';
 import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
+import { deliverySummary } from './ops/delivery.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
 import {
@@ -1182,23 +1191,23 @@ function bundleCommand(deps: CliDeps): Command {
       }
       const wanted = args.states ?? 'all';
       // D-1006: the states of stages 3 to 5, grouped so that no two groups name a common host.
-      const templateFiles = async () => {
-        const files = await listTemplateFiles(defaultTemplatesDir());
-        return wanted === 'all' ? files : files.filter((file) => wanted.includes(file.state));
-      };
       if (planOut !== undefined) {
-        const groups = groupByHost(await templateHosts(await templateFiles()));
+        const plan = await calendarPlan(
+          ctx.bucket,
+          await listTemplateFiles(defaultTemplatesDir()),
+          wanted,
+        );
         const path = isAbsolute(planOut) ? planOut : resolve(repoRoot(), planOut);
         mkdirSync(dirname(path), { recursive: true });
-        writeFileSync(path, `${JSON.stringify({ groups: groups.map((g) => g.join(',')) })}\n`);
-        console.log(
-          `groups=${String(groups.length)} states=${String(groups.reduce((n, g) => n + g.length, 0))}`,
-        );
+        writeFileSync(path, `${JSON.stringify(plan)}\n`);
+        console.log(`groups=${String(plan.groups.length)} stale=${String(plan.stale.length)}`);
         return 0;
       }
       // With --stages-ran, the matrix of that workflow run ran stages 3 to 5; the bundle reruns none.
       if (stagesRan !== undefined) {
-        const states = (await templateFiles()).map((file) => file.state);
+        const states = (await listTemplateFiles(defaultTemplatesDir()))
+          .map((file) => file.state)
+          .filter((state) => wanted === 'all' || wanted.includes(state));
         const missing = await stagesNotRun(ctx.bucket, states, stagesRan);
         if (missing.length > 0) {
           ctx.log.error('bundle.stages_not_run', { missing, missingCount: missing.length });
@@ -3187,6 +3196,13 @@ const opsSnapshotCommand: Command = {
   },
   async run(ctx, args) {
     const result = await runOpsSnapshot(ctx, { repoRoot: repoRoot() });
+    const summaryPath = ctx.env.GITHUB_STEP_SUMMARY;
+    if (!args.dryRun && summaryPath && ctx.env.GITHUB_JOB === 'ops') {
+      const report = await deliverySummary(ctx.bucket, result.snapshot);
+      appendFileSync(summaryPath, report.markdown);
+      for (const warning of report.warnings)
+        console.log('::warning title=Data delivery::' + warning);
+    }
     for (const line of snapshotLines(result)) {
       console.log(args.dryRun ? `dry run ${line}` : line);
     }

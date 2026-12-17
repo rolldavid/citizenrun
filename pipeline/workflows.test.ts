@@ -748,6 +748,11 @@ describe('pipeline-bundle.yml', () => {
     expect(runs(bundle, 'plan').join('\n')).toContain(
       'pnpm run pipeline bundle --kind full --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"',
     );
+    const planScript = runs(bundle, 'plan').join('\n');
+    expect(planScript).toContain('GITHUB_STEP_SUMMARY');
+    expect(planScript).toContain('.coverage.deadlines');
+    expect(planScript).toContain('.stale');
+    expect(planScript).toContain('states=\\(.groups | join(",")');
     const stages = job(bundle, 'stages');
     expect(stages.needs).toBe('plan');
     expect(stages.strategy).toEqual({
@@ -803,7 +808,7 @@ describe('pipeline-bundle.yml', () => {
     expect(steps[write]).toEqual({
       env: {
         KIND: "${{ inputs.kind || 'full' }}",
-        STATES: "${{ inputs.states || 'all' }}",
+        STATES: "${{ needs.plan.outputs.states || inputs.states || 'all' }}",
         STAGES_RAN:
           "${{ (inputs.kind || 'full') == 'full' && format('--stages-ran {0}', github.run_id) || '' }}",
       },

@@ -7,7 +7,8 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readStageMeta } from '../lib/runner.ts';
-import type { StageId } from '../lib/runner.ts';
+import type { StageId, StageMeta } from '../lib/runner.ts';
+import { calendarInput } from '../stages/shared/calendar-input.ts';
 
 /** The stages the matrix runs whose outputs the bundle needs; derive's failure only warns (D-945). */
 export const BUNDLE_STAGE_IDS = ['s03-templates', 's04-expand', 's05-deadlines'] as const;
@@ -106,4 +107,72 @@ export async function stagesNotRun(
     }
   }
   return missing;
+}
+
+type CalendarStages = {
+  known: StageMeta | null;
+  templates: StageMeta | null;
+  expand: StageMeta | null;
+  deadlines: StageMeta | null;
+};
+
+function overlaps(source: StageMeta | null, consumer: StageMeta | null): boolean {
+  return (
+    source !== null &&
+    consumer !== null &&
+    Date.parse(source.finished_at) > Date.parse(consumer.started_at)
+  );
+}
+
+/** A consumer must follow its dependencies. For older outputs without file hashes, use stage times. */
+export function staleCalendar({ known, templates, expand, deadlines }: CalendarStages): string[] {
+  const stale: string[] = [];
+  if (known !== null) {
+    for (const [stage, meta] of [
+      ['s04-expand', expand],
+      ['s05-deadlines', deadlines],
+    ] as const) {
+      if (meta === null) continue;
+      const expected = calendarInput(known, stage);
+      const recorded = meta.checks.find((c) => c.name === expected.name);
+      if (recorded === undefined ? overlaps(known, meta) : recorded.detail !== expected.detail) {
+        stale.push(`s02-known/${stage}`);
+      }
+    }
+  }
+  if (overlaps(templates, expand)) stale.push('s03-templates/s04-expand');
+  if (deadlines !== null && (expand === null || overlaps(expand, deadlines)))
+    stale.push('s04-expand/s05-deadlines');
+  return stale;
+}
+
+/** Inspect metadata only. A scoped full bundle still publishes the other states' calendars. */
+export async function calendarPlan(
+  bucket: DataBucket,
+  files: readonly { state: string; path: string }[],
+  wanted: readonly string[] | 'all',
+) {
+  const selected = new Set(wanted === 'all' ? files.map((f) => f.state) : wanted);
+  const coverage = { base: 0, known: 0, expanded: 0, deadlines: 0 };
+  const stale: string[] = [];
+  for (const { state } of files) {
+    const base = await readStageMeta(bucket, 's01-base', state);
+    if (base === null) continue;
+    coverage.base++;
+    const [known, templates, expand, deadlines] = await Promise.all([
+      readStageMeta(bucket, 's02-known', state),
+      readStageMeta(bucket, 's03-templates', state),
+      readStageMeta(bucket, 's04-expand', state),
+      readStageMeta(bucket, 's05-deadlines', state),
+    ]);
+    if (known !== null) coverage.known++;
+    if (expand !== null) coverage.expanded++;
+    if (deadlines !== null) coverage.deadlines++;
+    const reasons = staleCalendar({ known, templates, expand, deadlines });
+    if (reasons.length === 0) continue;
+    stale.push(`${state} (${reasons.join(', ')})`);
+    selected.add(state);
+  }
+  const groups = groupByHost(await templateHosts(files.filter((f) => selected.has(f.state))));
+  return { groups: groups.map((g) => g.join(',')), coverage, stale };
 }

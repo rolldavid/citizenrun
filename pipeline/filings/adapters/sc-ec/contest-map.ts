@@ -6,7 +6,7 @@
 // county offices by the row's county, county council and school board districts by their district
 // number in the county's or the county school district's own districts. A row no rule places, or
 // that several offices fit, keeps a null hint and the worker's matcher takes it.
-import type { AllowedFilingRow } from '@citizenrun/shared';
+import { countyApproxDistrictKey, type AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../types.ts';
 
@@ -23,7 +23,8 @@ type Place =
   | 'council_district'
   | 'council_at_large'
   | 'school_district'
-  | 'school_at_large';
+  | 'school_at_large'
+  | 'conservation';
 
 /** An office type a rule places on, and the title its office must have where several share the type. */
 export type ScOfficeTarget = {
@@ -165,6 +166,16 @@ export const SC_OFFICE_RULES: readonly ScOfficeRule[] = [
     place: 'school_at_large',
     targets: [{ test: /^school board at large$/u, officeTypeId: 'school-board' }],
   },
+  {
+    id: 'soil-water-district',
+    place: 'conservation',
+    targets: [
+      {
+        test: /^soil and water district commission$/u,
+        officeTypeId: 'soil-water-conservation-board',
+      },
+    ],
+  },
 ];
 
 function removeSuffix(text: string, part: string | null): string {
@@ -240,6 +251,55 @@ function onDistrict(offices: readonly ContestOffice[], key: string, n: string): 
   );
 }
 
+/** SC's special-district template names the conservation district after its entire county.
+ * The district owns the office, not the county. Accept only its three template spellings. */
+function conservationOffice(
+  offices: readonly ContestOffice[],
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const county = row.jurisdiction_text;
+  if (
+    parse.state !== 'SC' ||
+    county === null ||
+    !row.office_text.endsWith(`, ${county}`) ||
+    row.district_text !== null ||
+    row.party !== null ||
+    scCountyKey(county, parse) === null
+  ) {
+    return null;
+  }
+  const names = new Set(
+    ['soil and water', 'soil and', 'soil'].map((soil) =>
+      plain(`${county} ${soil} conservation district`),
+    ),
+  );
+  const units = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'special_district' && names.has(plain(unit.name)),
+  );
+  const [unit] = units;
+  if (units.length !== 1 || unit === undefined) {
+    return null;
+  }
+  const owned = offices.filter((office) => office.jurisdictionKey === unit.key);
+  const [office] = owned;
+  if (
+    owned.length !== 1 ||
+    office === undefined ||
+    office.districtKey !== countyApproxDistrictKey(unit.key) ||
+    plain(office.title) !== plain(`${unit.name} Commissioners`) ||
+    parse.offices.filter((o) => o.slug === office.slug).length !== 1
+  ) {
+    return null;
+  }
+  const dated = parse.elections.filter(
+    (e) => e.officeSlug === office.slug && e.date === row.election_date,
+  );
+  return dated.length === 1 && dated[0]?.kind === 'general' && dated[0].party === null
+    ? office.slug
+    : null;
+}
+
 function placeOn(
   rule: ScOfficeRule,
   ofType: readonly ContestOffice[],
@@ -272,6 +332,8 @@ function placeOn(
             row,
             parse,
           );
+    case 'conservation':
+      return conservationOffice(ofType, row, parse);
     case 'county':
     case 'council_district':
     case 'council_at_large': {

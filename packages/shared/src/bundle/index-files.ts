@@ -63,3 +63,33 @@ export const AiSummariesTotalSchema = z.strictObject({
   updated_at: IsoInstantSchema,
 });
 export type AiSummariesTotal = z.infer<typeof AiSummariesTotalSchema>;
+
+/** Counts from one committed match pass. No source rows, identities or contact fields. */
+const MatchCount = z.int().nonnegative();
+export const FilingMatchReceiptSchema = z.strictObject({
+  version: z.string().regex(/^\d{8}T\d{6}Z-(full|filings)$/),
+  checked_at: IsoInstantSchema,
+  status: z.enum(['held', 'matched']),
+  outcome: z.strictObject({
+    known: MatchCount,
+    matched: MatchCount,
+    created: MatchCount,
+    queued: MatchCount,
+    gone: MatchCount,
+    results_closed: MatchCount,
+  }),
+  inventory: z.strictObject({
+    active: MatchCount,
+    pending: MatchCount,
+    no_jurisdiction: MatchCount,
+    no_office: MatchCount,
+    no_election: MatchCount,
+    ambiguous_office: MatchCount,
+    review: MatchCount,
+    unresolved_results: MatchCount,
+  }),
+});
+export type FilingMatchReceipt = z.infer<typeof FilingMatchReceiptSchema>;
+export function filingMatchReceiptKey(version: string): string {
+  return `reports/filing-matches/${FilingMatchReceiptSchema.shape.version.parse(version)}.json`;
+}

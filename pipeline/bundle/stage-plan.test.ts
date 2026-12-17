@@ -6,7 +6,16 @@ import { bucketKeys } from '../lib/bucket.ts';
 import { StageMetaSchema } from '../lib/runner.ts';
 import type { StageId } from '../lib/runner.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
-import { groupByHost, hostsOf, stagesNotRun, templateHosts } from './stage-plan.ts';
+import { calendarInput } from '../stages/shared/calendar-input.ts';
+import { stageMeta } from './testing/rows.ts';
+import {
+  calendarPlan,
+  staleCalendar,
+  groupByHost,
+  hostsOf,
+  stagesNotRun,
+  templateHosts,
+} from './stage-plan.ts';
 
 function hosts(entries: Record<string, string[]>): Map<string, Set<string>> {
   return new Map(Object.entries(entries).map(([state, list]) => [state, new Set(list)]));
@@ -81,5 +90,76 @@ describe('the bundle stage plan', () => {
     expect(await stagesNotRun(bucket, ['DE'], '4242')).toEqual([]);
     // A run id is matched whole, never as a prefix of a longer one.
     expect(await stagesNotRun(bucket, ['DE'], '424')).toHaveLength(3);
+  });
+});
+
+describe('office calendar dependencies', () => {
+  const later = '2026-11-01T01:00:00.000Z';
+  const known = stageMeta('s02-known', 'NH', {
+    finished_at: later,
+    files: [
+      { name: 'office_refs', rows: 1, sha256: 'a'.repeat(64) },
+      { name: 'offices', rows: 1, sha256: 'b'.repeat(64) },
+    ],
+  });
+  const templates = stageMeta('s03-templates', 'NH');
+  const expand = stageMeta('s04-expand', 'NH');
+  const deadlines = stageMeta('s05-deadlines', 'NH');
+
+  it('rebuilds only stale states alongside the requested states and preserves host grouping', async () => {
+    const bucket = createMemoryBucket();
+    const dir = mkdtempSync(join(tmpdir(), 'stage-plan-'));
+    const files = ['VT', 'NH', 'DE', 'RI'].map((state) => {
+      const path = join(dir, state + '.yaml');
+      writeFileSync(path, 'url: https://shared.example/rules');
+      return { state, path };
+    });
+    for (const meta of [
+      ...files.map(({ state }) => stageMeta('s01-base', state)),
+      known,
+      templates,
+      expand,
+      deadlines,
+      stageMeta('s02-known', 'RI'),
+      stageMeta('s04-expand', 'DE'),
+      stageMeta('s05-deadlines', 'DE'),
+    ])
+      await bucket.putJson(bucketKeys.stageMeta(meta.stage, meta.state), meta, StageMetaSchema);
+    const keys = bucket.keys();
+    expect(await calendarPlan(bucket, files, ['VT'])).toEqual({
+      groups: ['NH,VT'],
+      coverage: { base: 4, known: 2, expanded: 2, deadlines: 2 },
+      stale: ['NH (s02-known/s04-expand, s02-known/s05-deadlines)'],
+    });
+    expect((await calendarPlan(bucket, files, 'all')).groups).toEqual(['DE,NH,RI,VT']);
+    expect(bucket.keys()).toEqual(keys);
+  });
+
+  it('uses the exact file hashes when present and ignores unrelated updates', () => {
+    const stages = {
+      templates,
+      known,
+      expand: { ...expand, checks: [calendarInput(known, 's04-expand')] },
+      deadlines: { ...deadlines, checks: [calendarInput(known, 's05-deadlines')] },
+    };
+    expect(staleCalendar(stages)).toEqual([]);
+    const changed = { ...known, files: known.files.filter((f) => f.name !== 'offices') };
+    expect(staleCalendar({ ...stages, known: changed })).toEqual(['s02-known/s05-deadlines']);
+  });
+
+  it('detects overlap with an upstream refresh and skips absent optional inputs', () => {
+    expect(staleCalendar({ known: null, templates, expand, deadlines })).toEqual([]);
+    expect(staleCalendar({ known, templates, expand: null, deadlines: null })).toEqual([]);
+    expect(
+      staleCalendar({
+        known: null,
+        templates: { ...templates, finished_at: later },
+        expand: { ...expand, finished_at: later },
+        deadlines,
+      }),
+    ).toEqual(['s03-templates/s04-expand', 's04-expand/s05-deadlines']);
+    expect(staleCalendar({ known: null, templates, expand: null, deadlines })).toEqual([
+      's04-expand/s05-deadlines',
+    ]);
   });
 });

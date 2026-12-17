@@ -95,6 +95,7 @@ import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFileAsync } from './files.ts';
 import { planGeometry } from './geometry.ts';
+import { staleCalendar } from './stage-plan.ts';
 import { baseStates, readInputs } from './inputs.ts';
 import type { BundleInputs } from './inputs.ts';
 import {
@@ -559,6 +560,18 @@ export async function runBundle(
     }
   }
   const read = await readInputs(ctx, await baseStates(ctx));
+  // The known offices can refresh while the stage matrix runs. Check what this bundle will use.
+  if (opts.kind === 'full') {
+    const stale = read.states.flatMap(({ state, known, templates, expand, deadlines }) =>
+      staleCalendar({
+        known: known.meta,
+        templates: templates.meta,
+        expand: expand.meta,
+        deadlines: deadlines.meta,
+      }).map((reason) => `calendar_stale:${state}:${reason}`),
+    );
+    if (stale.length > 0) return stop('checks_failed', [...failed, ...stale]);
+  }
   // Stage 8's carried sources, only at a revision whose files include filings.
   const withFilings = opts.kind === 'full' && revisionWritesFilings(deps.writerRevision);
   const inputs = withFilings

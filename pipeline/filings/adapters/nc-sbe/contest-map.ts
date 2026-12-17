@@ -118,6 +118,74 @@ function seatWordsOf(m: RegExpExecArray, body: string): string {
   return rest.replace(/\([^()]*\)$/u, '').trim();
 }
 
+// Office titles from the North Carolina rows of data/local-contests.yaml and the
+// corresponding whole-unit TIGER layer for an expressly at-large contest.
+const BOARD_INVENTORY = new Map([
+  ['county-commission', { title: 'board of commissioners', layer: 'county' }],
+  ['school-board', { title: 'board of education', layer: 'unsd' }],
+  ['city-council', { title: 'council', layer: 'place' }],
+]);
+
+/**
+ * The inventory writes a numbered district as a padded label (Board of Commissioners, 002).
+ * The State Board writes DISTRICT 02. Require the same seat in the title and the district,
+ * even when the inventory contains just one member of the board.
+ */
+function boardSeat(
+  offices: readonly ContestOffice[],
+  m: RegExpExecArray,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const words = seatWordsOf(m, named(m, 'body'));
+  if (!offices.some((o) => /^parent_fallback:.*:\d{3}$/u.test(o.districtKey))) {
+    return pickOne(bySeat(offices, words), row, parse);
+  }
+
+  const [first] = offices;
+  if (first === undefined || offices.some((o) => o.jurisdictionKey !== first.jurisdictionKey)) {
+    return null;
+  }
+  const unit = parse.jurisdictions.find((j) => j.key === first.jurisdictionKey);
+  const board = BOARD_INVENTORY.get(first.officeTypeId);
+  if (unit === undefined || board === undefined || m[0].endsWith(')')) {
+    return null;
+  }
+  if (first.officeTypeId === 'city-council' && !named(m, 'body').includes('council')) {
+    return null;
+  }
+  const county = named(m, 'county');
+  if (
+    county !== '' &&
+    row.jurisdiction_text !== null &&
+    normaliseOfficeText(row.jurisdiction_text).replace(/ county$/u, '') !== county
+  ) {
+    return null;
+  }
+  const title = normaliseOfficeText(unit.name) + ' ' + board.title;
+  const seat = words.replace(/^member /u, '');
+  const number = /^(?:district|ward) (\d{1,3})$/u.exec(seat)?.[1];
+  const code = number?.padStart(3, '0') ?? '';
+  if (code === '000' || (code === '' && seat !== 'at-large' && seat !== 'at large')) {
+    return null;
+  }
+  const matches = offices.filter((office) =>
+    code === ''
+      ? office.districtKey.startsWith(`tiger:${board.layer}:37`)
+      : office.districtKey === `parent_fallback:${unit.key}:${code}`,
+  );
+  const [only] = matches;
+  if (matches.length !== 1 || only === undefined || only.placeholder) {
+    return null;
+  }
+  const district = parse.districts.find((d) => d.key === only.districtKey);
+  return district?.jurisdictionKey === unit.key &&
+    district.name === (code === '' ? unit.name : `${unit.name} ${code}`) &&
+    normaliseOfficeText(only.title) === (code === '' ? title : `${title}, ${code}`)
+    ? only.slug
+    : null;
+}
+
 /** The county jurisdiction a contest names (`durham` is `Durham County`). */
 function countyNamed(parse: ParseContext, county: string): ContestJurisdiction[] {
   return jurisdictionsNamed(parse, 'county', [`${county} county`]);
@@ -183,7 +251,7 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
         countyNamed(parse, named(m, 'county')),
         (office) => office.officeTypeId === 'county-commission',
       );
-      return pickOne(bySeat(offices, seatWordsOf(m, named(m, 'body'))), row, parse);
+      return boardSeat(offices, m, row, parse);
     },
   },
   {
@@ -218,7 +286,7 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
           isBoard,
         );
       }
-      return pickOne(bySeat(offices, seatWordsOf(m, named(m, 'body'))), row, parse);
+      return boardSeat(offices, m, row, parse);
     },
   },
   {
@@ -250,7 +318,7 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
         );
       }
       const offices = officesIn(parse, units, (office) => office.officeTypeId === 'city-council');
-      return pickOne(bySeat(offices, seatWordsOf(m, body)), row, parse);
+      return boardSeat(offices, m, row, parse);
     },
   },
   {

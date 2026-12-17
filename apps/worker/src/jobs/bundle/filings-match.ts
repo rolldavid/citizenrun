@@ -11,6 +11,7 @@ import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { dataBucketClient } from './io.ts';
 import { pendingMatchesBefore } from './match-order.ts';
+import { recordMatchReceipt } from './match-receipt.ts';
 
 // J-filings.match: a loaded bundle's staged filings become candidacies through the match core
 // (PIPE-filing-match), under the civic lock and after every older bundle's match. The job sends the
@@ -159,6 +160,7 @@ export const filingsMatch: JobDefinition<'filings.match'> = {
     if (result === null) {
       return;
     }
+    await recordMatchReceipt(ctx, row.version, result);
     // Counts and enum values only: no name, filing key or office.
     ctx.log.info('filings.matched', {
       bundleId: row.id,

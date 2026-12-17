@@ -108,6 +108,7 @@ const PipelineEnvFields = z.object({
   LOCAL_LLM_MODEL: z.string().min(1).max(100).optional(),
   // PIPE-run-records: set by GitHub Actions; absent on a run by hand.
   GITHUB_WORKFLOW_REF: z.string().max(MAX_VALUE_LENGTH).optional(),
+  GITHUB_STEP_SUMMARY: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_JOB: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_EVENT_NAME: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_RUN_ATTEMPT: z
@@ -230,6 +231,7 @@ export type PipelineEnv = Readonly<{
   GITHUB_WORKFLOW_REF?: string | undefined;
   /** The workflow job's id on GitHub Actions. */
   GITHUB_JOB?: string | undefined;
+  GITHUB_STEP_SUMMARY?: string | undefined;
   /** The event that started the workflow on GitHub Actions (`schedule`, `workflow_dispatch`, ...). */
   GITHUB_EVENT_NAME?: string | undefined;
   /** The run's attempt number on GitHub Actions. */
@@ -305,6 +307,7 @@ export function loadEnv(
     LOCAL_LLM_MODEL: parsed.LOCAL_LLM_MODEL,
     GITHUB_WORKFLOW_REF: parsed.GITHUB_WORKFLOW_REF,
     GITHUB_JOB: parsed.GITHUB_JOB,
+    GITHUB_STEP_SUMMARY: parsed.GITHUB_STEP_SUMMARY,
     GITHUB_EVENT_NAME: parsed.GITHUB_EVENT_NAME,
     GITHUB_RUN_ATTEMPT:
       parsed.GITHUB_RUN_ATTEMPT === undefined ? undefined : Number(parsed.GITHUB_RUN_ATTEMPT),
