@@ -9,6 +9,7 @@
 // 1 to 5. Every byte read is a stage output, a records state object (the executive orders' texts by
 // URL), a cached text, a stored finding or a repository file: this stage makes no request, and a
 // voted text that is not cached waits for the next ingest (D-562). Logs carry counts only.
+import { bodyCheckName } from './body-check-name.ts';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import {
@@ -45,7 +46,7 @@ import type { AuditBatch } from './audit-promote.ts';
 import { readAuditBatches } from './audit-worksheets.ts';
 import { auditState, bodyAsOf, bodyCoverage, recallState, recordBodyRow } from './bodies.ts';
 import type { BodyChecks } from './bodies.ts';
-import { buildLocalBodies, heldReason } from './build-local.ts';
+import { bodyCheckLines, buildLocalBodies, heldReason } from './build-local.ts';
 import { buildMinutesBodies } from './build-minutes.ts';
 import {
   applyBodyLinks,
@@ -623,7 +624,7 @@ export async function runRecordsBuild(
       const check = checkAuditFile(file);
       if (check.mismatches > 0 || check.agentPassed > 0) {
         checks.push({
-          name: `audit_file:${work.entry.key}`,
+          name: bodyCheckName('audit_file', work.entry.key),
           passed: false,
           detail: `mismatches=${String(check.mismatches)}; agent_passed=${String(check.agentPassed)}`,
         });
@@ -798,12 +799,7 @@ export async function runRecordsBuild(
     classes.push(motionClasses({ bodyKey: entry.key, kinds: work.rollCalls.map((r) => r.kind) }));
 
     const reason = heldReason(work.hold, checksOfBody, entry);
-    const detail = `stage=${row.stage}; reason=${reason}`;
-    checks.push(
-      { name: `motion_rules:${entry.key}`, passed: true, detail },
-      { name: `recall:${entry.key}`, passed: true, detail },
-      { name: `people_missing:${entry.key}`, passed: true, detail: String(work.peopleMissing) },
-    );
+    appendAll(checks, bodyCheckLines(entry.key, row.stage, reason, work.peopleMissing));
     bodyCounts.push({
       bodyKey: entry.key,
       stage: row.stage,

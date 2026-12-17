@@ -1,3 +1,4 @@
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { describe, expect, it } from 'vitest';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
 import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
@@ -59,6 +60,21 @@ const BODY: MinutesBody = {
 };
 
 describe('minutes discovery', () => {
+  it('keeps a refusal local and does not swallow unexpected failures', async () => {
+    const denied = harness(() => {
+      throw new ForbiddenHostError('refused.example.test');
+    });
+    expect(await crawlUnit(denied.ctx, UNIT, 'ZZ')).toEqual({
+      index: null,
+      pages: 1,
+      forbiddenPlatform: 1,
+      refused: true,
+    });
+    const broken = harness(() => {
+      throw new Error('unexpected fixture failure');
+    });
+    await expect(crawlUnit(broken.ctx, UNIT, 'ZZ')).rejects.toThrow('unexpected fixture failure');
+  });
   it('a deny host is never fetched', async () => {
     const h = harness((url) => {
       if (url.pathname === '/') return { body: homeHtml(), contentType: HTML };

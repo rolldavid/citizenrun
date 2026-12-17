@@ -12,6 +12,7 @@ import { decodeHtml } from '../crawlers/text-decode.ts';
 import { registrableDomain } from '../crawlers/discover.ts';
 import { RECORDS_PREFIXES } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -381,7 +382,17 @@ export async function crawlUnit(
       continue;
     }
     pages += 1;
-    const result = await ctx.fetcher.fetch({ url: next.link.url, class: 'crawl', state });
+    let result: FetchResult;
+    try {
+      result = await ctx.fetcher.fetch({ url: next.link.url, class: 'crawl', state });
+    } catch (error) {
+      // The fetcher also checks registered restrictions, paths and redirects.
+      // Respect its refusal without abandoning discovery for unrelated towns.
+      if (!(error instanceof ForbiddenHostError)) throw error;
+      forbiddenPlatform += 1;
+      if (next.depth === 0) return { index: null, pages, forbiddenPlatform, refused: true };
+      continue;
+    }
     if (next.depth === 0 && result.kind !== 'ok' && result.kind !== 'not_modified') {
       return { index: null, pages, forbiddenPlatform, refused: refusalOf(result) !== null };
     }
