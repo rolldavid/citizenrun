@@ -7,7 +7,8 @@ name: pipeline-records
 
 on:
   schedule:
-    - cron: '23 1-23/2 * * *' # every two hours: Congress the same day
+    - cron: '23 1 * * *' # first Congress run of the UTC day, including own words
+    - cron: '23 3-23/2 * * *' # remaining two-hour Congress slots
     - cron: '41 11 * * *' # daily, after the daily crawl: the states, then the local bodies
   workflow_dispatch:
     inputs:
@@ -31,10 +32,11 @@ concurrency:
 # the step of the states matrix that reads the API, in a header (OI-openstates-key).
 jobs:
   congress:
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 1-23/2 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'congress')) }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 1 * * *' || github.event.schedule == '23 3-23/2 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'congress')) }}
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 60
+    # Leave room for own words after publication within the two-hour slot.
+    timeout-minutes: 115
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -76,15 +78,9 @@ jobs:
       # Own words once a day, in the first run of the UTC day (D-945): the people due, a new holder
       # the day after the seat appears and each page every 30 days. A page that needs the browser
       # waits for the weekly run, which has one (D-1005); the next bundle carries the quotes.
-      - if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          hour=$((10#$(date -u +%H)))
-          if [ "$GITHUB_EVENT_NAME" = 'schedule' ] && [ "$hour" -ge 3 ]; then
-            echo "not the first run of the UTC day: no own words"
-            exit 0
-          fi
-          pnpm run pipeline own-words
+      # A delayed run can cross midnight. Select the scheduled slot, never the runner clock.
+      - if: ${{ !cancelled() && (github.event.schedule == '23 1 * * *' || github.event_name == 'workflow_dispatch') }}
+        run: pnpm run pipeline own-words
 
   states-plan:
     if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 11 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'states')) }}

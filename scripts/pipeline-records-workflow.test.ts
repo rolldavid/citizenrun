@@ -985,10 +985,18 @@ describe('pipeline-records workflow', () => {
     expect(words).toHaveLength(1);
     const [congressWords] = words;
     if (congressWords === undefined) throw new Error('no own-words step');
-    expect(condition(congressWords)).toBe('${{ !cancelled() }}');
-    expect(runOf(congressWords)).toContain('date -u +%H');
-    expect(runOf(congressWords)).toContain('"$GITHUB_EVENT_NAME" = \'schedule\'');
-    expect(runOf(congressWords)).toMatch(/pnpm run pipeline own-words\n?$/);
+    // Selecting by trigger avoids a late 23:23 run starting the next day's work or a
+    // queued 01:23 run skipping it. All twelve Congress slots still run the main refresh.
+    expect(crons(DAILY)).toEqual(['23 1 * * *', '23 3-23/2 * * *', '41 11 * * *']);
+    const refresh = job(DAILY, 'congress');
+    expect(condition(refresh)).toBe(
+      `\${{ ${STAGING_READY} && (github.event.schedule == '23 1 * * *' || github.event.schedule == '23 3-23/2 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'congress')) }}`,
+    );
+    expect(refresh['timeout-minutes']).toBe(115);
+    expect(condition(congressWords)).toBe(
+      "${{ !cancelled() && (github.event.schedule == '23 1 * * *' || github.event_name == 'workflow_dispatch') }}",
+    );
+    expect(runOf(congressWords)).toBe('pnpm run pipeline own-words');
     const bundleAt = congress.findIndex((step) => runOf(step).includes('records-bundle'));
     expect(congress.indexOf(congressWords)).toBeGreaterThan(bundleAt);
     // The daily state job: each state of the plan, after its ingest whatever its outcome; the
