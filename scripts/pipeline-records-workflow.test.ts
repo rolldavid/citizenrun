@@ -379,6 +379,18 @@ describe('pipeline-records workflow', () => {
     expect(script).not.toContain('money-notice-list');
   });
 
+  it('reserves the full bundle heap on every records publisher, including manual dispatch', () => {
+    for (const file of [RECORDS, DAILY]) {
+      for (const [id, value] of Object.entries(jobs(file))) {
+        const publishes = steps(value).some((step) => runOf(step).includes('records-bundle'));
+        const env = asMap(value.env, `${id} env`);
+        expect(env.NODE_OPTIONS, `${file} ${id}`).toBe(
+          publishes ? '--max-old-space-size=12288' : undefined,
+        );
+      }
+    }
+  });
+
   it('the records workflow names no AI key', () => {
     const source = text(RECORDS);
     expect(source).not.toContain('ANTHROPIC_API_KEY');
@@ -396,6 +408,9 @@ describe('pipeline-records workflow', () => {
         'PIPELINE_HOST_DAILY_CAP',
         'PIPELINE_RUN_ID',
         ...(browserJobs.has(id) ? ['PIPELINE_BROWSER'] : []),
+        ...(steps(value).some((step) => runOf(step).includes('records-bundle'))
+          ? ['NODE_OPTIONS']
+          : []),
       ].sort();
       expect(Object.keys(env).sort(), id).toEqual(expected);
       expect(env.PIPELINE_RUN_ID).toBe('${{ github.run_id }}-${{ github.run_attempt }}');
@@ -808,6 +823,7 @@ describe('pipeline-records workflow', () => {
       'DATA_ENDPOINT',
       'DATA_REGION',
       'DATA_SECRET_ACCESS_KEY',
+      'NODE_OPTIONS',
       'PIPELINE_HOST_DAILY_CAP',
       'PIPELINE_RUN_ID',
     ]);

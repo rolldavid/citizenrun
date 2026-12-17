@@ -4,6 +4,7 @@
 // bodies found to `pipeline-state/records/minutes-bodies/<ST>.json`. The daily check keeps per body
 // the index page's validators and text hash and the documents seen, in
 // `pipeline-state/records/minutes-index/<ST>.ndjson.gz`; no person's name is kept in either.
+import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
 import { IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -448,13 +449,28 @@ export function minutesBodyIdentity(
     name: 'Governing Body',
     slug: 'governing-body',
   };
-  const base = `${minutesSlug(unit.name) || 'unit'}-${state.toLowerCase()}`;
-  let key = `legistar:minutes-${base}-${type.slug}`;
-  if (taken.has(key)) {
-    const digits = unit.key.replace(/[^0-9]/g, '').slice(-10) || 'x';
-    key = `legistar:minutes-${base}-${digits}-${type.slug}`;
+  const prefix = 'legistar:minutes-';
+  const limit = BodyKeySchema.maxLength ?? 80;
+  const name = `${unit.name} ${type.name}`;
+  const slug = minutesSlug(unit.name) || 'unit';
+  const base = `${prefix}${slug}-${state.toLowerCase()}`;
+  const plain = `${base}-${type.slug}`;
+  // Preserve both existing key formats wherever they fit, including the numeric tie-breaker.
+  if (plain.length <= limit && !taken.has(plain)) return { key: plain, name };
+  const digits = unit.key.replace(/[^0-9]/g, '').slice(-10) || 'x';
+  const numbered = `${base}-${digits}-${type.slug}`;
+  if (numbered.length <= limit && !taken.has(numbered)) return { key: numbered, name };
+
+  // Reserve the state and body suffix before shortening the readable part. Two jurisdictions
+  // may share the same leading words and even the same last ten digits.
+  const id = createHash('sha256').update(unit.key).digest('hex').slice(0, 12);
+  for (let attempt = 0; ; attempt += 1) {
+    const tag = attempt === 0 ? id : `${id}-${String(attempt)}`;
+    const suffix = `-${state.toLowerCase()}-${tag}-${type.slug}`;
+    const stem = minutesSlug(unit.name, limit - prefix.length - suffix.length) || 'unit';
+    const key = `${prefix}${stem}${suffix}`;
+    if (!taken.has(key)) return { key, name };
   }
-  return { key, name: `${unit.name} ${type.name}` };
 }
 
 export type DiscoveryResult = {

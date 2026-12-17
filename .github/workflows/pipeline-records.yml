@@ -69,6 +69,8 @@ concurrency:
 # counts only, and no step uploads anything from raw/, funding-private/ or notices-private/ (D-116):
 # the artifacts hold the worker's exports and the published bundle's open files only. Dispatch
 # inputs reach a script only through env, checked against their pattern first.
+# As for full bundles, records publishers read every jurisdiction and the previous bundle.
+# Allow 12 GiB of old space on the 16 GiB hosted runner, including manual bundle dispatches.
 jobs:
   reports-pull:
     # A dispatch of records-states pulls as the weekly cron does: states-build bundles the exports.
@@ -110,6 +112,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -239,6 +242,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -482,6 +486,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -541,6 +546,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -608,6 +614,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -674,6 +681,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -820,6 +828,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
       PIPELINE_BROWSER: '1'
     steps:
