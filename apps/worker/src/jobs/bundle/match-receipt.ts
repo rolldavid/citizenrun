@@ -12,6 +12,7 @@ export async function recordMatchReceipt(
   ctx: JobContext,
   version: string,
   result: MatchResult,
+  recheck?: FilingMatchReceipt['recheck'],
 ): Promise<void> {
   try {
     const key = filingMatchReceiptKey(version);
@@ -33,6 +34,7 @@ export async function recordMatchReceipt(
       status: result.status,
       outcome: result.match,
       inventory,
+      ...(recheck === undefined ? {} : { recheck }),
     });
     await putObject(
       ctx.storage.data,

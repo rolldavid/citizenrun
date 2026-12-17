@@ -597,6 +597,52 @@ describe('J-filings.match', () => {
     expect(await peekQueue('score.offices')).toEqual([]);
   });
 
+  it('counts compatible open rows without attaching a person, reopening a rejection or accepting raw drift', async () => {
+    const target = await seat();
+    const missing = (last: string) =>
+      fixtureFilingRow({
+        raw: { name: 'Fixture ' + last, last_name: last, jurisdiction_text: null },
+      });
+    const ready = missing('Ready');
+    const drift = missing('Drift');
+    const rejected = missing('Rejected');
+    const otherKind = missing('Another');
+    const unrelated = missing('Unknown');
+    await loadAndMatch(
+      (await publish([ready, drift, rejected, otherKind, unrelated])).id,
+      'approved',
+    );
+    await db.execute(
+      sql`update unmatched_filings set resolution='rejected', resolved_at=now() where filing_key=${rejected.filing_key}`,
+    );
+    const place = (row: BFiling) => ({ ...row, office_hint: target.officeSlug });
+    const second = await publish([
+      place(ready),
+      { ...place(drift), raw: { ...drift.raw, status: 'qualified' } },
+      place(rejected),
+      { ...place(otherKind), election_kind: 'special' },
+      unrelated,
+    ]);
+    await loadAndMatch(second.id, 'approved');
+    const bytes = await getTestObject('data', filingMatchReceiptKey(second.version));
+    const receipt = FilingMatchReceiptSchema.parse(
+      JSON.parse(new TextDecoder().decode(bytes ?? new Uint8Array())),
+    );
+    expect(receipt.recheck).toEqual([{ state: 'ZZ', checked: 3, offices: 2, contests: 1 }]);
+    expect(
+      await count(
+        sql`select count(*)::int as n from unmatched_filings where resolution is null and reason='no_jurisdiction'`,
+      ),
+    ).toBe(4);
+    expect(
+      await count(
+        sql`select count(*)::int as n from unmatched_filings where resolution='rejected'`,
+      ),
+    ).toBe(1);
+    expect(await count(sql`select count(*)::int as n from candidacy_filings`)).toBe(0);
+    expect(await notices()).toEqual([]);
+  });
+
   it('a held bundle alerts and an approved run skips the hold', async () => {
     const office = await seat({ window: 'none' });
     const row = filing(office, 'Held');

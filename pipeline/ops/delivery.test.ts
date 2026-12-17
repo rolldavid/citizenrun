@@ -60,6 +60,31 @@ describe('daily data delivery', () => {
     expect(report.markdown).toContain('election 7');
     expect(report.markdown).toContain('unresolved result entries 32');
   });
+  it('separates pre-pass leads from new matches and rejects private or inconsistent rechecks', async () => {
+    const bucket = createMemoryBucket();
+    await writeCoverageAndSaves(bucket);
+    const counts = { state: 'ZZ', checked: 7, offices: 4, contests: 2 };
+    await bucket.putJson(
+      filingMatchReceiptKey(FIXTURE_VERSION),
+      { ...receipt, recheck: [counts, { ...counts, state: 'ZY', contests: 3 }] },
+      FilingMatchReceiptSchema,
+    );
+    const report = await deliverySummary(bucket, snapshot);
+    expect(report.markdown).toContain(
+      'open placement failures 14 · live office hints 8 · compatible contests 5 · review only',
+    );
+    expect(report.markdown).toContain('by state · ZY 3 · ZZ 2');
+    expect(report.markdown).toContain('matched 0');
+    for (const recheck of [
+      [counts, counts],
+      [{ ...counts, name: 'Fixture' }],
+      [{ ...counts, offices: 8 }],
+      [{ ...counts, contests: 5 }],
+      [{ ...counts, contests: -1 }],
+    ]) {
+      expect(FilingMatchReceiptSchema.safeParse({ ...receipt, recheck }).success).toBe(false);
+    }
+  });
   it('refuses a report under the wrong edition and rejects private and invalid fields', async () => {
     const bucket = createMemoryBucket();
     await writeCoverageAndSaves(bucket);

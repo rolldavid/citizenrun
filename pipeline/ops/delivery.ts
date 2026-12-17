@@ -189,6 +189,35 @@ export async function deliverySummary(
         ' · manual review ' +
         String(i.review),
     );
+    if (receipt.recheck === undefined) {
+      lines.push('  - Open placement recheck unavailable');
+    } else {
+      const totals = receipt.recheck.reduce(
+        (sum, r) => ({
+          checked: sum.checked + r.checked,
+          offices: sum.offices + r.offices,
+          contests: sum.contests + r.contests,
+        }),
+        { checked: 0, offices: 0, contests: 0 },
+      );
+      const leads = receipt.recheck
+        .filter((r) => r.contests > 0)
+        .sort((a, b) => b.contests - a.contests || a.state.localeCompare(b.state));
+      lines.push(
+        '  - Before matching · unchanged open placement failures ' +
+          String(totals.checked) +
+          ' · live office hints ' +
+          String(totals.offices) +
+          ' · compatible contests ' +
+          String(totals.contests) +
+          ' · review only',
+      );
+      if (leads.length)
+        lines.push(
+          '  - Compatible contests by state · ' +
+            leads.map((r) => r.state + ' ' + String(r.contests)).join(' · '),
+        );
+    }
     if (receipt.status === 'held') warnings.push(kind + ' filing match was held');
     if (o.queued > 0 && o.matched + o.created === 0)
       warnings.push(kind + ' queued filings without a new match or creation');

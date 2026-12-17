@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BUNDLE_SCHEMA_VERSION, IsoInstantSchema } from './common.ts';
+import { BUNDLE_SCHEMA_VERSION, IsoInstantSchema, StateCodeSchema } from './common.ts';
 
 const PublishedVersion = z.string().regex(/^\d{8}T\d{6}Z-(full|filings|geometry)$/); // never a sample- version (D-458)
 
@@ -66,6 +66,22 @@ export type AiSummariesTotal = z.infer<typeof AiSummariesTotalSchema>;
 
 /** Counts from one committed match pass. No source rows, identities or contact fields. */
 const MatchCount = z.int().nonnegative();
+// A pre-pass snapshot of still-open placement failures. Counts only, by state.
+export const FilingRecheckSchema = z
+  .array(
+    z
+      .strictObject({
+        state: StateCodeSchema,
+        checked: MatchCount,
+        offices: MatchCount,
+        contests: MatchCount,
+      })
+      .refine(
+        (row) => row.checked > 0 && row.checked >= row.offices && row.offices >= row.contests,
+      ),
+  )
+  .max(64)
+  .refine((rows) => new Set(rows.map((row) => row.state)).size === rows.length);
 export const FilingMatchReceiptSchema = z.strictObject({
   version: z.string().regex(/^\d{8}T\d{6}Z-(full|filings)$/),
   checked_at: IsoInstantSchema,
@@ -78,6 +94,7 @@ export const FilingMatchReceiptSchema = z.strictObject({
     gone: MatchCount,
     results_closed: MatchCount,
   }),
+  recheck: FilingRecheckSchema.optional(),
   inventory: z.strictObject({
     active: MatchCount,
     pending: MatchCount,
