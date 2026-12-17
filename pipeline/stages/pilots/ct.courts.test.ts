@@ -18,6 +18,7 @@ import {
 } from '@citizenrun/rules/states/ct/courts';
 import { ctHolidays } from '@citizenrun/rules/states/ct/holidays';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { unjoinedConnecticutTowns } from '../base/joins.ts';
 import { appliesTo } from '../expand/offices.ts';
 import { countySetMemberKey } from '../expand/statewide.ts';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -318,9 +319,8 @@ describe('Connecticut courts fragment', () => {
     type District = { source_key: string; jurisdiction_key: string; name: string };
     type Cousub = { GEOID: string; NAMELSAD: string };
     const units = await ndjson<Unit>('units.ndjson');
-    const stage1 = new Set(
-      (await ndjson<District>('town-districts.ndjson')).map((d) => d.source_key),
-    );
+    const captured = await ndjson<District>('town-districts.ndjson');
+    const stage1 = new Set(captured.map((d) => d.source_key));
     const cousubs = await ndjson<Cousub>('tiger-cousubs.ndjson');
     expect(cousubs).toHaveLength(169);
 
@@ -357,9 +357,13 @@ describe('Connecticut courts fragment', () => {
     const covered = [...members.map((g) => byGeoid.get(g) ?? ''), ...singleTowns].sort();
     expect(covered).toEqual(cousubs.map((c) => c.NAMELSAD).sort());
 
-    // Stage 1 draws a county subdivision only for a town unit (PIPE-base-load step 7): these
-    // members are towns the listing holds as city units, and Pomfret, whose town unit joined no
-    // feature. Stage 4 would fail on them (PIPE-geometry step 10; contract gap 24).
+    // The capture predates state-owned town boundaries. Replay the base stage's selection
+    // over the complete TIGER layer, without narrowing the sets to captured geometry.
+    const owners = new Map(
+      captured.map((d) => [d.source_key.slice('tiger:'.length), d.jurisdiction_key]),
+    );
+    const extra = unjoinedConnecticutTowns('CT', new Set(byGeoid.keys()), owners);
+    expect(extra).toHaveLength(21);
     const absent = statewideEntries().flatMap((e) => {
       const id = e.district?.county_union ?? '';
       return only(fragment.template.county_sets.filter((s) => s.id === id))
@@ -381,5 +385,12 @@ describe('Connecticut courts fragment', () => {
       'court-probate-derby 0914019550 Derby town',
       'court-probate-norwalk-wilton 0919056060 Norwalk town',
     ]);
+    for (const ref of extra) {
+      const key = `tiger:${ref.layer}:${ref.geoid}`;
+      expect(stage1.has(key), key).toBe(false);
+      stage1.add(key);
+    }
+    expect(cousubs.filter((c) => !stage1.has(countySetMemberKey(c.GEOID)))).toEqual([]);
+    expect(members.filter((g) => !stage1.has(countySetMemberKey(g)))).toEqual([]);
   });
 });
