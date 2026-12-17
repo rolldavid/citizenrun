@@ -213,8 +213,8 @@ catalogs:
       specifier: ^12.38.2
       version: 12.39.0
     resend:
-      specifier: ~6.38.1
-      version: 6.38.1
+      specifier: ~6.44.0
+      version: 6.44.0
     sharp:
       specifier: ~0.35.5
       version: 0.35.5
@@ -365,7 +365,7 @@ importers:
         version: 12.39.0(@opentelemetry/api@1.10.0)
       resend:
         specifier: 'catalog:'
-        version: 6.38.1
+        version: 6.44.0
       sharp:
         specifier: 'catalog:'
         version: 0.35.5(@types/node@24.19.2)
@@ -625,7 +625,7 @@ importers:
         version: 12.39.0(@opentelemetry/api@1.10.0)
       resend:
         specifier: 'catalog:'
-        version: 6.38.1
+        version: 6.44.0
       sharp:
         specifier: 'catalog:'
         version: 0.35.5(@types/node@24.19.2)
@@ -7238,8 +7238,8 @@ packages:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
 
-  resend@6.38.1:
-    resolution: {integrity: sha512-166POyY8qTbxQQwYXQJ6hx7y1vnL51iB9WW76Xe1/bJsW03lCOWYW3eJW7nNlfvWM5ohI3WtUHnqO3rofiO8Lw==}
+  resend@6.44.0:
+    resolution: {integrity: sha512-BktG4tggvUf2EL+A2xGJNOsuKz2+Y/NRV1ZlRGnAnK8Wjtdw9A9+pQVcEUWjWIiMhy1pu402fgC4PIO1VkfwLQ==}
     engines: {node: '>=20'}
     peerDependencies:
       '@react-email/render': '*'
@@ -15407,7 +15407,7 @@ snapshots:
 
   require-from-string@2.0.2: {}
 
-  resend@6.38.1:
+  resend@6.44.0:
     dependencies:
       postal-mime: 2.7.6
       standardwebhooks: 1.1.1
