@@ -49,12 +49,52 @@ function coverageTable(stats: CoverageStats): string[] {
           sum('pay_known'),
           state.reported['legislator_unmapped'] ?? '—',
           state.results_export?.status === 'loaded' ? state.results_export.unmapped : '—',
-          state.conflicts,
+          state.reported['conflicts_measured'] === 1 || state.conflicts > 0 ? state.conflicts : '—',
         ].join(' | ') +
         ' |',
     );
   }
   lines.push(
+    '',
+    '<details><summary>Source availability and records dates</summary>',
+    '',
+    'List counts are per scope. Open gaps count local or state sources in an open filing window without a complete snapshot. The oldest record date is the earliest last vote among dated bodies.',
+    '',
+    '| Scope | Local budgets | Validated websites | Registration districts | Lists | Open gaps | Dated bodies | Oldest record date |',
+    '|---|---:|---:|---:|---:|---:|---:|---|',
+  );
+  for (const [code, state] of rows) {
+    const lists = state.filing_adapters;
+    const dates = state.records?.flatMap((row) => (row.as_of === null ? [] : [row.as_of])).sort();
+    const local = lists.filter((entry) => entry.scope !== 'federal');
+    const known =
+      local.length > 0 &&
+      local.every((entry) => entry.window_open != null && entry.last_full_at !== undefined);
+    lines.push(
+      '| ' +
+        [
+          code,
+          state.budgets
+            ? String(state.budgets.with_budget) + ' / ' + String(state.budgets.units)
+            : '—',
+          state.units_website_valid,
+          state.registration?.districts ?? '—',
+          lists.length || '—',
+          known
+            ? local.filter((entry) => entry.window_open === true && entry.last_full_at === null)
+                .length
+            : '—',
+          dates && state.records?.length
+            ? String(dates.length) + ' / ' + String(state.records.length)
+            : '—',
+          dates?.[0] ?? '—',
+        ].join(' | ') +
+        ' |',
+    );
+  }
+  lines.push(
+    '',
+    '</details>',
     '',
     '### Freshness by field family',
     '',
@@ -177,6 +217,13 @@ export async function deliverySummary(
       if (stats.missing_states.length)
         warnings.push('Missing coverage scopes · ' + stats.missing_states.join(', '));
       if (!Object.keys(stats.states).length) warnings.push('No coverage scopes measured');
+      const scopes = Object.values(stats.states);
+      if (scopes.length && !scopes.some((s) => s.filing_adapters.length))
+        warnings.push('Filing source inventory is unmeasured');
+      if (scopes.length && !scopes.some((s) => s.records?.length))
+        warnings.push('No record body dates available to check');
+      if (scopes.some((s) => s.reported['conflicts_measured'] !== 1))
+        warnings.push('Conflict checks are incomplete');
       lines.push('', 'Coverage edition · ' + stats.version, '', ...coverageTable(stats));
     } else warnings.push('Coverage edition is missing or inconsistent');
   } else warnings.push('Office coverage is unmeasured');

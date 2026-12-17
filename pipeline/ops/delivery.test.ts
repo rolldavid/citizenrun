@@ -36,6 +36,10 @@ describe('daily data delivery', () => {
     expect(report.warnings).toContain('full bundle lacks a matching worker receipt');
     expect(report.warnings).toContain('money publication missing or invalid');
     expect(report.warnings).toContain('Full publication is over 48 hours old');
+    expect(report.warnings).toContain('Filing source inventory is unmeasured');
+    expect(report.warnings).toContain('No record body dates available to check');
+    expect(report.warnings).toContain('Conflict checks are incomplete');
+    expect(report.markdown).toContain('Oldest record date');
     expect(report.markdown).toContain('| TN |');
     expect(report.markdown).toContain('votes_state');
     expect(report.markdown).not.toContain('active filings 0');

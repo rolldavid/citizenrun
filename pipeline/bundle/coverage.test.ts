@@ -20,6 +20,7 @@ import {
   CoverageStatsSchema,
   PRECINCT_OFFICES,
   VTD_COUNTERS,
+  bundleWindows,
   coverageStats,
   crawlCoverage,
 } from './coverage.ts';
@@ -41,6 +42,32 @@ import {
 
 const NOW = new Date('2026-11-26T12:00:00.000Z');
 const VERSION = '20261126T120000Z-full';
+
+it('computes open windows only from the published state, office and election', async () => {
+  const local = election('local', '2027-03-10');
+  const statewide = election('wide', '2027-03-10');
+  const current = { opens_on: '2026-11-10', closes_on: '2026-11-26' };
+  const rows = {
+    offices: [office('local', { jurisdiction_key: 'census:990001' }), office('wide')],
+    elections: [local, statewide],
+    filing_tracks: [
+      track(local.source_key, current),
+      track('missing', current),
+      track(statewide.source_key, { ...current, closes_on: '2026-11-12' }),
+    ],
+  };
+  const open = await bundleWindows(
+    [
+      { state: 'ZZ', rows },
+      { state: 'US', rows },
+    ],
+    NOW,
+  );
+  expect([...open.jurisdictions]).toEqual(['census:990001']);
+  expect([...open.states]).toEqual([]);
+  rows.filing_tracks.push(track(statewide.source_key, current));
+  expect([...(await bundleWindows([{ state: 'ZZ', rows }], NOW)).states]).toEqual(['ZZ']);
+});
 
 /** A ZZ state with hand-countable rows. */
 function zz(): StateInputs {

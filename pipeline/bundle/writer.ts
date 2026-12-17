@@ -89,7 +89,14 @@ import {
   updateSlugRegistries,
 } from './checks.ts';
 import type { CheckResult, ManifestCheck } from './checks.ts';
-import { CoverageStatsSchema, coverageStats } from './coverage.ts';
+import {
+  CoverageStatsSchema,
+  coverageStats,
+  bundleWindows,
+  loadFilingCoverageInputs,
+  conflictCounts,
+  recordsAsOf,
+} from './coverage.ts';
 import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
@@ -981,7 +988,34 @@ export async function runBundle(
         newest_source: info.newestRetrievedOn,
       });
     }
+    // These diagnostics are independent. An unavailable report must neither block
+    // publication nor turn a missing measurement into a confirmed zero.
+    const scopes = states.map((s) => s.state);
+    const diagnostic = async <T>(name: string, read: () => Promise<T>) => {
+      try {
+        return await read();
+      } catch {
+        ctx.log.warn('coverage.input_unavailable', { name });
+        return undefined;
+      }
+    };
+    const [filingCoverage, records, conflicts] = await Promise.all([
+      withFilings
+        ? diagnostic('filings', async () =>
+            loadFilingCoverageInputs(
+              ctx,
+              deps.filingAdapters ?? FILING_ADAPTERS,
+              await bundleWindows(states, ctx.now),
+            ),
+          )
+        : undefined,
+      diagnostic('records', () => recordsAsOf(ctx, scopes)),
+      diagnostic('conflicts', () => conflictCounts(ctx, scopes)),
+    ]);
     const coverage = coverageStats({
+      ...(filingCoverage ? { filingCoverage } : {}),
+      ...(records ? { records } : {}),
+      ...(conflicts ? { conflicts } : {}),
       version: fullVersion,
       now: ctx.now,
       today: ctx.today,

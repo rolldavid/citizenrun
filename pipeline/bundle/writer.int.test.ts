@@ -1583,6 +1583,16 @@ describe('the bundle writer at revision 3', () => {
     ]);
     expect(rows.every((row) => row.office_hint === SHERIFF)).toBe(true);
     expect(manifest.files.find((file) => file.name === 'filings')?.rows).toBe(2);
+    const coverage = CoverageStatsSchema.parse(await json(bucket, bucketKeys.coverage(R3)));
+    const state = coverage.states['ZZ'];
+    expect(state?.filing_adapters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'zz-alpha', list: 'adapter', last_full_at: FILED_2 }),
+        expect.objectContaining({ id: 'zz-beta', list: 'adapter' }),
+      ]),
+    );
+    expect(state?.records).toEqual([]);
+    expect(state?.reported['conflicts_measured']).toBe(1);
   });
 
   it('a source whose newest run failed is carried with its last full rows', async () => {
