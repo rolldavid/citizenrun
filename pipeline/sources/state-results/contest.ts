@@ -2,6 +2,7 @@
 // serve PIPE-results-state) or, for a source with none, through the contest inventory's resolver
 // (PIPE-contest-inventory), and its election from the state's stage outputs or, when the date has
 // none, from what the source says.
+import { novemberElectionDay } from '@citizenrun/rules';
 import { assertNever } from '@citizenrun/shared';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import { resolveOffice as resolveLa } from '../../filings/adapters/la-sos/contest-map.ts';
@@ -27,8 +28,10 @@ import { resolveOffice as resolveAr } from './contest-maps/ar.ts';
 import { resolveOffice as resolveCo } from './contest-maps/co.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
+import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
 import { resolveOffice as resolveMd } from './contest-maps/md.ts';
 import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
+import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
 import type { ContestTally, ResultsState, StateResultsSource } from './types.ts';
 
@@ -48,6 +51,16 @@ export type InventoryResolveContext = {
 
 /** The source fields the dispatch reads; a source without `resolver` uses its state's filing map. */
 export type ResultContestSource = Pick<StateResultsSource, 'id' | 'resolver' | 'severalPerDate'>;
+
+const MARYLAND_BALLOTS = new Map<
+  StateResultsSource['id'],
+  { kind: ElectionKind; party: string | null }
+>([
+  ['md-sbe-results', { kind: 'general', party: null }],
+  ['md-sbe-results-dem', { kind: 'primary', party: 'democratic' }],
+  ['md-sbe-results-rep', { kind: 'primary', party: 'republican' }],
+  ['md-sbe-results-np', { kind: 'primary', party: null }],
+]);
 
 const CONTEST_MAPS: Readonly<
   Partial<Record<ResultsState, (row: AllowedFilingRow, parse: ParseContext) => string | null>>
@@ -229,6 +242,15 @@ function officeOf(
   source: ResultContestSource | undefined,
   inventory: InventoryResolveContext | null,
 ): string | null {
+  // A sole reporting county is not the jurisdiction of a legislative district.
+  // These two state files have their own district and seat grammar.
+  if (source?.id === 'mi-sos-results' || source?.id === 'ok-sos-results') {
+    if (source.severalPerDate === true || parse.state !== state) return null;
+    const row = contestRow(state, tally, electionDate, sourceUrl);
+    if (state === 'MI' && source.id === 'mi-sos-results') return resolveMi(row, parse);
+    if (state === 'OK' && source.id === 'ok-sos-results') return resolveOk(row, parse);
+    return null;
+  }
   const resolver = source?.resolver ?? 'filing_map';
   switch (resolver) {
     case 'filing_map': {
@@ -293,6 +315,36 @@ export function resolveResultContest(
   const elections = parse.elections.filter(
     (election) => election.officeSlug === officeSlug && election.date === electionDate,
   );
+  if (source?.id === 'mi-sos-results' || source?.id === 'ok-sos-results') {
+    const year = Number(electionDate.slice(0, 4));
+    if (
+      party !== null ||
+      !/^20\d{2}-11-\d{2}$/u.test(electionDate) ||
+      year % 2 !== 0 ||
+      electionDate !== novemberElectionDay(year)
+    )
+      return null;
+    // An unexpired seat on the same ballot needs independent special-election evidence.
+    const partial = /\b(?:unexpired|partial) term\b/iu.test(tally.contestName);
+    const kind = partial ? 'special' : 'general';
+    const compatible = elections.filter((e) => e.kind === kind && e.party === null);
+    if ((partial || elections.length > 0) && compatible.length !== 1) return null;
+    return { officeSlug, kind, party: null, electionKey: compatible[0]?.key ?? null };
+  }
+  // Maryland publishes the general election and each primary ballot as separate
+  // exports. Older returns predate the calendar window. The ballot still identifies
+  // the contest kind, but must never inherit a different party's election key.
+  if (state === 'MD' && source !== undefined) {
+    const ballot = MARYLAND_BALLOTS.get(source.id);
+    if (ballot !== undefined) {
+      if (party !== ballot.party) return null;
+      const compatible = elections.filter(
+        (e) => e.kind === ballot.kind && e.party === ballot.party,
+      );
+      if (elections.length > 0 && compatible.length !== 1) return null;
+      return { officeSlug, ...ballot, electionKey: compatible[0]?.key ?? null };
+    }
+  }
   const [only] = elections;
   const chosen =
     elections.length === 1 ? only : elections.find((election) => election.party === party);
