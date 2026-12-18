@@ -12,12 +12,19 @@ import type { BundleFileName } from '@citizenrun/shared';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage/report/reader.ts';
+import { reachReport } from './office-reach.ts';
 import { PrioritySchema, priorityKey } from './office-priority.ts';
 
 const placeSchema = z.object({
   source_key: SourceKeySchema,
+  kind: z.string(),
+  census_id: z
+    .string()
+    .regex(/^\d{6}$/)
+    .nullable(),
   state: z.string().regex(/^[A-Z]{2}$/),
 });
 const officeSchema = z.object({
@@ -126,11 +133,11 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
       if (count !== file.rows) throw new Error('Office scan input count changed');
     }
   }
-  const places = new Map<string, string>(),
+  const places = new Map<string, z.infer<typeof placeSchema>>(),
     offices = new Map<string, Office>();
   for await (const row of rows('jurisdictions', placeSchema)) {
     if (places.has(row.source_key)) throw new Error('Duplicate jurisdiction');
-    places.set(row.source_key, row.state);
+    places.set(row.source_key, row);
   }
   for await (const o of rows('offices', officeSchema)) {
     if (!places.has(o.jurisdiction_key) || offices.has(o.slug))
@@ -204,7 +211,7 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
   const states = new Map<string, Counts>(),
     gaps = new Map<string, Map<string, Gap>>();
   for (const [slug, o] of offices) {
-    const state = places.get(o.unit);
+    const state = places.get(o.unit)?.state;
     if (!state) throw new Error('Unresolved jurisdiction');
     const c = states.get(state) ?? totals();
     states.set(state, c);
@@ -239,11 +246,12 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
   }
   if ((await manifestDigestNow(bucket, pin.key)) !== pin.sha256)
     throw new Error('Office scan edition changed');
-  return { version, asOf: today, states, gaps };
+  return { version, asOf: today, states, gaps, places };
 }
 
-export async function publishPriorities(bucket: DataBucket, version: string, day: string) {
-  const { states, gaps } = await scanOffices(bucket, version, day);
+export async function publishPriorities(ctx: RunContext, version: string, day: string) {
+  const { bucket } = ctx;
+  const { states, gaps, places } = await scanOffices(bucket, version, day);
   const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
   if (pointer?.version !== version) throw new Error('Publication changed while scanning');
   const lines = [
@@ -276,5 +284,6 @@ export async function publishPriorities(bucket: DataBucket, version: string, day
   const federal = states.get('US');
   if (federal) lines.push('| ' + ['US', ...Object.values(federal), 0].join(' | ') + ' |');
   if (missing.length) lines.push('', 'No inventory measured for ' + missing.join(', ') + '.');
+  lines.push('', await reachReport(ctx, gaps, places));
   return { markdown: lines.join('\n') + '\n', missing };
 }

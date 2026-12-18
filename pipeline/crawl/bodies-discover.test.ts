@@ -656,6 +656,45 @@ describe('the stage', () => {
     ]);
   });
 
+  it('tries a newly available source after an empty discovery, but honors cached refusals', async () => {
+    const unit: BodyUnitRow = {
+      unit_key: 'census:000101',
+      kind: 'county',
+      outcome: 'no_site',
+      platform: null,
+      tried: [],
+      read_on: '2026-12-01',
+    };
+    const check = async (before: BodyUnitRow, available: boolean) => {
+      const { ctx, urls } = harness(COUNTY_SITE, NOW);
+      const result = await discoverBodies(
+        ctx,
+        'ZZ',
+        unitsOf([available ? COUNTY : { ...COUNTY, website: null }]),
+        {
+          registers: REGISTERS,
+          previous: { bodies: [], units: [before] },
+          budgetMinutes: null,
+          unitsInFlight: 1,
+          refreshDays: 30,
+          clock: () => NOW.getTime(),
+        },
+      );
+      return { urls: urls(), count: result.bodies.length };
+    };
+    expect((await check(unit, true)).count).toBe(1);
+    expect((await check(unit, false)).urls).toEqual([]);
+    expect((await check({ ...unit, outcome: 'terms_held' }, true)).urls).toEqual([]);
+    expect(
+      (
+        await check(
+          { ...unit, tried: [{ found_via: 'unit_website', url: C + '/', result: 'excluded' }] },
+          true,
+        )
+      ).urls,
+    ).toEqual([]);
+  });
+
   it('keeps a recent result without a request, leaves a verified unit alone, and stops at the budget', async () => {
     const previousBody: GoverningBodyRow = {
       unit_key: 'census:000101',

@@ -1211,6 +1211,9 @@ export async function discoverBodies(
       before.outcome !== 'deferred' &&
       before.outcome !== 'not_reached' &&
       before.outcome !== 'registry' &&
+      // The last pass had no address to check. Run the normal source and terms checks as
+      // soon as a candidate arrives. Keep every actual attempt on its usual refresh cycle.
+      !(before.outcome === 'no_site' && before.tried.length === 0 && unit.candidates.length > 0) &&
       ageDays(ctx.today, before.read_on) <= opts.refreshDays;
     if (lasting) {
       keep(unit, 'not_reached');

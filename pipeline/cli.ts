@@ -3207,7 +3207,7 @@ const opsSnapshotCommand: Command = {
       const coverage = result.snapshot.coverage;
       if (coverage) {
         try {
-          const priorities = await publishPriorities(ctx.bucket, coverage.version, ctx.today);
+          const priorities = await publishPriorities(ctx, coverage.version, ctx.today);
           appendFileSync(summaryPath, '\n' + priorities.markdown);
           if (priorities.missing.length)
             console.log('::warning title=Office inventory::Missing state inventory');

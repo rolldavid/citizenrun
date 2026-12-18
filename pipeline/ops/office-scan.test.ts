@@ -1,6 +1,7 @@
 import { BundlePointerSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
+import { fixtureContext } from '../owner-saves/__fixtures__/zz-fixtures.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   BEFORE_AS_OF,
@@ -34,7 +35,7 @@ async function publish(bucket: Awaited<ReturnType<typeof bundle>>) {
     },
     BundlePointerSchema,
   );
-  return publishPriorities(bucket, version, day);
+  return publishPriorities(fixtureContext(bucket), version, day);
 }
 
 describe('scheduled office evidence', () => {
@@ -58,7 +59,9 @@ describe('scheduled office evidence', () => {
   });
   it('rejects changed or missing files and superseded publications before writing priorities', async () => {
     const bucket = await bundle();
-    await expect(publishPriorities(bucket, version, day)).rejects.toThrow(/Publication changed/);
+    await expect(publishPriorities(fixtureContext(bucket), version, day)).rejects.toThrow(
+      /Publication changed/,
+    );
     await bucket.delete([bucketKeys.bundleFile(version, 'elections.ndjson.gz')]);
     await expect(publish(bucket)).rejects.toThrow(/file_missing/);
     expect(await bucket.head(priorityKey('KY'))).toBeNull();
