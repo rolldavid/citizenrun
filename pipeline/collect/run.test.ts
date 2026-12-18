@@ -125,11 +125,16 @@ describe('the collect run', () => {
     ]);
     expect(result.counts).toMatchObject({ collect_challenge: 1, collect_saved: 1 });
     expect(runCounts()).toMatchObject({ collect_challenge: 1, collect_saved: 1, collect_error: 0 });
+    expect(made.events('collect.source_start')).toEqual([
+      expect.objectContaining({ source: 'zz-a', action: 'recipe', remaining: 1 }),
+      expect.objectContaining({ source: 'zz-b', action: 'recipe', remaining: 0 }),
+    ]);
     expect(made.events('collect.source')).toEqual([
       expect.objectContaining({
         source: 'zz-a',
         action: 'recipe',
         result: 'challenge',
+        durationMs: expect.any(Number),
         host: 'zz-a.example.test',
         marker: 'incapsula',
       }),
@@ -153,6 +158,7 @@ describe('the collect run', () => {
       { result: 'error', reason: 'exception' },
       { result: 'not_enabled', reason: 'flag_off' },
     ]);
+    expect(made.events('collect.source')[0]).toMatchObject({ durationMs: expect.any(Number) });
     // The error's message can hold a URL: no line carries it.
     expect(made.lines.some((line) => line.raw.includes('secret-path'))).toBe(false);
   });
@@ -345,6 +351,10 @@ describe('the collect run', () => {
       ['zz-local', { result: 'disallowed', reason: 'local_only' }],
       ['zz-missing', { result: 'error', reason: 'unknown_recipe' }],
     ]);
+    expect(made.events('collect.source_start')).toEqual([
+      expect.objectContaining({ source: 'zz-missing', remaining: 0 }),
+    ]);
+    expect(made.events('collect.source')[0]).toMatchObject({ source: 'zz-local', durationMs: 0 });
     expect(made.fetcher.requests).toEqual([]);
   });
 

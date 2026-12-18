@@ -76,7 +76,7 @@ import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/see
 import type { FilingAdapter } from './filings/types.ts';
 import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './forms/collect.ts';
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
-import { EnvError, loadEnv, nycLegistarToken } from './env.ts';
+import { CORPUS_LAW_MONTHLY_CAP_DEFAULT, EnvError, loadEnv, nycLegistarToken } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
 import { forecastReport, runForecast } from './extract/forecast.ts';
@@ -314,6 +314,7 @@ import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { deliverySummary } from './ops/delivery.ts';
+import { corpusUnavailable } from './lib/fetch/recipes/corpus-ledger.ts';
 import { orderFor } from './ops/collection/work-order.ts';
 import { publishPriorities } from './ops/office-scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
@@ -3010,7 +3011,21 @@ function localBodiesCommand(module: StageModule): Command {
           wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
         const ordered =
           wanted === null || wanted === 'all' ? await orderFor(ctx, 'local', states) : states;
-        writeFileSync(planOut, `${JSON.stringify({ states: ordered })}\n`);
+        // No key in the planner. A missing or unreadable hint keeps normal scheduling.
+        let paused = false;
+        try {
+          paused = await corpusUnavailable(
+            ctx.bucket,
+            ctx.now,
+            ctx.env.CORPUS_LAW_MONTHLY_CAP ?? CORPUS_LAW_MONTHLY_CAP_DEFAULT,
+          );
+        } catch {
+          ctx.log.warn('local.pause_read_failed', {});
+        }
+        writeFileSync(
+          planOut,
+          `${JSON.stringify({ states: ordered, ...(paused ? { corpusPaused: true } : {}) })}\n`,
+        );
         return 0;
       }
       presetLocalBudget(ctx, legistarBudget(args) ?? LOCAL_REQUEST_BUDGET);

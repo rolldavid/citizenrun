@@ -462,6 +462,7 @@ export const bucketKeys = Object.freeze({
     `fixtures-capture/${runId(run)}/${sha(sha256)}.${ext(extension)}`,
   /** The Corpus Law calls of one month (D-1005). */
   corpusLawLedger: (m: string) => `pipeline-state/corpus-law/${month(m)}.json`,
+  corpusLawPause: (m: string) => `pipeline-state/corpus-law/paused/${month(m)}.json`,
   /** The coverage difference between two bundle versions. */
   coverageDiff: (before: string, after: string) =>
     `reports/coverage-diff/${check(before, VERSION, 'bundle version')}..${check(after, VERSION, 'bundle version')}.json`,

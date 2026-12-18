@@ -16,7 +16,12 @@ import {
   parseEventStream,
   statedInstant,
 } from './corpus-law.ts';
-import { CorpusLawLedgerSchema, readCorpusLawLedger } from './corpus-ledger.ts';
+import {
+  CorpusLawLedgerSchema,
+  readCorpusLawLedger,
+  corpusUnavailable,
+  noteCorpusExhaustion,
+} from './corpus-ledger.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__');
 const INIT = JSON.parse(
@@ -209,9 +214,35 @@ describe('the Corpus Law client', () => {
         _meta: { 'us.corpuslaw/refusal': { code: -32002, reason: 'quota_exhausted' } },
       },
     };
-    const { corpus, clock } = client([asJson(quota)]);
+    const { corpus, clock, bucket } = client([asJson(quota)]);
     expect(await corpus.getNode(NODE_ID)).toEqual({ kind: 'stopped', reason: 'quota_exhausted' });
     expect(clock.sleeps).toEqual([]);
+    expect(await corpusUnavailable(bucket, new Date(NOW), 900)).toBe(true);
+    const second = client([], { bucket });
+    expect(await second.corpus.getNode(NODE_ID)).toEqual({
+      kind: 'stopped',
+      reason: 'quota_exhausted',
+    });
+    expect(second.sent).toHaveLength(0);
+    expect((await readCorpusLawLedger(bucket, '2026-12'))?.calls).toBe(1);
+    expect(await corpusUnavailable(bucket, new Date('2026-12-10T20:00:00Z'), 900)).toBe(false);
+    expect(await corpusUnavailable(bucket, new Date('2026-12-10T20:00:00Z'), 1)).toBe(true);
+    await noteCorpusExhaustion(bucket, new Date('2026-12-31T22:00:00Z'));
+    expect(await corpusUnavailable(bucket, new Date('2027-01-01T00:00:00Z'), 900)).toBe(false);
+  });
+
+  it('an unreadable pause hint never bypasses the billing ledger', async () => {
+    const bucket = createMemoryBucket();
+    await bucket.putBytes(
+      bucketKeys.corpusLawPause('2026-12'),
+      Buffer.from('{}'),
+      'application/json',
+    );
+    const { corpus, lines } = client([asJson(NODE)], { bucket, cap: 1 });
+    expect((await corpus.getNode(NODE_ID)).kind).toBe('ok');
+    expect(lines.map((line) => line.parsed.event)).toContain('corpus_law.pause_read_failed');
+    expect((await corpus.getNode(NODE_ID)).kind).toBe('cap');
+    expect((await readCorpusLawLedger(bucket, '2026-12'))?.calls).toBe(1);
   });
 
   it('the 901st call of the month is refused at the default cap', async () => {

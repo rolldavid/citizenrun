@@ -9,6 +9,11 @@ on:
         description: State codes separated by commas, or all
         type: string
         default: all
+      reuse_charters:
+        description: Reuse stored charter evidence and refresh up to four states together
+        type: choice
+        options: ['false', 'true']
+        default: 'false'
 
 permissions:
   contents: read
@@ -26,6 +31,8 @@ concurrency:
 # else coordinates it across runners: while the key is set the states run one at a time, and the
 # Sunday schedule, the day of pipeline-crawl's weekly collect run (whose Corpus Law shard writes
 # the same ledger), runs without the key, four at a time, leaving the charters due to Monday.
+# A dispatch can also reuse charter records. If the provider reported an exhausted
+# quota or our monthly ledger is full, the same four-way path runs automatically.
 # Logs print counts only, and no job uploads an artifact (D-116).
 jobs:
   plan:
@@ -55,6 +62,7 @@ jobs:
         env:
           STATES: ${{ inputs.states || 'all' }}
           EVENT: ${{ github.event_name }}
+          REUSE_CHARTERS: ${{ inputs.reuse_charters || 'false' }}
           CORPUS_KEY_SET: ${{ secrets.CORPUS_KEY != '' }}
         run: |
           pnpm run pipeline local-bodies --state "$STATES" --plan-out "$RUNNER_TEMP/local-plan.json"
@@ -63,6 +71,7 @@ jobs:
           corpus=false
           if [ "$CORPUS_KEY_SET" = "true" ]; then corpus=true; fi
           if [ "$EVENT" = "schedule" ] && [ "$(date -u +%u)" = "7" ]; then corpus=false; fi
+          if [ "${REUSE_CHARTERS:-false}" = "true" ] || jq -e '.corpusPaused == true' "$RUNNER_TEMP/local-plan.json" >/dev/null; then corpus=false; fi
           if [ "$corpus" = "true" ]; then parallel=1; else parallel=4; fi
           echo "corpus=$corpus" >> "$GITHUB_OUTPUT"
           echo "parallel=$parallel" >> "$GITHUB_OUTPUT"

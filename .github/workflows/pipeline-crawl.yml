@@ -16,6 +16,10 @@ on:
         description: State codes separated by commas, or all
         type: string
         default: all
+      crawl_minutes:
+        description: Crawl budget per state in minutes (crawl only, 1-330)
+        type: string
+        default: '330'
       hosts:
         description: browser-probe hosts separated by commas; empty probes the register's hosts
         type: string
@@ -27,9 +31,11 @@ permissions:
 # A dispatch of crawl or bodies for named states runs in a group of its own state list, beside other
 # lists; the schedules, a dispatch for all states and every other command share the workflow's group.
 # Each crawl and bodies job also holds its state's group, so no two runs read one state's sites at once.
+# Keep pending schedules and dispatches when a long run holds the workflow or state group.
 concurrency:
   group: ${{ (github.event_name == 'workflow_dispatch' && (inputs.command == 'crawl' || inputs.command == 'bodies') && inputs.states != 'all' && inputs.states != '') && format('pipeline-crawl-{0}', inputs.states) || 'pipeline-crawl' }}
   cancel-in-progress: false
+  queue: max
 
 # Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
 # Logs print counts only, and no job uploads an artifact (D-116).
@@ -54,13 +60,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       # The schedule crawls the states due today; a dispatch crawls the states it names, whatever
-      # the weekday. The input reaches the script only through env.
+      # the weekday. The CLI checks the dispatch budget before starting any browser jobs.
       - id: plan
         env:
           EVENT: ${{ github.event_name }}
+          CRAWL_MINUTES: ${{ inputs.crawl_minutes || '330' }}
           STATES: ${{ inputs.states || 'all' }}
         run: |
-          if [ "$EVENT" = "schedule" ]; then pnpm run pipeline crawl --state all --due --plan-out "$RUNNER_TEMP/plan.json"; else pnpm run pipeline crawl --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"; fi
+          if [ "$EVENT" = "schedule" ]; then pnpm run pipeline crawl --state all --due --plan-out "$RUNNER_TEMP/plan.json"; else pnpm run pipeline crawl --state "$STATES" --budget-minutes "$CRAWL_MINUTES" --plan-out "$RUNNER_TEMP/plan.json"; fi
           echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
 
   crawl:
@@ -82,6 +89,7 @@ jobs:
     concurrency:
       group: pipeline-crawl-state-${{ matrix.state }}
       cancel-in-progress: false
+      queue: max
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -96,7 +104,8 @@ jobs:
       - uses: ./.github/actions/setup
       - env:
           STATE: ${{ matrix.state }}
-        run: pnpm run pipeline crawl --state "$STATE"
+          CRAWL_MINUTES: ${{ inputs.crawl_minutes || '330' }}
+        run: pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES"
       - name: Forms change guard
         run: pnpm run pipeline forms --state "$STATE" --weekly
         env:
@@ -273,6 +282,7 @@ jobs:
     concurrency:
       group: pipeline-crawl-state-${{ matrix.state }}
       cancel-in-progress: false
+      queue: max
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}

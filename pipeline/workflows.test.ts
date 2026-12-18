@@ -1031,7 +1031,7 @@ function stage6Jobs(): [string, Job][] {
  * Runs the crawl plan step's script in bash as the runner would, with `pnpm` and `jq` replaced by
  * stubs: the `pnpm` stub records its arguments and writes a plan file to its `--plan-out` path.
  */
-function runPlanScript(event: string, states: string) {
+function runPlanScript(event: string, states: string, minutes = '330') {
   const dir = mkdtempSync(join(tmpdir(), 'crawl-plan-'));
   const bin = join(dir, 'bin');
   mkdirSync(bin);
@@ -1059,6 +1059,7 @@ function runPlanScript(event: string, states: string) {
     env: {
       PATH: `${bin}:/usr/bin:/bin`,
       EVENT: event,
+      CRAWL_MINUTES: minutes,
       STATES: states,
       RUNNER_TEMP: dir,
       GITHUB_OUTPUT: output,
@@ -1100,6 +1101,7 @@ describe('the stage 6 workflows', () => {
         default: 'crawl',
       },
       states,
+      crawl_minutes: { description: expect.any(String), type: 'string', default: '330' },
       hosts: { description: expect.any(String), type: 'string', default: '' },
     });
     expect(collect.on.workflow_dispatch.inputs).toEqual({ states });
@@ -1158,7 +1160,7 @@ describe('the stage 6 workflows', () => {
     // An hourly collect ends before the next one starts.
     expect(job(collect, 'ai-collect')['timeout-minutes']).toBe(50);
     expect(runs(crawl, 'crawl')).toEqual([
-      'pnpm run pipeline crawl --state "$STATE"',
+      'pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES"',
       'pnpm run pipeline forms --state "$STATE" --weekly',
     ]);
     expect(runs(submit, 'ai-submit')).toEqual([
@@ -1259,13 +1261,18 @@ describe('the stage 6 workflows', () => {
       group:
         "${{ (github.event_name == 'workflow_dispatch' && (inputs.command == 'crawl' || inputs.command == 'bodies') && inputs.states != 'all' && inputs.states != '') && format('pipeline-crawl-{0}', inputs.states) || 'pipeline-crawl' }}",
       'cancel-in-progress': false,
+      queue: 'max',
     });
     // The crawl writes no AI queue or ledger object, so it runs beside the AI jobs. Its crawl and
     // bodies jobs hold their state's group, so no two runs read one state's sites at once.
     for (const [id, entry] of Object.entries(crawl.jobs)) {
       expect(entry.concurrency, id).toEqual(
         id === 'crawl' || id === 'bodies'
-          ? { group: 'pipeline-crawl-state-${{ matrix.state }}', 'cancel-in-progress': false }
+          ? {
+              group: 'pipeline-crawl-state-${{ matrix.state }}',
+              'cancel-in-progress': false,
+              queue: 'max',
+            }
           : undefined,
       );
     }
@@ -1324,7 +1331,10 @@ describe('the stage 6 workflows', () => {
         expect(entry.strategy).toBeUndefined();
       }
     }
-    expect(job(crawl, 'crawl').steps[2]?.env).toEqual({ STATE: '${{ matrix.state }}' });
+    expect(job(crawl, 'crawl').steps[2]?.env).toEqual({
+      STATE: '${{ matrix.state }}',
+      CRAWL_MINUTES: "${{ inputs.crawl_minutes || '330' }}",
+    });
   });
 
   it('the scheduled plan asks for the due states; a dispatch passes its states through env', () => {
@@ -1332,6 +1342,7 @@ describe('the stage 6 workflows', () => {
     expect(plan.outputs).toEqual({ states: '${{ steps.plan.outputs.states }}' });
     expect(plan.steps[2]?.env).toEqual({
       EVENT: '${{ github.event_name }}',
+      CRAWL_MINUTES: "${{ inputs.crawl_minutes || '330' }}",
       STATES: "${{ inputs.states || 'all' }}",
     });
 
@@ -1349,13 +1360,15 @@ describe('the stage 6 workflows', () => {
     expect(scheduled.output).toBe('states=["ZZ"]\n');
 
     // A dispatch crawls the states it names, whatever the weekday: no --due.
-    const dispatched = runPlanScript('workflow_dispatch', 'NC,WA');
+    const dispatched = runPlanScript('workflow_dispatch', 'NC,WA', '30');
     expect(dispatched.args).toEqual([
       'run',
       'pipeline',
       'crawl',
       '--state',
       'NC,WA',
+      '--budget-minutes',
+      '30',
       '--plan-out',
       join(dispatched.dir, 'plan.json'),
     ]);
@@ -1363,8 +1376,9 @@ describe('the stage 6 workflows', () => {
 
     // An input that carries shell syntax stays one argument and runs nothing.
     const hostile = 'NC"; touch "$RUNNER_TEMP/ran';
-    const injected = runPlanScript('workflow_dispatch', hostile);
+    const injected = runPlanScript('workflow_dispatch', hostile, hostile);
     expect(injected.args[4]).toBe(hostile);
+    expect(injected.args[6]).toBe(hostile);
     expect(existsSync(join(injected.dir, 'ran'))).toBe(false);
   });
 
@@ -4150,6 +4164,12 @@ describe('pipeline-local.yml', () => {
     expect(Object.keys(local.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
     expect(local.on.schedule.map((entry) => entry.cron)).toEqual(['17 3 * * *']);
     expect(local.on.workflow_dispatch.inputs).toEqual({
+      reuse_charters: {
+        description: expect.any(String),
+        type: 'choice',
+        options: ['false', 'true'],
+        default: 'false',
+      },
       states: { description: expect.any(String), type: 'string', default: 'all' },
     });
     expect(local.permissions).toEqual({ contents: 'read' });
@@ -4222,6 +4242,7 @@ describe('pipeline-local.yml', () => {
     expect(step?.env).toEqual({
       STATES: "${{ inputs.states || 'all' }}",
       EVENT: '${{ github.event_name }}',
+      REUSE_CHARTERS: "${{ inputs.reuse_charters || 'false' }}",
       CORPUS_KEY_SET: "${{ secrets.CORPUS_KEY != '' }}",
     });
     const script = step?.run ?? '';
@@ -4278,6 +4299,26 @@ describe('pipeline-local.yml', () => {
     expect(plan('schedule', 'true', '7')).toBe('corpus=false parallel=4');
     expect(plan('schedule', 'false', '3')).toBe('corpus=false parallel=4');
     expect(plan('workflow_dispatch', '', '1')).toBe('corpus=false parallel=4');
+  });
+
+  it('uses four workers without a shared key for explicit replay or a confirmed quota pause', () => {
+    const script = job(local, 'plan').steps[2]?.run ?? '';
+    for (const [reuse, paused] of [
+      ['true', false],
+      ['false', true],
+    ] as const) {
+      const { output } = runStatesPlanScript(
+        script,
+        {
+          STATES: 'FL,NC',
+          EVENT: 'workflow_dispatch',
+          CORPUS_KEY_SET: 'true',
+          REUSE_CHARTERS: reuse,
+        },
+        JSON.stringify({ states: ['FL', 'NC'], corpusPaused: paused }),
+      );
+      expect(output).toContain('budget=350\ncorpus=false\nparallel=4');
+    }
   });
 
   it('the Sunday that the plan keeps keyless is the day pipeline-crawl collects', () => {

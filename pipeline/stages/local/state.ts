@@ -349,11 +349,14 @@ export const DirectoryHolderSchema = z.strictObject({
   quote: Text(4000),
   read_on: IsoDateSchema,
   saved_at: IsoInstantSchema.optional(),
+  as_of: z.iso.date().optional(),
 });
 export type DirectoryHolder = z.infer<typeof DirectoryHolderSchema>;
 
 /** Every directory of the state: its rows, and how each read came out. */
 export const StoredDirectoriesSchema = z.strictObject({
+  // Original successful checks for sources interrupted during this batch. Never reset on retry.
+  retained_checks: z.record(z.string(), IsoInstantSchema).optional(),
   rows: z.array(DirectoryHolderSchema).max(200_000),
   outcomes: z.record(z.string(), z.string().max(40)),
 });
