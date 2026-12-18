@@ -28195,3 +28195,37 @@
   notes: 'County chair roster, including replacements. Keep only the county and name. Omit contacts and disputed listings. The directory gives no election result or term dates.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-courts-circuit-clerks
+  kind: crawl_host
+  name: 'Circuit Court Clerks'
+  publisher: 'Illinois Judicial Branch'
+  url: https://www.illinoiscourts.gov/circuit-court-clerks/
+  terms_url: null
+  terms_read_on: 2026-12-17
+  basis: 'Public statewide directory maintained by the Illinois Judicial Branch. No terms restricting automated access to this directory were found.'
+  licence_spdx: null
+  attribution: 'Illinois Judicial Branch'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: IL
+  notes: 'Read only the county heading and the circuit court clerk name immediately below it. Omit addresses, phone numbers and other contact lines. The county clerk is a separate office.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-democratic-county-chairs
+  kind: crawl_host
+  name: 'County Parties'
+  publisher: 'South Carolina Democratic Party'
+  url: https://scdp.org/our-party/county-parties/
+  terms_url: https://scdp.org/privacy-policy/
+  terms_read_on: 2026-12-17
+  basis: 'The state party publishes its county chair directory. No restriction on collecting these public office facts found in its privacy policy.'
+  licence_spdx: null
+  attribution: 'South Carolina Democratic Party'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: SC
+  notes: 'County chairs only. Check each public heading against its popup. Omit contacts and disputed listings. No election or term dates inferred. Review again before the 2027 cycle.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

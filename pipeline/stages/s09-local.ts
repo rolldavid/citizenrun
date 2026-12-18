@@ -106,6 +106,18 @@ import { CA_ROSTER, readCaliforniaRoster } from '../sources/state-local-rosters/
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
 import { MI_SOS, readMichiganSos } from '../sources/state-local-rosters/mi.ts';
+import {
+  IL_CIRCUIT_CLERKS,
+  readIllinoisCircuitClerks,
+  inIllinoisClerkScope,
+  illinoisClerkOfficeTitle,
+} from '../sources/state-local-rosters/il-clerks.ts';
+import {
+  SC_DEMOCRATIC_CHAIRS,
+  readSouthCarolinaDemocraticChairs,
+  southCarolinaChairUnit,
+  southCarolinaChairOfficeTitle,
+} from '../sources/state-local-rosters/sc-party.ts';
 import { MN_SOS, readMinnesotaSos } from '../sources/state-local-rosters/mn.ts';
 import {
   MO_MANUAL,
@@ -988,6 +1000,16 @@ export type DirectoryPlacement = {
 
 // A county directory includes elected officers who do not sit on its governing board.
 // Require the complete office title on one existing, single-seat office in that county.
+const exactTitles = new Map<string, (unitName: string, role: string) => string | null>([
+  [MO_MANUAL.key, manualOfficeTitle],
+  [TN_COMPTROLLER.key, tennesseeOfficeTitle],
+  [TN_SHERIFFS.key, tennesseeOfficeTitle],
+  [SD_MANUAL.key, southDakotaOfficeTitle],
+  [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
+  [TX_DEMOCRATIC_CHAIRS.key, texasChairOfficeTitle],
+  [SC_DEMOCRATIC_CHAIRS.key, southCarolinaChairOfficeTitle],
+]);
+
 function exactCountySeat(
   target: string | null,
   offices: readonly BodyOffice[],
@@ -1057,8 +1079,10 @@ export function placeDirectoryRows(input: {
   for (const row of input.rows) {
     bump('rows');
     const texas = row.directory === TX_DEMOCRATIC_CHAIRS.key;
-    const unitKey = texas
-      ? texasChairUnit(row, input.units, input.today)
+    const carolina = row.directory === SC_DEMOCRATIC_CHAIRS.key;
+    const partyChair = texas || carolina;
+    const unitKey = partyChair
+      ? (texas ? texasChairUnit : southCarolinaChairUnit)(row, input.units, input.today)
       : directoryUnit(row, input.units);
     if (unitKey === null) {
       bump('unit_unmatched');
@@ -1117,15 +1141,16 @@ export function placeDirectoryRows(input: {
       bump('directory_out_of_scope');
       continue;
     }
-    // A county trustee or a party chair is distinct from a governing board member.
-    const titleFor = texas
-      ? texasChairOfficeTitle
-      : dakota
-        ? southDakotaOfficeTitle
-        : tennessee
-          ? tennesseeOfficeTitle
-          : manualOfficeTitle;
-    const exact = manual || tennessee || dakota || texas;
+    const illinois = row.directory === IL_CIRCUIT_CLERKS.key;
+    if (
+      illinois &&
+      (unit?.state !== 'IL' || unit.kind !== 'county' || !inIllinoisClerkScope(row, input.today))
+    ) {
+      bump('directory_out_of_scope');
+      continue;
+    }
+    const titleFor = exactTitles.get(row.directory);
+    const exact = titleFor !== undefined;
     const role = exact ? null : directoryRole(row);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
@@ -1182,8 +1207,12 @@ export function placeDirectoryRows(input: {
     const placement =
       role === null
         ? exactCountySeat(
-            row.office_title === null ? null : titleFor(row.unit_name, row.office_title),
-            texas ? unitOffices.filter((o) => o.officeTypeId === 'party-committee') : unitOffices,
+            row.office_title === null || !titleFor
+              ? null
+              : titleFor(row.unit_name, row.office_title),
+            partyChair
+              ? unitOffices.filter((o) => o.officeTypeId === 'party-committee')
+              : unitOffices,
             input.records,
           )
         : placeMember({ role, seat: row.seat }, bodyOffices, unitOffices);
@@ -2012,6 +2041,8 @@ async function runRosters(
       (state === 'MO' &&
         inManualPeriod(ctx.today) &&
         stored?.payload.outcomes[MO_MANUAL.key] === undefined) ||
+      (state === 'IL' && stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined) ||
+      (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
       (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
       (state === 'SD' &&
         inSouthDakotaManualPeriod(ctx.today) &&
@@ -2048,7 +2079,7 @@ async function runRosters(
   if (directories.read !== null) {
     // Party jurisdictions belong to expansion. Keep them out of government discovery.
     const directoryUnits =
-      state === 'TX'
+      state === 'TX' || state === 'SC'
         ? [
             ...units,
             ...(
@@ -2287,6 +2318,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
           : readPennsylvaniaOfficials(ctx, { session: browser }),
     ],
   ],
+  IL: [[IL_CIRCUIT_CLERKS.key, readIllinoisCircuitClerks]],
+  SC: [[SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs]],
   SD: [[SD_MANUAL.key, readSouthDakotaManual]],
   TN: [
     [TN_COMPTROLLER.key, readTennesseeComptroller],
