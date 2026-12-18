@@ -160,6 +160,13 @@ import {
   readWashingtonCountyOffices,
   readWashingtonMrsc,
 } from '../sources/state-local-rosters/wa.ts';
+import {
+  WI_CIRCUIT_CLERKS,
+  readWisconsinCircuitClerks,
+  wisconsinCircuitClerkTitle,
+  inWisconsinCircuitPeriod,
+  inWisconsinCircuitScope,
+} from '../sources/state-local-rosters/wi-circuit.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
 import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
@@ -1006,6 +1013,7 @@ const exactTitles = new Map<string, (unitName: string, role: string) => string |
   [TN_COMPTROLLER.key, tennesseeOfficeTitle],
   [TN_SHERIFFS.key, tennesseeOfficeTitle],
   [SD_MANUAL.key, southDakotaOfficeTitle],
+  [WI_CIRCUIT_CLERKS.key, wisconsinCircuitClerkTitle],
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
   [TX_DEMOCRATIC_CHAIRS.key, texasChairOfficeTitle],
   [SC_DEMOCRATIC_CHAIRS.key, southCarolinaChairOfficeTitle],
@@ -1149,6 +1157,13 @@ export function placeDirectoryRows(input: {
     if (
       illinois &&
       (unit?.state !== 'IL' || unit.kind !== 'county' || !inIllinoisClerkScope(row, input.today))
+    ) {
+      bump('directory_out_of_scope');
+      continue;
+    }
+    if (
+      row.directory === WI_CIRCUIT_CLERKS.key &&
+      (unit?.state !== 'WI' || unit.kind !== 'county' || !inWisconsinCircuitScope(row, input.today))
     ) {
       bump('directory_out_of_scope');
       continue;
@@ -2048,6 +2063,9 @@ async function runRosters(
     async (stored) =>
       weekly(stored) ||
       (state === 'MO' && (await missouriManualDue(ctx, stored?.payload.outcomes[MO_MANUAL.key]))) ||
+      (state === 'WI' &&
+        inWisconsinCircuitPeriod(ctx.today) &&
+        stored?.payload.outcomes[WI_CIRCUIT_CLERKS.key] === undefined) ||
       (state === 'IL' && stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined) ||
       (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
       (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
@@ -2341,7 +2359,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
     [WA_MRSC_PROFILES.key, () => Promise.resolve(readWashingtonMrsc())],
   ],
-  WI: [[WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)]],
+  WI: [
+    [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
+    [WI_CIRCUIT_CLERKS.key, readWisconsinCircuitClerks],
+  ],
 };
 
 /** The class of an error, for a log line: its name only, never its message. */

@@ -26345,6 +26345,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: wi-courts-circuit-clerks
+  kind: crawl_host
+  name: 'Circuit court clerk contact information'
+  publisher: 'Wisconsin Court System'
+  url: https://www.wicourts.gov/courts/circuit/clerkcontact.htm
+  terms_url: https://www.wicourts.gov/disclaimer.htm
+  terms_read_on: 2026-12-18
+  basis: 'The court publishes county circuit clerks as public information. Its disclaimer covers accuracy and liability. Read only the office and holder, with a link to the court.'
+  licence_spdx: null
+  attribution: 'Wisconsin Court System'
+  robots_checked_on: 2026-12-18
+  ci_status: unknown
+  state: WI
+  notes: 'County and clerk columns checked against https://www.wicourts.gov/contact/docs/clerks.pdf dated November 16, 2026. Omit contact details and unresolved discrepancies. Stop before new terms on January 4, 2027.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wi-wec-clerks
   kind: crawl_host
   name: 'Directory of Wisconsin Clerks'
