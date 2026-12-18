@@ -116,3 +116,52 @@ describe('Ohio public central committee report', () => {
       expect(parseCommittee(page(card.replace(from, to)), day).rows).toEqual([]);
   });
 });
+
+describe('county-specific committee headings', () => {
+  const headings = [
+    ['39009', 'EXAMPLE A DEM CENTRAL COMM', 'EXAMPLE A REP CENTRAL COMM'],
+    ['39029', 'DEM CENT COMM EXAMPLE A', 'REP CENT COMM EXAMPLE A'],
+    ['39077', 'CENTRAL COMMITTEE DEM - EXAMPLE A', 'CENTRAL COMMITTEE REP - EXAMPLE A'],
+    ['39083', 'EXAMPLE A DEM CENTRAL COMM.', 'EXAMPLE A REP CENTRAL COMM'],
+    [
+      '39109',
+      'DEM MEMBER OF COUNTY CENTRAL COMMITTEE EXAMPLE A',
+      'REP MEMBER OF COUNTY CENTRAL COMMITTEE EXAMPLE A',
+    ],
+    ['39145', 'DEM CC EXAMPLE A', 'REP CC EXAMPLE A'],
+  ] as const;
+  for (const [fips, dem, rep] of headings) {
+    it('requires an explicit matching party, single seat and original proof in ' + fips, () => {
+      const d = card.replace(title, dem);
+      const r = card
+        .replace(title, rep)
+        .replace('(D)', '(R)')
+        .replace('Alex Example', 'Jamie Sample');
+      const got = parseCommittee(page(d + r), day, fips);
+      expect(got.rows).toMatchObject([
+        { party: 'democratic', precinct: 'EXAMPLE A', quote: expect.stringContaining(dem) },
+        { party: 'republican', precinct: 'EXAMPLE A', quote: expect.stringContaining(rep) },
+      ]);
+      expect(parseCommittee(page(d), day, '39023').rows).toEqual([]);
+      for (const invalid of [
+        d.replace('(D)', '(R)'),
+        d.replace('Seats:1', 'Seats:2'),
+        d + d,
+        r + r,
+        d.replace('EXAMPLE A', 'WARD 2'),
+        d.replace('DEM', 'LIB'),
+      ]) {
+        expect(parseCommittee(page(invalid), day, fips).rows).toEqual([]);
+      }
+    });
+  }
+  it('never assigns a party from an unlabeled precinct heading or a different party grouping', () => {
+    for (const other of [
+      'MEMBER OF COUNTY CENTRAL COMMITTEE - EXAMPLE A',
+      'EXAMPLE A LIB CENTRAL COMM',
+      'COUNTY CENTRAL COMMITTEE EXAMPLE A',
+    ]) {
+      expect(parseCommittee(page(card.replace(title, other)), day, '39009').rows).toEqual([]);
+    }
+  });
+});

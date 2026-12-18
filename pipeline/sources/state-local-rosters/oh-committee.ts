@@ -211,5 +211,5 @@ export async function readOhioCommittee(ctx: RunContext, s: Source): Promise<Dir
   if (!form) return { kind: 'format', directory, url };
   const result = await screen(ctx, s, form);
   if (result.kind !== 'ok') return readFailure(directory, result);
-  return committeeRead(s, ctx.today, parseCommittee(result.html, ctx.today));
+  return committeeRead(s, ctx.today, parseCommittee(result.html, ctx.today, s.fips));
 }

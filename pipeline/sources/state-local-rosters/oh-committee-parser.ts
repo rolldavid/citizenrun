@@ -66,22 +66,58 @@ function date(raw: string): string | null {
   return valid(day) ? day : null;
 }
 
-function office(title: string) {
+// Only accept an abbreviation in its board's observed title position. The
+// separate party on the member line must agree. Keep the printed title in proof.
+function boardLabel(title: string, fips: string): { party: string; precinct: string } | null {
+  let prefix: RegExpExecArray | null = null;
+  let suffix: RegExpExecArray | null = null;
+  switch (fips) {
+    case '39009':
+      suffix = /^(.+) (DEM|REP) CENTRAL COMM$/u.exec(title);
+      break;
+    case '39029':
+      prefix = /^(DEM|REP) CENT COMM (.+)$/u.exec(title);
+      break;
+    case '39077':
+      prefix = /^CENTRAL COMMITTEE (DEM|REP) - (.+)$/u.exec(title);
+      break;
+    case '39083':
+      suffix = /^(.+) (DEM|REP) CENTRAL COMM\.?$/u.exec(title);
+      break;
+    case '39109':
+      prefix = /^(DEM|REP) MEMBER OF COUNTY CENTRAL COMMITTEE (.+)$/u.exec(title);
+      break;
+    case '39145':
+      prefix = /^(DEM|REP) CC (.+)$/u.exec(title);
+      break;
+    default:
+      return null;
+  }
+  const party = prefix?.[1] ?? suffix?.[2],
+    precinct = prefix?.[2] ?? suffix?.[1];
+  return party && precinct ? { party, precinct } : null;
+}
+
+function office(title: string, fips: string) {
   const match =
     /^(DEMOCRAT(?:IC)?|REPUBLICAN) CENTRAL COMMITTEE(?: MEMBER)? - (.+)$/u.exec(title) ??
     /^(DEMOCRAT(?:IC)?|REPUBLICAN) - (.+) - CENTRAL COMM$/u.exec(title);
-  const precinct = match?.[2];
+  const board = match ? null : boardLabel(title, fips);
+  const precinct = match?.[2] ?? board?.precinct;
+  const label = match?.[1] ?? board?.party;
   if (
     !precinct ||
+    !label ||
     !/^[A-Z0-9][A-Z0-9 .'-]{0,69}$/u.test(precinct) ||
     /\d{5}|\b(?:DEMOCRAT(?:IC)?|REPUBLICAN|COUNTY|WARD|VACANT)\b/u.test(precinct)
   )
     return null;
-  const party: CommitteeRow['party'] = match[1] === 'REPUBLICAN' ? 'republican' : 'democratic';
+  const party: CommitteeRow['party'] =
+    label === 'REP' || label === 'REPUBLICAN' ? 'republican' : 'democratic';
   return { party, precinct };
 }
 
-export function parseCommittee(html: string, day: string) {
+export function parseCommittee(html: string, day: string, fips = '') {
   const $ = load(html);
   const cards = $('.officeWrap');
   const counts = {
@@ -118,7 +154,7 @@ export function parseCommittee(html: string, day: string) {
     const heading = $(card).find('.officeHeader h2');
     const label = heading.find('span');
     const title = words(label.text());
-    const key = office(title);
+    const key = office(title, fips);
     if (!key) {
       counts.unsupported++;
       continue;
