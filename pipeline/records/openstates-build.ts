@@ -269,6 +269,37 @@ export function billSourceUrl(
   return https.find((url) => hostMatches(new URL(url).hostname, officialHosts)) ?? https[0] ?? null;
 }
 
+const CA_LEGISLATURE = 'leginfo.legislature.ca.gov';
+
+/**
+ * California's regular-session AB and SB pages have the same bill_id over HTTPS
+ * (e.g. 202320240AB37 and 202520260SB237). Only change the scheme of a supplied
+ * source matching the session and bill exactly. Keep the original dump rows intact.
+ */
+export function measureSourceUrl(
+  urls: readonly string[],
+  officialHosts: readonly string[],
+  bill: { state: string; session: string | undefined; identifier: string },
+  counts: Counts,
+): string | null {
+  const existing = billSourceUrl(urls, officialHosts);
+  if (existing !== null) return existing;
+  if (bill.state !== 'CA' || !officialHosts.includes(CA_LEGISLATURE)) return null;
+  const session = bill.session;
+  if (session === undefined || !/^20[0-9][13579]20[0-9]{2}$/.test(session)) return null;
+  if (Number(session.slice(0, 4)) + 1 !== Number(session.slice(4))) return null;
+  if (!/^(AB|SB) [1-9][0-9]{0,3}$/.test(bill.identifier)) return null;
+  const id = session + '0' + bill.identifier.replace(' ', '');
+  const raw = urls.find(
+    (url) => url === `http://${CA_LEGISLATURE}/faces/billNavClient.xhtml?bill_id=${id}`,
+  );
+  if (raw === undefined) return null;
+  const upgraded = upgrade(raw);
+  if (upgraded === null || !isSafe(upgraded)) return null;
+  bump(counts, 'bill_source_url_upgraded');
+  return upgraded;
+}
+
 /** The host of a link, lower case. */
 export function hostOf(url: string): string {
   return new URL(url).hostname.toLowerCase();

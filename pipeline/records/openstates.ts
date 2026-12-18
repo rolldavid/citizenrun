@@ -67,7 +67,6 @@ import {
   ARTEFACT_VOTER_NAMES,
   arrayElements,
   billAbstract,
-  billSourceUrl,
   buildRollCall,
   bump,
   cleanText,
@@ -76,6 +75,7 @@ import {
   cutChars,
   datedVersions,
   hostOf,
+  measureSourceUrl,
   measureTypeOf,
   membershipContains,
   serviceRows,
@@ -1064,9 +1064,13 @@ function phaseTwo(
     for (const row of sponsorRows(measureKey, bill.sponsors, counts)) sponsors.push(row);
 
     const bodyKey = bill.fromOrgId === null ? null : (state.chambers.get(bill.fromOrgId) ?? null);
-    const sourceUrl = billSourceUrl(
+    const identifier = cleanText(bill.identifier ?? '');
+    const session = bill.sessionId === null ? undefined : state.sessions.get(bill.sessionId);
+    const sourceUrl = measureSourceUrl(
       bill.sources,
       bodyKey === null ? allHosts : (bodyHosts.get(bodyKey) ?? allHosts),
+      { state: state.state, session, identifier },
+      counts,
     );
     if (sourceUrl === null) bump(counts, 'measures_no_source');
     else hosts.add(hostOf(sourceUrl));
@@ -1077,8 +1081,6 @@ function phaseTwo(
       cacheTexts.set(summarySha, abstract);
     }
     const title = cleanText(bill.title ?? '');
-    const identifier = cleanText(bill.identifier ?? '');
-    const session = bill.sessionId === null ? undefined : state.sessions.get(bill.sessionId);
     if (title === '' || identifier === '' || session === undefined || session === '') {
       bump(counts, 'measures_incomplete');
     } else {
