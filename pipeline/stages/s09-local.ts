@@ -131,6 +131,12 @@ import { NY_DOS_HANDBOOK, readNewYorkHandbook } from '../sources/state-local-ros
 import { OH_SOS_BOARDS, readOhioBoards } from '../sources/state-local-rosters/oh.ts';
 import { PA_DCED_OFFICIALS, readPennsylvaniaOfficials } from '../sources/state-local-rosters/pa.ts';
 import type { PaExportSession } from '../sources/state-local-rosters/pa.ts';
+import {
+  DC_ANC,
+  inAncPeriod,
+  inAncScope,
+  readAncDirectory,
+} from '../sources/state-local-rosters/dc-anc.ts';
 import { readRegistryRosters } from '../sources/state-local-rosters/registries.ts';
 import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
 import {
@@ -1007,8 +1013,9 @@ export type DirectoryPlacement = {
 };
 
 // A county directory includes elected officers who do not sit on its governing board.
-// Require the complete office title on one existing, single-seat office in that county.
+// Require the complete office title on one existing, single-seat office in that jurisdiction.
 const exactTitles = new Map<string, (unitName: string, role: string) => string | null>([
+  [DC_ANC.key, (_unitName, title) => title],
   [MO_MANUAL.key, manualOfficeTitle],
   [TN_COMPTROLLER.key, tennesseeOfficeTitle],
   [TN_SHERIFFS.key, tennesseeOfficeTitle],
@@ -1019,7 +1026,7 @@ const exactTitles = new Map<string, (unitName: string, role: string) => string |
   [SC_DEMOCRATIC_CHAIRS.key, southCarolinaChairOfficeTitle],
 ]);
 
-function exactCountySeat(
+function exactDirectorySeat(
   target: string | null,
   offices: readonly BodyOffice[],
   records: ReadonlyMap<string, Pick<BOffice, 'title' | 'placeholder'>> | undefined,
@@ -1168,6 +1175,17 @@ export function placeDirectoryRows(input: {
       bump('directory_out_of_scope');
       continue;
     }
+    const anc = row.directory === DC_ANC.key;
+    if (
+      anc &&
+      (unitKey !== 'census:124214' ||
+        unit?.state !== 'DC' ||
+        unit.kind !== 'city' ||
+        !inAncScope(row, input.today))
+    ) {
+      bump('directory_out_of_scope');
+      continue;
+    }
     const titleFor = exactTitles.get(row.directory);
     const exact = titleFor !== undefined;
     const role = exact ? null : directoryRole(row);
@@ -1225,13 +1243,15 @@ export function placeDirectoryRows(input: {
     }
     const placement =
       role === null
-        ? exactCountySeat(
+        ? exactDirectorySeat(
             row.office_title === null || !titleFor
               ? null
               : titleFor(row.unit_name, row.office_title),
             partyChair
               ? unitOffices.filter((o) => o.officeTypeId === 'party-committee')
-              : unitOffices,
+              : anc
+                ? unitOffices.filter((o) => o.officeTypeId === 'city-council')
+                : unitOffices,
             input.records,
           )
         : placeMember({ role, seat: row.seat }, bodyOffices, unitOffices);
@@ -1264,7 +1284,7 @@ export function placeDirectoryRows(input: {
       middle: row.middle,
       last: row.last,
       suffix: row.suffix,
-      seatLabel: placement.seat ?? row.seat,
+      seatLabel: anc ? row.seat : (placement.seat ?? row.seat),
       since,
       termEnd,
       proof,
@@ -2062,6 +2082,9 @@ async function runRosters(
     StoredDirectoriesSchema,
     async (stored) =>
       weekly(stored) ||
+      (state === 'DC' &&
+        inAncPeriod(ctx.today) &&
+        stored?.payload.outcomes[DC_ANC.key] === undefined) ||
       (state === 'MO' && (await missouriManualDue(ctx, stored?.payload.outcomes[MO_MANUAL.key]))) ||
       (state === 'WI' &&
         inWisconsinCircuitPeriod(ctx.today) &&
@@ -2329,6 +2352,7 @@ type DirectoryReader = readonly [
 /** The directory readers of each state. */
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
   CA: [[CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)]],
+  DC: [[DC_ANC.key, readAncDirectory]],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
   MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],

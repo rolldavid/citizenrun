@@ -12361,14 +12361,14 @@
   name: 'Office of Advisory Neighborhood Commissions'
   publisher: 'Office of Advisory Neighborhood Commissions'
   url: https://oanc.dc.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
-  licence_spdx: null
-  attribution: 'Office of Advisory Neighborhood Commissions'
-  robots_checked_on: 2026-12-07
+  terms_url: https://dc.gov/page/terms-and-conditions-use
+  terms_read_on: 2026-12-18
+  basis: 'Official commission profiles and public notices. Retain only the district code and named commissioner from each roster.'
+  licence_spdx: CC-BY-3.0-US
+  attribution: 'Office of Advisory Neighborhood Commissions, https://oanc.dc.gov/landing-page/ancs-ward. District and commissioner fields extracted and whitespace normalized under https://creativecommons.org/licenses/by/3.0/us/.'
+  robots_checked_on: 2026-12-18
   ci_status: unknown
-  notes: "Serves the commission profile pages (anc-profile/anc-<id>) whose single member district ids the District of Columbia template cites for each commission's district count. robots.txt of oanc.dc.gov (200) disallows administrative and system paths only. Terms page not read."
+  notes: 'The municipal template cites 46 commission profiles. Check their district codes and omit contact information. Review the new term before reusing the roster in 2027.'
   hosts: [oanc.dc.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
