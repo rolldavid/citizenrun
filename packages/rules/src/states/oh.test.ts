@@ -264,6 +264,89 @@ function allCited(track: TrackOut): void {
   }
 }
 
+describe('Ohio municipal council party petitions', () => {
+  const ward = office({
+    officeTypeId: 'city-council',
+    templateKey: 'city-council-4-wards',
+    jurisdictionKind: 'city',
+    schedule: 'oh_municipal_primary',
+    trackSet: 'oh_partisan',
+    partisan: null,
+  });
+  const primary = (ref: OfficeRef, party: string | null, date = '2027-05-04') =>
+    byTrack(ohRules.filingTracks({ office: ref, contest: { date, kind: 'primary', party } }));
+
+  it('uses the ward minimum on both versions of R.C. 3513.05 and retains the cited deadline', () => {
+    for (const wards of [4, 6, 7, 8, 9, 10, 11, 12, 13, 14]) {
+      const ref = { ...ward, templateKey: `city-council-${String(wards)}-wards` };
+      for (const party of ['democratic', 'republican']) {
+        const tracks = primary(ref, party);
+        expect(tracks['party_primary']).toMatchObject({
+          opensOn: null,
+          closesOn: { value: '2027-02-03' },
+          closesTime: { value: '16:00' },
+          signatures: {
+            value: { kind: 'fixed', count: 25 },
+            citation: {
+              sourceUrl: 'https://codes.ohio.gov/ohio-revised-code/section-3513.05',
+              validFrom: '2026-06-16',
+            },
+          },
+        });
+        expect(tracks['write_in']?.signatures).toBeNull();
+      }
+    }
+    expect(primary(ward, 'republican', '2025-05-06')['party_primary']?.signatures).toMatchObject({
+      value: { kind: 'fixed', count: 25 },
+      citation: { validFrom: '2014-02-05', validTo: '2026-06-15' },
+    });
+  });
+
+  it('uses the explicit 2027 minor-party count only for that guide year without adding a primary', () => {
+    expect(primary(ward, 'libertarian')['party_primary']?.signatures).toMatchObject({
+      value: { kind: 'fixed', count: 13 },
+      citation: {
+        validTo: '2027-12-31',
+        sourceUrl: 'https://www.ohiosos.gov/assets/candidate-requirement-guide-2027.pdf',
+      },
+    });
+    expect(primary(ward, 'libertarian', '2029-05-08')['party_primary']?.signatures).toBeNull();
+    expect(ohRules.contests({ office: ward, year: 2027 }).map((c) => c.party)).toEqual([
+      'democratic',
+      'republican',
+      null,
+    ]);
+  });
+
+  it('preserves at-large and village counts and withholds ambiguous or mismatched rules', () => {
+    for (const templateKey of ['city-council-at-large', 'larger-village-council']) {
+      const ref = { ...ward, templateKey };
+      expect(primary(ref, 'democratic')['party_primary']?.signatures?.value).toEqual({
+        kind: 'fixed',
+        count: 50,
+      });
+      expect(primary(ref, 'libertarian')['party_primary']?.signatures?.value).toEqual({
+        kind: 'fixed',
+        count: 25,
+      });
+    }
+    for (const override of [
+      { templateKey: 'city-council' },
+      { templateKey: 'city-council-5-wards' },
+      { schedule: 'oh_city_charter' },
+      { partisan: false },
+    ]) {
+      expect(
+        primary({ ...ward, ...override }, 'republican')['party_primary']?.signatures,
+      ).toBeNull();
+    }
+    expect(primary(ward, null)['party_primary']?.signatures).toBeNull();
+    expect(
+      primary({ ...ward, schedule: 'oh_city_charter', trackSet: 'oh_city_charter' }, 'democratic'),
+    ).toEqual({});
+  });
+});
+
 describe('Ohio rules beyond the fixtures', () => {
   it('the 2026 primary windows', async () => {
     await eachZone(() => {
