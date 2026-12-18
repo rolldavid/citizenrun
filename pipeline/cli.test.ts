@@ -2582,7 +2582,9 @@ describe('the records commands', { timeout: 30_000 }, () => {
     const { deps } = fixtureDeps();
     expect(await main(['--help'], deps)).toBe(0);
     const help = printed.join('\n');
-    expect(help).toContain('  records-build --scope <US|ST> [--dry-run] [--labels-plan]\n      ');
+    expect(help).toContain(
+      '  records-build --scope <US|ST> [--dry-run] [--labels-plan | --label-review empty]\n      ',
+    );
     expect(help).toContain('  records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]\n      ');
     expect(help).toContain('  own-words [--state <ST>]\n      ');
     expect(help).toContain('  records-notice-list --body <key>\n      ');
@@ -2722,6 +2724,28 @@ describe('the records commands', { timeout: 30_000 }, () => {
         }),
     });
     expect(await main(['records-bundle'], deps)).toBe(1);
+  });
+
+  it('records-build --label-review requires a state, dry run and exclusive mode before the environment', async () => {
+    const { deps } = noEnvDeps();
+    const state = ['records-build', '--scope', 'WA', '--label-review'];
+    expect(await main([...state, 'empty'], deps)).toBe(2);
+    expect(await main([...state, 'other', '--dry-run'], deps)).toBe(2);
+    expect(await main([...state, 'empty', '--dry-run', '--labels-plan'], deps)).toBe(2);
+    expect(
+      await main(['records-build', '--scope', 'US', '--label-review', 'empty', '--dry-run'], deps),
+    ).toBe(2);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('records-build --label-review fails closed without staged input and never writes', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = fixtureDeps();
+    expect(
+      await main(['records-build', '--scope', 'WA', '--dry-run', '--label-review', 'empty'], deps),
+    ).toBe(1);
+    expect(events(lines, 'records.label_review.unavailable')).toHaveLength(1);
+    expect(bucketCalls.calls.filter((call) => /^(put|delete|copy)/.test(call))).toEqual([]);
   });
 
   it('records-build --labels-plan takes no value and refuses one before the environment', async () => {

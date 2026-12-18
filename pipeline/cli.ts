@@ -236,6 +236,7 @@ import {
 } from './records/intake.ts';
 import { writeRecordsState } from './records/io.ts';
 import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
+import { emptyLabelReview } from './records/empty-label-review.ts';
 import {
   fetchExecutiveDocumentTexts,
   labelsPlan,
@@ -3984,8 +3985,10 @@ function recordsLocalCommand(deps: CliDeps): Command {
 // --- the records build, bundle, audit, own words, notice lists and dump check (PIPE-records) ---
 
 const RECORDS_AUDIT = 'records-audit';
-const RECORDS_BUILD_USAGE = 'records-build --scope <US|ST> [--dry-run] [--labels-plan]';
+const RECORDS_BUILD_USAGE =
+  'records-build --scope <US|ST> [--dry-run] [--labels-plan | --label-review empty]';
 const LABELS_PLAN = 'labels-plan';
+const LABEL_REVIEW = 'label-review';
 const RECORDS_BUNDLE_USAGE = 'records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]';
 const OWN_WORDS_USAGE = 'own-words [--state <ST>]';
 const RECORDS_NOTICE_LIST_USAGE = 'records-notice-list --body <key>';
@@ -4357,13 +4360,16 @@ function recordsCommands(deps: CliDeps): Command[] {
       name: 'records-build',
       usage: RECORDS_BUILD_USAGE,
       description:
-        'run the records method for one scope from its ingest output; fetches nothing. With --labels-plan, print the labels queue by kind and tier with what it would reserve, and write nothing',
+        'run the records method for one scope from its ingest output; fetches nothing. With --labels-plan, print the labels queue by kind and tier with what it would reserve, and write nothing. With --dry-run --label-review empty, summarize independent review candidates for one state',
       needsFetcher: () => false,
       beforeEnv(args) {
         const scope = args.flags.get('scope');
         const plan = args.flags.get(LABELS_PLAN);
+        const review = args.flags.get(LABEL_REVIEW);
         if (
-          !onlyFlags(args, ['scope', LABELS_PLAN]) ||
+          !onlyFlags(args, ['scope', LABELS_PLAN, LABEL_REVIEW]) ||
+          (review !== undefined &&
+            (review !== 'empty' || scope === 'US' || !args.dryRun || plan !== undefined)) ||
           scope === undefined ||
           !SCOPE_CODE.test(scope) ||
           (plan !== undefined && plan !== SWITCH_ON)
@@ -4381,6 +4387,19 @@ function recordsCommands(deps: CliDeps): Command[] {
       },
       async run(ctx, args) {
         const scope = args.flags.get('scope') ?? '';
+        if (args.flags.has(LABEL_REVIEW)) {
+          try {
+            const plan = await emptyLabelReview(ctx, scope);
+            if (plan) {
+              console.log(JSON.stringify(plan.summary));
+              return 0;
+            }
+          } catch {
+            // A schema error can include archived answer content. Report only the scope.
+          }
+          ctx.log.error('records.label_review.unavailable', { scope });
+          return 1;
+        }
         if (args.flags.get(LABELS_PLAN) === SWITCH_ON) {
           // The plan reads the one labels queue every scope shares; it reserves and writes nothing.
           const plan = await labelsPlan(ctx, await repositoryPlanInputs());

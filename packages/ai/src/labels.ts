@@ -324,6 +324,8 @@ const LabelAOutputSchema = z.strictObject({
 export type LabelAParse =
   | {
       kind: 'labels';
+      /** Number of labels returned before checking the vocabulary. */
+      rawLabelCount: number;
       labels: readonly {
         issue: string;
         family: string;
@@ -368,6 +370,7 @@ export function parseLabelA(outcome: AiOutcome, v: LabelVocabulary): LabelAParse
     }));
   return {
     kind: 'labels',
+    rawLabelCount: parsed.value.labels.length,
     labels,
     unrelated: {
       value: parsed.value.has_unrelated_provisions.value,

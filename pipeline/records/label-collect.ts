@@ -387,6 +387,8 @@ function passAFindings(
       dropped,
     };
   }
+  const rejected = parsed.rawLabelCount - parsed.labels.length;
+  if (rejected > 0) dropped['outside_vocabulary'] = rejected;
   const method = item.basis === 'title' ? 'title_only' : 'two_pass';
   const labels: LabelFindingsFile['labels'] = [];
   for (const label of parsed.labels) {
