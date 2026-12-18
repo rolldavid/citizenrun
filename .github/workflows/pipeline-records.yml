@@ -638,6 +638,8 @@ jobs:
       # leaves the last output, and the builds below apply the failure and age rules to it, so a
       # failure here never stops the job.
       - run: pnpm run pipeline records-local --state all --with-discovery
+        env:
+          NYC_LEGISTAR_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.NYC_LEGISTAR_TOKEN || '' }}
         continue-on-error: true
       # Standard output also carries the logger's lines; only the states line reaches the output.
       - id: plan

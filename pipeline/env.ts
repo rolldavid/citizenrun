@@ -25,6 +25,12 @@ const DEMO_KEY = 'DEMO_KEY';
 // Every raw value has a maximum length.
 const MAX_VALUE_LENGTH = 512;
 
+// Keep this query credential out of copies, diagnostic dumps and serialization of the environment.
+const legistarTokens = new WeakMap<PipelineEnv, string>();
+export function nycLegistarToken(env: PipelineEnv): string | undefined {
+  return legistarTokens.get(env);
+}
+
 const requiredValue = z.string().min(1).max(MAX_VALUE_LENGTH);
 
 const httpUrl = requiredValue.refine((value) => {
@@ -143,6 +149,11 @@ const PipelineEnvFields = z.object({
   // GH_TOKEN is read when GITHUB_TOKEN is unset.
   GITHUB_TOKEN: z.string().max(MAX_VALUE_LENGTH).optional(),
   GH_TOKEN: z.string().max(MAX_VALUE_LENGTH).optional(),
+  NYC_LEGISTAR_TOKEN: z
+    .string()
+    .max(MAX_VALUE_LENGTH)
+    .regex(/^[a-zA-Z0-9_~-]+\.[a-zA-Z0-9_~-]+$/u)
+    .optional(),
 });
 
 /**
@@ -329,6 +340,23 @@ export function loadEnv(
     OPENSTATES_API_KEY: parsed.OPENSTATES_API_KEY,
     GITHUB_TOKEN: parsed.GITHUB_TOKEN ?? parsed.GH_TOKEN,
   });
+  if (parsed.NYC_LEGISTAR_TOKEN !== undefined) {
+    // Never forward a query credential through an environment-configured proxy or debug trace.
+    if (
+      values['NODE_USE_ENV_PROXY'] === '1' ||
+      values['NODE_TLS_REJECT_UNAUTHORIZED'] === '0' ||
+      values['NODE_DEBUG'] ||
+      values['NODE_DEBUG_NATIVE'] ||
+      [values['NODE_OPTIONS'] ?? '', ...process.execArgv].some((arg) =>
+        arg.replaceAll('_', '-').includes('--use-env-proxy'),
+      )
+    ) {
+      throw new EnvError(['NYC_LEGISTAR_TOKEN']);
+    }
+    legistarTokens.set(env, parsed.NYC_LEGISTAR_TOKEN);
+    // A command reads its environment once. Its browser and other child processes do not need this key.
+    if (source === process.env) delete process.env.NYC_LEGISTAR_TOKEN;
+  }
   const missing: { variable: string; ownerInput: string }[] = [];
   if (env.FEC_API_KEY === null) {
     missing.push({ variable: 'FEC_API_KEY', ownerInput: 'OI-datagov-key' });

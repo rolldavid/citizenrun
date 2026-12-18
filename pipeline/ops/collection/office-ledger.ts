@@ -10,6 +10,12 @@ import type { Observation } from './feedback.ts';
 import { learner } from './learning.ts';
 import { playbook, strategyFields } from './playbook.ts';
 import { rotateMethods, routeFor } from './schedule.ts';
+import {
+  channelsForSource,
+  sourceChannels,
+  SourceChannelSchema,
+  sourceOrder,
+} from './source-routing.ts';
 
 const token = z.string().regex(/^[a-zA-Z][a-zA-Z0-9-]{0,90}$/u);
 const index = z.int().nonnegative();
@@ -18,6 +24,7 @@ const ruleSchema = z.strictObject({
   rule: token,
   methods: z.array(token).min(1),
   lane: token,
+  channels: z.array(SourceChannelSchema).min(1).max(9).optional(),
   days: interval,
   review: z.enum(['free', 'identity', 'search-review']),
 });
@@ -52,8 +59,24 @@ export const LedgerSchema = z
     };
     if (new Set(l.fields).size !== l.fields.length || new Set(l.signals).size !== l.signals.length)
       invalid();
-    for (const p of l.programs)
-      if (p.length !== l.fields.length || p.some((i) => i >= l.rules.length)) invalid();
+    for (const program of l.programs) {
+      if (program.length !== l.fields.length) invalid();
+      for (const [i, id] of program.entries()) {
+        const rule = l.rules[id];
+        if (!rule) {
+          invalid();
+          continue;
+        }
+        if (!rule.channels) continue;
+        const paid = rule.channels.includes('paid-discovery-review');
+        if (
+          (paid && rule.review !== 'search-review') ||
+          rule.channels.join('|') !==
+            sourceChannels(l.fields[i] ?? '', rule.methods, paid).join('|')
+        )
+          invalid();
+      }
+    }
     for (const o of l.offices) {
       if (
         seen.has(o.office) ||
@@ -182,7 +205,8 @@ export function buildLedger(
         : flat >= 2
           ? rotateMethods(spec.methods, flat)
           : spec.methods;
-      let conflicts = 0;
+      let conflicts = 0,
+        rejected = 0;
       if (local.length)
         for (const method of methods) {
           let ok = '',
@@ -193,10 +217,25 @@ export function buildLedger(
               if (t.rejected && t.edition > bad) bad = t.edition;
             }
           if (bad && bad >= ok) conflicts++;
+          if (bad > ok && bad <= day) rejected++;
         }
       const review = conflicts > 1 ? 'search-review' : conflicts ? 'identity' : 'free';
       const days = lost || due ? 1 : spec.refreshDays;
-      const key = [spec.rule, days, review, ...methods].join('|');
+      // A flat metric or a unit-wide receipt cannot establish that this office tried every method.
+      const exhausted =
+        missing &&
+        Boolean(hits & bit('nonPlaceholder')) &&
+        plan.pending === 0 &&
+        review === 'search-review' &&
+        rejected === methods.length;
+      const key = [
+        sourceOrder(field, methods[0] ?? '')[0],
+        spec.rule,
+        days,
+        review,
+        exhausted,
+        ...methods,
+      ].join('|');
       let id = ruleIds.get(key);
       if (id === undefined) {
         id = book.rules.length;
@@ -206,6 +245,7 @@ export function buildLedger(
           days,
           methods,
           lane: routeFor(methods[0] ?? ''),
+          channels: sourceChannels(field, methods, exhausted),
           review,
         });
       }
@@ -240,7 +280,11 @@ function nextCheck(day: string, office: string, field: string, days: number) {
 
 // Expand a single office lazily, including conditional checks that have no measuring
 // instrument in this publication. A suggested date is not a record of a successful fetch.
-export function officeSteps(book: Ledger, row: Row) {
+export function officeSteps(
+  book: Ledger,
+  row: Row,
+  access: Plan['access'][number]['kind'] | 'open' = 'open',
+) {
   const program = book.programs[row.program];
   return book.fields.map((field, i) => {
     const step = book.rules[program?.[i] ?? -1];
@@ -259,6 +303,7 @@ export function officeSteps(book: Ledger, row: Row) {
       field,
       status,
       ...step,
+      channels: channelsForSource(step.channels ?? sourceChannels(field, step.methods), access),
       checkOn:
         status === 'outside-window' ? null : nextCheck(book.day, row.office, field, step.days),
     };

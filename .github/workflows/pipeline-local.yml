@@ -104,4 +104,5 @@ jobs:
       - env:
           STATE: ${{ matrix.state }}
           LEGISTAR_BUDGET: ${{ needs.plan.outputs.budget }}
+          NYC_LEGISTAR_TOKEN: ${{ github.ref == 'refs/heads/main' && matrix.state == 'NY' && secrets.NYC_LEGISTAR_TOKEN || '' }}
         run: pnpm run pipeline local-bodies --state "$STATE" --legistar-budget "$LEGISTAR_BUDGET"

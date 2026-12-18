@@ -309,6 +309,11 @@ export type StoredJudges = z.infer<typeof StoredJudgesSchema>;
 
 /** One holder, office or unit fact of a state directory, as matching reads it (`DirectoryRow`). */
 export const DirectoryHolderSchema = z.strictObject({
+  // Only a vetted serving-member directory can supply an explicit party label.
+  council_term: z
+    .strictObject({ termEnd: IsoDateSchema, sourceUrl: SafeUrlSchema, quote: Text(400) })
+    .optional(),
+  roster_party: z.enum(['democratic', 'republican']).optional(),
   directory: Text(100),
   unit_name: Text(300),
   unit_kind: z

@@ -328,6 +328,14 @@ function party(scope: Scope, holder: boolean): Path | undefined {
 }
 
 function current(scope: Scope): Path | undefined {
+  if (
+    scope.state === 'NY' &&
+    scope.unit === 'census:194805' &&
+    scope.type === 'city-council' &&
+    scope.seats === 1 &&
+    /^ward:3651000:district-(?:[1-9]|[1-4]\d|5[01])$/u.test(scope.district ?? '')
+  )
+    return ['state-directory district-map roster-page', 'verify-council-district'];
   const { state, type, office, seats } = scope;
   if (
     state === 'DC' &&

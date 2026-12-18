@@ -147,3 +147,74 @@ describe('office collection instructions', () => {
     expect(read(book, 'sourcedRoster', 1)?.rule).not.toBe('verify-single-chair');
   });
 });
+
+describe('source channels in office ledgers', () => {
+  it('expands legacy rules without paid escalation and rejects corrupt channels', () => {
+    const { book } = buildLedger(first, data(), null);
+    const legacy = LedgerSchema.parse({
+      ...book,
+      rules: book.rules.map((r) => {
+        const copy = { ...r };
+        delete copy.channels;
+        return copy;
+      }),
+    });
+    expect(steps(legacy)).toEqual(steps(book));
+    expect(buildLedger(second, data(), legacy).book).toEqual(
+      buildLedger(second, data(), book).book,
+    );
+    const initial = book.rules[0];
+    for (const channels of [
+      ['replay', 'unknown'],
+      ['replay', 'replay'],
+      ['replay', 'owner-review', 'paid-discovery-review'],
+    ])
+      expect(
+        LedgerSchema.safeParse({
+          ...book,
+          rules: [{ ...initial, channels }, ...book.rules.slice(1)],
+        }).success,
+      ).toBe(false);
+  });
+  it('only queues discovery review for a measured unresolved office after every method failed', () => {
+    const receipts: Plan['receipts'] = (['body-page', 'roster-page'] as const).map((method, i) => ({
+      method,
+      office: 'mayor',
+      unit: office.unit,
+      type: office.type,
+      district: null,
+      seats: 1,
+      date: first.day,
+      digest: String(i).repeat(64),
+      rejected: true,
+    }));
+    const exhausted = { ...first, receipts };
+    const selected = buildLedger(exhausted, data(), null).book;
+    expect(read(selected, 'sourcedRoster')?.channels.slice(-2)).toEqual([
+      'owner-review',
+      'paid-discovery-review',
+    ]);
+    const row = selected.offices[0];
+    if (!row) throw Error('Missing office');
+    expect(officeSteps(selected, row, 'terms-stop').every((s) => s.channels.length === 0)).toBe(
+      true,
+    );
+    const paid = (plan: Plan, observed = office) =>
+      steps(buildLedger(plan, data(observed), null).book).some((s) =>
+        s.channels.includes('paid-discovery-review'),
+      );
+    expect(paid({ ...exhausted, pending: 1 })).toBe(false);
+    expect(paid({ ...first, receipts: receipts.slice(0, 1) })).toBe(false);
+    expect(paid(exhausted, { ...office, hits: 0 })).toBe(false);
+    expect(paid(exhausted, { ...office, hits: office.hits | bit('sourcedRoster') })).toBe(false);
+    expect(
+      paid({
+        ...first,
+        receipts: [
+          ...receipts,
+          ...receipts.map((r) => ({ ...r, rejected: false, digest: 'a' + r.digest.slice(1) })),
+        ],
+      }),
+    ).toBe(false);
+  });
+});

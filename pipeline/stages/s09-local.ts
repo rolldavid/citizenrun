@@ -137,6 +137,12 @@ import {
   ohioCommitteeUnit,
   readOhioCommittee,
 } from '../sources/state-local-rosters/oh-committee.ts';
+import { nycLegistarToken } from '../env.ts';
+import {
+  nycCouncilTermsUrl,
+  readNycCouncilTerms,
+} from '../sources/state-local-rosters/nyc-council-terms.ts';
+import { NYC_COUNCIL, readNycCouncil } from '../sources/state-local-rosters/nyc-council.ts';
 import { OH_SOS_BOARDS, readOhioBoards } from '../sources/state-local-rosters/oh.ts';
 import { PA_DCED_OFFICIALS, readPennsylvaniaOfficials } from '../sources/state-local-rosters/pa.ts';
 import type { PaExportSession } from '../sources/state-local-rosters/pa.ts';
@@ -895,6 +901,7 @@ export type ListedHolderRow = z.infer<typeof ListedHolderRowSchema>;
 
 /** A holder a roster names for one office, before the merge (B4). */
 export type RosterHolding = {
+  readonly rosterParty?: 'democratic' | 'republican';
   readonly kind: RosterKind;
   readonly officeKey: string;
   readonly name: string;
@@ -1059,7 +1066,14 @@ export type DirectoryPlacement = {
 
 // A county directory includes elected officers who do not sit on its governing board.
 // Require the complete office title on one existing, single-seat office in that jurisdiction.
-const exactTitles = new Map<string, (unitName: string, role: string) => string | null>([
+const exactTitles = new Map<
+  string,
+  (unitName: string, role: string, seat: string | null) => string | null
+>([
+  [
+    NYC_COUNCIL.key,
+    (unit, title, seat) => (seat === null ? null : unit + ' ' + title + ', ' + seat),
+  ],
   ...ohioCommitteeSources.map((s) => [s.key, ohioCommitteeTitle] as const),
   [DC_ANC.key, (_unitName, title) => title],
   [MO_MANUAL.key, manualOfficeTitle],
@@ -1150,6 +1164,10 @@ export function placeDirectoryRows(input: {
       observeLink(attempts, fact, 'state-directory');
     bump(`fact_${field}`);
   };
+  const districtCounts = new Map<string, number>();
+  for (const row of input.rows)
+    if (row.directory === NYC_COUNCIL.key && row.seat)
+      districtCounts.set(row.seat, 1 + (districtCounts.get(row.seat) ?? 0));
   for (const row of input.rows) {
     bump('rows');
     const texas = row.directory === TX_DEMOCRATIC_CHAIRS.key;
@@ -1236,6 +1254,31 @@ export function placeDirectoryRows(input: {
       bump('directory_out_of_scope');
       continue;
     }
+    const nyc = row.directory === NYC_COUNCIL.key;
+    const district = nyc
+      ? /^District ([1-9]|[1-4]\d|5[01])$/u.exec(row.seat ?? '')?.[1]
+      : undefined;
+    if (
+      nyc &&
+      (unitKey !== 'census:194805' ||
+        unit?.state !== 'NY' ||
+        unit.kind !== 'city' ||
+        row.unit_kind !== 'city' ||
+        row.unit_name !== 'New York city' ||
+        row.office_title !== 'Council Member' ||
+        !district ||
+        !row.seat ||
+        districtCounts.get(row.seat) !== 1 ||
+        !row.name ||
+        row.source_url !== NYC_COUNCIL.url ||
+        row.read_on > input.today ||
+        !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000) ||
+        row.term_start !== null ||
+        row.term_end !== null)
+    ) {
+      bump('directory_out_of_scope');
+      continue;
+    }
     const anc = row.directory === DC_ANC.key;
     if (
       anc &&
@@ -1307,20 +1350,27 @@ export function placeDirectoryRows(input: {
         ? exactDirectorySeat(
             row.office_title === null || !titleFor
               ? null
-              : titleFor(row.unit_name, row.office_title),
-            committee
+              : titleFor(row.unit_name, row.office_title, row.seat),
+            nyc
               ? unitOffices.filter(
                   (o) =>
-                    o.officeTypeId === 'party-precinct-committee' &&
-                    input.records
-                      ?.get(o.slug)
-                      ?.district_key?.startsWith('tiger:vtd:' + committee.fips),
+                    o.officeTypeId === 'city-council' &&
+                    input.records?.get(o.slug)?.district_key ===
+                      'ward:3651000:district-' + (district ?? ''),
                 )
-              : partyChair
-                ? unitOffices.filter((o) => o.officeTypeId === 'party-committee')
-                : anc
-                  ? unitOffices.filter((o) => o.officeTypeId === 'city-council')
-                  : unitOffices,
+              : committee
+                ? unitOffices.filter(
+                    (o) =>
+                      o.officeTypeId === 'party-precinct-committee' &&
+                      input.records
+                        ?.get(o.slug)
+                        ?.district_key?.startsWith('tiger:vtd:' + committee.fips),
+                  )
+                : partyChair
+                  ? unitOffices.filter((o) => o.officeTypeId === 'party-committee')
+                  : anc
+                    ? unitOffices.filter((o) => o.officeTypeId === 'city-council')
+                    : unitOffices,
             input.records,
           )
         : placeMember({ role, seat: row.seat }, bodyOffices, unitOffices);
@@ -1344,7 +1394,18 @@ export function placeDirectoryRows(input: {
       manual ? (row.saved_at ?? input.checkedAt) : input.checkedAt,
     );
     const since = fullDate(row.term_start);
-    const termEnd = fullDate(row.term_end);
+    const cityTerm = nyc && row.council_term;
+    const verifiedTerm =
+      cityTerm &&
+      cityTerm.sourceUrl === nycCouncilTermsUrl(row.read_on) &&
+      cityTerm.termEnd >= input.today &&
+      row.name &&
+      cityTerm.quote.startsWith(row.name + ' … ' + (district ?? '') + ' … ') &&
+      cityTerm.quote.endsWith(' … ' + cityTerm.termEnd) &&
+      !looksPersonal(cityTerm.quote)
+        ? cityTerm
+        : null;
+    const termEnd = verifiedTerm?.termEnd ?? fullDate(row.term_end);
     holdings.push({
       kind: 'directory',
       officeKey: placement.slug,
@@ -1353,12 +1414,17 @@ export function placeDirectoryRows(input: {
       middle: row.middle,
       last: row.last,
       suffix: row.suffix,
-      seatLabel: anc || committee ? row.seat : (placement.seat ?? row.seat),
+      ...(nyc && row.roster_party ? { rosterParty: row.roster_party } : {}),
+      seatLabel: nyc || anc || committee ? row.seat : (placement.seat ?? row.seat),
       since,
       termEnd,
       proof,
       sinceProof: since === null ? null : proof,
-      termEndProof: termEnd === null ? null : proof,
+      termEndProof: verifiedTerm
+        ? medium(verifiedTerm.sourceUrl, verifiedTerm.quote, input.checkedAt)
+        : termEnd === null
+          ? null
+          : proof,
       website: null,
     });
   }
@@ -1368,6 +1434,7 @@ export function placeDirectoryRows(input: {
 /** A directory row as the stored read keeps it: only the fields matching reads. */
 export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
   const parsed = DirectoryHolderSchema.safeParse({
+    ...(row.directory === NYC_COUNCIL.key && row.party !== null ? { roster_party: row.party } : {}),
     directory: row.directory,
     unit_name: row.unit.name,
     unit_kind: row.unit.kind,
@@ -1679,7 +1746,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           middle_name: holding.middle,
           last_name: holding.last,
           suffix: holding.suffix,
-          party: null,
+          party: holding.rosterParty ?? null,
+          ...(holding.rosterParty ? { field_meta: { party: holding.proof } } : {}),
           photo: null,
           website: holding.website,
           roster_only: false,
@@ -2176,6 +2244,7 @@ async function runRosters(
         inWisconsinCircuitPeriod(ctx.today) &&
         stored?.payload.outcomes[WI_CIRCUIT_CLERKS.key] === undefined) ||
       (state === 'IL' && stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined) ||
+      (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
       (state === 'OH' &&
         ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
       (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
@@ -2201,9 +2270,26 @@ async function runRosters(
           continue;
         }
         if (read.kind !== 'ok') continue;
+        const terms =
+          read.directory === NYC_COUNCIL.key
+            ? await readNycCouncilTerms(ctx, read.rows).catch(() => {
+                ctx.log.warn('local.council_terms_unavailable', { state });
+                return null;
+              })
+            : null;
+        if (read.directory === NYC_COUNCIL.key) {
+          counts['nyc_council_directory'] = read.rows.length;
+          counts['nyc_council_terms'] = terms?.size ?? 0;
+        }
         for (const row of read.rows) {
           const kept = directoryHolderOf(row);
+          const term = row.seat ? terms?.get(row.seat) : undefined;
           if (kept === null) dropped += 1;
+          else if (term)
+            rows.push({
+              ...kept,
+              council_term: { termEnd: term.termEnd, sourceUrl: term.sourceUrl, quote: term.quote },
+            });
           else rows.push(kept);
         }
       }
@@ -2451,7 +2537,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   MN: [[MN_SOS.key, () => Promise.resolve(readMinnesotaSos())]],
   MO: [[MO_MANUAL.key, readMissouriManual]],
   NC: [[NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)]],
-  NY: [[NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)]],
+  NY: [
+    [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
+    [NYC_COUNCIL.key, readNycCouncil],
+  ],
   OH: [
     [OH_SOS_BOARDS.key, (ctx) => readOhioBoards(ctx)],
     ...ohioCommitteeSources.map((s): DirectoryReader => [
@@ -2662,6 +2751,22 @@ function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
 }
 
+// Only this client has an owner-provided, read-only token. Discovery continues
+// to report token_required. It is never treated as proof of a usable response.
+export function eligibleLocalClients(discovery: LegistarDiscovery, state: string, nycKey: boolean) {
+  return discovery.clients.filter(
+    (entry) =>
+      entry.state === state &&
+      (entry.answer === 'ok' ||
+        (nycKey &&
+          entry.answer === 'token_required' &&
+          state === 'NY' &&
+          entry.client === 'nyc' &&
+          entry.jurisdiction === 'census:194805' &&
+          entry.pid6 === '194805')),
+  );
+}
+
 async function runState(
   ctx: RunContext,
   deps: S09LocalDeps,
@@ -2686,9 +2791,7 @@ async function runState(
   };
 
   const discovery = await deps.loadDiscovery();
-  const clients = discovery.clients.filter(
-    (entry) => entry.answer === 'ok' && entry.state === state,
-  );
+  const clients = eligibleLocalClients(discovery, state, !!nycLegistarToken(ctx.env));
   counts['clients'] = clients.length;
   const refs = [
     ...(await rowsOf(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)),
@@ -2721,6 +2824,7 @@ async function runState(
     if (run.stop !== null || before === undefined) {
       continue;
     }
+    if (entry.client === 'nyc') counts['nyc_legistar_attempted'] = 1;
     const known = new Set<string>();
     for (const person of previousPeople) {
       const prefix = `legistar:${entry.client}:`;
@@ -2736,6 +2840,7 @@ async function runState(
         known,
         officesByJurisdiction.get(entry.jurisdiction) ?? [],
       );
+      if (entry.client === 'nyc') counts['nyc_legistar_read'] = 1;
       read.set(entry.client, got);
       stored.set(entry.client, got.state);
       counts['clients_read'] = (counts['clients_read'] ?? 0) + 1;
@@ -3091,9 +3196,7 @@ export function makeS09Local(deps: S09LocalDeps): StageModule {
       const discovery = await deps.loadDiscovery();
       const oldest = new Map<string, string | null>();
       for (const state of found) {
-        const clients = discovery.clients.filter(
-          (entry) => entry.answer === 'ok' && entry.state === state,
-        );
+        const clients = eligibleLocalClients(discovery, state, !!nycLegistarToken(ctx.env));
         const states = new Map<string, LegistarClientState>();
         for (const entry of clients) {
           states.set(entry.client, await readClientState(ctx, entry.client));
