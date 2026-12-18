@@ -1101,6 +1101,12 @@ describe('the stage 6 workflows', () => {
         default: 'crawl',
       },
       states,
+      crawl_scope: {
+        description: expect.any(String),
+        type: 'choice',
+        options: ['full', 'registered'],
+        default: 'full',
+      },
       crawl_minutes: { description: expect.any(String), type: 'string', default: '330' },
       hosts: { description: expect.any(String), type: 'string', default: '' },
     });
@@ -1160,7 +1166,7 @@ describe('the stage 6 workflows', () => {
     // An hourly collect ends before the next one starts.
     expect(job(collect, 'ai-collect')['timeout-minutes']).toBe(50);
     expect(runs(crawl, 'crawl')).toEqual([
-      'pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES"',
+      'pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope "$CRAWL_SCOPE"',
       'pnpm run pipeline forms --state "$STATE" --weekly',
     ]);
     expect(runs(submit, 'ai-submit')).toEqual([
@@ -1333,6 +1339,7 @@ describe('the stage 6 workflows', () => {
     }
     expect(job(crawl, 'crawl').steps[2]?.env).toEqual({
       STATE: '${{ matrix.state }}',
+      CRAWL_SCOPE: "${{ inputs.crawl_scope || 'full' }}",
       CRAWL_MINUTES: "${{ inputs.crawl_minutes || '330' }}",
     });
   });

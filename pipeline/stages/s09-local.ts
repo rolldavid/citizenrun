@@ -1327,6 +1327,19 @@ export function placeDirectoryRows(input: {
     }
     const titleFor = exactTitles.get(row.directory);
     const exact = titleFor !== undefined;
+    // The Maryland Manual, among others, lists school boards on the county's
+    // own page. A district number there must never become a county commission
+    // or city council seat, nor may the board's facts transfer to that body.
+    if (
+      !exact &&
+      kind !== 'school_district' &&
+      /\b(?:board of education|board of school commissioners|school (?:board|committee|district|trustees?))\b/i.test(
+        [row.office_title, row.body_name].join(' '),
+      )
+    ) {
+      bump('office_not_body');
+      continue;
+    }
     const role = exact ? null : directoryRole(row);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
@@ -2522,6 +2535,10 @@ async function runRosters(
       const pass = await deps.charters(ctx, state, stored?.payload ?? []);
       add('charters_', pass.counts);
       if (pass.stopped !== null) counts[`charters_stopped_${pass.stopped}`] = 1;
+      // A keyless replay or refused request is not a weekly refresh. Preserve
+      // the original read date so a keyed run can try again as soon as possible.
+      if ((pass.stopped !== null || pass.counts.skipped_failed > 0) && pass.counts.read === 0)
+        return null;
       return [...recordsOfState(pass.records, state)];
     },
     dryRun,

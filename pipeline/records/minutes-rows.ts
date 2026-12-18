@@ -37,6 +37,7 @@ import { rollCallStoredReason } from './select.ts';
 import type { SelectionRow, VersionRow } from './types.ts';
 import { localLabelText } from './versions.ts';
 import { PersonKeySchema } from '../lib/data-files-funding.ts';
+import { LEGISTAR_CLIENT_NAME } from '../lib/data-files-local.ts';
 
 /**
  * A minutes roll call as the stage writes it: the records roll-call row with `cross_check`
@@ -51,11 +52,25 @@ export const MinutesRollCallRowSchema = RecordsRollCallRowSchema.omit({ cross_ch
 );
 export type MinutesRollCallRow = z.infer<typeof MinutesRollCallRowSchema>;
 
+// Stage 9 also creates local people from Legistar office records. The minutes body can
+// differ from the holder’s source client. Keep the original key chosen by rule P1.
+const LegistarHolderKeySchema = z.string().refine((key) => {
+  const [source, client, id, extra] = key.split(':');
+  return (
+    source === 'legistar' &&
+    client !== undefined &&
+    LEGISTAR_CLIENT_NAME.test(client) &&
+    id !== undefined &&
+    /^[0-9]{1,15}$/.test(id) &&
+    extra === undefined
+  );
+});
+
 /** An automatic or reviewed link of a printed name to a person, with its basis (D-942 O-Q). */
 export const MinutesPersonLinkRowSchema = z.strictObject({
   body_key: BodyKeySchema,
   source_name: z.string().min(1).max(200),
-  person_key: PersonKeySchema,
+  person_key: PersonKeySchema.or(LegistarHolderKeySchema),
   basis: z.enum(['alias', 'minutes_unique_surname']),
   votes: z.int().min(1),
 });

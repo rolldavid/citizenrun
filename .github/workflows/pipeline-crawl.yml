@@ -16,6 +16,11 @@ on:
         description: State codes separated by commas, or all
         type: string
         default: all
+      crawl_scope:
+        description: Full discovery or just registered body, calendar and roster pages
+        type: choice
+        options: [full, registered]
+        default: full
       crawl_minutes:
         description: Crawl budget per state in minutes (crawl only, 1-330)
         type: string
@@ -105,8 +110,10 @@ jobs:
       - env:
           STATE: ${{ matrix.state }}
           CRAWL_MINUTES: ${{ inputs.crawl_minutes || '330' }}
-        run: pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES"
+          CRAWL_SCOPE: ${{ inputs.crawl_scope || 'full' }}
+        run: pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope "$CRAWL_SCOPE"
       - name: Forms change guard
+        if: inputs.crawl_scope != 'registered'
         run: pnpm run pipeline forms --state "$STATE" --weekly
         env:
           STATE: ${{ matrix.state }}

@@ -694,6 +694,34 @@ function rosterDeps(directoryReads: { count: number }): LocalRosterDeps {
 }
 
 describe('s09-local roster sources (B4)', () => {
+  it.each(['keyless', 'refused'])(
+    'a %s replay does not postpone the next charter pass by a week',
+    async (reason) => {
+      const { bucket, ctx } = await setup(DAY_1);
+      await seedRosterInputs(bucket);
+      const rosters = rosterDeps({ count: 0 });
+      let calls = 0;
+      const stage = makeS09Local({
+        loadDiscovery: () => Promise.resolve(discovery([])),
+        budget: LOCAL_REQUEST_BUDGET,
+        rosters: {
+          ...rosters,
+          charters: async (...args) => {
+            calls++;
+            const pass = await rosters.charters(...args);
+            return reason === 'keyless'
+              ? pass
+              : { ...pass, stopped: null, counts: { ...pass.counts, due: 1, skipped_failed: 1 } };
+          },
+        },
+      });
+      expect((await runStage(stage, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      const next = await setup('2026-11-27T03:17:00.000Z', bucket);
+      expect((await runStage(stage, next.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      expect(calls).toBe(2);
+    },
+  );
+
   it('hashes the accepted link and its proving page with the original checked time', async () => {
     const { bucket, ctx } = await setup(DAY_1);
     await seedRosterInputs(bucket);
@@ -897,6 +925,56 @@ describe('s09-local roster sources (B4)', () => {
     expect(
       again.find((row) => row.office_key === R_COUNCIL(1))?.field_meta['person']?.confidence,
     ).toBe('high');
+  });
+
+  it('preserves abbreviated seat proof and separates school boards listed on the same unit page', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const quote = 'Avery Quill, Dist. 2';
+    const directoryRows = [
+      directoryRow({
+        officeTitle: 'City Council',
+        seat: 'Dist. 2',
+        holder: holderName('Avery Quill', 'Avery', 'Quill'),
+        quote,
+      }),
+      directoryRow({
+        bodyName: 'BOARD OF EDUCATION',
+        seat: 'Dist. 2',
+        holder: holderName('Rowan Vale', 'Rowan', 'Vale'),
+        quote: 'Rowan Vale, Dist. 2',
+      }),
+      directoryRow({
+        officeTitle: 'School Board',
+        seat: 'District 1',
+        holder: holderName('Sam Other', 'Sam', 'Other'),
+        quote: 'Sam Other, District 1',
+      }),
+      directoryRow({
+        officeTitle: 'City Council',
+        seat: 'Dist. 3',
+        holder: holderName('Blake Marrow', 'Blake', 'Marrow'),
+        quote: 'Blake Marrow, Dist. 3',
+        termEnd: '2025',
+      }),
+    ];
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: () => Promise.resolve([{ ...DIRECTORY, rows: directoryRows }]),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      },
+    });
+    expect((await runStage(stage, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(holders).toHaveLength(1);
+    expect(holders[0]).toMatchObject({
+      office_key: R_COUNCIL(2),
+      seat_label: 'Dist. 2',
+      field_meta: { person: { quote, source_url: R_DIRECTORY, checked_at: R_READ_AT } },
+    });
   });
 
   it('two sources naming different people for one seat place neither', async () => {

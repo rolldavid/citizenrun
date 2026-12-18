@@ -8,7 +8,8 @@ import {
 } from './__fixtures__/minutes/zz-minutes.ts';
 import { assembleMinutes } from './minutes-assemble.ts';
 import type { AssembledItem } from './minutes-assemble.ts';
-import { buildMinutesBodyRows } from './minutes-rows.ts';
+import type { MinutesHolder } from './minutes-people.ts';
+import { MinutesPersonLinkRowSchema, buildMinutesBodyRows } from './minutes-rows.ts';
 
 function agreed(): AssembledItem {
   const pass = answer([item()]);
@@ -79,5 +80,73 @@ describe('the display fields of a minutes item', () => {
     const out = rows({ ...agreed(), title });
     expect(out.measures[0]?.title).toBe('a'.repeat(1999));
     expect(out.rollCalls[0]?.measure_title).toBe(out.measures[0]?.title);
+  });
+});
+
+describe('minutes links to local officeholders', () => {
+  const holder: MinutesHolder = {
+    person: 'legistar:fixture-town:42',
+    office: 'fixture-city-council-1',
+    name: 'Fixture Alpha',
+    lastName: 'Alpha',
+    since: '2024-01-01',
+  };
+
+  function linked(holders: readonly MinutesHolder[]) {
+    const original = agreed();
+    const row = {
+      ...original,
+      votes: original.votes.map((vote) =>
+        vote.name === 'Fixture Member 1' ? { ...vote, name: 'Fixture Alpha' } : vote,
+      ),
+      sourceQuote: original.sourceQuote.replace('Fixture Member 1', 'Fixture Alpha'),
+      paragraph: original.paragraph.replace('Fixture Member 1', 'Fixture Alpha'),
+    };
+    return buildMinutesBodyRows({
+      bodyKey: 'legistar:minutes-fixture-town-zz-city-council',
+      scope: 'ZZ',
+      units: [{ textSha256: '1'.repeat(64), documentUrl: DOCUMENT_URL, items: [row] }],
+      holders,
+      aliases: null,
+      salience: [],
+      checkedAt: '2026-03-01T12:00:00.000Z',
+      today: OPTIONS.today,
+    });
+  }
+
+  it('keeps a matched Legistar holder key identical in the member vote and the link', () => {
+    const out = linked([holder]);
+    expect(out.memberVotes).toMatchObject([{ person_key: holder.person, option: 'yes' }]);
+    expect(out.personLinks).toMatchObject([
+      { person_key: holder.person, votes: 1, basis: 'minutes_unique_surname' },
+    ]);
+  });
+
+  it('still queues names that are ambiguous or predate the holding', () => {
+    for (const holders of [
+      [holder, { ...holder, person: 'legistar:fixture-town:43' }],
+      [{ ...holder, since: '2026-02-01' }],
+    ]) {
+      const out = linked(holders);
+      expect(out.memberVotes).toEqual([]);
+      expect(out.personLinks).toEqual([]);
+      expect(out.personMatches).toContainEqual(
+        expect.objectContaining({ source_name: 'Fixture Alpha' }),
+      );
+    }
+  });
+
+  it('rejects unsupported namespaces and malformed local keys', () => {
+    for (const key of [
+      'unknown:fixture-town:42',
+      'legistar:fixture-town',
+      'legistar::42',
+      'legistar:bad/client:42',
+      'legistar:fixture-town:-1',
+      'legistar:fixture-town:42|1',
+      'legistar:fixture-town:42a',
+    ]) {
+      expect(MinutesPersonLinkRowSchema.shape.person_key.safeParse(key).success).toBe(false);
+    }
   });
 });

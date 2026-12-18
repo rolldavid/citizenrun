@@ -1225,6 +1225,7 @@ describe('crawl', () => {
 
   it('--budget-minutes 400 is refused', async () => {
     const { deps } = fixtureDeps();
+    expect(await main(['crawl', '--state', 'NC', '--crawl-scope', 'invalid'], deps)).toBe(2);
     expect(await main(['crawl', '--state', 'NC', '--budget-minutes', '400'], deps)).toBe(2);
     expect(await main(['crawl', '--state', 'NC', '--budget-minutes', '0'], deps)).toBe(2);
     expect(await main(['crawl', '--state', 'US', '--plan-out', join(dir, 'p.json')], deps)).toBe(2);
@@ -1239,7 +1240,19 @@ describe('crawl', () => {
     const recording = recordingFetcher();
     const { deps, lines } = fixtureDeps({ makeFetcher: () => Promise.resolve(recording.fetcher) });
     expect(
-      await main(['crawl', '--state', 'NC', '--dry-run', '--budget-minutes', '30'], deps),
+      await main(
+        [
+          'crawl',
+          '--state',
+          'NC',
+          '--dry-run',
+          '--crawl-scope',
+          'registered',
+          '--budget-minutes',
+          '30',
+        ],
+        deps,
+      ),
     ).toBe(0);
     expect(recording.requests).toEqual([]);
     expect(events(lines, 'crawl.dry_run')).toEqual([

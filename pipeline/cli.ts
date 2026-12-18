@@ -1376,7 +1376,7 @@ function sampleCommand(deps: CliDeps): Command {
 }
 
 const CRAWL_USAGE =
-  'crawl [--state <ST,ST|all>] [--due] [--budget-minutes <1-330>] [--dry-run] [--plan-out <path>]';
+  'crawl [--state <ST,ST|all>] [--due] [--crawl-scope <full|registered>] [--budget-minutes <1-330>] [--dry-run] [--plan-out <path>]';
 const DUE = 'due';
 const BUDGET_MINUTES = 'budget-minutes';
 /** The value main gives the `due` flag for the `--due` switch; parseArgs never gives an empty value. */
@@ -1392,7 +1392,8 @@ function crawlCommand(): Command {
     usage: CRAWL_USAGE,
     needsFetcher: (args) => !args.flags.has(PLAN_OUT),
     async run(ctx, args) {
-      const allowed = new Set([PLAN_OUT, DUE, BUDGET_MINUTES]);
+      const allowed = new Set([PLAN_OUT, DUE, BUDGET_MINUTES, 'crawl-scope']);
+      const scope = args.flags.get('crawl-scope') ?? 'full';
       const due = args.flags.get(DUE);
       const minutesText = args.flags.get(BUDGET_MINUTES) ?? String(DEFAULT_CRAWL_BUDGET_MINUTES);
       const minutes = /^\d{1,3}$/.test(minutesText) ? Number(minutesText) : Number.NaN;
@@ -1400,6 +1401,7 @@ function crawlCommand(): Command {
       if (
         [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
         (due !== undefined && due !== SWITCH_ON) ||
+        (scope !== 'full' && scope !== 'registered') ||
         !(minutes >= 1 && minutes <= DEFAULT_CRAWL_BUDGET_MINUTES) ||
         (states !== null && states !== 'all' && states.includes('US'))
       ) {
@@ -1419,6 +1421,7 @@ function crawlCommand(): Command {
         return 0;
       }
       const module = makeS06Crawl({
+        registeredOnly: scope === 'registered',
         budgetMs: minutes * 60_000,
         clock: systemClock,
         dryRun: args.dryRun,
