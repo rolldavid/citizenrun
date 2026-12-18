@@ -1,24 +1,24 @@
 // New York Senate floor roll calls from the Senate's Open Legislation API (`ny-openleg`,
-// DATA-records-daily, D-945). The API answers only with a key, sent as the `key` query parameter;
-// without one every request is refused (401), so the reader that calls it stays off until a key is
-// configured, and this parser reads the answers it would hand over. A bill's answer
+// DATA-records-daily, D-945). This parser accepts key-free document URLs and makes no requests.
+// A bill's answer
 // (`/api/3/bills/{session}/{printNo}`) lists its votes under `result.votes.items`, each with its
 // amendment version, type (FLOOR or COMMITTEE), date and `memberVotes.items`: a map from a vote
 // code (AYE, AYEWR aye with reservations, NAY, ABS absent, EXC excused, ABD abstained) to the
 // members who voted so and that group's `size`. The bill updates list (`/api/3/bills/updates/
-// {from}/{to}?filter=vote`) names the bills whose votes changed. The floor votes are the Senate's;
-// committee votes are counted and left out.
+// {from}/{to}?filter=vote`) names the bills whose votes changed. Only floor votes with an explicit
+// Senate disposition for the same bill, amendment and day are eligible.
+import { isDeepStrictEqual } from 'node:util';
 import { bump } from '../../../openstates-build.ts';
 import type { Counts } from '../../../openstates-build.ts';
 import { OwnSiteFormatError, assembleRows } from '../common.ts';
 import type { OwnSiteResult, ParsedRollCall } from '../common.ts';
-import { measureId, sessionFor, squash } from './common.ts';
+import { isoDay, measureId, sessionFor, squash } from './common.ts';
 import type { NativeContext, NativeDocument } from './common.ts';
 
 export const NY_OPENLEG_PARSER_ID = 'ny-openleg';
 export const NY_OPENLEG_HOST = 'legislation.nysenate.gov';
 
-/** A bill's answer, without the key (the reader adds it and never logs or stores it). */
+/** The key-free URL identifying the bill in the supplied document. */
 export function billApiUrl(session: number, basePrintNo: string): string {
   return `https://${NY_OPENLEG_HOST}/api/3/bills/${String(session)}/${encodeURIComponent(basePrintNo)}`;
 }
@@ -85,15 +85,39 @@ const OPTIONS: Readonly<Record<string, string>> = {
 
 const COUNTED = ['yes', 'no', 'absent', 'excused', 'abstain'] as const;
 
-/** The Senate action of the vote's day that records its outcome, if the answer lists one. */
-function actionOf(result: Node, date: string): string | null {
-  for (const action of list(node(result['actions'])['items'])) {
-    const a = node(action);
-    if (str(a['date']) !== date || str(a['chamber']) !== 'SENATE') continue;
-    const text = squash(str(a['text']));
-    if (/\b(PASSED|DEFEATED|LOST|FAILED|ADOPTED)\b/u.test(text)) return text;
+/** The action's billId identifies the amendment. The bill's current printNo can be newer. */
+function disposition(result: Node, date: string, version: string) {
+  let match: { text: string; outcome: 'pass' | 'fail'; action: Node } | null = null;
+  for (const item of list(node(result['actions'])['items'])) {
+    const action = node(item);
+    if (action['date'] !== date) continue;
+    const text = squash(str(action['text']));
+    if (!/\b(PASSED|DEFEATED|LOST|FAILED|ADOPTED|REJECTED|RECONSIDERED|RESCINDED)\b/iu.test(text))
+      continue;
+    const bill = node(action['billId']);
+    if (
+      bill['basePrintNo'] !== result['basePrintNo'] ||
+      bill['session'] !== result['session'] ||
+      typeof bill['version'] !== 'string'
+    ) {
+      return null;
+    }
+    if (bill['version'] !== version) continue;
+    // The API has no action id on a vote. Competing floor outcomes cannot be assigned by order.
+    if (
+      action['chamber'] !== 'SENATE' ||
+      (bill['printNo'] !== undefined && bill['printNo'] !== str(result['basePrintNo']) + version) ||
+      (match !== null && !isDeepStrictEqual(action, match.action))
+    ) {
+      return null;
+    }
+    if (/^(PASSED SENATE|ADOPTED BY SENATE)$/u.test(text)) {
+      match = { text, outcome: 'pass', action };
+    } else if (/^(DEFEATED|FAILED|LOST) IN SENATE$/u.test(text)) {
+      match = { text, outcome: 'fail', action };
+    } else return null;
   }
-  return null;
+  return match;
 }
 
 /**
@@ -106,33 +130,67 @@ export function parseRollCalls(
 ): OwnSiteResult {
   const counts: Counts = {};
   const parsed: ParsedRollCall[] = [];
+  // Never choose a winner between two different snapshots of the same bill in one read.
+  const answers = new Map<string, Node | null>();
   for (const doc of documents) {
     const result = node(parseJson(doc.body)['result']);
+    const earlier = answers.get(doc.url);
+    answers.set(
+      doc.url,
+      earlier === undefined || isDeepStrictEqual(earlier, result) ? result : null,
+    );
+  }
+  for (const [url, result] of answers) {
+    if (result === null) {
+      bump(counts, 'bill_conflict');
+      continue;
+    }
     const basePrintNo = str(result['basePrintNo']);
     const sessionYear = result['session'];
     const printNo = /^([A-Z])(\d+)$/u.exec(basePrintNo);
-    if (printNo === null || typeof sessionYear !== 'number') {
+    if (printNo === null || typeof sessionYear !== 'number' || !Number.isSafeInteger(sessionYear)) {
       throw new OwnSiteFormatError('a bill answer without its print number and session');
     }
-    const perDay = new Map<string, number>();
+    if (url !== billApiUrl(sessionYear, basePrintNo)) {
+      throw new OwnSiteFormatError('a bill answer inconsistent with its request');
+    }
+    const floors = new Map<string, Node | null>();
     for (const vote of list(node(result['votes'])['items'])) {
       const v = node(vote);
       if (str(v['voteType']) !== 'FLOOR') {
         bump(counts, 'committee_skipped');
         continue;
       }
-      const date = str(v['voteDate']).slice(0, 10);
-      if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) {
-        throw new OwnSiteFormatError('a floor vote without its date');
+      const date = str(v['voteDate']);
+      const [year, month, day] = date.split('-').map(Number);
+      if (isoDay(year ?? 0, month ?? 0, day ?? 0) !== date) {
+        throw new OwnSiteFormatError('a floor vote without a calendar date');
+      }
+      const version = v['version'];
+      if (typeof version !== 'string' || !/^[A-Z]?$/u.test(version)) {
+        throw new OwnSiteFormatError('a floor vote without its amendment version');
+      }
+      const key = `${version}|${date}`;
+      const earlier = floors.get(key);
+      floors.set(key, earlier === undefined || isDeepStrictEqual(earlier, v) ? v : null);
+    }
+    for (const v of floors.values()) {
+      if (v === null) {
+        bump(counts, 'floor_ambiguous');
+        continue;
       }
       const version = str(v['version']);
-      const ordinal = (perDay.get(`${version}|${date}`) ?? 0) + 1;
-      perDay.set(`${version}|${date}`, ordinal);
+      const date = str(v['voteDate']);
       if (ctx.from !== undefined && date < ctx.from) {
         bump(counts, 'before_from');
         continue;
       }
-      if (ctx.chambers['ny-senate'] === undefined) {
+      const senate = ctx.chambers['ny-senate'];
+      if (
+        !senate ||
+        (v['chamber'] !== undefined && v['chamber'] !== 'SENATE') ||
+        v['committee'] != null
+      ) {
         bump(counts, 'chamber_unknown');
         continue;
       }
@@ -140,18 +198,28 @@ export function parseRollCalls(
       const session = sessionFor(
         ctx.sessions,
         date,
-        (s) => s.identifier.startsWith(String(sessionYear)),
-        years,
+        (s) =>
+          (s.identifier === years || s.identifier === String(sessionYear)) &&
+          (date.startsWith(`${String(sessionYear)}-`) ||
+            date.startsWith(`${String(sessionYear + 1)}-`)),
+        null,
       );
       if (session === null) {
         bump(counts, 'session_unknown');
         continue;
       }
+      const action = disposition(result, date, version);
+      if (action === null) {
+        bump(counts, 'outcome_unknown');
+        continue;
+      }
       const stated: Record<string, number> = {};
       const listed: Record<string, number> = {};
       const votes: { option: string; name: string }[] = [];
+      // assembleRows keeps a single vote per linked person. Never let source order settle a conflict.
+      const members = new Set<number | string>();
       for (const [code, group] of Object.entries(node(node(v['memberVotes'])['items']))) {
-        const option = OPTIONS[code] ?? 'other';
+        const option = Object.hasOwn(OPTIONS, code) ? (OPTIONS[code] ?? 'other') : 'other';
         const g = node(group);
         const size = g['size'];
         if (typeof size !== 'number' || !Number.isInteger(size) || size < 0) {
@@ -160,25 +228,39 @@ export function parseRollCalls(
         stated[option] = (stated[option] ?? 0) + size;
         for (const member of list(g['items'])) {
           const m = node(member);
+          if (
+            (m['sessionYear'] !== undefined && m['sessionYear'] !== sessionYear) ||
+            (m['chamber'] !== undefined && m['chamber'] !== 'SENATE')
+          ) {
+            throw new OwnSiteFormatError('a member outside the Senate session');
+          }
           const name = squash(str(m['fullName']) || str(m['shortName']));
+          const memberId = m['memberId'];
+          const match = ctx.names.resolve(senate, name, date);
+          if (
+            (typeof memberId === 'number' && members.has(memberId)) ||
+            ('personId' in match && members.has(match.personId))
+          ) {
+            throw new OwnSiteFormatError('a member listed twice on one floor vote');
+          }
+          if (typeof memberId === 'number') members.add(memberId);
+          if ('personId' in match) members.add(match.personId);
           listed[option] = (listed[option] ?? 0) + 1;
           votes.push({ option, name });
         }
       }
-      const action = actionOf(result, date);
-      const yes = stated['yes'] ?? 0;
-      const no = stated['no'] ?? 0;
-      let outcome: 'pass' | 'fail' = yes > no ? 'pass' : 'fail';
-      if (action !== null && /\b(DEFEATED|LOST|FAILED)\b/u.test(action)) outcome = 'fail';
-      else if (action !== null) outcome = 'pass';
+      if (votes.length === 0) {
+        bump(counts, 'member_votes_missing');
+        continue;
+      }
       parsed.push({
-        key: `${NY_OPENLEG_PARSER_ID}|${String(sessionYear)}|${basePrintNo}|${version}|${date}|${String(ordinal)}`,
+        key: `${NY_OPENLEG_PARSER_ID}|${String(sessionYear)}|${basePrintNo}|${version}|${date}|1`,
         bodyKey: 'ny-senate',
         sessionId: session.id,
-        motionText: action ?? 'Floor vote',
+        motionText: action.text,
         motionClassification: '{}',
         startDate: date,
-        result: outcome,
+        result: action.outcome,
         billIdentifier: measureId(printNo[1] ?? '', printNo[2] ?? ''),
         counts: COUNTED.map((option) => [option, stated[option] ?? 0] as const),
         votes,
