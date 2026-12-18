@@ -100,13 +100,14 @@ jobs:
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       states: ${{ steps.plan.outputs.states }}
+      build: ${{ steps.plan.outputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # Standard output also carries the logger's lines; only the states= line reaches the output.
+      # Only fetch states on the source schedule. Rebuild late findings from storage.
       - id: plan
         shell: bash
-        run: pnpm -s run pipeline records-daily-plan | grep -E '^states=\[.*\]$' >> "$GITHUB_OUTPUT"
+        run: pnpm -s run pipeline records-daily-plan | grep -E '^(states|build)=\[.*\]$' >> "$GITHUB_OUTPUT"
 
   states:
     needs: states-plan
@@ -151,7 +152,7 @@ jobs:
   states-build:
     needs: [states-plan, states]
     # A failed matrix job must not skip this job: a state's build reads its last good outputs.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.states-plan.result == 'success' && needs.states-plan.outputs.states != '[]' && needs.states-plan.outputs.states != '' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.states-plan.result == 'success' && needs.states-plan.outputs.build != '[]' && needs.states-plan.outputs.build != '' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
@@ -170,7 +171,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - env:
-          STATES: ${{ needs.states-plan.outputs.states }}
+          STATES: ${{ needs.states-plan.outputs.build }}
         run: |
           pattern='^[A-Z]{2}$'
           list="$(jq -r '.[]' <<< "$STATES")"

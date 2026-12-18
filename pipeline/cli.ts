@@ -3664,7 +3664,7 @@ async function recordsOpenstatesDaily(ctx: RunContext, args: ParsedArgs): Promis
   return 0;
 }
 
-/** `records-daily-plan` (PIPE-wf-records, D-945): prints `states=<JSON array>`; no request, nothing written. */
+/** `records-daily-plan` (PIPE-wf-records, D-945): prints separate state retrieval and rebuild lists. */
 function recordsDailyPlanCommand(deps: CliDeps): Command {
   return {
     name: 'records-daily-plan',
@@ -3684,6 +3684,7 @@ function recordsDailyPlanCommand(deps: CliDeps): Command {
       if (files === null) return 1;
       const plan = await runDailyPlan(ctx, loadDailyFiles(repoRoot()), files.bodies ?? []);
       console.log(plan.line);
+      console.log(`build=${JSON.stringify(plan.build)}`);
       return 0;
     },
   };
