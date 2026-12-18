@@ -107,6 +107,12 @@ import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
 import { MI_SOS, readMichiganSos } from '../sources/state-local-rosters/mi.ts';
 import { MN_SOS, readMinnesotaSos } from '../sources/state-local-rosters/mn.ts';
+import {
+  MO_MANUAL,
+  inManualPeriod,
+  manualOfficeTitle,
+  readMissouriManual,
+} from '../sources/state-local-rosters/mo.ts';
 import { NC_SOG_FORMS, readNorthCarolinaForms } from '../sources/state-local-rosters/nc.ts';
 import { NY_DOS_HANDBOOK, readNewYorkHandbook } from '../sources/state-local-rosters/ny.ts';
 import { OH_SOS_BOARDS, readOhioBoards } from '../sources/state-local-rosters/oh.ts';
@@ -960,6 +966,23 @@ export type DirectoryPlacement = {
   readonly counts: Readonly<Record<string, number>>;
 };
 
+// A county directory includes elected officers who do not sit on its governing board.
+// Require the complete office title on one existing, single-seat office in that county.
+export function manualSeat(
+  county: string,
+  title: string | null,
+  offices: readonly BodyOffice[],
+  records: ReadonlyMap<string, Pick<BOffice, 'title' | 'placeholder'>> | undefined,
+): ReturnType<typeof placeMember> {
+  const target = title === null ? null : manualOfficeTitle(county, title);
+  if (target === null || !records) return { listed: 'no_office' };
+  const found = offices.filter((o) => records.get(o.slug)?.title === target);
+  const only = found[0];
+  if (!only || records.get(only.slug)?.placeholder !== false) return { listed: 'no_office' };
+  if (found.length !== 1 || only.seats !== 1) return { listed: 'seat_unknown' };
+  return { slug: only.slug, seat: only.label };
+}
+
 /**
  * The directory rows of a state on its offices (B4): a holder on the office its title and seat name
  * unambiguously (placed as a body member page's member would be), and the unit facts a row states
@@ -967,6 +990,7 @@ export type DirectoryPlacement = {
  * is on the unit's own validated host). A unit's site and body page become discovery candidates.
  */
 export function placeDirectoryRows(input: {
+  readonly records?: ReadonlyMap<string, Pick<BOffice, 'title' | 'placeholder'>>;
   readonly rows: readonly DirectoryHolder[];
   readonly units: readonly BJurisdiction[];
   readonly offices: readonly BodyOffice[];
@@ -1035,7 +1059,20 @@ export function placeDirectoryRows(input: {
     const kind = unit?.kind ?? 'city';
     const types = new Set(bodyTypes(kind, unitOffices));
     const bodyOffices = unitOffices.filter((office) => types.has(office.officeTypeId));
-    const role = directoryRole(row);
+    const manual = row.directory === MO_MANUAL.key;
+    if (
+      manual &&
+      (unit?.state !== 'MO' ||
+        unit.kind !== 'county' ||
+        !inManualPeriod(input.today) ||
+        !inManualPeriod(row.read_on) ||
+        row.read_on > input.today ||
+        !row.source_url.startsWith(MO_MANUAL.url + '#page='))
+    ) {
+      bump('manual_out_of_scope');
+      continue;
+    }
+    const role = manual ? null : directoryRole(row);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
     const site = row.unit_site ?? null;
@@ -1077,7 +1114,7 @@ export function placeDirectoryRows(input: {
 
     if (row.name === null) continue;
     bump('holders');
-    if (role === null) {
+    if (role === null && !manual) {
       bump('office_not_body');
       continue;
     }
@@ -1088,7 +1125,10 @@ export function placeDirectoryRows(input: {
       bump('not_current');
       continue;
     }
-    const placement = placeMember({ role, seat: row.seat }, bodyOffices, unitOffices);
+    const placement =
+      role === null
+        ? manualSeat(row.unit_name, row.office_title, unitOffices, input.records)
+        : placeMember({ role, seat: row.seat }, bodyOffices, unitOffices);
     if ('listed' in placement) {
       bump(placement.listed);
       listed.push({
@@ -1909,7 +1949,11 @@ async function runRosters(
     state,
     'directories',
     StoredDirectoriesSchema,
-    weekly,
+    (stored) =>
+      weekly(stored) ||
+      (state === 'MO' &&
+        inManualPeriod(ctx.today) &&
+        stored?.payload.outcomes[MO_MANUAL.key] === undefined),
     async (stored) => {
       const reads = await deps.directories(ctx, state);
       const rows: DirectoryHolder[] = [];
@@ -1939,6 +1983,7 @@ async function runRosters(
   );
   if (directories.read !== null) {
     const placed = placeDirectoryRows({
+      records: titles,
       rows: directories.read.payload.rows,
       units,
       offices: bodyOffices,
@@ -2155,6 +2200,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
   MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],
   MN: [[MN_SOS.key, () => Promise.resolve(readMinnesotaSos())]],
+  MO: [[MO_MANUAL.key, readMissouriManual]],
   NC: [[NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)]],
   NY: [[NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)]],
   OH: [[OH_SOS_BOARDS.key, (ctx) => readOhioBoards(ctx)]],
