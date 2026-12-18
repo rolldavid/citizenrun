@@ -5,6 +5,7 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
   IsoDateSchema,
+  RefIdSchema,
   SourceKeySchema,
   SlugSchema,
 } from '@citizenrun/shared';
@@ -30,6 +31,7 @@ const placeSchema = z.object({
 const officeSchema = z.object({
   slug: SlugSchema,
   jurisdiction_key: SourceKeySchema,
+  office_type_id: RefIdSchema,
   placeholder: z.boolean(),
   body_page_url: z.string().nullable().optional(),
   pay_kind: z.string().nullable(),
@@ -68,6 +70,7 @@ const resultSchema = officeKey.extend({
 });
 
 type Office = {
+  type: string;
   unit: string;
   placeholder: boolean;
   page: boolean;
@@ -144,6 +147,7 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
       throw new Error('Unresolved office');
     offices.set(o.slug, {
       unit: o.jurisdiction_key,
+      type: o.office_type_id,
       placeholder: o.placeholder,
       page: Boolean(o.body_page_url),
       paid:
@@ -208,28 +212,35 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
       office.threshold ||= t.fee_cents !== null || t.signatures !== null;
     }
   }
-  const states = new Map<string, Counts>(),
+  const types = new Map<string, Counts>(),
+    states = new Map<string, Counts>(),
     gaps = new Map<string, Map<string, Gap>>();
   for (const [slug, o] of offices) {
     const state = places.get(o.unit)?.state;
     if (!state) throw new Error('Unresolved jurisdiction');
     const c = states.get(state) ?? totals();
     states.set(state, c);
-    c.offices++;
-    c.placeholder += Number(o.placeholder);
-    c.withPay += Number(o.paid);
-    c.powers += Number(powers.has(slug));
-    c.margin += Number(margins.has(slug));
-    c.upcoming += Number(o.next);
-    c.holders += Number(holders.has(slug));
-    c.onlyResult += Number(holders.has(slug) && !independent.has(slug));
-    c.knownPage += Number(o.page && !holders.has(slug));
+    const byType = types.get(o.type) ?? totals();
+    types.set(o.type, byType);
     const roster = !independent.has(slug);
+    for (const counts of [c, byType]) {
+      counts.offices++;
+      counts.placeholder += Number(o.placeholder);
+      counts.withPay += Number(o.paid);
+      counts.powers += Number(powers.has(slug));
+      counts.margin += Number(margins.has(slug));
+      counts.upcoming += Number(o.next);
+      counts.holders += Number(holders.has(slug));
+      counts.onlyResult += Number(holders.has(slug) && !independent.has(slug));
+      counts.knownPage += Number(o.page && !holders.has(slug));
+      if (o.closing) {
+        counts.closing++;
+        counts.needsRoster += Number(roster);
+        counts.needsBasics += Number(!o.basics);
+        counts.needsThreshold += Number(!o.threshold);
+      }
+    }
     if (o.closing) {
-      c.closing++;
-      c.needsRoster += Number(roster);
-      c.needsBasics += Number(!o.basics);
-      c.needsThreshold += Number(!o.threshold);
       if (!roster && o.paid && o.threshold && powers.has(slug)) continue;
     } else if (!o.page || !roster) continue;
     const units = gaps.get(state) ?? new Map<string, Gap>();
@@ -246,12 +257,39 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
   }
   if ((await manifestDigestNow(bucket, pin.key)) !== pin.sha256)
     throw new Error('Office scan edition changed');
-  return { version, asOf: today, states, gaps, places };
+  return { version, asOf: today, states, types, gaps, places };
+}
+
+// Separate party elections from other offices without dropping them from the workload.
+export function typeBreakdown(types: ReadonlyMap<string, Counts>): string {
+  const party = totals(),
+    other = totals();
+  for (const [type, c] of types) {
+    const group = type === 'party-precinct-committee' || type === 'party-committee' ? party : other;
+    for (const key of Object.keys(group) as (keyof Counts)[]) group[key] += c[key];
+  }
+  const line = (name: string, counts: Counts) =>
+    '| ' + [name, ...Object.values(counts)].join(' | ') + ' |';
+  const ranked = [...types].sort(
+    ([a, x], [b, y]) =>
+      y.needsRoster - x.needsRoster || y.knownPage - x.knownPage || a.localeCompare(b),
+  );
+  return [
+    '### Office types',
+    '',
+    'First two rows are subtotals. The remaining rows cover the same offices by type, ordered by near-term roster gaps and then by known pages without holders. Counts describe office records. One record can represent several seats.',
+    '',
+    '| Type | Offices | Placeholders | Holder | Result only | Pay | Powers | Margin | Future election | Closing | Roster gaps | Filing gaps | Threshold gaps | Page without holder |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
+    line('Other offices', other),
+    line('Party committees', party),
+    ...ranked.map(([name, c]) => line(name, c)),
+  ].join('\n');
 }
 
 export async function publishPriorities(ctx: RunContext, version: string, day: string) {
   const { bucket } = ctx;
-  const { states, gaps, places } = await scanOffices(bucket, version, day);
+  const { states, types, gaps, places } = await scanOffices(bucket, version, day);
   const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
   if (pointer?.version !== version) throw new Error('Publication changed while scanning');
   const lines = [
@@ -284,6 +322,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   const federal = states.get('US');
   if (federal) lines.push('| ' + ['US', ...Object.values(federal), 0].join(' | ') + ' |');
   if (missing.length) lines.push('', 'No inventory measured for ' + missing.join(', ') + '.');
+  lines.push('', typeBreakdown(types));
   lines.push('', await reachReport(ctx, gaps, places));
   return { markdown: lines.join('\n') + '\n', missing };
 }

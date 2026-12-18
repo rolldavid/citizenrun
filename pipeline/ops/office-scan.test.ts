@@ -10,7 +10,7 @@ import {
   writeBundle,
 } from './office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
 import { prioritizeBodies, priorityKey, readPriorities } from './office-priority.ts';
-import { publishPriorities, rankUnits, scanOffices } from './office-scan.ts';
+import { publishPriorities, rankUnits, scanOffices, typeBreakdown } from './office-scan.ts';
 
 const version = BEFORE_VERSION;
 const day = '2027-05-01';
@@ -49,7 +49,26 @@ describe('scheduled office evidence', () => {
     expect(ranks.size).toBeGreaterThan(0);
     expect(await readPriorities(bucket, 'WA', '2027-05-04')).toEqual(new Map());
     expect(await readPriorities(bucket, 'WA', '2027-04-30')).toEqual(new Map());
-    const { states } = await scanOffices(bucket, version, day);
+    const { states, types } = await scanOffices(bucket, version, day);
+    const clerk = types.get('county-clerk');
+    if (!clerk) throw new Error('Fixture type missing');
+    expect(clerk.placeholder).toBe(1);
+    expect(markdown).toContain('| Other offices | 7 | 1 |');
+    expect(markdown).toContain('| Party committees | 0 |');
+    const mixed = typeBreakdown(
+      new Map([
+        ['county-clerk', clerk],
+        ['party-precinct-committee', clerk],
+        ['party-committee', clerk],
+      ]),
+    );
+    expect(mixed).toContain('| Party committees | ' + String(2 * clerk.offices) + ' | 2 |');
+    expect(mixed).toContain('| Other offices | ' + String(clerk.offices) + ' | 1 |');
+    for (const key of Object.keys(clerk) as (keyof typeof clerk)[]) {
+      expect([...states.values()].reduce((n, c) => n + c[key], 0)).toBe(
+        [...types.values()].reduce((n, c) => n + c[key], 0),
+      );
+    }
     expect(states.get('KY')?.holders).toBe(2);
     expect(states.get('WA')?.holders).toBe(1);
     expect(states.get('KY')?.closing).toBeGreaterThan(0);
