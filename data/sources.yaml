@@ -26414,6 +26414,59 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tn-comptroller-assessors-trustees
+  kind: crawl_host
+  name: 'Assessors And Trustees'
+  publisher: 'Tennessee Comptroller of the Treasury'
+  url: https://comptroller.tn.gov/office-functions/pa/tax-resources/assessment-information-for-each-county/assessors-and-trustees.html
+  terms_url: https://comptroller.tn.gov/disclaimer.html
+  terms_read_on: 2026-12-17
+  basis: 'The Comptroller publishes county officials in its public property assessment tables. The disclaimer addresses accuracy and reliance.'
+  licence_spdx: null
+  attribution: 'Tennessee Comptroller of the Treasury'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: TN
+  notes: 'Read current tax-year county and name cells from the shared public table data. Omit contacts, consolidated governments and unresolved listings.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-sheriffs-directory
+  kind: crawl_host
+  name: 'Sheriff Directory'
+  publisher: 'Tennessee Sheriffs’ Association'
+  url: https://tnsheriffs.com/sheriff-directory/
+  terms_url: https://tnsheriffs.com/terms-conditions/
+  terms_read_on: 2026-12-17
+  basis: 'Public roster of county sheriffs. No restriction on automated collection or reuse of public office facts found in the association terms.'
+  licence_spdx: null
+  attribution: 'Tennessee Sheriffs’ Association'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: TN
+  notes: 'Read only sheriff and county headings within the same listing. Omit contacts, consolidated governments and unresolved listings.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-manual-county-winners-2024
+  kind: crawl_host
+  name: 'Michigan Manual 2025–2026, County Officers Elected in November 2024'
+  publisher: 'Michigan Legislative Service Bureau'
+  url: https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0598-P0614.pdf
+  terms_url: https://www.legislature.mi.gov/Home/AutomatedDataCollectionPolicy
+  terms_read_on: 2026-12-17
+  basis: 'The Legislature permits automated collection subject to a maximum of one request per second and preserving site availability.'
+  licence_spdx: null
+  attribution: 'Michigan Legislative Service Bureau, Michigan Manual 2025–2026, pp. 598–614'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: MI
+  notes: 'Dated election evidence only. Check county results before linking a win, especially prosecutors and possible combined clerk and register offices. The reader verifies the file digest and omits board members, road commissioners and contact details.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { none: 'Historical review only. No scheduled stage reads these results.' }
+  publication: { name: 'Biennial Michigan Manual', every_days: 730 }
+
 - id: mn-sos-county-governments
   kind: crawl_host
   name: 'Legislative Manual: county governments'

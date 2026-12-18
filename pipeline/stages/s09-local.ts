@@ -120,6 +120,14 @@ import { PA_DCED_OFFICIALS, readPennsylvaniaOfficials } from '../sources/state-l
 import type { PaExportSession } from '../sources/state-local-rosters/pa.ts';
 import { readRegistryRosters } from '../sources/state-local-rosters/registries.ts';
 import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
+import {
+  TN_COMPTROLLER,
+  TN_SHERIFFS,
+  inTennesseeScope,
+  tennesseeOfficeTitle,
+  readTennesseeComptroller,
+  readTennesseeSheriffs,
+} from '../sources/state-local-rosters/tn.ts';
 import { VA_ELECT_SCHEDULES, readVirginiaSchedules } from '../sources/state-local-rosters/va.ts';
 import {
   WA_MRSC_PROFILES,
@@ -968,13 +976,11 @@ export type DirectoryPlacement = {
 
 // A county directory includes elected officers who do not sit on its governing board.
 // Require the complete office title on one existing, single-seat office in that county.
-export function manualSeat(
-  county: string,
-  title: string | null,
+function exactCountySeat(
+  target: string | null,
   offices: readonly BodyOffice[],
   records: ReadonlyMap<string, Pick<BOffice, 'title' | 'placeholder'>> | undefined,
 ): ReturnType<typeof placeMember> {
-  const target = title === null ? null : manualOfficeTitle(county, title);
   if (target === null || !records) return { listed: 'no_office' };
   const found = offices.filter((o) => records.get(o.slug)?.title === target);
   const only = found[0];
@@ -1072,7 +1078,17 @@ export function placeDirectoryRows(input: {
       bump('manual_out_of_scope');
       continue;
     }
-    const role = manual ? null : directoryRole(row);
+    const tennessee = row.directory === TN_COMPTROLLER.key || row.directory === TN_SHERIFFS.key;
+    if (
+      tennessee &&
+      (unit?.state !== 'TN' || unit.kind !== 'county' || !inTennesseeScope(row, input.today))
+    ) {
+      bump('directory_out_of_scope');
+      continue;
+    }
+    // A county trustee is a distinct office. Never take the board-member path for these rows.
+    const exact = manual || tennessee;
+    const role = exact ? null : directoryRole(row);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
     const site = row.unit_site ?? null;
@@ -1114,7 +1130,7 @@ export function placeDirectoryRows(input: {
 
     if (row.name === null) continue;
     bump('holders');
-    if (role === null && !manual) {
+    if (role === null && !exact) {
       bump('office_not_body');
       continue;
     }
@@ -1127,7 +1143,16 @@ export function placeDirectoryRows(input: {
     }
     const placement =
       role === null
-        ? manualSeat(row.unit_name, row.office_title, unitOffices, input.records)
+        ? exactCountySeat(
+            row.office_title === null
+              ? null
+              : (tennessee ? tennesseeOfficeTitle : manualOfficeTitle)(
+                  row.unit_name,
+                  row.office_title,
+                ),
+            unitOffices,
+            input.records,
+          )
         : placeMember({ role, seat: row.seat }, bodyOffices, unitOffices);
     if ('listed' in placement) {
       bump(placement.listed);
@@ -1953,7 +1978,9 @@ async function runRosters(
       weekly(stored) ||
       (state === 'MO' &&
         inManualPeriod(ctx.today) &&
-        stored?.payload.outcomes[MO_MANUAL.key] === undefined),
+        stored?.payload.outcomes[MO_MANUAL.key] === undefined) ||
+      (state === 'TN' &&
+        [TN_COMPTROLLER, TN_SHERIFFS].some((s) => stored?.payload.outcomes[s.key] === undefined)),
     async (stored) => {
       const reads = await deps.directories(ctx, state);
       const rows: DirectoryHolder[] = [];
@@ -2212,6 +2239,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
           ? Promise.resolve({ kind: 'deferred', directory: PA_DCED_OFFICIALS.key })
           : readPennsylvaniaOfficials(ctx, { session: browser }),
     ],
+  ],
+  TN: [
+    [TN_COMPTROLLER.key, readTennesseeComptroller],
+    [TN_SHERIFFS.key, readTennesseeSheriffs],
   ],
   VA: [[VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)]],
   WA: [
