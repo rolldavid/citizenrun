@@ -49,6 +49,7 @@ import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/
 import { assignSlugs, loadSlugRegistry, officeIdentity } from '../lib/slug.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import type { SlugRegistry } from '../lib/slug.ts';
+import { payForRules, payInForce } from '../pay/appropriations.ts';
 import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
 import {
@@ -297,10 +298,11 @@ function districtLabel(geoid: string): string {
 
 /** Pay columns from a template pay entry (T-offices); none for a county pay rule or a local value. */
 function payColumns(
+  today: string,
   pay: PayEntry | null,
   meta: FieldMetaRow | null,
 ): { columns: PayColumns; fieldMeta: FieldMetaMap } {
-  if (pay === null || !('kind' in pay) || meta === null) {
+  if (pay === null || !('kind' in pay) || meta === null || !payInForce(pay.source_url, today)) {
     return { columns: NO_PAY, fieldMeta: {} };
   }
   const annual =
@@ -1003,6 +1005,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     const termLimit = citedValue(template, `${base}.term_limit_terms`, entry.term_limit_terms);
     const payNode = entry.pay !== null && 'kind' in entry.pay ? entry.pay : null;
     const pay = payColumns(
+      input.today,
       entry.pay,
       payNode === null ? null : citedMeta(template, `${base}.pay`, payNode),
     );
@@ -1091,6 +1094,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     const termLimit = citedValue(template, `${base}.term_limit_terms`, house.term_limit_terms);
     const payNode = house.pay !== null && 'kind' in house.pay ? house.pay : null;
     const pay = payColumns(
+      input.today,
       house.pay,
       payNode === null ? null : citedMeta(template, `${base}.pay`, payNode),
     );
@@ -1335,7 +1339,10 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       seats: draft.seats,
       body_size: null,
       term_years: draft.termYears,
-      pay_annual_cents: draft.pay.pay_annual_cents,
+      pay_annual_cents: payForRules(
+        draft.pay.pay_annual_cents,
+        draft.fieldMeta['pay_annual_cents']?.source_url,
+      ),
       pay_range: null,
       template_seats: draft.templateSeats,
       population: draft.population,
