@@ -2636,19 +2636,22 @@ describe('the records commands', { timeout: 30_000 }, () => {
     expect(bucketCalls.calls).toEqual([]);
   });
 
-  it('the other records commands refuse a bad argument before any bucket access', async () => {
+  // Each CLI invocation reads the entire data registry. Keep the timeout per invocation.
+  it.each([
+    { argv: ['records-notice-list', '--body', 'NC-HOUSE'] },
+    { argv: ['records-notice-list'] },
+    { argv: ['own-words', '--state', 'nc'] },
+    { argv: ['own-words', '--state', 'NC,WA'] },
+    { argv: ['own-words', '--state', 'all'] },
+    { argv: ['money-notice-list', '--body', 'us-house'] },
+    { argv: ['records-dump-check', '--state', 'NC'] },
+    { argv: ['records-bundle', '--kind', 'records'] },
+    ...['US', 'ZZ', 'AK,ZZ', 'AK,AK', 'ak', 'AK,', 'all'].map((scope) => ({
+      argv: ['records-dump-check', '--scope', scope],
+    })),
+  ])('refuses $argv before any bucket access', async ({ argv }) => {
     const { deps } = noEnvDeps();
-    expect(await main(['records-notice-list', '--body', 'NC-HOUSE'], deps)).toBe(2);
-    expect(await main(['records-notice-list'], deps)).toBe(2);
-    expect(await main(['own-words', '--state', 'nc'], deps)).toBe(2);
-    expect(await main(['own-words', '--state', 'NC,WA'], deps)).toBe(2);
-    expect(await main(['own-words', '--state', 'all'], deps)).toBe(2);
-    expect(await main(['money-notice-list', '--body', 'us-house'], deps)).toBe(2);
-    expect(await main(['records-dump-check', '--state', 'NC'], deps)).toBe(2);
-    for (const scope of ['US', 'ZZ', 'AK,ZZ', 'AK,AK', 'ak', 'AK,', 'all']) {
-      expect(await main(['records-dump-check', '--scope', scope], deps)).toBe(2);
-    }
-    expect(await main(['records-bundle', '--kind', 'records'], deps)).toBe(2);
+    expect(await main(argv, deps)).toBe(2);
     expect(bucketCalls.calls).toEqual([]);
   });
 
