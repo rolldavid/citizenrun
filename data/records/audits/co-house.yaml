@@ -1,0 +1,57 @@
+body: co-house
+runs:
+  - run_id: 01a286f1-bbc7-72e2-b28a-388169f0b4eb
+    drawn_on: 2026-12-18
+    rubric_version: '2026.2'
+    recall_by: agent
+    labels: []
+    lines: []
+    recall:
+      - { measure: 'openstates:ocd-bill/81e2da6b-49b9-4d9e-908e-431d7577137e', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/432bdb77-fc43-4837-b0bb-3c29548744f8',
+          belongs_under: rent-housing,
+        }
+      - { measure: 'openstates:ocd-bill/e8dc5954-552c-44d7-9fdc-0e00e137046f', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/d36b067f-f08f-4aec-b735-63cbe1c25ef9', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/f42d898f-7deb-4023-8490-380baa8d09f7', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/9c6420e1-93d1-444c-8705-a9f119e53eb6', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/bd765126-d0da-43b1-884b-e171d8783645', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/e3980ff5-7ca9-4999-925e-3850d84e3681', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/8c3156c2-2f55-4d60-bcf3-c16e3cc26853', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/9861903f-4638-4156-8a0e-7b03850dee62', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/b291eb5a-e17a-44b4-be3a-8e97bd8bd6b6', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/cf6d3bb1-8c0d-46e8-afc8-405f9242ca50', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/34cb7cc3-6740-469c-b7d3-c025694f3a2e', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/f32eab52-e411-4a01-8c5d-8fc40f79b1d6', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/7d8670f5-4238-44c1-b5c3-7bde28edcb26', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/b22a83a7-fe5c-46e8-b2d5-4ecbaf1b8f63', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/22b09a37-2f87-4897-bf31-02ea47b701eb', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/d9611e8b-205f-4e67-8062-5499a644e719', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/c337863d-a1a2-4597-b375-2a77ada56346', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/a88a48b0-b4c1-4d6d-a4e0-d9156d3d9bf4', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/b789c5fb-8c76-4d81-8495-4920b61f7409', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/7fb1958d-6639-41c4-a830-9268063a7c67', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/0bedc7c3-a8d2-487c-914f-e9d5be2d49d2', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/ee390a92-2ed3-470d-895f-b53e14329099',
+          belongs_under: rent-housing,
+        }
+      - {
+          measure: 'openstates:ocd-bill/c4d8a6f1-88c5-4a8c-be3f-37dd06b8611a',
+          belongs_under: policing-justice,
+        }
+      - {
+          measure: 'openstates:ocd-bill/65c42be3-9936-4ff6-944e-dddce4ed33d4',
+          belongs_under: wages-workers,
+        }
+      - { measure: 'openstates:ocd-bill/43d03b11-3506-4e93-953c-8c04b6b221d3', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/dec40247-a510-4b3a-a733-026ed9db2dd9', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/4fe5202a-d591-455c-8bde-1ceedabf156e', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/983ec788-71e7-4c66-97b1-4e085a371a84',
+          belongs_under: rent-housing,
+        }
+    composition_signed_on: null
+    result: in_progress
+    monthly: []

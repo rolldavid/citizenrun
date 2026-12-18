@@ -1,0 +1,58 @@
+body: in-house
+runs:
+  - run_id: 01a286ef-30fa-7377-9077-5d4028382037
+    drawn_on: 2026-12-18
+    rubric_version: '2026.2'
+    recall_by: agent
+    labels: []
+    lines: []
+    recall:
+      - { measure: 'openstates:ocd-bill/c9650c44-05d0-4704-a060-daac8d6cada7', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/2170ab72-094a-47a2-9a89-18d278af8b6f', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/538a1d18-694e-4740-af26-7ba6aa710536', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/8e13e6b8-bea2-4e62-a006-7e55ea47ab23', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/0e6df67a-cc89-4c49-ada4-8541dd8b41a3', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/54279e08-6a89-45bd-bbe3-53e7574f1fba',
+          belongs_under: healthcare,
+        }
+      - { measure: 'openstates:ocd-bill/4892e746-3c39-46b2-a884-7f4120d0d44a', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/2dae60d3-1226-4805-87b5-48de02afc297', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/227b0d78-1ec2-455d-8a29-df6484106d2d', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/64450d2f-ecce-40cc-918c-12b3c654207e', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/63b0208f-60be-47ef-8a7d-c3b83f0fc566', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/d09e840f-047d-4313-b6a4-f68052d8aeef',
+          belongs_under: policing-justice,
+        }
+      - {
+          measure: 'openstates:ocd-bill/66e40041-6d20-4915-8edd-c7188d3d0430',
+          belongs_under: wages-workers,
+        }
+      - { measure: 'openstates:ocd-bill/3fa6da12-72c0-40f1-84c5-0e90de1a6e43', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/319e1847-40e2-4d9d-ad38-31f88a37f2d0', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/3c5f926a-8b08-4828-bb72-6cde568fac26', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/1d84c89a-3a2e-472e-a047-c35e25db9f18',
+          belongs_under: wages-workers,
+        }
+      - { measure: 'openstates:ocd-bill/079e6013-8e92-4ff0-a67c-3d62640f3530', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/461ad1dc-75b6-4fc9-b45e-efba9faa1060',
+          belongs_under: water-land,
+        }
+      - {
+          measure: 'openstates:ocd-bill/25a7c656-15d7-482d-9676-60ee7f43abef',
+          belongs_under: corporate-subsidies,
+        }
+      - { measure: 'openstates:ocd-bill/5aae5466-59e8-4a46-be9b-f37b9fa65586', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/303f59ea-402d-42e9-bad0-15410b0fbff8', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/5b3d0ecb-5991-4ff6-99d4-a2a97510bf61', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/1992c4fd-b8f0-4352-be68-b322e584cce3', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/d3e31ae9-24ab-4626-877c-f070a415956b',
+          belongs_under: policing-justice,
+        }
+    composition_signed_on: null
+    result: in_progress
+    monthly: []
