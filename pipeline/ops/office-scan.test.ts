@@ -84,6 +84,84 @@ describe('scheduled office evidence', () => {
     // A fee on a different filing path cannot fill a gap on the closing track.
     expect(states.get('KY')?.needsThreshold).toBe(1);
   });
+  it('queues incomplete rosters even with a holder, counting each active person once', async () => {
+    const base = editionRows('before');
+    const slug = 'ky-fixture-house-1';
+    const person = { source_url: 'https://example.gov/board' };
+    const active = {
+      office_key: slug,
+      person_key: 'fixture-person:a',
+      since: null,
+      until: null,
+      field_meta: { person },
+    };
+    const other = { ...active, person_key: 'fixture-person:b' };
+    const check = async (
+      seats: number,
+      roster: readonly Record<string, unknown>[],
+      placeholder = false,
+    ) => {
+      const bucket = createMemoryBucket();
+      await writeBundle(bucket, {
+        version,
+        createdAt: BEFORE_AS_OF,
+        rows: {
+          ...base,
+          office_powers: [],
+          results: [],
+          offices:
+            base.offices?.map((o) =>
+              o['slug'] === slug
+                ? { ...o, seats, placeholder, body_page_url: 'https://example.gov/board' }
+                : o,
+            ) ?? [],
+          officeholders: roster,
+        },
+      });
+      const result = await scanOffices(bucket, version, day);
+      return {
+        counts: result.types.get('state-house'),
+        queued: result.gaps.get('KY')?.has('state:KY'),
+      };
+    };
+    const partial = await check(2, [
+      active,
+      active,
+      { ...other, since: '2027-05-02' },
+      { ...other, until: '2027-04-30' },
+    ]);
+    expect(partial.counts).toMatchObject({
+      holders: 1,
+      partialRoster: 1,
+      overCapacity: 0,
+      sourcedRoster: 0,
+    });
+    expect(partial.queued).toBe(true);
+    expect((await check(1, [active, other])).counts).toMatchObject({
+      overCapacity: 1,
+      sourcedRoster: 0,
+    });
+    expect((await check(2, [active, other])).counts?.sourcedRoster).toBe(1);
+    expect((await check(2, [active, other], true)).counts?.sourcedRoster).toBe(0);
+    for (const weak of [
+      { ...other, field_meta: {} },
+      { ...other, field_meta: { person: { ...person, derived: { rule: 'result_winner' } } } },
+      { ...other, person_key: 'irs990:fixture:b' },
+      { ...other, term_end: '2027-04-30' },
+    ]) {
+      const mixed = await check(2, [active, weak]);
+      expect(mixed.counts).toMatchObject({
+        holders: 1,
+        onlyResult: 0,
+        partialRoster: 0,
+        sourcedRoster: 0,
+      });
+      expect(mixed.queued).toBe(true);
+    }
+    expect((await check(1, [{ ...active, until: day, term_end: day }])).counts?.sourcedRoster).toBe(
+      1,
+    );
+  });
   it('rejects changed or missing files and superseded publications before writing priorities', async () => {
     const bucket = await bundle();
     await expect(publishPriorities(fixtureContext(bucket), version, day)).rejects.toThrow(

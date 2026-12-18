@@ -33,6 +33,7 @@ const officeSchema = z.object({
   jurisdiction_key: SourceKeySchema,
   office_type_id: RefIdSchema,
   placeholder: z.boolean(),
+  seats: z.int().positive(),
   body_page_url: z.string().nullable().optional(),
   pay_kind: z.string().nullable(),
   pay_annual_cents: z.number().nullable(),
@@ -56,10 +57,19 @@ const trackSchema = z.object({
   rule_citation: z.string().nullable(),
 });
 const holderSchema = officeKey.extend({
+  person_key: SourceKeySchema,
+  term_end: IsoDateSchema.nullish(),
   since: IsoDateSchema.nullable(),
   until: IsoDateSchema.nullable(),
   field_meta: z
-    .object({ person: z.object({ derived: z.object({ rule: z.string() }).nullish() }).optional() })
+    .object({
+      person: z
+        .object({
+          source_url: z.string().nullish(),
+          derived: z.object({ rule: z.string() }).nullish(),
+        })
+        .optional(),
+    })
     .optional(),
 });
 const resultSchema = officeKey.extend({
@@ -73,6 +83,7 @@ type Office = {
   type: string;
   unit: string;
   placeholder: boolean;
+  seats: number;
   page: boolean;
   paid: boolean;
   eligibility: boolean;
@@ -97,6 +108,9 @@ function totals() {
     needsBasics: 0,
     needsThreshold: 0,
     knownPage: 0,
+    partialRoster: 0,
+    overCapacity: 0,
+    sourcedRoster: 0,
   };
 }
 type Counts = ReturnType<typeof totals>;
@@ -149,6 +163,7 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
       unit: o.jurisdiction_key,
       type: o.office_type_id,
       placeholder: o.placeholder,
+      seats: o.seats,
       page: Boolean(o.body_page_url),
       paid:
         o.pay_kind === 'none' ||
@@ -162,13 +177,24 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
     });
   }
   if (!offices.size) throw new Error('No published offices');
-  const holders = new Set<string>(),
+  // Retain only distinct person keys and an evidence bit. Feed overlap is a reason to
+  // check the office again. It cannot justify dropping a holder or increasing capacity.
+  const holders = new Map<string, Map<string, boolean>>(),
     independent = new Set<string>(),
     powers = new Set<string>(),
     margins = new Set<string>();
   for await (const h of rows('officeholders', holderSchema)) {
     if ((h.since !== null && h.since > today) || (h.until !== null && h.until < today)) continue;
-    holders.add(h.office_key);
+    if (!offices.has(h.office_key)) throw new Error('Unresolved holding');
+    const roster = holders.get(h.office_key) ?? new Map<string, boolean>();
+    holders.set(h.office_key, roster);
+    const person = h.field_meta?.person;
+    const sourced =
+      Boolean(person?.source_url?.trim()) &&
+      !person?.derived &&
+      !h.person_key.startsWith('irs990:') &&
+      (h.term_end == null || h.term_end >= today);
+    roster.set(h.person_key, sourced || roster.get(h.person_key) === true);
     if (h.field_meta?.person?.derived?.rule !== 'result_winner') independent.add(h.office_key);
   }
   for await (const p of rows('office_powers', officeKey)) powers.add(p.office_key);
@@ -222,7 +248,14 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
     states.set(state, c);
     const byType = types.get(o.type) ?? totals();
     types.set(o.type, byType);
-    const roster = !independent.has(slug);
+    const people = holders.get(slug);
+    const headcount = people?.size ?? 0;
+    const supported =
+      !o.placeholder &&
+      people !== undefined &&
+      headcount === o.seats &&
+      [...people.values()].every(Boolean);
+    const roster = !supported;
     for (const counts of [c, byType]) {
       counts.offices++;
       counts.placeholder += Number(o.placeholder);
@@ -233,6 +266,9 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
       counts.holders += Number(holders.has(slug));
       counts.onlyResult += Number(holders.has(slug) && !independent.has(slug));
       counts.knownPage += Number(o.page && !holders.has(slug));
+      counts.partialRoster += Number(!o.placeholder && headcount > 0 && headcount < o.seats);
+      counts.overCapacity += Number(!o.placeholder && headcount > o.seats);
+      counts.sourcedRoster += Number(supported);
       if (o.closing) {
         counts.closing++;
         counts.needsRoster += Number(roster);
@@ -278,7 +314,7 @@ function shortfalls(name: string, c: Counts) {
   const near = (missing: number) => toNinetyFive(c.closing, c.closing - missing);
   const cells = [
     all(c.offices - c.placeholder),
-    all(c.holders - c.onlyResult),
+    all(c.sourcedRoster),
     all(c.withPay),
     all(c.powers),
     all(c.upcoming),
@@ -308,17 +344,17 @@ export function typeBreakdown(types: ReadonlyMap<string, Counts>): string {
     '',
     'First two rows are subtotals. The remaining rows cover the same offices by type, ordered by near-term roster gaps and then by known pages without holders. Counts describe office records. One record can represent several seats.',
     '',
-    '| Type | Offices | Placeholders | Holder | Result only | Pay | Powers | Margin | Future election | Closing | Roster gaps | Filing gaps | Threshold gaps | Page without holder |',
-    '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
+    '| Type | Offices | Placeholders | Holder | Result only | Pay | Powers | Margin | Future election | Closing | Roster gaps | Filing gaps | Threshold gaps | Page without holder | Partial | Over capacity | Sourced roster |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     line('Other offices', other),
     line('Party committees', party),
     ...ranked.map(([name, c]) => line(name, c)),
     '',
     '### Additional records to reach 95% in the published inventory',
     '',
-    'Each column measures one signal independently. First five use all listed offices including placeholders. Last three use offices closing within 60 days. Roster excludes election-only links. A dash means no cohort. Zero means the signal met its target. Applicability, source quality, missing offices, seat counts and app loading require separate checks. Do not add columns or combine subtotals with types.',
+    'Each column measures one signal independently. First five use all listed offices including placeholders. Last three use offices closing within 60 days. A sourced roster requires a non-placeholder record, the modeled headcount and a source URL for every person. Annual tax lists, derived links and terms ended before today do not qualify. A dash means no cohort. Zero means the signal met its target. Applicability, source quality, missing offices, seat counts and app loading require separate checks. Do not add columns or combine subtotals with types.',
     '',
-    '| Type | Non-placeholder | Roster | Pay | Powers | Upcoming | Near roster | Near filing | Near threshold |',
+    '| Type | Non-placeholder | Sourced roster | Pay | Powers | Upcoming | Near roster | Near filing | Near threshold |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
     shortfalls('Other offices', other),
     shortfalls('Party committees', party),
@@ -338,10 +374,10 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       version +
       ' on ' +
       day +
-      '. Office counts, including placeholders. A roster gap includes holders derived solely from results. Basics cover at least one track at the earliest closing date through day 60. Threshold gaps lack a basic track with a fee or signature count at that same close. Margin means any past certified general, general runoff or special with a margin. These counts precede app loading and identity checks.',
+      '. Office counts, including placeholders. A roster gap requires a new check for missing evidence or a headcount mismatch. Partial and over-capacity counts exclude placeholders. Basics cover at least one track at the earliest closing date through day 60. Threshold gaps lack a basic track with a fee or signature count at that same close. Margin means any past certified general, general runoff or special with a margin. These counts precede app loading and identity checks.',
     '',
-    '| Scope | Offices | Placeholders | Holder | Result only | Pay | Powers | Margin | Future election | Closing | Roster gaps | Filing gaps | Threshold gaps | Page without holder | Priority units |',
-    '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
+    '| Scope | Offices | Placeholders | Holder | Result only | Pay | Powers | Margin | Future election | Closing | Roster gaps | Filing gaps | Threshold gaps | Page without holder | Partial | Over capacity | Sourced roster | Priority units |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
   ];
   const missing: string[] = [];
   for (const { code } of PIPELINE_STATES) {
