@@ -4197,6 +4197,8 @@ describe('pipeline-local.yml', () => {
     expect(matrix.steps[3]?.env).toEqual({
       STATE: '${{ matrix.state }}',
       LEGISTAR_BUDGET: '${{ needs.plan.outputs.budget }}',
+      NYC_LEGISTAR_TOKEN:
+        "${{ github.ref == 'refs/heads/main' && matrix.state == 'NY' && secrets.NYC_LEGISTAR_TOKEN || '' }}",
     });
     expect(matrix.steps[3]?.run).toBe(
       'pnpm run pipeline local-bodies --state "$STATE" --legistar-budget "$LEGISTAR_BUDGET"',

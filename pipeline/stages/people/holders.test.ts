@@ -13,6 +13,10 @@ import {
 } from '../../sources/congress-terms.ts';
 import { parseExecutive } from '../../sources/openstates-executive.ts';
 import type { ExecutivePerson } from '../../sources/openstates-executive.ts';
+import type {
+  MunicipalityPerson,
+  MunicipalityRole,
+} from '../../sources/openstates-municipalities.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { zzStatewideRef, zzTemplateOutput } from '../../__fixtures__/s09/zz-s09.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
@@ -426,16 +430,158 @@ describe('party evidence', () => {
 });
 
 describe('Open States municipalities, committees, and aliases', () => {
+  const mayorRef = {
+    ...zzStatewideRef('mayor', 'mayor'),
+    slug: 'zz-oakville-mayor',
+    jurisdiction_key: 'tiger:place:9900001',
+    jurisdiction_kind: 'city' as const,
+    office_type_id: 'mayor',
+  };
+
+  const office = { ...mayorRef, placeholder: false };
+  const city = {
+    source_key: 'tiger:place:9900001',
+    kind: 'city' as const,
+    name: 'Oakville city',
+    state: 'ZZ',
+    census_id: null,
+    parent_key: 'state:ZZ',
+    population: 50000,
+    website: null,
+    timezone: null,
+    budget_cents: null,
+    budget_year: null,
+    census_active: null,
+    label_lng: null,
+    label_lat: null,
+    field_meta: {},
+  };
+  const role: MunicipalityRole = {
+    type: 'mayor',
+    jurisdictionId: 'ocd-jurisdiction/country:us/state:zz/place:oakville/government',
+    placeSlug: 'oakville',
+    placeName: 'Oakville',
+    startDate: '2025-01-01',
+    endDate: '2029-01-01',
+  };
+  const mayor: MunicipalityPerson = {
+    id: 'ocd-person/00000000-0000-4000-8000-000000000055',
+    state: 'ZZ',
+    name: 'Fixture Mayor',
+    givenName: 'Fixture',
+    familyName: 'Mayor',
+    party: null,
+    roles: [role],
+    links: ['https://www.oakville.gov/mayor'],
+    sources: ['https://www.oakville.gov/mayor'],
+    otherNames: ['Mayor, F.'],
+  };
+  const mayorKey = `openstates:${mayor.id}`;
+  const current = { ...mayor, party: 'Democratic' };
+
+  function municipal(overrides: Partial<PeopleInput> = {}) {
+    return buildHolders(
+      input({
+        officeRefs: [mayorRef],
+        municipalOffices: [office],
+        jurisdictions: [city],
+        municipalities: [current],
+        ...overrides,
+      }),
+    );
+  }
+
+  it('attaches declared municipal party proof once, ignoring past and future terms', () => {
+    const out = municipal({
+      municipalities: [
+        {
+          ...current,
+          roles: [
+            { ...role, endDate: '2026-11-25' },
+            role,
+            { ...role },
+            { ...role, startDate: '2026-11-27' },
+          ],
+        },
+      ],
+    });
+    expect(out.counts.municipal_mayors).toBe(1);
+    const evidence = out.partyEvidence.get(mayorKey) ?? [];
+    expect(evidence).toHaveLength(1);
+    expect(resolveParty(mayorKey, evidence, input().now)).toMatchObject({
+      party: 'democratic',
+      meta: {
+        confidence: 'medium',
+        source_url: 'https://github.com/openstates/people/tree/main/data/zz/municipalities',
+        quote: `${mayor.id}, party Democratic`,
+      },
+    });
+  });
+
+  it('requires a single confirmed non-placeholder office and reference in the right city', () => {
+    const other = { ...mayorRef, slug: 'zz-oakville-other-mayor' };
+    for (const overrides of [
+      { municipalOffices: [] },
+      { municipalOffices: [{ ...office, placeholder: true }] },
+      { municipalOffices: [{ ...office, jurisdiction_key: 'tiger:place:9900002' }] },
+      { municipalOffices: [{ ...office, office_type_id: 'city-council' }] },
+      { municipalOffices: [office, { ...other, placeholder: false }] },
+      { officeRefs: [mayorRef, other] },
+      { officeRefs: [other, mayorRef] },
+      { officeRefs: [mayorRef, mayorRef] },
+      {
+        jurisdictions: [
+          city,
+          { ...city, source_key: 'tiger:place:9900002', name: 'Oakville town' },
+        ],
+      },
+    ]) {
+      const out = municipal(overrides);
+      expect(out.officeholders).toEqual([]);
+      expect(out.partyEvidence.has(mayorKey)).toBe(false);
+    }
+  });
+
+  it('withholds conflicting current assignments, impossible dates and mismatched place identifiers', () => {
+    const otherCity = {
+      ...role,
+      jurisdictionId: 'ocd-jurisdiction/country:us/state:zz/place:elsewhere/government',
+      placeName: 'Elsewhere',
+      placeSlug: 'elsewhere',
+    };
+    for (const roles of [
+      [role, { ...role, startDate: null }],
+      [{ ...role, endDate: '2030-01-01' }, role],
+      [role, otherCity],
+      [role, { ...role, startDate: '2025-01-01', endDate: '2024-02-01' }],
+      [role, { ...role, type: 'council' }],
+      [{ ...role, startDate: '2025-02-30' }],
+      [{ ...role, jurisdictionId: role.jurisdictionId.replace('state:zz', 'state:xx') }],
+      [{ ...otherCity, placeName: 'Oakville' }],
+      [{ ...role, endDate: '2026-11-25' }],
+      [{ ...role, startDate: '2026-11-27' }],
+    ]) {
+      const out = municipal({ municipalities: [{ ...current, roles }] });
+      expect(out.officeholders).toEqual([]);
+      expect(out.partyEvidence.has(mayorKey)).toBe(false);
+    }
+  });
+
+  it('does not choose between competing current mayors or conflicting files', () => {
+    for (const other of [
+      { ...current, id: FORMER.id },
+      { ...current, party: 'Republican' },
+    ]) {
+      const out = municipal({ municipalities: [current, other] });
+      expect(out.officeholders).toEqual([]);
+      expect(out.partyEvidence.size).toBe(0);
+      expect(out.counts.municipal_ambiguous).toBe(1);
+    }
+  });
+
   it('matches municipal mayors, emits committee memberships for known people, and adds other_names aliases', () => {
     const legKey = 'openstates:ocd-person/00000000-0000-4000-8000-000000000099';
     const leg = person(legKey, 'Fixture Legislator', 'Fixture', 'Legislator');
-    const mayorRef = {
-      ...zzStatewideRef('mayor', 'mayor'),
-      slug: 'zz-oakville-mayor',
-      jurisdiction_key: 'tiger:place:9900001',
-      jurisdiction_kind: 'city' as const,
-      office_type_id: 'mayor',
-    };
     const out = buildHolders(
       input({
         knownPeople: [SENATOR, leg],
@@ -455,48 +601,9 @@ describe('Open States municipalities, committees, and aliases', () => {
           zzStatewideRef('treasurer', 'state-treasurer'),
           mayorRef,
         ],
-        jurisdictions: [
-          {
-            source_key: 'tiger:place:9900001',
-            kind: 'city',
-            name: 'Oakville city',
-            state: 'ZZ',
-            census_id: null,
-            parent_key: 'state:ZZ',
-            population: 50000,
-            website: null,
-            timezone: null,
-            budget_cents: null,
-            budget_year: null,
-            census_active: null,
-            label_lng: null,
-            label_lat: null,
-            field_meta: {},
-          },
-        ],
-        municipalities: [
-          {
-            id: 'ocd-person/00000000-0000-4000-8000-000000000055',
-            state: 'ZZ',
-            name: 'Fixture Mayor',
-            givenName: 'Fixture',
-            familyName: 'Mayor',
-            party: null,
-            roles: [
-              {
-                type: 'mayor',
-                jurisdictionId: 'ocd-jurisdiction/country:us/state:zz/place:oakville/government',
-                placeSlug: 'oakville',
-                placeName: 'Oakville',
-                startDate: '2025-01-01',
-                endDate: '2029-01-01',
-              },
-            ],
-            links: ['https://www.oakville.gov/mayor'],
-            sources: ['https://www.oakville.gov/mayor'],
-            otherNames: ['Mayor, F.'],
-          },
-        ],
+        jurisdictions: [city],
+        municipalOffices: [office],
+        municipalities: [mayor],
         committees: [
           {
             id: 'ocd-organization/00000000-0000-4000-8000-000000000101',
@@ -515,7 +622,7 @@ describe('Open States municipalities, committees, and aliases', () => {
       }),
     );
 
-    const mayorKey = 'openstates:ocd-person/00000000-0000-4000-8000-000000000055';
+    expect(out.partyEvidence.has(mayorKey)).toBe(false);
     expect(out.people.find((p) => p.source_key === mayorKey)?.website).toBe(
       'https://www.oakville.gov/mayor',
     );

@@ -11,6 +11,7 @@ import {
   executivePartyEvidence,
   knownPartyEvidence,
   legislatorPartyEvidence,
+  municipalPartyEvidence,
   onePerFamily,
   partyCounts,
   partyEvidence,
@@ -429,6 +430,27 @@ describe('partyEvidence', () => {
         { state: 'ZZ', checkedAt: NOW.toISOString(), parties },
       ),
     ).toBeNull();
+  });
+
+  it('keeps municipal and executive declarations in the same publisher family', () => {
+    const opts = { state: 'ZZ', checkedAt: NOW.toISOString(), parties };
+    const source = { id: OCD, party: 'Democratic' };
+    const municipal = municipalPartyEvidence(source, opts);
+    expect(municipal).toEqual({
+      family: 'openstates',
+      partyKey: 'democratic',
+      label: source.party,
+      sourceUrl: 'https://github.com/openstates/people/tree/main/data/zz/municipalities',
+      quote: `${OCD}, party Democratic`,
+      checkedAt: opts.checkedAt,
+      rank: 2,
+    });
+    const executive = executivePartyEvidence(source, opts);
+    if (municipal === null || executive === null) throw new Error('missing evidence');
+    expect(onePerFamily([municipal, executive])).toHaveLength(1);
+    for (const party of [null, 'Nonpartisan', '']) {
+      expect(municipalPartyEvidence({ id: OCD, party }, opts)).toBeNull();
+    }
   });
 
   it('a nonpartisan label is no evidence', () => {
