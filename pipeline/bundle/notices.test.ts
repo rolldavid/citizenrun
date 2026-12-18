@@ -221,6 +221,145 @@ describe('settleDeadlineNotices', () => {
     expect(trackOf(out, `${cityGeneral}|nonpartisan`)).toEqual(computed(cityGeneral));
   });
 
+  describe('write-in dates on a local general election notice', () => {
+    const writeIn = computed(GENERAL, {
+      source_key: `${GENERAL}|write_in`,
+      track: 'write_in',
+      opens_on: null,
+      closes_on: '2026-10-23',
+      closes_time: '12:00',
+    });
+    const tracks = [computed(GENERAL), writeIn];
+
+    function windowFor(kind: 'write_in' | 'nonpartisan', extra: Partial<NoticeRow> = {}) {
+      const ref = {
+        ref_kind: 'contest' as const,
+        ref_key: `contest|2026-11-03|general|${kind}|jur:census:990001`,
+        election_date: null,
+      };
+      return [
+        notice({
+          ...ref,
+          field: 'filing_opens',
+          value: '2026-08-03',
+          quote: 'Filing opens August 3.',
+          ...extra,
+        }),
+        notice({ ...ref, ...extra }),
+        notice({ ...ref, field: 'filing_closes_time', value: '12:00', ...extra }),
+      ];
+    }
+
+    it('keeps the ordinary window off a different write-in track when the same proof is repeated', () => {
+      const ordinary = windowFor('nonpartisan');
+      const copied = windowFor('write_in');
+      const out = settle({ tracks, notices: [...copied, ...ordinary] });
+      expect(trackOf(out, writeIn.source_key)).toEqual(writeIn);
+      expect(trackOf(out, `${GENERAL}|nonpartisan`)).toMatchObject({
+        basis: 'both',
+        closes_on: '2026-08-14',
+        closes_time: '12:00',
+      });
+      expect(electionOf(out, GENERAL)?.deadline_conflict).toBeNull();
+      expect(out.counts['notice_repeated_write_in_window']).toBe(1);
+      expect(settle({ tracks, notices: [...ordinary, ...copied] })).toEqual(out);
+    });
+
+    it.each(['Write-in', 'Write‑in', 'Write in'])(
+      'keeps explicit %s proof and the earlier-date conflict',
+      (term) => {
+        const extra = {
+          quote: `${term} and all other candidates file August 3 through August 14 at noon.`,
+        };
+        const out = settle({
+          tracks,
+          notices: [...windowFor('nonpartisan', extra), ...windowFor('write_in', extra)],
+        });
+        expect(trackOf(out, writeIn.source_key)).toMatchObject({
+          opens_on: '2026-08-03',
+          closes_on: '2026-08-14',
+          confidence: 'low',
+        });
+        expect(electionOf(out, GENERAL)?.deadline_conflict).toHaveLength(1);
+      },
+    );
+
+    it('keeps independent evidence even when it reports the same dates', () => {
+      const out = settle({
+        tracks,
+        notices: [...windowFor('nonpartisan'), ...windowFor('write_in', { unit_sha256: UNIT_B })],
+      });
+      expect(trackOf(out, writeIn.source_key)?.closes_on).toBe('2026-08-14');
+      expect(electionOf(out, GENERAL)?.deadline_conflict).toHaveLength(1);
+    });
+
+    it('retains an independent closing date when no opening date was quoted', () => {
+      const out = settle({
+        tracks,
+        notices: [...windowFor('nonpartisan'), ...windowFor('write_in').slice(1)],
+      });
+      expect(trackOf(out, writeIn.source_key)?.closes_on).toBe('2026-08-14');
+      expect(electionOf(out, GENERAL)?.deadline_conflict).toHaveLength(1);
+    });
+
+    it('leaves a shared statutory window eligible for corroboration', () => {
+      const out = settle({
+        tracks: [computed(GENERAL), { ...writeIn, closes_on: '2026-08-14' }],
+        notices: [...windowFor('nonpartisan'), ...windowFor('write_in')],
+      });
+      expect(trackOf(out, writeIn.source_key)).toMatchObject({
+        opens_on: '2026-08-03',
+        closes_on: '2026-08-14',
+        basis: 'both',
+        confidence: 'high',
+      });
+    });
+
+    it('settles a separately quoted time on the same unit only with its own closing date', () => {
+      const ref = {
+        ref_kind: 'contest' as const,
+        ref_key: 'contest|2026-11-03|general|write_in|jur:census:990001',
+        quote: 'The later filing period ends October 23 at 5 p.m.',
+      };
+      const ownTime = notice({ ...ref, field: 'filing_closes_time', value: '17:00' });
+      const ownDate = notice({ ...ref, field: 'filing_closes', value: '2026-10-23' });
+      const notices = [...windowFor('nonpartisan'), ...windowFor('write_in'), ownTime];
+      const input = { tracks: [computed(GENERAL), { ...writeIn, closes_time: null }] };
+      const out = settle({ ...input, notices: [...notices, ownDate] });
+      expect(trackOf(out, writeIn.source_key)).toMatchObject({
+        opens_on: null,
+        closes_on: '2026-10-23',
+        closes_time: '17:00',
+        field_meta: { closes_time: { quote: ref.quote } },
+      });
+      expect(electionOf(out, GENERAL)?.deadline_conflict).toBeNull();
+      const unpaired = settle({ ...input, notices });
+      expect(trackOf(unpaired, writeIn.source_key)?.closes_time).toBeNull();
+      expect(unpaired.counts['notice_time_without_date']).toBe(1);
+    });
+
+    it('keeps a separate write-in notice when a copied window is rejected', () => {
+      const independent = notice({
+        ref_kind: 'contest',
+        ref_key: 'contest|2026-11-03|general|write_in|jur:census:990001',
+        unit_sha256: UNIT_B,
+        value: '2026-10-23',
+        quote: 'Write-in filing closes October 23.',
+      });
+      const out = settle({
+        tracks,
+        notices: [...windowFor('nonpartisan'), ...windowFor('write_in'), independent],
+      });
+      expect(trackOf(out, writeIn.source_key)).toMatchObject({
+        opens_on: null,
+        closes_on: '2026-10-23',
+        basis: 'both',
+        confidence: 'high',
+      });
+      expect(electionOf(out, GENERAL)?.deadline_conflict).toBeNull();
+    });
+  });
+
   it("an office notice with no date targets the next election's first track", () => {
     const past = `${COUNTY}|2025-11-04|general|`;
     const primary = `${COUNTY}|2026-11-03|primary|`;
