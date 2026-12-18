@@ -91,6 +91,8 @@ describe('NYC Legistar read credential', () => {
       expect(result).toMatchObject({ kind: 'ok', finalUrl: url, etag: null });
       expect(wire.robots()).toHaveLength(1);
       expect(wire.robots()[0]?.url).not.toContain(token);
+      expect(wire.robots()[0]?.headers['User-Agent']).toBe(userAgent('0.0.0'));
+      expect(wire.pages()[0]?.headers['User-Agent']).toBe('GovMeetingsLegistarAPI');
       expect(wire.pages()[0]?.url).toBe(url + '&token=' + token);
       expect(Object.keys(wire.pages()[0]?.headers ?? {}).sort()).toEqual(['Accept', 'User-Agent']);
       expect(req.followRedirect?.(url)).toBe(false);
@@ -129,7 +131,10 @@ describe('NYC Legistar read credential', () => {
     }
     expect(wire.requests).toHaveLength(0);
     await nycLegistarTransport(wire, undefined).send(req);
-    expect(wire.requests[0]?.headers).toEqual({ Accept: 'application/json' });
+    expect(wire.requests[0]?.headers).toEqual({
+      Accept: 'application/json',
+      'User-Agent': 'GovMeetingsLegistarAPI',
+    });
     await transport.send({ ...req, headers: { Accept: 'application/json' } });
     for (const other of [
       root + 'Other',
@@ -148,6 +153,7 @@ describe('NYC Legistar read credential', () => {
     ])
       await transport.send(request(other));
     expect(JSON.stringify(wire.requests)).not.toContain(token);
+    expect(JSON.stringify(wire.requests.slice(1))).not.toContain('GovMeetingsLegistarAPI');
   });
 
   it('preserves the generated filter and accepts the existing NYC API reads', async () => {
@@ -168,6 +174,7 @@ describe('NYC Legistar read credential', () => {
     for (const part of endpoints) {
       const req = request(root + part);
       await transport.send(req);
+      expect(wire.requests.at(-1)?.headers['User-Agent']).toBe('GovMeetingsLegistarAPI');
       expect(wire.requests.at(-1)?.url).toBe(
         req.url + (part.includes('?') ? '&' : '?') + 'token=' + token,
       );

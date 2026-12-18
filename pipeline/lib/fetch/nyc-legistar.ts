@@ -57,7 +57,9 @@ function marked(req: TransportRequest) {
   ) {
     throw new Error('Invalid NYC Legistar request');
   }
-  return headers;
+  // NYC Council's Granicus requirement applies only to these approved API reads.
+  // Keep the crawler's normal identity for robots.txt, other clients and redirects.
+  return { ...headers, 'User-Agent': 'GovMeetingsLegistarAPI' };
 }
 
 // Never expose a Location, diagnostic URL, cookie, validator or untrusted response header.
