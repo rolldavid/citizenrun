@@ -260,6 +260,35 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
   return { version, asOf: today, states, types, gaps, places };
 }
 
+// Integer ceiling keeps small populations in scope. A missing cohort has no target.
+export function toNinetyFive(total: number, observed: number): number | null {
+  if (
+    !Number.isSafeInteger(total) ||
+    !Number.isSafeInteger(observed) ||
+    observed < 0 ||
+    observed > total
+  ) {
+    throw new Error('Invalid office coverage count');
+  }
+  return total === 0 ? null : Math.max(0, total - Math.floor(total / 20) - observed);
+}
+
+function shortfalls(name: string, c: Counts) {
+  const all = (n: number) => toNinetyFive(c.offices, n);
+  const near = (missing: number) => toNinetyFive(c.closing, c.closing - missing);
+  const cells = [
+    all(c.offices - c.placeholder),
+    all(c.holders - c.onlyResult),
+    all(c.withPay),
+    all(c.powers),
+    all(c.upcoming),
+    near(c.needsRoster),
+    near(c.needsBasics),
+    near(c.needsThreshold),
+  ];
+  return '| ' + [name, ...cells.map((n) => n ?? '—')].join(' | ') + ' |';
+}
+
 // Separate party elections from other offices without dropping them from the workload.
 export function typeBreakdown(types: ReadonlyMap<string, Counts>): string {
   const party = totals(),
@@ -284,6 +313,16 @@ export function typeBreakdown(types: ReadonlyMap<string, Counts>): string {
     line('Other offices', other),
     line('Party committees', party),
     ...ranked.map(([name, c]) => line(name, c)),
+    '',
+    '### Additional records to reach 95% in the published inventory',
+    '',
+    'Each column measures one signal independently. First five use all listed offices including placeholders. Last three use offices closing within 60 days. Roster excludes election-only links. A dash means no cohort. Zero means the signal met its target. Applicability, source quality, missing offices, seat counts and app loading require separate checks. Do not add columns or combine subtotals with types.',
+    '',
+    '| Type | Non-placeholder | Roster | Pay | Powers | Upcoming | Near roster | Near filing | Near threshold |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+    shortfalls('Other offices', other),
+    shortfalls('Party committees', party),
+    ...ranked.map(([name, c]) => shortfalls(name, c)),
   ].join('\n');
 }
 

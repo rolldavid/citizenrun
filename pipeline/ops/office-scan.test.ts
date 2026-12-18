@@ -10,7 +10,13 @@ import {
   writeBundle,
 } from './office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
 import { prioritizeBodies, priorityKey, readPriorities } from './office-priority.ts';
-import { publishPriorities, rankUnits, scanOffices, typeBreakdown } from './office-scan.ts';
+import {
+  publishPriorities,
+  rankUnits,
+  scanOffices,
+  toNinetyFive,
+  typeBreakdown,
+} from './office-scan.ts';
 
 const version = BEFORE_VERSION;
 const day = '2027-05-01';
@@ -43,6 +49,8 @@ describe('scheduled office evidence', () => {
     const bucket = await bundle();
     const { markdown, missing } = await publish(bucket);
     expect(markdown).toContain('| KY |');
+    expect(markdown).toContain('Additional records to reach 95%');
+    expect(markdown).toContain('| Party committees | — | — | — | — | — | — | — | — |');
     expect(markdown).not.toMatch(/fixture:|Fixture Candidate|https?:/);
     expect(missing).toContain('OH');
     const ranks = await readPriorities(bucket, 'WA', day);
@@ -103,4 +111,14 @@ describe('scheduled office evidence', () => {
     ]);
     expect(prioritizeBodies(bodies, new Map())).toEqual(bodies);
   });
+});
+
+it('rounds each 95% workload up and keeps a missing denominator distinct from success', () => {
+  expect(toNinetyFive(192111, 12678)).toBe(169828);
+  expect(toNinetyFive(1, 0)).toBe(1);
+  expect(toNinetyFive(20, 19)).toBe(0);
+  expect(toNinetyFive(20, 20)).toBe(0);
+  expect(toNinetyFive(21, 19)).toBe(1);
+  expect(toNinetyFive(0, 0)).toBeNull();
+  for (const n of [-1, 0.5, 3, NaN]) expect(() => toNinetyFive(2, n)).toThrow();
 });
