@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest';
+import { learn, learner } from './learning.ts';
+import type { Outcome } from './learning.ts';
+
+const query = {
+  state: 'KY',
+  unit: 'district:one',
+  district: 'A',
+  type: 'school-board',
+  field: 'holder',
+};
+const methods = ['page', 'directory'] as const;
+const reverse = ['directory', 'page'];
+function outcome(method: string, verified: number, change: Partial<Outcome> = {}): Outcome {
+  return {
+    ...query,
+    edition: 'first',
+    method,
+    attempted: 100,
+    verified,
+    rejected: 0,
+    cost: 0,
+    ...change,
+  };
+}
+
+describe('collection method ranking', () => {
+  it('retains preference without matching evidence and cannot authorize a method', () => {
+    expect(learn([], query, methods)).toEqual(methods);
+    expect(learn([outcome('page', 0)], query, [])).toEqual([]);
+    expect(
+      learn(
+        [
+          outcome('other', 100),
+          outcome('directory', 100, { state: 'WA' }),
+          outcome('directory', 100, { type: 'sheriff' }),
+          outcome('directory', 100, { field: 'pay' }),
+        ],
+        query,
+        methods,
+      ),
+    ).toEqual(methods);
+    expect(learn([outcome('other', 100), outcome('directory', 90)], query, methods)).toEqual(
+      reverse,
+    );
+  });
+  it('uses verified yield per attempt and penalizes rejections and measured cost', () => {
+    expect(
+      learn([outcome('page', 60), outcome('directory', 18, { attempted: 20 })], query, methods),
+    ).toEqual(reverse);
+    const alternative = outcome('directory', 70);
+    for (const row of [outcome('page', 70, { cost: 100 }), outcome('page', 70, { rejected: 10 })]) {
+      expect(learn([row, alternative], query, methods)).toEqual(reverse);
+    }
+    expect(learn([outcome('page', 95, { cost: 10000 }), alternative], query, methods)).toEqual(
+      methods,
+    );
+  });
+  it('learns across the state, then shrinks sparse district results to unit evidence', () => {
+    const state = [
+      outcome('page', 90, { unit: 'district:two' }),
+      outcome('directory', 10, { unit: 'district:two' }),
+    ];
+    const unit = [
+      outcome('page', 20, { district: 'B' }),
+      outcome('directory', 80, { district: 'B' }),
+    ];
+    const history = [...state, ...unit];
+    expect(learn(state, query, reverse)).toEqual(methods);
+    expect(learn(history, query, methods)).toEqual(reverse);
+    expect(learn(history, { ...query, district: null }, methods)).toEqual(reverse);
+    expect(
+      learn(
+        [
+          ...history,
+          outcome('page', 1, { attempted: 1 }),
+          outcome('directory', 0, { attempted: 1 }),
+        ],
+        query,
+        methods,
+      ),
+    ).toEqual(reverse);
+    const local = [...history, outcome('page', 90), outcome('directory', 10)];
+    expect(learn(local, query, reverse)).toEqual(methods);
+    expect(learn(local, { ...query, district: 'B' }, methods)).toEqual(reverse);
+  });
+  it('counts an identical receipt once and discards all conflicting copies in either order', () => {
+    const sparse = outcome('directory', 1, { attempted: 1 });
+    const tested = outcome('page', 75);
+    expect(learn([tested, ...Array<Outcome>(40).fill(sparse)], query, methods)).toEqual(methods);
+    const win = outcome('directory', 95);
+    const other = outcome('directory', 95, { cost: 1 });
+    const entries = [tested, win, other, win];
+    expect(learn(entries, query, methods)).toEqual(methods);
+    expect(learn([...entries].reverse(), query, methods)).toEqual(methods);
+    expect(learn([...entries, { ...win, edition: 'second' }], query, methods)).toEqual(reverse);
+  });
+  it('pools attempts across editions rather than averaging the success rates', () => {
+    const sample = [
+      outcome('page', 75),
+      outcome('directory', 0, { attempted: 1 }),
+      outcome('directory', 90, { edition: 'second' }),
+    ];
+    expect(learn(sample, query, methods)).toEqual(reverse);
+    expect(learn([...sample].reverse(), query, methods)).toEqual(reverse);
+  });
+
+  it('rejects empty, impossible, non-integral or nonfinite measurements', () => {
+    const invalid: Partial<Outcome>[] = [
+      { attempted: 0 },
+      { attempted: -1 },
+      { attempted: 100.5 },
+      { attempted: Infinity },
+      { verified: 101 },
+      { verified: -1 },
+      { verified: 1.1 },
+      { verified: NaN },
+      { rejected: -1 },
+      { rejected: 11 },
+      { rejected: 0.5 },
+      { cost: -1 },
+      { cost: Infinity },
+      { cost: NaN },
+      { edition: ' ' },
+    ];
+    for (const change of invalid) {
+      const history = [outcome('directory', 90, change)];
+      expect(learn(history, query, methods)).toEqual(methods);
+      expect(learn(history, query, reverse)).toEqual(reverse);
+    }
+  });
+  it('explores a near tie deterministically without displacing a clear winner', () => {
+    expect(learn([outcome('page', 52)], query, methods)).toEqual(reverse);
+    expect(learn([outcome('page', 55)], query, methods)).toEqual(methods);
+    expect(learn([outcome('page', 80), outcome('directory', 80)], query, methods)).toEqual(methods);
+  });
+});
+
+describe('batched collection method ranking', () => {
+  it('pools each measurement once at its most specific active scope', () => {
+    const rejected = outcome('page', 0, { rejected: 100, district: 'B' });
+    const conflict = outcome('directory', 100);
+    const history = [
+      outcome('directory', 0, { unit: 'district:two' }),
+      outcome('page', 80, { unit: 'district:two' }),
+      rejected,
+      rejected,
+      outcome('directory', 80, { district: 'B' }),
+      outcome('page', 98),
+      conflict,
+      { ...conflict, verified: 1 },
+      conflict,
+      outcome('directory', 90, { state: 'WA' }),
+      outcome('page', 0, { field: 'pay' }),
+    ];
+    const rank = learner(history);
+    const queries = [
+      { scope: query, expected: methods },
+      { scope: { ...query, district: 'B' }, expected: reverse },
+      { scope: { ...query, district: 'C' }, expected: reverse },
+      { scope: { ...query, district: null }, expected: reverse },
+      { scope: { ...query, unit: 'district:three' }, expected: methods },
+      { scope: { ...query, state: 'WA' }, expected: reverse },
+      { scope: { ...query, field: 'pay' }, expected: reverse },
+      { scope: { ...query, type: 'sheriff' }, expected: methods },
+    ];
+    for (const { scope, expected } of queries) {
+      expect(rank(scope, methods)).toEqual(expected);
+      expect(rank(scope, reverse)).toEqual(learn(history, scope, reverse));
+      expect(rank(scope, ['page'])).toEqual(['page']);
+      expect(rank(scope, [])).toEqual([]);
+    }
+  });
+
+  it('does not revisit receipts when ranking further actions', () => {
+    const rows = [outcome('directory', 99)];
+    const rank = learner(rows);
+    rows.length = 0;
+    expect(rank(query, methods)).toEqual(reverse);
+    expect(rank({ ...query, district: null }, methods)).toEqual(reverse);
+    expect(rank({ ...query, state: 'CA' }, methods)).toEqual(methods);
+  });
+});

@@ -9,6 +9,7 @@ import {
   editionRows,
   writeBundle,
 } from './office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
+import { PlanSchema, planKey } from './collection/engine.ts';
 import { prioritizeBodies, priorityKey, readPriorities } from './office-priority.ts';
 import {
   publishPriorities,
@@ -161,6 +162,20 @@ describe('scheduled office evidence', () => {
     expect((await check(1, [{ ...active, until: day, term_end: day }])).counts?.sourcedRoster).toBe(
       1,
     );
+  });
+  it('stores validated plans, repeats safely and preserves corrupt evidence for review', async () => {
+    const bucket = await bundle();
+    const key = planKey('WA');
+    expect((await publish(bucket)).unavailable).toEqual([]);
+    const before = await bucket.getJson(key, PlanSchema);
+    expect(before?.actions.length).toBeGreaterThan(0);
+    await publish(bucket);
+    expect(await bucket.getJson(key, PlanSchema)).toEqual(before);
+    const raw = Buffer.from('{"broken":true}');
+    await bucket.putBytes(key, raw, 'application/json');
+    expect((await publish(bucket)).unavailable).toContain('WA');
+    expect(Buffer.from((await bucket.getBytes(key)) ?? [])).toEqual(raw);
+    expect((await readPriorities(bucket, 'WA', day)).size).toBeGreaterThan(0);
   });
   it('rejects changed or missing files and superseded publications before writing priorities', async () => {
     const bucket = await bundle();

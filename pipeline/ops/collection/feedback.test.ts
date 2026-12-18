@@ -1,0 +1,161 @@
+import { describe, expect, it } from 'vitest';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import {
+  BEFORE_AS_OF,
+  BEFORE_VERSION,
+  editionRows,
+  writeBundle,
+} from '../office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
+import { scanOffices } from '../office-scan.ts';
+import { evidenceDigest } from './attempts.ts';
+import type { Attempt } from './attempts.ts';
+import { bit } from './engine.ts';
+import { observationSchema, outcomes, reconcile } from './feedback.ts';
+import type { Observation, Receipt } from './feedback.ts';
+
+const day = '2027-05-01';
+const office = 'ky-fixture-house-1';
+const checked = '2027-03-01T09:14:15.016Z';
+const url = 'https://fixture.invalid/roster?token=synthetic-private';
+const person = 'fixture-person:synthetic-private';
+const roster = bit('sourcedRoster');
+const scope = { unit: 'state:KY', district: 'fixture:one', type: 'state-house' };
+const current: Observation = { ...scope, hits: roster, page: true, due: null };
+const offices = new Map([[office, current]]);
+const digest = evidenceDigest(office, person, url, checked);
+const attempt: Attempt = { office, method: 'body-page', checked, digest, rejected: false };
+const receipt: Receipt = {
+  ...scope,
+  method: attempt.method,
+  date: '2027-03-01',
+  digest,
+  rejected: false,
+};
+
+describe('collection feedback', () => {
+  it('requires the same direct holder observation and full roster in a pinned full edition', async () => {
+    const base = editionRows('before');
+    const proof = { source_url: url, checked_at: checked };
+    const active = {
+      office_key: office,
+      person_key: person,
+      since: null,
+      until: null,
+      field_meta: { person: proof },
+    };
+    async function check(holder: Record<string, unknown>, seats = 1) {
+      const bucket = createMemoryBucket();
+      await writeBundle(bucket, {
+        version: BEFORE_VERSION,
+        createdAt: BEFORE_AS_OF,
+        rows: {
+          ...base,
+          office_powers: [],
+          results: [],
+          offices: base.offices?.map((o) => (o['slug'] === office ? { ...o, seats } : o)) ?? [],
+          officeholders: [holder],
+        },
+      });
+      const scan = await scanOffices(bucket, BEFORE_VERSION, day);
+      const ky = scan.observations.get('KY');
+      if (!ky) throw Error('Missing fixture');
+      return reconcile([], [attempt], ky, scan.proofs, day, roster);
+    }
+
+    const matched = await check(active);
+    expect(matched.pending).toBe(0);
+    expect(matched.receipts).toMatchObject([{ digest, rejected: false }]);
+    expect(JSON.stringify(matched)).not.toMatch(/https:|synthetic-private|token=|fixture-person/u);
+    const pending = { receipts: [], pending: 1 };
+    expect(await check(active, 2)).toEqual(pending);
+    for (const holder of [
+      { ...active, person_key: 'fixture-person:another' },
+      { ...active, term_end: '2027-04-30' },
+      { ...active, field_meta: { person: { ...proof, source_url: url + '-other' } } },
+      { ...active, field_meta: { person: { ...proof, checked_at: '2027-03-01T09:14:15.017Z' } } },
+      { ...active, field_meta: { person: { ...proof, derived: { rule: 'result_winner' } } } },
+    ])
+      expect(await check(holder)).toEqual(pending);
+  });
+
+  it('retains only scoped digests and rejects additional raw evidence fields', () => {
+    expect(observationSchema.parse(receipt)).toEqual(receipt);
+    for (const change of [
+      { url },
+      { person_key: person },
+      { digest: url },
+      { token: 'synthetic-private' },
+    ])
+      expect(observationSchema.safeParse({ ...receipt, ...change }).success).toBe(false);
+  });
+
+  it('drops expired and future observations, skipping attempts without a current office', () => {
+    const stale = '2027-01-30',
+      future = '2027-05-02';
+    const oldRows = [stale, future].map((date) => ({ ...receipt, date }));
+    const attempts = [stale, future].map((date) => ({
+      ...attempt,
+      checked: date + checked.slice(10),
+    }));
+    attempts.push({ ...attempt, office: 'unknown-office' });
+    expect(reconcile(oldRows, attempts, offices, new Set([digest]), day, roster)).toEqual({
+      receipts: [],
+      pending: 0,
+    });
+  });
+
+  it('counts each pending, published and rejected observation once through replay', () => {
+    expect(reconcile([], [attempt, attempt], offices, new Set(), day, roster)).toEqual({
+      receipts: [],
+      pending: 1,
+    });
+    const rejected = {
+      ...attempt,
+      rejected: true,
+      digest: evidenceDigest(office, 'fixture-person:b', url, checked),
+    };
+    const rows = [attempt, rejected, attempt, rejected];
+    const first = reconcile([], rows, offices, new Set([digest]), day, roster);
+    expect(first.pending).toBe(0);
+    expect(first.receipts).toHaveLength(2);
+    expect(
+      reconcile(first.receipts, rows.reverse(), offices, new Set([digest]), day, roster),
+    ).toEqual(first);
+    expect(outcomes('KY', first.receipts)).toEqual([
+      {
+        ...scope,
+        state: 'KY',
+        method: attempt.method,
+        field: 'sourcedRoster',
+        edition: receipt.date,
+        attempted: 2,
+        verified: 1,
+        rejected: 1,
+        cost: 0,
+      },
+    ]);
+  });
+
+  it('fails closed when dispositions or methods disagree, even without a matching publication', () => {
+    const rejected = { ...attempt, rejected: true };
+    for (const rows of [
+      [attempt, rejected],
+      [rejected, attempt],
+    ]) {
+      expect(() => reconcile([], rows, offices, new Set(), day, roster)).toThrow(/Conflicting/);
+    }
+    expect(() => reconcile([], [rejected], offices, new Set([digest]), day, roster)).toThrow(
+      /Conflicting/,
+    );
+    expect(() =>
+      reconcile(
+        [receipt],
+        [{ ...attempt, method: 'state-directory' }],
+        offices,
+        new Set([digest]),
+        day,
+        roster,
+      ),
+    ).toThrow(/Conflicting/);
+  });
+});

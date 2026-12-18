@@ -51,6 +51,8 @@ import { repoRoot } from '../lib/paths.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageId, StageModule, StageResult } from '../lib/runner.ts';
 import { stateByCode } from '../lib/states.ts';
+import { ATTEMPTS_FILE, evidenceDigest } from '../ops/collection/attempts.ts';
+import type { Attempt } from '../ops/collection/attempts.ts';
 import { combineJudges, readAocDirectories } from '../sources/aoc-rosters.ts';
 import {
   CoopElectionRowSchema,
@@ -821,6 +823,12 @@ const JUDGE_TYPES: ReadonlySet<string> = new Set(['state-appellate-judge', 'tria
 /** Where a local holder came from, in the order the merge reads them. */
 export const ROSTER_KINDS = ['directory', 'body_page', 'special_district', 'roster_page'] as const;
 export type RosterKind = (typeof ROSTER_KINDS)[number];
+const ATTEMPT_METHOD: Record<RosterKind, Attempt['method']> = {
+  directory: 'state-directory',
+  special_district: 'district-roster',
+  roster_page: 'roster-page',
+  body_page: 'body-page',
+};
 
 /** A unit's candidate sites the rosters give, for governing-body discovery. */
 export type RosterSiteCandidates = SiteCandidates;
@@ -1464,6 +1472,7 @@ export type RosterMergeInput = {
 };
 
 export type RosterMergeOutput = {
+  readonly attempts: readonly Attempt[];
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
   readonly listed: readonly ListedHolderRow[];
@@ -1648,13 +1657,26 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     bump('roster_new');
   }
 
-  // An office whose new holders pass its seats keeps none of them.
+  // Only new candidates enter this map. Confirmations never get separate credit.
+  // Record the capacity decision before removing any overfull office's new holders.
+  const attempts: Attempt[] = [];
   for (const [office, keys] of added) {
     const seats = input.seats.get(office) ?? 1;
-    if (currentOn(office).length <= seats) continue;
+    const rejected = currentOn(office).length > seats;
     for (const [key, kind] of keys) {
       const row = rows.get(key);
       if (row === undefined) continue;
+      const proof = row.field_meta['person'];
+      if (proof?.source_url?.startsWith('https://') && proof.checked_at) {
+        attempts.push({
+          office,
+          method: ATTEMPT_METHOD[kind],
+          checked: proof.checked_at,
+          digest: evidenceDigest(office, row.person_key, proof.source_url, proof.checked_at),
+          rejected,
+        });
+      }
+      if (!rejected) continue;
       rows.delete(key);
       bump('roster_over_seats');
       const person = people.get(row.person_key);
@@ -1690,6 +1712,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       .filter((person) => used.has(person.source_key))
       .sort((a, b) => byteOrder(a.source_key, b.source_key)),
     officeholders,
+    attempts,
     listed,
     counts,
   };
@@ -1827,6 +1850,7 @@ type RosterInputs = {
 };
 
 type RosterOutputs = {
+  readonly attempts: readonly Attempt[];
   readonly people: readonly BPerson[];
   readonly aliases: readonly BPersonAlias[];
   readonly officeholders: readonly BOfficeholder[];
@@ -2319,6 +2343,7 @@ async function runRosters(
     people: merged.people,
     aliases,
     officeholders: merged.officeholders,
+    attempts: merged.attempts,
     facts,
     listed,
     elections: electionRows,
@@ -2914,6 +2939,7 @@ async function runState(
     files.push(
       await opts.out.writeRows(S09_LOCAL_FILES.listedHolders, [...rosters.listed]),
       await opts.out.writeRows(S09_LOCAL_FILES.coopElections, [...rosters.elections]),
+      await opts.out.writeRows(ATTEMPTS_FILE, [...rosters.attempts]),
     );
     ctx.log.info('local.rosters', { state, ...rosters.counts, people: used.size });
   }

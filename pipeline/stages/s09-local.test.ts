@@ -8,6 +8,7 @@ import type { FetchRequest } from '../lib/fetch/types.ts';
 import { FactSchema } from '../lib/facts.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { ATTEMPTS_FILE, AttemptSchema, evidenceDigest } from '../ops/collection/attempts.ts';
 import { LISTING_DATASET } from '../sources/census-gus.ts';
 import { parseLocalHolders } from '../sources/wikidata-local.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -720,6 +721,23 @@ describe('s09-local roster sources (B4)', () => {
       confidence: 'medium',
     });
 
+    // Only the introducing directory gets an attempt, even after a second source agrees.
+    const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema);
+    expect(attempts.filter((r) => r.office === R_COUNCIL(1))).toEqual([
+      {
+        office: R_COUNCIL(1),
+        method: 'state-directory',
+        checked: R_READ_AT,
+        rejected: false,
+        digest: evidenceDigest(
+          R_COUNCIL(1),
+          `roster:${R_COUNCIL(1)}:avery quill`,
+          R_DIRECTORY,
+          R_READ_AT,
+        ),
+      },
+    ]);
+
     // A holder only one source names stays medium.
     const vale = holders.find((row) => row.office_key === R_COUNCIL(4));
     expect(vale?.person_key).toBe(`roster:${R_COUNCIL(4)}:rowan vale`);
@@ -802,6 +820,16 @@ describe('s09-local roster sources (B4)', () => {
     });
     expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
     const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema);
+    expect(
+      attempts
+        .filter((r) => r.rejected)
+        .map((r) => [r.office, r.method])
+        .sort(),
+    ).toEqual([
+      [R_COUNCIL(2), 'body-page'],
+      [R_COUNCIL(2), 'state-directory'],
+    ]);
     // District 2 has one seat and two sources name different people for it: neither is placed
     // by guess, both are listed, and the other seats keep their holders.
     expect(holders.filter((row) => row.office_key === R_COUNCIL(2))).toEqual([]);

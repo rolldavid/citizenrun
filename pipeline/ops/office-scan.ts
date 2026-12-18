@@ -16,6 +16,9 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage/report/reader.ts';
+import { evidenceDigest } from './collection/attempts.ts';
+import { bit, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
+import type { Observation } from './collection/feedback.ts';
 import { reachReport } from './office-reach.ts';
 import { PrioritySchema, priorityKey } from './office-priority.ts';
 
@@ -32,6 +35,12 @@ const officeSchema = z.object({
   slug: SlugSchema,
   jurisdiction_key: SourceKeySchema,
   office_type_id: RefIdSchema,
+  district_key: SourceKeySchema.nullish(),
+  contact_url: z.string().nullish(),
+  term_years: z.number().nullish(),
+  partisan: z.boolean().nullish(),
+  electorate: z.number().nullish(),
+  meeting_times: z.array(z.string()).nullish(),
   placeholder: z.boolean(),
   seats: z.int().positive(),
   body_page_url: z.string().nullable().optional(),
@@ -66,6 +75,7 @@ const holderSchema = officeKey.extend({
       person: z
         .object({
           source_url: z.string().nullish(),
+          checked_at: z.string().nullish(),
           derived: z.object({ rule: z.string() }).nullish(),
         })
         .optional(),
@@ -80,6 +90,8 @@ const resultSchema = officeKey.extend({
 });
 
 type Office = {
+  district: string | null;
+  attributes: number;
   type: string;
   unit: string;
   placeholder: boolean;
@@ -114,12 +126,16 @@ function totals() {
   };
 }
 type Counts = ReturnType<typeof totals>;
-export function rankUnits(rows: readonly Gap[]): string[] {
+export function rankUnits(
+  rows: readonly Gap[],
+  scores: ReadonlyMap<string, number> = new Map(),
+): string[] {
   return [...rows]
     .sort(
       (a, b) =>
         (a.closing ?? '9999-12-31').localeCompare(b.closing ?? '9999-12-31') ||
         Number(b.page) - Number(a.page) ||
+        (scores.get(b.unit) ?? 0) - (scores.get(a.unit) ?? 0) ||
         b.missing - a.missing ||
         a.unit.localeCompare(b.unit),
     )
@@ -162,6 +178,13 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
     offices.set(o.slug, {
       unit: o.jurisdiction_key,
       type: o.office_type_id,
+      district: o.district_key ?? null,
+      attributes:
+        (o.contact_url ? bit('contact') : 0) |
+        (o.term_years != null ? bit('termLength') : 0) |
+        (o.partisan != null ? bit('partisan') : 0) |
+        (o.electorate != null ? bit('electorate') : 0) |
+        (o.meeting_times?.length ? bit('meetings') : 0),
       placeholder: o.placeholder,
       seats: o.seats,
       page: Boolean(o.body_page_url),
@@ -179,6 +202,9 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
   if (!offices.size) throw new Error('No published offices');
   // Retain only distinct person keys and an evidence bit. Feed overlap is a reason to
   // check the office again. It cannot justify dropping a holder or increasing capacity.
+  const proofs = new Set<string>(),
+    certified = new Set<string>();
+  const observations = new Map<string, Map<string, Observation>>();
   const holders = new Map<string, Map<string, boolean>>(),
     independent = new Set<string>(),
     powers = new Set<string>(),
@@ -194,11 +220,20 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
       !person?.derived &&
       !h.person_key.startsWith('irs990:') &&
       (h.term_end == null || h.term_end >= today);
+    if (sourced && person?.source_url?.startsWith('https://') && person.checked_at) {
+      proofs.add(evidenceDigest(h.office_key, h.person_key, person.source_url, person.checked_at));
+    }
     roster.set(h.person_key, sourced || roster.get(h.person_key) === true);
     if (h.field_meta?.person?.derived?.rule !== 'result_winner') independent.add(h.office_key);
   }
   for await (const p of rows('office_powers', officeKey)) powers.add(p.office_key);
   for await (const r of rows('results', resultSchema)) {
+    if (
+      r.certified &&
+      r.election_date <= today &&
+      ['general', 'general_runoff', 'special'].includes(r.kind)
+    )
+      certified.add(r.office_key);
     if (
       r.certified &&
       r.election_date <= today &&
@@ -256,6 +291,30 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
       headcount === o.seats &&
       [...people.values()].every(Boolean);
     const roster = !supported;
+    const groups = observations.get(state) ?? new Map<string, Observation>();
+    observations.set(state, groups);
+    const hits = o.placeholder
+      ? 0
+      : o.attributes |
+        bit('nonPlaceholder') |
+        (supported ? bit('sourcedRoster') : 0) |
+        (o.paid ? bit('paySignal') : 0) |
+        (o.next ? bit('upcoming') : 0) |
+        (o.eligibility ? bit('eligibility') : 0) |
+        (o.page ? bit('bodyPage') : 0) |
+        (powers.has(slug) ? bit('powers') : 0) |
+        (certified.has(slug) ? bit('certifiedOutcome') : 0) |
+        (o.basics ? bit('nearBasics') : 0) |
+        (o.threshold ? bit('nearThreshold') : 0);
+    groups.set(slug, {
+      unit: o.unit,
+      district: o.district,
+      type: o.type,
+      due: o.closing,
+      seats: o.seats,
+      hits,
+      page: o.page,
+    });
     for (const counts of [c, byType]) {
       counts.offices++;
       counts.placeholder += Number(o.placeholder);
@@ -293,7 +352,7 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
   }
   if ((await manifestDigestNow(bucket, pin.key)) !== pin.sha256)
     throw new Error('Office scan edition changed');
-  return { version, asOf: today, states, types, gaps, places };
+  return { version, asOf: today, states, types, gaps, places, proofs, observations };
 }
 
 // Integer ceiling keeps small populations in scope. A missing cohort has no target.
@@ -364,7 +423,11 @@ export function typeBreakdown(types: ReadonlyMap<string, Counts>): string {
 
 export async function publishPriorities(ctx: RunContext, version: string, day: string) {
   const { bucket } = ctx;
-  const { states, types, gaps, places } = await scanOffices(bucket, version, day);
+  const { states, types, gaps, places, proofs, observations } = await scanOffices(
+    bucket,
+    version,
+    day,
+  );
   const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
   if (pointer?.version !== version) throw new Error('Publication changed while scanning');
   const lines = [
@@ -379,14 +442,31 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     '| Scope | Offices | Placeholders | Holder | Result only | Pay | Powers | Margin | Future election | Closing | Roster gaps | Filing gaps | Threshold gaps | Page without holder | Partial | Over capacity | Sourced roster | Priority units |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
   ];
+  const reports: string[] = [];
+  const unavailable: string[] = [];
   const missing: string[] = [];
-  for (const { code } of PIPELINE_STATES) {
+  for (const { code } of [...PIPELINE_STATES, { code: 'US' }]) {
     const counts = states.get(code);
     if (!counts) {
       missing.push(code);
       continue;
     }
-    const units = rankUnits([...(gaps.get(code)?.values() ?? [])]);
+    let scores: ReadonlyMap<string, number> = new Map();
+    const offices = observations.get(code);
+    if (offices) {
+      try {
+        const feedback = await statePlan(ctx, code, version, day, offices, proofs);
+        await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
+        scores = feedback.scores;
+        reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
+      } catch {
+        // A missing or damaged method ledger cannot block evidence collection or erase its history.
+        unavailable.push(code);
+        ctx.log.warn('collection.plan_unavailable', { state: code });
+      }
+    }
+    if (code === 'US') continue;
+    const units = rankUnits([...(gaps.get(code)?.values() ?? [])], scores);
     await bucket.putJson(
       priorityKey(code),
       { version, asOf: day, state: code, units },
@@ -399,5 +479,20 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   if (missing.length) lines.push('', 'No inventory measured for ' + missing.join(', ') + '.');
   lines.push('', typeBreakdown(types));
   lines.push('', await reachReport(ctx, gaps, places));
-  return { markdown: lines.join('\n') + '\n', missing };
+  lines.push(
+    '',
+    '### Collection decisions',
+    '',
+    'Each plan contains up to 2,000 office and field examples. Credits are distinct roster placements matched to proof in a full publication over 90 days. Rejections are capacity conflicts. Pending means a matching supported publication is still needed. These are collection signals before loading. Only the existing crawl order changes automatically. Owner and search counts request review only.',
+    '',
+    '| Scope | Examples | Credits | Rejected | Pending | Regressions | Flat fields for two editions | Access review | Search review |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+    ...reports,
+  );
+  if (unavailable.length)
+    lines.push(
+      '',
+      'Collection feedback unavailable for ' + unavailable.join(', ') + '. Default order used.',
+    );
+  return { markdown: lines.join('\n') + '\n', missing, unavailable };
 }
