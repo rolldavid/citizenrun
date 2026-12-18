@@ -109,6 +109,7 @@ import type {
   SourceEntry,
 } from './lib/data-files.ts';
 import { openBrowserSession, refusePathFromRows } from './lib/fetch/browser.ts';
+import { createManifestWriter } from './lib/fetch/browser-manifest.ts';
 import { openBrowserPath } from './lib/fetch/browser-path.ts';
 import type { BrowserSession, FormBrowserSession } from './lib/fetch/browser.ts';
 import { systemClock } from './lib/fetch/clock.ts';
@@ -5161,6 +5162,10 @@ function collectCommand(deps: CliDeps): Command {
       const live = requireFetcher(fetcher);
       const selected = entriesForIds(shards.flat(), inputs);
       const result = await runCollect(ctx, selected, {
+        // Keep the common run id for the stored plan and every provenance row.
+        ...(parsed.mode === 'shard'
+          ? { manifest: createManifestWriter(ctx.bucket, ctx.runId, parsed.shard) }
+          : {}),
         fetcher: live,
         rows,
         recipes: inputs.recipes,

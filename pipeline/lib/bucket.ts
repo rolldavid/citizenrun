@@ -443,6 +443,14 @@ export const bucketKeys = Object.freeze({
   browserProbe: (d: string) => `pipeline-state/browser/probe/${date(d)}.json`,
   /** One run's provenance rows of rendered pages and downloads (PIPE-browser). */
   browserManifest: (run: string) => `pipeline-state/browser/manifests/${runId(run)}.ndjson.gz`,
+  /** Parallel collectors share a plan id. Each writes only its own zero-based shard. */
+  browserManifestParts: (run: string) => `pipeline-state/browser/manifests/${runId(run)}/`,
+  browserManifestPart: (run: string, shard: number) => {
+    if (!Number.isSafeInteger(shard) || shard < 0) {
+      throw new BucketKeyError('not a valid browser shard');
+    }
+    return `${bucketKeys.browserManifestParts(run)}${String(shard)}.ndjson.gz`;
+  },
   /** A collected copy for an authoring stage or a dataset reader; the stamp is `YYYYMMDDTHHMMSSZ`. */
   collected: (sourceId: string, stamp: string, extension: string) =>
     `collected/${slug(sourceId)}/${opsStamp(stamp)}.${ext(extension)}`,
