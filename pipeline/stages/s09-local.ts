@@ -123,6 +123,7 @@ import {
   MO_MANUAL,
   inManualPeriod,
   manualOfficeTitle,
+  missouriManualDue,
   readMissouriManual,
 } from '../sources/state-local-rosters/mo.ts';
 import { NC_SOG_FORMS, readNorthCarolinaForms } from '../sources/state-local-rosters/nc.ts';
@@ -1112,6 +1113,9 @@ export function placeDirectoryRows(input: {
         !inManualPeriod(input.today) ||
         !inManualPeriod(row.read_on) ||
         row.read_on > input.today ||
+        (row.saved_at !== undefined &&
+          (row.saved_at.slice(0, 10) !== row.read_on ||
+            Date.parse(row.saved_at) > Date.parse(input.checkedAt))) ||
         !row.source_url.startsWith(MO_MANUAL.url + '#page='))
     ) {
       bump('manual_out_of_scope');
@@ -1230,7 +1234,11 @@ export function placeDirectoryRows(input: {
       continue;
     }
     bump('placed');
-    const proof = medium(row.source_url, row.quote, input.checkedAt);
+    const proof = medium(
+      row.source_url,
+      row.quote,
+      manual ? (row.saved_at ?? input.checkedAt) : input.checkedAt,
+    );
     const since = fullDate(row.term_start);
     const termEnd = fullDate(row.term_end);
     holdings.push({
@@ -1278,6 +1286,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     source_url: row.sourceUrl,
     quote: row.quote,
     read_on: row.readOn,
+    ...(row.savedAt === undefined ? {} : { saved_at: row.savedAt }),
   });
   return parsed.success ? parsed.data : null;
 }
@@ -1812,12 +1821,12 @@ async function refreshed<T>(
   state: string,
   source: RosterSource,
   schema: z.ZodType<T>,
-  due: (stored: RosterRead<T> | null) => boolean,
+  due: (stored: RosterRead<T> | null) => boolean | Promise<boolean>,
   read: (stored: RosterRead<T> | null) => Promise<T | null>,
   dryRun: boolean,
 ): Promise<{ readonly read: RosterRead<T> | null; readonly fresh: boolean }> {
   const stored = await readRosterState(ctx, state, source, schema);
-  if (!due(stored)) return { read: stored, fresh: false };
+  if (!(await due(stored))) return { read: stored, fresh: false };
   const payload = await read(stored);
   if (payload === null) return { read: stored, fresh: false };
   const next: RosterRead<T> = {
@@ -2036,11 +2045,9 @@ async function runRosters(
     state,
     'directories',
     StoredDirectoriesSchema,
-    (stored) =>
+    async (stored) =>
       weekly(stored) ||
-      (state === 'MO' &&
-        inManualPeriod(ctx.today) &&
-        stored?.payload.outcomes[MO_MANUAL.key] === undefined) ||
+      (state === 'MO' && (await missouriManualDue(ctx, stored?.payload.outcomes[MO_MANUAL.key]))) ||
       (state === 'IL' && stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined) ||
       (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
       (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
@@ -2108,8 +2115,11 @@ async function runRosters(
       candidates[unit] = known;
     }
     for (const [key, outcome] of Object.entries(directories.read.payload.outcomes)) {
-      const url = directories.read.payload.rows.find((row) => row.directory === key)?.source_url;
-      if (outcome.startsWith('ok') && url !== undefined) record(key, directories.read, url);
+      const row = directories.read.payload.rows.find((item) => item.directory === key);
+      if (outcome.startsWith('ok') && row !== undefined) {
+        const read = key === MO_MANUAL.key && row.saved_at ? row : directories.read;
+        record(key, read, row.source_url);
+      }
     }
     checks.push({
       name: 'directories',

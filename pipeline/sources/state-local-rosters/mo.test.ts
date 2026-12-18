@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { BJurisdictionSchema } from '@citizenrun/shared';
+import type { OwnerSaveEntry } from '@citizenrun/shared';
+import { bucketKeys } from '../../lib/bucket.ts';
+import { loadOwnerSaves } from '../../lib/data-files-owner-saves.ts';
+import { buildOwnerSavesIndex, writeOwnerSavesIndex } from '../../owner-saves/index-file.ts';
+import { matchSave, saveIdOf } from '../../owner-saves/match.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
-import { MO_MANUAL, manualOfficeTitle, readManualPages } from './mo.ts';
+import {
+  MO_MANUAL,
+  manualOfficeTitle,
+  readManualPages,
+  missouriManualDue,
+  readMissouriManual,
+} from './mo.ts';
 import type { PdfItem } from './va.ts';
 
 const day = '2026-12-17';
@@ -31,8 +44,8 @@ function pages() {
   doc[71] = [item(216, 120, 'Wright County')];
   return doc;
 }
-function saved() {
-  const read = readManualPages(pages(), day);
+function saved(savedAt?: string) {
+  const read = readManualPages(pages(), day, savedAt);
   if (read.kind !== 'ok') throw Error('No rows');
   return read.rows.map((r) => {
     const row = directoryHolderOf(r);
@@ -111,6 +124,20 @@ describe('Missouri county directory', () => {
       proof: { confidence: 'medium', source_url: MO_MANUAL.url + '#page=2' },
     });
     expect(result.listed).toHaveLength(2);
+    const savedAt = day + 'T08:00:00.000Z';
+    const replay = placeDirectoryRows({
+      ...input,
+      rows: saved(savedAt),
+      today: '2026-12-22',
+      checkedAt: '2026-12-22T12:00:00.000Z',
+    });
+    expect(replay.holdings[0]?.proof.checked_at).toBe(savedAt);
+    expect(
+      placeDirectoryRows({ ...input, rows: saved('2026-12-18T08:00:00.000Z') }).holdings,
+    ).toHaveLength(0);
+    expect(
+      placeDirectoryRows({ ...input, rows: saved(day + 'T22:00:00.000Z') }).holdings,
+    ).toHaveLength(0);
     for (const variant of [
       { ...input, today: '2027-01-01' },
       { ...input, units: [{ ...unit, state: 'KS' }] },
@@ -127,5 +154,90 @@ describe('Missouri county directory', () => {
       },
     ])
       expect(placeDirectoryRows(variant).holdings).toHaveLength(0);
+  });
+});
+
+const edition = 'fa9df62ceda2d9aaed79516a8909fd404ccf2ea21aafcd451643c8bca508089f';
+const name = '8_Counties.pdf';
+const now = new Date('2026-12-18T02:30:00.000Z');
+const unreviewed = new TextEncoder().encode('%PDF-1.7 revised edition');
+async function withSave(overrides: Partial<OwnerSaveEntry> = {}, at = now) {
+  const bucket = createMemoryBucket();
+  const fetcher = fakeFetcher(bucket, {
+    [MO_MANUAL.url]: { kind: 'disallowed', reason: 'local_only' },
+  });
+  const ctx = fixtureContext({ bucket, fetcher, now: at });
+  const entry: OwnerSaveEntry = {
+    version: 1,
+    save_id: saveIdOf(edition),
+    folder: 'mo',
+    name,
+    item_id: MO_MANUAL.key,
+    sha256: edition,
+    bytes: unreviewed.length,
+    content_type: 'application/pdf',
+    saved_at: '2026-12-17T18:00:00.000Z',
+    via: 'folder',
+    seeded: null,
+    seed_error: null,
+    ...overrides,
+  };
+  await writeOwnerSavesIndex(
+    ctx,
+    buildOwnerSavesIndex({ now, previous: null, saves: [entry], unmatched: [] }),
+  );
+  return { ctx, bucket, fetcher, key: bucketKeys.ownerSave('mo', saveIdOf(edition), 'pdf') };
+}
+
+describe('Missouri private manual intake', () => {
+  it('binds the owner item to the same official file and consumer', async () => {
+    const item = matchSave('mo', name, await loadOwnerSaves());
+    expect(item).toMatchObject({
+      id: MO_MANUAL.key,
+      url: MO_MANUAL.url,
+      folder: 'mo',
+      seed: { kind: 'none' },
+      consumer: { workflow: 'pipeline-local.yml', job: 'local-bodies' },
+    });
+  });
+  it('only reopens a refused read for an indexed copy of the reviewed edition', async () => {
+    const { ctx, bucket, key, fetcher } = await withSave();
+    expect(await missouriManualDue(ctx, undefined)).toBe(true);
+    expect(await missouriManualDue(ctx, 'refused')).toBe(true);
+    for (const outcome of ['ok', 'format', 'terms_refused'])
+      expect(await missouriManualDue(ctx, outcome)).toBe(false);
+    expect(fetcher.requests).toHaveLength(0);
+    // Neither a missing object, a size mismatch nor equal-size bytes with a forged sidecar count.
+    expect((await readMissouriManual(ctx)).kind).toBe('format');
+    await bucket.putBytes(key, unreviewed.slice(1), 'application/pdf');
+    expect((await readMissouriManual(ctx)).kind).toBe('format');
+    await bucket.putBytes(key, unreviewed, 'application/pdf');
+    expect((await readMissouriManual(ctx)).kind).toBe('format');
+    expect(fetcher.requests.map((r) => r.url)).toEqual(
+      Array.from({ length: 3 }, () => MO_MANUAL.url),
+    );
+  });
+  it('rejects another file, state, save identity, digest or timestamp before reading bytes', async () => {
+    for (const fields of [
+      { item_id: 'mo-charter-county-charters' },
+      { folder: 'ms' },
+      { name: 'other.pdf' },
+      { save_id: saveIdOf('0'.repeat(64)) },
+      { sha256: '0'.repeat(64) },
+      { content_type: 'text/html' },
+      { bytes: 4_000_001 },
+      { saved_at: '2024-12-31T00:00:00.000Z' },
+      { saved_at: '2026-12-18T02:31:00.000Z' },
+    ]) {
+      const { ctx } = await withSave(fields);
+      expect(await missouriManualDue(ctx, 'refused')).toBe(false);
+      expect((await readMissouriManual(ctx)).kind).toBe('refused');
+    }
+    const future = await withSave({}, new Date('2026-12-18T02:29:00Z'));
+    expect(await missouriManualDue(future.ctx, 'refused')).toBe(false);
+    const expired = await withSave({}, new Date('2027-01-01T00:00:00Z'));
+    expect(await missouriManualDue(expired.ctx, 'refused')).toBe(false);
+    expect((await readMissouriManual(expired.ctx)).kind).toBe('not_found');
+    expect(expired.fetcher.requests).toHaveLength(0);
   });
 });

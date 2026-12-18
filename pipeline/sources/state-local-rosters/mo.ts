@@ -1,6 +1,10 @@
 // The 2025–26 Official Manual prints county headings and office entries in two columns.
 // Keep only the named official and the exact role. The rest of a line is a contact block.
 import { createHash } from 'node:crypto';
+import type { OwnerSaveEntry } from '@citizenrun/shared';
+import { bucketKeys } from '../../lib/bucket.ts';
+import { readOwnerSavesIndex } from '../../owner-saves/index-file.ts';
+import { saveIdOf } from '../../owner-saves/match.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { cleanRows, countsOf, directoryRow, fetchBody, holderName, readFailure } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
@@ -28,6 +32,8 @@ export const MO_MANUAL: DirectorySource = {
 };
 
 const EDITION = 'fa9df62ceda2d9aaed79516a8909fd404ccf2ea21aafcd451643c8bca508089f';
+const MAX_BYTES = 4_000_000;
+
 export function inManualPeriod(day: string): boolean {
   return day >= '2025-01-01' && day <= '2026-12-31';
 }
@@ -85,6 +91,7 @@ function column(page: readonly PdfItem[], left: number): string[] {
 export function readManualPages(
   pages: readonly (readonly PdfItem[])[],
   today: string,
+  savedAt?: string,
 ): DirectoryRead {
   const { key: directory, url } = MO_MANUAL;
   const invalid = { kind: 'format', directory, url } as const;
@@ -135,6 +142,7 @@ export function readManualPages(
             sourceUrl: url + '#page=' + String(n + 1),
             quote: line.slice(0, officeTitle.length + 2 + name.length),
             readOn: today,
+            ...(savedAt === undefined ? {} : { savedAt }),
           }),
         );
       }
@@ -156,10 +164,59 @@ export function readManualPages(
   };
 }
 
+// The reviewed digest binds this single edition to the official URL. A filename or the
+// owner-saves index alone cannot establish origin. Recheck the object's bytes before parsing.
+async function manualSave(ctx: RunContext): Promise<OwnerSaveEntry | null> {
+  if (!inManualPeriod(ctx.today)) return null;
+  const index = await readOwnerSavesIndex(ctx);
+  if (!index || Date.parse(index.generated_at) > ctx.now.getTime()) return null;
+  return (
+    index.saves.find(
+      (save) =>
+        save.item_id === MO_MANUAL.key &&
+        save.folder === 'mo' &&
+        save.name.trim().toLowerCase() === '8_counties.pdf' &&
+        save.content_type === 'application/pdf' &&
+        save.sha256 === EDITION &&
+        save.bytes <= MAX_BYTES &&
+        (save.via === 'folder'
+          ? save.save_id === saveIdOf(EDITION)
+          : save.save_id.startsWith('u-')) &&
+        inManualPeriod(save.saved_at.slice(0, 10)) &&
+        Date.parse(save.saved_at) <= Date.parse(index.generated_at),
+    ) ?? null
+  );
+}
+
+/** A matching save can fill a refused read without waiting for the weekly refresh. */
+export async function missouriManualDue(
+  ctx: RunContext,
+  outcome: string | undefined,
+): Promise<boolean> {
+  if (!inManualPeriod(ctx.today)) return false;
+  return outcome === undefined || (outcome === 'refused' && (await manualSave(ctx)) !== null);
+}
+
 export async function readMissouriManual(ctx: RunContext): Promise<DirectoryRead> {
   const { key: directory, url } = MO_MANUAL;
   if (!inManualPeriod(ctx.today)) return { kind: 'not_found', directory, url };
-  const body = await fetchBody(ctx, url, { class: 'adapter', state: 'MO', maxBytes: 4_000_000 });
+  const body = await fetchBody(ctx, url, { class: 'adapter', state: 'MO', maxBytes: MAX_BYTES });
+  // A refusal never triggers another request. A revised live file must still stop the read.
+  if (body.kind === 'refused') {
+    const save = await manualSave(ctx);
+    if (!save) return readFailure(directory, body);
+    const key = bucketKeys.ownerSave(save.folder, save.save_id, 'pdf');
+    const invalid = { kind: 'format', directory, url } as const;
+    if ((await ctx.bucket.head(key))?.size !== save.bytes) return invalid;
+    const bytes = await ctx.bucket.getBytes(key);
+    if (
+      !bytes ||
+      bytes.length !== save.bytes ||
+      createHash('sha256').update(bytes).digest('hex') !== EDITION
+    )
+      return invalid;
+    return readManualPages(await pdfItems(bytes), save.saved_at.slice(0, 10), save.saved_at);
+  }
   if (body.kind !== 'ok') return readFailure(directory, body);
   // A new issue or revised file needs a fresh layout review.
   if (body.finalUrl !== url || createHash('sha256').update(body.bytes).digest('hex') !== EDITION)
