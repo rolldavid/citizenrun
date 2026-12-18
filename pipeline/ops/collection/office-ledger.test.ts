@@ -1,0 +1,149 @@
+import { describe, it, expect } from 'vitest';
+import { bit, fields } from './engine.ts';
+import type { Plan } from './engine.ts';
+import type { Observation } from './feedback.ts';
+import { buildLedger, LedgerSchema, ledgerKey, officeSteps } from './office-ledger.ts';
+import type { Ledger } from './office-ledger.ts';
+
+const first: Plan = {
+  state: 'IA',
+  version: '20261215T000001Z-full',
+  day: '2026-12-18',
+  receipts: [],
+  actions: [],
+  metrics: [],
+  access: [],
+  pending: 0,
+};
+const second = { ...first, version: '20261216T000001Z-full' };
+const third = { ...first, version: '20261217T000001Z-full' };
+const office: Observation = {
+  seats: 1,
+  unit: 'census:111111',
+  district: null,
+  type: 'mayor',
+  due: null,
+  hits: bit('nonPlaceholder'),
+  page: false,
+};
+const data = (o: Observation = office) => new Map([['mayor', o]]);
+function steps(book: Ledger, i = 0) {
+  const row = book.offices[i];
+  if (!row) throw Error('Office absent');
+  return officeSteps(book, row);
+}
+const read = (book: Ledger, field: string, i = 0) => steps(book, i).find((s) => s.field === field);
+describe('office collection instructions', () => {
+  it('covers more than the action sample with shared programs and distinguishes unmeasured checks', () => {
+    const rows = new Map(
+      Array.from({ length: 2105 }, (_, i) => ['mayor-' + String(i), office] as const),
+    );
+    const { book } = buildLedger(first, rows, null);
+    LedgerSchema.parse(book);
+    expect(book.offices).toHaveLength(rows.size);
+    expect(book.programs).toHaveLength(1);
+    expect(book.fields).toHaveLength(54);
+    expect(book.fields).toEqual(expect.arrayContaining([...fields]));
+    expect(read(book, 'withHolder')).toMatchObject({ status: 'check-applicability' });
+    expect(read(book, 'sourcedRoster')).toMatchObject({ status: 'research' });
+    expect(read(book, 'nearThreshold')).toMatchObject({ status: 'outside-window', checkOn: null });
+    expect(
+      new Set(
+        book.offices
+          .slice(0, 80)
+          .map((o) => officeSteps(book, o).find((s) => s.field === 'termLength')?.checkOn),
+      ).size,
+    ).toBeGreaterThan(1);
+    expect(ledgerKey('IA')).toBe('reports/collection/v1/offices/IA.json');
+    expect(() => ledgerKey('../')).toThrow();
+  });
+  it('remembers a lost signal across inventory changes, decides once per edition and clears on recovery', () => {
+    const prior = buildLedger(
+      first,
+      data({ ...office, hits: office.hits | bit('sourcedRoster') }),
+      null,
+    ).book;
+    const next = data();
+    next.set('sibling', office);
+    const { book, scores } = buildLedger(second, next, prior);
+    expect(read(book, 'sourcedRoster')).toMatchObject({ status: 'recover', checkOn: first.day });
+    expect(scores.get(office.unit)).toBe(3);
+    expect(read(book, 'sourcedRoster', 1)?.status).toBe('research');
+    expect(buildLedger(second, next, book).book).toEqual(book);
+    const later = buildLedger(third, data(), book).book;
+    expect(read(later, 'sourcedRoster')?.status).toBe('recover');
+    expect(later.offices[0]?.flat[fields.indexOf('contact')]).toBe(2);
+    const fixed = buildLedger(
+      { ...first, version: '20261218T000001Z-full' },
+      data({ ...office, hits: office.hits | bit('sourcedRoster') }),
+      later,
+    ).book;
+    expect(read(fixed, 'sourcedRoster')?.status).toBe('monitor');
+    expect(fixed.offices[0]?.lost).toBe(0);
+  });
+  it('resets mismatched identity and changed filing windows and rejects stale or invalid plans', () => {
+    const due = '2026-12-20';
+    const prior = buildLedger(
+      first,
+      data({ ...office, due, hits: bit('contact') | bit('nearBasics') }),
+      null,
+    ).book;
+    for (const change of [
+      { district: 'ward:2' },
+      { seats: 2 },
+      { type: 'sheriff' },
+      { unit: 'census:111112' },
+    ]) {
+      const next = buildLedger(second, data({ ...office, ...change, due }), prior).book;
+      expect(next.offices[0]?.lost).toBe(0);
+    }
+    const later = buildLedger(second, data({ ...office, due: '2026-12-28' }), prior).book;
+    expect(later.offices[0]?.lost).toBe(bit('contact'));
+    expect(read(later, 'nearBasics')).toMatchObject({ status: 'research', days: 1 });
+    expect(() => buildLedger(first, data(), later)).toThrow();
+    expect(() => buildLedger({ ...third, state: 'AL' }, data(), later)).toThrow();
+    expect(LedgerSchema.safeParse({ ...later, programs: [] }).success).toBe(false);
+    expect(
+      LedgerSchema.safeParse({ ...later, offices: [...later.offices, ...later.offices] }).success,
+    ).toBe(false);
+  });
+  it('keeps proof conflicts and exact party chair instructions local to one office', () => {
+    const unit = 'party:TX:48001:democratic',
+      district = 'county_approx:' + unit,
+      type = 'party-committee';
+    const chair = 'tx-one-democratic-party-county-chair';
+    const party = { ...office, unit, district, type };
+    const plan: Plan = {
+      ...first,
+      state: 'TX',
+      receipts: [
+        {
+          unit,
+          district,
+          type,
+          office: chair,
+          seats: 1,
+          method: 'state-directory',
+          digest: 'a'.repeat(64),
+          date: first.day,
+          rejected: true,
+        },
+      ],
+    };
+    const { book } = buildLedger(
+      plan,
+      new Map([
+        [chair, party],
+        ['tx-two-party-committee', party],
+      ]),
+      null,
+    );
+    LedgerSchema.parse(book);
+    expect(read(book, 'sourcedRoster')).toMatchObject({
+      rule: 'verify-single-chair',
+      review: 'identity',
+    });
+    expect(read(book, 'sourcedRoster', 1)?.review).toBe('free');
+    expect(read(book, 'sourcedRoster', 1)?.rule).not.toBe('verify-single-chair');
+  });
+});

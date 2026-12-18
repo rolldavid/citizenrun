@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { playbook } from './playbook.ts';
+import { playbook, strategyFields } from './playbook.ts';
 import type { Scope } from './playbook.ts';
 
 const base: Scope = {
@@ -97,4 +97,129 @@ it.each([
   expect(playbook(query).rule).toBe(rule);
   expect(playbook({ ...query, district: null }).rule).toBe('resolve-party-unit-first');
   expect(playbook({ ...query, field: 'paySignal' }).rule).toBe('explicit-rate-period');
+});
+
+describe('office and field evidence', () => {
+  const chair = {
+    ...base,
+    state: 'TX',
+    type: 'party-committee',
+    unit: 'party:TX:48201:democratic',
+    district: 'county_approx:party:TX:48201:democratic',
+    office: 'tx-harris-county-democratic-party-county-chair',
+    seats: 1,
+  };
+
+  it('uses the two serving chair directories only for the matching single office', () => {
+    const sc = {
+      ...chair,
+      state: 'SC',
+      unit: 'party:SC:45001:democratic',
+      district: 'county_approx:party:SC:45001:democratic',
+      office: 'sc-abbeville-county-democratic-party-chairman',
+    };
+    for (const query of [chair, sc]) {
+      expect(playbook(query).rule).toBe('verify-single-chair');
+      expect(playbook(query).methods[0]).toBe('state-directory');
+      for (const change of [
+        { seats: 2 },
+        { district: null },
+        { office: query.office + '-alternate' },
+        { office: 'sc-abbeville-county-democratic-party-state-committee-member' },
+        { unit: query.unit.replace('democratic', 'republican') },
+        { field: 'startDate' },
+        { field: 'primaryEvidence' },
+        { field: 'sized' },
+      ])
+        expect(playbook({ ...query, ...change }).methods).not.toContain('state-directory');
+    }
+    for (const field of ['nearBasics', 'certifiedOutcome', 'winnerLink', 'holderBasicsAndTarget']) {
+      const plan = playbook({ ...sc, field });
+      expect(plan.rule).toBe('verify-meeting-selection');
+      expect(plan.methods).not.toContain('certified-results');
+      expect(plan.methods).not.toContain('filing-notice');
+    }
+    expect(playbook({ ...chair, field: 'winnerLink' }).methods).toContain('candidate-register');
+    expect(playbook({ ...chair, field: 'nearThreshold' }).methods).toContain('petition-form');
+  });
+
+  it('keeps unit resolution ahead of the primary ballot and separates appointment evidence', () => {
+    const precinct = {
+      ...base,
+      state: 'MT',
+      type: 'party-precinct-committee',
+      unit: 'party:MT:30029:democratic',
+    };
+    for (const field of ['nearBasics', 'holderAndPay', 'sized', 'primaryEvidence', 'occupied'])
+      expect(playbook({ ...precinct, field }).methods).toEqual(['precinct-map', 'unit-register']);
+    const current = { ...precinct, district: 'tiger:vtd:30029000001' };
+    expect(playbook(current).methods).toContain('appointment-order');
+    expect(playbook({ ...current, field: 'certifiedOutcome' }).methods[0]).toBe('primary-canvass');
+    expect(playbook({ ...current, field: 'primaryEvidence' }).methods).not.toContain(
+      'appointment-order',
+    );
+    expect(playbook({ ...current, state: 'SD' }).rule).toBe('verify-delegate-or-committee');
+  });
+
+  it.each([
+    ['IL', 'county-row-other', 'il-cook-county-clerk-of-the-circuit-court', 'court-directory'],
+    ['WI', 'county-row-other', 'wi-dane-county-register-of-deeds', 'state-directory'],
+    ['SD', 'sheriff', 'sd-clay-county-sheriff', 'official-manual'],
+    ['CA', 'mayor', 'ca-example-mayor', 'state-directory'],
+    ['VA', 'mayor', 'va-example-mayor', 'roster-page'],
+    ['CO', 'water-district-board', 'co-example-board', 'roster-page'],
+    ['TX', 'water-district-board', 'tx-example-board', 'district-roster'],
+    ['TX', 'coop-board', 'tx-example-cooperative', 'roster-page'],
+    ['CA', 'state-appellate-judge', 'ca-example-appellate-judge', 'court-directory'],
+  ])(
+    'selects %s %s sources without leaking the role lookup into results',
+    (state, type, office, first) => {
+      const query = { ...base, state, type, office };
+      expect(playbook(query).methods[0]).toBe(first);
+      expect(playbook({ ...query, field: 'certifiedOutcome' }).methods[0]).toBe(
+        'certified-results',
+      );
+      expect(playbook({ ...query, field: 'holderAndPay' }).methods).toContain('pay-schedule');
+      expect(playbook({ ...query, field: 'holderBasicsAndTarget' }).methods).toContain(
+        'filing-notice',
+      );
+    },
+  );
+
+  it('distinguishes dated service, seat allocation, compensation and voting records', () => {
+    const council = { ...base, type: 'city-council', state: 'NC' };
+    expect(playbook(council).methods).not.toContain('state-directory');
+    expect(playbook({ ...council, field: 'sized' }).methods[0]).toBe('state-directory');
+    expect(playbook({ ...council, field: 'paySignal' }).methods[0]).toBe('salary-ordinance');
+    expect(playbook({ ...council, field: 'voteLinked' }).methods[0]).toBe('minutes');
+    expect(playbook({ ...council, seats: 4 }).rule).toBe('distinct-current-seats');
+    expect(playbook({ ...council, state: 'PA', field: 'termEnd' }).rule).toBe(
+      'verify-term-precision',
+    );
+    expect(playbook({ ...council, state: 'PA', field: 'startDate' }).methods).not.toContain(
+      'state-directory',
+    );
+    expect(playbook({ ...base, type: 'trial-judge', field: 'upcoming' }).rule).toBe(
+      'verify-retention-or-election',
+    );
+    expect(
+      playbook({
+        ...base,
+        type: 'school-board',
+        field: 'seatLabel',
+        district: 'parent_fallback:district:one',
+      }).rule,
+    ).toBe('verify-district-boundary');
+  });
+
+  it('exposes the measured fields once and keeps cached rankings independent', () => {
+    expect([...strategyFields].sort()).toEqual([...fields].sort());
+    for (const field of strategyFields) {
+      const query = { ...chair, field };
+      const methods = playbook(query).methods;
+      const original = [...new Set(methods)];
+      methods.length = 0;
+      expect(playbook(query).methods).toEqual(original);
+    }
+  });
 });

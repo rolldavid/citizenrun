@@ -16,6 +16,7 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage/report/reader.ts';
+import { publishLedger } from './collection/office-ledger.ts';
 import { reportResults } from './collection/contest-feedback.ts';
 import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
 import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
@@ -472,6 +473,10 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   ];
   const order: Work[] = [];
   const reports: string[] = [];
+  let planned = 0,
+    paths = 0,
+    recovering = 0;
+  const incomplete: string[] = [];
   const unavailable: string[] = [];
   const missing: string[] = [];
   for (const { code } of [...PIPELINE_STATES, { code: 'US' }]) {
@@ -487,6 +492,19 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
         const feedback = await statePlan(ctx, code, version, day, offices, proofs);
         await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
         scores = feedback.scores;
+        try {
+          const ledger = await publishLedger(bucket, feedback.plan, offices);
+          planned += ledger.offices;
+          paths = ledger.paths;
+          recovering += ledger.losses;
+          const ranked = new Map(feedback.scores);
+          for (const [unit, score] of ledger.scores)
+            ranked.set(unit, Math.max(score, ranked.get(unit) ?? 0));
+          scores = ranked;
+        } catch {
+          incomplete.push(code);
+          ctx.log.warn('collection.office_ledger_unavailable', { state: code });
+        }
         order.push(...workload(feedback.plan));
         reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
       } catch {
@@ -525,6 +543,22 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   if (federal) lines.push('| ' + ['US', ...Object.values(federal), 0].join(' | ') + ' |');
   if (missing.length) lines.push('', 'No inventory measured for ' + missing.join(', ') + '.');
   lines.push('', typeBreakdown(types));
+  lines.push(
+    '',
+    '### Office-level collection',
+    '',
+    String(planned) +
+      ' modeled offices have instructions for ' +
+      String(paths) +
+      ' checks apiece. The publication measures 15 signals. Other checks need separate evidence and applicability review. ' +
+      String(recovering) +
+      ' offices have a previously observed signal to recover. Schedules suggest when to review a source. They do not send messages, authorize spending or confirm a fetch.',
+  );
+  if (incomplete.length || unavailable.length)
+    lines.push(
+      '',
+      'Office plans unavailable for ' + [...incomplete, ...unavailable].join(', ') + '.',
+    );
   lines.push('', await reachReport(ctx, gaps, places));
   lines.push(
     '',

@@ -181,3 +181,46 @@ describe('batched collection method ranking', () => {
     expect(rank({ ...query, state: 'CA' }, methods)).toEqual(methods);
   });
 });
+
+describe('office-specific ranking', () => {
+  it.each(['A', null])('distinguishes sibling offices within district %s', (district) => {
+    const one = { ...query, district, office: 'one', seats: 1 };
+    const two = { ...one, office: 'two' };
+    const rank = learner([
+      outcome('page', 95, one),
+      outcome('directory', 5, one),
+      outcome('page', 5, two),
+      outcome('directory', 95, two),
+    ]);
+    expect(rank(one, reverse)).toEqual(methods);
+    expect(rank(two, methods)).toEqual(reverse);
+    expect(rank({ ...one, office: 'other' }, methods)).toEqual(methods);
+    expect(rank({ ...one, office: 'other' }, reverse)).toEqual(reverse);
+  });
+
+  it.each(['A', null])(
+    'forgets changed seat counts and retains broad evidence in district %s',
+    (district) => {
+      const scope = { ...query, district, office: 'one' };
+      const previous = { ...scope, seats: 1 };
+      const current = { ...scope, seats: 2 };
+      const past = outcome('directory', 100, previous);
+      const rank = learner([past, past]);
+      expect(rank(previous, methods)).toEqual(reverse);
+      expect(rank(current, methods)).toEqual(methods);
+      expect(rank(scope, methods)).toEqual(methods);
+      expect(rank({ ...current, office: 'two' }, methods)).toEqual(reverse);
+      expect(learn([past, outcome('page', 70, { district })], current, reverse)).toEqual(methods);
+      expect(learn([outcome('directory', 100, scope)], scope, methods)).toEqual(reverse);
+    },
+  );
+
+  it('counts exact evidence once and shrinks a single success toward the wider prior', () => {
+    const one = { ...query, office: 'one' };
+    const first = outcome('directory', 1, { ...one, attempted: 1 });
+    const tested = outcome('page', 58, { ...one, office: 'two' });
+    expect(learn([tested, first, first], one, reverse)).toEqual(methods);
+    expect(learn([tested, first, { ...first, edition: 'second' }], one, methods)).toEqual(reverse);
+    expect(learn([tested, first, { ...first, verified: 0 }], one, reverse)).toEqual(methods);
+  });
+});

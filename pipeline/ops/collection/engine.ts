@@ -210,6 +210,12 @@ export function prepare(input: Input) {
   const history = outcomes(state, receipts);
   const rank = learner(history);
   const byScope = new Map<string, typeof history>();
+  const legacyCounts = new Map<string, number>();
+  if (history.some((t) => !t.office))
+    for (const o of offices.values()) {
+      const key = JSON.stringify([o.type, o.unit, o.district]);
+      legacyCounts.set(key, (legacyCounts.get(key) ?? 0) + 1);
+    }
   const byType = new Set<string>();
   for (const row of history) {
     const key = JSON.stringify([row.type, row.unit, row.district]);
@@ -229,15 +235,29 @@ export function prepare(input: Input) {
     const key = JSON.stringify([slug, field]);
     if (seen.has(key)) return;
     seen.add(key);
-    const scope = { state, unit, district, type, field };
+    const scope = {
+      state,
+      unit,
+      district,
+      type,
+      field,
+      office: slug,
+      ...(o.seats === undefined ? {} : { seats: o.seats }),
+    };
+    const scopeKey = JSON.stringify([type, unit, district]);
     const spec = playbook(scope);
     const hasHistory = spec.methods.some((m) => byType.has(type + '|' + field + '|' + m));
     const methods = hasHistory
       ? rank(scope, spec.methods)
       : rotateMethods(spec.methods, flatByKey.get(cohortId(type, field)) ?? 0);
     const local = hasHistory
-      ? (byScope.get(JSON.stringify([type, unit, district])) ?? []).filter(
-          (t) => t.field === field && methods.includes(t.method),
+      ? (byScope.get(scopeKey) ?? []).filter(
+          (t) =>
+            t.field === field &&
+            methods.includes(t.method) &&
+            (t.office
+              ? t.office === slug && t.seats === o.seats
+              : legacyCounts.get(scopeKey) === 1),
         )
       : [];
     // A more recent conflict reopens a method. A tie still needs review.

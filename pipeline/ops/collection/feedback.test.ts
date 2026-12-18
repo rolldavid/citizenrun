@@ -64,7 +64,7 @@ describe('collection feedback', () => {
 
     const matched = await check(active);
     expect(matched.pending).toBe(0);
-    expect(matched.receipts).toMatchObject([{ digest, rejected: false }]);
+    expect(matched.receipts).toMatchObject([{ digest, rejected: false, office, seats: 1 }]);
     expect(JSON.stringify(matched)).not.toMatch(/https:|synthetic-private|token=|fixture-person/u);
     const pending = { receipts: [], pending: 1 };
     expect(await check(active, 2)).toEqual(pending);
@@ -84,6 +84,10 @@ describe('collection feedback', () => {
       { url },
       { person_key: person },
       { digest: url },
+      { office: url },
+      { seats: 1 },
+      { office, seats: 0 },
+      { office, seats: 1.5 },
       { token: 'synthetic-private' },
     ])
       expect(observationSchema.safeParse({ ...receipt, ...change }).success).toBe(false);
@@ -124,6 +128,7 @@ describe('collection feedback', () => {
     expect(outcomes('KY', first.receipts)).toEqual([
       {
         ...scope,
+        office,
         state: 'KY',
         method: attempt.method,
         field: 'sourcedRoster',
@@ -134,6 +139,49 @@ describe('collection feedback', () => {
         cost: 0,
       },
     ]);
+  });
+
+  it('preserves a legacy digest only as broad evidence, even after a matching publication', () => {
+    const exact = { ...receipt, office, seats: 2 };
+    const now = new Map([[office, { ...current, seats: 2 }]]);
+    const replay = reconcile([receipt], [attempt], now, new Set([digest]), day, roster);
+    expect(replay.receipts).toEqual([receipt]);
+    const legacy = outcomes('KY', [receipt]);
+    expect(legacy[0]).not.toHaveProperty('office');
+    expect(outcomes('KY', [exact, receipt, exact])).toEqual(legacy);
+    expect(outcomes('KY', [receipt, exact, receipt])).toEqual(legacy);
+  });
+
+  it('keeps the original capacity on replay, and splits new observations by office and capacity', () => {
+    const sibling = 'ky-fixture-house-2';
+    const then = { ...receipt, office, seats: 1 };
+    const now = new Map([
+      [office, { ...current, seats: 2 }],
+      [sibling, { ...current, seats: 2 }],
+    ]);
+    const fresh = { ...attempt, digest: evidenceDigest(office, 'fixture-person:b', url, checked) };
+    const other = {
+      ...attempt,
+      office: sibling,
+      digest: evidenceDigest(sibling, person, url, checked),
+    };
+    const proofs = new Set([digest, fresh.digest, other.digest]);
+    const rows = reconcile([then], [attempt, fresh, other], now, proofs, day, roster);
+    const history = outcomes('KY', [...rows.receipts, ...rows.receipts]);
+    expect(history).toHaveLength(3);
+    for (const identity of [
+      { office, seats: 1 },
+      { office, seats: 2 },
+      { office: sibling, seats: 2 },
+    ])
+      expect(history).toContainEqual(
+        expect.objectContaining({ ...identity, attempted: 1, verified: 1 }),
+      );
+    expect(() =>
+      reconcile([then], [{ ...attempt, office: sibling }], now, new Set(), day, roster),
+    ).toThrow(/Conflicting/);
+    for (const change of [{ office: sibling }, { seats: 2 }])
+      expect(() => outcomes('KY', [then, { ...then, ...change }])).toThrow(/Conflicting/);
   });
 
   it('fails closed when dispositions or methods disagree, even without a matching publication', () => {

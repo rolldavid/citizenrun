@@ -1,6 +1,6 @@
 // A successful fetch is not a successful attribution. Only credit the publisher's identical
 // office, person and source observation, with a complete supported roster in the full edition.
-import { IsoDateSchema, RefIdSchema, SourceKeySchema } from '@citizenrun/shared';
+import { IsoDateSchema, RefIdSchema, SlugSchema, SourceKeySchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { DataBucket } from '../../lib/bucket.ts';
 import { readStageMeta, readStageRows } from '../../lib/runner.ts';
@@ -18,16 +18,20 @@ export type Observation = {
   page: boolean;
 };
 
-export const observationSchema = z.strictObject({
-  unit: SourceKeySchema,
-  district: SourceKeySchema.nullable(),
-  type: RefIdSchema,
-  method: z.enum(['state-directory', 'district-roster', 'body-page', 'roster-page']),
-  field: z.enum(['bodyPage', 'contact']).optional(),
-  date: IsoDateSchema,
-  digest: z.string().regex(/^[0-9a-f]{64}$/),
-  rejected: z.boolean(),
-});
+export const observationSchema = z
+  .strictObject({
+    office: SlugSchema.optional(),
+    seats: z.int().min(1).max(1000).optional(),
+    unit: SourceKeySchema,
+    district: SourceKeySchema.nullable(),
+    type: RefIdSchema,
+    method: z.enum(['state-directory', 'district-roster', 'body-page', 'roster-page']),
+    field: z.enum(['bodyPage', 'contact']).optional(),
+    date: IsoDateSchema,
+    digest: z.string().regex(/^[0-9a-f]{64}$/),
+    rejected: z.boolean(),
+  })
+  .refine((r) => r.seats === undefined || r.office !== undefined, 'Seat count requires an office');
 export type Receipt = z.infer<typeof observationSchema>;
 
 export async function collectAttempts(bucket: DataBucket, state: string) {
@@ -48,6 +52,30 @@ export async function collectAttempts(bucket: DataBucket, state: string) {
   return rows;
 }
 
+// A digest can appear in several exports. Preserve its original scope, including
+// legacy receipts which cannot establish an exact office or the seat count then in force.
+function remember(rows: Map<string, Receipt>, r: Receipt) {
+  const old = rows.get(r.digest);
+  if (!old) {
+    rows.set(r.digest, r);
+    return;
+  }
+  if (
+    old.rejected !== r.rejected ||
+    old.method !== r.method ||
+    old.field !== r.field ||
+    old.unit !== r.unit ||
+    old.district !== r.district ||
+    old.type !== r.type ||
+    old.date !== r.date ||
+    (old.office !== undefined &&
+      r.office !== undefined &&
+      (old.office !== r.office || old.seats !== r.seats))
+  )
+    throw Error('Conflicting method evidence');
+  if (r.office === undefined) rows.set(r.digest, r);
+}
+
 export function reconcile(
   previous: readonly Receipt[],
   attempts: readonly Attempt[],
@@ -60,20 +88,7 @@ export function reconcile(
   const cutoff = new Date(Date.parse(day) - 90 * 86400000).toISOString().slice(0, 10);
   const insert = (r: Receipt) => {
     if (r.date < cutoff || r.date > day) return;
-    const old = rows.get(r.digest);
-    // A replay cannot manufacture a second attempt. A conflicting disposition needs review.
-    if (
-      old &&
-      (old.rejected !== r.rejected ||
-        old.method !== r.method ||
-        old.field !== r.field ||
-        old.unit !== r.unit ||
-        old.district !== r.district ||
-        old.type !== r.type ||
-        old.date !== r.date)
-    )
-      throw Error('Conflicting method evidence');
-    rows.set(r.digest, r);
+    remember(rows, r);
   };
   for (const r of previous) insert(r);
   const pending = new Set<string>();
@@ -94,7 +109,9 @@ export function reconcile(
     if (
       (earlier && earlier !== signature) ||
       (prior &&
-        (prior.method !== attempt.method ||
+        ((prior.office !== undefined && prior.office !== attempt.office) ||
+          prior.date !== date ||
+          prior.method !== attempt.method ||
           prior.field !== attempt.field ||
           prior.rejected !== attempt.rejected))
     )
@@ -109,7 +126,11 @@ export function reconcile(
       if (!rows.has(attempt.digest)) pending.add(attempt.digest);
       continue;
     }
+    // Re-observing a digest after a capacity change cannot date it to the new office.
+    const seats = prior ? prior.seats : office.seats;
     insert({
+      office: attempt.office,
+      ...(seats !== undefined ? { seats } : {}),
       date,
       digest: attempt.digest,
       rejected: attempt.rejected,
@@ -130,7 +151,11 @@ export function reconcile(
 // is evidence about placement, not about whether a real person holds a public office.
 export function outcomes(state: string, receipts: readonly Receipt[]): Outcome[] {
   const map = new Map<string, Outcome>();
+  const unique = new Map<string, Receipt>();
+  for (const r of receipts) remember(unique, r);
   for (const {
+    office,
+    seats,
     date,
     method,
     type,
@@ -138,10 +163,12 @@ export function outcomes(state: string, receipts: readonly Receipt[]): Outcome[]
     district,
     rejected,
     field = 'sourcedRoster',
-  } of receipts) {
-    const key = JSON.stringify([date, method, type, unit, district, field]);
+  } of unique.values()) {
+    const key = JSON.stringify([date, method, type, unit, district, field, office, seats]);
     const row = map.get(key) ?? {
       edition: date,
+      ...(office !== undefined ? { office } : {}),
+      ...(seats !== undefined ? { seats } : {}),
       state,
       type,
       unit,

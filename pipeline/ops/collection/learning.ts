@@ -3,6 +3,8 @@ export type Scope = {
   state: string;
   unit: string;
   district: string | null;
+  office?: string;
+  seats?: number;
   type: string;
   field: string;
 };
@@ -21,6 +23,9 @@ type Totals = Pick<Outcome, 'attempted' | 'verified' | 'rejected' | 'cost'>;
 
 function valid(row: Outcome): boolean {
   return (
+    (row.office === undefined || !!row.office.trim()) &&
+    (row.seats === undefined ||
+      (row.office !== undefined && Number.isSafeInteger(row.seats) && row.seats > 0)) &&
     Number.isSafeInteger(row.attempted) &&
     row.attempted > 0 &&
     Number.isSafeInteger(row.verified) &&
@@ -73,16 +78,18 @@ function excluding(all: Totals, local: Totals): Totals {
 
 const zero: Totals = { attempted: 0, verified: 0, rejected: 0, cost: 0 };
 
-function keys({ state, type, field, unit, district }: Scope, method: string) {
+function keys({ state, type, field, unit, district, office, seats }: Scope, method: string) {
   const group = [state, type, field, method];
   return [
     JSON.stringify(group),
     JSON.stringify([...group, unit]),
     district === null ? null : JSON.stringify([...group, unit, district]),
+    office ? JSON.stringify([...group, unit, district, office]) : null,
+    office ? JSON.stringify([...group, unit, district, office, seats ?? null]) : null,
   ] as const;
 }
 
-// Deduplicate and aggregate once per plan. Each query looks up just three
+// Deduplicate and aggregate once per plan. Each query looks up a fixed number of
 // cumulative counts per allowed method, regardless of the number of receipts.
 export function learner(history: readonly Outcome[]) {
   const receipts = new Map<string, Outcome | null>();
@@ -94,6 +101,8 @@ export function learner(history: readonly Outcome[]) {
       row.edition,
       row.unit,
       row.district,
+      row.office,
+      row.seats,
       row.method,
       row.state,
       row.type,
@@ -124,14 +133,22 @@ export function learner(history: readonly Outcome[]) {
     // Stable sort retains the caller's preference on ties and on a cold start.
     return [...new Set(methods)]
       .map((method) => {
-        const [allKey, unitKey, districtKey] = keys(query, method);
+        const [allKey, unitKey, districtKey, officeKey, exactKey] = keys(query, method);
         const all = pools.get(allKey) ?? zero;
         const unit = pools.get(unitKey) ?? zero;
         const district = districtKey === null ? zero : (pools.get(districtKey) ?? zero);
-        // Each observation contributes once, at its most specific applicable level.
+        const office = officeKey === null ? zero : (pools.get(officeKey) ?? zero);
+        const exact = exactKey === null ? zero : (pools.get(exactKey) ?? zero);
+        // Subtract the entire office before adding back the matching seat count.
+        // Otherwise old configurations would still influence this office via its prior.
         return {
           method,
-          score: score([excluding(all, unit), excluding(unit, district), district]),
+          score: score([
+            excluding(all, unit),
+            excluding(unit, districtKey === null ? office : district),
+            districtKey === null ? zero : excluding(district, office),
+            exact,
+          ]),
         };
       })
       .sort((a, b) => b.score - a.score)
