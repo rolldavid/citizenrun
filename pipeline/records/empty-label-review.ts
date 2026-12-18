@@ -6,6 +6,7 @@ import { parse } from 'csv-parse/sync';
 import { textSha256 } from '../crawlers/text-store.ts';
 import { listOpenMarkers, readBatchResults, readManifest } from '../extract/batch-files.ts';
 import { labelItemSubject } from '../extract/manifest.ts';
+import { appendAll } from '../lib/arrays.ts';
 import { RECORDS_PREFIXES, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readStageMeta, readStageRows } from '../lib/runner.ts';
@@ -381,7 +382,7 @@ export async function emptyLabelReview(
   }
   const eligible: EmptyLabelReference[] = [];
   for (const [id, candidates] of batches)
-    eligible.push(...(await verifyBatch(bucket, id, candidates, exclude)));
+    appendAll(eligible, await verifyBatch(bucket, id, candidates, exclude));
   eligible.sort((a, b) => byteOrder(a.text_sha256, b.text_sha256));
   // A fixed half split by content alone. A new run, other chamber or larger pool cannot move a
   // control into treatment. The CLI sees counts and a digest, never the assignment or the text.

@@ -204,6 +204,22 @@ describe('ny-openleg floor votes', () => {
     ).toBe('fail');
   });
 
+  it('checks the vote’s own bill identity when supplied', () => {
+    const answer = billAnswer();
+    Object.assign(floor(answer), { billId: { ...passage(answer).billId } });
+    expect(parseRollCalls([document(answer)], context()).rollCalls).toHaveLength(1);
+    for (const change of [
+      { basePrintNo: 'S1235' },
+      { version: '' },
+      { printNo: 'S1234B' },
+      { session: 2023 },
+      { version: undefined },
+    ]) {
+      Object.assign(floor(answer), { billId: { ...passage(answer).billId, ...change } });
+      expect(() => parseRollCalls([document(answer)], context())).toThrow(OwnSiteFormatError);
+    }
+  });
+
   it('rejects unrelated bills, versions, dates, chambers and non-floor evidence', () => {
     for (const change of [
       { session: 2023 },

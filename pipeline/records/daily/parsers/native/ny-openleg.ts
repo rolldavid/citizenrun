@@ -170,6 +170,17 @@ export function parseRollCalls(
       if (typeof version !== 'string' || !/^[A-Z]?$/u.test(version)) {
         throw new OwnSiteFormatError('a floor vote without its amendment version');
       }
+      if (v['billId'] !== undefined) {
+        const id = node(v['billId']);
+        if (
+          id['basePrintNo'] !== basePrintNo ||
+          id['session'] !== sessionYear ||
+          id['version'] !== version ||
+          (id['printNo'] !== undefined && id['printNo'] !== basePrintNo + version)
+        ) {
+          throw new OwnSiteFormatError('a floor vote inconsistent with its bill or version');
+        }
+      }
       const key = `${version}|${date}`;
       const earlier = floors.get(key);
       floors.set(key, earlier === undefined || isDeepStrictEqual(earlier, v) ? v : null);
