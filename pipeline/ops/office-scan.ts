@@ -19,6 +19,8 @@ import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage
 import { evidenceDigest } from './collection/attempts.ts';
 import { bit, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
 import type { Observation } from './collection/feedback.ts';
+import { ORDER_KEY, OrderSchema, workload } from './collection/work-order.ts';
+import type { Work } from './collection/work-order.ts';
 import { reachReport } from './office-reach.ts';
 import { PrioritySchema, priorityKey } from './office-priority.ts';
 
@@ -442,6 +444,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     '| Scope | Offices | Placeholders | Holder | Result only | Pay | Powers | Margin | Future election | Closing | Roster gaps | Filing gaps | Threshold gaps | Page without holder | Partial | Over capacity | Sourced roster | Priority units |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
   ];
+  const order: Work[] = [];
   const reports: string[] = [];
   const unavailable: string[] = [];
   const missing: string[] = [];
@@ -458,6 +461,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
         const feedback = await statePlan(ctx, code, version, day, offices, proofs);
         await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
         scores = feedback.scores;
+        order.push(...workload(feedback.plan));
         reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
       } catch {
         // A missing or damaged method ledger cannot block evidence collection or erase its history.
@@ -474,6 +478,16 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     );
     lines.push('| ' + [code, ...Object.values(counts), units.length].join(' | ') + ' |');
   }
+  if (!unavailable.length && order.length) {
+    try {
+      const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
+      if (active?.version === version)
+        await bucket.putJson(ORDER_KEY, { version, day, rows: order }, OrderSchema);
+    } catch {
+      ctx.log.warn('collection.order_unavailable');
+      lines.push('', 'Workflow order unavailable. Existing jobs keep their default order.');
+    }
+  }
   const federal = states.get('US');
   if (federal) lines.push('| ' + ['US', ...Object.values(federal), 0].join(' | ') + ' |');
   if (missing.length) lines.push('', 'No inventory measured for ' + missing.join(', ') + '.');
@@ -483,7 +497,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     '',
     '### Collection decisions',
     '',
-    'Each plan contains up to 2,000 office and field examples. Credits are distinct roster placements matched to proof in a full publication over 90 days. Rejections are capacity conflicts. Pending means a matching supported publication is still needed. These are collection signals before loading. Only the existing crawl order changes automatically. Owner and search counts request review only.',
+    'Each plan contains up to 2,000 office and field examples. Credits are distinct roster placements matched to proof in a full publication over 90 days. Rejections are capacity conflicts. Pending means a matching supported publication is still needed. These are collection signals before loading. The crawl and local plans can reorder existing jobs. No requests are added. Owner and search counts request review only.',
     '',
     '| Scope | Examples | Credits | Rejected | Pending | Regressions | Flat fields for two editions | Access review | Search review |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|',

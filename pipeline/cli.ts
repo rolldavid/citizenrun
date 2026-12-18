@@ -312,6 +312,7 @@ import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { deliverySummary } from './ops/delivery.ts';
+import { orderFor } from './ops/collection/work-order.ts';
 import { publishPriorities } from './ops/office-scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
@@ -1409,7 +1410,9 @@ function crawlCommand(): Command {
         due === undefined ? chosen : dueStates(chosen, await openWindowStates(ctx), ctx.now);
       const planOut = args.flags.get(PLAN_OUT);
       if (planOut !== undefined) {
-        writeFileSync(planOut, `${JSON.stringify({ states: selection })}\n`);
+        const ordered =
+          states === null || states === 'all' ? await orderFor(ctx, 'crawl', selection) : selection;
+        writeFileSync(planOut, `${JSON.stringify({ states: ordered })}\n`);
         return 0;
       }
       const module = makeS06Crawl({
@@ -3003,7 +3006,9 @@ function localBodiesCommand(module: StageModule): Command {
         const wanted = args.states;
         const states =
           wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
-        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        const ordered =
+          wanted === null || wanted === 'all' ? await orderFor(ctx, 'local', states) : states;
+        writeFileSync(planOut, `${JSON.stringify({ states: ordered })}\n`);
         return 0;
       }
       presetLocalBudget(ctx, legistarBudget(args) ?? LOCAL_REQUEST_BUDGET);
