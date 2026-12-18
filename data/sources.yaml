@@ -28161,3 +28161,37 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   fetch_class: crawl
+
+- id: sd-sos-county-officials
+  kind: crawl_host
+  name: '2025 South Dakota Legislative Manual, County Officials'
+  publisher: 'South Dakota Secretary of State'
+  url: https://sdsos.gov/general-information/assets/bluebook-docs/2025BlueBook.pdf
+  terms_url: https://sdsos.gov/general-information/blue-book-legislative-manual.aspx
+  terms_read_on: 2026-12-17
+  basis: 'The biennial state manual lists county officers under SDCL 2-7-3. No collection restriction found on the publication page.'
+  licence_spdx: null
+  attribution: 'South Dakota Secretary of State'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: SD
+  notes: 'Read only county headings and labeled officer lines. Exclude contracted counties, ambiguous combinations, unresolved conflicts and unnumbered boards. Verify the file digest and stop before 2027 turnover.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-democratic-county-chairs
+  kind: crawl_host
+  name: 'County Parties'
+  publisher: 'Texas Democratic Party'
+  url: https://www.texasdemocrats.org/county-parties
+  terms_url: https://www.texasdemocrats.org/privacy-policy
+  terms_read_on: 2026-12-17
+  basis: 'The state party publishes a directory of its county chairs. No restriction on collecting these public office facts found in its privacy policy.'
+  licence_spdx: null
+  attribution: 'Texas Democratic Party'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: TX
+  notes: 'County chair roster, including replacements. Keep only the county and name. Omit contacts and disputed listings. The directory gives no election result or term dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

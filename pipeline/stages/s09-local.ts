@@ -128,6 +128,18 @@ import {
   readTennesseeComptroller,
   readTennesseeSheriffs,
 } from '../sources/state-local-rosters/tn.ts';
+import {
+  SD_MANUAL,
+  inSouthDakotaManualPeriod,
+  readSouthDakotaManual,
+  southDakotaOfficeTitle,
+} from '../sources/state-local-rosters/sd.ts';
+import {
+  TX_DEMOCRATIC_CHAIRS,
+  readTexasDemocraticChairs,
+  texasChairUnit,
+  texasChairOfficeTitle,
+} from '../sources/state-local-rosters/tx-party.ts';
 import { VA_ELECT_SCHEDULES, readVirginiaSchedules } from '../sources/state-local-rosters/va.ts';
 import {
   WA_MRSC_PROFILES,
@@ -1044,7 +1056,10 @@ export function placeDirectoryRows(input: {
   };
   for (const row of input.rows) {
     bump('rows');
-    const unitKey = directoryUnit(row, input.units);
+    const texas = row.directory === TX_DEMOCRATIC_CHAIRS.key;
+    const unitKey = texas
+      ? texasChairUnit(row, input.units, input.today)
+      : directoryUnit(row, input.units);
     if (unitKey === null) {
       bump('unit_unmatched');
       if (row.name !== null) {
@@ -1086,8 +1101,31 @@ export function placeDirectoryRows(input: {
       bump('directory_out_of_scope');
       continue;
     }
-    // A county trustee is a distinct office. Never take the board-member path for these rows.
-    const exact = manual || tennessee;
+    const dakota = row.directory === SD_MANUAL.key;
+    if (
+      dakota &&
+      (unit?.state !== 'SD' ||
+        unit.kind !== 'county' ||
+        row.unit_kind !== 'county' ||
+        row.seat !== null ||
+        !inSouthDakotaManualPeriod(input.today) ||
+        !inSouthDakotaManualPeriod(row.read_on) ||
+        row.read_on > input.today ||
+        !row.source_url.startsWith(SD_MANUAL.url + '#page=') ||
+        !/^(?:32[5-9]|33[0-3])$/u.test(row.source_url.slice(SD_MANUAL.url.length + 6)))
+    ) {
+      bump('directory_out_of_scope');
+      continue;
+    }
+    // A county trustee or a party chair is distinct from a governing board member.
+    const titleFor = texas
+      ? texasChairOfficeTitle
+      : dakota
+        ? southDakotaOfficeTitle
+        : tennessee
+          ? tennesseeOfficeTitle
+          : manualOfficeTitle;
+    const exact = manual || tennessee || dakota || texas;
     const role = exact ? null : directoryRole(row);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
@@ -1144,13 +1182,8 @@ export function placeDirectoryRows(input: {
     const placement =
       role === null
         ? exactCountySeat(
-            row.office_title === null
-              ? null
-              : (tennessee ? tennesseeOfficeTitle : manualOfficeTitle)(
-                  row.unit_name,
-                  row.office_title,
-                ),
-            unitOffices,
+            row.office_title === null ? null : titleFor(row.unit_name, row.office_title),
+            texas ? unitOffices.filter((o) => o.officeTypeId === 'party-committee') : unitOffices,
             input.records,
           )
         : placeMember({ role, seat: row.seat }, bodyOffices, unitOffices);
@@ -1979,6 +2012,10 @@ async function runRosters(
       (state === 'MO' &&
         inManualPeriod(ctx.today) &&
         stored?.payload.outcomes[MO_MANUAL.key] === undefined) ||
+      (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
+      (state === 'SD' &&
+        inSouthDakotaManualPeriod(ctx.today) &&
+        stored?.payload.outcomes[SD_MANUAL.key] === undefined) ||
       (state === 'TN' &&
         [TN_COMPTROLLER, TN_SHERIFFS].some((s) => stored?.payload.outcomes[s.key] === undefined)),
     async (stored) => {
@@ -2009,10 +2046,20 @@ async function runRosters(
     dryRun,
   );
   if (directories.read !== null) {
+    // Party jurisdictions belong to expansion. Keep them out of government discovery.
+    const directoryUnits =
+      state === 'TX'
+        ? [
+            ...units,
+            ...(
+              await rowsOf(ctx, 's04-expand', state, 'jurisdictions', BJurisdictionSchema)
+            ).filter((u) => u.state === state && u.kind === 'party'),
+          ]
+        : units;
     const placed = placeDirectoryRows({
       records: titles,
       rows: directories.read.payload.rows,
-      units,
+      units: directoryUnits,
       offices: bodyOffices,
       checkedAt: directories.read.read_at,
       today: ctx.today,
@@ -2240,10 +2287,12 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
           : readPennsylvaniaOfficials(ctx, { session: browser }),
     ],
   ],
+  SD: [[SD_MANUAL.key, readSouthDakotaManual]],
   TN: [
     [TN_COMPTROLLER.key, readTennesseeComptroller],
     [TN_SHERIFFS.key, readTennesseeSheriffs],
   ],
+  TX: [[TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs]],
   VA: [[VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)]],
   WA: [
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
