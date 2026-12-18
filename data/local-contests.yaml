@@ -2560,3 +2560,360 @@
     [borough school district, township school district, city school district, school district]
   district_from: none
   title: 'Board of School Directors'
+
+# RI Board of Elections long files. The title names the municipality. Leave district,
+# ward, truncated and mixed-office contests for separate seat checks.
+- state: RI
+  source: ri-boe-results
+  office_pattern: '^(?:Non-Partisan )?Mayor (?:CITY OF|City of) (?<unit>[A-Za-z]+(?: [A-Za-z]+)?)$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: none
+  title: Mayor
+- state: RI
+  source: ri-boe-results
+  office_pattern: '^Mayor (?:TOWN OF|Town of) (?<unit>CUMBERLAND|Cumberland|JOHNSTON|Johnston|NORTH PROVIDENCE|North Providence)$'
+  office_type_id: mayor
+  unit_kind: township
+  unit_from: unit
+  strip_words: [town]
+  district_from: none
+  title: Mayor
+- state: RI
+  source: ri-boe-results
+  office_pattern: '^(?:Non-Partisan )?(?:City )?Council[ -]At-Large (?:CITY OF|City of) (?<unit>[A-Za-z]+(?: [A-Za-z]+)?)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: none
+  title: City Council member at large
+- state: RI
+  source: ri-boe-results
+  office_pattern: '^(?:Non-Partisan )?(?:Town )?Council +At-Large (?:TOWN OF|Town of) (?<unit>[A-Za-z]+(?: [A-Za-z]+)?)$'
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: [town]
+  district_from: none
+  title: Town Council member at large
+- state: RI
+  source: ri-boe-results
+  office_pattern: '^(?:Non-Partisan )?Town Council (?:TOWN OF|Town of) (?<unit>(?!NEW SHOREHAM$|New Shoreham$|PORTSMOUTH$|Portsmouth$)[A-Za-z]+(?: [A-Za-z]+)?)$'
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: [town]
+  district_from: none
+  title: Town Council member
+
+
+# Delaware: only named county and Wilmington offices and numbered districts in the state exports.
+- state: DE
+  source: medsl
+  office_pattern: '^SHERIFF$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+  match_title: true
+- state: DE
+  source: medsl
+  office_pattern: '^(?:KENT|NEWCASTLE|SUSSEX) COUNTY CLERK OF THE PEACE$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk of the Peace'
+  match_title: true
+- state: DE
+  source: medsl
+  office_pattern: '^NEWCASTLE COUNTY EXECUTIVE$'
+  office_type_id: county-executive
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'Executive'
+  match_title: true
+- state: DE
+  source: medsl
+  office_pattern: '^NEWCASTLE COUNTY COUNTY COUNCIL PRESIDENT$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'Council President'
+  match_title: true
+- state: DE
+  source: medsl
+  office_pattern: '^WILMINGTON MAYOR$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: jurisdiction_name
+  unit_key: 'census:161529'
+  strip_words: [city]
+  district_from: none
+  title: 'Mayor, Wilmington city'
+  match_title: true
+- state: DE
+  source: medsl
+  office_pattern: '^WILMINGTON TREASURER$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: jurisdiction_name
+  unit_key: 'census:161529'
+  strip_words: [city]
+  district_from: none
+  title: 'City Treasurer, Wilmington city'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:New Castle|NCC) County Council District (?<number>[1-9]|1[0-2])$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:101811'
+  strip_words: [county]
+  district_from: number
+  title: 'Council Member'
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:Kent County|KC) Levy Court District (?<number>[1-6])$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:124143'
+  strip_words: [county]
+  district_from: number
+  title: 'Levy Court Commissioner'
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:Sussex|SC) County Council District (?<number>[1-5])$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:193140'
+  strip_words: [county]
+  district_from: number
+  title: 'Council Member'
+- state: DE
+  source: de-sos-results
+  office_pattern: '^NCC Sheriff$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:101811'
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^KC Sheriff$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:124143'
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^SC Sheriff$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:193140'
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:New Castle County|NCC) Clerk of the Peace$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:101811'
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk of the Peace'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:Kent County|KC) Clerk of the Peace$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:124143'
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk of the Peace'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:Sussex County|SC) Clerk of the Peace$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:193140'
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk of the Peace'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:New Castle|NCC) County Executive$'
+  office_type_id: county-executive
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:101811'
+  strip_words: [county]
+  district_from: none
+  title: 'Executive'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:New Castle County|NCC) President of County Council$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:101811'
+  strip_words: [county]
+  district_from: none
+  title: 'Council President'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^KC Levy Court At-Large$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:124143'
+  strip_words: [county]
+  district_from: none
+  title: 'Levy Court Commissioner, At-Large'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:City of Wilmington|Wilmington City|Wilm City) Mayor$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: jurisdiction_name
+  unit_key: 'census:161529'
+  strip_words: [city]
+  district_from: none
+  title: 'Mayor, Wilmington city'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:City of Wilmington|Wilmington City|Wilm City) Treasurer$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: jurisdiction_name
+  unit_key: 'census:161529'
+  strip_words: [city]
+  district_from: none
+  title: 'City Treasurer, Wilmington city'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:City of Wilmington|Wilmington|Wilm) City Council District (?<number>[1-8])$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  unit_key: 'census:161529'
+  strip_words: [city]
+  district_from: number
+  title: 'City Council member'
+
+
+# Vermont county offices: county in the export district, county FIPS in MEDSL.
+- state: VT
+  source: vt-sos-results
+  office_pattern: '^Sheriff$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: district
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+  match_title: true
+- state: VT
+  source: medsl
+  office_pattern: '^SHERIFF$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+  match_title: true
+- state: VT
+  source: vt-sos-results
+  office_pattern: '^State''s Attorney$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: district
+  strip_words: [county]
+  district_from: none
+  title: 'State''s Attorney'
+  match_title: true
+- state: VT
+  source: medsl
+  office_pattern: '^STATE''S ATTORNEY$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'State''s Attorney'
+  match_title: true
+- state: VT
+  source: vt-sos-results
+  office_pattern: '^High Bailiff$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: district
+  strip_words: [county]
+  district_from: none
+  title: 'High Bailiff'
+  match_title: true
+- state: VT
+  source: medsl
+  office_pattern: '^HIGH BAILIFF$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'High Bailiff'
+  match_title: true
+- state: VT
+  source: vt-sos-results
+  office_pattern: '^Probate Judge$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: district
+  strip_words: [county]
+  district_from: none
+  title: 'Probate Judge'
+  match_title: true
+- state: VT
+  source: medsl
+  office_pattern: '^PROBATE JUDGE$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'Probate Judge'
+  match_title: true

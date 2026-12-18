@@ -16,6 +16,7 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage/report/reader.ts';
+import { reportResults } from './collection/contest-feedback.ts';
 import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
 import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
 import { bit, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
@@ -535,6 +536,20 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
     ...reports,
   );
+  try {
+    const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
+    if (pointer?.version === version)
+      lines.push(
+        ...(await reportResults(
+          bucket,
+          version,
+          PIPELINE_STATES.map((s) => s.code),
+        )),
+      );
+  } catch {
+    ctx.log.warn('collection.results_unavailable');
+    lines.push('', 'Result placement measurements unavailable. Check the source stage metadata.');
+  }
   if (unavailable.length)
     lines.push(
       '',

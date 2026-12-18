@@ -33,6 +33,9 @@ import { resolveOffice as resolveMd } from './contest-maps/md.ts';
 import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
+import { resolveCtGeneral } from './ct-map.ts';
+import { resolveRiGeneral } from './contest-maps/ri.ts';
+import { resolveLegislativeContest } from './legislative-contest.ts';
 import type { ContestTally, ResultsState, StateResultsSource } from './types.ts';
 
 export type ResolvedResultContest = {
@@ -305,6 +308,17 @@ export function resolveResultContest(
 ): ResolvedResultContest | null {
   if (!tally.candidates.some((candidate) => !candidate.writeIn)) {
     return null;
+  }
+  const legislative = resolveLegislativeContest(state, tally, electionDate, parse, source);
+  if (legislative !== undefined) return legislative;
+  if (source?.id === 'ct-sots-results' || source?.id === 'ri-boe-results') {
+    const expected = source.id === 'ct-sots-results' ? 'CT' : 'RI';
+    if (state !== expected || parse.state !== state || source.severalPerDate === true) return null;
+    const resolved =
+      expected === 'CT'
+        ? resolveCtGeneral(tally, electionDate, parse)
+        : resolveRiGeneral(tally, electionDate, parse);
+    if (resolved) return resolved;
   }
   const officeSlug = officeOf(state, tally, electionDate, sourceUrl, parse, source, inventory);
   // A placeholder office stands for a body whose seats are not known yet: no result is placed on it.
