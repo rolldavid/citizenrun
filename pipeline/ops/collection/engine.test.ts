@@ -132,3 +132,63 @@ describe('collection decisions', () => {
     expect(trend(changed.plan)?.delta).toBeNull();
   });
 });
+
+describe('field-level recovery', () => {
+  it('detects losses canceled by gains and preserves them across replays', () => {
+    const offices = (flip: boolean) =>
+      new Map(
+        Array.from(
+          { length: 21 },
+          (_, i) =>
+            [
+              'office-' + String(i).padStart(2, '0'),
+              {
+                ...sample,
+                unit: 'county:' + String(i),
+                hits: bit('nonPlaceholder') | (i === (flip ? 19 : 0) ? 0 : bit('paySignal')),
+              },
+            ] as const,
+        ),
+      );
+    const before = run(first, null, offices(false)).plan;
+    const after = run(second, before, offices(true)).plan;
+    expect(trend(after)).toMatchObject({
+      deficit: 0,
+      flat: 0,
+      delta: 0,
+      change: { gains: 1, losses: 1 },
+    });
+    expect(after.actions.filter((a) => a.field === 'paySignal')).toMatchObject([
+      { office: 'office-19', refreshDays: 1 },
+    ]);
+    expect(run(second, after, offices(true)).plan).toEqual(after);
+    expect(trend(run(third, after, offices(true)).plan)?.change?.losses).toBe(0);
+    const different = offices(true);
+    const changed = new Map<string, Observation>(different);
+    changed.set('office-19', { ...sample, seats: 2 });
+    expect(trend(run(second, before, changed).plan)).toMatchObject({
+      delta: null,
+      change: { losses: 0, gains: 0 },
+    });
+  });
+  it('does not learn from updated field counts with a changed population or an older schema', () => {
+    const baseline = run(first).plan;
+    for (const m of baseline.metrics) delete m.change;
+    expect(trend(run(second, baseline).plan)).toMatchObject({ flat: 0, change: { losses: 0 } });
+    const prior = run(first).plan;
+    const mask = trend(prior)?.change;
+    if (!mask) throw Error('Expected change history');
+    mask.present = '/w==';
+    expect(() => run(second, prior)).toThrow(/mask/);
+  });
+  it('keeps link evidence separate from holder identity and other office fields', () => {
+    const history = Array.from({ length: 16 }, (_, i) => ({
+      ...receipt(i, 'state-directory'),
+      field: 'contact' as const,
+    }));
+    const { plan } = run(first, null, undefined, history);
+    expect(plan.actions.find((a) => a.field === 'contact')?.methods[0]).toBe('state-directory');
+    expect(plan.actions.find((a) => a.field === 'bodyPage')?.methods[0]).toBe('body-page');
+    expect(plan.actions.find((a) => a.field === 'sourcedRoster')?.review).toBe('free');
+  });
+});

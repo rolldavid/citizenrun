@@ -7,7 +7,7 @@ import {
   writeBundle,
 } from '../office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
 import { scanOffices } from '../office-scan.ts';
-import { evidenceDigest } from './attempts.ts';
+import { evidenceDigest, fieldDigest } from './attempts.ts';
 import type { Attempt } from './attempts.ts';
 import { bit } from './engine.ts';
 import { observationSchema, outcomes, reconcile } from './feedback.ts';
@@ -158,4 +158,61 @@ describe('collection feedback', () => {
       ),
     ).toThrow(/Conflicting/);
   });
+});
+
+it('matches a page link only on exact office, value, date and direct source', async () => {
+  const bucket = createMemoryBucket();
+  const base = editionRows('before');
+  const value = 'https://fixture.invalid/board';
+  const proof = { source_url: url, checked_at: checked };
+  await writeBundle(bucket, {
+    version: BEFORE_VERSION,
+    createdAt: BEFORE_AS_OF,
+    rows: {
+      ...base,
+      office_powers: [],
+      results: [],
+      officeholders: [],
+      offices:
+        base.offices?.map((o) =>
+          o['slug'] === office
+            ? {
+                ...o,
+                body_page_url: value,
+                contact_url: value,
+                field_meta: {
+                  body_page_url: proof,
+                  contact_url: { ...proof, derived: { rule: 'other' } },
+                },
+              }
+            : o,
+        ) ?? [],
+    },
+  });
+  const scan = await scanOffices(bucket, BEFORE_VERSION, day);
+  const ky = scan.observations.get('KY');
+  if (!ky) throw Error('Missing fixture');
+  const link: Attempt = {
+    ...attempt,
+    field: 'bodyPage',
+    digest: fieldDigest(office, 'bodyPage', value, url, checked),
+  };
+  const rows = [
+    link,
+    link,
+    { ...link, digest: fieldDigest(office, 'bodyPage', url, value, checked) },
+    { ...link, digest: fieldDigest(office, 'bodyPage', value, url, checked.replace('09:', '08:')) },
+    {
+      ...link,
+      field: 'contact' as const,
+      digest: fieldDigest(office, 'contact', value, url, checked),
+    },
+  ];
+  const result = reconcile([], rows, ky, scan.proofs, day, roster);
+  expect(result.pending).toBe(3);
+  expect(outcomes('KY', result.receipts)).toMatchObject([{ field: 'bodyPage', verified: 1 }]);
+  expect(JSON.stringify(result)).not.toContain('https:');
+  expect(() =>
+    reconcile(result.receipts, [{ ...link, field: 'contact' }], ky, scan.proofs, day, roster),
+  ).toThrow(/Conflicting/);
 });

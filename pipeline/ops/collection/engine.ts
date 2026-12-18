@@ -7,6 +7,7 @@ import { readRosterState, StoredDirectoriesSchema } from '../../stages/local/sta
 import { collectAttempts, observationSchema, outcomes, reconcile } from './feedback.ts';
 import type { Observation } from './feedback.ts';
 import { routeFor, rotateMethods } from './schedule.ts';
+import { movement, movementSchema } from './movement.ts';
 import { learner } from './learning.ts';
 import { playbook } from './playbook.ts';
 
@@ -42,6 +43,7 @@ const trend = z.strictObject({
   deficit: count,
   flat: count,
   delta: z.int().nullable(),
+  change: movementSchema.optional(),
 });
 const action = z.strictObject({
   office: SlugSchema,
@@ -102,6 +104,7 @@ type Cohort = {
   observed: number;
   first: string | null;
   priority: number;
+  present: number[];
 };
 function cohortId(type: string, field: string) {
   return type + '|' + field;
@@ -118,6 +121,8 @@ export function prepare(input: Input) {
     throw Error('Stale or mismatched collection input');
   const old = new Map(previous?.metrics.map((m) => [cohortId(m.type, m.field), m]));
   const populations = new Map<string, ReturnType<typeof createHash>>();
+  const identities = new Map<string, string[]>();
+  const losses = new Map<string, Set<Field>>();
   const cohorts = new Map<string, Cohort>();
   const holderGaps = new Map<string, string>();
   const flatByKey = new Map<string, number>();
@@ -132,6 +137,9 @@ export function prepare(input: Input) {
       hash.update(identity);
       if (key !== type) hash.update(due ?? '');
       populations.set(key, hash);
+      const members = identities.get(key) ?? [];
+      members.push(slug);
+      identities.set(key, members);
     }
     const chosen = holderGaps.get(unit);
     if (
@@ -142,10 +150,20 @@ export function prepare(input: Input) {
     for (const field of fields) {
       if (!due && field.startsWith('near')) continue;
       const key = cohortId(type, field);
-      const c = cohorts.get(key) ?? { field, type, n: 0, observed: 0, first: null, priority: 0 };
+      const c: Cohort = cohorts.get(key) ?? {
+        field,
+        type,
+        n: 0,
+        observed: 0,
+        first: null,
+        priority: 0,
+        present: [],
+      };
       c.n++;
-      if (hits & bit(field)) c.observed++;
-      else if (!c.first || deadline(due) < deadline(offices.get(c.first)?.due ?? null))
+      if (hits & bit(field)) {
+        c.observed++;
+        c.present.push(c.n - 1);
+      } else if (!c.first || deadline(due) < deadline(offices.get(c.first)?.due ?? null))
         c.first = slug;
       cohorts.set(key, c);
     }
@@ -159,19 +177,33 @@ export function prepare(input: Input) {
     const prior = old.get(key);
     const same = prior?.population === population && prior.n === n;
     const replay = version === previous?.version;
+    const { change, removed } = movement(n, c.present, same ? prior.change : undefined, replay);
+    const members = identities.get(type + (field.startsWith('near') ? '|due' : ''));
+    for (const i of removed) {
+      const slug = members?.[i];
+      if (!slug) throw Error('Missing prior office');
+      const fieldsLost = losses.get(slug) ?? new Set<Field>();
+      fieldsLost.add(field);
+      losses.set(slug, fieldsLost);
+    }
     const delta = same
       ? replay
-        ? prior.observed === observed
+        ? prior.observed === observed && (!prior.change || prior.change.present === change.present)
           ? prior.delta
           : null
         : observed - prior.observed
       : null;
     const deficit = Math.max(0, n - Math.floor(n / 20) - observed);
     const flat =
-      prior && same && deficit > 0 && prior.observed === observed
+      prior &&
+      same &&
+      deficit > 0 &&
+      prior.observed === observed &&
+      !!prior.change &&
+      prior.change.present === change.present
         ? prior.flat + Number(!replay)
         : 0;
-    metrics.push({ type, field, population, n, observed, deficit, flat, delta });
+    metrics.push({ type, field, population, n, observed, deficit, flat, delta, change });
     c.priority = deficit;
     flatByKey.set(key, flat);
   }
@@ -184,11 +216,11 @@ export function prepare(input: Input) {
     const list = byScope.get(key) ?? [];
     list.push(row);
     byScope.set(key, list);
-    byType.add(row.type + '|' + row.method);
+    byType.add(row.type + '|' + row.field + '|' + row.method);
   }
   const scores = new Map<string, number>();
   const actions: Plan['actions'] = [];
-  // First cover every open type and field. Fill spare slots with individual roster targets.
+  // Prioritize recoveries and open cohorts, then fill spare slots with individual roster targets.
   const seen = new Set<string>();
   const add = (slug: string, field: Field) => {
     const o = offices.get(slug);
@@ -199,14 +231,13 @@ export function prepare(input: Input) {
     seen.add(key);
     const scope = { state, unit, district, type, field };
     const spec = playbook(scope);
-    const hasHistory =
-      field === 'sourcedRoster' && spec.methods.some((m) => byType.has(type + '|' + m));
+    const hasHistory = spec.methods.some((m) => byType.has(type + '|' + field + '|' + m));
     const methods = hasHistory
       ? rank(scope, spec.methods)
       : rotateMethods(spec.methods, flatByKey.get(cohortId(type, field)) ?? 0);
     const local = hasHistory
-      ? (byScope.get(JSON.stringify([type, unit, district])) ?? []).filter((t) =>
-          methods.includes(t.method),
+      ? (byScope.get(JSON.stringify([type, unit, district])) ?? []).filter(
+          (t) => t.field === field && methods.includes(t.method),
         )
       : [];
     // A more recent conflict reopens a method. A tie still needs review.
@@ -221,11 +252,17 @@ export function prepare(input: Input) {
       return bad !== '' && bad >= ok;
     });
     const review = rejects.length >= 2 ? 'search-review' : rejects.length ? 'identity' : 'free';
-    if (field === 'sourcedRoster') {
+    if (
+      field === 'sourcedRoster' ||
+      ((field === 'bodyPage' || field === 'contact') && hasHistory)
+    ) {
       const page = (m?: string) => m === 'roster-page' || m === 'body-page';
       const move = Number(page(methods[0])) - Number(page(spec.methods[0]));
       scores.set(unit, Math.max(scores.get(unit) ?? -1, move));
     }
+    const lost = losses.get(slug)?.has(field) ?? false;
+    if (lost && (field === 'sourcedRoster' || field === 'bodyPage' || field === 'contact'))
+      scores.set(unit, 2);
     if (actions.length < 2000)
       actions.push({
         office: slug,
@@ -236,11 +273,16 @@ export function prepare(input: Input) {
         rule: spec.rule,
         methods,
         lane: routeFor(methods[0] ?? ''),
-        refreshDays: spec.refreshDays,
+        refreshDays: lost || due ? 1 : spec.refreshDays,
         due,
         review,
       });
   };
+  // A loss can be hidden by a gain elsewhere, even in a group already above 95%.
+  const recovery = [...losses.keys()].sort((a, b) =>
+    deadline(offices.get(a)?.due ?? null).localeCompare(deadline(offices.get(b)?.due ?? null)),
+  );
+  for (const slug of recovery) for (const field of losses.get(slug) ?? []) add(slug, field);
   for (const c of [...cohorts.values()].sort((a, b) => b.priority - a.priority)) {
     if (c.first && c.priority > 0) add(c.first, c.field);
   }
@@ -306,7 +348,8 @@ export function summary(plan: Plan) {
     plan.receipts.filter((r) => !r.rejected).length,
     plan.receipts.filter((r) => r.rejected).length,
     plan.pending,
-    plan.metrics.filter((m) => m.delta !== null && m.delta < 0).length,
+    plan.metrics.filter((m) => (m.change?.losses ?? 0) > 0 || (m.delta !== null && m.delta < 0))
+      .length,
     plan.metrics.filter((m) => m.flat >= 2).length,
     plan.access.filter((a) => a.kind === 'owner-review').length,
     plan.actions.filter((a) => a.review === 'search-review').length,

@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EMAIL, PHONE } from '@citizenrun/shared';
+import { BundlePointerSchema, EMAIL, PHONE } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { harness, html, htmlPage } from '../crawlers/discover.fixtures.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { publishDiscovery } from '../ops/collection/discovery.ts';
 import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { runStage } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
@@ -693,6 +695,54 @@ describe('the stage', () => {
         )
       ).urls,
     ).toEqual([]);
+  });
+
+  it('pairs due priorities with population order within each tier and respects the budget', async () => {
+    const key = (n: number) => 'census:21000' + String(n);
+    const url = (n: number) => 'https://fixture-' + String(n) + '.example.gov/';
+    const ids = [1, 2, 3, 4, 5, 6, 7, 8];
+    const units = unitsOf(
+      ids.map((n) => ({ ...COUNTY, source_key: key(n), website: url(n), population: 100 - n })),
+    );
+    const { ctx, bucket, urls } = harness(
+      Object.fromEntries(ids.map((n) => [url(n), page('Unrelated site')])),
+      NOW,
+    );
+    const version = '20261214T050000Z-full';
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: 'bundles/' + version + '/manifest.json',
+        published_at: '2026-12-14T05:00:00.000Z',
+      },
+      BundlePointerSchema,
+    );
+    await publishDiscovery(bucket, 'KY', version, TODAY, [7, 8, 6, 4, 3].map(key));
+    const before = [5, 6, 7].map((n): BodyUnitRow => ({
+      unit_key: key(n),
+      kind: 'county',
+      outcome: 'terms_held',
+      platform: null,
+      tried: [],
+      read_on: n === 7 ? TODAY : '2026-10-01',
+    }));
+    let tick = 0;
+    const found = await discoverBodies(ctx, 'KY', units, {
+      registers: { ...REGISTERS, verifiedUnits: new Set([key(8)]) },
+      previous: { bodies: [], units: before },
+      unitsInFlight: 1,
+      refreshDays: 30,
+      budgetMinutes: 1,
+      clock: () => tick++ * 10000,
+    });
+    expect(urls()).toEqual([4, 1, 3, 2, 6].map(url));
+    expect(found.counts.read).toBe(5);
+    expect(found.units.filter((u) => u.unit_key === key(5) || u.unit_key === key(7))).toEqual([
+      before[0],
+      before[2],
+    ]);
   });
 
   it('keeps a recent result without a request, leaves a verified unit alone, and stops at the budget', async () => {

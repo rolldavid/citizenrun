@@ -23,6 +23,7 @@ export const observationSchema = z.strictObject({
   district: SourceKeySchema.nullable(),
   type: RefIdSchema,
   method: z.enum(['state-directory', 'district-roster', 'body-page', 'roster-page']),
+  field: z.enum(['bodyPage', 'contact']).optional(),
   date: IsoDateSchema,
   digest: z.string().regex(/^[0-9a-f]{64}$/),
   rejected: z.boolean(),
@@ -65,6 +66,7 @@ export function reconcile(
       old &&
       (old.rejected !== r.rejected ||
         old.method !== r.method ||
+        old.field !== r.field ||
         old.unit !== r.unit ||
         old.district !== r.district ||
         old.type !== r.type ||
@@ -83,6 +85,7 @@ export function reconcile(
     const signature = JSON.stringify([
       attempt.office,
       attempt.checked,
+      attempt.field,
       attempt.method,
       attempt.rejected,
     ]);
@@ -90,13 +93,19 @@ export function reconcile(
     const prior = rows.get(attempt.digest);
     if (
       (earlier && earlier !== signature) ||
-      (prior && (prior.method !== attempt.method || prior.rejected !== attempt.rejected))
+      (prior &&
+        (prior.method !== attempt.method ||
+          prior.field !== attempt.field ||
+          prior.rejected !== attempt.rejected))
     )
       throw Error('Conflicting method evidence');
     seen.set(attempt.digest, signature);
-    if (attempt.rejected && proofs.has(attempt.digest))
+    if (attempt.rejected && (attempt.field || proofs.has(attempt.digest)))
       throw Error('Conflicting publication evidence');
-    if (!attempt.rejected && (!(office.hits & rosterBit) || !proofs.has(attempt.digest))) {
+    if (
+      !attempt.rejected &&
+      ((!attempt.field && !(office.hits & rosterBit)) || !proofs.has(attempt.digest))
+    ) {
       if (!rows.has(attempt.digest)) pending.add(attempt.digest);
       continue;
     }
@@ -105,6 +114,7 @@ export function reconcile(
       digest: attempt.digest,
       rejected: attempt.rejected,
       method: attempt.method,
+      ...(attempt.field ? { field: attempt.field } : {}),
       unit: office.unit,
       type: office.type,
       district: office.district,
@@ -120,15 +130,23 @@ export function reconcile(
 // is evidence about placement, not about whether a real person holds a public office.
 export function outcomes(state: string, receipts: readonly Receipt[]): Outcome[] {
   const map = new Map<string, Outcome>();
-  for (const { date, method, type, unit, district, rejected } of receipts) {
-    const key = JSON.stringify([date, method, type, unit, district]);
+  for (const {
+    date,
+    method,
+    type,
+    unit,
+    district,
+    rejected,
+    field = 'sourcedRoster',
+  } of receipts) {
+    const key = JSON.stringify([date, method, type, unit, district, field]);
     const row = map.get(key) ?? {
       edition: date,
       state,
       type,
       unit,
       district,
-      field: 'sourcedRoster',
+      field,
       method,
       attempted: 0,
       rejected: 0,

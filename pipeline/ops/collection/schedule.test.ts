@@ -5,7 +5,7 @@ import { rotateMethods, routeFor } from './schedule.ts';
 describe('collection routing', () => {
   it('distinguishes collection workflows from subsequent use of their output', () => {
     expect(routeFor('roster-page')).toBe('pipeline-crawl');
-    expect(routeFor('body-page')).toBe('pipeline-crawl-daily');
+    expect(routeFor('body-page')).toBe('pipeline-crawl');
     expect(routeFor('scheduled-races')).toBe('pipeline-snapshots');
     expect(routeFor('district-roster')).toBe('pipeline-local');
     expect(routeFor('pay-schedule')).toBe('pipeline-base');

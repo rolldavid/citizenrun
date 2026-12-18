@@ -51,7 +51,7 @@ import { repoRoot } from '../lib/paths.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageId, StageModule, StageResult } from '../lib/runner.ts';
 import { stateByCode } from '../lib/states.ts';
-import { ATTEMPTS_FILE, evidenceDigest } from '../ops/collection/attempts.ts';
+import { ATTEMPTS_FILE, evidenceDigest, fieldDigest } from '../ops/collection/attempts.ts';
 import type { Attempt } from '../ops/collection/attempts.ts';
 import { combineJudges, readAocDirectories } from '../sources/aoc-rosters.ts';
 import {
@@ -1012,7 +1012,37 @@ function bodyTypes(kind: BJurisdiction['kind'], offices: readonly BodyOffice[]):
   }
 }
 
+// Only observe links that became grounded office facts. The full edition decides which proof won.
+function observeLink(attempts: Attempt[], fact: Fact, method: 'body-page' | 'state-directory') {
+  const field =
+    fact.field === 'body_page_url' ? 'bodyPage' : fact.field === 'contact_url' ? 'contact' : null;
+  if (!field || fact.table !== 'offices' || fact.origin !== 's09-local') return;
+  const { value, key: office, evidence } = fact;
+  const { source_url: url, checked_at: checked } = evidence;
+  if (
+    evidence.kind !== 'page' ||
+    !evidence.quote?.trim() ||
+    typeof value !== 'string' ||
+    value !== evidence.value ||
+    !url ||
+    !checked ||
+    !SafeUrlSchema.safeParse(url).success ||
+    !SafeUrlSchema.safeParse(value).success
+  )
+    return;
+  attempts.push({
+    office,
+    field,
+    method,
+    checked,
+    digest: fieldDigest(office, field, value, url, checked),
+    rejected: false,
+  });
+}
+
 export type DirectoryPlacement = {
+  readonly attempts: readonly Attempt[];
+
   readonly holdings: readonly RosterHolding[];
   readonly facts: readonly Fact[];
   readonly listed: readonly ListedHolderRow[];
@@ -1054,6 +1084,7 @@ function exactDirectorySeat(
  * is on the unit's own validated host). A unit's site and body page become discovery candidates.
  */
 export function placeDirectoryRows(input: {
+  readonly outcomes?: Readonly<Record<string, string>>;
   readonly records?: ReadonlyMap<string, Pick<BOffice, 'title' | 'placeholder'>>;
   readonly rows: readonly DirectoryHolder[];
   readonly units: readonly BJurisdiction[];
@@ -1076,28 +1107,36 @@ export function placeDirectoryRows(input: {
   const facts: Fact[] = [];
   const listed: ListedHolderRow[] = [];
   const candidates: Record<string, SiteCandidates[string]> = {};
+  const attempts: Attempt[] = [];
   const factSeen = new Set<string>();
   const addFact = (office: string, field: string, value: Fact['value'], row: DirectoryHolder) => {
     const key = `${office}|${field}|${JSON.stringify(value)}`;
     if (factSeen.has(key)) return;
     factSeen.add(key);
-    facts.push(
-      FactSchema.parse({
-        table: 'offices',
-        key: office,
-        field,
+    const fact = FactSchema.parse({
+      table: 'offices',
+      key: office,
+      field,
+      value,
+      evidence: {
+        kind: 'page',
         value,
-        evidence: {
-          kind: 'page',
-          value,
-          source_url: row.source_url,
-          quote: row.quote,
-          rule_citation: null,
-          checked_at: input.checkedAt,
-        },
-        origin: 's09-local',
-      }),
-    );
+        source_url: row.source_url,
+        quote: row.quote,
+        rule_citation: null,
+        checked_at: input.checkedAt,
+      },
+      origin: 's09-local',
+    });
+    facts.push(fact);
+    // A failed reader can carry forward an old row under a new batch timestamp.
+    const status = input.outcomes?.[row.directory];
+    if (
+      (status === 'ok' || status === 'ok_partly_refused') &&
+      row.read_on === input.checkedAt.slice(0, 10) &&
+      (!row.saved_at || row.saved_at === input.checkedAt)
+    )
+      observeLink(attempts, fact, 'state-directory');
     bump(`fact_${field}`);
   };
   for (const row of input.rows) {
@@ -1301,7 +1340,7 @@ export function placeDirectoryRows(input: {
       website: null,
     });
   }
-  return { holdings, facts, listed, candidates, counts };
+  return { holdings, facts, attempts, listed, candidates, counts };
 }
 
 /** A directory row as the stored read keeps it: only the fields matching reads. */
@@ -1964,6 +2003,7 @@ async function runRosters(
   const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
   const holdings: RosterHolding[] = [];
   const facts: Fact[] = [];
+  const linkAttempts: Attempt[] = [];
   const listed: ListedHolderRow[] = [];
   let people = [...input.people];
   let officeholders = [...input.officeholders];
@@ -2162,6 +2202,7 @@ async function runRosters(
     const placed = placeDirectoryRows({
       records: titles,
       rows: directories.read.payload.rows,
+      outcomes: directories.read.payload.outcomes,
       units: directoryUnits,
       offices: bodyOffices,
       checkedAt: directories.read.read_at,
@@ -2170,6 +2211,7 @@ async function runRosters(
     add('directory_', placed.counts);
     appendAll(holdings, placed.holdings);
     appendAll(facts, placed.facts);
+    appendAll(linkAttempts, placed.attempts);
     appendAll(listed, placed.listed);
     for (const [unit, list] of Object.entries(placed.candidates)) {
       const known = candidates[unit] ?? [];
@@ -2220,6 +2262,7 @@ async function runRosters(
     });
     add('body_', read.counts);
     appendAll(facts, read.facts);
+    for (const fact of read.facts) observeLink(linkAttempts, fact, 'body-page');
     appendAll(holdings, bodyMemberHoldings(read.members));
     for (const member of read.listed) {
       listed.push({
@@ -2343,7 +2386,7 @@ async function runRosters(
     people: merged.people,
     aliases,
     officeholders: merged.officeholders,
-    attempts: merged.attempts,
+    attempts: [...merged.attempts, ...linkAttempts],
     facts,
     listed,
     elections: electionRows,

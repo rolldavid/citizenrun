@@ -16,7 +16,8 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage/report/reader.ts';
-import { evidenceDigest } from './collection/attempts.ts';
+import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
+import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
 import { bit, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
 import type { Observation } from './collection/feedback.ts';
 import { ORDER_KEY, OrderSchema, workload } from './collection/work-order.ts';
@@ -33,7 +34,15 @@ const placeSchema = z.object({
     .nullable(),
   state: z.string().regex(/^[A-Z]{2}$/),
 });
+const linkProof = z
+  .object({
+    source_url: z.string().nullish(),
+    checked_at: z.string().nullish(),
+    derived: z.unknown().optional(),
+  })
+  .nullish();
 const officeSchema = z.object({
+  field_meta: z.object({ body_page_url: linkProof, contact_url: linkProof }).nullish(),
   slug: SlugSchema,
   jurisdiction_key: SourceKeySchema,
   office_type_id: RefIdSchema,
@@ -174,7 +183,24 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
     if (places.has(row.source_key)) throw new Error('Duplicate jurisdiction');
     places.set(row.source_key, row);
   }
+  const proofs = new Set<string>();
   for await (const o of rows('offices', officeSchema)) {
+    if (!o.placeholder) {
+      for (const [column, field] of [
+        ['body_page_url', 'bodyPage'],
+        ['contact_url', 'contact'],
+      ] as const) {
+        const value = o[column],
+          source = o.field_meta?.[column];
+        if (
+          value &&
+          !source?.derived &&
+          source?.checked_at &&
+          source.source_url?.startsWith('https://')
+        )
+          proofs.add(fieldDigest(o.slug, field, value, source.source_url, source.checked_at));
+      }
+    }
     if (!places.has(o.jurisdiction_key) || offices.has(o.slug))
       throw new Error('Unresolved office');
     offices.set(o.slug, {
@@ -204,8 +230,7 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
   if (!offices.size) throw new Error('No published offices');
   // Retain only distinct person keys and an evidence bit. Feed overlap is a reason to
   // check the office again. It cannot justify dropping a holder or increasing capacity.
-  const proofs = new Set<string>(),
-    certified = new Set<string>();
+  const certified = new Set<string>();
   const observations = new Map<string, Map<string, Observation>>();
   const holders = new Map<string, Map<string, boolean>>(),
     independent = new Set<string>(),
@@ -470,6 +495,13 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       }
     }
     if (code === 'US') continue;
+    if (offices) {
+      try {
+        await publishDiscovery(bucket, code, version, day, discoveryUnits(offices, scores));
+      } catch {
+        ctx.log.warn('collection.discovery_unavailable', { state: code });
+      }
+    }
     const units = rankUnits([...(gaps.get(code)?.values() ?? [])], scores);
     await bucket.putJson(
       priorityKey(code),
@@ -497,7 +529,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     '',
     '### Collection decisions',
     '',
-    'Each plan contains up to 2,000 office and field examples. Credits are distinct roster placements matched to proof in a full publication over 90 days. Rejections are capacity conflicts. Pending means a matching supported publication is still needed. These are collection signals before loading. The crawl and local plans can reorder existing jobs. No requests are added. Owner and search counts request review only.',
+    'Each plan contains up to 2,000 office and field examples. Credits count distinct roster placements and office page or contact observations matched to proof in a full publication over 90 days. Rejections are capacity conflicts. Pending means a matching supported publication is still needed. These are collection signals before loading. The crawl, discovery and local plans can reprioritize eligible work. No requests are added. Owner and search counts request review only.',
     '',
     '| Scope | Examples | Credits | Rejected | Pending | Regressions | Flat fields for two editions | Access review | Search review |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|',

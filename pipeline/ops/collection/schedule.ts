@@ -11,9 +11,9 @@ register(
 register('pipeline-base', 'pay-schedule registration-report district-map licensed-portrait');
 register(
   'pipeline-crawl',
-  'roster-page filing-notice candidate-guide election-calendar election-notice fee-schedule petition-form salary-ordinance benefit-policy',
+  'body-page roster-page filing-notice candidate-guide election-calendar election-notice fee-schedule petition-form salary-ordinance benefit-policy',
 );
-register('pipeline-crawl-daily', 'body-page meeting-calendar agenda statute');
+register('pipeline-crawl-daily', 'meeting-calendar agenda statute');
 register('pipeline-results', 'certified-results canvass-report primary-canvass');
 register('pipeline-filings', 'candidate-register');
 register('pipeline-snapshots', 'scheduled-races');

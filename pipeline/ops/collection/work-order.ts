@@ -47,7 +47,7 @@ export function workload(plan: Plan): Work[] {
     const active = targets.get(metric.type + '|' + metric.field);
     if (!active) continue;
     for (const target of active) {
-      target.loss += Math.max(0, -(metric.delta ?? 0)) / active.size;
+      target.loss += Math.max(metric.change?.losses ?? 0, -(metric.delta ?? 0)) / active.size;
       target.gap += metric.deficit / active.size;
     }
   }

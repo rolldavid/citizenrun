@@ -85,3 +85,16 @@ describe('collection playbook', () => {
     );
   });
 });
+
+it.each([
+  ['AZ', 'verify-party-registration-cutoff'],
+  ['FL', 'verify-county-district-option'],
+  ['IN', 'verify-party-primary-cycle'],
+  ['MI', 'verify-county-delegate-allocation'],
+  ['NJ', 'verify-representation-unit'],
+])('checks the current allocation prerequisites for %s precinct offices', (state, rule) => {
+  const query = { ...base, state, type: 'party-precinct-committee', district: 'tiger:vtd:fixture' };
+  expect(playbook(query).rule).toBe(rule);
+  expect(playbook({ ...query, district: null }).rule).toBe('resolve-party-unit-first');
+  expect(playbook({ ...query, field: 'paySignal' }).rule).toBe('explicit-rate-period');
+});

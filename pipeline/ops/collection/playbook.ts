@@ -83,6 +83,29 @@ function precise(scope: Scope, holder: boolean): [string, string] | undefined {
       return ['precinct-map unit-register', 'resolve-party-unit-first'];
     }
     switch (state) {
+      // A historic voting district is a lookup key. Never derive current capacity from it.
+      case 'AZ':
+        return [
+          'precinct-map allocation-table registration-report party-roster',
+          'verify-party-registration-cutoff',
+        ];
+      case 'FL':
+        return [
+          'party-rules precinct-map allocation-table party-roster',
+          'verify-county-district-option',
+        ];
+      case 'IN':
+        return [
+          'ballot-caption party-rules precinct-map party-roster',
+          'verify-party-primary-cycle',
+        ];
+      case 'MI':
+        return ['allocation-table precinct-map party-roster', 'verify-county-delegate-allocation'];
+      case 'NJ':
+        return [
+          'party-rules unit-register election-map party-roster',
+          'verify-representation-unit',
+        ];
       case 'WA':
         return ['precinct-map scheduled-races party-roster', 'verify-boundary-and-term'];
       case 'PA':
