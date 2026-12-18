@@ -15,7 +15,7 @@ import { holderName, words } from '../../../sources/state-local-rosters/types.ts
 import type { HolderName } from '../../../sources/state-local-rosters/types.ts';
 import { registrableDomain } from '../../discover.ts';
 import { extractHtmlText } from '../../text-html.ts';
-import { notAfter, termFromText, writtenDate } from './terms.ts';
+import { notAfter, termFromText, writtenDate, WRITTEN_DATE } from './terms.ts';
 import type { WrittenTerm } from './terms.ts';
 
 /** The page families a member list is read from, in the order they are tried. */
@@ -663,14 +663,13 @@ function councilLabel(text: string): { name: string; title: string } | null {
   const last = LABEL_LAST.exec(text) ?? TRAILING_COUNCIL_TITLE.exec(text);
   const name = first?.[2] ?? last?.[1];
   const title = first?.[1] ?? last?.[2];
-  if (
-    !name ||
-    !title ||
-    MEMBER_WORDS.test(name) ||
-    OFFICER_WORDS.test(name) ||
-    seatLabelOf(name) !== null
-  )
-    return null;
+  if (!name || !title || !singleCouncilName(name)) return null;
+  return { name, title };
+}
+
+function singleCouncilName(name: string): boolean {
+  if (MEMBER_WORDS.test(name) || OFFICER_WORDS.test(name) || seatLabelOf(name) !== null)
+    return false;
   // Do not let a trailing role, two people or an abbreviated surname become a name.
   if (
     !/^\p{Lu}[\p{L}'’-]+(?: (?:\p{Lu}\.|\p{Lu}[\p{L}'’-]+)){0,2} \p{Lu}[\p{L}'’-]+(?: (?:Jr|Sr)\.)?$/u.test(
@@ -681,8 +680,119 @@ function councilLabel(text: string): { name: string; title: string } | null {
     ) ||
     memberName(name)?.name.full !== name
   )
-    return null;
-  return { name, title };
+    return false;
+  return true;
+}
+
+// Some municipal rosters place a term under each name in the same list item.
+// Only read a delimited current member list. Never join adjacent entries or treat
+// a shared ward number as an individual seat.
+const TITLED_COUNCIL_MEMBER = /^(.+?), (Mayor|(?:District|Ward) [1-9]\d? Council Member)$/iu;
+const LISTED_EXPIRY = new RegExp('^Term expires: (' + WRITTEN_DATE + ')$', 'iu');
+
+function titledCouncil($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
+  const main = $('main').first();
+  const root = main.length ? main : $('body');
+  const excluded = 'nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"],del,s';
+  const heading = root.find('h1').filter((_, h) => !$(h).closest(excluded).length);
+  if (
+    heading.length !== 1 ||
+    !COUNCIL_HEADING.test(words(heading.text())) ||
+    !heading[0]?.sourceCodeLocation?.endTag ||
+    !isQuoteGrounded(words(heading.text()), keys)
+  )
+    return [];
+  const sections = root
+    .find('h2')
+    .filter((_, h) => /^(?:council )?members:?$/iu.test(words($(h).text())));
+  if (
+    sections.length !== 1 ||
+    !sections[0]?.sourceCodeLocation?.endTag ||
+    sections.closest(excluded).length ||
+    !isQuoteGrounded(words(sections.text()), keys) ||
+    sections[0].sourceCodeLocation.startOffset < heading[0].sourceCodeLocation.endOffset
+  )
+    return [];
+  // A dated section or an archived list is not a current directory.
+  if (
+    root
+      .find('h2,h3,h4')
+      .toArray()
+      .some((el) => /\b(?:19|20)\d{2}\b/u.test(words($(el).text())))
+  )
+    return [];
+  const list = sections.next();
+  if (
+    !list.is('ol,ul') ||
+    list.closest(excluded).length ||
+    !list[0]?.sourceCodeLocation?.endTag ||
+    list
+      .parents('main,section,article,ul,ol')
+      .toArray()
+      .some((el) => !el.sourceCodeLocation?.endTag) ||
+    list.find(excluded).length ||
+    list.find('li li').length
+  )
+    return [];
+  const names = new Set<string>();
+  const seats = new Map<string, number>();
+  const out: Found[] = [];
+  let mayors = 0;
+  for (const el of list.children('li').toArray()) {
+    if (!el.sourceCodeLocation?.endTag) return [];
+    const row = $(el);
+    const lines = linesOf($, row).map(words).filter(Boolean);
+    const quote = lines[0] ?? '';
+    if (quote.length > 120 || OTHER_ROSTER.test(quote) || STAFF.test(quote) || looksPersonal(quote))
+      return [];
+    const match = TITLED_COUNCIL_MEMBER.exec(quote);
+    const name = match?.[1],
+      title = match?.[2];
+    if (!name || !title || !isQuoteGrounded(quote, keys) || names.has(name.toLowerCase()))
+      return [];
+    // Reuse the strict single-name guard for both the mayor and council members.
+    if (!singleCouncilName(name)) return [];
+    names.add(name.toLowerCase());
+    const seat = seatLabelOf(title);
+    if (MAYOR.test(title)) mayors++;
+    else if (seat) {
+      const key = seatKey(seat);
+      if (!key) return [];
+      seats.set(key, (seats.get(key) ?? 0) + 1);
+    } else return [];
+    const termLines = lines.slice(1).filter((l) => /^Term expires:/iu.test(l));
+    const termQuote = termLines[0] ?? null;
+    // An unrelated line, conflicting dates or a missing quote makes this entry unsafe.
+    if (
+      lines.length > 2 ||
+      (lines.length === 2 && !termQuote) ||
+      (termQuote && (!LISTED_EXPIRY.test(termQuote) || !isQuoteGrounded(termQuote, keys)))
+    )
+      continue;
+    const term = termQuote ? termFromText(termQuote) : null;
+    if (termQuote && !term?.end) continue;
+    out.push({
+      family: 'council_roster',
+      nameText: name,
+      titleText: title,
+      seatText: seat,
+      term,
+      memberPage:
+        row.find('a').length === 1 && words(row.find('a').text()) === name
+          ? memberPageOf(row, pageUrl)
+          : null,
+      quote,
+      termQuote,
+    });
+  }
+  if (
+    mayors !== 1 ||
+    !out.some((r) => r.seatText === null) ||
+    seats.size < 2 ||
+    out.filter((r) => r.seatText !== null).length < 2
+  )
+    return [];
+  return out.filter((r) => r.seatText === null || seats.get(seatKey(r.seatText) ?? '') === 1);
 }
 
 function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
@@ -697,6 +807,8 @@ function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] 
     /\b(?:19|20)\d{2}\b/u.test(pageTitle)
   )
     return [];
+  const titled = titledCouncil($, pageUrl, keys);
+  if (titled.length) return titled;
   let councilPage = false;
   let memberHeadings = false;
   let councilLevel = 0;

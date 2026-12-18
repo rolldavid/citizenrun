@@ -473,3 +473,55 @@ describe('repeated council labels', () => {
     expect(page(`<main>${heading}${list}${card}</main>`).family).toBe('hcard');
   });
 });
+
+describe('council member lists with an explicit mayor', () => {
+  const page = (body: string) =>
+    readBodyPage({
+      html: '<main>' + body + '</main>',
+      url: 'https://www.fixturecity.example.gov/council',
+      role: 'home',
+      today: TODAY,
+    });
+  const heading = '<h1>City Council</h1><h2>Meetings</h2><p>Thursday</p><h2>Members</h2>';
+  const mayor = '<li><a href="/mayor">Avery Quill</a>, Mayor<br>Term expires: April 2030</li>';
+  const first = '<li>Blake Marrow, District 1 Council Member<br>Term expires: April 2027</li>';
+  const second = '<li>Harper Lune, District 2 Council Member</li>';
+  const rows = mayor + first + second;
+  const list = (items: string) => heading + '<ul>' + items + '</ul>';
+  it('keeps each title, person and date on the same grounded row', () => {
+    const body = list(rows);
+    const r = page(body);
+    expect(r.members.map((m) => [m.name.full, m.role, m.seat, m.termEnd])).toEqual([
+      ['Avery Quill', 'mayor', null, '2030-04'],
+      ['Blake Marrow', 'member', 'District 1', '2027-04'],
+      ['Harper Lune', 'member', 'District 2', null],
+    ]);
+    expect(r.members[0]?.memberPage).toBe('https://www.fixturecity.example.gov/mayor');
+    expectQuotesClean(r, '<main>' + body + '</main>');
+  });
+  it('holds back every ambiguous district even when one duplicate has an extra line', () => {
+    const r = page(
+      list(rows + '<li>Dana Okafor, District 1 Council Member<br>Additional note</li>'),
+    );
+    expect(r.members.map((m) => m.seat)).toEqual([null, 'District 2']);
+  });
+  it.each([
+    list(rows + mayor.replace('Avery Quill', 'Dana Okafor')),
+    list(rows.replace('Harper Lune', 'Avery Quill')),
+    list(rows.replace('April 2030', 'no date supplied')),
+    list(rows.replace('Mayor', 'Mayor Pro Tem')),
+    list(rows.replace('Mayor', 'Mayor-elect')),
+    list(rows.replace('Avery Quill', 'Contact Staff')),
+    list(rows.replace('<li>', '<li hidden>')),
+    list(rows).replace('Members', 'Candidates'),
+    list(rows).replace('Members', 'Past Members'),
+    list(rows).replace('Meetings', '2019 Meetings'),
+    list(rows).replace('City Council', 'Public Works'),
+    list(rows).replace('</ul>', ''),
+    list(rows).replace('<ul>', '<nav><ul>').replace('</ul>', '</ul></nav>'),
+    list(mayor + first),
+    list(mayor + first + second.replace('District 2', 'District 1')),
+  ])('rejects an incomplete or unsafe roster %#', (body) => {
+    expect(page(body).members).toEqual([]);
+  });
+});
