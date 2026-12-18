@@ -814,6 +814,60 @@ describe('the backfill time limit, the stop request and the journal (rule 13)', 
   const rawKeys = (bucket: MemoryBucket) =>
     bucket.keys().filter((key) => key.startsWith(bucketKeys.rawFecFilingsPrefix()));
 
+  it('counts weekly reads in the same cycle and reaches current filings before older committees', async () => {
+    const bucket = createMemoryBucket();
+    const weekly = await rawContext(bucket, posted, { runId: 'weekly' });
+    await readRawForCommittees(weekly.ctx, backfillInputs(C2), {
+      committee: null,
+      backfill: false,
+      elapsedMs: () => 0,
+    });
+    expect(await progressOf(bucket)).toBeNull();
+    const backfill = await rawContext(bucket, posted, {
+      runId: 'backfill',
+      other: openFec,
+      fecApiKey: 'fixture-key',
+    });
+    const inputs = backfillInputs(C2, C3);
+    const history = backfillInputs(C1, C2).selection.map((entry) => ({ ...entry, cycle: 2024 }));
+    await readRawForCommittees(
+      backfill.ctx,
+      { ...inputs, selection: [...history, ...inputs.selection] },
+      {
+        committee: null,
+        backfill: true,
+        elapsedMs: () =>
+          backfill.requests().some((url) => url.includes('/dcdev/posted/'))
+            ? BACKFILL_LIMIT_MS + 1
+            : 0,
+      },
+    );
+    expect(fecRequests(backfill.requests())).toEqual([listing(C3), postedUrl(103)]);
+    expect((await progressOf(bucket))?.cycles).toEqual({
+      '2024': { done: [], pending: [C1, C2] },
+      '2026': { done: [C2, C3], pending: [] },
+    });
+    expect((await rowsOf(bucket, 2026)).map((row) => row.committee_id)).toEqual([C2, C3]);
+  });
+
+  it('keeps an unfetched weekly committee pending when the backfill cannot start it', async () => {
+    const bucket = createMemoryBucket();
+    const weekly = await rawContext(bucket, new Map(), { runId: 'weekly' });
+    await readRawForCommittees(weekly.ctx, backfillInputs(C1), {
+      committee: null,
+      backfill: false,
+      elapsedMs: () => 0,
+    });
+    const backfill = await rawContext(bucket, posted, { runId: 'backfill' });
+    await readRawForCommittees(backfill.ctx, backfillInputs(C1), {
+      committee: null,
+      backfill: true,
+      elapsedMs: () => BACKFILL_LIMIT_MS + 1,
+    });
+    expect((await progressOf(bucket))?.cycles['2026']).toEqual({ done: [], pending: [C1] });
+    expect(fecRequests(backfill.requests())).toEqual([]);
+  });
+
   it('past its time limit a backfill asks OpenFEC and docquery for nothing more, then writes its output and place', async () => {
     const bucket = createMemoryBucket();
     const { ctx, requests, events } = await rawContext(bucket, posted, {
