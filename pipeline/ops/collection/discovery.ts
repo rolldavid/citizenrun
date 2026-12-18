@@ -32,15 +32,26 @@ const DiscoverySchema = PrioritySchema.extend({
     .refine((keys) => new Set(keys).size === keys.length),
 });
 
+export function isBodyTarget({
+  unit,
+  type,
+  hits,
+}: Pick<Observation, 'unit' | 'type' | 'hits'>): boolean {
+  return (
+    Boolean(hits & bit('nonPlaceholder')) &&
+    types.has(type) &&
+    BodyUnitKeySchema.safeParse(unit).success
+  );
+}
+
 export function discoveryUnits(
   offices: ReadonlyMap<string, Observation>,
   scores: ReadonlyMap<string, number>,
 ): string[] {
   const gaps = new Map<string, { due: string; missing: number; score: number }>();
   for (const { unit, type, due, hits } of offices.values()) {
-    if (!(hits & bit('nonPlaceholder')) || !types.has(type)) continue;
     const missing = Number(!(hits & bit('bodyPage'))) + Number(!(hits & bit('contact')));
-    if (!missing || !BodyUnitKeySchema.safeParse(unit).success) continue;
+    if (!missing || !isBodyTarget({ unit, type, hits })) continue;
     const gap = gaps.get(unit) ?? {
       due: '9999-12-31',
       missing: 0,

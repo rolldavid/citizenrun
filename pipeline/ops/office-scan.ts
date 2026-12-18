@@ -142,11 +142,21 @@ type Counts = ReturnType<typeof totals>;
 export function rankUnits(
   rows: readonly Gap[],
   scores: ReadonlyMap<string, number> = new Map(),
+  linkLosses: ReadonlyMap<string, string | null> = new Map(),
 ): string[] {
-  return [...rows]
+  // Merge before sorting and capping. Do not change the underlying roster gap counts.
+  const candidates = new Map(rows.map((row) => [row.unit, row]));
+  for (const [unit, closing] of linkLosses) {
+    const row = candidates.get(unit);
+    if (!row) candidates.set(unit, { unit, closing, missing: 0, page: false });
+    else if (closing && (!row.closing || closing < row.closing))
+      candidates.set(unit, { ...row, closing });
+  }
+  return [...candidates.values()]
     .sort(
       (a, b) =>
         (a.closing ?? '9999-12-31').localeCompare(b.closing ?? '9999-12-31') ||
+        Number(linkLosses.has(b.unit)) - Number(linkLosses.has(a.unit)) ||
         Number(b.page) - Number(a.page) ||
         (scores.get(b.unit) ?? 0) - (scores.get(a.unit) ?? 0) ||
         b.missing - a.missing ||
@@ -486,6 +496,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       continue;
     }
     let scores: ReadonlyMap<string, number> = new Map();
+    let linkLosses: ReadonlyMap<string, string | null> = new Map();
     const offices = observations.get(code);
     if (offices) {
       try {
@@ -497,6 +508,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
           planned += ledger.offices;
           paths = ledger.paths;
           recovering += ledger.losses;
+          linkLosses = ledger.linkLosses;
           const ranked = new Map(feedback.scores);
           for (const [unit, score] of ledger.scores)
             ranked.set(unit, Math.max(score, ranked.get(unit) ?? 0));
@@ -521,7 +533,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
         ctx.log.warn('collection.discovery_unavailable', { state: code });
       }
     }
-    const units = rankUnits([...(gaps.get(code)?.values() ?? [])], scores);
+    const units = rankUnits([...(gaps.get(code)?.values() ?? [])], scores, linkLosses);
     await bucket.putJson(
       priorityKey(code),
       { version, asOf: day, state: code, units },

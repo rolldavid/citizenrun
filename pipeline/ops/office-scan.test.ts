@@ -4,6 +4,8 @@ import { bucketKeys } from '../lib/bucket.ts';
 import { fixtureContext } from '../owner-saves/__fixtures__/zz-fixtures.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
+  AFTER_AS_OF,
+  AFTER_VERSION,
   BEFORE_AS_OF,
   BEFORE_VERSION,
   editionRows,
@@ -85,6 +87,69 @@ describe('scheduled office evidence', () => {
     // A fee on a different filing path cannot fill a gap on the closing track.
     expect(states.get('KY')?.needsThreshold).toBe(1);
   });
+  it.each(['body_page_url', 'contact_url'])(
+    'recovers a lost %s even with a full roster and no filing deadline',
+    async (lost) => {
+      const bucket = createMemoryBucket();
+      const unit = 'census:111111';
+      const slug = 'wa-fixture-council-1';
+      const base = editionRows('before');
+      const office = base.offices?.find((o) => o['slug'] === slug);
+      if (!office) throw Error('Missing fixture council');
+      const publishEdition = async (id: string, createdAt: string, drop: boolean) => {
+        await writeBundle(bucket, {
+          version: id,
+          createdAt,
+          rows: {
+            ...base,
+            jurisdictions: [{ source_key: unit, state: 'WA', kind: 'city', census_id: '111111' }],
+            offices: [
+              {
+                ...office,
+                jurisdiction_key: unit,
+                seats: 1,
+                placeholder: false,
+                body_page_url: 'https://example.gov/board',
+                contact_url: 'https://example.gov/contact',
+                ...(drop ? { [lost]: null } : {}),
+              },
+            ],
+            officeholders: [
+              {
+                office_key: slug,
+                person_key: 'fixture-person:a',
+                since: null,
+                until: null,
+                field_meta: { person: { source_url: 'https://example.gov/board' } },
+              },
+            ],
+            elections: [],
+            filing_tracks: [],
+            office_powers: [],
+            results: [],
+          },
+        });
+        await bucket.putJson(
+          bucketKeys.pointer('full'),
+          {
+            kind: 'full',
+            version: id,
+            manifest: 'bundles/' + id + '/manifest.json',
+            published_at: createdAt,
+          },
+          BundlePointerSchema,
+        );
+        await publishPriorities(fixtureContext(bucket), id, day);
+        return [...(await readPriorities(bucket, 'WA', day)).keys()];
+      };
+      expect(await publishEdition(version, BEFORE_AS_OF, false)).toEqual([]);
+      expect(await publishEdition(AFTER_VERSION, AFTER_AS_OF, true)).toEqual([unit]);
+      expect(await publishEdition(AFTER_VERSION, AFTER_AS_OF, true)).toEqual([unit]);
+      expect(
+        await publishEdition('20270309T120000Z-full', '2027-03-09T12:00:00.000Z', false),
+      ).toEqual([]);
+    },
+  );
   it('queues incomplete rosters even with a holder, counting each active person once', async () => {
     const base = editionRows('before');
     const slug = 'ky-fixture-house-1';
@@ -185,6 +250,31 @@ describe('scheduled office evidence', () => {
     await bucket.delete([bucketKeys.bundleFile(version, 'elections.ndjson.gz')]);
     await expect(publish(bucket)).rejects.toThrow(/file_missing/);
     expect(await bucket.head(priorityKey('KY'))).toBeNull();
+  });
+  it('merges recoveries once, preserving the earliest deadline before the unit cap', () => {
+    const gaps = Array.from({ length: 2000 }, (_, i) => ({
+      unit: 'gap-' + String(i),
+      closing: null,
+      missing: 2,
+      page: true,
+    }));
+    const ranks = rankUnits(
+      [
+        ...gaps,
+        { unit: 'early', closing: '2027-05-02', missing: 1, page: false },
+        { unit: 'later', closing: '2027-05-08', missing: 1, page: false },
+      ],
+      new Map(),
+      new Map([
+        ['recovered', null],
+        ['early', '2027-05-06'],
+        ['later', '2027-05-03'],
+        ['third', '2027-05-04'],
+      ]),
+    );
+    expect(ranks.slice(0, 4)).toEqual(['early', 'later', 'third', 'recovered']);
+    expect(ranks).toHaveLength(2000);
+    expect(new Set(ranks).size).toBe(2000);
   });
   it('keeps urgent work ahead of larger late gaps without starving unranked bodies', () => {
     const keys = rankUnits([

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { DataBucket } from '../../lib/bucket.ts';
 import { bit, fields } from './engine.ts';
 import type { Plan } from './engine.ts';
+import { isBodyTarget } from './discovery.ts';
 import { outcomes } from './feedback.ts';
 import type { Observation } from './feedback.ts';
 import { learner } from './learning.ts';
@@ -319,10 +320,23 @@ export async function publishLedger(
   const previous = await bucket.getJson(key, LedgerSchema);
   const { book, scores } = buildLedger(plan, offices, previous);
   await bucket.putJson(key, book, LedgerSchema);
+  // Only actual link losses on the same office can re-open a crawl priority.
+  // A high score alone may reflect a different field or a neighboring office.
+  const linkLosses = new Map<string, string | null>();
+  const links = bit('bodyPage') | bit('contact');
+  let losses = 0;
+  for (const row of book.offices) {
+    if (!row.lost) continue;
+    losses++;
+    if (!(row.lost & links) || !isBodyTarget(row)) continue;
+    const due = linkLosses.get(row.unit);
+    if (!due || (row.due && row.due < due)) linkLosses.set(row.unit, row.due);
+  }
   return {
+    linkLosses,
     scores,
     offices: book.offices.length,
     paths: book.fields.length,
-    losses: book.offices.filter((o) => o.lost).length,
+    losses,
   };
 }
