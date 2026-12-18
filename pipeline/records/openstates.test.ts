@@ -19,6 +19,7 @@ import { rangeHandler } from '../sources/openstates-dump/testing-dump.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import { runDumpCheck } from './build-dump-check.ts';
 import { readPreviousReport, readRecordsRows } from './io.ts';
 import {
   createRecordsOpenstatesStage,
@@ -689,6 +690,73 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
     );
     expect((await report(ctx, 'NC')).counts['source_url_upgraded']).toBe(1);
     expect((await report((await plain()).ctx, 'NC')).counts['source_url_upgraded']).toBeUndefined();
+  });
+
+  it('replays an unchanged California dump once and only marks a committed stage', async () => {
+    const excerpts = clone(await readExcerpts());
+    const bodies = FIXTURE_BODIES.filter((b) => b.state === 'NC').map((b) => ({
+      ...b,
+      state: 'CA',
+      scope: 'CA',
+      key: b.key.replace('nc-', 'ca-'),
+    }));
+    holder.bodies = bodies;
+    for (const table of excerpts.values()) {
+      table.lines.forEach((line, i) => {
+        table.lines[i] = line.replaceAll('state:nc/', 'state:ca/');
+      });
+    }
+    const dump = excerptDump(excerpts);
+    const { bucket, fetcher } = await makeFetcher({
+      handler: rangeHandler({ [dumpUrl('2026-11')]: dump }),
+    });
+    const { log } = captureLogger();
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW, log });
+    const cursor = recordsStateKey('dump-cursor.json');
+    const old = {
+      dump_month: '2026-11',
+      last_modified: 'Sun, 01 Nov 2026 01:37:31 GMT',
+      finished_at: '2026-12-01T00:00:00.000Z',
+    };
+    await bucket.putJson(cursor, { states: { CA: old, NC: old } }, DumpCursorSchema);
+    const check = () => runDumpCheck(ctx, { bodies, scope: 'CA' });
+    const read = async (runId: string, repair: boolean, dryRun = false) => {
+      const stage = createRecordsOpenstatesStage(stubRecordsMethod(), {
+        states: ['CA'],
+        ...(repair ? { repairScope: 'CA' } : {}),
+      });
+      const result = await runStage(stage, { ...ctx, runId }, ['CA'], { dryRun });
+      return result.summaries[0]?.status;
+    };
+    expect((await check()).isNew).toBe(true);
+    expect(await read('weekly', false)).toBe('skipped');
+    const invalid = new Uint8Array(dump);
+    invalid[6] = 16; // unsupported dump format
+    const bad = await makeFetcher({
+      bucket,
+      handler: rangeHandler({ [dumpUrl('2026-11')]: invalid }),
+    });
+    const failed = await runStage(
+      createRecordsOpenstatesStage(stubRecordsMethod(), { states: ['CA'], repairScope: 'CA' }),
+      { ...ctx, runId: 'failed', fetcher: bad.fetcher },
+      ['CA'],
+      { dryRun: false },
+    );
+    expect(failed.summaries[0]?.failedChecks).toEqual(['dump_format_changed']);
+    expect((await check()).isNew).toBe(true);
+    expect(await read('trial', true, true)).toBe('done');
+    expect((await check()).isNew).toBe(true);
+    expect((await bucket.getJson(cursor, DumpCursorSchema))?.states['CA']).toEqual(old);
+    expect(await read('repair', true)).toBe('done');
+    expect((await rollCallsOf(ctx, 'CA')).length).toBeGreaterThan(0);
+    expect((await bucket.getJson(cursor, DumpCursorSchema))?.states).toEqual({
+      CA: { ...old, finished_at: NOW.toISOString() },
+      NC: old,
+    });
+    expect((await check()).isNew).toBe(false);
+    expect(await read('repeat', true)).toBe('skipped');
+    await bucket.delete([bucketKeys.stageMeta(STAGE, 'CA')]);
+    expect((await check()).isNew).toBe(true);
   });
 
   it('bill source by official host', async () => {

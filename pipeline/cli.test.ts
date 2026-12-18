@@ -2523,6 +2523,24 @@ describe('the records ingest commands', () => {
     expect(stubs.made.at(-1)).toEqual({ states: ['NC'], restore: { dir, month: '2026-11' } });
   });
 
+  it('keeps the CA reader repair separate from normal, daily and restored reads', async () => {
+    bucketCalls.memory = true;
+    const stubs = recordsStubs();
+    const { deps } = fixtureDeps({ recordsStages: stubs.recordsStages });
+    const repair = ['records-openstates', '--scope', 'CA'];
+    expect(await main([...repair, '--dry-run'], deps)).toBe(0);
+    expect(stubs.made).toEqual([{ states: ['CA'], restore: null, repairScope: 'CA' }]);
+    for (const args of [
+      ['records-openstates', '--scope', 'NC'],
+      ['records-openstates', '--scope', 'CA,NC'],
+      [...repair, '--state', 'CA'],
+      [...repair, '--daily', '--state', 'CA'],
+      [...repair, '--from-restore', dir, '--month', '2026-11'],
+    ])
+      expect(await main(args, deps)).toBe(2);
+    expect(stubs.ran).toEqual(['s13-records-openstates:CA']);
+  });
+
   it('records-congress runs scope US and refuses --state', async () => {
     bucketCalls.memory = true;
     const stubs = recordsStubs();

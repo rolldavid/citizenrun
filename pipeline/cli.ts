@@ -3286,11 +3286,12 @@ const LOCAL_STATE_VALUE = /^(all|[A-Z]{2}(,[A-Z]{2})*)$/;
 const TODAY = 'today';
 const DAILY = 'daily';
 const RECORDS_OPENSTATES_USAGE =
-  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run]';
+  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run], or records-openstates --scope CA [--dry-run]';
 const RECORDS_OPENSTATES = 'records-openstates';
 const FROM_RESTORE = 'from-restore';
 const MONTH = 'month';
 const RECORDS_OPENSTATES_FLAGS: ReadonlySet<string> = new Set([
+  'scope',
   FROM_RESTORE,
   MONTH,
   PLAN_OUT,
@@ -3402,12 +3403,18 @@ function openstatesStates(
   bodies: readonly RecordsBodyEntry[],
   log: Logger,
 ): readonly string[] | 2 {
-  if (args.states === null) {
+  const scope = args.flags.get('scope');
+  if (scope !== undefined && (scope !== 'CA' || args.states !== null || args.flags.size !== 1)) {
+    console.error(`usage: pnpm run pipeline ${RECORDS_OPENSTATES_USAGE}`);
+    return 2;
+  }
+  const states = scope === 'CA' ? [scope] : args.states;
+  if (states === null) {
     console.error(`usage: pnpm run pipeline ${RECORDS_OPENSTATES_USAGE}`);
     return 2;
   }
   try {
-    return parseStateArg(args.states === 'all' ? 'all' : args.states.join(','), bodies);
+    return parseStateArg(states === 'all' ? 'all' : states.join(','), bodies);
   } catch (error) {
     if (error instanceof BadStateError) {
       log.error('cli.bad_state', {});
@@ -3491,7 +3498,11 @@ function recordsOpenstatesCommand(deps: CliDeps): Command {
       const dir = args.flags.get(FROM_RESTORE);
       const month = args.flags.get(MONTH);
       const restore = dir === undefined || month === undefined ? null : { dir, month };
-      const stages = (deps.recordsStages ?? defaultRecordsStages)({ states, restore });
+      const stages = (deps.recordsStages ?? defaultRecordsStages)({
+        states,
+        restore,
+        ...(args.flags.get('scope') === 'CA' ? { repairScope: 'CA' } : {}),
+      });
       const { exitCode, summaries } = await runStage(stages.openstates, ctx, states, {
         dryRun: args.dryRun,
       });

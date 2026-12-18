@@ -62,6 +62,7 @@ import {
 import { loadPublishedPeopleKeys } from './inputs.ts';
 import { readDailyBills, reconcileMemberVotes, writeApiCursor } from './openstates-daily.ts';
 import type { MemberVoteConflict } from './openstates-daily.ts';
+import { needsReaderReplay, recordReaderRevision } from './dump-reader.ts';
 import { writeIngestReport, writeRecordsRows, writeRecordsState } from './io.ts';
 import {
   ARTEFACT_VOTER_NAMES,
@@ -184,6 +185,8 @@ export class TextUnitHashError extends Error {
 export type OpenstatesStageOptions = {
   /** The states one run reads the dump for together; absent: every state of `states()`. */
   readonly states?: readonly string[];
+  /** The manual --scope CA repair also checks the committed reader revision. */
+  readonly repairScope?: 'CA';
   /** `--from-restore <dir> --month <YYYY-MM>` (OI-local-fetches). */
   readonly restore?: { readonly dir: string; readonly month: string } | null;
   /** The alias files by state code; absent: `data/records/aliases/` (DATA-records-aliases). */
@@ -283,7 +286,7 @@ function failAll(
   );
 }
 
-async function readCursor(ctx: RunContext): Promise<DumpCursor> {
+async function readCursor(ctx: RunContext, strict: boolean): Promise<DumpCursor> {
   try {
     return (
       (await ctx.bucket.getJson(recordsStateKey('dump-cursor.json'), DumpCursorSchema)) ?? {
@@ -291,7 +294,7 @@ async function readCursor(ctx: RunContext): Promise<DumpCursor> {
       }
     );
   } catch (error) {
-    if (!(error instanceof BucketJsonError)) throw error;
+    if (strict || !(error instanceof BucketJsonError)) throw error;
     ctx.log.warn('records.dump_cursor_unreadable', {});
     return { states: {} };
   }
@@ -1257,6 +1260,7 @@ async function prepareRun(
   requested: readonly string[],
   restore: OpenstatesStageOptions['restore'],
   aliasFiles: OpenstatesStageOptions['aliases'],
+  repairScope: OpenstatesStageOptions['repairScope'],
 ): Promise<Map<string, StateOutcome>> {
   const outcomes = new Map<string, StateOutcome>();
   let tables: DumpTables;
@@ -1275,11 +1279,18 @@ async function prepareRun(
       tables = await openRestoredTables(restore.dir);
     } else {
       const located = await locateDump(ctx);
-      const current = await readCursor(ctx);
+      const current = await readCursor(ctx, repairScope !== undefined);
       stale = [];
       for (const state of requested) {
         const entry = current.states[state];
-        if (entry?.dump_month === located.month && entry.last_modified === located.lastModified) {
+        const same =
+          entry?.dump_month === located.month && entry.last_modified === located.lastModified;
+        const replay =
+          same &&
+          repairScope === state &&
+          requested.length === 1 &&
+          (await needsReaderReplay(ctx, entry));
+        if (same && !replay) {
           outcomes.set(state, { kind: 'skipped' });
           ctx.log.info('records.openstates_not_modified', { state, month: located.month });
         } else {
@@ -1436,7 +1447,15 @@ export function createRecordsOpenstatesStage(
     const requested = [...new Set([...(options.states ?? [...bodiesByState.keys()]), state])]
       .filter((s) => bodiesByState.has(s))
       .filter((s) => !memo?.outcomes.has(s));
-    const all = prepareRun(ctx, method, bodiesByState, requested, options.restore, options.aliases);
+    const all = prepareRun(
+      ctx,
+      method,
+      bodiesByState,
+      requested,
+      options.restore,
+      options.aliases,
+      options.repairScope,
+    );
     for (const s of requested) {
       memo.outcomes.set(
         s,
@@ -1568,18 +1587,15 @@ export function createRecordsOpenstatesStage(
           SelectionRowSchema,
         );
       }
-      const cursor = await readCursor(ctx);
-      const next: DumpCursor = {
-        states: {
-          ...cursor.states,
-          [state]: {
-            dump_month: commit.cursor.month,
-            last_modified: commit.cursor.lastModified,
-            finished_at: ctx.now.toISOString(),
-          },
-        },
+      const cursor = await readCursor(ctx, options.repairScope !== undefined);
+      const entry = {
+        dump_month: commit.cursor.month,
+        last_modified: commit.cursor.lastModified,
+        finished_at: ctx.now.toISOString(),
       };
+      const next: DumpCursor = { states: { ...cursor.states, [state]: entry } };
       await writeRecordsState(ctx, recordsStateKey('dump-cursor.json'), [next], DumpCursorSchema);
+      if (state === 'CA' && !options.restore) await recordReaderRevision(ctx, entry);
       commits.delete(state);
     },
   };

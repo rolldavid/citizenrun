@@ -3615,6 +3615,27 @@ describe('the records workflow', () => {
     expect(build('AK', '').status).not.toBe(0);
   });
 
+  it('requests the CA reader check only for an explicit CA-only repair', () => {
+    const ingest = (state: string, scope: string) =>
+      runRecordsStep(
+        'states-ingest',
+        (step) => step.run?.includes('records-openstates') === true,
+        [],
+        {
+          STATE: state,
+          SCOPE: scope,
+        },
+      ).calls;
+    const normal = ['run', 'pipeline', 'records-openstates', '--state'];
+    expect(ingest('CA', 'CA')).toEqual([
+      ['run', 'pipeline', 'records-openstates', '--scope', 'CA'],
+      ['run', 'pipeline', 'records-executive', '--scope', 'CA'],
+    ]);
+    expect(ingest('CA', '')[0]).toEqual([...normal, 'CA']);
+    expect(ingest('CA', 'CA,NC')[0]).toEqual([...normal, 'CA']);
+    expect(ingest('NC', 'NC')[0]).toEqual([...normal, 'NC']);
+  });
+
   it('a dispatch of records-states runs the weekly states chain, without the own words or the dispatch job', () => {
     const weekly = { schedule: '19 8 * * 3', name: 'schedule', command: '' };
     const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'records-states' };
