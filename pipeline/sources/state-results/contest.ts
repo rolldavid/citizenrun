@@ -30,6 +30,7 @@ import { resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
 import { resolveOffice as resolveMd } from './contest-maps/md.ts';
+import { resolveNcBoardPrimary } from './contest-maps/nc.ts';
 import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
@@ -336,6 +337,15 @@ export function resolveResultContest(
     if (resolved) return resolved;
   }
   const officeSlug = officeOf(state, tally, electionDate, sourceUrl, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'NC' &&
+    source?.id === 'nc-enrs' &&
+    source.severalPerDate !== true &&
+    (source.resolver ?? 'filing_map') === 'filing_map'
+  ) {
+    return resolveNcBoardPrimary(tally, contestRow(state, tally, electionDate, sourceUrl), parse);
+  }
   if (
     officeSlug === null &&
     state === 'PA' &&
