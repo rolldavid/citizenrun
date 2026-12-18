@@ -492,7 +492,20 @@ legislature:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
       quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
       citation: 'Conn. Gen. Stat. § 9-423(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 4360000
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf'
+      quote: '2025 43,600'
+      citation: 'Conn. Gen. Stat. §§ 2-8(a), 2-9c, OLR 2025-R-0151, table 1, annual base salary for the term beginning January 8, 2025'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 4660800
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/hr/legislators/salary.asp'
+      quote: 'For the 2027 legislative session, the following annual salary schedule will be in effect: State Representatives and State Senators | $46,608'
+      citation: 'Conn. Gen. Stat. §§ 2-8(a), 2-9c, General Assembly HR annual base salary for the term beginning January 6, 2027'
     schedule: 'ct_legislature'
     track_set: 'ct_state_partisan'
     powers: []
@@ -537,7 +550,20 @@ legislature:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
       quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
       citation: 'Conn. Gen. Stat. § 9-423(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 4360000
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf'
+      quote: '2025 43,600'
+      citation: 'Conn. Gen. Stat. §§ 2-8(a), 2-9c, OLR 2025-R-0151, table 1, annual base salary for the term beginning January 8, 2025'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 4660800
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/hr/legislators/salary.asp'
+      quote: 'For the 2027 legislative session, the following annual salary schedule will be in effect: State Representatives and State Senators | $46,608'
+      citation: 'Conn. Gen. Stat. §§ 2-8(a), 2-9c, General Assembly HR annual base salary for the term beginning January 6, 2027'
     schedule: 'ct_legislature'
     track_set: 'ct_state_partisan'
     powers: []

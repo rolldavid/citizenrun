@@ -28142,3 +28142,22 @@
     ]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ct-cga
+  kind: crawl_host
+  name: Connecticut General Assembly legislative salaries and statutes
+  publisher: Connecticut General Assembly
+  url: https://www.cga.ct.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public legislative records. The salary schedule and annual base rate are cited with links to the original pages.'
+  licence_spdx: null
+  attribution: Connecticut General Assembly
+  robots_checked_on: 2026-12-18
+  ci_status: unknown
+  state: CT
+  notes: 'The legislative research report 2025-R-0151, table 1 and the legislative HR annual salary schedule give the base rates adjusted under Conn. Gen. Stat. §§ 2-8 and 2-9c. The statutes, term dates and both rates were read with the pipeline fetcher on 2026-12-18. The public robots file allows the paths cited. No separate terms page found.'
+  hosts: [www.cga.ct.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+  fetch_class: crawl

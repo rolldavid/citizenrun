@@ -109,6 +109,24 @@ describe('mergeFacts', () => {
     }
   });
 
+  it('drops a cached legislative salary on the day the term changes', () => {
+    const old = proof({ source_url: 'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf' });
+    const rows = rowsWith({
+      offices: [
+        office(SLUG, {
+          pay_annual_cents: 4_360_000,
+          field_meta: { pay_annual_cents: old },
+        }),
+      ],
+    });
+    expect(
+      mergeFacts(rows, [], ORIGINS, new Date('2027-01-05')).rows.offices[0]?.pay_annual_cents,
+    ).toBe(4_360_000);
+    const next = mergeFacts(rows, [], ORIGINS, new Date('2027-01-06')).rows.offices[0];
+    expect(next?.pay_annual_cents).toBeNull();
+    expect(next?.field_meta['pay_annual_cents']).toBeUndefined();
+  });
+
   it("a stage 5 fact fills the office's fee with computed proof", () => {
     const rows = rowsWith({ offices: [office(SLUG)] });
     const out = mergeFacts(rows, [fact('filing_fee_cents', 45_000)], ORIGINS, NOW);

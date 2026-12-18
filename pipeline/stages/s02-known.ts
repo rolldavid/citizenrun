@@ -90,7 +90,6 @@ import type { TemplateOutput } from '../templates/output.ts';
 import type {
   ChamberEntry,
   FederalEntry,
-  PayEntry,
   StaggerGroup,
   TermStartRule,
 } from '../templates/schema.ts';
@@ -299,10 +298,20 @@ function districtLabel(geoid: string): string {
 /** Pay columns from a template pay entry (T-offices); none for a county pay rule or a local value. */
 function payColumns(
   today: string,
-  pay: PayEntry | null,
-  meta: FieldMetaRow | null,
+  out: TemplateOutput,
+  base: string,
+  chamber: ChamberEntry,
 ): { columns: PayColumns; fieldMeta: FieldMetaMap } {
-  if (pay === null || !('kind' in pay) || meta === null || !payInForce(pay.source_url, today)) {
+  const next = chamber.next_pay;
+  const useNext = next !== undefined && payInForce(next.source_url, today);
+  const pay = useNext ? next : chamber.pay;
+  const path = base + (useNext ? '.next_pay' : '.pay');
+  if (pay === null || !('kind' in pay) || !payInForce(pay.source_url, today)) {
+    return { columns: NO_PAY, fieldMeta: {} };
+  }
+  // A later term must have its own grounded quote, even if its predecessor was verified.
+  const meta = citedMeta(out, path, pay);
+  if (next !== undefined && out.grounded[path]?.grounded !== true) {
     return { columns: NO_PAY, fieldMeta: {} };
   }
   const annual =
@@ -1003,12 +1012,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     const partisan = citedValue(template, `${base}.partisan`, entry.partisan);
     const termYears = citedValue(template, `${base}.term_years`, entry.term_years);
     const termLimit = citedValue(template, `${base}.term_limit_terms`, entry.term_limit_terms);
-    const payNode = entry.pay !== null && 'kind' in entry.pay ? entry.pay : null;
-    const pay = payColumns(
-      input.today,
-      entry.pay,
-      payNode === null ? null : citedMeta(template, `${base}.pay`, payNode),
-    );
+    const pay = payColumns(input.today, template, base, entry);
     const fieldMeta: FieldMetaMap = { ...pay.fieldMeta };
     if (partisan.meta !== null) fieldMeta['partisan'] = partisan.meta;
     if (termYears.meta !== null) fieldMeta['term_years'] = termYears.meta;
@@ -1092,12 +1096,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     const partisan = citedValue(template, `${base}.partisan`, house.partisan);
     const termYears = citedValue(template, `${base}.term_years`, house.term_years);
     const termLimit = citedValue(template, `${base}.term_limit_terms`, house.term_limit_terms);
-    const payNode = house.pay !== null && 'kind' in house.pay ? house.pay : null;
-    const pay = payColumns(
-      input.today,
-      house.pay,
-      payNode === null ? null : citedMeta(template, `${base}.pay`, payNode),
-    );
+    const pay = payColumns(input.today, template, base, house);
     const powers = chamberPowers(template, base, house, input.relevanceDefaults);
     for (const { key, item, index, components } of floterials) {
       const countPath = `${base}.floterial_districts.${String(index)}.count`;
