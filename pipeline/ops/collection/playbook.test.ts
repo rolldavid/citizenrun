@@ -223,3 +223,24 @@ describe('office and field evidence', () => {
     }
   });
 });
+
+it('routes only an eligible Ohio county, party and single precinct to the serving member reader', () => {
+  const query = {
+    state: 'OH',
+    type: 'party-precinct-committee',
+    unit: 'party:OH:39023:democratic',
+    office: 'oh-clark-county-democratic-party-county-central-committee-member-precinct-example-a',
+    seats: 1,
+    district: 'tiger:vtd:39023001XYZ',
+    field: 'sourcedRoster',
+  };
+  expect(playbook(query).methods[0]).toBe('state-directory');
+  for (const change of [
+    { seats: 2 },
+    { unit: 'party:OH:39023:republican' },
+    { district: 'tiger:vtd:39045001XYZ' },
+    { field: 'nonPlaceholder' },
+    { office: 'other' },
+  ])
+    expect(playbook({ ...query, ...change }).rule).not.toBe('verify-current-precinct-member');
+});

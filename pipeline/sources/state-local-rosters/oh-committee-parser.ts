@@ -1,0 +1,191 @@
+import { load } from 'cheerio';
+import type { CheerioAPI } from 'cheerio';
+import { holderName, words } from './types.ts';
+
+const category = 'CENTRAL COMMITTEE MEMBERS';
+const hidden = ['__VIEWSTATE', '__VIEWSTATEGENERATOR', '__EVENTVALIDATION'];
+
+function committeeForm($: CheerioAPI, selected: boolean): boolean {
+  const form = $('form');
+  const select = form.find('select[name="cmbDistrictCat"]');
+  const option = select.find('option[value="21"]');
+  return (
+    form.length === 1 &&
+    form.attr('action') === './cnm.aspx' &&
+    form.attr('method')?.toLowerCase() === 'post' &&
+    select.length === 1 &&
+    option.length === 1 &&
+    words(option.text()) === category &&
+    (!selected || (option.is(':selected') && select.find(':selected').length === 1))
+  );
+}
+
+/** Only the public elected-official report, without voter selection or an export job. */
+export function formBody(html: string): string | null {
+  const $ = load(html);
+  if (
+    !committeeForm($, false) ||
+    $('form input[type=radio][name=output][value=rdo_screen]').length !== 1 ||
+    $('form input[type=submit][name=btnsubmit][value="Display Officials"]').length !== 1
+  )
+    return null;
+  const body = new URLSearchParams();
+  for (const name of hidden) {
+    const field = $('form input[type=hidden][name="' + name + '"]');
+    const value = field.attr('value');
+    if (field.length !== 1 || !value) return null;
+    body.set(name, value);
+  }
+  body.set('output', 'rdo_screen');
+  body.set('cmbDistrictCat', '21');
+  body.set('btnsubmit', 'Display Officials');
+  return body.toString();
+}
+
+type CommitteeRow = {
+  party: 'democratic' | 'republican';
+  precinct: string;
+  name: string;
+  termStart: string | null;
+  termEnd: string;
+  appointed: boolean;
+  quote: string;
+};
+
+function valid(day: string): boolean {
+  return (
+    /^20\d\d-\d\d-\d\d$/u.test(day) &&
+    Number.isFinite(Date.parse(day)) &&
+    new Date(day).toISOString().slice(0, 10) === day
+  );
+}
+function date(raw: string): string | null {
+  const [, m, d, y] = /^(\d{1,2})\/(\d{1,2})\/((?:20)?\d\d)$/u.exec(raw) ?? [];
+  if (!m || !d || !y) return null;
+  const day = y.padStart(4, '20') + '-' + m.padStart(2, '0') + '-' + d.padStart(2, '0');
+  return valid(day) ? day : null;
+}
+
+function office(title: string) {
+  const match =
+    /^(DEMOCRAT(?:IC)?|REPUBLICAN) CENTRAL COMMITTEE(?: MEMBER)? - (.+)$/u.exec(title) ??
+    /^(DEMOCRAT(?:IC)?|REPUBLICAN) - (.+) - CENTRAL COMM$/u.exec(title);
+  const precinct = match?.[2];
+  if (
+    !precinct ||
+    !/^[A-Z0-9][A-Z0-9 .'-]{0,69}$/u.test(precinct) ||
+    /\d{5}|\b(?:DEMOCRAT(?:IC)?|REPUBLICAN|COUNTY|WARD|VACANT)\b/u.test(precinct)
+  )
+    return null;
+  const party: CommitteeRow['party'] = match[1] === 'REPUBLICAN' ? 'republican' : 'democratic';
+  return { party, precinct };
+}
+
+export function parseCommittee(html: string, day: string) {
+  const $ = load(html);
+  const cards = $('.officeWrap');
+  const counts = {
+    cards: cards.length,
+    unsupported: 0,
+    vacant: 0,
+    invalid: 0,
+    duplicates: 0,
+    accepted: 0,
+  };
+  const rows: CommitteeRow[] = [];
+  const stamps = [
+    ...words($('body').text()).matchAll(
+      /The Elected Official Information was last updated: (\d\d?\/\d\d?\/\d\d) (?:0?[1-9]|1[0-2]):[0-5]\d:[0-5]\d [AP]M/gu,
+    ),
+  ];
+  const asOf = date(stamps[0]?.[1] ?? '');
+  if (
+    !committeeForm($, true) ||
+    !valid(day) ||
+    stamps.length !== 1 ||
+    !asOf ||
+    asOf > day ||
+    Date.parse(day) - Date.parse(asOf) > 7 * 86_400_000 ||
+    cards.length === 0
+  ) {
+    counts.invalid = cards.length;
+    return { rows, asOf: null, counts };
+  }
+  // Reject all entries for a repeated office, even if one appears vacant or is undated.
+  const seen = new Set<string>();
+  const accepted = new Map<string, CommitteeRow>();
+  for (const card of cards.toArray()) {
+    const heading = $(card).find('.officeHeader h2');
+    const label = heading.find('span');
+    const title = words(label.text());
+    const key = office(title);
+    if (!key) {
+      counts.unsupported++;
+      continue;
+    }
+    const id = key.party + ':' + key.precinct;
+    if (seen.has(id)) {
+      if (accepted.delete(id)) counts.duplicates++;
+      counts.duplicates++;
+      continue;
+    }
+    seen.add(id);
+    const header = words(heading.text());
+    if (/\bVacanc(?:y|ies):\s*[1-9]/iu.test(header)) {
+      counts.vacant++;
+      continue;
+    }
+    const data = $(card).find('.officeData');
+    const fields = data.children();
+    const person = fields.first();
+    if (
+      heading.length !== 1 ||
+      label.length !== 1 ||
+      !header.startsWith(title) ||
+      !/^\((?:2|4) Year Term\) Total Seats:\s*1$/u.test(header.slice(title.length).trim()) ||
+      data.length !== 1 ||
+      fields.length !== 4 ||
+      person.children().length !== 0
+    ) {
+      counts.invalid++;
+      continue;
+    }
+    const line = words(person.text());
+    const member = /^([\p{L} .'’-]+) \(([DR])\)( \*Appointed\*)?$/u.exec(line);
+    const name = member?.[1] ?? '';
+    const dates =
+      /^(Commences: (\d\d?\/\d\d?\/20\d\d) Expires: (\d\d?\/\d\d?\/20\d\d)) Next Election: \d\d?\/\d\d?\/20\d\d$/iu.exec(
+        words(fields.last().text()),
+      );
+    const termStart = date(dates?.[2] ?? '');
+    const termEnd = date(dates?.[3] ?? '');
+    if (
+      !member ||
+      member[2] !== (key.party === 'democratic' ? 'D' : 'R') ||
+      /\b(?:vacant|vacancy|unfilled|unknown|resigned|deceased|appointed|disputed|pending|office|address|phone|email|none)\b/iu.test(
+        name,
+      ) ||
+      holderName(name)?.full !== name ||
+      !dates ||
+      !termStart ||
+      !termEnd ||
+      termStart > asOf ||
+      termEnd <= day ||
+      Date.parse(termEnd) - Date.parse(termStart) > 1462 * 86_400_000
+    ) {
+      counts.invalid++;
+      continue;
+    }
+    accepted.set(id, {
+      ...key,
+      name,
+      termStart,
+      termEnd,
+      appointed: !!member[3],
+      quote: [title, line, dates[1]].join(' … '),
+    });
+  }
+  rows.push(...accepted.values());
+  counts.accepted = rows.length;
+  return { rows, asOf, counts };
+}
