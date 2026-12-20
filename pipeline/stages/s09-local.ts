@@ -55,6 +55,8 @@ import type { RunContext, StageId, StageModule, StageResult } from '../lib/runne
 import { stateByCode } from '../lib/states.ts';
 import { ATTEMPTS_FILE, evidenceDigest, fieldDigest } from '../ops/collection/attempts.ts';
 import type { Attempt } from '../ops/collection/attempts.ts';
+import { CAPACITY_FILE, capacityCheck } from '../ops/collection/roster-capacity.ts';
+import type { CapacityCheck } from '../ops/collection/roster-capacity.ts';
 import { combineJudges, readAocDirectories } from '../sources/aoc-rosters.ts';
 import {
   CoopElectionRowSchema,
@@ -1778,7 +1780,12 @@ export function districtHoldings(links: readonly SdLink[], checkedAt: string): R
 export function rosterPageHoldings(
   rows: readonly HolderRow[],
   refs: ReadonlyMap<string, OfficeRefRow>,
-): { readonly holdings: readonly RosterHolding[]; readonly counts: Record<string, number> } {
+): {
+  readonly holdings: readonly RosterHolding[];
+  readonly capacity: readonly CapacityCheck[];
+  readonly counts: Record<string, number>;
+} {
+  const capacity: CapacityCheck[] = [];
   const counts: Record<string, number> = { roster_page_ambiguous: 0, roster_page_skipped: 0 };
   const byOffice = new Map<string, Map<string, HolderRow>>();
   for (const row of [...rows].sort(
@@ -1804,7 +1811,10 @@ export function rosterPageHoldings(
   }
   const holdings: RosterHolding[] = [];
   for (const [officeKey, names] of byOffice) {
-    if (names.size > (refs.get(officeKey)?.seats ?? 1)) {
+    const ref = refs.get(officeKey);
+    if (!ref) continue;
+    if (names.size > ref.seats) {
+      capacity.push(capacityCheck(ref, names));
       counts['roster_page_ambiguous'] = (counts['roster_page_ambiguous'] ?? 0) + names.size;
       continue;
     }
@@ -1832,7 +1842,7 @@ export function rosterPageHoldings(
       });
     }
   }
-  return { holdings, counts };
+  return { holdings, counts, capacity };
 }
 
 /** A results-derived current holder's name on an office, as a second source (PIPE-confidence). */
@@ -2263,6 +2273,7 @@ type RosterInputs = {
 };
 
 type RosterOutputs = {
+  readonly capacity: readonly CapacityCheck[];
   readonly attempts: readonly Attempt[];
   readonly people: readonly BPerson[];
   readonly aliases: readonly BPersonAlias[];
@@ -3002,6 +3013,7 @@ async function runRosters(
     aliases,
     officeholders: merged.officeholders,
     attempts: [...merged.attempts, ...linkAttempts],
+    capacity: pages.capacity,
     facts,
     listed,
     elections: electionRows,
@@ -3730,6 +3742,7 @@ async function runState(
       await opts.out.writeRows(S09_LOCAL_FILES.listedHolders, [...rosters.listed]),
       await opts.out.writeRows(S09_LOCAL_FILES.coopElections, [...rosters.elections]),
       await opts.out.writeRows(ATTEMPTS_FILE, [...rosters.attempts]),
+      await opts.out.writeRows(CAPACITY_FILE, [...rosters.capacity]),
     );
     ctx.log.info('local.rosters', { state, ...rosters.counts, people: used.size });
   }
