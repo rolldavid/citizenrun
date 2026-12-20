@@ -1,0 +1,17 @@
+{
+  "url": "https://sos.wyo.gov/Elections/Docs/2026/2026_WY_General_Election_Candidates.csv",
+  "fetchedAt": "2026-12-14T08:10:39.375Z",
+  "sha256": "31e194f257835551b75cbbc0313766e89f9306b00e70c09266dd1447ebab0fca",
+  "contentType": "text/csv",
+  "originalSha256": "2f5727287045d2596097ddbfc84e98984f18c518009ca61e4ef194807b6080a2",
+  "transformations": [
+    "kept the header line and data rows 1, 2, 3, 5, 6, 7, 10, 13, 14, 15, 17, 21, 39, 84, 131, 133, 134, 135, 147, 149 of 151, in file order",
+    "column Mailing Address overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Mailing City State & Zip overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Campaign Telephone overwritten with 555-0100 in every kept row",
+    "column Email Address overwritten with fixture@example.test in every kept row",
+    "column Web Address overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "Replaced candidate name parts and ballot names with synthetic fixture values.",
+    "Normalized CSV line endings to LF."
+  ]
+}
