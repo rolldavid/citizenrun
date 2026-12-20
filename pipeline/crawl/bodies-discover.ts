@@ -884,10 +884,15 @@ async function readTerms(
   decision: 'allow' | 'refuse' | undefined,
   budget: Budget,
   follow: (url: string) => boolean,
+  sameHostOnly: boolean,
 ): Promise<TermsRead> {
   const link = findTermsLink(home.html, home.url);
   const found = link === null ? null : safeHttpsUrl(link);
   const noTerms = { url: null, read_on: ctx.today, decision: 'no_terms_found' as const };
+  // A newly discovered school site must not lead back to another source,
+  // even through a direct off-site terms link before the redirect checks.
+  if (sameHostOnly && link !== null && (!found || !follow(found)))
+    return { kind: 'refused', result: 'terms_held' };
   if (decision === 'allow') {
     return {
       kind: 'read',
@@ -1150,12 +1155,14 @@ export async function discoverUnit(
     }
     const bounds: SiteBounds = {
       hosts: new Set([finalHost, host]),
-      domains: new Set([registrableDomain(finalHost), registrableDomain(host)]),
+      domains: new Set(
+        fromDirectory ? [] : [registrableDomain(finalHost), registrableDomain(host)],
+      ),
     };
     const follow = (url: string): boolean =>
       inBounds(url, bounds) && crawlable(url) && forbiddenPlatformOf(hostOf(url)) === null;
     const home = { url: finalUrl, html: answer.html };
-    const terms = await readTerms(ctx, state, home, decision, budget, follow);
+    const terms = await readTerms(ctx, state, home, decision, budget, follow, fromDirectory);
     if (terms.kind === 'refused') {
       note(candidate, terms.result);
       continue;
@@ -1271,8 +1278,47 @@ function ageDays(today: string, day: string): number {
 }
 
 /**
+ * A recent failure at another address is not an attempt at a newly
+ * identified district site. Never refresh that prior address here. Keep
+ * refused/held sites, challenges, ambiguous histories and domain aliases
+ * on the normal cycle. A saturated try log cannot establish a first visit.
+ */
+function newSchoolSite(unit: BodyUnit, before: BodyUnitRow): BodyUnit | null {
+  const site = unit.school;
+  if (
+    !site ||
+    unit.kind !== 'school_district' ||
+    before.kind !== unit.kind ||
+    !unit.officeTypeIds.includes('school-board') ||
+    before.outcome !== 'no_site' ||
+    !before.tried.length ||
+    before.tried.length >= TRIES_MAX
+  )
+    return null;
+  const candidate = unit.candidates.find((c) => c.found_via === 'nces' && c.url === site.url);
+  if (!candidate) return null;
+  for (const attempt of before.tried) {
+    if (
+      attempt.found_via === 'nces' ||
+      !['not_unit', 'not_html', 'unreachable'].includes(attempt.result)
+    )
+      return null;
+    const host = schoolHost(attempt.url);
+    if (
+      registrableDomain(host) === registrableDomain(site.host) ||
+      host.endsWith('.' + site.host) ||
+      site.host.endsWith('.' + host)
+    )
+      return null;
+  }
+  // Neither a previous candidate nor its ancillary pages can be revisited.
+  return { ...unit, candidates: [{ url: site.url, found_via: 'nces' }], legistarPages: [] };
+}
+
+/**
  * The state's bodies and unit rows. A unit with a verified entry is not read. A unit read within
- * `refreshDays` with a lasting outcome keeps its previous rows; the others are read, those never
+ * `refreshDays` with a lasting outcome keeps its previous rows except that a missing school
+ * site can gain a single first visit to a distinct CCD host. The others are read, those never
  * read first. Each tier alternates evidence gaps with population order. Deferred units and units
  * left unread by the time budget keep their previous rows when available.
  */
@@ -1310,6 +1356,20 @@ export async function discoverBodies(
     });
   };
   const due: BodyUnit[] = [];
+  const supplement = new Map<string, BodyUnitRow>();
+  // A district site may have been tried for a different unit, especially
+  // on a shared county site. Never schedule that host as a new visit.
+  const recentHosts = new Set<string>();
+  for (const row of opts.previous.units) {
+    if (row.read_on !== null && ageDays(ctx.today, row.read_on) > opts.refreshDays) continue;
+    for (const attempt of row.tried) recentHosts.add(schoolHost(attempt.url));
+  }
+  for (const body of opts.previous.bodies) {
+    if (ageDays(ctx.today, body.read_on) > opts.refreshDays) continue;
+    recentHosts.add(schoolHost(body.site));
+    if (body.terms.url) recentHosts.add(schoolHost(body.terms.url));
+    for (const page of body.pages) recentHosts.add(schoolHost(page.url));
+  }
   for (const unit of units) {
     if (opts.registers.verifiedUnits.has(unit.key)) {
       results.set(unit.key, {
@@ -1337,7 +1397,18 @@ export async function discoverBodies(
       !(before.outcome === 'no_site' && before.tried.length === 0 && unit.candidates.length > 0) &&
       ageDays(ctx.today, before.read_on) <= opts.refreshDays;
     if (lasting) {
-      keep(unit, 'not_reached');
+      const firstSite =
+        unit.school &&
+        !recentHosts.has(unit.school.host) &&
+        !previousBody.has(unit.key) &&
+        before.read_on !== null &&
+        before.read_on <= ctx.today
+          ? newSchoolSite(unit, before)
+          : null;
+      if (firstSite) {
+        supplement.set(unit.key, before);
+        due.push(firstSite);
+      } else keep(unit, 'not_reached');
     } else {
       due.push(unit);
     }
@@ -1361,6 +1432,7 @@ export async function discoverBodies(
       });
   let read = 0;
   let priorityRead = 0;
+  let schoolSitesRead = 0;
   await pool(scheduled, opts.unitsInFlight, async (unit) => {
     if (stopAt !== null && opts.clock() >= stopAt) {
       keep(unit, 'not_reached');
@@ -1369,13 +1441,32 @@ export async function discoverBodies(
     read += 1;
     if (ranks.has(unit.key)) priorityRead++;
     const result = await discoverUnit(ctx, state, unit, opts.registers);
-    if (result.unit.outcome === 'deferred' && previousUnit.has(unit.key)) {
+    const earlier = supplement.get(unit.key);
+    // A rate deferral before a visit retains the prior result. If the new
+    // home page answered but its terms did not, retain no_site and record
+    // terms_unread, so the already requested site cannot re-enter as new.
+    const termsUnread = earlier && result.unit.tried.some((t) => t.result === 'terms_unread');
+    if (result.unit.outcome === 'deferred' && previousUnit.has(unit.key) && !termsUnread) {
       keep(unit, 'deferred');
       return;
     }
-    results.set(unit.key, result);
+    if (earlier) {
+      schoolSitesRead++;
+      // read_on is the day the unit was last checked. The older attempts
+      // remain in the history so even a negative result is not re-requested.
+      results.set(unit.key, {
+        ...result,
+        unit: {
+          ...result.unit,
+          outcome: termsUnread ? earlier.outcome : result.unit.outcome,
+          tried: [...earlier.tried, ...result.unit.tried],
+        },
+      });
+    } else results.set(unit.key, result);
   });
   ctx.log.info('bodies.priority', {
+    new_school_sites_due: supplement.size,
+    new_school_sites_checked: schoolSitesRead,
     state,
     requested: ranks.size,
     due: due.filter((unit) => ranks.has(unit.key)).length,

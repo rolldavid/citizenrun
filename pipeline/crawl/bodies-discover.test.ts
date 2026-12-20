@@ -449,6 +449,120 @@ describe('NCES district sites', () => {
       expect(plan({ ...fields, website: null }).candidates).toEqual([]);
   });
 
+  const recent: BodyUnitRow = {
+    unit_key: school.source_key,
+    kind: 'school_district',
+    outcome: 'no_site',
+    platform: null,
+    tried: [{ found_via: 'census_listing', url: PARKED, result: 'unreachable' }],
+    read_on: '2026-12-01',
+  };
+  async function supplement(
+    before: BodyUnitRow,
+    answers: Record<string, FakeAnswer> = {},
+    options: {
+      budget?: number;
+      registers?: BodiesRegisters;
+      unit?: BodyUnit;
+      other?: BodyUnitRow;
+    } = {},
+  ) {
+    const { ctx, urls } = harness(answers, NOW);
+    const result = await discoverBodies(ctx, 'ZZ', [options.unit ?? plan({ website: PARKED })], {
+      registers: options.registers ?? REGISTERS,
+      previous: { bodies: [], units: options.other ? [before, options.other] : [before] },
+      unitsInFlight: 1,
+      refreshDays: 30,
+      budgetMinutes: options.budget ?? null,
+      clock: () => 0,
+    });
+    const row = BodyUnitRowSchema.parse(result.units[0]);
+    return { row, requests: urls(), result };
+  }
+  it('tries only the new verified address during the refresh window and preserves the original history', async () => {
+    const { row, requests, result } = await supplement(recent, SCHOOL_SITE);
+    expect(requests.length).toBeGreaterThan(1);
+    expect(requests.every((url) => url.startsWith(S + '/'))).toBe(true);
+    expect(row.tried).toEqual([
+      ...recent.tried,
+      { url: S + '/', found_via: 'nces', result: 'kept' },
+    ]);
+    expect(result.bodies[0]?.found_via).toBe('nces');
+    expect(row.read_on).toBe(TODAY);
+    const failed = await supplement(recent);
+    expect(failed.requests).toEqual([S + '/']);
+    expect(failed.row.outcome).toBe('no_site');
+    expect(failed.row.tried).toEqual([
+      ...recent.tried,
+      { url: S + '/', found_via: 'nces', result: 'unreachable' },
+    ]);
+    expect((await supplement(failed.row, SCHOOL_SITE)).requests).toEqual([]);
+  });
+  it('does not advance a refusal, another host alias, a previous directory try, or an ambiguous history', async () => {
+    const prior = recent.tried[0];
+    if (!prior) throw new Error('missing fixture');
+    const other: BodyUnitRow = {
+      ...recent,
+      unit_key: 'census:000107',
+      tried: [{ ...prior, url: S + '/another-site' }],
+    };
+    expect((await supplement(recent, SCHOOL_SITE, { other })).requests).toEqual([]);
+    for (const tried of [
+      ...(
+        [
+          'blocked',
+          'challenged',
+          'terms_refused',
+          'terms_unread',
+          'excluded',
+          'forbidden_platform',
+          'kept',
+        ] as const
+      ).map((result) => [{ ...prior, result }]),
+      [{ ...prior, url: S + '/directory' }],
+      [{ ...prior, url: 'https://fixtureschools.example.org/old' }],
+      [{ ...prior, url: 'https://old.fixtureschools.example.org/' }],
+      [{ ...prior, found_via: 'nces' as const }],
+      Array.from({ length: 10 }, () => prior),
+    ]) {
+      expect((await supplement({ ...recent, tried }, SCHOOL_SITE)).requests).toEqual([]);
+    }
+    for (const outcome of ['terms_held', 'no_body_pages', 'forbidden_platform'] as const)
+      expect((await supplement({ ...recent, outcome }, SCHOOL_SITE)).requests).toEqual([]);
+    const unproven = only(
+      unitsOf([{ ...school, website: PARKED }], {
+        extra: new Map([[school.source_key, [{ url: S + '/', found_via: 'nces' }]]]),
+      }),
+    );
+    expect((await supplement(recent, SCHOOL_SITE, { unit: unproven })).requests).toEqual([]);
+    expect((await supplement({ ...recent, read_on: '2026-12-30' }, SCHOOL_SITE)).requests).toEqual(
+      [],
+    );
+    const verified = { ...REGISTERS, verifiedUnits: new Set([recent.unit_key]) };
+    expect((await supplement(recent, SCHOOL_SITE, { registers: verified })).requests).toEqual([]);
+    expect((await supplement(recent, SCHOOL_SITE, { budget: 0 })).row).toEqual(recent);
+  });
+  it('rejects off-site terms, respects the live budget and uses the regular order when stale', async () => {
+    const offSite = await supplement(recent, {
+      [S + '/']: page(
+        agency.name,
+        '<a href="https://legal.fixtureschools.example.org/terms">Terms of use</a>',
+      ),
+    });
+    expect(offSite.requests).toEqual([S + '/']);
+    expect(offSite.row.outcome).toBe('terms_held');
+    const deferred = await supplement(recent, {
+      [S + '/']: { kind: 'disallowed', reason: 'host_cap' },
+    });
+    expect(deferred.row).toEqual(recent);
+    const unread = await supplement(recent, { [S + '/']: saved('school-home') });
+    expect(unread.row.tried.at(-1)?.result).toBe('terms_unread');
+    expect((await supplement(unread.row, SCHOOL_SITE)).requests).toEqual([]);
+    const stale = await supplement({ ...recent, read_on: '2026-10-01' }, SCHOOL_SITE);
+    expect(stale.requests.slice(0, 2)).toEqual([PARKED, S + '/']);
+    expect(stale.row.tried).toHaveLength(2);
+  });
+
   it('rejects shared hosts, multi-tenant URLs, sign-in addresses and unsafe input', () => {
     const other = {
       ...agency,
