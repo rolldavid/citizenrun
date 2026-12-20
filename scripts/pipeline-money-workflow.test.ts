@@ -286,6 +286,7 @@ describe('pipeline-money workflow', () => {
     expect(workflow().concurrency).toEqual({
       group: 'pipeline-money',
       'cancel-in-progress': false,
+      queue: 'max',
     });
     const environments = Object.fromEntries(
       Object.entries(jobs()).map(([id, value]) => [id, value.environment]),
