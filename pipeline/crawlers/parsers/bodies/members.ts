@@ -20,7 +20,7 @@ import { notAfter, termFromText, writtenDate, WRITTEN_DATE } from './terms.ts';
 import type { WrittenTerm } from './terms.ts';
 
 /** The page families a member list is read from, in the order they are tried. */
-export const MEMBER_FAMILIES = [
+const GENERIC_FAMILIES = [
   'finalsite',
   'hcard',
   'civicplus_directory',
@@ -29,6 +29,7 @@ export const MEMBER_FAMILIES = [
   'council_roster',
   'streamline',
 ] as const;
+export const MEMBER_FAMILIES = [...GENERIC_FAMILIES, 'school_board'] as const;
 export type MemberFamily = (typeof MEMBER_FAMILIES)[number];
 
 /** What a member's title makes them: a seat on the body, the mayor, or the county executive. */
@@ -1013,7 +1014,7 @@ function districtMembers($: CheerioAPI, board: DistrictBoard): Found[] {
 
 function foundBy(
   $: CheerioAPI,
-  family: MemberFamily,
+  family: (typeof GENERIC_FAMILIES)[number],
   pageUrl: string,
   keys: TextKeys,
   board?: DistrictBoard,
@@ -1050,7 +1051,7 @@ export function readMembers(
   const $ = load(html, { sourceCodeLocationInfo: keys.tight.includes('council') });
   $('script, style, noscript, template').remove();
   const skippedAll = emptySkips();
-  for (const family of MEMBER_FAMILIES) {
+  for (const family of GENERIC_FAMILIES) {
     const skipped = emptySkips();
     const members: BodyMember[] = [];
     const seen = new Set<string>();

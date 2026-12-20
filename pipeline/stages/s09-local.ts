@@ -349,6 +349,7 @@ import {
   placeMember,
   readBodyPages,
 } from './local/bodies.ts';
+import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
 import type { BodyMemberRow, BodyOffice, StoredBodyPage } from './local/bodies.ts';
 import {
   LOCAL_HOLDER_COUNTS,
@@ -2582,6 +2583,10 @@ async function runRosters(
     if (refBySlug.has(ref.slug)) duplicateKeys.add(ref.slug);
     else refBySlug.set(ref.slug, ref);
   }
+  const schoolUnits = new Map<string, BJurisdiction | undefined>();
+  for (const u of units)
+    if (u.kind === 'school_district')
+      schoolUnits.set(u.source_key, schoolUnits.has(u.source_key) ? undefined : u);
   const bodyOffices: BodyOffice[] = [...refBySlug.values()].map((ref) => {
     const row = titles.get(ref.slug);
     const title = row?.title ?? null;
@@ -2590,6 +2595,10 @@ async function runRosters(
       : undefined;
     return {
       ...(districtBoard ? { districtBoard } : {}),
+      ...(!duplicateKeys.has(ref.slug) &&
+      schoolBoardOffice(state, ref, row, schoolUnits.get(ref.jurisdiction_key))
+        ? { schoolBoard: true as const }
+        : {}),
       slug: ref.slug,
       jurisdictionKey: ref.jurisdiction_key,
       officeTypeId: ref.office_type_id,
@@ -3087,6 +3096,7 @@ async function runRosters(
   }
 
   // The governing bodies' own pages (stored by the daily crawl; no request here).
+  const schoolMembers: BodyMemberRow[] = [];
   const bodies = await deps.bodies(ctx, state);
   if (bodies.bodies.length > 0) {
     const read = bodyFacts({
@@ -3098,7 +3108,14 @@ async function runRosters(
     add('body_', read.counts);
     appendAll(facts, read.facts);
     for (const fact of read.facts) observeLink(linkAttempts, fact, 'body-page');
-    appendAll(holdings, bodyMemberHoldings(read.members));
+    appendAll(
+      schoolMembers,
+      read.members.filter((m) => m.family === 'school_board'),
+    );
+    appendAll(
+      holdings,
+      bodyMemberHoldings(read.members.filter((m) => m.family !== 'school_board')),
+    );
     for (const member of read.listed) {
       listed.push({
         source: 'body_page',
@@ -3152,6 +3169,18 @@ async function runRosters(
       counts['il_comptroller_unconfirmed'] = payload.leads.filter((l) => !l.evidence).length;
       record('il-comptroller-local-officers', register.read, IL_UNITS);
     }
+  }
+
+  if (schoolMembers.length) {
+    const supplemental = unoccupiedSchoolBoards(
+      schoolMembers,
+      seats,
+      officeholders,
+      input.vacancies,
+      holdings,
+    );
+    counts['body_school_board_supplemental'] = supplemental.length;
+    appendAll(holdings, bodyMemberHoldings(supplemental));
   }
 
   // Results-derived holders, as second sources only.
