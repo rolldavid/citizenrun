@@ -1,9 +1,19 @@
 import { ISSUE_IDS, isIssueId } from '@citizenrun/shared';
 import type { RecordVoteRowPage } from '@citizenrun/shared';
-import { useListPersonRecordVotesInfinite } from '@citizenrun/shared/api';
-import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
+import {
+  getListPersonRecordVotesInfiniteQueryKey,
+  listPersonRecordVotes,
+  useListPersonRecordVotesInfinite,
+} from '@citizenrun/shared/api';
+import type { ReportTarget } from '@citizenrun/shared/api';
+import type { InfiniteData, QueryKey, UseInfiniteQueryResult } from '@tanstack/react-query';
 
 import { RECORD_VOTES_PAGE_SIZE } from '../view-models/constants';
+
+import { useRecordSharing } from './hold-query';
+import { holdRecordVotes } from './vote-holds';
+
+type VotePages = InfiniteData<RecordVoteRowPage, string | undefined>;
 
 /** undefined, never null, at the end: TanStack reads only undefined as "no next page". */
 function nextCursorOf(page: { nextCursor: string | null }): string | undefined {
@@ -21,21 +31,53 @@ export function usePersonRecordVotesPages(input: {
   bodyKey: string | null;
   group: 'votes' | 'larger';
   enabled: boolean;
-}): UseInfiniteQueryResult<InfiniteData<RecordVoteRowPage, string | undefined>> {
+}): UseInfiniteQueryResult<VotePages> & { queryKey: QueryKey } {
   const { personId, issueId, bodyKey, group } = input;
   const topic = isIssueId(issueId) ? issueId : null;
   const params =
     bodyKey === null
       ? { group, limit: RECORD_VOTES_PAGE_SIZE }
       : { bodyKey, group, limit: RECORD_VOTES_PAGE_SIZE };
-  return useListPersonRecordVotesInfinite<
-    InfiniteData<RecordVoteRowPage, string | undefined>,
-    Error
-  >(personId ?? '', topic ?? ISSUE_IDS[0], params, {
-    query: {
-      enabled: input.enabled && personId !== null && topic !== null,
-      initialPageParam: undefined,
-      getNextPageParam: nextCursorOf,
+  const queryKey = getListPersonRecordVotesInfiniteQueryKey(
+    personId ?? '',
+    topic ?? ISSUE_IDS[0],
+    params,
+  );
+  return useListPersonRecordVotesInfinite<VotePages, Error>(
+    personId ?? '',
+    topic ?? ISSUE_IDS[0],
+    params,
+    {
+      query: {
+        structuralSharing: useRecordSharing(queryKey),
+        enabled: input.enabled && personId !== null && topic !== null,
+        initialPageParam: undefined,
+        getNextPageParam: nextCursorOf,
+        queryFn: async ({ client, signal, pageParam }) => {
+          const page = await listPersonRecordVotes(
+            personId ?? '',
+            topic ?? ISSUE_IDS[0],
+            pageParam === undefined ? params : { ...params, cursor: pageParam },
+            { signal },
+          );
+          if (!signal.aborted && personId !== null) {
+            const targets: ReportTarget[] = [];
+            for (const row of page.items) {
+              if (!row.underReview) continue;
+              // Only a held member vote loses its option. A held measure loses
+              // its label target, so identify it by the measure key on the row.
+              if (row.option === null) {
+                const vote = row.reportTargets.find((item) => item.targetType === 'member_vote');
+                if (vote) targets.push(vote);
+              } else {
+                targets.push({ targetType: 'measure_label', targetKey: row.measure.key });
+              }
+            }
+            holdRecordVotes(client, personId, targets, 'read');
+          }
+          return page;
+        },
+      },
     },
-  });
+  );
 }

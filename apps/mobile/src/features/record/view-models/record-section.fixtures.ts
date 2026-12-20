@@ -88,7 +88,7 @@ function ready(
   answer: PersonRecord,
   over: Partial<RecordSectionData> & { person?: FixturePerson } = {},
   state: { stale?: boolean } = {},
-): SectionState<RecordSectionData> {
+): Extract<SectionState<RecordSectionData>, { status: 'ready' }> {
   return {
     status: 'ready',
     data: data(answer, over),
@@ -595,3 +595,68 @@ export const recordReportClaim: RecordSectionModel = ready(DIRECTED, { report: r
 export const recordError: RecordSectionModel = { status: 'error', code: 'internal', onRetry: noop };
 
 export const recordStale: RecordSectionModel = ready(DIRECTED, {}, { stale: true });
+
+export const recordDocumentsOnly = ready(
+  record({
+    person: LEE,
+    coverage: 'documents_only',
+    coverageLine: line('record.documents_only'),
+    minutesUrl: 'https://fixturecounty.example.org/meetings/minutes',
+    footers: [],
+  }),
+  { person: LEE },
+);
+
+export const recordNoRecordedVotes = ready(
+  record({
+    person: LEE,
+    coverage: 'no_recorded_votes',
+    coverageLine: line('record.no_recorded_votes'),
+    footers: [],
+  }),
+  { person: LEE },
+);
+
+const HOUSE_YEARS = { from: 2019, to: 2022 };
+const PRIOR_BODY = body({
+  body: HOUSE,
+  relation: 'prior_office',
+  years: HOUSE_YEARS,
+  composition: [
+    line('record.composition', {
+      count: 31,
+      body: HOUSE.name,
+      sinceYear: HOUSE_YEARS.from,
+      a: 12,
+      b: 14,
+      c: 5,
+    }),
+  ],
+});
+const PRIOR_FAMILY = family({
+  kind: 'prior_office_votes',
+  bodyKey: HOUSE.key,
+  familyId: TOPIC_A.familyId,
+  years: HOUSE_YEARS,
+  advances: { for: 4, of: 5 },
+  kSide: 4,
+  mCounted: 5,
+  lines: [
+    line('record.prior_office', {
+      office: 'Fixture House member',
+      fromYear: HOUSE_YEARS.from,
+      toYear: HOUSE_YEARS.to,
+      x: 4,
+      count: 5,
+      phrase: TOPIC_A.effect,
+    }),
+  ],
+});
+export const recordPriorOffice = ready({
+  ...DIRECTED,
+  bodies: [...DIRECTED.bodies, PRIOR_BODY],
+  topics: [
+    { ...TOPIC_A_VOTES, listedCount: 14, families: [...TOPIC_A_VOTES.families, PRIOR_FAMILY] },
+    TOPIC_B_THIN,
+  ],
+});

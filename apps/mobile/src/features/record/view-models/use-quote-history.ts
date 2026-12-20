@@ -30,8 +30,11 @@ function pagedStatus(q: {
 export function useQuoteHistory(
   personId: string | null,
   enabled: boolean,
+  route: string | null = personId,
 ): { history: RecordSectionData['quoteHistory']; refetch: () => void } {
-  const [issueId, setIssueId] = useState<string | null>(null);
+  const [opened, setOpened] = useState<{ route: string | null; issueId: string } | null>(null);
+  const issueId = opened?.route === route ? opened.issueId : null;
+  if (opened !== null && opened.route !== route) setOpened(null);
   const pages = usePersonQuotesPages({ personId, issueId, enabled: enabled && issueId !== null });
   const { data, isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage } =
     pages;
@@ -48,11 +51,14 @@ export function useQuoteHistory(
     if (hasPage) void fetchNextPage();
     else void refetch();
   }, [hasPage, fetchNextPage, refetch]);
-  const onOpen = useCallback((next: string) => {
-    setIssueId(next);
-  }, []);
+  const onOpen = useCallback(
+    (next: string) => {
+      setOpened({ route, issueId: next });
+    },
+    [route],
+  );
   const onClose = useCallback(() => {
-    setIssueId(null);
+    setOpened(null);
   }, []);
   const refetchOpen = useCallback(() => {
     if (open) void refetch();

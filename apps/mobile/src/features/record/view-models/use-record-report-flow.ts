@@ -1,19 +1,28 @@
 import type { ErrorCode } from '@citizenrun/shared';
 import type { RecordReportReason } from '@citizenrun/shared/api';
 import { reasonsFor } from '@citizenrun/shared/record';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useSessionPresence } from '@/lib/session-state';
 
 import { useCreateRecordReportMutation } from '../data/create-record-report';
+import { holdRecordQuote } from '../data/quotes';
+import { holdRecordVotes } from '../data/vote-holds';
 
 import { checkSource, noteForRequest, toReportInput } from './record-report-flow.build';
 import type { RecordReportFlow, ReportSheetTarget } from './shared.types';
 import { supportHref } from './support-href';
 
+type ReportOrigin = {
+  personId?: string | null;
+  onHeld?: (target: ReportSheetTarget, samePerson: boolean) => void;
+};
+
 /** The flow's whole state. The draft (reason, link, note) is the sheet's own and never enters it. */
 type FlowState = {
   target: ReportSheetTarget | null;
+  origin?: ReportOrigin;
   status: RecordReportFlow['status'];
   errorCode: ErrorCode | null;
   result: RecordReportFlow['result'];
@@ -24,52 +33,61 @@ const NO_REASONS: readonly RecordReportReason[] = [];
 
 /**
  * "Report a problem" on any item (E-REC-05). The host passes `refetch`, which refetches its own
- * queries; it is called once after a report that placed a hold, so the item reads Under review.
+ * queries after a hold if the same person is still on screen. The original owner's
+ * `onHeld` runs even if the reader has moved on.
  * The cited link is never opened or fetched, and nothing here is logged.
  */
-export function useRecordReportFlow(input: { refetch: () => void }): RecordReportFlow {
+export function useRecordReportFlow(
+  input: ReportOrigin & { refetch: () => void },
+): RecordReportFlow {
+  const { refetch, ...origin } = input;
+  const client = useQueryClient();
   const signedIn = useSessionPresence() === 'present';
   const send = useCreateRecordReportMutation();
   const [state, setState] = useState<FlowState>(CLOSED);
 
-  // A session that ends (a 401, or a logout elsewhere) closes the sheet; every control is then a
-  // link. Adjusted while rendering, the way React keeps state in step with a changed value.
-  const [seenSignedIn, setSeenSignedIn] = useState(signedIn);
-  if (seenSignedIn !== signedIn) {
-    setSeenSignedIn(signedIn);
-    if (!signedIn) {
-      setState(CLOSED);
-    }
+  // A draft belongs to the person whose item opened it. Close it before rendering
+  // another person's cached section, or when the session ends.
+  const { personId } = origin;
+  if (state.target !== null && (!signedIn || state.origin?.personId !== personId)) {
+    setState(CLOSED);
   }
 
-  // Read at call time, so the callbacks stay one function across renders.
-  const latest = useRef({ state, signedIn, refetch: input.refetch });
+  const latest = useRef({ state, signedIn, origin, refetch });
   useEffect(() => {
-    latest.current = { state, signedIn, refetch: input.refetch };
+    latest.current = { state, signedIn, origin, refetch };
   });
-  // One report in flight at a time.
-  const sending = useRef(false);
+  // One report in flight per person, even when the sheet is closed and reopened.
+  const sending = useRef(new Set<ReportOrigin['personId']>());
 
   const close = useCallback(() => {
-    setState((current) => (current === CLOSED ? current : CLOSED));
-  }, []);
+    setState((current) => (current.origin?.personId === personId ? CLOSED : current));
+  }, [personId]);
 
-  const onOpen = useCallback((target: ReportSheetTarget) => {
-    if (!latest.current.signedIn) {
-      return;
-    }
-    setState({ target, status: 'idle', errorCode: null, result: null });
-  }, []);
+  const onOpen = useCallback(
+    (target: ReportSheetTarget) => {
+      const current = latest.current;
+      if (!current.signedIn || current.origin.personId !== personId) return;
+      setState({ ...CLOSED, target, origin: current.origin });
+    },
+    [personId],
+  );
 
   const onSubmit = useCallback(
     (form: { reason: RecordReportReason; sourceUrl: string; note: string | null }) => {
-      const { target, status } = latest.current.state;
-      if (target === null || status === 'sending' || sending.current) {
+      const draft = latest.current.state;
+      const { target, origin: owner } = draft;
+      if (
+        target === null ||
+        owner?.personId !== personId ||
+        draft.status === 'sending' ||
+        sending.current.has(personId)
+      ) {
         return;
       }
       const sourceUrl = form.sourceUrl.trim();
       if (checkSource(sourceUrl) !== null) {
-        setState({ target, status: 'error', errorCode: 'link_invalid', result: null });
+        setState({ ...draft, status: 'error', errorCode: 'link_invalid', result: null });
         return;
       }
       const body = toReportInput(target, {
@@ -77,31 +95,39 @@ export function useRecordReportFlow(input: { refetch: () => void }): RecordRepor
         sourceUrl,
         note: form.note === null ? null : noteForRequest(form.note),
       });
-      sending.current = true;
-      setState({ target, status: 'sending', errorCode: null, result: null });
+      sending.current.add(personId);
+      const pending: FlowState = { ...draft, status: 'sending', errorCode: null, result: null };
+      setState(pending);
       void send(body).then((answer) => {
-        sending.current = false;
+        sending.current.delete(personId);
         if (answer.ok && answer.created.held) {
-          latest.current.refetch();
+          // The submitted item still belongs to its original page if the reader moved on.
+          const samePerson = latest.current.origin.personId === personId;
+          owner?.onHeld?.(target, samePerson);
+          if (samePerson) latest.current.refetch();
+          // Include the reads just started by this report as well as earlier snapshots.
+          if (target.targetType === 'person_quote' && personId) {
+            holdRecordQuote(client, personId, target.targetKey);
+          } else if (target.targetType === 'measure_label' || target.targetType === 'member_vote') {
+            holdRecordVotes(client, personId, [target], 'report');
+          }
         }
         const next: FlowState = answer.ok
           ? {
-              target,
+              ...pending,
               status: 'sent',
               errorCode: null,
               result: { held: answer.created.held, dueAt: answer.created.dueAt },
             }
           : answer.code === 'unauthenticated'
             ? // The client's 401 path has already run; the sheet shows nothing of its own.
-              { target, status: 'idle', errorCode: null, result: null }
-            : { target, status: 'error', errorCode: answer.code, result: null };
+              { ...pending, status: 'idle' }
+            : { ...pending, status: 'error', errorCode: answer.code };
         // A sheet closed or opened again while the report was in flight keeps its own state.
-        setState((current) =>
-          current.target === target && current.status === 'sending' ? next : current,
-        );
+        setState((current) => (current === pending ? next : current));
       });
     },
-    [send],
+    [send, personId, client],
   );
 
   const target = state.target;

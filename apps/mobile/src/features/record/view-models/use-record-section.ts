@@ -58,6 +58,7 @@ export function useRecordSection(input: {
   // After a report that placed a hold: the record and the open quote history, read again.
   const refetchHistory = quotes.refetch;
   const report = useRecordReportFlow({
+    personId,
     refetch: () => {
       refetchRecord();
       refetchHistory();

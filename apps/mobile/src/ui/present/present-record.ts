@@ -151,6 +151,15 @@ export function presentVoteRow(
   const roll = presentRollCall(row, t);
   let { dropped } = roll;
 
+  if (row.localLine !== null) {
+    const marker = presentLine(row.localLine, t);
+    if (marker === null) {
+      dropped += 1;
+    } else {
+      roll.markers.push(marker);
+    }
+  }
+
   let effect: string | null = null;
   if (row.label !== null && row.label.effect !== null) {
     effect = presentLine(row.label.effect, t);
@@ -451,6 +460,7 @@ export const RECORD_SECTION_TEST_IDS = {
   section: 'record.section',
   method: 'record.method-link',
   coverage: 'record.coverage',
+  coverageLink: 'record.coverage-link',
   asOf: 'record.as-of',
   summary: 'record.summary',
   composition: 'record.composition',
@@ -468,8 +478,7 @@ const SUMMARY_MORE = 'record.summary_more';
 export type RecordTopicBind = {
   /** The topic's place in the section, from 0. */
   index: number;
-  /** A body's key to its name, when more than one body is shown; null with one body. */
-  bodyNames: ReadonlyMap<string, string> | null;
+  bodies: { names: ReadonlyMap<string, string>; several: boolean };
   report: (target: ReportTarget | null, subject: string) => ReportControl;
   onOpenHistory: (issueId: string) => void;
   onOpenLink: (url: string) => void;
@@ -480,6 +489,26 @@ export type RecordTopicBind = {
   fundingHref: (input: { cycle: number; committees: readonly string[] }) => string;
   topicListHref: (issueId: string) => string;
 };
+
+/** The section and the votes page name the same bodies, independent of the selected list. */
+export function recordBodyNames(
+  bodies: readonly { bodyKey: string; name: string }[],
+): RecordTopicBind['bodies'] {
+  return {
+    names: new Map(bodies.map((body) => [body.bodyKey, body.name])),
+    several: bodies.length > 1,
+  };
+}
+
+/** An earlier office is identified even when it is the only one with recorded votes. */
+export function familyBodyName(
+  claim: FamilyClaim,
+  bodies: RecordTopicBind['bodies'],
+): string | null {
+  return bodies.several || claim.kind === 'prior_office_votes'
+    ? (bodies.names.get(claim.bodyKey) ?? null)
+    : null;
+}
 
 /**
  * The line that names listed committees under a topic, with its footer. Null where topic lines are
@@ -580,7 +609,7 @@ export function presentRecordTopic(
   const families: RecordTopicProps['families'][number][] = [];
   topic.families.forEach((claim, at) => {
     const family = presentFamilyLines(claim, t, ctx, {
-      bodyName: bind.bodyNames?.get(claim.bodyKey) ?? null,
+      bodyName: familyBodyName(claim, bind.bodies),
       report: bind.report(claim.reportTarget, topic.topicName),
       testID: `${testID}-family-${String(at)}`,
     });
@@ -718,10 +747,8 @@ function presentSummary(
 
 /**
  * The Record section of one person: the frame's labels, the coverage line where the record cannot
- * be shown in full, each body and each topic in the order sent, and the fixed footers. A body is
- * named only where there is more than one. The note that says a line was left out stands when any
- * line of the section was. Reading the sent lines into the frame's places is all that happens
- * here: no line is written, chosen or reordered.
+ * be shown in full, each body and each topic in the order sent, and the fixed footers.
+ * If a line has no translation in this build, the section ends with a single note.
  */
 export function presentRecordSection(
   record: PersonRecord,
@@ -731,7 +758,7 @@ export function presentRecordSection(
   bind: {
     methodHref: string;
     coverageHref: string;
-    topic: Omit<RecordTopicBind, 'index' | 'bodyNames'>;
+    topic: Omit<RecordTopicBind, 'index' | 'bodies'>;
     ownerReply: {
       otherTopics: readonly { issueId: string; topicName: string }[];
       onSelect: (issueId: string) => void;
@@ -746,11 +773,15 @@ export function presentRecordSection(
     if (text === null) {
       dropped += 1;
     } else {
-      coverage = { text, link: null, testID: RECORD_SECTION_TEST_IDS.coverage };
+      const link =
+        record.coverage === 'documents_only' && record.minutesUrl !== null
+          ? { label: t('record:ui.coverage.minutes'), url: record.minutesUrl }
+          : null;
+      coverage = { text, link, testID: RECORD_SECTION_TEST_IDS.coverage };
     }
   }
 
-  const named = record.bodies.length > 1;
+  const bodyNames = recordBodyNames(record.bodies);
   const bodies = record.bodies.map((body) => {
     const lines = presentLines(body.lines, t);
     const summary =
@@ -759,22 +790,19 @@ export function presentRecordSection(
     dropped += lines.dropped + summary.dropped + (composition?.dropped ?? 0);
     return {
       id: body.bodyKey,
-      name: named ? body.name : null,
+      name: bodyNames.several || body.relation === 'prior_office' ? body.name : null,
       lines: lines.texts,
       summary: summary.props,
       composition: composition === null ? null : composition.texts,
     };
   });
-  const bodyNames = named
-    ? new Map(record.bodies.map((body) => [body.bodyKey, body.name] as const))
-    : null;
 
   const topics: RecordTopicProps[] = [];
   record.topics.forEach((topic, index) => {
     const presented = presentRecordTopic(topic, personName, t, ctx, {
       ...bind.topic,
       index,
-      bodyNames,
+      bodies: bodyNames,
     });
     if (presented !== null) {
       dropped += presented.dropped;

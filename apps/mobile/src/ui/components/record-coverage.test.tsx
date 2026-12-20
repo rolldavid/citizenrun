@@ -1,7 +1,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { color, size } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
@@ -30,7 +30,14 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['noVotesYet', 'incomplete', 'noVoteData', 'noCoveredOffice'] as const;
+const STATE_NAMES = [
+  'noVotesYet',
+  'incomplete',
+  'noVoteData',
+  'documentsOnly',
+  'noRecordedVotes',
+  'noCoveredOffice',
+] as const;
 
 const ALL: Readonly<Record<StateName, RecordCoverageProps>> = STATES;
 
@@ -38,8 +45,12 @@ const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PRESSABLE = '[role="button"], [role="link"], a, button';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
-/** A body's own page, as a later source would send it. */
+/** A second label and URL to check that the component takes both from its props. */
 const MINUTES = { label: "The body's own minutes", url: 'https://www.example.org/minutes' };
+
+afterEach(() => {
+  setViewport(390, 844);
+});
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -74,12 +85,16 @@ describe('RecordCoverage', () => {
           const fixture = ALL[state];
           const root = draw(fixture, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
-          // The one sentence, in body and in the text color, and nothing else.
-          expect(root.textContent, name).toBe(fixture.text);
+          expect(root.textContent, name).toBe(fixture.text + (fixture.link?.label ?? ''));
           const line = screen.getByText(fixture.text);
           expect(parseFloat(line.style.fontSize), name).toBeCloseTo(16 * scale);
           expect(line.style.fontFamily, name).toBe(typography.body.style.fontFamily);
           expect(line.style.color, name).toBe(written(color[theme].text));
+          if (fixture.link !== null) {
+            const label = screen.getByText(fixture.link.label);
+            expect(parseFloat(label.style.fontSize), name).toBeCloseTo(16 * scale);
+            expect(label.style.fontFamily, name).toBe(typography.body.style.fontFamily);
+          }
         }
       }
     }
@@ -93,20 +108,53 @@ describe('RecordCoverage', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.record-coverage-${kebab(state)}`);
-      expect(ALL[state].link, state).toBeNull();
+      if (state !== 'documentsOnly') expect(ALL[state].link, state).toBeNull();
     }
+    expect(STATES.documentsOnly.text).toBe('This body publishes votes only as documents.');
+    expect(STATES.noRecordedVotes.text).toBe('This office does not cast recorded votes.');
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
 
-  it('has a label and a role', () => {
+  it('never an empty state', () => {
     for (const state of STATE_NAMES) {
       const root = draw(ALL[state]);
-      // A fact about coverage: no drawing, no heading and nothing to press.
-      expect(root.querySelectorAll(PRESSABLE), state).toHaveLength(0);
+      expect(root.querySelectorAll(PRESSABLE), state).toHaveLength(
+        state === 'documentsOnly' ? 1 : 0,
+      );
       expect(root.querySelectorAll('[role="heading"]'), state).toHaveLength(0);
-      expect(root.querySelectorAll('svg, img'), state).toHaveLength(0);
+      expect(root.querySelectorAll('svg, img, [role="img"]'), state).toHaveLength(0);
     }
+  });
+
+  it('the minutes link', () => {
+    const root = draw({ ...STATES.documentsOnly, testID: 'record.coverage' });
+    const link = within(root).getByRole('link', {
+      name: "The body's minutes and votes page, opens in your browser",
+    });
+    expect(within(root).getAllByRole('link')).toHaveLength(1);
+    expect(link).toBe(screen.getByTestId('record.coverage-link'));
+    expect(link.getAttribute('href')).toBe('https://fixturecounty.example.org/meetings/minutes');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')?.split(' ')).toEqual(
+      expect.arrayContaining(['noopener', 'noreferrer', 'nofollow']),
+    );
+    expect(words(root).map((node) => node.textContent)).toEqual([
+      'This body publishes votes only as documents.',
+      "The body's minutes and votes page",
+    ]);
+  });
+
+  it('no link otherwise', () => {
+    for (const state of STATE_NAMES) {
+      if (state === 'documentsOnly') continue;
+      const root = draw({ ...ALL[state], testID: 'record.coverage' });
+      expect(screen.queryByTestId('record.coverage-link'), state).toBeNull();
+      expect(within(root).queryByRole('link'), state).toBeNull();
+    }
+  });
+
+  it('has a label and a role', () => {
     // Where a body's own page is sent, it is a link that leaves the app, named by its words.
     const root = draw({ ...STATES.noVoteData, link: MINUTES });
     const link = within(root).getByRole('link');
@@ -122,7 +170,9 @@ describe('RecordCoverage', () => {
       const root = draw(fixture);
       expect(fixture.testID, state).toMatch(TEST_ID);
       expect(root.getAttribute('data-testid'), state).toBe(fixture.testID);
-      expect(screen.queryByTestId(`${fixture.testID}-link`), state).toBeNull();
+      expect(screen.queryByTestId(`${fixture.testID}-link`), state).toBe(
+        within(root).queryByRole('link'),
+      );
     }
     const fixture = { ...STATES.noVoteData, link: MINUTES };
     const root = draw(fixture);
@@ -131,11 +181,13 @@ describe('RecordCoverage', () => {
 
   it('respects reduced motion', () => {
     for (const state of STATE_NAMES) {
-      const root = draw({ ...ALL[state], link: MINUTES }, { reducedMotion: true });
-      for (const part of [root, ...root.querySelectorAll<HTMLElement>('*')]) {
-        expect(AT_REST, state).toContain(part.style.transform);
-        expect(part.style.transition, state).toBe('');
-        expect(part.style.animationName, state).toBe('');
+      for (const fixture of [ALL[state], { ...ALL[state], link: MINUTES }]) {
+        const root = draw(fixture, { reducedMotion: true });
+        for (const part of [root, ...root.querySelectorAll<HTMLElement>('*')]) {
+          expect(AT_REST, state).toContain(part.style.transform);
+          expect(part.style.transition, state).toBe('');
+          expect(part.style.animationName, state).toBe('');
+        }
       }
     }
   });
@@ -143,10 +195,10 @@ describe('RecordCoverage', () => {
   it('44-point targets', () => {
     for (const scale of [1, 1.3]) {
       // The link stands in a row of its own that is a target high.
-      const fixture = { ...STATES.noVoteData, link: MINUTES };
+      const fixture = STATES.documentsOnly;
       draw(fixture, { textScale: scale });
       const link = screen.getByTestId(`${fixture.testID}-link`);
-      const row = link.closest<HTMLElement>('[style*="min-height"]');
+      const row = link.querySelector<HTMLElement>('[style*="min-height"]');
       expect(parseFloat(row?.style.minHeight ?? '0'), String(scale)).toBeGreaterThanOrEqual(
         size.target,
       );
@@ -155,8 +207,9 @@ describe('RecordCoverage', () => {
   });
 
   it('130% text', () => {
+    setViewport(360, 740);
     for (const state of STATE_NAMES) {
-      const root = draw({ ...ALL[state], link: MINUTES }, { textScale: 1.3 });
+      const root = draw({ ...ALL[state], link: ALL[state].link ?? MINUTES }, { textScale: 1.3 });
       expect(words(root).length, state).toBeGreaterThanOrEqual(2);
       for (const node of words(root)) {
         expect(node.style.height, state).toBe('');

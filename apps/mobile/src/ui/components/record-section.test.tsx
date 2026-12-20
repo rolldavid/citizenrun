@@ -33,7 +33,14 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['directed', 'listed', 'fixedState', 'twoBodies'] as const;
+const STATE_NAMES = [
+  'directed',
+  'listed',
+  'fixedState',
+  'twoBodies',
+  'priorOffice',
+  'documentsOnly',
+] as const;
 
 const ALL: Readonly<Record<StateName, RecordSectionProps>> = STATES;
 
@@ -141,6 +148,7 @@ describe('RecordSection', () => {
           fixture.title,
           fixture.method.label,
           ...(fixture.coverage === null ? [] : [fixture.coverage.text]),
+          ...(fixture.coverage?.link ? [fixture.coverage.link.label] : []),
           ...fixture.bodies.flatMap(bodyWords),
         ];
         expect(texts.slice(0, head.length), name).toEqual(head);
@@ -239,8 +247,13 @@ describe('RecordSection', () => {
       expect(screen.queryByTestId(ids.asOf)?.textContent ?? null, state).toBe(first ?? null);
       // The footers are named by the section, whatever id they were given.
       expect(within(root).getByTestId(ids.footers), state).toBeDefined();
-      expect(screen.queryByTestId(ids.composition) !== null, state).toBe(
-        fixture.bodies.some((body) => body.composition !== null),
+      expect(
+        screen.queryAllByTestId(ids.composition).map((node) => node.textContent),
+        state,
+      ).toEqual(
+        fixture.bodies.flatMap((body) =>
+          body.composition === null ? [] : [body.composition.join('')],
+        ),
       );
       expect(screen.queryByTestId(ids.otherTopic), state).toBeNull();
       for (const topic of fixture.topics) {
@@ -290,6 +303,7 @@ describe('RecordSection', () => {
   });
 
   it('130% text', () => {
+    setViewport(360, 740);
     for (const state of STATE_NAMES) {
       const root = draw(ALL[state], { textScale: 1.3 });
       for (const node of words(root)) {
@@ -304,7 +318,66 @@ describe('RecordSection', () => {
     }
   });
 
-  it('a body is named only among several', () => {
+  it('an earlier office under its own name', () => {
+    const root = draw(STATES.priorOffice);
+    const lines = words(root);
+    const names = lines.filter(
+      (node) =>
+        node.style.fontFamily === typography.bodyStrong.style.fontFamily &&
+        node.style.fontSize === '16px',
+    );
+    expect(names.map((node) => node.textContent)).toEqual(['Fixture Senate', 'Fixture House']);
+    const compositions = screen.getAllByTestId(STATES.priorOffice.partTestIDs.composition);
+    expect(compositions).toHaveLength(2);
+    for (const [index, name] of names.entries()) {
+      const start = lines.indexOf(name);
+      const next = names[index + 1];
+      const block = lines.slice(start, next ? lines.indexOf(next) : undefined);
+      expect(block[1]?.textContent).toBe(
+        `Votes as of Sunday, November 1, 2026 (${name.textContent}).`,
+      );
+      const composition = compositions[index];
+      expect(composition?.textContent).toContain(
+        index === 0
+          ? '40 measures counted in the Fixture Senate since 2023'
+          : '31 measures counted in the Fixture House since 2019',
+      );
+      expect(block.some((node) => composition?.contains(node))).toBe(true);
+    }
+    const topic = screen.getByTestId(STATES.priorOffice.topics[0].testID);
+    const families = within(topic).getAllByTestId(/-family-\d+$/u);
+    expect(families.map((family) => words(family)[0]?.textContent)).toEqual([
+      'Fixture Senate',
+      'Fixture House',
+    ]);
+    expect(families[1]?.textContent).toContain(
+      'As a Fixture House member (2019 to 2022): voted for 4 of 5 contested measures that would expand fixture program A.',
+    );
+  });
+
+  it('fixed state with a link', () => {
+    const fixture = STATES.documentsOnly;
+    const root = draw(fixture);
+    expect(words(root).map((node) => node.textContent)).toEqual([
+      fixture.title,
+      fixture.method.label,
+      'This body publishes votes only as documents.',
+      "The body's minutes and votes page",
+      'How votes are selected and counted',
+      'Which bodies are covered',
+    ]);
+    expect(screen.getByTestId(`${fixture.coverage.testID}-link`).getAttribute('href')).toBe(
+      fixture.coverage.link.url,
+    );
+    expect(screen.queryByTestId(fixture.partTestIDs.asOf)).toBeNull();
+    expect(screen.queryByTestId(fixture.partTestIDs.composition)).toBeNull();
+    expect(within(root).queryByRole('heading', { level: 3 })).toBeNull();
+    expect(
+      within(screen.getByTestId(fixture.partTestIDs.footers)).getAllByRole('link'),
+    ).toHaveLength(2);
+  });
+
+  it('a single current body omits its name and multiple bodies show theirs', () => {
     // One body: its name is in its lines, and no line of the frame names it apart.
     const one = draw(STATES.directed);
     expect(within(one).queryByText('Fixture Senate')).toBeNull();

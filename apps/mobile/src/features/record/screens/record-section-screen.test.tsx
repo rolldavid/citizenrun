@@ -7,6 +7,7 @@ import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
+import { RECORD_SECTION_TEST_IDS } from '@/ui/present/present-record';
 import { color } from '@/ui/tokens';
 
 import { FOOTERS, TOPIC_A, TOPIC_B, family, line } from '../view-models/record-fixture-builders';
@@ -42,6 +43,11 @@ const EXPANDED = [1440, 900] as const;
 
 const SCREEN = 'record.section-screen';
 const SECTION = 'record.section';
+const COVERAGE_AND_PRIOR_OFFICE = [
+  'recordDocumentsOnly',
+  'recordNoRecordedVotes',
+  'recordPriorOffice',
+] as const;
 const SHEET = 'record.report-sheet';
 const EDITOR = 'record.reply-editor';
 const HISTORY = 'record.quote-history';
@@ -202,7 +208,8 @@ describe('RecordSectionScreenView', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
     const names = Object.keys(fixtures);
-    expect(names.length).toBeGreaterThanOrEqual(40);
+    expect(names).toHaveLength(44);
+    expect(names).toEqual(expect.arrayContaining([...COVERAGE_AND_PRIOR_OFFICE]));
     for (const name of names) {
       const vm = FIXTURES[name] ?? null;
       const root = draw(vm);
@@ -249,6 +256,95 @@ describe('RecordSectionScreenView', () => {
     warnings.mockRestore();
   });
 
+  it('renders every new fixture', () => {
+    for (const name of COVERAGE_AND_PRIOR_OFFICE) {
+      draw(FIXTURES[name] ?? null);
+      const region = screen.getByRole('region', { name: 'Record' });
+      expect(within(region).getByTestId('record.method-link').getAttribute('href'), name).toBe(
+        '/how-we-count#record',
+      );
+      expect(within(region).getByTestId('record.footers-link-1').getAttribute('href'), name).toBe(
+        '/how-we-count#coverage',
+      );
+    }
+  });
+
+  it('documents only', () => {
+    draw(fixtures.recordDocumentsOnly);
+    const root = section();
+    expect(words(root).map((node) => node.textContent)).toEqual([
+      'Record',
+      'How this is counted',
+      'This body publishes votes only as documents.',
+      "The body's minutes and votes page",
+      'How votes are selected and counted',
+      'Which bodies are covered',
+    ]);
+    const link = within(screen.getByTestId('record.coverage')).getByRole('link');
+    expect(link).toBe(screen.getByTestId(RECORD_SECTION_TEST_IDS.coverageLink));
+    expect(link.getAttribute('href')).toBe('https://fixturecounty.example.org/meetings/minutes');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toContain('nofollow');
+    expect(within(root).queryByRole('heading', { level: 3 })).toBeNull();
+    expect(within(screen.getByTestId('record.footers')).getAllByRole('link')).toHaveLength(2);
+  });
+
+  it('no recorded votes', () => {
+    draw(fixtures.recordNoRecordedVotes);
+    const root = section();
+    expect(words(root).map((node) => node.textContent)).toEqual([
+      'Record',
+      'How this is counted',
+      'This office does not cast recorded votes.',
+      'How votes are selected and counted',
+      'Which bodies are covered',
+    ]);
+    expect(within(screen.getByTestId('record.coverage')).queryByRole('link')).toBeNull();
+    expect(screen.queryByTestId(RECORD_SECTION_TEST_IDS.coverageLink)).toBeNull();
+    expect(within(root).queryByRole('heading', { level: 3 })).toBeNull();
+  });
+
+  it('an earlier office is never merged', () => {
+    draw(fixtures.recordPriorOffice);
+    const root = section();
+    const [senate, house] = screen.getAllByTestId('record.composition');
+    if (!senate || !house) throw new Error('expected both compositions');
+    expect(screen.getAllByTestId('record.composition')).toHaveLength(2);
+    expect(senate.textContent).toContain('40 measures counted in the Fixture Senate since 2023');
+    expect(house.textContent).toContain('31 measures counted in the Fixture House since 2019');
+    const blocks = [
+      within(root).getAllByText('Fixture Senate')[0],
+      within(root).getByText('Votes as of Sunday, November 1, 2026 (Fixture Senate).'),
+      screen.getByTestId('record.summary'),
+      senate,
+      within(root).getAllByText('Fixture House')[0],
+      within(root).getByText('Votes as of Sunday, November 1, 2026 (Fixture House).'),
+      house,
+      screen.getByTestId('record.topic-0'),
+    ];
+    for (const [index, block] of blocks.entries()) {
+      const previous = blocks[index - 1];
+      if (index > 0) expect(previous && block && follows(previous, block)).toBe(true);
+    }
+    const current = screen.getByTestId('record.topic-0-family-0');
+    const prior = screen.getByTestId('record.topic-0-family-1');
+    expect(follows(current, prior)).toBe(true);
+    expect(words(current)[0]?.textContent).toBe('Fixture Senate');
+    expect(current.textContent).toContain(
+      'Voted for all 9 contested measures that would end fixture program A. (2023 to 2025, Fixture Senate)',
+    );
+    expect(current.textContent).not.toContain('Fixture House');
+    expect(
+      words(prior)
+        .slice(0, 2)
+        .map((node) => node.textContent),
+    ).toEqual([
+      'Fixture House',
+      'As a Fixture House member (2019 to 2022): voted for 4 of 5 contested measures that would expand fixture program A.',
+    ]);
+    expect(prior.textContent).not.toContain('Fixture Senate');
+  });
+
   it('a switched-off section leaves nothing', () => {
     cleanup();
     const { container } = renderWithProviders(<RecordSectionBlock model={null} />);
@@ -286,6 +382,7 @@ describe('RecordSectionScreenView', () => {
       'recordCandidateTopicLines',
       'recordFamilyUnderReview',
       'recordNoCoveredOffice',
+      ...COVERAGE_AND_PRIOR_OFFICE,
     ] as const) {
       draw(fixture(name));
       const root = section();
@@ -294,9 +391,13 @@ describe('RecordSectionScreenView', () => {
         expect(numerals, `${name}: ${node.textContent}`).not.toContain(styleOf(node));
         // No figure is set in tabular numerals: nothing here is a number to compare.
         expect(node.style.fontVariant, name).toBe('');
-        // One body is never named apart: no line of the section is the strong body role.
-        expect(styleOf(node) === bodyStrong, `${name}: ${node.textContent}`).toBe(false);
       }
+      expect(
+        words(root)
+          .filter((node) => styleOf(node) === bodyStrong)
+          .map((node) => node.textContent),
+        name,
+      ).toEqual(name === 'recordPriorOffice' ? ['Fixture Senate', 'Fixture House'] : []);
       // No meter, bar, ring, flag, tile or chip, and no picture.
       expect(
         root.querySelectorAll('[role="progressbar"], [role="meter"], [role="img"], img'),
@@ -360,7 +461,7 @@ describe('RecordSectionScreenView', () => {
     expect(summary[1]).toContain(TOPIC_A.name);
   });
 
-  it('a line is never built in the client', () => {
+  it('a line is never built here', () => {
     setViewport(...COMPACT);
     const MARKER = '‹line›';
     const i18n = createI18n();
@@ -388,6 +489,7 @@ describe('RecordSectionScreenView', () => {
         'recordTopicLineUnderReview',
         'recordMemberIncomplete',
         'recordNoCoveredOffice',
+        ...COVERAGE_AND_PRIOR_OFFICE,
       ] as const) {
         const vm = readyOf(fixture(name));
         draw(vm, { i18n });
@@ -401,6 +503,9 @@ describe('RecordSectionScreenView', () => {
             topic.reply?.text ?? '',
           ]),
         );
+        if (name === 'recordPriorOffice') {
+          for (const body of vm.data.record.bodies) data.add(body.name);
+        }
         let lines = 0;
         for (const node of words(section())) {
           const text = node.textContent;
@@ -511,6 +616,10 @@ describe('RecordSectionScreenView', () => {
     expect(dana).toContain('Reply from Dana Fixture');
     expect(lee).not.toContain('Dana Fixture');
     expect(lee.replaceAll('Lee Fixture', 'Dana Fixture')).toBe(dana);
+    const prior = fixtures.recordPriorOffice;
+    const original = draw(prior).innerHTML;
+    const renamed = draw(withData(prior, { personName: 'Lee Fixture' })).innerHTML;
+    expect(renamed.replaceAll('Lee Fixture', 'Dana Fixture')).toBe(original);
     // No party is named or colored for either: the section holds no party of the person at all.
     for (const theme of ['light', 'dark'] as const) {
       draw(base, { theme });
@@ -606,13 +715,14 @@ describe('RecordSectionScreenView', () => {
     }
   });
 
-  it('votes and money never meet', () => {
+  it('money and votes never meet', () => {
     setViewport(...COMPACT);
     for (const name of [
       'recordTopicLineNames',
       'recordTopicLineNone',
       'recordTopicLineNoneUnchecked',
       'recordCandidateTopicLines',
+      ...COVERAGE_AND_PRIOR_OFFICE,
     ] as const) {
       draw(fixture(name));
       // No row of Funding is drawn in the Record, and no amount beside a vote.

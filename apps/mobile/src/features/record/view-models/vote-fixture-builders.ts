@@ -110,7 +110,7 @@ type VoteRowInput = Partial<Omit<RecordVoteRow, 'label'>> & {
 export function voteRow(o: VoteRowInput = {}): RecordVoteRow {
   const { n = 101, person = DANA, body: b = SENATE, topic: t = TOPIC_A, ...rest } = o;
   const rollCallKey = rest.rollCallKey ?? rollCallKeyOf(n);
-  const measureKey = measureKeyOf(n);
+  const measureKey = rest.measure?.key ?? measureKeyOf(n);
   const label =
     rest.label === undefined
       ? {

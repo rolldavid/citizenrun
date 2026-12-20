@@ -291,6 +291,7 @@ export const record = {
       documents_only: 'Votes only as documents',
       no_recorded_votes: 'No recorded votes',
     },
+    coverage: { minutes: "The body's minutes and votes page" },
     stage: {
       off: 'Not shown yet',
       listed: 'Votes, tags and quotes',

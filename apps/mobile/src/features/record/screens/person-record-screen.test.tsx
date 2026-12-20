@@ -116,6 +116,9 @@ describe('PersonRecordScreenView', () => {
       'personRecordError',
       'personRecordOffline',
       'personRecordStale',
+      'recordDocumentsOnly',
+      'recordNoRecordedVotes',
+      'recordPriorOffice',
     ]);
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
@@ -132,8 +135,15 @@ describe('PersonRecordScreenView', () => {
         if (vm.status === 'ready') {
           const person = screen.getByTestId('record.person');
           expect(person.textContent, at).toContain(vm.data.person.name);
-          expect(person.textContent, at).toContain(vm.data.person.line);
-          expect(person.getAttribute('href'), at).toBe('/c/dana-fixture');
+          if (name === 'recordDocumentsOnly' || name === 'recordNoRecordedVotes') {
+            expect(vm.data.person.line, at).toBeNull();
+            expect(person.textContent, at).toBe('Lee Fixture');
+            expect(person.getAttribute('href'), at).toBe('/c/lee-fixture');
+          } else {
+            expect(vm.data.person.line, at).toBe('Fixture State Senator, District 9');
+            expect(person.textContent, at).toContain(vm.data.person.line);
+            expect(person.getAttribute('href'), at).toBe('/c/dana-fixture');
+          }
           expect(follows(person, screen.getByTestId('record.section')), at).toBe(true);
         } else {
           expect(screen.queryByTestId('record.person'), at).toBeNull();

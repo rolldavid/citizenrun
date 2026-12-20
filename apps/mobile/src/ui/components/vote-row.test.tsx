@@ -35,6 +35,7 @@ const STATE_NAMES = [
   'voteUnderReview',
   'measureUnderReview',
   'resultUnknown',
+  'local',
   'focused',
   'long',
 ] as const;
@@ -305,6 +306,35 @@ describe('VoteRow', () => {
     draw(STATES.long, { textScale: 1.3 });
     expect(screen.getByText(STATES.long.measure).style.cssText).toMatch(/line-clamp:\s*3/);
     expect(screen.getByText(STATES.long.motion).style.cssText).not.toContain('line-clamp');
+  });
+
+  it('the unanimous line is the last marker', () => {
+    const row = draw(STATES.local);
+    expect(
+      words(row)
+        .slice(-3)
+        .map((node) => node.textContent),
+    ).toEqual(['7 yes, 0 no. Result: Adopted.', 'Approved 7-0.', RECEIPT_NAME]);
+    const marker = screen.getByText('Approved 7-0.');
+    expect(styleOf(marker)).toEqual(CAPTION);
+    expect(marker.style.color).toBe(written(color.light.textSecondary));
+    expect(row.getAttribute('aria-label')).toMatch(
+      /7 yes, 0 no\. Result: Adopted\. Approved 7-0\.$/,
+    );
+  });
+
+  it('a local row carries no direction', () => {
+    const row = draw(STATES.local);
+    expect(words(row).map((node) => node.textContent)).toEqual([
+      'FX 2026-0103 "An ordinance approving a fixture tax abatement"',
+      'Tuesday, September 15, 2026 · Fixture City Council',
+      'Motion: Adopt',
+      'Voted yes',
+      '7 yes, 0 no. Result: Adopted.',
+      'Approved 7-0.',
+      RECEIPT_NAME,
+    ]);
+    expect(STATES.local).toMatchObject({ effect: null, counted: null, partyTallies: null });
   });
 
   it('vote after motion', () => {

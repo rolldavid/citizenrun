@@ -433,16 +433,47 @@ describe('presentVoteRow', () => {
     expect(rows.map((row) => row.rollCallKey)).toEqual(['fixture-b', 'fixture-c', 'fixture-a']);
   });
 
-  it('a local line is never read', () => {
-    const local = voteRow({ localLine: line('record.procedural_vote', {}) });
-    const { props, dropped } = presentVoteRow(local, t, ctx, rowBind());
-    expect(JSON.stringify(props)).not.toContain('A vote on procedure');
+  it('the local line is the last marker', () => {
+    const bind = rowBind();
+    const row = voteRow({ contest: 'lopsided', textChanged: true });
+    const local = { ...row, localLine: line('record.approved_unanimous', { yes: 7, no: 0 }) };
+    const { props, dropped } = presentVoteRow(local, t, ctx, bind);
     expect(dropped).toBe(0);
-    // The row is what it is without the line.
-    expect({ ...props, receipt: null }).toEqual({
-      ...presentVoteRow(voteRow(), t, ctx, rowBind()).props,
-      receipt: null,
+    expect(props).toEqual({
+      ...presentVoteRow(row, t, ctx, bind).props,
+      markers: ['Lopsided vote', 'The text changed after this vote.', 'Approved 7-0.'],
     });
+    const other = voteRow({ localLine: line('record.procedural_vote', {}) });
+    expect(presentVoteRow(other, t, ctx, bind).props.markers).toEqual([
+      'A vote on procedure, not on the measure itself.',
+    ]);
+  });
+
+  it('an unknown local line is dropped and counted', () => {
+    const bind = rowBind();
+    const row = voteRow({ textChanged: true });
+    const local = { ...row, localLine: unworded('record.newer_local') };
+    expect(presentVoteRow(local, t, ctx, bind)).toEqual({
+      props: presentVoteRow(row, t, ctx, bind).props,
+      dropped: 1,
+    });
+  });
+
+  it('the presenter adds no direction', () => {
+    const row = voteRow({
+      contest: 'unanimous',
+      tallies: { yes: 7, no: 0, present: 0, notVoting: 0 },
+      partyTallies: null,
+      label: { ...LABEL, effect: null },
+      counted: null,
+      notCountedReason: null,
+      localLine: line('record.approved_unanimous', { yes: 7, no: 0 }),
+    });
+    const { props } = presentVoteRow(row, t, ctx, rowBind());
+    expect(props).toMatchObject({ markers: ['Approved 7-0.'], effect: null, counted: null });
+    expect(presentVoteRow({ ...row, localLine: null }, t, ctx, rowBind()).props.markers).toEqual(
+      [],
+    );
   });
 
   it('an unknown line is dropped and counted', () => {
@@ -1104,7 +1135,7 @@ function topicListHref(issueId: string): string {
 function topicBind(over: Partial<RecordTopicBind> = {}): RecordTopicBind {
   return {
     index: 0,
-    bodyNames: null,
+    bodies: { names: new Map([[SENATE.key, SENATE.name]]), several: false },
     report: (target: ReportTarget | null) =>
       target === null ? null : { label: REPORT_LABEL, onPress: vi.fn<() => void>() },
     onOpenHistory: vi.fn<(issueId: string) => void>(),
@@ -1120,7 +1151,7 @@ function topicBind(over: Partial<RecordTopicBind> = {}): RecordTopicBind {
 function sectionBind(
   over: Partial<Parameters<typeof presentRecordSection>[4]> = {},
 ): Parameters<typeof presentRecordSection>[4] {
-  const { index: _index, bodyNames: _bodyNames, ...topic } = topicBind();
+  const { index: _index, bodies: _bodies, ...topic } = topicBind();
   return {
     methodHref: '/how-we-count#record',
     coverageHref: '/how-we-count#coverage',
@@ -1144,6 +1175,30 @@ describe('presentTopicMoneyLine', () => {
     underReview: false,
     testID: 'record.topic-0-money-line',
   };
+
+  it("a state official's topic line is drawn as any other", () => {
+    const present = (committees: typeof COMMITTEES) =>
+      presentTopicMoneyLine(
+        topicOf({ moneyLine: moneyLine('names', { committees }) }),
+        PERSON,
+        t,
+        bind,
+      );
+    const federal = present(COMMITTEES);
+    const state = present(
+      COMMITTEES.map(({ name, key }) => ({
+        name,
+        key: key.replace('fec:', 'state:WA:'),
+      })),
+    );
+    expect(state).toEqual({
+      ...federal,
+      props: {
+        ...federal?.props,
+        href: '/c/dana-fixture/funding?cycle=2026&committees=state%3AWA%3AC00000001%2Cstate%3AWA%3AC00000002',
+      },
+    });
+  });
 
   it('topic line for each status', () => {
     // Names: the line leads to those rows of Funding, and the list is a control of its own.
@@ -1456,7 +1511,16 @@ describe('presentRecordSection', () => {
     ]);
   });
 
-  it('body names only with two bodies', () => {
+  it('an earlier office is named even when alone', () => {
+    const prior = presentRecordSection(
+      recordOf({ bodies: [bodyOf(HOUSE, { relation: 'prior_office' })] }),
+      PERSON,
+      t,
+      ctx,
+      sectionBind(),
+    ).props;
+    expect(prior.bodies.map((body) => body.name)).toEqual(['Fixture House']);
+
     const one = presentRecordSection(
       recordOf({
         bodies: [bodyOf(SENATE)],
@@ -1489,6 +1553,39 @@ describe('presentRecordSection', () => {
       'Fixture Senate',
       'Fixture House',
     ]);
+  });
+
+  it("an earlier office's family carries its body", () => {
+    const prior = claim({
+      bodyKey: HOUSE.key,
+      kind: 'prior_office_votes',
+      lines: [
+        line('record.prior_office', {
+          office: 'Fixture House member',
+          fromYear: 2019,
+          toYear: 2022,
+          x: 4,
+          count: 5,
+          phrase: EFFECT,
+        }),
+      ],
+      sideRule: null,
+    });
+    const house = bodyOf(HOUSE, { relation: 'prior_office' });
+    const names = (bodies: RecordBodyView[], families: FamilyClaim[]) =>
+      presentRecordSection(
+        recordOf({ bodies, topics: [topicOf({ families })] }),
+        PERSON,
+        t,
+        ctx,
+        sectionBind(),
+      ).props.topics[0]?.families.map((family) => family.body);
+    expect(names([bodyOf(SENATE), house], [claim(), prior])).toEqual([
+      'Fixture Senate',
+      'Fixture House',
+    ]);
+    expect(names([house], [prior])).toEqual(['Fixture House']);
+    expect(names([house], [claim({ bodyKey: HOUSE.key })])).toEqual([null]);
   });
 
   it('summary split by template, order kept', () => {
@@ -1562,8 +1659,38 @@ describe('presentRecordSection', () => {
     expect(headless.dropped).toBe(4);
   });
 
+  it('the minutes link only with documents only', () => {
+    const url = 'https://fixturecounty.example.org/meetings/minutes';
+    const record = recordOf({
+      coverage: 'documents_only',
+      coverageLine: line('record.documents_only', {}),
+      minutesUrl: url,
+    });
+    const present = (over: Partial<PersonRecord>) =>
+      presentRecordSection({ ...record, ...over }, PERSON, t, ctx, sectionBind());
+    const text = 'This body publishes votes only as documents.';
+    expect(present({}).props.coverage).toEqual({
+      text,
+      testID: 'record.coverage',
+      link: { label: "The body's minutes and votes page", url },
+    });
+    expect(present({ minutesUrl: null }).props.coverage).toEqual({
+      text,
+      testID: 'record.coverage',
+      link: null,
+    });
+    const unknown = present({ coverageLine: unworded('record.newer_coverage') });
+    expect(unknown.props.coverage).toBeNull();
+    expect(unknown.dropped).toBe(1);
+  });
+
   it('the coverage line of a record that cannot be shown in full', () => {
     const cases = [
+      [
+        'no_recorded_votes',
+        line('record.no_recorded_votes', {}),
+        'This office does not cast recorded votes.',
+      ],
       ['no_votes_yet', line('record.no_votes_yet', {}), 'No votes in this office yet.'],
       [
         'incomplete',
@@ -1682,7 +1809,7 @@ describe('presentRecordSection', () => {
     const signedIn = presentRecordSection(record, PERSON, t, ctx, sectionBind()).props;
     const {
       index: _index,
-      bodyNames: _bodyNames,
+      bodies: _bodies,
       ...topic
     } = topicBind({
       report: (target) =>

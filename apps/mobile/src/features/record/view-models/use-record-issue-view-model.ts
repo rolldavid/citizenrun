@@ -1,4 +1,5 @@
 import type { PersonDetail, PersonRecord, RecordTopic, RecordVoteRow } from '@citizenrun/shared';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { Paged } from '@/lib/view-models/common.types';
@@ -16,6 +17,7 @@ import {
   initialBody,
   initialGroup,
   issueBodies,
+  recordIssueKey,
   toPagedStatus,
   topicOf,
   voteFocusStep,
@@ -29,6 +31,26 @@ import { useReplyEditor } from './use-reply-editor';
 
 type Group = 'votes' | 'larger';
 
+type Selection = {
+  route: string;
+  chosenBody: string | null;
+  chosenGroup: Group | null;
+  initialLookupDone: boolean;
+  triedLarger: boolean;
+  quoteDone: boolean;
+};
+
+function initialSelection(route: string): Selection {
+  return {
+    route,
+    chosenBody: null,
+    chosenGroup: null,
+    initialLookupDone: false,
+    triedLarger: false,
+    quoteDone: false,
+  };
+}
+
 const NO_TOPICS: readonly RecordTopic[] = [];
 const NO_BODIES: readonly RecordIssueBody[] = [];
 
@@ -41,14 +63,18 @@ function measureHref(slug: string): string {
  * (E-REC-01, the section's cache entry) say whether the page exists; the rows are E-REC-02's, one
  * group at a time, 20 per page, in the order sent. Nothing here sorts, filters or counts them.
  */
-export function useRecordIssueViewModel(input: {
-  slug: string;
-  issueId: string;
-  focus: ItemFocus;
-  body: string | null;
-  group: Group | null;
-}): RecordIssueViewModel {
+export function useRecordIssueViewModel(
+  input: {
+    slug: string;
+    issueId: string;
+    focus: ItemFocus;
+    body: string | null;
+    group: Group | null;
+  },
+  lookupOwner: 'viewModel' | 'screen' = 'viewModel',
+): RecordIssueViewModel {
   const { slug, issueId, focus } = input;
+  const client = useQueryClient();
   const personQuery = usePersonBySlugQuery(slug);
   const detail = personQuery.data;
   const shown = detail !== undefined && recordShownFor(detail);
@@ -63,14 +89,18 @@ export function useRecordIssueViewModel(input: {
 
   // The body and the group change what is fetched; each starts where the link asked.
   const bodies = useMemo(() => (record === undefined ? NO_BODIES : issueBodies(record)), [record]);
-  const [chosenBody, setChosenBody] = useState<string | null>(null);
+  // A cached person can be ready on the very first render of a new route.
+  const route = recordIssueKey(personId, issueId, input.body, input.group, focus);
+  const [selection, setSelection] = useState(() => initialSelection(route));
+  const current = selection.route === route ? selection : initialSelection(route);
+  if (selection !== current) setSelection(current);
+  const { chosenBody, chosenGroup, initialLookupDone, triedLarger, quoteDone } = current;
   const bodyKey =
     bodies.length < 2
       ? null
       : chosenBody !== null && bodies.some((each) => each.bodyKey === chosenBody)
         ? chosenBody
         : initialBody(bodies, input.body);
-  const [chosenGroup, setChosenGroup] = useState<Group | null>(null);
   const group: Group =
     topic === null
       ? 'votes'
@@ -99,32 +129,44 @@ export function useRecordIssueViewModel(input: {
   const { data: pagesData, isPending, isError, isFetching, isFetchingNextPage } = selected;
   const { hasNextPage, isFetchNextPageError, fetchNextPage, refetch: refetchSelected } = selected;
 
+  // A background refresh replaces the loaded pages and clears the query's
+  // error. It doesn't retry the failed cursor, which still needs a press.
+  const cursor = pagesData?.pages.at(-1)?.nextCursor ?? null;
+  const nextPage = cursor === null ? null : JSON.stringify([selected.queryKey, cursor]);
+  const [failedPage, setFailedPage] = useState<string | null>(null);
+  const failed = isFetchNextPageError || failedPage === nextPage ? nextPage : null;
+  if (failed !== failedPage) setFailedPage(failed);
+
   const items = useMemo<readonly RecordVoteRow[]>(
     () => (pagesData?.pages ?? []).flatMap((page) => page.items),
     [pagesData],
   );
+  const voteKey = focus?.param === 'vote' ? focus.value : null;
+  const linkedVote =
+    voteKey === null ? undefined : items.find((row) => row.rollCallKey === voteKey);
   const status = toPagedStatus({
     isPending,
     isError,
     hasData: pagesData !== undefined,
     isFetchingNextPage,
+    isRefetching: selected.isRefetching,
+    missingLinkedVote: voteKey !== null && linkedVote === undefined,
     hasNextPage,
-    isFetchNextPageError,
+    isFetchNextPageError: failed !== null && !isFetching,
   });
   const onEndReached = useCallback(() => {
-    if (hasNextPage && !isFetching) void fetchNextPage();
-  }, [hasNextPage, isFetching, fetchNextPage]);
-  const hasPage = pagesData !== undefined;
+    if (status === 'ready') void fetchNextPage({ cancelRefetch: false });
+  }, [status, fetchNextPage]);
   const onRetryMore = useCallback(() => {
-    if (hasPage) void fetchNextPage();
+    if (failed !== null) void fetchNextPage({ cancelRefetch: false });
     else void refetchSelected();
-  }, [hasPage, fetchNextPage, refetchSelected]);
+  }, [failed, fetchNextPage, refetchSelected]);
   const votes = useMemo<Paged<RecordVoteRow>>(
     () => ({ items, status, onEndReached, onRetryMore }),
     [items, status, onEndReached, onRetryMore],
   );
 
-  const quotes = useQuoteHistory(personId, shown);
+  const quotes = useQuoteHistory(personId, shown, route);
   const { refetch: refetchRecordQuery } = recordQuery;
   const refetchRecord = useCallback(() => {
     void refetchRecordQuery();
@@ -136,16 +178,22 @@ export function useRecordIssueViewModel(input: {
     refetch: refetchRecord,
   });
 
-  // After a report that placed a hold: the record, the enabled group's pages and the open quote
-  // history, read again, so a held vote or measure reads Under review at once.
-  const { refetch: refetchVotes } = votesPages;
-  const { refetch: refetchLarger } = largerPages;
+  // The observer's refetch follows the selected office. Keep the key from the
+  // page that opened the report, even if the sheet closes before it answers.
+  const voteQueryKey = selected.queryKey;
   const refetchHistory = quotes.refetch;
   const report = useRecordReportFlow({
+    personId,
+    onHeld: (target, samePerson) => {
+      if (
+        samePerson &&
+        (target.targetType === 'member_vote' || target.targetType === 'measure_label')
+      ) {
+        void client.invalidateQueries({ queryKey: voteQueryKey, exact: true, refetchType: 'all' });
+      }
+    },
     refetch: () => {
       refetchRecord();
-      if (votesEnabled) void refetchVotes();
-      if (largerEnabled) void refetchLarger();
       refetchHistory();
     },
   });
@@ -167,14 +215,26 @@ export function useRecordIssueViewModel(input: {
   const onOpenLink = useCallback((url: string) => {
     void links.openExternal(url);
   }, []);
-  const onSelectBody = useCallback((next: string) => {
-    setChosenBody(next);
-  }, []);
+  // A reader's selection stops the initial lookup, even if its first page is still pending.
+  const onSelectBody = useCallback(
+    (next: string) => {
+      setSelection((previous) =>
+        previous.route === route
+          ? { ...previous, initialLookupDone: true, chosenBody: next }
+          : previous,
+      );
+    },
+    [route, setSelection],
+  );
   const onSelectGroup = useCallback(
     (next: Group) => {
-      setChosenGroup(next);
+      setSelection((previous) =>
+        previous.route === route
+          ? { ...previous, initialLookupDone: true, chosenGroup: next }
+          : previous,
+      );
     },
-    [setChosenGroup],
+    [route, setSelection],
   );
   const { refetch: refetchPerson } = personQuery;
   const onRefresh = useCallback(() => {
@@ -183,13 +243,26 @@ export function useRecordIssueViewModel(input: {
     if (votesEnabled || largerEnabled) void refetchSelected();
   }, [refetchPerson, shown, refetchRecord, votesEnabled, largerEnabled, refetchSelected]);
 
-  // Focus, once (a refetch after a report never pages again or reopens the history). A vote pages
-  // forward, and moves to the larger bills once, until its row is loaded or the list ends.
-  const [triedLarger, setTriedLarger] = useState(false);
-  const [voteDone, setVoteDone] = useState(false);
-  const voteKey = focus?.param === 'vote' ? focus.value : null;
+  // An unscoped page can already include an office missing from the cached record.
+  // Keep its key for the first scoped request, which may need its own paging.
+  if (
+    !initialLookupDone &&
+    linkedVote &&
+    bodyKey === null &&
+    recordQuery.isFetching &&
+    linkedVote.bodyKey !== chosenBody
+  ) {
+    setSelection({ ...current, chosenBody: linkedVote.bodyKey });
+  }
+
+  // The screen handles its whole multi-office search, including the first page.
+  // A standalone lookup pages through the initial office's groups once.
   const step =
-    voteKey === null || voteDone || topic === null
+    lookupOwner === 'screen' ||
+    voteKey === null ||
+    initialLookupDone ||
+    topic === null ||
+    status === 'moreFailed'
       ? null
       : voteFocusStep({
           rollCallKey: voteKey,
@@ -201,20 +274,23 @@ export function useRecordIssueViewModel(input: {
           triedLarger,
         });
   if (step === 'switchToLarger') {
-    setTriedLarger(true);
-    setChosenGroup('larger');
-  } else if (step === 'found' || step === 'stop') {
-    setVoteDone(true);
+    setSelection({ ...current, triedLarger: true, chosenGroup: 'larger' });
+  } else if (
+    !initialLookupDone &&
+    !recordQuery.isFetching &&
+    (step === 'stop' || (linkedVote && !isFetching))
+  ) {
+    // A cached hit can move behind a new cursor when the selected page refreshes.
+    setSelection({ ...current, initialLookupDone: true });
   }
   useEffect(() => {
-    if (step === 'fetchMore') void fetchNextPage();
-  }, [step, pagesData, fetchNextPage]);
+    if (step === 'fetchMore') onEndReached();
+  }, [step, pagesData, onEndReached]);
 
   // An older statement than the current one lives in the topic's history: it opens there.
-  const [quoteDone, setQuoteDone] = useState(false);
   const quoteKey = focus?.param === 'quote' ? focus.value : null;
   if (!quoteDone && quoteKey !== null && topic !== null) {
-    setQuoteDone(true);
+    setSelection({ ...current, quoteDone: true });
     if (quoteKey !== topic.ownWords?.reportTarget.targetKey) {
       quotes.history.onOpen(issueId);
     }

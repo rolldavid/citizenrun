@@ -9,7 +9,7 @@ export type RecordReportAnswer =
   { ok: true; created: RecordReportCreated } | { ok: false; code: ErrorCode };
 
 /**
- * E-REC-05. Never optimistic: no onMutate and no cache patch; the host refetches after a hold. The
+ * E-REC-05. Never optimistic: only a confirmed hold changes the cached record. The
  * mutation is reset once it answers and is kept no longer than that, so the report's body (its note)
  * stays in no cache.
  */

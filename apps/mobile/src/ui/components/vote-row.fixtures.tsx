@@ -103,6 +103,16 @@ export const STATES = {
     resultUnknown: 'not known yet',
     testID: 'gallery.vote-row-result-unknown',
   },
+  local: {
+    ...LISTED,
+    measure: 'FX 2026-0103 "An ordinance approving a fixture tax abatement"',
+    meta: 'Tuesday, September 15, 2026 · Fixture City Council',
+    motion: 'Motion: Adopt',
+    tally: '7 yes, 0 no. Result: Adopted.',
+    partyTallies: null,
+    markers: ['Approved 7-0.'],
+    testID: 'gallery.vote-row-local',
+  },
   // Reached by a deep link. The gallery draws it at rest: focus moves once, where a screen mounts it.
   focused: { ...DIRECTED, focused: true, testID: 'gallery.vote-row-focused' },
   long: {
