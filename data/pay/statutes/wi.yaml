@@ -1,0 +1,131 @@
+# Wisconsin Compensation Plan 2025–27, page B-3. Only the last column is
+# used, following the start of the August 2026 Supreme Court term.
+schema_version: 1
+state: WI
+entries:
+  - key: supreme-court
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20601600
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Supreme Court Justice $196,082 $201,973 $206,016'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Supreme Court Justice, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: court-of-appeals
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-judge-district-[1-4]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19435400
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Court of Appeals Judge $184,983 $190,540 $194,354'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Court of Appeals Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-adams-through-eau-claire
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^circuit-judge-(?:adams|ashland|barron|bayfield|brown|buffalo-pepin|burnett|calumet|chippewa|clark|columbia|crawford|dane|dodge|door|douglas|dunn|eau-claire)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18335200
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-florence-forest-through-marathon
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^circuit-judge-(?:florence-forest|fond-du-lac|grant|green|green-lake|iowa|iron|jackson|jefferson|juneau|kenosha|kewaunee|la-crosse|lafayette|langlade|lincoln|manitowoc|marathon)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18335200
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-marinette-through-sauk
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^circuit-judge-(?:marinette|marquette|menominee-shawano|milwaukee|monroe|oconto|oneida|outagamie|ozaukee|pierce|polk|portage|price|racine|richland|rock|rusk|sauk)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18335200
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-sawyer-through-wood
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^circuit-judge-(?:sawyer|sheboygan|st-croix|taylor|trempealeau|vernon|vilas|walworth|washburn|washington|waukesha|waupaca|waushara|winnebago|wood)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18335200
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3'
+      quote: 'Circuit Court Judge $174,512 $179,754 $183,352'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.01, Circuit Court Judge, June 28, 2026 rate for office, Wis. Const. art. IV, sec. 26'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

@@ -84,6 +84,23 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city',
     { from: '2026-04-01', through: '2027-03-31' },
   ],
+  // Wisconsin Compensation Plan B 2.01. The June 28, 2026 judicial rates
+  // apply across the courts when a new justice takes office (Wis. Const.
+  // art. IV, sec. 26). The new Supreme Court term began on August 1.
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3',
+    { from: '2026-08-01', through: '2027-06-30' },
+  ],
+  // B 2.03. Constitutional officers retain the rate for their term. The
+  // superintendent has a different term and is outside this series.
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf#page=4',
+    { from: '2023-01-02', through: '2027-01-03', series: 'wi-constitutional' },
+  ],
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=4',
+    { from: '2027-01-04', through: '2031-01-05', series: 'wi-constitutional' },
+  ],
   // Wisconsin Compensation Plan B 2.02(1): a raise applies to both chambers
   // only at the start of the next Assembly term, including returning senators.
   [
