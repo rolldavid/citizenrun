@@ -1,0 +1,96 @@
+- id: de-candidate-filing
+  kind: declaration
+  title: Candidate Filing Form for Statewide, General Assembly, or County Office
+  office_types:
+    - governor
+    - statewide-executive-other
+    - insurance-commissioner
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - county-executive
+    - county-commission
+    - county-row-other
+    - sheriff
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.delaware.gov/candidates/campaignfinance/pdfs/candidate_filing_form_Statewide_GA_County.pdf
+  field_map: null
+- id: de-federal-filing
+  kind: declaration
+  title: Candidate Filing Form for U.S. Senator, U.S. Representative in Congress, or City of Wilmington Office
+  office_types: [us-senate, us-house]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.delaware.gov/candidates/campaignfinance/pdfs/candidate_filing_form_federal_cityofwilmington.pdf
+  field_map: null
+- id: de-wilmington-filing-packet
+  kind: declaration
+  title: Candidate Filing Packet
+  office_types: [mayor, city-council, city-officer]
+  jurisdiction_key: census:161529
+  ballot_line: null
+  source_url: https://elections.delaware.gov/candidates/campaignfinance/pdfs/candidate_filing_packet.pdf
+  field_map: null
+- id: de-party-nomination
+  kind: declaration
+  title: Party Certificate of Nomination
+  office_types: &general
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - insurance-commissioner
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - county-executive
+    - county-commission
+    - county-row-other
+    - sheriff
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.delaware.gov/candidates/campaignfinance/pdfs/party_certificate_of_nomination.pdf
+  field_map: null
+- id: de-indigent-petition
+  kind: petition
+  title: Petition to Secure Ballot Status - INDIGENT
+  office_types: *general
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.delaware.gov/candidates/pdfs/AffidavitofIndigencyandPetition.pdf
+  field_map: null
+- id: de-unaffiliated-declaration
+  kind: declaration
+  title: Unaffiliated Candidate Declaration Form
+  office_types: *general
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://elections.delaware.gov/candidates/campaignfinance/pdfs/cf_Unaffiliated_Candidate_Declaration.pdf
+  field_map: null
+- id: de-unaffiliated-petition
+  kind: petition
+  title: Petition to Secure Ballot Status - UNAFFILIATED
+  office_types: *general
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://elections.delaware.gov/candidates/pdfs/Petition_to_Secure_Ballot_Status-UNAFFILIATED.pdf
+  field_map: null
+- id: de-write-in
+  kind: declaration
+  title: Write In Candidate Declaration
+  office_types: *general
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://elections.delaware.gov/candidates/campaignfinance/pdfs/Write%20In%20Candidate%20Declaration.pdf
+  field_map: null
+- id: de-school-board-filing
+  kind: declaration
+  title: School Board Filing Packet
+  office_types: [school-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.delaware.gov/candidates/campaignfinance/pdfs/school_board_filing_packet.pdf
+  field_map: null
