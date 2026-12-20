@@ -38,6 +38,7 @@ import { resolveEnhancedCounty } from './enhanced-county.ts';
 import { resolveNycRecap } from './nyc.ts';
 import { resolvePaTownship } from './pa-township.ts';
 import { resolveSouthernContest } from './southern-contest.ts';
+import { resolveVaGeneral } from './contest-maps/va.ts';
 import { resolveNdMayor } from './whole-place.ts';
 import { resolveCtGeneral } from './ct-map.ts';
 import { resolveRiGeneral } from './contest-maps/ri.ts';
@@ -314,6 +315,10 @@ export function resolveResultContest(
 ): ResolvedResultContest | null {
   if (!tally.candidates.some((candidate) => !candidate.writeIn)) {
     return null;
+  }
+  if (source?.id === 'va-results' && state === 'VA') {
+    const result = resolveVaGeneral(tally, electionDate, parse, source);
+    if (result !== undefined) return result;
   }
   if (source?.id === 'nd-results' && tally.contestName === 'Mayor') {
     return state === 'ND' &&
