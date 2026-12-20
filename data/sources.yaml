@@ -7864,6 +7864,23 @@
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
 
+- id: ca-lao-trial-court-salaries
+  kind: crawl_host
+  name: 'New Judgeships, Trial Court Judges’ Salaries, and Court Facility Projects'
+  publisher: 'California Legislative Analyst’s Office'
+  url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+  terms_url: https://lao.ca.gov/PrivacyPolicy
+  terms_read_on: 2026-12-20
+  basis: 'Public legislative hearing handout. The privacy policy states no restriction on reading the salary chart. Cite the public base rate and link to the chart.'
+  licence_spdx: null
+  attribution: 'California Legislative Analyst’s Office'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CA
+  notes: 'Page 3 of the October 21, 2026 handout labels the first and last bars of the trial court salary chart. The last bar is 2026-27. Separate benefits and local supplements are excluded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: ca-courts
   kind: crawl_host
   name: 'California courts'

@@ -9,6 +9,11 @@ export const MI_SALARY_ISSUE =
 // two years on the Wednesday following the first Monday of January.
 type PayPeriod = { from: string; through: string | null; series?: string };
 const SCHEDULES = new Map<string, PayPeriod>([
+  // The California Legislative Analyst's Office labels the last bar 2026-27.
+  [
+    'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
   // 2 M.R.S. § 1 changes the annual salary on the first Wednesday of January
   // 2027. The two editions of the statute supply distinct cached citations.
   [
