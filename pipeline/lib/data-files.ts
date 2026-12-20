@@ -986,6 +986,101 @@ export const WaveDatesSchema = z.array(WaveDateRowSchema).superRefine((rows, ctx
   });
 });
 
+// --- data/finance-calendars.yaml: the finance states' report due dates (PIPE-data-registers, D-945) ---
+
+/** The file under data/ that holds the finance states' reporting calendars. */
+export const FINANCE_CALENDARS_FILE = 'finance-calendars.yaml';
+
+const CalendarDateSchema = IsoDateSchema.refine(isCalendarDate, 'not a calendar date');
+
+/**
+ * One reporting calendar page of a finance state: the report due dates it states, the page and the
+ * text that states them. `money --due` runs the state while a date d holds d <= today <= d + 2.
+ */
+export const FinanceCalendarRowSchema = z.strictObject({
+  state: StateCodeSchema,
+  /** The state's finance source in data/sources.yaml. */
+  source_id: RegisterIdSchema,
+  due_dates: z
+    .array(CalendarDateSchema)
+    .min(1)
+    .max(60)
+    .refine(
+      (dates) => dates.every((date, i) => i === 0 || (dates[i - 1] ?? '') < date),
+      'due dates are ascending and unique',
+    ),
+  source_url: SafeUrlSchema,
+  quote: text(4000),
+  retrieved_on: CalendarDateSchema,
+});
+export type FinanceCalendarRow = z.infer<typeof FinanceCalendarRowSchema>;
+
+export const FinanceCalendarsFileSchema = z
+  .array(FinanceCalendarRowSchema)
+  .max(500)
+  .superRefine((rows, ctx) => {
+    const pages = new Set<string>();
+    const sourceOf = new Map<string, string>();
+    rows.forEach((row, i) => {
+      const page = `${row.state} ${row.source_url}`;
+      if (pages.has(page)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'source_url'],
+          message: 'duplicate calendar page',
+        });
+      }
+      pages.add(page);
+      const named = sourceOf.get(row.state);
+      if (named !== undefined && named !== row.source_id) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'source_id'],
+          message: "a state's calendars name one source",
+        });
+      }
+      sourceOf.set(row.state, row.source_id);
+    });
+  });
+
+/** The problems of calendar rows whose `source_id` is not a read source of their state. */
+export function financeCalendarProblems(
+  rows: readonly FinanceCalendarRow[],
+  sources: readonly SourceEntry[],
+): readonly string[] {
+  const byId = new Map(sources.map((entry) => [entry.id, entry]));
+  return rows.flatMap((row, i) => {
+    const source = byId.get(row.source_id);
+    if (source === undefined || !isReadSource(source)) {
+      return [
+        `${FINANCE_CALENDARS_FILE} [${String(i)}].source_id: not a read source of sources.yaml`,
+      ];
+    }
+    if (source.state !== row.state) {
+      return [`${FINANCE_CALENDARS_FILE} [${String(i)}].source_id: a source of another state`];
+    }
+    return [];
+  });
+}
+
+/**
+ * The finance calendars, each row's source checked against data/sources.yaml. A data folder without
+ * the file has no calendar, so `money --due` runs no state.
+ */
+export async function loadFinanceCalendars(
+  dir: string = dataDir(),
+): Promise<readonly FinanceCalendarRow[]> {
+  if (!existsSync(join(dir, FINANCE_CALENDARS_FILE))) {
+    return Object.freeze([]);
+  }
+  const rows = await load(dir, FINANCE_CALENDARS_FILE, FinanceCalendarsFileSchema);
+  const problems = financeCalendarProblems(rows, await loadSources(dir));
+  if (problems.length > 0) {
+    throw new DataFileError(problems);
+  }
+  return rows;
+}
+
 // --- data/training.yaml: the training referrals at the end of a run plan (D-479) ---
 
 export const TrainingLinkSchema = z.strictObject({
@@ -1797,6 +1892,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     parties: loadParties,
     waveDates: loadWaveDates,
     training: loadTraining,
+    financeCalendars: loadFinanceCalendars,
     powers: loadPowers,
     issues: loadIssues,
     powerPhrases: loadPowerPhrases,

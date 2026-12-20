@@ -70,6 +70,11 @@ import {
   loadRecordsDir,
   loadRecordsFiles,
   loadRubricFilesSync,
+  FINANCE_CALENDARS_FILE,
+  FinanceCalendarRowSchema,
+  FinanceCalendarsFileSchema,
+  financeCalendarProblems,
+  loadFinanceCalendars,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -3081,5 +3086,99 @@ describe('DATA-funding-topics with state donor keys', () => {
       );
       expect(problems.join('\n'), key).toContain('decisions[0].entity');
     }
+  });
+});
+
+describe('the finance calendars', () => {
+  const calendar = {
+    state: 'WA',
+    source_id: 'wa-pdc',
+    due_dates: ['2026-01-12', '2026-02-10'],
+    source_url: 'https://example.test/fixture-calendar',
+    quote: 'Fixture quote',
+    retrieved_on: '2026-12-20',
+  };
+
+  it('finance calendars parse', async () => {
+    const rows = await loadFinanceCalendars();
+    expect(rows.length).toBeGreaterThan(0);
+    expect(Object.isFrozen(rows)).toBe(true);
+    expect(DATA_FILE_LOADERS['financeCalendars']).toBe(loadFinanceCalendars);
+    const sources = new Map((await loadSources()).map((entry) => [entry.id, entry]));
+    const banned = forbiddenHosts([...sources.values()]);
+    for (const row of rows) {
+      const source = sources.get(row.source_id);
+      expect(source && isReadSource(source), row.source_id).toBe(true);
+      expect(source?.state, row.source_id).toBe(row.state);
+      expect(source?.cadence, row.source_id).toBe('daily');
+      expect(coveredBy(row.source_url, banned), row.source_url).toBe(false);
+      for (const date of row.due_dates) {
+        expect(typeof date, row.source_url).toBe('string');
+      }
+    }
+  });
+
+  it('a due date that is not a date fails', () => {
+    expect(FinanceCalendarRowSchema.safeParse(calendar).success).toBe(true);
+    for (const bad of ['2026-02-30', '2026-13-01', '2026-1-5', 'soon', '']) {
+      const result = FinanceCalendarRowSchema.safeParse({ ...calendar, due_dates: [bad] });
+      expect(result.success, bad).toBe(false);
+    }
+    // An unquoted date in the file stays text and is checked as a date.
+    const yaml = `- state: WA\n  source_id: wa-pdc\n  due_dates: [2026-02-31]\n  source_url: https://example.test/fixture-calendar\n  quote: Fixture quote\n  retrieved_on: 2026-12-20\n`;
+    expect(problemsOf(yaml, FinanceCalendarsFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(yaml.replace('2026-02-31', '2026-02-28'), FinanceCalendarsFileSchema),
+    ).toEqual([]);
+  });
+
+  it('refuses unordered or repeated dates, an unknown key and an empty list', () => {
+    const parse = (row: object) => FinanceCalendarRowSchema.safeParse(row).success;
+    expect(parse({ ...calendar, due_dates: ['2026-02-10', '2026-01-12'] })).toBe(false);
+    expect(parse({ ...calendar, due_dates: ['2026-01-12', '2026-01-12'] })).toBe(false);
+    expect(parse({ ...calendar, due_dates: [] })).toBe(false);
+    expect(parse({ ...calendar, citation: 'x' })).toBe(false);
+    expect(parse({ ...calendar, quote: 'line one\nline two' })).toBe(false);
+  });
+
+  it('refuses a repeated page and two sources for one state', () => {
+    const repeated = FinanceCalendarsFileSchema.safeParse([calendar, calendar]);
+    expect(repeated.error?.issues).toEqual([
+      expect.objectContaining({ path: [1, 'source_url'], message: 'duplicate calendar page' }),
+    ]);
+    const two = FinanceCalendarsFileSchema.safeParse([
+      calendar,
+      { ...calendar, source_id: 'wa-finance', source_url: 'https://example.test/other' },
+    ]);
+    expect(two.error?.issues).toEqual([
+      expect.objectContaining({
+        path: [1, 'source_id'],
+        message: "a state's calendars name one source",
+      }),
+    ]);
+  });
+
+  it('a data folder without the file has no calendar', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-calendars-'));
+    try {
+      await expect(loadFinanceCalendars(dir)).resolves.toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a source that is not a read source of the state', async () => {
+    const sources = await loadSources();
+    const rows = [
+      calendar,
+      { ...calendar, source_id: 'zz-missing' },
+      { ...calendar, state: 'TX' },
+      { ...calendar, state: 'MI', source_id: 'mi-sos-finance' },
+    ];
+    expect(financeCalendarProblems(rows, sources)).toEqual([
+      `${FINANCE_CALENDARS_FILE} [1].source_id: not a read source of sources.yaml`,
+      `${FINANCE_CALENDARS_FILE} [2].source_id: a source of another state`,
+      `${FINANCE_CALENDARS_FILE} [3].source_id: not a read source of sources.yaml`,
+    ]);
   });
 });

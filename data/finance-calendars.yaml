@@ -1,0 +1,84 @@
+# The report due dates of each finance state's reporting calendar for the current and the next year,
+# read on the reporting authority's own calendar page, with the text that states them
+# (PIPE-data-registers). `money --due` runs a state while a due date d holds d <= today <= d + 2
+# (D-945). A state whose calendar is published per election cycle lists that cycle's dates.
+
+- state: CA
+  source_id: ca-calaccess
+  due_dates: [2026-02-02, 2026-04-23, 2026-05-21, 2026-07-31]
+  source_url: https://www.fppc.ca.gov/siteassets/documents/tad/filing_schedules/2026/2026_state_jun_01_cand_final.pdf
+  quote: >-
+    Filing Schedule for State Candidates and their Controlled Committees Listed on the June 2, 2026 Ballot
+    Feb 2, 2026 Semi-Annual * – 12/31/25 460 or 470
+    The January 31 deadline falls on a Saturday, so the deadline is extended to the next business day.
+    Apr 23, 2026 1st pre-Election 1/1/26 – 4/18/26 460 or 470
+    May 21, 2026 2nd Pre-Election 4/19/26 – 5/16/26 460
+    Jul 31, 2026 Semi-Annual 5/17/26 – 6/30/26 460
+  retrieved_on: 2026-12-20
+
+- state: CA
+  source_id: ca-calaccess
+  due_dates: [2026-07-31, 2026-09-24, 2026-10-22, 2027-02-01]
+  source_url: https://www.fppc.ca.gov/siteassets/documents/tad/filing_schedules/2026/2026_state_nov_01_cand_final.pdf
+  quote: >-
+    Filing Schedule for State Candidates and their Controlled Committees Listed on the November 3, 2026 Ballot
+    Jul 31, 2026 Semi-Annual * – 6/30/26 460
+    Sep 24, 2026 1st pre-Election 7/1/26 – 9/19/26 460 or 470
+    Oct 22, 2026 2nd Pre-Election 9/20/26 – 10/17/26 460
+    Feb 1, 2027 Semi-Annual 10/18/26 – 12/31/26 460
+    The January 31 deadline falls on a Sunday, so the deadline is extended to the next business day.
+  retrieved_on: 2026-12-20
+
+- state: WA
+  source_id: wa-pdc
+  due_dates:
+    [
+      2026-01-12,
+      2026-02-10,
+      2026-03-10,
+      2026-04-10,
+      2026-05-11,
+      2026-06-10,
+      2026-07-10,
+      2026-07-14,
+      2026-07-28,
+      2026-08-10,
+      2026-09-10,
+      2026-10-13,
+      2026-10-27,
+      2026-12-10,
+      2027-01-11,
+    ]
+  source_url: https://www.pdc.wa.gov/registration-reporting/candidates-committees/registration-reporting-basics/key-dates-2026
+  quote: >-
+    January 12 File a C-3 for each deposit made in the previous month and a C-4 report that covers the period through Dec. 31.
+    February 10 File a C-3 for each deposit made in the previous month and a C-4 report that covers the period through Jan. 31.
+    March 10 File a C-3 for each deposit made in the previous month and a C-4 report that covers the period through Feb. 28.
+    April 10 File a C-3 for each deposit made in the previous month and a C-4 report that covers the period through March 31.
+    May 11 File a C-3 for each deposit made in the previous month and a C-4 report that covers the period through April 30.
+    June 10 File a C-3 for each deposit made in the previous month and a C-4 report that covers the period through May 31.
+    July 14 21-day pre-primary C-4.
+    Candidates not on the primary election ballot and committees only supporting or opposing general election ballot measures file monthly reports in June, July and August. These reports due on the 10th of the following month.
+    July 28 7-day pre-primary C-4.
+    September 10 Post-primary C-4 due. Covers the period between July 28 and Aug. 31.
+    October 13 21-day pre-general C-4 report due for the period Sept. 1 through Oct. 12.
+    October 27 7-day pre-general C-4 report due for the period Oct. 13 through Oct. 26.
+    December 10 Post-general C-4 due that covers Oct. 27 through Nov. 30.
+    January 11, 2027 End of election cycle C-4 due that covers Dec. 1 through Dec. 31.
+  retrieved_on: 2026-12-20
+
+- state: WA
+  source_id: wa-pdc
+  due_dates: [2027-01-19, 2027-02-02, 2027-03-10, 2027-04-06, 2027-04-20, 2027-05-10]
+  source_url: https://www.pdc.wa.gov/2027-special-election-key-dates
+  quote: >-
+    2027 Special Election Key Dates
+    Feb. 9, 2027
+    January 19 Includes: Dec. 1, 2026 - Jan. 18, 2027
+    February 2 Includes: Jan. 19 -Feb. 1
+    March 10 Includes: Feb. 2-Feb. 28
+    April 27, 2027
+    April 6 Includes: March 1 - March 5
+    April 20 Includes: April 6 – April 19
+    May 10 Includes: April 20 – April 30
+  retrieved_on: 2026-12-20
