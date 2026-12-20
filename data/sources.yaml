@@ -14436,7 +14436,8 @@
   notes: 'All Counties, FY2027, Elected Officials, All Elected Officials, Download report to Excel. Read December 20, 2026 through the public form, 99 county rows plus Total, Average and Median. Iowa Code 331.907(1)–(2) identifies annual salaries and July 1 effective dates (https://www.legis.iowa.gov/docs/code/331.907.pdf). The ISAC Salary Survey Tool description identifies voluntary county submissions (https://www.iowacounties.org/wp-content/uploads/2016/05/65812_IACty-May2016_SP-OPT.pdf#page=14). Only single full-time offices, no separately reported stipends, supervisor groups, officer names or summary rows. No assumptions for merged offices (Iowa Code 331.610).'
   cadence: monthly
   fetch_class: adapter
-  fields: [County, County Attorney, County Auditor, County Recorder, County Sheriff, County Treasurer]
+  fields:
+    [County, County Attorney, County Auditor, County Recorder, County Sheriff, County Treasurer]
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
 - id: fl-edr-county-salaries
