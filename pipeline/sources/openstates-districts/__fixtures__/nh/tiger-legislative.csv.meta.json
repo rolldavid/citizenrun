@@ -1,0 +1,11 @@
+{
+  "url": "https://www2.census.gov/geo/tiger/TIGER2026/",
+  "fetchedAt": "2026-12-16T18:30:27.710Z",
+  "sha256": "7c3f015d1157a3626dcba271320a4a28f5902381a0cb4bd832006d37021ac1ed",
+  "contentType": "text/csv",
+  "originalSha256": "b5304f7e7abf24b786b753f409e8456f71f7b737d52dc1737a312c5611c37e66",
+  "transformations": [
+    "Source: stage-out/s01-base/NH/districts.ndjson.gz",
+    "Keep only TIGER upper/lower chamber districts. Export layer and GEOID from source_key, NAMELSAD from name."
+  ]
+}
