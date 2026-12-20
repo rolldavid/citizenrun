@@ -27756,6 +27756,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: wa-clark-republican-pcos
+  kind: crawl_host
+  name: 'Clark County Republican Central Committee PCO List'
+  publisher: 'Clark County Elections and Clark County Republican Party'
+  url: https://clark.wa.gov/elections/precinct-committee-officers
+  terms_url: https://clark.wa.gov/terms-of-use
+  terms_read_on: 2026-12-20
+  basis: 'The county links the party roster as current. The county terms cover disclaimers and third-party sites. The party privacy policy covers site visitors. Neither restricts this factual read.'
+  licence_spdx: null
+  attribution: 'Clark County Elections and Clark County Republican Party'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WA
+  notes: 'Read all 18 pages linked from https://clarkrepublicans.org/pco-list in order. Cross-check the name and precinct against the reviewed county 2026 primary list. Never use an election alone, carry contact fields or infer a personal service date. RCW 29A.80.051 limits the office term to two years from December 1.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wa-mrsc-city-profiles
   kind: crawl_host
   name: 'Washington City and Town Profiles'

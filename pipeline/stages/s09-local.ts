@@ -245,6 +245,13 @@ import {
 } from '../sources/state-local-rosters/tx-party.ts';
 import { VA_ELECT_SCHEDULES, readVirginiaSchedules } from '../sources/state-local-rosters/va.ts';
 import {
+  CLARK_PCOS,
+  clarkUnit,
+  clarkDistrict,
+  clarkTitle,
+  readClark,
+} from '../sources/state-local-rosters/wa-clark.ts';
+import {
   CLALLAM_PCOS,
   clallamUnit,
   clallamDistrict,
@@ -1169,6 +1176,7 @@ const exactTitles = new Map<
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
   [SANGAMON_COMMITTEE.key, sangamonTitle],
   [CLALLAM_PCOS.key, clallamTitle],
+  [CLARK_PCOS.key, clarkTitle],
   [KANE_COMMITTEE.key, kaneTitle],
   [TX_DEMOCRATIC_CHAIRS.key, texasChairOfficeTitle],
   [SC_DEMOCRATIC_CHAIRS.key, southCarolinaChairOfficeTitle],
@@ -1178,6 +1186,7 @@ const exactTitles = new Map<
 // Uniqueness is per party since the precincts are shared across parties.
 const numberedPrecincts = new Map([
   [CLALLAM_PCOS.key, { fips: '53009', district: clallamDistrict, unit: clallamUnit }],
+  [CLARK_PCOS.key, { fips: '53011', district: clarkDistrict, unit: clarkUnit }],
   [KANE_COMMITTEE.key, { fips: '17089', district: kaneDistrict, unit: kaneUnit }],
 ]);
 function exactDirectorySeat(
@@ -2609,7 +2618,8 @@ async function runRosters(
         (state === 'WA' &&
           inClallamTerm(ctx.today) &&
           stored?.payload.outcomes[WA_SOS_COUNTY_OFFICES.key] !== undefined &&
-          stored.payload.outcomes[CLALLAM_PCOS.key] === undefined) ||
+          (stored.payload.outcomes[CLALLAM_PCOS.key] === undefined ||
+            stored.payload.outcomes[CLARK_PCOS.key] === undefined)) ||
         (state === 'MS' &&
           msCurrent(ctx.today) &&
           stored?.payload.outcomes[MS_DIRECTORY.key] === undefined) ||
@@ -3112,6 +3122,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
     [WA_MRSC_PROFILES.key, () => Promise.resolve(readWashingtonMrsc())],
     [CLALLAM_PCOS.key, readClallam],
+    [CLARK_PCOS.key, readClark],
   ],
   WI: [
     [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
