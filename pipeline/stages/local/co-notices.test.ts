@@ -32,7 +32,7 @@ const board = office('co-example-board', {
   office_type_id: 'special-district-other',
 });
 const ref = officeRef(board.slug, {
-  jurisdiction_kind: unit.kind,
+  jurisdiction_kind: 'special_district',
   jurisdiction_key: unit.source_key,
   county_geoid: '08001',
   district_key: board.district_key,
@@ -123,7 +123,7 @@ describe('Colorado transparency notices', () => {
       { units: [{ ...unit, census_active: false }] },
       { refs: [{ ...ref, county_geoid: '08003' }] },
       { refs: [{ ...ref, template_key: 'other' }] },
-      { refs: [{ ...ref, elected_in_part: false }] },
+      { refs: [{ ...ref, elected_in_part: undefined }] },
       { refs: [ref, ref] },
       { offices: [{ ...board, placeholder: true }] },
       { offices: [{ ...board, body_size: 7 }] },
