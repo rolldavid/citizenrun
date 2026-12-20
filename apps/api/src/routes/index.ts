@@ -23,6 +23,7 @@ import { registerHealthRoutes } from './health/index.ts';
 import { registerMapFileRoutes } from './map/files.ts';
 import { registerMapRoutes } from './map/index.ts';
 import { registerMeRoutes } from './me/index.ts';
+import { registerMessageRoutes } from './messages/index.ts';
 import { registerMetaRoutes } from './meta/index.ts';
 import { registerNotificationRoutes } from './notifications/index.ts';
 import { registerOfficeRoutes } from './offices/index.ts';
@@ -77,6 +78,7 @@ export function registerRoutes(
   registerPostRoutes(v1, deps, ctx);
   registerCommentRoutes(v1, deps, ctx);
   registerFeedRoutes(v1, deps, ctx);
+  registerMessageRoutes(v1, deps, ctx);
   if (options.devMailbox) {
     registerDevRoutes(v1, deps, ctx);
   }

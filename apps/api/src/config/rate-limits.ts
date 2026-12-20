@@ -148,6 +148,10 @@ export const RATE_LIMIT_POLICIES = {
   'feed.read': [{ subject: 'user', action: 'feed', limit: 120, window: '1m', store: 'db' }], // E-FEED-01
   'feed.events': [{ subject: 'user', action: 'feed_ev', limit: 6, window: '1m', store: 'db' }], // E-FEED-02
   'feed.hide': [{ subject: 'user', action: 'feed_hide', limit: 60, window: '1m', store: 'db' }], // E-FEED-03
+  'messages.read': [{ subject: 'user', action: 'msgr', limit: 120, window: '1m', store: 'db' }], // E-MSG-01, E-MSG-03, E-MSG-04, E-MSG-13
+  'messages.unread': [{ subject: 'user', action: 'msgc', limit: 60, window: '1m', store: 'db' }], // E-MSG-12
+  'messages.send': [{ subject: 'user', action: 'msg', limit: 60, window: '1m', store: 'db' }], // E-MSG-02, E-MSG-05
+  'messages.write': [{ subject: 'user', action: 'msgw', limit: 120, window: '1m', store: 'db' }], // E-MSG-06, E-MSG-07, E-MSG-08, E-MSG-09, E-MSG-10, E-MSG-11
   // D-854: a /v1 request that no route's metadata matches
   'v1.unmatched': [
     { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },

@@ -1,5 +1,5 @@
 import type { S3Client } from '@aws-sdk/client-s3';
-import type { Media } from '@citizenrun/shared';
+import type { Media, MessageMediaJson, MessagePhoto } from '@citizenrun/shared';
 import { mediaUrl } from '@citizenrun/shared/storage';
 
 /** The bucket a mapper signs with: the media bucket's client and name, from `deps.storage.media`. */
@@ -127,5 +127,44 @@ export async function toPostMedia(
       height: Math.round((height * posterWidth) / width),
     },
     durationMs: row.durationMs,
+  };
+}
+
+/**
+ * A delivered message photo (MessagePhoto): the 1080 rendition and its 320-wide thumbnail, each a
+ * signed Media. The only place a message photo's URLs are signed; `/m/:key` never resolves them.
+ */
+export async function toMessageMedia(
+  row: { mediaKey: string; media: MessageMediaJson },
+  media: MediaBucket,
+  now: Date,
+): Promise<MessagePhoto> {
+  const { mediaKey, media: stored } = row;
+  const thumbHeight = Math.round((stored.height * THUMB_WIDTH) / stored.width);
+  const fullUrl = await mediaUrl(media.client, media.bucket, mediaKey, now);
+  const thumbUrl = await mediaUrl(media.client, media.bucket, stored.thumb_key, now);
+  return {
+    full: {
+      kind: 'image',
+      key: mediaKey,
+      url: fullUrl,
+      width: stored.width,
+      height: stored.height,
+      blurhash: stored.blurhash,
+      thumb: { key: stored.thumb_key, url: thumbUrl, width: THUMB_WIDTH, height: thumbHeight },
+      poster: null,
+      durationMs: null,
+    },
+    thumb: {
+      kind: 'image',
+      key: stored.thumb_key,
+      url: thumbUrl,
+      width: THUMB_WIDTH,
+      height: thumbHeight,
+      blurhash: stored.blurhash,
+      thumb: null,
+      poster: null,
+      durationMs: null,
+    },
   };
 }
