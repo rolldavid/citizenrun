@@ -298,7 +298,13 @@ import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-lo
 import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
-import { bodyFacts, loadStateBodies, placeMember, readBodyPages } from './local/bodies.ts';
+import {
+  bodyFacts,
+  loadStateBodies,
+  metropolitanDistrict,
+  placeMember,
+  readBodyPages,
+} from './local/bodies.ts';
 import type { BodyMemberRow, BodyOffice, StoredBodyPage } from './local/bodies.ts';
 import {
   LOCAL_HOLDER_COUNTS,
@@ -2487,8 +2493,13 @@ async function runRosters(
     else refBySlug.set(ref.slug, ref);
   }
   const bodyOffices: BodyOffice[] = [...refBySlug.values()].map((ref) => {
-    const title = titles.get(ref.slug)?.title ?? null;
+    const row = titles.get(ref.slug);
+    const title = row?.title ?? null;
+    const districtBoard = !duplicateKeys.has(ref.slug)
+      ? metropolitanDistrict(state, ref, row)
+      : undefined;
     return {
+      ...(districtBoard ? { districtBoard } : {}),
       slug: ref.slug,
       jurisdictionKey: ref.jurisdiction_key,
       officeTypeId: ref.office_type_id,

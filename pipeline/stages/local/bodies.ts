@@ -45,6 +45,7 @@ import type { Fact } from '../../lib/facts.ts';
 import { checkHours, checkPay } from '../../lib/plausibility.ts';
 import type { RunContext, StageId } from '../../lib/runner.ts';
 import { loadStoredBodies } from '../../crawl/stored-bodies.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { officeLabel } from './match.ts';
 
 /** The stage the facts are written by unless the caller names another. */
@@ -103,6 +104,8 @@ export type ListedMemberRow = z.infer<typeof ListedMemberRowSchema>;
 
 /** An office as the body facts read it. */
 export type BodyOffice = {
+  /** The single district named by an eligible metropolitan board template. */
+  readonly districtBoard?: string;
   readonly slug: string;
   readonly jurisdictionKey: string;
   readonly officeTypeId: string;
@@ -110,6 +113,34 @@ export type BodyOffice = {
   /** The seat label of its title (`District 3`, `Division 2`, `At Large`) or of its ward key; null for none. */
   readonly label: string | null;
 };
+
+/** Bind only a single Colorado metropolitan district to its five-seat template. */
+export function metropolitanDistrict(
+  state: string,
+  ref: Pick<
+    OfficeRefRow,
+    'slug' | 'template_key' | 'office_type_id' | 'jurisdiction_kind' | 'jurisdiction_key' | 'seats'
+  >,
+  row:
+    | Pick<
+        BOffice,
+        'source_key' | 'jurisdiction_key' | 'placeholder' | 'office_type_id' | 'seats' | 'title'
+      >
+    | undefined,
+): string | undefined {
+  return state === 'CO' &&
+    ref.template_key === 'metropolitan-district-board' &&
+    ref.jurisdiction_kind === 'special_district' &&
+    ref.office_type_id === 'special-district-other' &&
+    ref.seats === 5 &&
+    row?.source_key === ref.slug &&
+    row.jurisdiction_key === ref.jurisdiction_key &&
+    !row.placeholder &&
+    row.office_type_id === ref.office_type_id &&
+    row.seats === ref.seats
+    ? /^(.+ Metropolitan District) Board of Directors$/i.exec(row.title)?.[1]
+    : undefined;
+}
 
 /** The office as the body facts read it. */
 export function bodyOfficeOf(
@@ -129,6 +160,8 @@ export function bodyOfficeOf(
 
 /** A body page's stored HTML and when it was last checked. */
 export type StoredBodyPage = {
+  /** Successful same-unit cache binding for a district roster. */
+  readonly checkedUnit?: string;
   readonly url: string;
   readonly html: string;
   readonly checkedAt: string;
@@ -445,7 +478,23 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         bump('pages_not_fetched');
         continue;
       }
+      const [only] = bodyOffices;
+      const age = Date.parse(input.today) - Date.parse(stored.checkedAt.slice(0, 10));
+      const districtBoard =
+        bodyOffices.length === 1 &&
+        only?.officeTypeId === 'special-district-other' &&
+        only.seats === 5 &&
+        only.label === null &&
+        stored.checkedUnit === body.unit_key &&
+        stored.url === page.url &&
+        page.role === 'members' &&
+        page.page_kind === 'roster' &&
+        age >= 0 &&
+        age <= 30 * 86400000
+          ? only.districtBoard
+          : undefined;
       const read = readBodyPage({
+        ...(districtBoard ? { districtBoard } : {}),
         url: page.url,
         html: stored.html,
         role: page.role,
@@ -721,7 +770,11 @@ export async function readBodyPages(
     ) {
       return [];
     }
-    return [{ url, sha: row.raw_sha256, checkedAt: row.checked_at }];
+    const checkedUnit =
+      state === 'CO' && (row.status === 200 || row.status === 304)
+        ? row.jurisdiction_key
+        : undefined;
+    return [{ url, sha: row.raw_sha256, checkedAt: row.checked_at, checkedUnit }];
   });
 
   // One GET supplies both the bytes and their charset. As in rawBodyKey, try .html before .bin.
@@ -747,9 +800,10 @@ export async function readBodyPages(
   }
 
   const out = new Map<string, StoredBodyPage>();
-  for (const { url, sha, checkedAt } of pages) {
+  for (const { url, sha, checkedAt, checkedUnit } of pages) {
     const html = htmlBySha.get(sha);
-    if (html !== undefined) out.set(url, { url, html, checkedAt });
+    if (html !== undefined)
+      out.set(url, { url, html, checkedAt, ...(checkedUnit ? { checkedUnit } : {}) });
   }
   return out;
 }
