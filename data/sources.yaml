@@ -7100,6 +7100,40 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: tx-shallowater-isd-trustees
+  kind: crawl_host
+  name: 'Shallowater ISD Board elections'
+  publisher: 'Shallowater Independent School District'
+  url: https://shallowaterisd.net/326929_2
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public school district election rules. No terms link found in the published election material.'
+  licence_spdx: null
+  attribution: 'Shallowater Independent School District'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Seven trustees elected at large by plurality in May. The page gives two different counts for May 2027. No number up next is assigned.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-whitney-isd-trustees
+  kind: crawl_host
+  name: 'Whitney ISD Board elections'
+  publisher: 'Whitney Independent School District'
+  url: https://resources.finalsite.net/images/v1688026882/whitneyk12txus/rtdw5jeqoo1luuquwmld/BoardMemberElectionInformation.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public school district election rules. No terms link found in the published election material.'
+  licence_spdx: null
+  attribution: 'Whitney Independent School District'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Seven trustees elected at large by plurality in May. The annual split in the policy differs from the current term register. No number up next is assigned.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: tx-legis
   kind: crawl_host
   name: 'Texas Constitution and Statutes'

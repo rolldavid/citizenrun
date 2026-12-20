@@ -6,6 +6,7 @@ import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
+import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
 import { payForRules, payInForce } from '../../pay/appropriations.ts';
 import type { CitedNode } from '../../templates/cited.ts';
@@ -255,7 +256,7 @@ export function entryOffices(
   path: string,
   target: EntryTarget,
   ctx: OfficeContext,
-  opts: { readonly atLargeOnly?: boolean } = {},
+  opts: { readonly atLargeOnly?: boolean; readonly keepUnitIdentity?: boolean } = {},
 ): EntryOffices {
   const facts: Record<string, FieldMetaRow> = {};
   const cite = (field: string, node: CitedNode | null) => {
@@ -300,9 +301,11 @@ export function entryOffices(
   }) => {
     const identity = officeIdentity(
       target.jurisdictionKey,
-      ctx.state === 'OH' && target.jurisdictionKind === 'city'
-        ? ohioCouncilIdentityKey(target.jurisdictionKey, target.ownDistrictKey, entry.key)
-        : entry.key,
+      opts.keepUnitIdentity
+        ? 'placeholder'
+        : ctx.state === 'OH' && target.jurisdictionKind === 'city'
+          ? ohioCouncilIdentityKey(target.jurisdictionKey, target.ownDistrictKey, entry.key)
+          : entry.key,
       variant.districtKey,
     );
     const ref: DraftRef = {
@@ -670,7 +673,25 @@ export function unitOffices(
       }
       continue;
     }
-    const made = entryOffices(template, entry, path, target, ctx);
+    // This single, district-wide office takes over the original unit's
+    // placeholder identity and registered slug. Never alias a split board.
+    const board = ctx.state === 'TX' ? texasBoards.find((b) => b.key === entry.key) : undefined;
+    if (
+      board &&
+      (unit.key !== board.pid ||
+        unit.ownDistrictKey !== board.tiger ||
+        unit.countyGeoid !== board.fips ||
+        unit.kind !== 'school_district' ||
+        unit.name !== board.name + ' Independent School District' ||
+        unit.censusActive !== true ||
+        entry.office_type !== 'school-board' ||
+        entry.seats.arrangement !== 'at_large' ||
+        applying.length !== 1)
+    )
+      continue;
+    const made = entryOffices(template, entry, path, target, ctx, {
+      keepUnitIdentity: board !== undefined,
+    });
     drafts.push(...made.drafts);
     fallbacks.push(...made.fallbacks);
     staggerUnmapped += made.staggerUnmapped;
