@@ -548,7 +548,25 @@ describe('training export', () => {
     group: 'a'.repeat(16),
     snapshot: 'b'.repeat(16),
     session: null,
+    day: '2026-01-01',
+    card_type: 'post',
+    arm: 'rules',
+    model_version: null,
+    explore: false,
+    dwell_ms: null,
     features: { base_score: 1 },
+  };
+  const modelRow = {
+    ...feedRow,
+    arm: 'model',
+    model_version: '20260101-abcdef0+20260102-bcdef01+20260103-cdef012',
+    session: 'c'.repeat(16),
+    explore: true,
+    position: 7,
+    engage: 1,
+    deep: 1,
+    hide: 1,
+    dwell_ms: 4000,
   };
   const files = ['feed', 'votes', 'ease', 'matcher', 'search'].map((name) => ({
     name: name + '.ndjson.gz',
@@ -642,6 +660,37 @@ describe('training export', () => {
       const inspection = inspectFeedExport(gz);
       expect(inspection.failures).toContain('invalid feed features');
       expect(JSON.stringify(inspection)).not.toMatch(/user_id|fixture/);
+    }
+  });
+  it('rejects private text and malformed values in allowed fields of a later line', () => {
+    expect(inspectFeedExport(gzipSync(JSON.stringify(modelRow))).failures).toEqual([]);
+    const fixtureEmail = 'person@example.test';
+    for (const invalid of [
+      { model_version: fixtureEmail },
+      { arm: 'model', model_version: null },
+      { model_version: modelRow.model_version },
+      { arm: fixtureEmail },
+      { card_type: fixtureEmail },
+      { card_type: 'fixture' },
+      { day: fixtureEmail },
+      { day: '2026-02-30' },
+      { explore: fixtureEmail },
+      { position: fixtureEmail },
+      { position: -1 },
+      { position: 1.5 },
+      { engage: fixtureEmail },
+      { deep: 2 },
+      { hide: true },
+      { dwell_ms: fixtureEmail },
+      { dwell_ms: -1 },
+    ]) {
+      const rows = [...Array.from({ length: 49 }, () => feedRow), { ...feedRow, ...invalid }];
+      const inspection = inspectFeedExport(
+        gzipSync(rows.map((row) => JSON.stringify(row)).join('\n')),
+      );
+      expect(inspection.count, JSON.stringify(invalid)).toBe(50);
+      expect(inspection.failures, JSON.stringify(invalid)).toEqual(['invalid feed values']);
+      expect(JSON.stringify(inspection)).not.toContain(fixtureEmail);
     }
   });
   it('rejects raw identifiers in place of pseudonyms without reporting them', () => {

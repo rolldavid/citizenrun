@@ -75,6 +75,10 @@ const EXPORT_DAYS = 180; // J-ml.export
 const EXPORT_CRON = '30 10 * * 0'; // S-ml.export
 const EXPORT_FEATURES: ReadonlySet<string> = new Set(FEED_FEATURE_NAMES);
 const EXPORT_PSEUDONYM = /^[0-9a-f]{16}$/; // CTL-07
+// A model arm's version is feedArm's: its engage, deep and hide model versions joined by '+',
+// each in the form a model file's version takes.
+const EXPORT_MODEL_VERSION = /^[0-9]{8}-[0-9a-f]{7}\+[0-9]{8}-[0-9a-f]{7}\+[0-9]{8}-[0-9a-f]{7}$/;
+const EXPORT_DAY = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 const OPEN_WEIGHT = 0.02; // L-affinity-update
 const EXPORT_ID = /^[0-9a-f-]{36}$/;
 const CLIENT = /^(ios|android)\/(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$/;
@@ -554,6 +558,44 @@ function feedRow(line: string): Record<string, unknown> {
   return row;
 }
 
+function isExportDay(value: unknown): boolean {
+  if (typeof value !== 'string' || !EXPORT_DAY.test(value)) return false;
+  const day = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === value;
+}
+
+function isLabel(value: unknown): boolean {
+  return value === 0 || value === 1;
+}
+
+function isNullableCount(value: unknown): boolean {
+  return value === null || (typeof value === 'number' && Number.isFinite(value) && value >= 0);
+}
+
+/**
+ * Every scalar of a feed line holds only what J-ml.export writes there: an arm and its model
+ * version, a card type, a UTC day, the explore flag, a position, three 0-or-1 labels and a dwell.
+ * Text in any of them that is not one of those (an email, a handle, an id) fails the line.
+ */
+function feedValuesValid(row: Record<string, unknown>): boolean {
+  const versioned =
+    (row.arm === 'rules' && row.model_version === null) ||
+    (row.arm === 'model' &&
+      typeof row.model_version === 'string' &&
+      EXPORT_MODEL_VERSION.test(row.model_version));
+  return (
+    versioned &&
+    CARD_TYPES.some((type) => type === row.card_type) &&
+    isExportDay(row.day) &&
+    typeof row.explore === 'boolean' &&
+    (row.position === null || (Number.isSafeInteger(row.position) && Number(row.position) >= 0)) &&
+    isLabel(row.engage) &&
+    isLabel(row.deep) &&
+    isLabel(row.hide) &&
+    isNullableCount(row.dwell_ms)
+  );
+}
+
 export function countNdjsonLines(gz: Uint8Array): number {
   return lines(gz).length;
 }
@@ -568,6 +610,7 @@ export function inspectFeedExport(gz: Uint8Array) {
     const fields = Object.keys(row).sort();
     if (index === 0) keys = fields;
     if (!sameList(fields, EXPORT_FEED_KEYS)) failures.add('unexpected feed line keys');
+    if (!feedValuesValid(row)) failures.add('invalid feed values');
     if (
       !object(row.features) ||
       Object.entries(row.features).some(
