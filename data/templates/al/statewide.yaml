@@ -48,7 +48,22 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: '(a) The trust fund shall be under the management and control of the board, and all powers necessary or appropriate for the management and control of the trust fund shall be vested solely in the board. The board shall have a membership of nine trustees consisting of the governor, the state treasurer, the director of finance (or such other official as may by law succeed to the responsibilities of the director of finance), three trustees appointed by the governor, two trustees appointed by the lieutenant governor, and one trustee appointed by the speaker of the house of representatives.'
+        citation: 'Ala. Const. § 219.02, § 3(a)'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'Every bill which shall have passed both houses of the legislature, except as otherwise provided in this Constitution, shall be presented to the governor; if he approve, he shall sign it; but if not, he shall return it with his objections to the house in which it originated, which shall enter the objections at large upon the journal and proceed to reconsider it.'
+        citation: 'Ala. Const. § 125'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: "(a)(1) Beginning January 19, 2027, the position of Secretary of Energy is created as a member of the Governor's cabinet. The secretary shall be appointed by and serve at the pleasure of the Governor. The secretary's salary shall be fixed by the Governor and shall not be subject to Section 36-6-6. The secretary must have experience in utility regulation or energy policy or a related field. (2) The Secretary of Energy shall direct the activities of the commission and shall set the agendas for all meetings of the commissioners, provided a meeting agenda may be amended by the affirmative vote of at least five commissioners."
+        citation: 'Ala. Code § 37-1-12(a)(1), (2), as amended by Act 2026 (HB475)'
     pay: null
     pay_range: null
     benefits: null
@@ -112,7 +127,17 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: '(a) The trust fund shall be under the management and control of the board, and all powers necessary or appropriate for the management and control of the trust fund shall be vested solely in the board. The board shall have a membership of nine trustees consisting of the governor, the state treasurer, the director of finance (or such other official as may by law succeed to the responsibilities of the director of finance), three trustees appointed by the governor, two trustees appointed by the lieutenant governor, and one trustee appointed by the speaker of the house of representatives.'
+        citation: 'Ala. Const. § 219.02, § 3(a)'
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'The lieutenant governor shall be ex officio president of the senate, but shall have no right to vote except in the event of a tie.'
+        citation: 'Ala. Const. § 117'
     pay: null
     pay_range: null
     benefits: null
@@ -289,7 +314,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
       citation: 'Ala. Code § 17-13-5(a)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: '(c) Funds in the penny trust fund are to be managed and invested by the state treasurer who may receive funds from any source not prohibited by law.'
+        citation: 'Ala. Const. § 219.06(c)'
     pay: null
     pay_range: null
     benefits: null
@@ -937,7 +967,12 @@ statewide:
     schedule: 'al_pension_board'
     track_set: 'al_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'shall be held, invested as authorized by law, or disbursed as in trust for the exclusive purpose of providing for such benefits, refunds and administrative expenses under the management of the boards of control of the aforementioned retirement systems;'
+        citation: 'Ala. Const. § 138.03'
     pay: null
     pay_range: null
     benefits: null
@@ -979,7 +1014,12 @@ statewide:
     schedule: 'al_pension_board'
     track_set: 'al_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'shall be held, invested as authorized by law, or disbursed as in trust for the exclusive purpose of providing for such benefits, refunds and administrative expenses under the management of the boards of control of the aforementioned retirement systems;'
+        citation: 'Ala. Const. § 138.03'
     pay: null
     pay_range: null
     benefits: null
@@ -1021,7 +1061,12 @@ statewide:
     schedule: 'al_pension_board'
     track_set: 'al_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'shall be held, invested as authorized by law, or disbursed as in trust for the exclusive purpose of providing for such benefits, refunds and administrative expenses under the management of the boards of control of the aforementioned retirement systems;'
+        citation: 'Ala. Const. § 138.03'
     pay: null
     pay_range: null
     benefits: null
@@ -1063,7 +1108,12 @@ statewide:
     schedule: 'al_pension_board'
     track_set: 'al_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'shall be held, invested as authorized by law, or disbursed as in trust for the exclusive purpose of providing for such benefits, refunds and administrative expenses under the management of the boards of control of the aforementioned retirement systems;'
+        citation: 'Ala. Const. § 138.03'
     pay: null
     pay_range: null
     benefits: null
@@ -1112,7 +1162,22 @@ legislature:
         source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
         quote: 'Senators shall be at least twenty-five years of age, and representatives twenty-one years of age at the time of their election. They shall have been citizens and residents of this state for three years and residents of their respective counties or districts for one year next before their election,'
         citation: 'Ala. Const. § 47'
-    job_restrictions: []
+      - kind: 'other'
+        value: 'not expelled from either house for corruption'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'A member of the legislature, expelled for corruption, shall not thereafter be eligible to either house,'
+        citation: 'Ala. Const. § 54'
+      - kind: 'other'
+        value: 'not convicted of embezzlement of public money, bribery, perjury or another infamous crime'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'No person convicted of embezzlement of the public money, bribery, perjury, or other infamous crime, shall be eligible to the legislature, or capable of holding any office of trust or profit in this state.'
+        citation: 'Ala. Const. § 60'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office of profit under the United States, other than a postmastership paid no more than $200 a year, while holding an office of profit under Alabama'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'No person holding an office of profit under the United States, except postmasters, whose annual salaries do not exceed two hundred dollars, shall, during his continuance in such office, hold any office of profit under this state;'
+        citation: 'Ala. Const. § 280'
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -1147,7 +1212,22 @@ legislature:
         source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
         quote: 'Senators shall be at least twenty-five years of age, and representatives twenty-one years of age at the time of their election. They shall have been citizens and residents of this state for three years and residents of their respective counties or districts for one year next before their election,'
         citation: 'Ala. Const. § 47'
-    job_restrictions: []
+      - kind: 'other'
+        value: 'not expelled from either house for corruption'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'A member of the legislature, expelled for corruption, shall not thereafter be eligible to either house,'
+        citation: 'Ala. Const. § 54'
+      - kind: 'other'
+        value: 'not convicted of embezzlement of public money, bribery, perjury or another infamous crime'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'No person convicted of embezzlement of the public money, bribery, perjury, or other infamous crime, shall be eligible to the legislature, or capable of holding any office of trust or profit in this state.'
+        citation: 'Ala. Const. § 60'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office of profit under the United States, other than a postmastership paid no more than $200 a year, while holding an office of profit under Alabama'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'No person holding an office of profit under the United States, except postmasters, whose annual salaries do not exceed two hundred dollars, shall, during his continuance in such office, hold any office of profit under this state;'
+        citation: 'Ala. Const. § 280'
 federal:
   us_house:
     partisan:
