@@ -78,7 +78,23 @@ government_types:
           source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
           quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
           citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
-        powers: []
+        # D-942: the board's own powers replace the type's defaults (community-college-board has none).
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors341.html'
+            quote: 'The board of education of a community college district shall be responsible for the general supervision and control of any and all community colleges operated by the district.'
+            citation: 'ORS 341.290'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors341.html'
+            quote: 'Subject to the Local Budget Law (ORS 294.305 to 294.565) and sections 11 and 11b, Article XI of the Oregon Constitution, each community college district shall prepare annually an estimate of the amount of funds necessary to carry out the purposes of the district and may levy a tax upon all assessable property in the district.'
+            citation: 'ORS 341.305 (the governing body declares the tax amount or rate, ORS 294.456(1)(a))'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors341.html'
+            quote: 'Subject to ORS chapters 238 and 238A, employ administrative officers, professional personnel and other employees, define their duties, terms and conditions of employment and prescribe compensation therefor, pursuant to ORS 243.650 to 243.809.'
+            citation: 'ORS 341.290(1) (bargaining under ORS 243.650 to 243.809)'
         pay:
           kind: 'none'
           amount_cents: 0
