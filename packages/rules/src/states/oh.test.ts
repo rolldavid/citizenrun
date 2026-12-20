@@ -276,6 +276,95 @@ describe('Ohio municipal council party petitions', () => {
   const primary = (ref: OfficeRef, party: string | null, date = '2027-05-04') =>
     byTrack(ohRules.filingTracks({ office: ref, contest: { date, kind: 'primary', party } }));
 
+  const general = (ref: OfficeRef, date = '2027-11-02', party: string | null = null) =>
+    byTrack(ohRules.filingTracks({ office: ref, contest: { date, kind: 'general', party } }));
+
+  it('uses the 2027 guide total on statutory city primary and independent tracks only', () => {
+    for (const ref of [
+      ward,
+      { ...ward, templateKey: 'city-council-at-large' },
+      { ...ward, templateKey: 'city-council-president', officeTypeId: 'city-officer' },
+    ]) {
+      for (const party of ['democratic', 'republican']) {
+        const tracks = primary(ref, party);
+        expect(tracks['party_primary']?.fee).toMatchObject({
+          value: { kind: 'fixed', cents: 4500 },
+          citation: {
+            quote: 'Filing Fee $45 (R.C. 3513.10, R.C. 3513.261).',
+            validTo: '2027-12-31',
+          },
+        });
+        expect(tracks['party_primary']?.opensOn).toBeNull();
+        expect(tracks['write_in']?.fee).toBeNull();
+      }
+      const second = general({ ...ref, population: 105000 });
+      expect(second['independent']).toMatchObject({
+        fee: { value: { kind: 'fixed', cents: 4500 } },
+        closesOn: { value: '2027-05-03' },
+        // Population does not identify the last vote in the ward or municipality.
+        signatures: null,
+      });
+      expect(second['write_in']?.fee).toBeNull();
+    }
+  });
+
+  it('keeps the two statutory village routes distinct', () => {
+    const large = { ...ward, templateKey: 'larger-village-council', population: 2000 };
+    expect(primary(large, 'republican')['party_primary']?.fee?.value).toEqual({
+      kind: 'fixed',
+      cents: 3000,
+    });
+    expect(general({ ...large, population: 4999 })['independent']?.fee?.value).toEqual({
+      kind: 'fixed',
+      cents: 3000,
+    });
+    for (const population of [null, 1999, 5000]) {
+      expect(primary({ ...large, population }, 'republican')['party_primary']?.fee).toBeNull();
+    }
+    const small = {
+      ...ward,
+      templateKey: 'village-council',
+      population: 1999,
+      schedule: 'oh_municipal_general',
+      trackSet: 'oh_nonpartisan',
+      partisan: false,
+    };
+    expect(general(small)['nonpartisan']).toMatchObject({
+      closesOn: { value: '2027-08-04' },
+      fee: { value: { kind: 'fixed', cents: 3000 } },
+      signatures: { value: { kind: 'fixed', count: 10 } },
+      whereToFile: {
+        value: 'the board of elections',
+        citation: { sourceUrl: 'https://codes.ohio.gov/ohio-revised-code/section-3513.251' },
+      },
+    });
+    for (const ref of [
+      { ...small, population: 2000 },
+      { ...small, templateKey: 'village-council-other' },
+      { ...small, partisan: true },
+    ]) {
+      expect(general(ref)['nonpartisan']).toMatchObject({ fee: null, whereToFile: null });
+    }
+  });
+
+  it('rejects a fee outside the evidenced office and election', () => {
+    for (const patch of [
+      { state: 'MO' },
+      { officeTypeId: 'mayor' },
+      { schedule: 'oh_city_charter' },
+      { jurisdictionKind: 'county' as const },
+      { partisan: false },
+      { templateKey: 'columbus-council-at-large' },
+    ])
+      expect(primary({ ...ward, ...patch }, 'democratic')['party_primary']?.fee).toBeNull();
+    for (const party of [null, 'other'])
+      expect(primary(ward, party)['party_primary']?.fee).toBeNull();
+    for (const date of ['2027-05-05', '2025-05-06', '2029-05-08'])
+      expect(primary(ward, 'republican', date)['party_primary']?.fee).toBeNull();
+    expect(general(ward, '2027-11-02', 'democratic')['independent']?.fee).toBeNull();
+    expect(general(ward, '2029-11-06')['independent']?.fee).toBeNull();
+  });
+
   it('uses the ward minimum on both versions of R.C. 3513.05 and retains the cited deadline', () => {
     for (const wards of [4, 6, 7, 8, 9, 10, 11, 12, 13, 14]) {
       const ref = { ...ward, templateKey: `city-council-${String(wards)}-wards` };
