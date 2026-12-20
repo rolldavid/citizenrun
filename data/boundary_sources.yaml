@@ -385,7 +385,7 @@
   place_geoid: '4459000'
   url: https://services6.arcgis.com/wv9mHoqblhTsnqdG/ArcGIS/rest/services/PVD_Boundaries/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&f=geojson
   publisher: City of Providence
-  licence_text: 'No licence is stated on the layer, its feature service or its ArcGIS Online item. The City of Providence publishes it from its own ArcGIS Online organisation ("City of Providence"; item PVD_Boundaries, owner PVDGIS_Admin, snippet "Base boundary information for City of Providence."; layer "Wards", data last edited 2024-09-12).'
+  licence_text: No licence is stated on the layer, its feature service or its ArcGIS Online item. The City of Providence publishes it from its own ArcGIS Online organisation ("City of Providence"; item PVD_Boundaries, owner PVDGIS_Admin, snippet "Base boundary information for City of Providence."; layer "Wards", data last edited 2024-09-12).
   retrieved_on: 2026-12-20
   label_field: DISTRICT
   label_prefix: 'Ward '
