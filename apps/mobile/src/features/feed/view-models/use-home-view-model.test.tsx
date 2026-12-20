@@ -13,6 +13,8 @@ import {
   fixtureFeedData,
   fixtureFeedPage,
   fixtureFeedPost,
+  fixtureFeedUuid,
+  issueSpotlightItem,
   postItem,
   setLocationItem,
 } from '@/lib/optimistic-feed.fixtures';
@@ -30,7 +32,8 @@ import { useHomeViewModel } from './use-home-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
-vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
+const splash = vi.hoisted(() => ({ hideAsync: vi.fn(() => Promise.resolve()) }));
+vi.mock('expo-splash-screen', () => splash);
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
 );
@@ -271,4 +274,105 @@ it('refreshes the snapshot after saving location without refetching own post sou
   });
   expect(reads().map((r) => r.query)).toEqual([{ refresh: '1' }]);
   expect(stub.requests.filter((r) => r.path === '/v1/posts/' + pending.id)).toHaveLength(0);
+});
+
+it('reports one open per carousel office page and none again when the page is pressed', () => {
+  const first = fixtureFeedOffice(11);
+  const second = fixtureFeedOffice(12);
+  const third = fixtureFeedOffice(13);
+  const carousel = fixtureFeedPage([issueSpotlightItem(0, [first, second, third])]);
+  const hook = mount(carousel);
+  const row = hook.data().items[0];
+  if (row?.kind !== 'carousel') throw new Error('missing carousel');
+  const at = (officeId: string) => ({
+    snapshotId: carousel.snapshotId,
+    position: 0,
+    itemKey: `office:${officeId}`,
+  });
+  act(() => {
+    // Page 0 is the title page; then each office page as it comes into view.
+    row.onPageChange(0);
+    row.onPageChange(1);
+    row.onPageChange(2);
+  });
+  expect(tracker.record.mock.calls).toEqual([
+    [{ ...at(first.id), event: 'open', value: null }],
+    [{ ...at(second.id), event: 'open', value: null }],
+  ]);
+  const href = row.offices[1]?.href;
+  if (href === undefined) throw new Error('missing page');
+  hook.data().onOpenItem(row.item.id, second.id, href);
+  expect(tracker.record).toHaveBeenCalledTimes(2);
+  expect(peekFeedOrigin(href, Date.now())).toEqual(at(second.id));
+});
+
+it("drops a blocked author's items from the feed even when the server sends them again", async () => {
+  const author = { ...post.author, id: fixtureFeedUuid(71), handle: 'fixture_blocked' };
+  const blocked = fixtureFeedPost(72, { author });
+  const mixed = fixtureFeedPage([postItem(0, blocked), postItem(1, post)]);
+  stub.use([
+    { method: 'POST', path: `/v1/users/${author.id}/block`, reply: json(200, { blocked: true }) },
+    { method: 'GET', path: '/v1/feed', reply: json(200, mixed) },
+  ]);
+  const hook = mount(mixed);
+  const row = hook.data().items[0];
+  if (row?.kind !== 'post') throw new Error('missing post');
+  act(() => row.post.menu.onBlock?.());
+  expect(hook.data().block.target).toMatchObject({ userId: author.id });
+  act(() => {
+    hook.data().block.onConfirm();
+  });
+  await waitFor(() => {
+    expect(hook.data().items.map((item) => item.item.id)).toEqual([mixed.items[1]?.id]);
+  });
+  await waitFor(() => {
+    expect(reads().length).toBeGreaterThan(0);
+  });
+  expect(hook.data().items.map((item) => item.item.id)).toEqual([mixed.items[1]?.id]);
+});
+
+it('releases the splash once, when Home first leaves loading', async () => {
+  stub.use([{ method: 'GET', path: '/v1/feed', reply: json(200, page) }]);
+  const hook = renderHookWithClient(() => useHomeViewModel());
+  expect(hook.result.current.status).toBe('loading');
+  expect(splash.hideAsync).not.toHaveBeenCalled();
+  await waitFor(() => {
+    expect(hook.result.current.status).toBe('ready');
+  });
+  expect(splash.hideAsync).toHaveBeenCalledTimes(1);
+  act(() => {
+    ready(hook.result.current).onLoadNewer();
+  });
+  await waitFor(() => {
+    expect(reads()).toHaveLength(2);
+  });
+  hook.rerender();
+  expect(splash.hideAsync).toHaveBeenCalledTimes(1);
+});
+
+it('attributes a card replaced at a visible place to its own snapshot and key', async () => {
+  const hook = mount();
+  const shown = hook.data().items[0];
+  if (shown === undefined) throw new Error('missing item');
+  hook.data().onVisibleChange([shown.item.id]);
+  expect(tracker.visibleChanged).toHaveBeenLastCalledWith([
+    { id: shown.item.id, snapshotId: page.snapshotId, position: 0, itemKey: shown.item.key },
+  ]);
+  // A refresh puts another card at the same place, from a new snapshot.
+  const snapshotId = fixtureFeedUuid(900);
+  const other = fixtureFeedPost(901);
+  const replacement = { ...postItem(0, other), id: `${snapshotId}:0`, snapshotId };
+  act(() => {
+    hook.client.setQueryData(
+      feedQueryKey(),
+      fixtureFeedData([fixtureFeedPage([replacement], null, snapshotId)]),
+    );
+  });
+  await waitFor(() => {
+    expect(hook.data().items[0]?.item.id).toBe(replacement.id);
+  });
+  hook.data().onVisibleChange([shown.item.id, replacement.id]);
+  expect(tracker.visibleChanged).toHaveBeenLastCalledWith([
+    { id: replacement.id, snapshotId, position: 0, itemKey: replacement.key },
+  ]);
 });
