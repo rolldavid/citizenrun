@@ -184,10 +184,12 @@ export function readingOrder<T extends { readonly client: string }>(
 export const ROSTER_SOURCES = [
   'judges',
   'directories',
+  'il_comptroller',
   'special_districts',
   'charters',
   'elections',
   'site_candidates',
+  'nyc_ed_2026',
 ] as const;
 export type RosterSource = (typeof ROSTER_SOURCES)[number];
 
@@ -355,6 +357,9 @@ export type DirectoryHolder = z.infer<typeof DirectoryHolderSchema>;
 
 /** Every directory of the state: its rows, and how each read came out. */
 export const StoredDirectoriesSchema = z.strictObject({
+  // A partial run does not change the last attempted time of a skipped source.
+  attempted_at: z.record(z.string(), IsoInstantSchema).optional(),
+  retried_on: z.record(z.string(), IsoDateSchema).optional(),
   // Original successful checks for sources interrupted during this batch. Never reset on retry.
   retained_checks: z.record(z.string(), IsoInstantSchema).optional(),
   rows: z.array(DirectoryHolderSchema).max(200_000),

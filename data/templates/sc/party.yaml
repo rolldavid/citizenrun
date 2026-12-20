@@ -102,7 +102,12 @@ party_committee:
         source_url: https://www.scstatehouse.gov/code/t07c001.php
         quote: '"State committee" means the state executive committee of a political party.'
         citation: S.C. Code § 7-1-20(8)
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.scstatehouse.gov/code/t07c009.php'
+          quote: 'the state committee may fill the vacancy by electing a chairman or vice-chairman to serve until the organization of the next regular state convention.'
+          citation: 'S.C. Code § 7-9-90, state committee vacancies'
       pay: null
       pay_range: null
       benefits: null

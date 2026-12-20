@@ -862,6 +862,46 @@ describe('List', () => {
     expect(handed().onViewableItemsChanged).toBeNull();
   });
 
+  it('reports a card replaced at a visible index, which the library does not', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const onVisibleChange = vi.fn();
+    const rows = STATES.ready.items;
+    const list = (items: readonly Row[]) => (
+      <List<Row> {...STATES.ready} items={items} onVisibleChange={onVisibleChange} />
+    );
+    cleanup();
+    flash.props = [];
+    views.props = [];
+    const view = renderWithProviders(list(rows));
+    see(
+      [rows[0], rows[1]].filter((row) => row !== undefined),
+      rows,
+    );
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-1', 'office-2']);
+
+    // A hide takes the first card away: indices 0 and 1 now hold the next two cards.
+    const hidden = rows.slice(1);
+    view.rerender(list(hidden));
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-2', 'office-3']);
+    // A refresh puts a new card at index 0.
+    const first = hidden[0];
+    if (first === undefined) throw new Error('missing row');
+    const refreshed = [{ ...first, id: 'office-new' }, ...hidden.slice(1)];
+    view.rerender(list(refreshed));
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-new', 'office-3']);
+    // The same cards in a new array change nothing.
+    const calls = onVisibleChange.mock.calls.length;
+    view.rerender(list([...refreshed]));
+    expect(onVisibleChange).toHaveBeenCalledTimes(calls);
+    // The library's own report still wins.
+    see(
+      [refreshed[2], refreshed[3]].filter((row) => row !== undefined),
+      refreshed,
+    );
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-4', 'office-5']);
+  });
+
   it('video viewability is 60%', () => {
     setViewport(...COMPACT);
     flash.standIn = true;

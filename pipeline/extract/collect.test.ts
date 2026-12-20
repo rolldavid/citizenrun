@@ -894,6 +894,54 @@ describe('collect', () => {
     expect(await bucket.head(bucketKeys.aiLedgerTotal(MONTH))).not.toBeNull();
   });
 
+  it('keeps a failed state pending without repeating a settlement or resubmitting a batch', async () => {
+    const bucket = createMemoryBucket();
+    const [entry] = await seed(bucket, [PAGE]);
+    if (!entry) throw Error('expected one entry');
+    const ai = fakeAi();
+    const batchId = await submit(bucket, ai, [[entry, { kind: 'findings', findings: [PAY] }]]);
+    ai.endAllBatches();
+    const first = await runCollect(collectCtx(bucket), {
+      ...collectDeps(ai),
+      rebuildStates: (_ctx, states) => Promise.resolve(states),
+    });
+    expect(first.exitCode).toBe(1);
+    expect(first.states).toEqual(['ZZ']);
+    expect(await bucket.head(bucketKeys.aiBatchOpen(batchId))).toBeNull();
+    const rebuilt: string[][] = [];
+    const retry = await runCollect(
+      collectCtx(bucket, { runId: 'collect-2' }),
+      collectDeps(ai, rebuilt),
+    );
+    expect(retry.exitCode).toBe(0);
+    expect(retry.ended).toBe(0);
+    expect(retry.settledMicroUsd).toBe(0);
+    expect(rebuilt).toEqual([['ZZ']]);
+    expect(await settles(bucket)).toHaveLength(1);
+    const idle = await runCollect(collectCtx(bucket, { runId: 'collect-3' }), collectDeps(ai));
+    expect(idle.states).toEqual([]);
+    expect(await settles(bucket)).toHaveLength(1);
+  });
+  it('leaves the provider batch recoverable on an unconfirmed state rebuild', async () => {
+    const bucket = createMemoryBucket();
+    const [entry] = await seed(bucket, [PAGE]);
+    if (!entry) throw Error('expected one entry');
+    const ai = fakeAi();
+    const batchId = await submit(bucket, ai, [[entry, { kind: 'findings', findings: [PAY] }]]);
+    ai.endAllBatches();
+    await expect(
+      runCollect(collectCtx(bucket), {
+        ...collectDeps(ai),
+        rebuildStates: () => Promise.resolve(['KY']),
+      }),
+    ).rejects.toThrow('Unknown state');
+    expect(await bucket.head(bucketKeys.aiBatchOpen(batchId))).not.toBeNull();
+    expect(await settles(bucket)).toHaveLength(0);
+    expect(
+      (await runCollect(collectCtx(bucket, { runId: 'collect-2' }), collectDeps(ai))).exitCode,
+    ).toBe(0);
+    expect(await settles(bucket)).toHaveLength(1);
+  });
   it('the month total is the last write', async () => {
     const inner = createMemoryBucket();
     const [entry] = await seed(inner, [PAGE]);

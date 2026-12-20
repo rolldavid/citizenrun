@@ -61,7 +61,12 @@ party_committee:
         source_url: https://www.legis.iowa.gov/docs/code/43.99.pdf
         quote: Two members of the county central committee for each political party shall, at the precinct caucuses, be elected from each precinct.
         citation: Iowa Code § 43.99
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.100.pdf'
+          quote: 'The county central committee shall elect the officers of the committee.'
+          citation: 'Iowa Code §§ 43.99, 43.100(1), county central committee'
       pay: null
       pay_range: null
       benefits: null

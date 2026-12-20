@@ -1,7 +1,55 @@
+import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
+
 // Fla. ch. 2026-232 § 8(1) and S.C. Act 259 of 2026, Part IA §§ 91A and 91B
 // apply for one fiscal year. Conn. Gen. Stat. § 2-9c adjusts salaries every
 // two years on the Wednesday following the first Monday of January.
-const SCHEDULES = new Map([
+type PayPeriod = { from: string; through: string | null; series?: string };
+const SCHEDULES = new Map<string, PayPeriod>([
+  // 2 M.R.S. § 1 changes the annual salary on the first Wednesday of January
+  // 2027. The two editions of the statute supply distinct cached citations.
+  [
+    'https://legislature.maine.gov/statutes/2/title2sec1.pdf',
+    { from: '1987-01-07', through: '2027-01-05', series: 'me-governor' },
+  ],
+  [
+    'https://legislature.maine.gov/statutes/2/title2sec1.html',
+    { from: '2027-01-06', through: null, series: 'me-governor' },
+  ],
+  // Missouri Register, December 1, 2026, Appendices D and E, FY27.
+  [
+    'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
+  // N.M. Const. art. IV, sec. 10: revisit pay in 2029, when the Fifty-Ninth
+  // Legislature is seated. Per diem and mileage are separate reimbursements.
+  [
+    'https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf',
+    { from: '2026-11-03', through: '2028-12-31' },
+  ],
+  // Wisconsin Compensation Plan B 2.02(1): a raise applies to both chambers
+  // only at the start of the next Assembly term, including returning senators.
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf',
+    { from: '2025-01-06', through: '2027-01-03', series: 'wi-legislature' },
+  ],
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf',
+    { from: '2027-01-04', through: '2028-12-31', series: 'wi-legislature' },
+  ],
+  // RCW 43.03.012(3): the commission's July 2027 column is still a proposal.
+  [
+    'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
+  [OHIO_JUDICIAL_CHART, { from: '2026-01-01', through: '2029-12-31' }],
+  // Texas 2026–27 General Appropriations Act, IV-36, Strategy A.1.1.
+  [
+    'https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf',
+    { from: '2025-09-01', through: '2027-08-31' },
+  ],
+  // Maine's 133rd Legislature convened December 2. Section 2 of title 3
+  // adjusts the rate each December 1. The second year is only an estimate.
+  ['https://legislature.maine.gov/doc/12758', { from: '2026-12-02', through: '2027-11-30' }],
   [
     'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML',
     { from: '2026-07-01', through: '2027-06-30' },
@@ -12,11 +60,11 @@ const SCHEDULES = new Map([
   ],
   [
     'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf',
-    { from: '2025-01-08', through: '2027-01-05' },
+    { from: '2025-01-08', through: '2027-01-05', series: 'ct-legislature' },
   ],
   [
     'https://www.cga.ct.gov/hr/legislators/salary.asp',
-    { from: '2027-01-06', through: '2029-01-02' },
+    { from: '2027-01-06', through: '2029-01-02', series: 'ct-legislature' },
   ],
 ]);
 
@@ -24,13 +72,34 @@ const SCHEDULES = new Map([
 export function followsPaySchedule(current: string, next: string): boolean {
   const a = SCHEDULES.get(current);
   const b = SCHEDULES.get(next);
-  return a !== undefined && b !== undefined && a.through < b.from;
+  return (
+    a?.series !== undefined &&
+    b !== undefined &&
+    b.series === a.series &&
+    a.through !== null &&
+    a.through < b.from
+  );
 }
 
 /** A daily recheck of a salary schedule cannot extend the period it covers. */
 export function payInForce(source: string | null | undefined, today: string): boolean {
   const period = source ? SCHEDULES.get(source) : undefined;
-  return period === undefined || (period.from <= today && today <= period.through);
+  return (
+    period === undefined ||
+    (period.from <= today && (period.through === null || today <= period.through))
+  );
+}
+
+/** A reused stage may still have last year's amount from a multi-year chart. */
+export function cachedPayInForce(
+  meta: { source_url: string | null; quote: string | null } | undefined,
+  today: string,
+  annual: number | null,
+): boolean {
+  if (meta?.source_url === OHIO_JUDICIAL_CHART) {
+    return annual !== null && annual === ohioJudicialSalary(meta.quote, today);
+  }
+  return payInForce(meta?.source_url, today);
 }
 
 /**

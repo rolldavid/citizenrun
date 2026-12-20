@@ -1,7 +1,8 @@
 import { assertNever } from '@citizenrun/shared';
+import { useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
 
 import type { HapticName } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
@@ -11,6 +12,7 @@ import { radius, rule, size, space } from '@/ui/tokens';
 import type { ResolvedTone } from '@/ui/tone';
 
 import { CountBadge, countBadgeOverflows } from './count-badge';
+import { pageOf } from './focus-rest';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
 import { Tooltip } from './tooltip';
@@ -87,6 +89,15 @@ export function IconButton({
   testID,
 }: IconButtonProps): JSX.Element {
   const theme = useTheme();
+  const target = useRef<ViewInstance>(null);
+  // Some browsers leave focus on the page after a pointer press. The modal needs the
+  // actual opener for focus return, even when a separate view anchors its position.
+  const press = (): void => {
+    if ((icon === 'more' || icon === 'share') && pageOf(target.current) !== null) {
+      target.current?.focus();
+    }
+    onPress?.();
+  };
   const small = sizeName === 'sm';
   const side = small ? size.buttonSmall : size.target;
   const tone: ResolvedTone = disabled ? 'disabled' : TONE[variant];
@@ -126,6 +137,7 @@ export function IconButton({
     <Tooltip text={label}>
       <View style={{ width: side, height: side }}>
         <Pressable
+          ref={target}
           role={href === undefined ? 'button' : 'link'}
           label={label}
           disabled={disabled}
@@ -136,7 +148,7 @@ export function IconButton({
           hover={variant === 'plain' ? 'fill' : 'none'}
           {...(selectedIcon === undefined ? {} : { state: { selected } })}
           {...(small ? { drawn: { width: side, height: side } } : {})}
-          {...(onPress === undefined ? {} : { onPress })}
+          {...(onPress === undefined ? {} : { onPress: press })}
           {...(href === undefined ? {} : { href })}
           {...(haptic === undefined ? {} : { haptic })}
           {...(onFocusChange === undefined ? {} : { onFocusChange })}

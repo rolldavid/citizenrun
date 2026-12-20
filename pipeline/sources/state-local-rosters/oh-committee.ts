@@ -59,6 +59,8 @@ type KeyRow = {
   office_title: string | null;
   seat: string | null;
   read_on: string;
+  as_of?: string | undefined;
+  term_start?: string | null | undefined;
   source_url: string;
   term_end: string | null;
   directory: string;
@@ -78,6 +80,10 @@ export function ohioCommitteeUnit(
     !row.term_end ||
     !/^\d{4}-\d\d-\d\d$/u.test(row.term_end) ||
     row.term_end <= today ||
+    !row.as_of ||
+    row.as_of > row.read_on ||
+    !(Date.parse(today) - Date.parse(row.as_of) <= 7 * 86400000) ||
+    (row.term_start != null && row.term_start > row.as_of) ||
     row.read_on > today ||
     !(Date.parse(today) - Date.parse(row.read_on) <= 7 * 86400000)
   )
@@ -105,6 +111,7 @@ async function screen(
     {
       url,
       class: 'adapter',
+      transientStream: true,
       state: 'OH',
       maxBytes: 8000000,
       followRedirect: () => false,

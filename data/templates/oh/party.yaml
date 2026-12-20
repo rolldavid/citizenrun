@@ -44,7 +44,12 @@ party_committee:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
         quote: 'Candidates for election as members of the county central committee shall be elected at primaries.'
         citation: 'R.C. 3517.03'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.04'
+          quote: 'the committee shall proceed to organize by the election of a chairman, vice-chairman, treasurer, secretary'
+          citation: 'R.C. 3517.04, county central committee organization'
       pay: null
       pay_range: null
       benefits: null
@@ -105,7 +110,12 @@ party_committee:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
         quote: 'Candidates for election as members of the county central committee shall be elected at primaries.'
         citation: 'R.C. 3517.03'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.04'
+          quote: 'the committee shall proceed to organize by the election of a chairman, vice-chairman, treasurer, secretary'
+          citation: 'R.C. 3517.04, county central committee organization'
       pay: null
       pay_range: null
       benefits: null

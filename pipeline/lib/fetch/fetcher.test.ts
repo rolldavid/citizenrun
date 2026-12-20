@@ -17,7 +17,7 @@ import {
 } from './fetcher.ts';
 import type { BrowserPathOpenOptions } from './fetcher.ts';
 import { HostModesFileSchema, readHostModes } from './host-modes.ts';
-import { FetchQueueSchema, HostRegistrySchema, KEYED_API_LIMIT_SHARE } from './hosts.ts';
+import { FetchQueueSchema, HostRegistrySchema, KEYED_API_LIMIT_SHARE, readQueue } from './hosts.ts';
 import type { SourceHostRules } from './hosts.ts';
 import { compileModeRules } from './modes.ts';
 import type { ModeRule, SourceMode } from './modes.ts';
@@ -1849,6 +1849,29 @@ describe('collection modes (D-1005)', () => {
     // Another URL of the host that no row covers is fetched over HTTP.
     expect((await fetcher.fetch({ url: `https://${HOST}/other`, class: 'crawl' })).kind).toBe('ok');
     expect(transport.pages(HOST).map((req) => req.path)).toEqual(['/other']);
+  });
+
+  it('a transient stream never renders, queues, or falls back to HTTP when the host requires a browser', async () => {
+    for (const mode of ['browser', 'browser-local'] as const) {
+      const { path, calls } = fakePath();
+      const { fetcher, transport, bucket } = await modeFetcher({
+        rules: [modeRule(mode)],
+        browser: true,
+        path,
+        isCi: true,
+      });
+      const result = await fetcher.stream(
+        { url: PAGE, class: 'adapter', transientStream: true },
+        () => Promise.resolve('done' as const),
+      );
+      expect(result).toEqual({
+        kind: 'disallowed',
+        reason: mode === 'browser' ? 'needs_browser' : 'local_only',
+      });
+      expect(calls.render).toEqual([]);
+      expect(transport.requests).toEqual([]);
+      expect(await readQueue(bucket, HOST)).toEqual([]);
+    }
   });
 
   it('a stream of a browser URL hands the rendered document to the consumer', async () => {

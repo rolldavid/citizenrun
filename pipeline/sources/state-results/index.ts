@@ -71,6 +71,7 @@ import { SOURCE as nhSosResults } from './nh.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
+import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
 import { SOURCE as okSosResults } from './ok.ts';
 import { SOURCE as paDosResults } from './pa.ts';
@@ -153,7 +154,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   NH: [nhSosResults],
   NM: [nmSosResults],
   NV: [nvSosResults],
-  NY: [nySboeResults],
+  NY: [nySboeResults, nycSource],
   OH: [ohSosResults],
   OK: [okSosResults],
   PA: [paDosResults],
@@ -769,7 +770,17 @@ async function runSource(
   const { zone } = shared;
   const parse = input.parseContext;
   const localToday = localDateTime(ctx.now, zone).date;
-  let stored = newestByDate(await listReadableExports(ctx, source));
+  const existing = await listReadableExports(ctx, source);
+  let stored = newestByDate(existing);
+  // An interrupted collection can have one valid export and still lack dozens of
+  // other contests on the same day. Keep the valid files and resume only the gaps.
+  const partial = new Set<string>();
+  if (source.severalPerDate === true && source.expectedExportUrls !== undefined) {
+    for (const [day, files] of exportsByDate(existing)) {
+      const saved = new Set(files.map((file) => file.url));
+      if (source.expectedExportUrls(day).some((url) => !saved.has(url))) partial.add(day);
+    }
+  }
   let failures = 0;
   // A host the fetcher refuses (a forbidden or link-only host, D-331) is the source's refusal, as a
   // source that ships as `terms` is: no further request, its stored exports still read, and the
@@ -883,14 +894,15 @@ async function runSource(
           }).filter((date) => !stored.has(date));
     const dueSet = new Set(due);
     // Due dates and back-filled history, ascending, one at a time.
-    for (const date of [...new Set([...due, ...backfill])].sort()) {
+    for (const date of [...new Set([...due, ...backfill, ...partial])].sort()) {
       if (refused) break;
       const previous = stored.get(date) ?? null;
       if (
         previous !== null &&
         (fromOwnerSave(previous) ||
-          !dueSet.has(date) ||
-          !stillUncertified(date, ctx.today, parse, input.certificationByElectionKey))
+          (!partial.has(date) &&
+            (!dueSet.has(date) ||
+              !stillUncertified(date, ctx.today, parse, input.certificationByElectionKey))))
       ) {
         continue;
       }

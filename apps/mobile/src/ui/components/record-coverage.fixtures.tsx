@@ -3,7 +3,7 @@ import type { ColorToken } from '@/ui/tokens';
 import type { InteractionPreviewState } from './pressable';
 import type { RecordCoverageProps } from './record-coverage';
 
-// The four fixed states a person's record can be in; no body is named.
+// Each fixed state uses the same words for every holder of the office.
 export const STATES = {
   noVotesYet: {
     text: 'No votes in this office yet.',
@@ -19,6 +19,19 @@ export const STATES = {
     text: 'No vote data for this body yet: The body publishes no roll calls online.',
     link: null,
     testID: 'gallery.record-coverage-no-vote-data',
+  },
+  documentsOnly: {
+    text: 'This body publishes votes only as documents.',
+    link: {
+      label: "The body's minutes and votes page",
+      url: 'https://fixturecounty.example.org/meetings/minutes',
+    },
+    testID: 'gallery.record-coverage-documents-only',
+  },
+  noRecordedVotes: {
+    text: 'This office does not cast recorded votes.',
+    link: null,
+    testID: 'gallery.record-coverage-no-recorded-votes',
   },
   noCoveredOffice: {
     text: 'No votes in an office we cover.',

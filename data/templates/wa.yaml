@@ -5126,7 +5126,12 @@ party_committee:
         source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.80&full=true'
         quote: the names of all candidates in contested races must appear under the proper party and office designations on the ballot for the primary for each even-numbered year.
         citation: RCW 29A.80.051
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.80&full=true'
+          quote: 'all elected precinct committee officers in each legislative district for the purpose of selecting a legislative district chair in such district.'
+          citation: 'RCW 29A.80.061, legislative district chair selection'
       pay: null
       pay_range: null
       benefits: null

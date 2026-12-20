@@ -310,6 +310,7 @@ export async function readRegistryRosters(
   ctx: RunContext,
   opts: {
     readonly states: readonly string[] | 'all';
+    readonly skip?: ReadonlySet<string>;
     readonly registries?: readonly RegistryEntry[];
     readonly crawl?: CrawlRegistries;
     readonly pdfItems?: PdfItemsReader;
@@ -328,7 +329,7 @@ export async function readRegistryRosters(
   const done = new Set<string>();
   for (const { source } of plan.here) {
     const read = READERS[source.key];
-    if (read === undefined || done.has(source.key)) continue;
+    if (read === undefined || done.has(source.key) || opts.skip?.has(source.key)) continue;
     done.add(source.key);
     reads.push(await read(ctx, opts.pdfItems === undefined ? {} : { pdfItems: opts.pdfItems }));
   }

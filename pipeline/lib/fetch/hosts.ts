@@ -372,6 +372,14 @@ export async function queueForLocalFetch(
   host: string,
   entry: QueueEntry,
 ): Promise<void> {
+  // A public landing page may hand out a signed Azure download. The host
+  // refusal still applies, but the temporary grant must never enter the queue.
+  const target = URL.parse(entry.url);
+  if (
+    target?.hostname.endsWith('.blob.core.windows.net') &&
+    [...target.searchParams.keys()].some((key) => key.toLowerCase() === 'sig')
+  )
+    return;
   const queue = await readQueue(bucket, host);
   if (queue.some((queued) => queued.url === entry.url)) {
     return;

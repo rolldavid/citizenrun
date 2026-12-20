@@ -42,13 +42,15 @@ export function attemptChecks(checks: readonly { name: string; passed: boolean }
   if (!failed.length && checks.length) return 'complete';
   if (
     failed.length === 1 &&
-    failed[0]?.name === 'wikidata' &&
+    (failed[0]?.name === 'wikidata' ||
+      (failed[0]?.name === 'wikidata_history' &&
+        checks.some((c) => c.name === 'wikidata' && c.passed))) &&
     new Set(checks.map((c) => c.name)).size === checks.length &&
     ['local', 'judges', 'directories', 'rosters', 'photos', 'member_types'].every((name) =>
       checks.some((c) => c.name === name && c.passed),
     )
   )
-    return 'without-wikidata';
+    return failed[0].name === 'wikidata' ? 'without-wikidata' : 'without-history';
   throw Error('Incomplete local checks');
 }
 

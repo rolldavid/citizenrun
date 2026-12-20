@@ -4798,6 +4798,31 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-funding-funding-state',
+    path: '/dev/screens/c-slug-funding/fundingState',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-state-as-filed',
+    path: '/dev/screens/c-slug-funding/fundingStateAsFiled',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-state-as-filed-no-summary',
+    path: '/dev/screens/c-slug-funding/fundingStateAsFiledNoSummary',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-bundled',
+    path: '/dev/screens/c-slug-funding/fundingBundled',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-platform-total',
+    path: '/dev/screens/c-slug-funding/fundingPlatformTotal',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-funding-person-funding-row-link',
     path: '/dev/screens/c-slug-funding/personFundingRowLink',
     auth: 'none',
@@ -4840,6 +4865,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'committees-id-committee-ready',
     path: '/dev/screens/committees-id/committeeReady',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-registrant',
+    path: '/dev/screens/committees-id/committeeRegistrant',
     auth: 'none',
   },
   {
@@ -4920,6 +4950,31 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'funding-section-funding-ready',
     path: '/dev/screens/funding-section/fundingReady',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-state',
+    path: '/dev/screens/funding-section/fundingState',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-state-as-filed',
+    path: '/dev/screens/funding-section/fundingStateAsFiled',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-state-as-filed-no-summary',
+    path: '/dev/screens/funding-section/fundingStateAsFiledNoSummary',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-bundled',
+    path: '/dev/screens/funding-section/fundingBundled',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-platform-total',
+    path: '/dev/screens/funding-section/fundingPlatformTotal',
     auth: 'none',
   },
   {
@@ -5089,6 +5144,21 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-record-record-documents-only',
+    path: '/dev/screens/c-slug-record/recordDocumentsOnly',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-no-recorded-votes',
+    path: '/dev/screens/c-slug-record/recordNoRecordedVotes',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-prior-office',
+    path: '/dev/screens/c-slug-record/recordPriorOffice',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-record-person-record-logged-out',
     path: '/dev/screens/c-slug-record/personRecordLoggedOut',
     auth: 'none',
@@ -5121,6 +5191,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'record-section-record-directed',
     path: '/dev/screens/record-section/recordDirected',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-documents-only',
+    path: '/dev/screens/record-section/recordDocumentsOnly',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-no-recorded-votes',
+    path: '/dev/screens/record-section/recordNoRecordedVotes',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-prior-office',
+    path: '/dev/screens/record-section/recordPriorOffice',
     auth: 'none',
   },
   {
@@ -5328,6 +5413,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-record-issue-record-issue-directed',
     path: '/dev/screens/c-slug-record-issue/recordIssueDirected',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-two-bodies',
+    path: '/dev/screens/c-slug-record-issue/recordIssueTwoBodies',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-local',
+    path: '/dev/screens/c-slug-record-issue/recordIssueLocal',
     auth: 'none',
   },
   // The directed rows with the first row's detail sheet open.

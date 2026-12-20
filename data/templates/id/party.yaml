@@ -65,7 +65,12 @@ party_committee:
         source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-624/'
         quote: 'At the primary election, 1980, and every two (2) years thereafter, a precinct committeeman for each political party shall be elected in every voting precinct within each county.'
         citation: 'Idaho Code § 34-624(1)'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH5/SECT34-502/'
+          quote: 'the county chairman elected by the precinct committeemen.'
+          citation: 'Idaho Code § 34-502, county central committee'
       pay: null
       pay_range: null
       benefits: null

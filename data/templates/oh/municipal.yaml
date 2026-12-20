@@ -668,7 +668,7 @@ government_types:
         schedule: oh_municipal_primary
         track_set: oh_partisan
         partisan: null
-        powers:
+        powers: &oh-city-council-powers
           - power: zoning-land-use
             relevance: 3
             source_url: https://codes.ohio.gov/ohio-revised-code/section-713.07
@@ -2002,6 +2002,216 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-733.49
             quote: He shall be an elector of the city.
             citation: R.C. 733.49
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Charter councils reviewed against the 2027 Franklin County election schedules.
+      # Expansion retains the original identities of the same offices in these two units.
+      - key: hilliard-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^hilliard city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://hilliardohio.gov/city-council/
+            quote: 'seven members who are elected at-large to serve four-year terms'
+            citation: Hilliard City Council
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://hilliardohio.gov/city-council/
+          quote: 'seven members who are elected at-large to serve four-year terms'
+          citation: Hilliard City Council
+        stagger:
+          - { group: A, seats: 3, every: 4, first: 2027 }
+          - { group: B, seats: 4, every: 4, first: 2029 }
+        term_years:
+          value: 4
+          source_url: https://hilliardohio.gov/city-council/
+          quote: 'seven members who are elected at-large to serve four-year terms'
+          citation: Hilliard City Council
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: https://hilliardohio.gov/wp-content/uploads/2020/01/Charter-2020-1.pdf
+          quote: 'terms shall begin on January 1 next following'
+          citation: Hilliard Charter sec. 2.01
+        schedule: oh_municipal_primary
+        track_set: oh_partisan
+        partisan:
+          value: true
+          source_url: https://hilliardohio.gov/wp-content/uploads/2020/01/Charter-2020-1.pdf
+          quote: 'A partisan primary election shall be held'
+          citation: Hilliard Charter sec. 10.02 (primary may be omitted if uncontested)
+        powers: *oh-city-council-powers
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered elector in the city
+            source_url: https://hilliardohio.gov/wp-content/uploads/2020/01/Charter-2020-1.pdf
+            quote: 'registered elector in the City'
+            citation: Hilliard Charter sec. 2.02
+          - kind: residency
+            value: domiciled for two years in the city or territory annexed by the petition filing date
+            source_url: https://hilliardohio.gov/wp-content/uploads/2020/01/Charter-2020-1.pdf
+            quote: 'domiciled for two years'
+            citation: Hilliard Charter sec. 2.02
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: reynoldsburg-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^reynoldsburg city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.reynoldsburg.gov/256/City-Council
+            quote: 'three At-Large members'
+            citation: Reynoldsburg City Council
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.reynoldsburg.gov/256/City-Council
+          quote: 'The term for each office is four years.'
+          citation: Reynoldsburg City Council
+        term_limit_terms: null
+        term_start: null
+        schedule: oh_municipal_primary
+        track_set: oh_partisan
+        partisan:
+          value: true
+          source_url: https://www.reynoldsburg.gov/305/Reynoldsburg-City-Charter
+          quote: 'nominated at a partisan primary'
+          citation: Reynoldsburg Charter sec. 9.01 (primary may be omitted if uncontested)
+        powers: *oh-city-council-powers
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city at filing and during the term
+            source_url: https://www.reynoldsburg.gov/305/Reynoldsburg-City-Charter
+            quote: 'electors of the City at the time they file'
+            citation: Reynoldsburg Charter sec. 3.03
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: reynoldsburg-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^reynoldsburg city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://www.reynoldsburg.gov/256/City-Council
+            quote: 'four Ward members'
+            citation: Reynoldsburg City Council
+          label_pattern: Ward {n}
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.reynoldsburg.gov/256/City-Council
+          quote: 'The term for each office is four years.'
+          citation: Reynoldsburg City Council
+        term_limit_terms: null
+        term_start: null
+        schedule: oh_municipal_primary
+        track_set: oh_partisan
+        partisan:
+          value: true
+          source_url: https://www.reynoldsburg.gov/305/Reynoldsburg-City-Charter
+          quote: 'nominated at a partisan primary'
+          citation: Reynoldsburg Charter sec. 9.01 (primary may be omitted if uncontested)
+        powers: *oh-city-council-powers
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city at filing and during the term
+            source_url: https://www.reynoldsburg.gov/305/Reynoldsburg-City-Charter
+            quote: 'electors of the City at the time they file'
+            citation: Reynoldsburg Charter sec. 3.03
+          - kind: residency
+            value: ward resident at filing and during the term
+            source_url: https://www.reynoldsburg.gov/305/Reynoldsburg-City-Charter
+            quote: 'residents of the ward'
+            citation: Reynoldsburg Charter sec. 3.03
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: reynoldsburg-council-president
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^reynoldsburg city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} President of Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.reynoldsburg.gov/256/City-Council
+            quote: 'a Council President, elected from the city at-large'
+            citation: Reynoldsburg City Council
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.reynoldsburg.gov/256/City-Council
+          quote: 'The term for each office is four years.'
+          citation: Reynoldsburg City Council
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: https://www.reynoldsburg.gov/305/Reynoldsburg-City-Charter
+          quote: 'first day of January next following'
+          citation: Reynoldsburg Charter sec. 3.04(a)
+        schedule: oh_municipal_primary
+        track_set: oh_partisan
+        partisan:
+          value: true
+          source_url: https://www.reynoldsburg.gov/305/Reynoldsburg-City-Charter
+          quote: 'nominated at a partisan primary'
+          citation: Reynoldsburg Charter sec. 9.01 (primary may be omitted if uncontested)
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city at filing and during the term
+            source_url: https://www.reynoldsburg.gov/305/Reynoldsburg-City-Charter
+            quote: 'electors of the City at the time they file'
+            citation: Reynoldsburg Charter sec. 3.03 and 3.04(a)
         job_restrictions: []
         district: null
         wikidata_position: null

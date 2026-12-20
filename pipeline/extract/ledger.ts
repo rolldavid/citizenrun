@@ -1,6 +1,7 @@
 // The pipeline's ledger in the bucket (PIPE-ai-ledger, D-072, D-283, D-460): append-only objects
 // `ai-ledger/<yyyy-mm>/pipeline/<run id>.json`, the month total and the stopped file. A settle is
 // written into the month of its reservation, so a run may write one object per month.
+import { fileGroups } from './parallel-files.ts';
 import { LedgerObjectSchema, monthState, shareMicroUsd } from '@citizenrun/ai';
 import type { LedgerLine, LedgerObject } from '@citizenrun/ai';
 import {
@@ -61,8 +62,12 @@ export async function readLedgerObjects(
   }
   keys.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const objects: LedgerObject[] = [];
-  for (const key of keys) {
-    const object = await bucket.getJson(key, LedgerObjectSchema);
+  for await (const { result: object } of fileGroups(
+    keys,
+    (key) => key,
+    (key) => bucket.getJson(key, LedgerObjectSchema),
+    6,
+  )) {
     if (object !== null) {
       objects.push(object);
     }

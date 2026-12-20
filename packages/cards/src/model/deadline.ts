@@ -1,4 +1,10 @@
-import { assertNever, daysUntil, formatDate, formatLocalTime, isAbout } from '@citizenrun/shared';
+import {
+  assertNever,
+  filingWindowState,
+  formatDate,
+  formatLocalTime,
+  isAbout,
+} from '@citizenrun/shared';
 import type { FilingTrack, LocalDeadline, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 import { checkedDate } from '../text/source-line.ts';
@@ -30,11 +36,21 @@ function countOf(
   ctx: CardContext,
 ): { deadline: LocalDeadline; days: number } | null {
   const deadline = data.election.filingDeadline;
-  if (deadline === null) {
+  if (deadline === null || data.election.filingStatus === 'closed') {
     return null;
   }
-  const days = daysUntil(deadline.date, deadline.timezone, ctx.now);
-  return days < 0 ? null : { deadline, days };
+  // A cached election can cross its closing hour before the next refresh.
+  const window = filingWindowState(
+    {
+      opensOn: data.election.filingOpens,
+      closesOn: deadline.date,
+      closesTime: deadline.time,
+      zone: deadline.timezone,
+    },
+    ctx.now,
+  );
+  if (window.state === 'closed' || window.state === 'unknown') return null;
+  return { deadline, days: window.state === 'open' ? window.daysLeft : window.closesInDays };
 }
 
 /** The headline track: the first whose closing date is the election's filing deadline. */
@@ -106,10 +122,23 @@ function confidenceLine(track: FilingTrack, t: TFunction, ctx: CardContext): str
         return assertNever(track.confidence);
     }
   };
+  // The shorter wording when the full one leaves too little room for the publisher's name.
+  const compact = (publisher: string): string => {
+    switch (track.confidence) {
+      case 'high':
+        return t('cards:source.deadlineHighShort', { publisher, date });
+      case 'medium':
+        return t('cards:source.deadlineMediumShort', { publisher, date });
+      case 'low':
+        return t('cards:source.deadlineLowShort', { publisher, date });
+      default:
+        return assertNever(track.confidence);
+    }
+  };
   // The date was computed from statute when there is no link; a link with no publisher names no one.
   return track.sourceUrl === null
     ? line(t('cards:source.law'))
-    : publisherSourceLine(track.sourceUrl, line);
+    : publisherSourceLine(track.sourceUrl, line, compact);
 }
 
 function sourcesOf(track: FilingTrack | null, t: TFunction, ctx: CardContext): SourceLines {

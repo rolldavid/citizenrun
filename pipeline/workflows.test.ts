@@ -3554,7 +3554,7 @@ describe('the records workflow', () => {
     }
   });
 
-  it('the dispatch job runs records-build and own-words once per listed scope, and records-bundle alone', () => {
+  it('the dispatch job pins a batch for records-build, splits own-words and runs records-bundle alone', () => {
     const dispatch = records.jobs.dispatch;
     if (dispatch === undefined) throw new Error('no dispatch job');
     for (const command of ['records-build', 'records-bundle', 'own-words', 'records-audit']) {
@@ -3564,9 +3564,7 @@ describe('the records workflow', () => {
       ).toBe(true);
     }
     expect(runDispatchStep({ COMMAND: 'records-build', SCOPE: 'US,WA,NY' }).calls).toEqual([
-      ['run', 'pipeline', 'records-build', '--scope', 'US'],
-      ['run', 'pipeline', 'records-build', '--scope', 'WA'],
-      ['run', 'pipeline', 'records-build', '--scope', 'NY'],
+      ['run', 'pipeline', 'records-build', '--scope', 'US,WA,NY'],
     ]);
     expect(runDispatchStep({ COMMAND: 'own-words', SCOPE: 'US,WA' }).calls).toEqual([
       ['run', 'pipeline', 'own-words'],
@@ -3595,7 +3593,7 @@ describe('the records workflow', () => {
     }
     const stopped = runDispatchStep({ COMMAND: 'records-build', SCOPE: 'US,WA', STUB_EXIT: '1' });
     expect(stopped.status).toBe(1);
-    expect(stopped.calls).toEqual([['run', 'pipeline', 'records-build', '--scope', 'US']]);
+    expect(stopped.calls).toEqual([['run', 'pipeline', 'records-build', '--scope', 'US,WA']]);
   });
 
   it('limits a repair to the checked state list and leaves other executive scopes alone', () => {
@@ -3629,6 +3627,10 @@ describe('the records workflow', () => {
       });
     const alaska = ['run', 'pipeline', 'records-build', '--scope', 'AK'];
     expect(build('AK').calls).toEqual([alaska]);
+    expect(build('AK,NC', '["NC","AK"]').calls).toEqual([
+      ['run', 'pipeline', 'records-build', '--scope', 'NC,AK'],
+    ]);
+    expect(build('AK,NC', '["AK","NC;exit"]').calls).toEqual([]);
     expect(build('').calls).toEqual([
       ['run', 'pipeline', 'records-executive', '--scope', 'NC'],
       alaska,

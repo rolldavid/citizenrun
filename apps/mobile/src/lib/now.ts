@@ -1,5 +1,5 @@
 import { focusManager } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { Context } from 'react';
 
 /** A fixed time for useNow; provided only by the screen fixture registry, never by the app. */
@@ -11,13 +11,22 @@ export function msUntilNextLocalMidnight(now: Date): number {
   return Math.max(1, midnight - now.getTime());
 }
 
+/** The next instant after `now` at which what a screen shows changes; null when none is known. */
+export type NextChange = (now: Date) => Date | null;
+
 /**
- * The current time, refreshed at local midnight and whenever the app regains focus; steady otherwise.
- * Under a NowOverrideContext value it answers that value and sets no timer.
+ * The current time, refreshed at local midnight, whenever the app regains focus, and at each instant
+ * `nextChange` names (a sourced closing minute, say); steady otherwise. `nextChange` is kept stable
+ * by the caller; a new one is asked at once, so data that arrives after its own boundary is shown
+ * with the current time. Under a NowOverrideContext value it answers that value and sets no timer.
  */
-export function useNow(): Date {
+export function useNow(nextChange?: NextChange): Date {
   const override = useContext(NowOverrideContext);
   const [now, setNow] = useState(() => override ?? new Date());
+  const shown = useRef(now);
+  useEffect(() => {
+    shown.current = now;
+  }, [now]);
 
   useEffect(() => {
     if (override !== null) {
@@ -25,11 +34,24 @@ export function useNow(): Date {
     }
     let timer: ReturnType<typeof setTimeout> | null = null;
     const schedule = (): void => {
+      const current = new Date();
+      const change = nextChange?.(current) ?? null;
+      const wait = Math.min(
+        msUntilNextLocalMidnight(current),
+        change === null
+          ? Number.POSITIVE_INFINITY
+          : Math.max(1, change.getTime() - current.getTime()),
+      );
       timer = setTimeout(() => {
         setNow(new Date());
         schedule();
-      }, msUntilNextLocalMidnight(new Date()));
+      }, wait);
     };
+    // A boundary between the time shown and the current time has passed already.
+    const due = nextChange?.(shown.current) ?? null;
+    if (due !== null && due.getTime() <= Date.now()) {
+      setNow(new Date());
+    }
     schedule();
     const unsubscribe = focusManager.subscribe((focused) => {
       if (focused) setNow(new Date());
@@ -38,7 +60,7 @@ export function useNow(): Date {
       if (timer !== null) clearTimeout(timer);
       unsubscribe();
     };
-  }, [override]);
+  }, [override, nextChange]);
 
   return override ?? now;
 }

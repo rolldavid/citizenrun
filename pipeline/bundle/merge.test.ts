@@ -31,6 +31,7 @@ import {
   geometry,
   jurisdiction,
   office,
+  payYear,
   officeRef,
   proof,
   track,
@@ -108,6 +109,27 @@ describe('mergeFacts', () => {
       expect(on(date)).toEqual(cached);
     }
   });
+
+  it.each([
+    ['pdf', 7_000_000, '2027-01-05', '2027-01-06'],
+    ['html', 12_500_000, '2027-01-06', '2027-01-05'],
+  ] as const)(
+    'keeps the Maine governor salary from %s only within its period',
+    (ext, amount, valid, invalid) => {
+      const rate = proof({
+        source_url: 'https://legislature.maine.gov/statutes/2/title2sec1.' + ext,
+      });
+      const cached = office(SLUG, {
+        pay_annual_cents: amount,
+        field_meta: { pay_annual_cents: rate },
+      });
+      const rows = rowsWith({ offices: [cached] });
+      const on = (date: string) => mergeFacts(rows, [], ORIGINS, new Date(date)).rows.offices[0];
+      expect(on(valid)?.pay_annual_cents).toBe(amount);
+      expect(on(invalid)?.pay_annual_cents).toBeNull();
+      expect(on(invalid)?.field_meta['pay_annual_cents']).toBeUndefined();
+    },
+  );
 
   it('drops a cached legislative salary on the day the term changes', () => {
     const old = proof({ source_url: 'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf' });
@@ -633,11 +655,13 @@ describe('applyPlausibility', () => {
     const key = `${SLUG}|2027-11-02|general|`;
     const rows = rowsWith({
       offices: [office(SLUG, { seats: 0 }), office('zz-kept')],
+      office_pay_years: [payYear(SLUG), payYear('zz-kept')],
       elections: [election(SLUG, '2027-11-02'), election('zz-kept', '2027-11-02')],
       filing_tracks: [track(key), track('zz-kept|2027-11-02|general|')],
     });
     const out = applyPlausibility(rows, new Map(), TODAY);
     expect(out.rows.offices.map((o) => o.source_key)).toEqual(['zz-kept']);
+    expect(out.rows.office_pay_years).toEqual([payYear('zz-kept')]);
     expect(out.rows.elections.map((e) => e.office_key)).toEqual(['zz-kept']);
     expect(out.rows.filing_tracks.map((t) => t.election_key)).toEqual([
       'zz-kept|2027-11-02|general|',
