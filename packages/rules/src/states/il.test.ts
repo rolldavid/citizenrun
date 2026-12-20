@@ -675,6 +675,69 @@ describe('IL deadline rules: the cases of the state', () => {
     });
   });
 
+  it('grounds the precinct petition separately from the write-in declaration and the Cook thresholds', () => {
+    const precinct = {
+      ...fixtureOffice('IL', PRECINCT_COMMITTEEPERSON, 'committeeperson'),
+      countyGeoid: '17037',
+    };
+    const tracks = (office: OfficeRef, date: string, party: string | null) =>
+      ilRules.filingTracks({ office, contest: { kind: 'primary', date, party } });
+    for (const [date, first, due] of [
+      ['2024-03-19', '2023-09-05', '2023-12-04'],
+      ['2026-03-17', '2025-08-05', '2025-11-03'],
+      ['2028-03-21', '2027-08-10', '2027-11-08'],
+    ] as const) {
+      for (const party of ['democratic', 'republican']) {
+        const lines = tracks(precinct, date, party);
+        const primary = trackOf(lines, 'party_primary');
+        expect(primary.signatures?.value).toEqual({ kind: 'fixed', count: 10 });
+        expect(primary.signatures?.citation.citation).toBe('10 ILCS 5/7-10(i)');
+        expect(primary.signatures?.citation.quote).toContain(
+          'primary electors of his or her party for the precinct',
+        );
+        expect(primary.petitionOpens?.value).toBe(first);
+        expect(primary.petitionOpens?.citation.quote).toContain('more than 90 days');
+        expect(primary.petitionDue?.value).toBe(due);
+        expect(primary.petitionDue).toEqual(primary.closesOn);
+        expect(primary.fee).toBeNull();
+        expect(trackOf(lines, 'write_in')).toMatchObject({
+          signatures: null,
+          petitionDue: null,
+          petitionOpens: null,
+          fee: null,
+        });
+      }
+    }
+    for (const [override, date, party] of [
+      [{ countyGeoid: '17031' }, '2028-03-21', 'republican'],
+      [{ countyGeoid: '39049' }, '2028-03-21', 'democratic'],
+      [{ countyGeoid: null }, '2028-03-21', 'democratic'],
+      [
+        {
+          officeTypeId: 'party-committee',
+          templateKey: 'ward-or-township-committeeperson',
+          schedule: 'il_party_ward_township',
+        },
+        '2028-03-21',
+        'democratic',
+      ],
+      [{}, '2022-06-28', 'republican'],
+      [{}, '2028-03-28', 'democratic'],
+      [{}, '2027-03-16', 'democratic'],
+      [{}, '2028-03-21', 'libertarian'],
+      [{}, '2028-03-21', null],
+    ] as const) {
+      expect(
+        trackOf(tracks({ ...precinct, ...override }, date, party), 'party_primary'),
+      ).toMatchObject({
+        signatures: null,
+        petitionDue: null,
+        petitionOpens: null,
+        fee: null,
+      });
+    }
+  });
+
   it('the general primary elects the precinct committeepersons outright', async () => {
     // 10 ILCS 5/7-8(b): "The one having the highest number of votes shall be such precinct
     // committeeperson of such party for such precinct."
