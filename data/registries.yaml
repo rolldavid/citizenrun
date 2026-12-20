@@ -83,6 +83,13 @@
       - '85'
     licence_text: Currently there is not a single authoritative source for boundary and/or GIS information of these districts ... these boundaries should not be seen as an authoritative source of information
     retrieved_on: 2026-12-14
+- state: CT
+  name: Special Tax District Tax Collectors
+  url: https://portal.ct.gov/opm/-/media/opm/igpp-data-grants-mgmt/sptd-files/special-tax-districts.pdf?hash=985CD95030F2731FBD988B6A04BDF2B3&rev=2736cee52cb4430394b4151cea748a4a
+  publisher: Connecticut Office of Policy and Management
+  licence_text: State directory of special taxing districts. No separate licence stated. Use municipality and district name only.
+  retrieved_on: '2026-12-16'
+  provides: [district_list]
 - state: ID
   name: Local Governmental Entity Registry Compliance Report (registry year 2025)
   url: https://transparencyresources.idaho.gov/transparentidaho/documents/sco%20registry%20compliance%20latest%20master%20report.pdf
@@ -369,6 +376,13 @@
     type_values: null
     licence_text: Acknowledgement of the Nebraska Public Service Commission would be appreciated in products derived from this data.
     retrieved_on: 2026-12-14
+- state: NH
+  name: Completed Village District Tax Rates (2026)
+  url: https://www.revenue.nh.gov/sites/g/files/ehbemt736/files/documents/2026-village-district-tax-rates.pdf
+  publisher: New Hampshire Department of Revenue Administration
+  licence_text: No licence seen in the published table. The department publishes it on its own host.
+  retrieved_on: '2026-12-16'
+  provides: [district_list]
 - state: NM
   name: New Mexico Soil and Water Conservation Districts
   url: https://services2.arcgis.com/qXZbWTdPDbTjl7Dy/arcgis/rest/services/NMSWCD/FeatureServer/0
@@ -417,6 +431,13 @@
     type_values: null
     licence_text: Public
     retrieved_on: 2026-12-14
+- state: RI
+  name: Rhode Island Fire District Data
+  url: https://municipalfinance.ri.gov/financial-tax-data/fire-district-data
+  publisher: Rhode Island Division of Municipal Finance
+  licence_text: No separate licence stated on the Division's public directory. Link to the source for district names and municipalities.
+  retrieved_on: 2026-12-16
+  provides: [district_list]
 - state: SC
   name: South Carolina Special Purpose Districts 2024 Biennial Directory
   url: https://sos.sc.gov/sites/sos/files/Documents/Mail%20In%20Service/Municipalities/2024%20SPD%20Directory.pdf

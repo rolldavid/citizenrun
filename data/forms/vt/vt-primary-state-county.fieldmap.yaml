@@ -1,0 +1,70 @@
+form_id: vt-primary-state-county
+sha256: 3306849711f6e11baac17fdffb8263e6ad08e1607d2b5c2d02a6151f96134360
+flatten: true
+rows_per_sheet: null
+never_fill: []
+fields:
+  - {
+      pdf_name: 'Office',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Office sought, by its legal title.',
+    }
+  - {
+      pdf_name: 'District',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'Name on Ballot',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name exactly as it is to appear on the ballot.',
+    }
+  - {
+      pdf_name: 'Major Party Designation',
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'I join in a petition to place on the Vermont primary ballot of the',
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The party, on the petition page, before the printed word Party.',
+    }
+  - {
+      pdf_name: 'the name of',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'for the office of',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'in the district of',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Town and county of residence, campaign contact details and demographic data are left for the candidate.',
+    }
