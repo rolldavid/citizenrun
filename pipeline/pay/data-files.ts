@@ -33,8 +33,9 @@ export const StatutePayEntrySchema = z
     office_types: z.array(RefIdSchema).min(1).max(10),
     applies_to: z.strictObject({
       jurisdiction_kind: z
-        .enum(['county', 'city', 'township', 'school_district', 'special_district'])
+        .enum(['state', 'county', 'city', 'township', 'school_district', 'special_district'])
         .nullable(),
+      template_key_pattern: z.string().max(200).startsWith('^').endsWith('$').optional(),
       special_district_functions: z.array(text(120)).nullable(),
       name_pattern: z.string().max(200).nullable(),
       population_min: z.int().min(0).nullable(),
@@ -52,6 +53,11 @@ export const StatutePayEntrySchema = z
     hours_per_week: cited(z.number().positive().max(80)).nullable(),
     note: text(500).nullable(),
   })
+  .refine(
+    (e) =>
+      e.applies_to.jurisdiction_kind !== 'state' || e.applies_to.template_key_pattern !== undefined,
+    { message: 'state-level schedules must identify their office templates' },
+  )
   .refine((e) => e.pay === null || e.pay_max === null || e.pay.kind !== 'none', {
     message: 'an entry with a pay maximum has no pay of kind none',
   });

@@ -11,6 +11,7 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { payInForce } from '../../pay/appropriations.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
 import type { StatutePayEntry, StatutePayFile } from '../../pay/data-files.ts';
 import { PAY_FILES, PayRegisterRowSchema, StatutePayRowSchema } from '../../pay/schema.ts';
@@ -113,6 +114,7 @@ export async function readPayInputs(
 /** What the join reads of an office. `source_key` is the key its conflict rows name. */
 export type DraftOfficeForPay = {
   readonly source_key: string;
+  readonly template_key?: string;
   readonly jurisdiction_key: string;
   readonly jurisdiction_kind: string;
   readonly special_district_function: string | null;
@@ -273,6 +275,14 @@ export function statuteApplies(
     appliesTo.jurisdiction_kind !== office.jurisdiction_kind
   ) {
     return false;
+  }
+  if (appliesTo.template_key_pattern !== undefined) {
+    if (office.template_key === undefined) return false;
+    try {
+      if (!patternMatches(appliesTo.template_key_pattern, office.template_key)) return false;
+    } catch {
+      return false;
+    }
   }
   if (appliesTo.special_district_functions !== null) {
     const own = office.special_district_function;
@@ -590,7 +600,10 @@ export function officePay(input: OfficePayInput): OfficePay {
   }
   const statute = inputs.statute.filter(
     (row) =>
-      row.office_types.includes(office.office_type_id) && statuteApplies(row.applies_to, office),
+      row.office_types.includes(office.office_type_id) &&
+      (row.applies_to.jurisdiction_kind !== 'state' ||
+        office.jurisdiction_key === `state:${row.state}`) &&
+      statuteApplies(row.applies_to, office),
   );
   const register = registerRowsFor(inputs.register, office);
   const columns: { -readonly [K in keyof PayColumns]: PayColumns[K] } = { ...NO_COLUMNS };
@@ -618,6 +631,13 @@ export function officePay(input: OfficePayInput): OfficePay {
   ];
   for (const row of statute) {
     if (row.pay !== null) {
+      // A new schedule can reach expansion before its first grounded pay-stage run.
+      if (
+        row.applies_to.template_key_pattern !== undefined &&
+        (row.grounded.pay?.grounded !== true ||
+          !payInForce(row.pay.source_url, now.toISOString().slice(0, 10)))
+      )
+        continue;
       const stated: StatedPay = {
         kind: row.pay.kind,
         amount_cents: row.pay.amount_cents,

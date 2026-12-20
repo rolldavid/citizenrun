@@ -89,6 +89,13 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
     },
   },
   TX: {
+    'district-judge-state-base': {
+      office_types: ['trial-judge'],
+      pay: { kind: 'salary', amount_cents: 17_500_000, period: 'year' },
+      pay_max: null,
+      citation:
+        'Texas Office of Court Administration, Judicial Salaries, p. 1, state base only (Tex. Gov. Code § 659.012(a)(1))',
+    },
     'water-district-director-fees-annual-limit': {
       office_types: ['water-district-board'],
       pay: null,
@@ -126,7 +133,7 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
 const HOSTS: Readonly<Record<(typeof STATES)[number], readonly string[]>> = {
   WA: ['app.leg.wa.gov', 'lawfilesext.leg.wa.gov'],
   NC: ['www.ncleg.gov'],
-  TX: ['tcss.legis.texas.gov'],
+  TX: ['tcss.legis.texas.gov', 'www.txcourts.gov'],
   LA: ['legis.la.gov'],
   VA: ['law.lis.virginia.gov'],
   IN: ['iga.in.gov'],
@@ -228,6 +235,50 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
         }
       }
     }
+  });
+
+  it('requires a verified in-period schedule and a matching state and office template', async () => {
+    const file = (await files()).get('TX');
+    if (file === undefined) throw new Error('missing Texas schedules');
+    const [row] = groundedRows(file, '2026-12-01T00:00:00.000Z').filter(
+      (r) => r.key === 'district-judge-state-base',
+    );
+    if (row === undefined) throw new Error('missing district judge schedule');
+    const base: DraftOfficeForPay = {
+      source_key: 'fixture',
+      jurisdiction_key: 'state:TX',
+      jurisdiction_kind: 'state',
+      special_district_function: null,
+      unit_name: 'Texas',
+      population: null,
+      office_type_id: 'trial-judge',
+      title: 'District Judge, 1st Judicial District',
+      placeholder: false,
+    };
+    const judge = { ...base, template_key: 'district-judge-1' };
+    const rate = (office: DraftOfficeForPay, date: string, schedule: StatutePayRow = row) =>
+      officePay({
+        office,
+        template: [],
+        county: null,
+        inputs: { register: [], statute: [schedule] },
+        now: new Date(date),
+      }).columns.pay_annual_cents;
+    expect(rate(judge, '2025-09-01')).toBe(17_500_000);
+    expect(rate(judge, '2027-08-31')).toBe(17_500_000);
+    expect(rate(judge, '2025-08-31')).toBeNull();
+    expect(rate(judge, '2027-09-01')).toBeNull();
+    expect(rate(judge, '2026-12-01', { ...row, grounded: {} })).toBeNull();
+    for (const other of [
+      base,
+      { ...judge, placeholder: true },
+      { ...judge, jurisdiction_key: 'state:OK' },
+      { ...judge, jurisdiction_kind: 'county' },
+      { ...judge, office_type_id: 'state-appellate-judge' },
+      { ...judge, template_key: 'district-judge-1-extra' },
+      { ...judge, template_key: 'multicounty-court-at-law-judge-1' },
+    ])
+      expect(rate(other, '2026-12-01')).toBeNull();
   });
 
   it('the Texas water district limit leaves out units named as authorities', async () => {

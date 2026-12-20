@@ -13,6 +13,9 @@ import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { txBaseRules } from '@citizenrun/rules/states/tx/base';
 import { TX_COURT_PARTISAN, txCourtsPart } from '@citizenrun/rules/states/tx/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { loadStatutePayFile } from '../../pay/data-files.ts';
+import { StatutePayRowSchema } from '../../pay/schema.ts';
+import { statewideOffices } from '../expand/statewide.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { parseYaml } from '../../lib/yaml.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
@@ -248,6 +251,45 @@ describe('Texas courts family', () => {
       ['county_union:TX:judicial-district-274', 'Comal and Hays counties'],
       ['county_union:TX:travis-county', 'Travis County'],
     ]);
+  });
+
+  it('joins the state base only to the 519 district judges in the October 2026 court structure', async () => {
+    const file = await loadStatutePayFile('TX');
+    const entry = file?.entries.find((e) => e.key === 'district-judge-state-base');
+    const schedule = StatutePayRowSchema.parse({
+      ...entry,
+      state: 'TX',
+      grounded: { pay: { grounded: true, checked_at: NOW.toISOString(), reason: 'grounded' } },
+    });
+    const { drafts } = statewideOffices({
+      stateFips: '48',
+      stateName: 'Texas',
+      statePopulation: null,
+      template: whole.template,
+      ctx: {
+        state: 'TX',
+        today: TODAY,
+        now: NOW,
+        rules,
+        out: { ...run.template, template: whole.template },
+        newestRetrievedOn: null,
+        relevanceDefaults: new Map(),
+        districtKeys: new Set(),
+        unionPopulations: new Map(),
+        pay: { register: [], statute: [schedule] },
+      },
+    });
+    const paid = drafts.filter((d) => d.office.pay_annual_cents !== null);
+    expect(paid).toHaveLength(519);
+    expect(paid.filter((d) => d.office.title.includes('Criminal Judicial District'))).toHaveLength(
+      13,
+    );
+    for (const { office, ref } of paid) {
+      expect(office.title).toMatch(/^District Judge, /);
+      expect(office.pay_annual_cents).toBe(17_500_000);
+      expect(office.field_meta['pay_annual_cents']?.source_url).toBe(entry?.pay?.source_url);
+      expect(ref.pay_annual_cents).toBeNull();
+    }
   });
 
   it('each saved unit expands to its offices', () => {

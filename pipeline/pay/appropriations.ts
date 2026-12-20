@@ -13,6 +13,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.maine.gov/statutes/2/title2sec1.html',
     { from: '2027-01-06', through: null, series: 'me-governor' },
   ],
+  // Texas 2026–27 General Appropriations Act, IV-36, Strategy A.1.1.
+  [
+    'https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf',
+    { from: '2025-09-01', through: '2027-08-31' },
+  ],
   // Maine's 133rd Legislature convened December 2. Section 2 of title 3
   // adjusts the rate each December 1. The second year is only an estimate.
   ['https://legislature.maine.gov/doc/12758', { from: '2026-12-02', through: '2027-11-30' }],
