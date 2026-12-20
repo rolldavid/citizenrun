@@ -56,6 +56,9 @@ party_committee:
         quote: 'The term of office of a precinct committeeperson is from the 35th day after the date of the primary election until the 35th day after the date of the next following primary election.'
         citation: 'ORS 248.015(6)'
       term_limit_terms: null
+      # O-D: 248.015(6) starts the term on the 35th day after the primary (a Tuesday from 19 to 25
+      # June), a day neither a fixed date nor an nth weekday of a month states, so no term start.
+      term_start: null
       schedule: 'or_party_primary'
       track_set: 'or_party_precinct_committee'
       partisan:
@@ -78,6 +81,19 @@ party_committee:
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors248.html'
           quote: 'A member of a major political party who meets the party membership requirements set forth in ORS 249.046 may become a candidate for precinct committeeperson of the precinct in which the person is registered, of a precinct within the same county adjoining that precinct or of a precinct that is both in the same county and state Representative district as the precinct in which the person is registered, by filing a declaration of candidacy described in ORS 249.031, except as provided in subsection (3) of this section.'
           citation: 'ORS 248.015(2)'
+        # The membership requirement 248.015(2) refers to (D-942): 180 days in the party before the
+        # filing deadline, lifted by 249.046(2) for a candidate who turns 18 or becomes a citizen in
+        # that period and for a write-in candidate, whom 248.015(4) holds to 180 days before the primary.
+        - kind: 'party_member'
+          value: 'a member of the major political party for at least 180 days before the deadline for filing the declaration of candidacy, except as ORS 249.046(2) provides'
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+          quote: 'If a candidate has not been a member of the major political party for at least 180 days before the deadline for filing a nominating petition or declaration of candidacy, the candidate shall not be entitled to receive the nomination of that major political party.'
+          citation: 'ORS 249.046(1)'
+        - kind: 'party_member'
+          value: 'elected by write-in votes: a member of the major political party for 180 days before the primary election'
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors248.html'
+          quote: 'A member of the major political party who has been a member of that party for 180 days before the primary election may be elected by write-in votes as precinct committeeperson of the precinct in which the member is registered'
+          citation: 'ORS 248.015(4)'
         - kind: 'min_age'
           value: '18 on or before the date of the primary election'
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors248.html'
@@ -88,6 +104,11 @@ party_committee:
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors248.html'
           quote: 'A person may not hold office as precinct committeeperson in more than one precinct.'
           citation: 'ORS 248.015(1)'
+        - kind: 'other'
+          value: 'a person who becomes a United States citizen from 251 days before the primary to the filing deadline, and is registered as a member of the party by that deadline, may file and be elected'
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors248.html'
+          quote: 'An otherwise qualified person who becomes a United States citizen during the period beginning 251 days before the date of the primary election and ending on the deadline for filing a declaration of candidacy for the office of precinct committeeperson, and who is registered as a member of the major political party on or before the deadline for filing a declaration of candidacy for the office of precinct committeeperson, is eligible to file a declaration of candidacy for the office of precinct committeeperson, to be listed on the ballot and to be elected to the office, including by write-in votes.'
+          citation: 'ORS 248.017(2)'
       job_restrictions: []
       district: null
       wikidata_position: null
