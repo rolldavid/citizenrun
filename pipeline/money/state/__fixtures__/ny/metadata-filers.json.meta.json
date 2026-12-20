@@ -1,0 +1,10 @@
+{
+  "url": "https://data.ny.gov/api/views/7x2g-h32p.json",
+  "fetchedAt": "2026-12-20T22:14:11.184Z",
+  "sha256": "ebffa4d36aad153b349581a53cb269de7c4086879d46a68f43400737a61675eb",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "b5efdec09e6a87458806d0d841049ad7c843cea867d6dd21ca0a031c54841676",
+  "transformations": [
+    "cut to the fieldName of every entry of columns; every other key of the metadata removed"
+  ]
+}

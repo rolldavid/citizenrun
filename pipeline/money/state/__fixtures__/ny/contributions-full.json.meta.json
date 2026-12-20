@@ -1,0 +1,14 @@
+{
+  "url": "https://data.ny.gov/resource/e9ss-239a.json?%24select=*&%24where=filer_id%3D20710+AND+filing_sched_abbrev+in%28%27A%27%2C%27B%27%2C%27C%27%2C%27D%27%29+AND+sched_date+between+%272023-01-01T00%3A00%3A00.000%27+and+%272024-12-31T23%3A59%3A59.999%27&%24order=%3Aid&%24limit=2000",
+  "fetchedAt": "2026-12-20T22:14:11.184Z",
+  "sha256": "f1df5d8a4a55b1550e5e3dc63a66258cccd517e1df39506fac9e314e961ff9bd",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "2bf42103bc8df6cba8d23f2930d408b09f9b41152fd1932898ca858952cce20b",
+  "transformations": [
+    "cut to 12 contribution rows of filer 20710, 2023-01-01 to 2024-12-31: the first individual and organisation rows in the query's order",
+    "filing_trans_id and trans_number replaced by FIXTURE-<n>",
+    "redacted: flng_ent_add1, flng_ent_city, flng_ent_country, flng_ent_first_name, flng_ent_last_name, flng_ent_middle_name, flng_ent_name, flng_ent_state, flng_ent_zip, pay_number, trans_explntn replaced",
+    "and by fixture values",
+    "an individual's name became Fixture Person; an organisation name without an organisation word became Fixture Organisation"
+  ]
+}

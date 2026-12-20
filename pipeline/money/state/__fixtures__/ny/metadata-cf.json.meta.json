@@ -1,0 +1,10 @@
+{
+  "url": "https://data.ny.gov/api/views/e9ss-239a.json",
+  "fetchedAt": "2026-12-20T22:14:11.184Z",
+  "sha256": "ca3a468ced6c8cbc4189051d5187fa3dc0be6a9515e1a5f9d3503d5be7b6fba8",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "57eea6cd52b629d4bcef61bb9b7a2d96603a5074c89cac0d8c3a938eef936149",
+  "transformations": [
+    "cut to the fieldName of every entry of columns; every other key of the metadata removed"
+  ]
+}
