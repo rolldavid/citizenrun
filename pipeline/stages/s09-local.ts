@@ -139,6 +139,12 @@ import {
   ohioCommitteeUnit,
   readOhioCommittee,
 } from '../sources/state-local-rosters/oh-committee.ts';
+import {
+  SANGAMON_COMMITTEE,
+  readSangamon,
+  sangamonTitle,
+  sangamonUnit,
+} from '../sources/state-local-rosters/il-committee.ts';
 import { nycLegistarToken } from '../env.ts';
 import {
   nycCouncilTermsUrl,
@@ -221,6 +227,7 @@ import {
 } from './local/match.ts';
 import type { LocalOffice } from './local/match.ts';
 import { meetingClasses, meetingTimes } from './local/meetings.ts';
+import { partyInventory, waSchedule } from './local/party-inventory.ts';
 import { localAssetRows, localPhotos, localPhotosDetail } from './local/photos.ts';
 import type { LocalPhotoRequest } from './local/photos.ts';
 import {
@@ -1085,6 +1092,7 @@ const exactTitles = new Map<
   [SD_MANUAL.key, southDakotaOfficeTitle],
   [WI_CIRCUIT_CLERKS.key, wisconsinCircuitClerkTitle],
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
+  [SANGAMON_COMMITTEE.key, sangamonTitle],
   [TX_DEMOCRATIC_CHAIRS.key, texasChairOfficeTitle],
   [SC_DEMOCRATIC_CHAIRS.key, southCarolinaChairOfficeTitle],
 ]);
@@ -1211,11 +1219,15 @@ export function placeDirectoryRows(input: {
     const carolina = row.directory === SC_DEMOCRATIC_CHAIRS.key;
     const partyChair = texas || carolina;
     const committee = ohioCommitteeSource(row.directory);
-    const unitKey = committee
-      ? ohioCommitteeUnit(committee, row, input.units, input.today)
-      : partyChair
-        ? (texas ? texasChairUnit : southCarolinaChairUnit)(row, input.units, input.today)
-        : directoryUnit(row, input.units);
+    const sangamon = row.directory === SANGAMON_COMMITTEE.key;
+    const precinctCounty = sangamon ? '17167' : committee?.fips;
+    const unitKey = sangamon
+      ? sangamonUnit(row, input.units, input.today)
+      : committee
+        ? ohioCommitteeUnit(committee, row, input.units, input.today)
+        : partyChair
+          ? (texas ? texasChairUnit : southCarolinaChairUnit)(row, input.units, input.today)
+          : directoryUnit(row, input.units);
     if (unitKey === null) {
       bump('unit_unmatched');
       if (row.name !== null) {
@@ -1408,13 +1420,13 @@ export function placeDirectoryRows(input: {
                     input.records?.get(o.slug)?.district_key ===
                       'ward:3651000:district-' + (district ?? ''),
                 )
-              : committee
+              : precinctCounty
                 ? unitOffices.filter(
                     (o) =>
                       o.officeTypeId === 'party-precinct-committee' &&
                       input.records
                         ?.get(o.slug)
-                        ?.district_key?.startsWith('tiger:vtd:' + committee.fips),
+                        ?.district_key?.startsWith('tiger:vtd:' + precinctCounty),
                   )
                 : partyChair
                   ? unitOffices.filter((o) => o.officeTypeId === 'party-committee')
@@ -1466,7 +1478,7 @@ export function placeDirectoryRows(input: {
       last: row.last,
       suffix: row.suffix,
       ...(nyc && row.roster_party ? { rosterParty: row.roster_party } : {}),
-      seatLabel: nyc || anc || committee ? row.seat : (placement.seat ?? row.seat),
+      seatLabel: nyc || anc || precinctCounty ? row.seat : (placement.seat ?? row.seat),
       since,
       termEnd,
       proof,
@@ -2144,6 +2156,12 @@ async function runRosters(
   const units = (await rowsOf(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)).filter(
     (unit) => unit.state === state,
   );
+  const inventory = partyInventory(input.officeRows);
+  if (Object.values(inventory).some((n) => n > 0)) add('party_', inventory);
+  if (state === 'WA' && inventory.precinct_vtd > 0) {
+    const parties = await rowsOf(ctx, 's04-expand', state, 'jurisdictions', BJurisdictionSchema);
+    add('party_schedule_', await waSchedule(ctx.bucket, ctx.now, input.officeRows, parties));
+  }
   const duplicateKeys = new Set<string>();
   const titles = new Map<string, BOffice>();
   for (const row of input.officeRows) {
@@ -2329,7 +2347,9 @@ async function runRosters(
       (state === 'WI' &&
         inWisconsinCircuitPeriod(ctx.today) &&
         stored?.payload.outcomes[WI_CIRCUIT_CLERKS.key] === undefined) ||
-      (state === 'IL' && stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined) ||
+      (state === 'IL' &&
+        (stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined ||
+          stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined)) ||
       (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
       (state === 'OH' &&
         ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -2423,7 +2443,7 @@ async function runRosters(
   if (directories.read !== null) {
     // Party jurisdictions belong to expansion. Keep them out of government discovery.
     const directoryUnits =
-      state === 'TX' || state === 'SC' || state === 'OH'
+      state === 'TX' || state === 'SC' || state === 'OH' || state === 'IL'
         ? [
             ...units,
             ...(
@@ -2691,7 +2711,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
           : readPennsylvaniaOfficials(ctx, { session: browser }),
     ],
   ],
-  IL: [[IL_CIRCUIT_CLERKS.key, readIllinoisCircuitClerks]],
+  IL: [
+    [IL_CIRCUIT_CLERKS.key, readIllinoisCircuitClerks],
+    [SANGAMON_COMMITTEE.key, readSangamon],
+  ],
   SC: [[SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs]],
   SD: [[SD_MANUAL.key, readSouthDakotaManual]],
   TN: [

@@ -1098,12 +1098,15 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     mode: Mode,
     trace: Trace,
   ): Promise<FetchResult | Streamed> => {
-    const entry: ChallengeEntry = {
-      url: req.url,
-      class: req.class,
-      state: req.state ?? null,
-      purpose: req.purpose ?? 'cache',
-    };
+    const entry: ChallengeEntry | null =
+      mode.kind === 'stream' && req.transientStream
+        ? null
+        : {
+            url: req.url,
+            class: req.class,
+            state: req.state ?? null,
+            purpose: req.purpose ?? 'cache',
+          };
     let target = parseTarget(req.url);
     let method = req.method ?? 'GET';
     let body = req.body;
@@ -1135,7 +1138,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         deferred.delete(host);
       }
       if (deps.isCi && (await registry()).isBlocked(host, now)) {
-        await queueForLocalFetch(bucket, host, { ...entry, queued_at: isoAt(now) });
+        if (entry) await queueForLocalFetch(bucket, host, { ...entry, queued_at: isoAt(now) });
         return { kind: 'disallowed', reason: 'blocked_host' };
       }
       const zone = (req.state === undefined ? null : deps.zoneForState(req.state)) ?? FALLBACK_ZONE;
@@ -1455,8 +1458,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     if (stopped.has(host)) {
       return { kind: 'disallowed', reason: 'blocked_host' };
     }
+    const transient = mode.kind === 'stream' && req.transientStream;
     if (effective.mode === 'browser-local' || effective.mode === 'manual') {
-      if (deps.isCi) {
+      if (deps.isCi && !transient) {
         await queueForLocalFetch(bucket, host, {
           url: req.url,
           class: req.class,
@@ -1474,7 +1478,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       log.info('fetch.terms_unread', { host, class: req.class });
       return { kind: 'disallowed', reason: 'terms_unread' };
     }
-    if (deps.browser !== true) {
+    if (transient || deps.browser !== true) {
       if (deps.isCi && (await registry()).isBlocked(host, clock.now())) {
         return null;
       }
