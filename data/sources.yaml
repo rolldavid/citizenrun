@@ -32140,18 +32140,18 @@
 
 - id: ak-akleg
   kind: crawl_host
-  name: 'Alaska Statutes'
+  name: 'Alaska Statutes and legislative documents'
   publisher: 'Alaska State Legislature'
   url: https://www.akleg.gov/basis/statutes.asp
   terms_url: null
   terms_read_on: null
-  basis: 'Public statute text, quoted with a link to the page.'
+  basis: 'Public Alaska statutes and compensation commission reports, quoted with attribution and a direct link.'
   licence_spdx: null
   attribution: 'Alaska State Legislature'
   robots_checked_on: 2026-11-29
   ci_status: unknown
   state: AK
-  notes: "Serves the Alaska Statutes (/basis/statutes.asp?media=print&secStart=<section>&secEnd=<section>) that the Alaska template, rules module and fixtures cite. robots.txt: User-agent: * with Allow: / (and Content-Signal: search=yes,ai-train=no,use=reference). The research tool was answered 403 on 2026-11-29; the owner's machine was answered 200. Terms page not read."
+  notes: "Includes the January 2025 State Officers Compensation Commission report at /basis/get_documents.asp?docid=2002&session=34. The annual salary is confirmed in item 9 of https://www.legfin.akleg.gov/CCBooks/LY2023/LEG-Book.pdf. Both PDFs were read on 2026-12-20. The proposed automatic adjustments were disapproved (SB 87), as reported at https://doa.alaska.gov/dop/fileadmin/socc/pdf/2026/2026SOCCStatusReportNovember15.pdf. Serves the Alaska Statutes (/basis/statutes.asp?media=print&secStart=<section>&secEnd=<section>) that the Alaska template, rules module and fixtures cite. robots.txt: User-agent: * with Allow: / (and Content-Signal: search=yes,ai-train=no,use=reference). The research tool was answered 403 on 2026-11-29; the owner's machine was answered 200. Terms page not read."
   hosts: [www.akleg.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }

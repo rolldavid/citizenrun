@@ -29,6 +29,13 @@ export const KY_CLERKS_FY27 =
   'https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf';
 
 const SCHEDULES = new Map<string, PayPeriod>([
+  // Alaska SOCC, pp. 2–3. Cover the 34th Legislature and 2027 only.
+  // SB 87 rejected the proposed automatic adjustments. The November
+  // 2026 status report records no new recommendations (AS 39.23.540).
+  [
+    'https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34',
+    { from: '2025-01-21', through: '2027-12-31', series: 'ak-legislature' },
+  ],
   // JLBC reports the January rates, not fiscal-year averages. The series
   // flag also requires current quote proof for the two legislative chambers.
   [ARIZONA_PAY, { from: '2026-01-01', through: '2027-12-31', series: 'az-jlbc' }],
