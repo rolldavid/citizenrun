@@ -7859,7 +7859,7 @@
   attribution: New York State Senate
   robots_checked_on: 2026-12-16
   ci_status: unknown
-  notes: 'Templates compare current public section PDFs with the law document endpoint documented at https://legislation.nysenate.gov/static/docs/html/laws.html. One request per section, sequentially through the host limiter with the staging credential. No key in public links. A mismatch holds the new check. The native bill parser is separate and does not participate in this check.'
+  notes: 'Templates compare current public section PDFs with the law document endpoint documented at https://legislation.nysenate.gov/static/docs/html/laws.html. One request per section, sequentially through the host limiter with the staging credential. No key in public links. A mismatch holds the new check. The native roll-call parser ny-openleg reads bill votes separately. It does not participate in this check.'
   hosts: [legislation.nysenate.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
