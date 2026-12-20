@@ -3,6 +3,7 @@
 // clock, environment or network here; the stage passes `checkedAt`.
 import { marylandBillSourceUrl } from './openstates-maryland.ts';
 import { oklahomaBillSourceUrl } from './openstates-oklahoma.ts';
+import { vermontBillSourceUrl } from './openstates-vermont.ts';
 import { createHash } from 'node:crypto';
 import { SafeUrlSchema } from '@citizenrun/shared';
 import {
@@ -302,6 +303,12 @@ export function iowaBillSourceUrl(
   return isSafe(encoded) ? encoded : null;
 }
 
+const BILL_SOURCE_REPAIRS = new Map([
+  ['MD', marylandBillSourceUrl],
+  ['OK', oklahomaBillSourceUrl],
+  ['VT', vermontBillSourceUrl],
+]);
+
 const CA_LEGISLATURE = 'leginfo.legislature.ca.gov';
 
 /**
@@ -328,8 +335,8 @@ export function measureSourceUrl(
     if (encoded !== null) bump(counts, 'bill_source_url_encoded');
     return encoded;
   }
-  if (bill.state === 'MD' || bill.state === 'OK') {
-    const repair = bill.state === 'MD' ? marylandBillSourceUrl : oklahomaBillSourceUrl;
+  const repair = BILL_SOURCE_REPAIRS.get(bill.state);
+  if (repair) {
     const secure = repair(urls, officialHosts, bill);
     if (secure !== null) bump(counts, 'bill_source_url_upgraded');
     return secure;
