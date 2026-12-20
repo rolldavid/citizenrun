@@ -28272,6 +28272,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: wi-55053-town-boards
+  kind: crawl_host
+  name: 'Jackson County 2026-27 town boards'
+  publisher: 'Jackson County, Wisconsin'
+  url: https://co.jackson.wi.us/vertical/sites/%7B4C09F8F2-A8A2-4929-9E2A-A836851B00CC%7D/uploads/2026-2027_County_Directory.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county register of town officials. No restrictive terms found. Read only town, board role and holder facts, excluding all contact fields.'
+  licence_spdx: null
+  attribution: 'Jackson County, Wisconsin'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WI
+  notes: 'The county directory at https://www.co.jackson.wi.us/index.asp?SEC=5CCDEB9F-A8EC-4A17-8884-B218BD89D70A links this edition. Check 21 towns and exact page continuation labels. Withhold the board with ambiguous name order. Review any changed edition and stop before the spring 2027 election.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-55083-town-boards
+  kind: crawl_host
+  name: 'Oconto County 2026-27 town boards'
+  publisher: 'Oconto County, Wisconsin'
+  url: https://www.ocontocountywi.gov/DocumentCenter/View/278/2026-to-2027-Oconto-County-Directory-PDF
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county register of town officials. No restrictive terms found. Read only town, board role and holder facts, excluding all contact fields.'
+  licence_spdx: null
+  attribution: 'Oconto County, Wisconsin'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WI
+  notes: 'Directory updated November 23, 2026. Read only complete three-member boards. Skip five-member and numbered boards and incomplete name cells. Review any changed edition and stop before the spring 2027 election.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wi-wec-clerks
   kind: crawl_host
   name: 'Directory of Wisconsin Clerks'

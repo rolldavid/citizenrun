@@ -293,6 +293,13 @@ import {
   inWisconsinCircuitPeriod,
   inWisconsinCircuitScope,
 } from '../sources/state-local-rosters/wi-circuit.ts';
+import {
+  wiTownBooks,
+  wiTownBook,
+  wiTownPeriod,
+  readWiTownBoards,
+} from '../sources/state-local-rosters/wi-towns.ts';
+import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
 import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
@@ -1324,6 +1331,7 @@ export function placeDirectoryRows(input: {
   const pa = input.rows.some((row) => row.directory === PA_DCED_OFFICIALS.key)
     ? pennsylvaniaSeats(input)
     : null;
+  const wiTowns = input.rows.some((r) => wiTownBook(r.directory)) ? wiTownSeats(input) : null;
   const townships = input.rows.some((row) => row.directory.startsWith('mn-'))
     ? townshipSeats(input)
     : null;
@@ -1406,6 +1414,7 @@ export function placeDirectoryRows(input: {
       njMayors?.get(row) ??
       directSites?.get(row) ??
       townships?.get(row) ??
+      wiTowns?.get(row) ??
       pa?.get(row) ??
       ms?.get(row) ??
       texasDistricts?.get(row) ??
@@ -1422,6 +1431,7 @@ export function placeDirectoryRows(input: {
         row.directory.startsWith('ky-') ||
         row.directory.startsWith('ar-') ||
         row.directory.startsWith('ok-') ||
+        wiTownBook(row.directory) ||
         row.directory.startsWith('ia-') ||
         row.directory === NJ_DCA ||
         isSiteKey(row.directory) ||
@@ -1569,6 +1579,7 @@ export function placeDirectoryRows(input: {
       directSites?.has(row) === true ||
       oklahoma?.has(row) === true ||
       townships?.has(row) === true ||
+      wiTowns?.has(row) === true ||
       pa?.has(row) === true ||
       divisions?.has(row) === true ||
       ms?.has(row) === true ||
@@ -2671,6 +2682,9 @@ async function runRosters(
           inAncPeriod(ctx.today) &&
           stored?.payload.outcomes[DC_ANC.key] === undefined) ||
         (state === 'WI' &&
+          wiTownPeriod(ctx.today) &&
+          wiTownBooks.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'WI' &&
           inWisconsinCircuitPeriod(ctx.today) &&
           stored?.payload.outcomes[WI_CIRCUIT_CLERKS.key] === undefined) ||
         (state === 'MN' &&
@@ -3246,6 +3260,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   WI: [
     [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
     [WI_CIRCUIT_CLERKS.key, readWisconsinCircuitClerks],
+    ...wiTownBooks.map((s): DirectoryReader => [s.key, (ctx) => readWiTownBoards(ctx, s)]),
   ],
 };
 
