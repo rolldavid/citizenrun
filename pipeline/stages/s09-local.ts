@@ -176,6 +176,10 @@ import {
 } from '../sources/state-local-rosters/nyc-council-terms.ts';
 import { NYC_COUNCIL, readNycCouncil } from '../sources/state-local-rosters/nyc-council.ts';
 import { OH_SOS_BOARDS, readOhioBoards } from '../sources/state-local-rosters/oh.ts';
+import {
+  officialPartyLabel,
+  verifiedOfficialParty,
+} from '../sources/state-local-rosters/official-affiliation.ts';
 import { PA_DCED_OFFICIALS, readPennsylvaniaOfficials } from '../sources/state-local-rosters/pa.ts';
 import type { PaExportSession } from '../sources/state-local-rosters/pa.ts';
 import {
@@ -1151,7 +1155,7 @@ export function placeDirectoryRows(input: {
   readonly retainedChecks?: Readonly<Record<string, string>>;
   readonly records?: ReadonlyMap<
     string,
-    Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key'>>
+    Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key' | 'partisan'>>
   >;
   readonly rows: readonly DirectoryHolder[];
   readonly units: readonly BJurisdiction[];
@@ -1210,6 +1214,7 @@ export function placeDirectoryRows(input: {
     ? townshipSeats(input)
     : null;
   const iowa = input.rows.some((row) => row.directory.startsWith('ia-')) ? iowaSeats(input) : null;
+  const affiliationRows = new Map<string, number>();
   const districtCounts = new Map<string, number>();
   for (const row of input.rows)
     if (row.directory === NYC_COUNCIL.key && row.seat)
@@ -1509,6 +1514,35 @@ export function placeDirectoryRows(input: {
         ? cityTerm
         : null;
     const termEnd = verifiedTerm?.termEnd ?? fullDate(row.term_end);
+    let rosterParty = nyc ? row.roster_party : null;
+    if (row.directory === MD_MANUAL.key || row.directory === PA_DCED_OFFICIALS.key) {
+      const office = input.records?.get(placement.slug);
+      const key = holderNameKey(row.first, row.last, row.name);
+      if (key && office?.partisan === true && !office.placeholder) {
+        const identity = rosterPersonKey(placement.slug, key);
+        const prior = affiliationRows.get(identity);
+        if (prior !== undefined) {
+          // The merge groups by normalized name within the seat. Neither copy
+          // can settle an affiliation when the person is ambiguous.
+          const previous = holdings[prior];
+          if (previous?.rosterParty) {
+            const plain = { ...previous };
+            delete plain.rosterParty;
+            holdings[prior] = plain;
+          }
+        } else {
+          affiliationRows.set(identity, holdings.length);
+          if (status === 'ok' || status === 'ok_partly_refused')
+            rosterParty = verifiedOfficialParty(
+              row,
+              unit?.state,
+              input.today,
+              checkedAt,
+              ROSTER_REFRESH_DAYS,
+            );
+        }
+      }
+    }
     holdings.push({
       kind: 'directory',
       ...(carried ? { carried: true as const } : {}),
@@ -1518,7 +1552,7 @@ export function placeDirectoryRows(input: {
       middle: row.middle,
       last: row.last,
       suffix: row.suffix,
-      ...(nyc && row.roster_party ? { rosterParty: row.roster_party } : {}),
+      ...(rosterParty ? { rosterParty } : {}),
       seatLabel: nyc || anc || precinctCounty ? row.seat : (placement.seat ?? row.seat),
       since,
       termEnd,
@@ -1537,8 +1571,9 @@ export function placeDirectoryRows(input: {
 
 /** A directory row as the stored read keeps it: only the fields matching reads. */
 export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
+  const party = row.directory === NYC_COUNCIL.key ? row.party : officialPartyLabel(row);
   const parsed = DirectoryHolderSchema.safeParse({
-    ...(row.directory === NYC_COUNCIL.key && row.party !== null ? { roster_party: row.party } : {}),
+    ...(party !== null ? { roster_party: party } : {}),
     directory: row.directory,
     unit_name: row.unit.name,
     unit_kind: row.unit.kind,
