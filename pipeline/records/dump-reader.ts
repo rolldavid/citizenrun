@@ -23,7 +23,7 @@ const Receipt = DumpCursorSchema.shape.states.valueType.extend({
 });
 type Entry = DumpCursor['states'][string];
 
-/** Only called for an explicit single-state repair of an otherwise unchanged remote dump. */
+/** Each matrix shard evaluates one approved reader against an unchanged remote dump. */
 export async function needsReaderReplay(
   ctx: RunContext,
   state: ReaderScope,

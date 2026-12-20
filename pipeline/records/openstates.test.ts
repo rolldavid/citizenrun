@@ -753,7 +753,7 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
       expect(await read('repair', true)).toBe('done');
       expect((await rollCallsOf(ctx, state)).length).toBeGreaterThan(0);
       expect((await bucket.getJson(cursor, DumpCursorSchema))?.states).toEqual({
-        [state]: { ...old, finished_at: NOW.toISOString() },
+        [state]: old,
         NC: old,
       });
       expect((await check()).isNew).toBe(false);

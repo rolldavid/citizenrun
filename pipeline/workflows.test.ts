@@ -3674,7 +3674,7 @@ describe('the records workflow', () => {
     expect(build('AK', '').status).not.toBe(0);
   });
 
-  it('requests revision checks only for an explicit single-state reader repair', () => {
+  it('requests per-state revision checks only on an explicit batch comprised of reviewed readers', () => {
     const ingest = (state: string, scope: string) =>
       runRecordsStep(
         'states-ingest',
@@ -3705,9 +3705,22 @@ describe('the records workflow', () => {
         '--scope',
         state,
       ]);
-      expect(ingest(state, 'MD,MS,NM,OK,VT')[0]).toEqual([...normal, state]);
+      expect(ingest(state, 'MD,MS,NM,OK,VT')[0]).toEqual([
+        'run',
+        'pipeline',
+        'records-openstates',
+        '--scope',
+        state,
+      ]);
+      expect(ingest(state, 'MD,MS,NC,NM,OK,VT')[0]).toEqual([...normal, state]);
     }
-    expect(ingest('IA', 'CA,IA')[0]).toEqual([...normal, 'IA']);
+    expect(ingest('IA', 'CA,IA')[0]).toEqual([
+      'run',
+      'pipeline',
+      'records-openstates',
+      '--scope',
+      'IA',
+    ]);
     expect(ingest('IA', 'CA')[0]).toEqual([...normal, 'IA']);
     expect(ingest('CA', '')[0]).toEqual([...normal, 'CA']);
     expect(ingest('CA', 'CA,NC')[0]).toEqual([...normal, 'CA']);
