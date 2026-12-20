@@ -68,12 +68,22 @@ describe('CreateUploadBody', () => {
     ).toEqual([{ path: 'contentType', code: 'custom', params: { code: 'invalid_value' } }]);
   });
 
-  it('a purpose of a later release fails', () => {
-    for (const purpose of ['message', 'person_photo']) {
-      expect(fieldIssues(CreateUploadBodySchema.safeParse({ ...AVATAR, purpose }))).toEqual([
-        { path: 'purpose', code: 'invalid_value', params: undefined },
-      ]);
+  it('message accepts a photo and refuses a video', () => {
+    const photo = { ...AVATAR, purpose: 'message' };
+    expect(CreateUploadBodySchema.parse(photo)).toEqual(photo);
+    for (const contentType of ['image/png', 'image/webp']) {
+      expect(CreateUploadBodySchema.safeParse({ ...photo, contentType }).success).toBe(true);
     }
+    const video = { kind: 'video', purpose: 'message', contentType: 'video/mp4', size: 500_000 };
+    expect(fieldIssues(CreateUploadBodySchema.safeParse(video))).toEqual([
+      { path: 'kind', code: 'custom', params: { code: 'not_allowed' } },
+    ]);
+  });
+
+  it('person_photo is not yet a purpose', () => {
+    expect(
+      fieldIssues(CreateUploadBodySchema.safeParse({ ...AVATAR, purpose: 'person_photo' })),
+    ).toEqual([{ path: 'purpose', code: 'invalid_value', params: undefined }]);
   });
 
   it('size 0 fails', () => {
