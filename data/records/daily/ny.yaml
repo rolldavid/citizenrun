@@ -1,0 +1,20 @@
+# DATA-records-daily (New York). Sessions: the row of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2025-2026 session, read 2026-12-20; the dump holds no
+# row for the session that convenes in January 2027. Own source: the Senate's Open Legislation
+# service, whose bill updates list each new committee and floor vote of the Senate with every
+# senator's vote, read 2026-12-20. The Assembly posts its floor votes on each bill's page.
+state: NY
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:ny/government'
+  sessions:
+    - id: '2025-2026'
+      name: '2025 Regular Session'
+      start: 2025-01-08
+      end: 2026-12-31
+own_source:
+  host: legislation.nysenate.gov
+  listing_url: 'https://legislation.nysenate.gov/api/3/bills/updates'
+  format: json
+  parser: null
+  reason: "no parser yet: the Senate's bill updates (filter=vote) list its committee and floor votes with each senator's vote and need a free key; the Assembly's floor votes are on each bill's page on nyassembly.gov, with no listing"
+chambers: [ny-house, ny-senate]
