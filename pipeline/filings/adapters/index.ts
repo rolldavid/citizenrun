@@ -13,6 +13,11 @@ import { CRAWL_NOTICE_ADAPTERS } from './crawl-notices/adapter.ts';
 import type { ClassCState } from './crawl-notices/adapter.ts';
 import { dcBoeAnc } from './dc-boe-anc/adapter.ts';
 import { dcBoeGeneral } from './dc-boe-general/adapter.ts';
+import {
+  deElectionsGeneral,
+  deElectionsPrimary,
+  deElectionsSchoolBoard,
+} from './de-elections/adapter.ts';
 import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { flElections } from './fl-elections/adapter.ts';
@@ -41,9 +46,11 @@ import { txFinance } from './tx-finance/adapter.ts';
 import { txSos } from './tx-sos/adapter.ts';
 import { utLtgov } from './ut-ltgov/adapter.ts';
 import { vaElections } from './va-elections/adapter.ts';
+import { vtSos, vtSosPrimaryElection } from './vt-sos/adapter.ts';
 import { waFinance } from './wa-finance/adapter.ts';
 import { waSos } from './wa-sos/adapter.ts';
 import { wvSos } from './wv-sos/adapter.ts';
+import { wySos, wySosPrimaryElection } from './wy-sos/adapter.ts';
 
 /** The `<st>-notices` adapter of a class (c) state (8.8). */
 function notices(state: ClassCState): FilingAdapter {
@@ -64,6 +71,9 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   coTracerCandidates,
   dcBoeAnc,
   dcBoeGeneral,
+  deElectionsGeneral,
+  deElectionsPrimary,
+  deElectionsSchoolBoard,
   fecAdapter,
   fecF2Adapter,
   flElections,
@@ -97,10 +107,14 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   txSos,
   utLtgov,
   vaElections,
+  vtSos,
+  vtSosPrimaryElection,
   waFinance,
   waSos,
   notices('WI'),
   wvSos,
+  wySos,
+  wySosPrimaryElection,
 ];
 
 /** The adapters that read a campaign-finance agency's candidate registrations (`finance_registration`). */
