@@ -27474,6 +27474,23 @@
   cadence: weekly
   schedule: { none: 'Not read: the terms forbid automated collection (D-331 rule 6).' }
 
+- id: wa-clallam-democratic-pcos
+  kind: crawl_host
+  name: '2026-2028 Precinct Committee Officers'
+  publisher: 'Clallam County Democrats'
+  url: https://www.clallamdems.org/current-pcos.html
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'The party publishes a public list of current precinct officers. No terms restricting automated collection were found. Read only office, precinct and holder facts.'
+  licence_spdx: null
+  attribution: 'Clallam County Democrats'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WA
+  notes: 'Check the public current-term roster weekly. Withhold duplicated and unmatched precincts, vacancies and ambiguous names. Do not assign an individual start date.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wa-mrsc-city-profiles
   kind: crawl_host
   name: 'Washington City and Town Profiles'
