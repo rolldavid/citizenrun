@@ -1,0 +1,13 @@
+{
+  "url": "https://elections.delaware.gov/candidates/candidatelist/sb_fcddt_2027.html",
+  "fetchedAt": "2026-12-16T18:13:10.501Z",
+  "sha256": "3796f78828ee0485e6c8fe0e0c9be6c2b76d1ddac332f1833a7296fd44762a42",
+  "originalSha256": "9161f8b8f54a2d65a10df2f01c2a46cee10a8f624e4c0cba56e3e6d1f08c8e19",
+  "contentType": "text/html",
+  "transformations": [
+    "Keep the headings, captions, columns and filing details in static HTML. Remove navigation, scripts, links and encoded data.",
+    "Replace candidate cells with synthetic names and test-only contact details.",
+    "Retain candidate ordinals 1 and blank school district rows.",
+    "Rename the first Status header to Result."
+  ]
+}
