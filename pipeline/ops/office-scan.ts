@@ -16,6 +16,7 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage/report/reader.ts';
+import { publishFormReport } from './collection/form-feedback.ts';
 import { publishAssignments } from './collection/holder-ledger.ts';
 import { holderSignals } from './collection/holder-signals.ts';
 import type { HolderSignals } from './collection/holder-signals.ts';
@@ -708,6 +709,12 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       '',
       'Officeholder evidence unavailable. The last verified report is retained. Check the people, records and money editions before comparing coverage.',
     );
+  }
+  try {
+    lines.push('', await publishFormReport(ctx, version, day, fullDigest, observations));
+  } catch {
+    ctx.log.warn('collection.forms_unavailable');
+    lines.push('', 'Filing form reconciliation unavailable. The last verified report is retained.');
   }
   return { markdown: lines.join('\n') + '\n', missing, unavailable };
 }

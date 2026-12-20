@@ -325,6 +325,7 @@ import { OwnerFolderError } from './owner-saves/scan.ts';
 import { deliverySummary } from './ops/delivery.ts';
 import { corpusUnavailable } from './lib/fetch/recipes/corpus-ledger.ts';
 import { orderFor } from './ops/collection/work-order.ts';
+import { orderFormRun } from './ops/collection/form-feedback.ts';
 import { publishPriorities } from './ops/office-scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
@@ -1478,12 +1479,13 @@ function formsCommand(module: StageModule): Command {
         }
       }
       if (local !== undefined) {
-        const { states, urls } = await recoveryStates(
+        const { states: recoveryList, urls } = await recoveryStates(
           ctx,
           chosen,
           loadFormsLibrary,
           await loadFormsRefusals(),
         );
+        const states = await orderFormRun(ctx, recoveryList, true);
         const planOut = args.flags.get(PLAN_OUT);
         if (planOut !== undefined) {
           writeFileSync(planOut, JSON.stringify({ states }) + '\n');
@@ -1513,7 +1515,9 @@ function formsCommand(module: StageModule): Command {
           ctx.log.info('forms.not_due', { state });
         }
       }
-      const { exitCode } = await runStage(module, ctx, runStates, { dryRun: args.dryRun });
+      const { exitCode } = await runStage(module, ctx, await orderFormRun(ctx, runStates, false), {
+        dryRun: args.dryRun,
+      });
       return exitCode;
     },
   };
