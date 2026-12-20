@@ -685,13 +685,18 @@ export async function readFeedPage(
     item.features === null ? [] : [{ key: item.key, features: item.features }],
   );
   if (snapshot.logFeatures && logged.length > 0 && (await deps.isFlagOn('feed_features_on'))) {
-    // created_at is the snapshot's, so a second fetch of the page writes nothing.
+    // created_at is the snapshot's, so a second fetch of the page writes nothing. A snapshot
+    // sampled before the viewer turned personalize off logs nothing more (L-feed-log-features):
+    // consent is read now, and the share lock waits for a PATCH /me that holds the row.
     await tx.execute(
       sql`insert into feed_features (snapshot_id, item_key, user_id, arm, model_version, features, created_at)
           select fs.id, v.key, fs.user_id, fs.arm, fs.model_version, v.features, fs.created_at
           from feed_snapshots fs
+          join users u on u.id = fs.user_id
           cross join jsonb_to_recordset(${JSON.stringify(logged)}::jsonb) as v(key text, features jsonb)
           where fs.id = ${snapshot.id}::uuid
+            and u.personalize
+          for share of u
           on conflict do nothing`,
     );
   }

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   feedHides,
   issues,
@@ -52,6 +53,7 @@ import { civicReadContextOf } from '../civic/loaders.ts';
 import { loadSnapshot } from './build-snapshot.ts';
 import type { FeedSnapshotRow } from './build-snapshot.ts';
 import { readFeedPage } from './read-page.ts';
+import { recordFeedEvents } from './record-events.ts';
 import { buildSuggestionViews } from './suggestion-views.ts';
 
 // L-feed-page on factory rows: snapshots are stored as built items, then read back page by page.
@@ -849,6 +851,81 @@ describe('readFeedPage', () => {
       const page = await readPage(unlogged, 0, 12);
       expect(page.items).toHaveLength(12);
       expect(await featureRows(unlogged.id)).toStrictEqual([]);
+    },
+    LONG_TIMEOUT_MS,
+  );
+
+  it(
+    'a snapshot sampled before opting out logs no more features, while events are still stored',
+    async () => {
+      const viewer = await insertUser(db, { personalize: true });
+      const postIds = await bulkPosts(8);
+      const features = { term_r: 0.5 };
+      const items = postIds.map((id) => postItem(id, { features }));
+      const snapshot = await storeSnapshot(viewer.id, items, {
+        logFeatures: true,
+        arm: 'model',
+        modelVersion: 'fixture-version',
+      });
+      async function loggedKeys(): Promise<string[]> {
+        const rows = await db.execute<{ item_key: string }>(
+          sql`select item_key from feed_features where snapshot_id = ${snapshot.id}::uuid
+              order by item_key`,
+          'objects',
+        );
+        return rows.map((row) => row.item_key);
+      }
+
+      const first = await readPage(snapshot, 0, 4);
+      expect(await loggedKeys()).toStrictEqual([...keysOf(first)].sort());
+
+      // PATCH /me with personalize false; the cursor of the sampled snapshot is still valid.
+      await db.update(users).set({ personalize: false }).where(eq(users.id, viewer.id));
+      const rest = await readPage(snapshot, offsetOf(first), 4);
+      expect(rest.items).toHaveLength(4);
+      expect(await loggedKeys()).toStrictEqual([...keysOf(first)].sort());
+
+      // Events on the remaining page are still accepted and stored (PC3C-24).
+      const shown = rest.items[0];
+      if (shown === undefined) throw new Error('The page has no item.');
+      const now = new Date();
+      const result = await recordFeedEvents(
+        app.deps,
+        {
+          userId: viewer.id,
+          sessionId: randomUUID(),
+          platform: 'web',
+          role: 'user',
+          email: null,
+          status: 'active',
+          onboardingStep: 'done',
+          createdAt: now,
+          authenticatedAt: now,
+        },
+        {
+          sessionId: randomUUID(),
+          events: [
+            {
+              snapshotId: snapshot.id,
+              position: shown.position,
+              itemKey: shown.key,
+              event: 'impression',
+            },
+          ],
+        },
+        'web',
+      );
+      expect(result).toStrictEqual({ accepted: 1, dropped: 0 });
+      const stored = await db.execute<{ item_key: string; event: string }>(
+        sql`select item_key, event from feed_events where user_id = ${viewer.id}::uuid`,
+        'objects',
+      );
+      expect(stored).toStrictEqual([{ item_key: shown.key, event: 'impression' }]);
+
+      // Turned back on, the same snapshot logs the next page again.
+      await db.update(users).set({ personalize: true }).where(eq(users.id, viewer.id));
+      await readPage(snapshot, 0, 8);
+      expect(await loggedKeys()).toHaveLength(8);
     },
     LONG_TIMEOUT_MS,
   );
