@@ -34,6 +34,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { NY_VILLAGE_CENSUS } from './village-census.ts';
 import { petitionBoard, PRIMARY_PARTIES } from './local-petitions.ts';
 
 /** The Consolidated Laws as the New York State Senate publishes them. */
@@ -748,8 +749,10 @@ const VILLAGE_CALENDAR_FROM_THIRD_TUESDAY = cite(
 );
 const VILLAGE_SIGNERS = cite(
   'N.Y. Election Law § 15-108(6)',
-  ELN_15_108,
-  'An independent nominating petition for a village office must be signed by at least one hundred voters in villages containing a population of five thousand or more; by at least seventy-five voters in villages containing a population of three thousand and less than five thousand; by at least fifty voters in villages containing a population of one thousand and less than three thousand;',
+  'https://legislation.nysenate.gov/pdf/laws/ELN15-108/',
+  'An independent nominating petition for a village office must be signed by at least one hundred voters in villages containing a population of five thousand or more; by at least seventy-five voters in villages containing a population of three thousand and less than five thousand; and by at least fifty voters in villages containing a population of one thousand and less than three thousand; and in villages containing a population of less than one thousand by voters numbering at least five per centum of the number of voters at the last regular village election. For the purposes of this section, the population of a village shall be determined by the last federal decennial or local special population census federally supervised pursuant to section twenty of the general municipal law.',
+  IN_FORCE,
+  '2028-12-31',
 );
 const VILLAGE_OPEN_DAYS = 42;
 const VILLAGE_DUE_DAYS = 35;
@@ -760,14 +763,42 @@ const VILLAGE_TIERS = [
 ] as const;
 
 /** § 15-108(6)'s count for the village's population; a village under 1,000 needs a share of its last vote: null. */
-function villageSigners(population: number | null): Computed<SignatureRule> | null {
-  if (population === null) {
+function villageSigners(office: OfficeRef, contest: ContestRef): Computed<SignatureRule> | null {
+  // An annual GUS listing or ACS estimate is not the statutory census. The
+  // full village is the electoral unit on these two at-large entries only.
+  if (
+    office.state !== 'NY' ||
+    office.jurisdictionKind !== 'city' ||
+    office.schedule !== NY_MUNI_VILLAGE ||
+    office.trackSet !== NY_MUNI_VILLAGE ||
+    !(
+      (office.templateKey === 'village-mayor' && office.officeTypeId === 'mayor') ||
+      (office.templateKey === 'village-trustees' && office.officeTypeId === 'city-council')
+    ) ||
+    contest.party !== null ||
+    contest.date < VILLAGE_SIGNERS.validFrom ||
+    (VILLAGE_SIGNERS.validTo !== null && contest.date > VILLAGE_SIGNERS.validTo) ||
+    contest.date !== villageElectionDate(yearOf(contest.date))
+  )
     return null;
-  }
+  const geoid = /^tiger:place:(36\d{5})$/.exec(office.districtKey ?? '')?.[1];
+  if (!geoid) return null;
+  const population = NY_VILLAGE_CENSUS.get(geoid);
+  if (population === undefined) return null;
   const tier = VILLAGE_TIERS.find((t) => population >= t.from);
-  return tier === undefined
-    ? null
-    : computed({ kind: 'fixed', count: tier.count }, VILLAGE_SIGNERS);
+  if (tier === undefined) return null;
+  return computed(
+    { kind: 'fixed', count: tier.count },
+    {
+      ...VILLAGE_SIGNERS,
+      citation:
+        VILLAGE_SIGNERS.citation +
+        ', 2020 Census P1, village GEOID ' +
+        geoid +
+        ', population ' +
+        String(population),
+    },
+  );
 }
 
 function villageTrack(office: OfficeRef, contest: ContestRef, holidays: StateHolidays): TrackOut {
@@ -785,7 +816,7 @@ function villageTrack(office: OfficeRef, contest: ContestRef, holidays: StateHol
     petitionOpens: computed(daysBefore(due.date, SIX_WEEKS_DAYS), VILLAGE_INDEPENDENT_SIGNING),
     petitionDue: computed(due.date, dueCitation),
     fee: null,
-    signatures: villageSigners(office.population),
+    signatures: villageSigners(office, contest),
     alternatives: [],
     whereToFile: null,
     withdrawalDeadline: null,

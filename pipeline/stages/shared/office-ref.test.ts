@@ -57,6 +57,26 @@ describe('office reference rows', () => {
     expect(toRulesOfficeRef(ROW, 'WI')).not.toHaveProperty('districtKey');
   });
 
+  it('passes the exact village district to New York without changing unrelated references', () => {
+    const row = {
+      ...ROW,
+      track_set: 'ny_muni_village',
+      template_key: 'village-mayor',
+      district_key: 'tiger:place:3620500',
+    };
+    expect(toRulesOfficeRef(row, 'NY').districtKey).toBe(row.district_key);
+    expect(toRulesOfficeRef({ ...row, template_key: 'village-trustees' }, 'NY').districtKey).toBe(
+      row.district_key,
+    );
+    expect(toRulesOfficeRef({ ...row, track_set: 'ny_muni_partisan' }, 'NY')).not.toHaveProperty(
+      'districtKey',
+    );
+    expect(toRulesOfficeRef({ ...row, template_key: 'nyc-mayor' }, 'NY')).not.toHaveProperty(
+      'districtKey',
+    );
+    expect(toRulesOfficeRef(row, 'WI')).not.toHaveProperty('districtKey');
+  });
+
   it('hold up to 1,000 seats and a body of up to 1,000, as B-offices does', () => {
     const seats = OfficeRefRowSchema.shape.seats;
     const bodySize = OfficeRefRowSchema.shape.body_size;
