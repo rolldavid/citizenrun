@@ -249,6 +249,25 @@ describe('stage 12, forms', () => {
       /CI/,
     );
   });
+  it('tries only the current registered replacement of a broken, empty transport link', async () => {
+    const { ctx, result } = await run({
+      answers: answers([[URL_A, { kind: 'error', reason: 'http_status', status: 404 }]]),
+      load: libraryOf([entry('zz-link', URL_A)]),
+    });
+    expect(result.exitCode).toBe(0);
+    const replacement = libraryOf([entry('zz-link', URL_B)]);
+    const local = { ...ctx, isCi: false, now: new Date(T2) };
+    expect(await recoveryStates(local, ['ZZ'], replacement, () => null)).toEqual({
+      states: ['ZZ'],
+      urls: new Set([URL_B]),
+    });
+    expect((await recoveryStates(local, ['ZZ'], replacement, () => 'terms')).states).toEqual([]);
+    expect(
+      (await recoveryStates(local, ['ZZ'], libraryOf([entry('zz-link', URL_A)]), () => null))
+        .states,
+    ).toEqual([]);
+  });
+
   it('a new form is stored and a matching map makes it fillable', async () => {
     const { result } = await run({
       answers: answers([[URL_A, { body: formA }]]),

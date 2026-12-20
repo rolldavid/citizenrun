@@ -8339,7 +8339,7 @@
   attribution: 'Ohio Secretary of State'
   robots_checked_on: null
   ci_status: unknown
-  notes: "The Secretary of State's form files that data/forms/oh.yaml lists, at the addresses its Forms and Petitions page links (www.ohiosos.gov/assets/, as captured by the Internet Archive on 2026-11-27); the change of party affiliation form keeps the www.sos.state.oh.us address the 2026 Candidate Requirement Guide links. Not requested: www.ohiosos.gov answered a challenge on 2026-11-29 and 2026-12-04, so the initial fallback was an owner seed of an Internet Archive capture of its address (OI-local-fetches). Reviewed the privacy statement for the official blank candidate forms only. Keep the controlled local-browser route, state credit and source links. No form submissions or completed records."
+  notes: 'Official blank candidate forms at https://www.ohiosos.gov/assets/. The browser recovered 25 originals on 2026-12-20. Form 10-Y is now at https://www.ohiosos.gov/assets/10-y.pdf in place of the former sos.state.oh.us address. Keep the controlled local route, state credit and direct links. No submissions or completed records.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: browser-local
@@ -11739,14 +11739,14 @@
   name: 'Tennessee Registry of Election Finance forms'
   publisher: 'Tennessee Bureau of Ethics and Campaign Finance'
   url: https://www.tn.gov/tref/tref-candidates/tref-candidate-forms-and-publications.html
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.tn.gov/web-policies.html
+  terms_read_on: 2026-12-20
   basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Tennessee Bureau of Ethics and Campaign Finance'
   robots_checked_on: '2026-12-04'
   ci_status: unknown
-  notes: 'Serves the Appointment of Political Treasurer form of data/forms/tn.yaml. robots.txt answered 403 and then reset the connection on 2026-12-04, so the form is link only until it is seeded by hand (OI-local-fetches). Terms page not read.'
+  notes: 'Serves the Appointment of Political Treasurer form of data/forms/tn.yaml. robots.txt answered 403 and then reset the connection on 2026-12-04, so the form is link only until it is seeded by hand (OI-local-fetches). Read the public web policies index and the linking policy. Use the Registry of Election Finance blank appointment document only. Maintain attribution, no endorsement or submissions, and honor robots and individual access restrictions.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: browser
@@ -22211,15 +22211,15 @@
   name: "New Jersey ELEC's reporting calendar and data"
   publisher: 'The site at www.elec.nj.gov'
   url: https://www.elec.nj.gov/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-20
   basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
   state: NJ
-  notes: 'Registered for browser collection (D-1005). Page: https://www.elec.nj.gov/. The plain HTTP client was answered a challenge page. The mode is provisional until the probe settles it.'
+  notes: 'Registered for browser collection (D-1005). Page: https://www.elec.nj.gov/. The plain HTTP client was answered a challenge page. The mode is provisional until the probe settles it. Reviewed the state legal notice sections D through F. Only public candidate registration guidance, with attribution and any document restrictions. An online workflow is not a fillable PDF.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
   mode: browser
@@ -27650,15 +27650,15 @@
   name: "New Jersey ELEC's electronic forms"
   publisher: 'The site at wwwdnet-elec.nj.gov'
   url: https://wwwdnet-elec.nj.gov/ELEC_SFORMS/sform_d2.aspx
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-20
   basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
   state: NJ
-  notes: 'Registered for browser collection (D-1005). Page: https://wwwdnet-elec.nj.gov/ELEC_SFORMS/sform_d2.aspx (Form D-2). The plain HTTP client was answered a challenge page (403, Incapsula) on 2026-12-13. The mode is provisional until the probe settles it.'
+  notes: 'Registered for browser collection (D-1005). Page: https://wwwdnet-elec.nj.gov/ELEC_SFORMS/sform_d2.aspx (Form D-2). The plain HTTP client was answered a challenge page (403, Incapsula) on 2026-12-13. The mode is provisional until the probe settles it. Reviewed the state legal notice sections D through F. Public registration instructions only. No submission, login or retrieval of completed candidate records.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
   mode: browser

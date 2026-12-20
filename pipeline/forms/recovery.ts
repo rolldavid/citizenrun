@@ -242,9 +242,24 @@ export async function recoveryStates(
     const { entries } = await library(state);
     const due = entries.filter((entry) => {
       if (refusalOf(new URL(entry.source_url).hostname)) return false;
-      const old = prev.forms.find((x) => x.id === entry.id && x.source_url === entry.source_url);
+      const old = prev.forms.find((x) => x.id === entry.id);
       if (!old) return false;
       const check = checks.get(entry.id);
+      if (old.source_url !== entry.source_url) {
+        // A broken transport link with no usable copy can move in the reviewed
+        // register. The previous URL is proof of the failure, never a target.
+        return (
+          !!check &&
+          check.held &&
+          old.sha256 === null &&
+          old.last_result === 'error' &&
+          (check.route === 'retry-cloud' || check.route === 'replace-link') &&
+          check.source === createHash('sha256').update(old.source_url).digest('hex') &&
+          check.attempted_at === old.last_attempt_at &&
+          Date.parse(check.attempted_at) <= ctx.now.getTime() &&
+          entry.source_url.startsWith('https://')
+        );
+      }
       if (check)
         return (
           check.source === createHash('sha256').update(entry.source_url).digest('hex') &&

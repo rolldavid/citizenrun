@@ -1,9 +1,6 @@
-# Ohio's official candidate forms (PIPE-forms, D-334): the Secretary of State's prescribed forms. The candidate forms'
-# URLs are the Secretary of State's own addresses as its Forms and Petitions page links them (each file saved from a
-# web archive capture, because the Secretary of State's host refuses automated requests); the change of party
-# affiliation form keeps the address the Secretary of State's 2026 Candidate Requirement Guide links, and the treasurer
-# designation is from the Union County Board of Elections' forms page. Every entry is link only until the owner seeds
-# the file.
+# Ohio candidate forms, PIPE-forms D-334. Retain the official state originals.
+# The state now posts Form 10-Y under /assets/ on its current host. Each new PDF
+# must pass the normal inspection before the app may fill it.
 - id: oh-declaration-governor
   kind: declaration
   title: Form 2-A (party candidates for Governor and Lieutenant Governor)
@@ -262,7 +259,7 @@
   office_types: null
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/10-Y.pdf
+  source_url: https://www.ohiosos.gov/assets/10-y.pdf
   field_map: null
 - id: oh-designation-of-treasurer
   kind: finance_registration
