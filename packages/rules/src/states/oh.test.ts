@@ -703,7 +703,44 @@ describe('Ohio rules beyond the fixtures', () => {
     if (nonpartisan !== null) {
       assertRunPlanTemplate(nonpartisan, 'OH');
     }
-    expect(ohRules.runPlan('county-commission', 'write_in', '2026-02-23')).toBeNull();
+  });
+
+  it('uses declarations of intent on existing write-in routes and keeps committee scope exact', () => {
+    for (const type of [
+      'party-precinct-committee',
+      'county-commission',
+      'city-council',
+      'township-officer',
+      'school-board',
+      'state-appellate-judge',
+      'us-house',
+    ]) {
+      const plan = ohRules.runPlan(type, 'write_in', '2026-12-20');
+      expect(plan, type).not.toBeNull();
+      if (plan === null) continue;
+      assertRunPlanTemplate(plan, 'OH');
+      expect(plan.steps.find((s) => s.id === 'prepare_declaration')).toMatchObject({
+        anchor: 'closes_on',
+        formKinds: ['declaration'],
+        note: {
+          ruleCitation: 'R.C. 3513.041',
+          quote: expect.stringContaining('declaration of intent'),
+        },
+      });
+      expect(plan.steps.find((s) => s.id === 'check_eligibility')?.note?.ruleCitation).toBe(
+        type === 'party-precinct-committee' ? 'R.C. 3517.02' : undefined,
+      );
+      expect(plan.steps.some((s) => s.id === 'register_committee')).toBe(false);
+      expect(ohRules.runPlan(type, 'write_in', '2021-08-03')).toBeNull();
+    }
+    for (const type of [
+      'party-committee',
+      'pension-board',
+      'soil-water-conservation-board',
+      'unknown',
+    ]) {
+      expect(ohRules.runPlan(type, 'write_in', '2026-12-20')).toBeNull();
+    }
   });
 
   it('minor parties hold primaries in the years a schedule names them', async () => {
@@ -923,7 +960,7 @@ describe('Ohio rules beyond the fixtures', () => {
     expect(pay('county-auditor', null, 2024)).toBeNull();
   });
 
-  it("the campaign committee's treasurer is a step of every run plan", () => {
+  it("the campaign committee's treasurer follows the ordinary declaration", () => {
     const calls = [
       ['county-commission', 'party_primary', '2026-02-04'],
       ['county-commission', 'independent', '2026-05-04'],

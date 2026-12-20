@@ -551,6 +551,38 @@ describe('Michigan composed rules', () => {
     }
   });
 
+  it('binds write-ins to the office filing rule without imposing petition or registration steps', () => {
+    for (const type of [
+      'township-officer',
+      'township-board',
+      'city-council',
+      'county-clerk',
+      'school-board',
+      'trial-judge',
+      'us-house',
+    ]) {
+      const plan = miRules.runPlan(type, 'write_in', '2026-12-20');
+      expect(plan?.steps.find((s) => s.id === 'prepare_declaration')).toMatchObject({
+        anchor: 'closes_on',
+        formKinds: ['declaration'],
+        note: { ruleCitation: 'MCL 168.737a(1)', quote: expect.stringContaining('second Friday') },
+      });
+      expect(plan?.steps.find((s) => s.id === 'file_paperwork')?.note?.ruleCitation).toBe(
+        'MCL 168.737a(4)',
+      );
+      expect(plan?.steps.find((s) => s.id === 'collect_signatures')?.when).toBe('signatures');
+      expect(plan?.steps.some((s) => s.id === 'register_committee')).toBe(false);
+    }
+    for (const type of [
+      'statewide-executive-other',
+      'soil-water-conservation-board',
+      'pension-board',
+      'party-committee',
+    ]) {
+      expect(miRules.runPlan(type, 'write_in', '2026-12-20')).toBeNull();
+    }
+  });
+
   it('run plans pass the state-template rules', async () => {
     await eachZone(() => {
       const tracks: readonly (TrackKind | null)[] = [

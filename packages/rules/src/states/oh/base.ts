@@ -1130,7 +1130,78 @@ function template(): RunPlanTemplate {
   };
 }
 
+// These are declaration-of-intent routes, separate from party nominating petitions.
+// The county committee can receive write-ins. The state central committee cannot.
+const WRITE_IN_TYPES = [
+  'us-house',
+  'us-senate',
+  'governor',
+  'attorney-general',
+  'statewide-executive-other',
+  'secretary-of-state',
+  'state-treasurer',
+  'state-senate',
+  'state-house',
+  'state-appellate-judge',
+  'trial-judge',
+  'county-commission',
+  'county-clerk',
+  'county-row-other',
+  'sheriff',
+  'county-executive',
+  'district-attorney',
+  'county-treasurer',
+  'mayor',
+  'city-council',
+  'city-officer',
+  'township-board',
+  'township-officer',
+  'school-board',
+];
+
+function writeInPlan(countyCommittee: boolean): RunPlanTemplate {
+  return {
+    ...template(),
+    steps: GENERIC_RUN_PLAN_STEPS.map((step) => {
+      const base = { ...step, formKinds: [...step.formKinds] };
+      if (step.id === 'prepare_declaration') {
+        return {
+          ...base,
+          note: {
+            quote:
+              'Any candidate shall file a declaration of intent to be a write-in candidate before four p.m. of the seventy-second day preceding the election',
+            sourceUrl: ORC_3513_041,
+            ruleCitation: 'R.C. 3513.041',
+          },
+        };
+      }
+      if (countyCommittee && step.id === 'check_eligibility') {
+        return {
+          ...base,
+          note: {
+            quote:
+              'Each member of a controlling committee shall be a resident and qualified elector of the district, ward, or precinct that the member is elected to represent.',
+            sourceUrl: `${ORC}/section-3517.02`,
+            ruleCitation: 'R.C. 3517.02',
+          },
+        };
+      }
+      return base;
+    }),
+  };
+}
+
 const OH_RUN_PLANS: RunPlanTable = [
+  {
+    officeTypes: WRITE_IN_TYPES,
+    tracks: ['write_in'],
+    versions: [{ validFrom: RUN_PLAN_FROM, validTo: null, rule: writeInPlan(false) }],
+  },
+  {
+    officeTypes: ['party-precinct-committee'],
+    tracks: ['write_in'],
+    versions: [{ validFrom: RUN_PLAN_FROM, validTo: null, rule: writeInPlan(true) }],
+  },
   {
     officeTypes: 'all',
     tracks: ['party_primary', 'independent', 'nonpartisan'],
