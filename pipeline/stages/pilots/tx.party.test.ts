@@ -140,6 +140,18 @@ describe('Texas party family', () => {
       ]);
       for (const office of officesOf(run, key ?? '')) {
         expect(office.placeholder).toBe(false);
+        const powers = run.expand.officePowers.filter((p) => p.office_key === office.slug);
+        expect(powers.map((p) => [p.power_id, p.source_url]).sort()).toEqual(
+          office.office_type_id === 'party-committee'
+            ? [
+                ['party-nominations', CH171],
+                [
+                  'poll-worker-appointments',
+                  'https://tcss.legis.texas.gov/resources/EL/htm/EL.32.htm',
+                ],
+              ]
+            : [['party-nominations', CH171]],
+        );
         expect(office.field_meta['party_selection']?.source_url).toBe(CH171);
       }
     }

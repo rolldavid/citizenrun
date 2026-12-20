@@ -49,7 +49,12 @@ party_committee:
         source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
         quote: elected at the general primary by majority vote of the qualified voters of the precinct who vote in the primary on that office
         citation: Tex. Elec. Code § 171.022(a)(2)
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm'
+          quote: 'The county executive committee shall fill by appointment any vacancy on the committee.'
+          citation: 'Tex. Elec. Code §§ 171.022(a), 171.024(a), county executive committee vacancies'
       pay: null
       pay_range: null
       benefits: null
@@ -102,7 +107,17 @@ party_committee:
         source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
         quote: a county chair, who is the presiding officer, elected at the general primary election by majority vote of the qualified voters of the county who vote in the primary on that office
         citation: Tex. Elec. Code § 171.022(a)(1)
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm'
+          quote: 'The county executive committee shall fill by appointment any vacancy on the committee.'
+          citation: 'Tex. Elec. Code §§ 171.022(a), 171.024(a), county executive committee vacancies'
+        - power: 'poll-worker-appointments'
+          relevance: 3
+          source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.32.htm'
+          quote: 'The county chair of a political party holding a primary election shall appoint for each primary the judges for each precinct'
+          citation: 'Tex. Elec. Code § 32.006(a), primary election judges'
       pay: null
       pay_range: null
       benefits: null

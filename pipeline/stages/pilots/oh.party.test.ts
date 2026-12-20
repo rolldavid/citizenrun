@@ -151,7 +151,7 @@ describe('Ohio party family', () => {
     expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
   });
 
-  it('the moved entries are unchanged', () => {
+  it('the moved entry keeps its identity and gains the committee organization vote', () => {
     const moved = fragment.party_committee;
     const before = single.party_committee;
     expect(moved.selection).toEqual(before.selection);
@@ -180,7 +180,20 @@ describe('Ohio party family', () => {
     // city ward (D-318's precinct seats).
     expect(was?.per_precinct).toBeUndefined();
     expect(entry?.per_precinct).toEqual({ name_pattern: '^(?!Franklin County ).*$' });
-    expect({ ...entry, applies_to: null, eligibility: [], per_precinct: undefined }).toEqual(was);
+    expect(entry?.powers).toMatchObject([
+      {
+        power: 'party-nominations',
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.04',
+        quote: expect.stringContaining('election of a chairman'),
+      },
+    ]);
+    expect({
+      ...entry,
+      applies_to: null,
+      eligibility: [],
+      powers: [],
+      per_precinct: undefined,
+    }).toEqual(was);
   });
 
   it('the Franklin County Democratic entry takes the four-year presidential-year schedule', () => {

@@ -63,7 +63,12 @@ party_committee:
         source_url: https://olls.info/crs/crs2026-title-01.htm
         quote: At its own precinct caucus, each political party shall elect two committeepersons for each election precinct as provided in section 1-3-102.
         citation: C.R.S. 1-3-103(1)(a)
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+          quote: 'to organize by selecting a chairperson, a vice-chairperson, and a secretary and any other officers provided for in the county rules'
+          citation: 'C.R.S. 1-3-103(1)(b)–(c), county central committee'
       pay: null
       pay_range: null
       benefits: null

@@ -66,7 +66,12 @@ party_committee:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
         quote: "if the number of candidates nominated for a party's precinct male committee representative is less than or equal to the number of positions to be elected, the election administrator may give notice that a party's precinct male committee representative election may not be held in that precinct"
         citation: 'MCA 13-38-201(4)(a)(i)'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0020/0130-0380-0020-0020.html'
+          quote: 'If a vacancy occurs, the remaining members of the county central committee may select a precinct resident to fill the vacancy.'
+          citation: 'MCA 13-38-202(2), (5), precinct committee vacancies'
       pay: null
       pay_range: null
       benefits: null
@@ -130,7 +135,12 @@ party_committee:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
         quote: "if the number of candidates nominated for a party's precinct female committee representative is less than or equal to the number of positions to be elected, the election administrator may give notice that a party's precinct female committee representative election may not be held in that precinct"
         citation: 'MCA 13-38-201(4)(a)(ii)'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0020/0130-0380-0020-0020.html'
+          quote: 'If a vacancy occurs, the remaining members of the county central committee may select a precinct resident to fill the vacancy.'
+          citation: 'MCA 13-38-202(2), (5), precinct committee vacancies'
       pay: null
       pay_range: null
       benefits: null

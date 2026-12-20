@@ -51,7 +51,12 @@ party_committee:
         source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
         quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
         citation: '10 ILCS 5/2A-1.2(b)(1)'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-9.htm'
+          quote: 'the county central committee of each political party shall meet within the county and proceed to organize by electing from its own number a chair'
+          citation: '10 ILCS 5/7-8(d), 5/7-9(a), county convention'
       pay: null
       pay_range: null
       benefits: null
