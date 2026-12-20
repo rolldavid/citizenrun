@@ -40,8 +40,9 @@ function directory(label = court, person = line, when = stamp) {
   });
 }
 function fixture(city: boolean, when = stamp) {
+  const kind = city ? 'city' : 'county';
   const u = jurisdiction('census:123456', {
-    kind: city ? 'city' : 'county',
+    kind,
     state: 'VA',
     name: city ? 'Chesapeake city' : 'Accomack County',
     census_active: true,
@@ -55,7 +56,7 @@ function fixture(city: boolean, when = stamp) {
   });
   const ref = officeRef(o.slug, {
     jurisdiction_key: u.source_key,
-    jurisdiction_kind: u.kind,
+    jurisdiction_kind: kind,
     county_geoid: city ? '51550' : '51001',
     district_key: o.district_key,
     template_key: u.kind + '-clerk-of-circuit-court',
