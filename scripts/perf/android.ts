@@ -177,7 +177,8 @@ function frameStats(text: string, requireHistogram: boolean): GfxStats {
     countedFrames += count;
     if (Number(bucket[1]) > 33) framesOver33Ms += count;
   }
-  if (requireHistogram && (totalFrames === 0 || countedFrames === 0)) {
+  // Every rendered frame has to be in a bucket: frames left out say nothing about 33 ms.
+  if (requireHistogram && (totalFrames === 0 || countedFrames !== totalFrames)) {
     throw new RunError('gfxinfo printed no usable frame histogram');
   }
   return {

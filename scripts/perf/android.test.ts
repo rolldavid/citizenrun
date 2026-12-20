@@ -346,7 +346,7 @@ const LOADING_DUMP =
   '<hierarchy><node text="loading 0" resource-id="explore.map-status" bounds="[40,300][300,340]" /></hierarchy>';
 
 function gfx(janky = '12 (0.80%)'): string {
-  return `Total frames rendered: 1500\nJanky frames: ${janky}\n95th percentile: 14ms\nHISTOGRAM: 5ms=900 34ms=2\n`;
+  return `Total frames rendered: 1500\nJanky frames: ${janky}\n95th percentile: 14ms\nHISTOGRAM: 5ms=1498 34ms=2\n`;
 }
 
 /** A latency window of `frames` present times 16.67 ms apart. */
@@ -772,7 +772,13 @@ describe('main', () => {
       '<node resource-id="feed.item-box" bounds="[0,180][1080,1700]" /></node></hierarchy>';
     const summary = gfx().split('HISTOGRAM:')[0] ?? '';
     const valid = summary + 'HISTOGRAM: 5ms=1380 14ms=108 33ms=12 34ms=0\n';
-    for (const invalid of [summary + 'HISTOGRAM: 5ms=0 34ms=0\n', summary + valid]) {
+    for (const invalid of [
+      summary + 'HISTOGRAM: 5ms=0 34ms=0\n',
+      summary + valid,
+      // A histogram that holds 1 or 1,501 of the 1,500 frames rendered.
+      summary + 'HISTOGRAM: 5ms=1\n',
+      summary + 'HISTOGRAM: 5ms=1380 14ms=108 33ms=13 34ms=0\n',
+    ]) {
       const h = fakeAdb({ dump, gfx: invalid });
       expect(await main(args, h.deps)).toBe(4);
       expect(h.written.size).toBe(0);
