@@ -1,5 +1,5 @@
 // New York's municipal family part (D-950): the officers of New York City, of every village and of
-// every town. City and town officers are nominated at the June primary by designating petition
+// every town. City officers and town officers where a primary applies (§ 6-108) are nominated by designating petition
 // (Election Law §§ 6-110, 6-134, 6-158) and elected at the November general election; New York
 // City's offices in the years its Charter gives (§§ 4, 25), town offices biennially, in odd years
 // until 2025 and in even years from 2026 (Town Law § 80 as L. 2023, ch. 741 amended it, and § 5 of
@@ -34,6 +34,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { petitionBoard, PRIMARY_PARTIES } from './local-petitions.ts';
 
 /** The Consolidated Laws as the New York State Senate publishes them. */
 const LAWS = 'https://www.nysenate.gov/legislation/laws';
@@ -116,12 +117,6 @@ function yearOf(d: IsoDate): number {
 
 const JUNE = 6;
 const MARCH = 3;
-/**
- * The parties whose members nominate at the primary: the four parties the 2026 political calendar
- * of the Erie County Board of Elections names (Democratic, Republican, Conservative, Working
- * Families).
- */
-const PRIMARY_PARTIES = ['democratic', 'republican', 'conservative', 'working_families'] as const;
 
 const PRIMARY_DATE = cite(
   'N.Y. Election Law § 8-100(1)(a)',
@@ -595,11 +590,54 @@ function signersOf(templateKey: string): Signers {
   return { designating: null, independent: null };
 }
 
+const TOWN_TYPES = new Map([
+  ['town-supervisor', 'township-board'],
+  ['town-clerk', 'township-officer'],
+  ['town-highway-superintendent', 'township-officer'],
+  ['town-council', 'city-council'],
+]);
+
+// Only the reviewed single-county charter cities. Other cities can cross county lines.
+const CHARTER_COUNTIES = new Map([
+  ['albany', '36001'],
+  ['buffalo', '36029'],
+  ['rochester', '36055'],
+  ['syracuse', '36067'],
+  ['yonkers', '36119'],
+]);
+
+function municipalBoard(office: OfficeRef, contest: ContestRef): TrackOut['whereToFile'] {
+  const key = office.templateKey;
+  if (
+    office.jurisdictionKind === 'township' &&
+    office.schedule === NY_MUNI_TOWN &&
+    TOWN_TYPES.get(key) === office.officeTypeId
+  )
+    return petitionBoard(office, contest, 'town');
+  if (office.jurisdictionKind !== 'city') return null;
+  const type = key.endsWith('-mayor')
+    ? 'mayor'
+    : key.includes('-council')
+      ? 'city-council'
+      : 'city-officer';
+  if (office.officeTypeId !== type) return null;
+  if (office.schedule === NY_MUNI_NYC && (NYC_CITYWIDE.has(key) || key === 'nyc-council'))
+    return petitionBoard(office, contest, 'nyc');
+  if (
+    office.schedule === NY_MUNI_CHARTER &&
+    Object.hasOwn(NY_CHARTER_CYCLES, key) &&
+    CHARTER_COUNTIES.get(key.slice(0, key.indexOf('-'))) === office.countyGeoid
+  )
+    return petitionBoard(office, contest, 'county');
+  return null;
+}
+
 /** The designating petition: the filing window and the first day to sign (§§ 6-158(1), 6-134(4)). */
 function designatingTrack(
   contest: ContestRef,
   signers: Signers,
   holidays: StateHolidays,
+  whereToFile: TrackOut['whereToFile'],
 ): TrackOut {
   const year = yearOf(contest.date);
   const oneTime = year === ONE_TIME_YEAR;
@@ -623,13 +661,17 @@ function designatingTrack(
     fee: null,
     signatures: signers.designating,
     alternatives: [],
-    whereToFile: null,
+    whereToFile,
     withdrawalDeadline: null,
   };
 }
 
 /** The opportunity to ballot petition: a write-in line at the primary (§§ 6-158(4), 6-164). */
-function opportunityTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
+function opportunityTrack(
+  contest: ContestRef,
+  holidays: StateHolidays,
+  whereToFile: TrackOut['whereToFile'],
+): TrackOut {
   const year = yearOf(contest.date);
   const designatingUnrolled =
     year === ONE_TIME_YEAR
@@ -652,7 +694,7 @@ function opportunityTrack(contest: ContestRef, holidays: StateHolidays): TrackOu
     fee: null,
     signatures: null,
     alternatives: [],
-    whereToFile: null,
+    whereToFile,
     withdrawalDeadline: null,
   };
 }
@@ -662,6 +704,7 @@ function independentTrack(
   contest: ContestRef,
   signers: Signers,
   holidays: StateHolidays,
+  whereToFile: TrackOut['whereToFile'],
 ): TrackOut {
   const opens = checkWeekday(daysBefore(contest.date, INDEPENDENT_OPEN_DAYS), TUESDAY, 'opening');
   const unrolled = checkWeekday(
@@ -680,7 +723,7 @@ function independentTrack(
     fee: null,
     signatures: signers.independent,
     alternatives: [],
-    whereToFile: null,
+    whereToFile,
     withdrawalDeadline: null,
   };
 }
@@ -762,10 +805,16 @@ function filingTracks(
   switch (office.trackSet) {
     case NY_MUNI_PARTISAN: {
       const signers = signersOf(office.templateKey);
+      const board = municipalBoard(office, contest);
       if (contest.kind === 'primary') {
-        return [designatingTrack(contest, signers, holidays), opportunityTrack(contest, holidays)];
+        return [
+          designatingTrack(contest, signers, holidays, board),
+          opportunityTrack(contest, holidays, board),
+        ];
       }
-      return contest.kind === 'general' ? [independentTrack(contest, signers, holidays)] : [];
+      return contest.kind === 'general'
+        ? [independentTrack(contest, signers, holidays, board)]
+        : [];
     }
     case NY_MUNI_VILLAGE:
       return contest.kind === 'general' ? [villageTrack(office, contest, holidays)] : [];
@@ -800,14 +849,24 @@ export const CAUCUS_NOTE = {
   ruleCitation: 'N.Y. Election Law § 15-108(2)(a)',
 } as const;
 
-function runPlanTemplate(caucus: boolean): RunPlanTemplate {
+// Towns in counties over the statutory population threshold have primary
+// nominations. Elsewhere the party rules determine the method (§ 6-108).
+const TOWN_METHOD = {
+  quote:
+    'In any town in a county having a population of over seven hundred fifty thousand inhabitants, as shown by the latest federal decennial or special population census, party nominations of candidates for town offices shall be made at the primary preceding the election. In any other town, nominations of candidates for town offices shall be made by caucus or primary election as the rules of the county committee shall provide, except that the members of the county committee from a town may adopt by a two-thirds vote, a rule providing that the party candidates for town offices shall be nominated at the primary election.',
+  sourceUrl: 'https://legislation.nysenate.gov/pdf/laws/ELN6-108/',
+  ruleCitation: 'N.Y. Election Law § 6-108(1) (town offices only, check the current party rule)',
+};
+const METHOD_REVIEW = '2026-12-20';
+
+function runPlanTemplate(method: typeof TOWN_METHOD | null): RunPlanTemplate {
   return {
     state: 'NY',
-    validFrom: IN_FORCE,
+    validFrom: method === TOWN_METHOD ? METHOD_REVIEW : IN_FORCE,
     steps: GENERIC_RUN_PLAN_STEPS.map((step) => ({
       ...step,
       formKinds: [...step.formKinds],
-      note: caucus && step.id === 'choose_ballot_line' ? { ...CAUCUS_NOTE } : null,
+      note: step.id === 'choose_ballot_line' && method ? { ...method } : null,
     })),
     notarizationCents: null,
     requiredAdsCents: null,
@@ -828,10 +887,19 @@ function runPlan(
   if (!(NY_MUNI_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) || on < IN_FORCE) {
     return null;
   }
+  // Only these two types unambiguously identify a town in a run plan.
+  // The council type spans towns and cities. The petition destination carries
+  // the primary condition for town councils on the individual track.
+  if (
+    on >= METHOD_REVIEW &&
+    (kind === 'party_primary' || kind === null) &&
+    (officeTypeId === 'township-board' || officeTypeId === 'township-officer')
+  )
+    return runPlanTemplate(TOWN_METHOD);
   if (kind === null) {
-    return runPlanTemplate(true);
+    return runPlanTemplate(CAUCUS_NOTE);
   }
-  return RUN_PLAN_TRACKS.includes(kind) ? runPlanTemplate(false) : null;
+  return RUN_PLAN_TRACKS.includes(kind) ? runPlanTemplate(null) : null;
 }
 
 /** New York's municipal family: city, town and village elections and their petitions. */
