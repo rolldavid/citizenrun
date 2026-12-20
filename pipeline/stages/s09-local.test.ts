@@ -16,7 +16,7 @@ import {
   fieldDigest,
 } from '../ops/collection/attempts.ts';
 import { LISTING_DATASET } from '../sources/census-gus.ts';
-import { parseLocalHolders } from '../sources/wikidata-local.ts';
+import { localPastHoldersUrl, parseLocalHolders } from '../sources/wikidata-local.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
 import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
@@ -365,6 +365,100 @@ describe('s09-local Wikidata holders and the Census listing edition', () => {
     loadDiscovery: () => Promise.resolve(discovery([])),
     budget: LOCAL_REQUEST_BUDGET,
   });
+
+  async function seedMayor() {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedLocalInputs(ctx);
+    const ref = cityRef(MAYOR, 'mayor');
+    await writeStageOutput(bucket, 's04-expand', STATE, {
+      [OFFICE_REFS_FILE]: [ref],
+      offices: [
+        rowOffice(MAYOR, {
+          title: 'Mayor',
+          office_type_id: 'mayor',
+          jurisdiction_key: JURISDICTION,
+          district_key: ref.district_key,
+        }),
+      ],
+    });
+    const answer = await localAnswers();
+    const run = async (now: string, handler: (req: FetchRequest) => Answer | undefined) => {
+      const fetcher = scriptFetcher(bucket, handler);
+      const context = s09Context(bucket, fetcher, {
+        now,
+        runId: 'zz-mayor-' + now.replace(/\D/g, ''),
+      });
+      expect((await runStage(noClients, context, [STATE], { dryRun: false })).exitCode).toBe(0);
+      return {
+        holders: await rows(bucket, 'officeholders', BOfficeholderSchema),
+        meta: await readStageMeta(bucket, 's09-local', STATE),
+      };
+    };
+    return { run, answer, bucket };
+  }
+
+  const timeout: Answer = { kind: 'error', reason: 'timeout', status: null };
+
+  it('keeps the successful current query and reports a separate timeout on history', async () => {
+    const { run, answer } = await seedMayor();
+    const { holders, meta } = await run(DAY_1, (req) =>
+      req.url === localPastHoldersUrl('53') ? timeout : answer(req),
+    );
+    expect(holders).toHaveLength(1);
+    expect(holders[0]?.field_meta['person']?.checked_at).toBe(DAY_1);
+    expect(wikidataCheck(meta)?.passed).toBe(true);
+    expect(meta?.checks).toContainEqual({
+      name: 'wikidata_history',
+      passed: false,
+      detail: 'timeout',
+    });
+  });
+
+  it('retains a single proven pair through a missed daily read without advancing its clock', async () => {
+    const { run, answer, bucket } = await seedMayor();
+    const prior = await run(DAY_1, answer);
+    expect(prior.holders).toHaveLength(1);
+    const retry = await run('2026-11-27T04:17:00.000Z', () => timeout);
+    expect(retry.holders).toEqual(prior.holders);
+    expect(wikidataCheck(retry.meta)).toMatchObject({ passed: false, detail: 'timeout' });
+    expect(retry.meta?.datasets['wikidata']).toBeUndefined();
+    expect(await rows(bucket, 'people', BPersonSchema)).toHaveLength(1);
+    expect((await run('2026-11-27T09:17:00.001Z', () => timeout)).holders).toEqual([]);
+  });
+
+  it.each(['empty', 'refusal', 'format', 'identity'] as const)(
+    'clears the earlier pair on %s',
+    async (kind) => {
+      const { run, answer, bucket } = await seedMayor();
+      expect((await run(DAY_1, answer)).holders).toHaveLength(1);
+      if (kind === 'identity') {
+        const ref = cityRef(MAYOR, 'mayor');
+        await writeStageOutput(bucket, 's04-expand', STATE, {
+          [OFFICE_REFS_FILE]: [{ ...ref, identity: ref.identity + '-changed' }],
+          offices: [
+            rowOffice(MAYOR, {
+              title: 'Mayor',
+              office_type_id: 'mayor',
+              jurisdiction_key: JURISDICTION,
+              district_key: ref.district_key,
+            }),
+          ],
+        });
+      }
+      const failed = await run('2026-11-27T03:17:00.000Z', () =>
+        kind === 'identity'
+          ? timeout
+          : kind === 'refusal'
+            ? { kind: 'disallowed', reason: 'blocked_host' }
+            : {
+                body: kind === 'format' ? '{}' : '{"results":{"bindings":[]}}',
+                contentType: 'application/json',
+              },
+      );
+      expect(failed.holders).toEqual([]);
+      expect((await run('2026-11-27T04:17:00.000Z', () => timeout)).holders).toEqual([]);
+    },
+  );
 
   it('reads the edition stage 1 records in s01-base/_meta.json and places the Wikidata mayor', async () => {
     const { bucket, fetcher, ctx } = await setup(DAY_1);

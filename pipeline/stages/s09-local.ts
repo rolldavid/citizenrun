@@ -8,6 +8,7 @@
 // bodies' members and stage 6's roster holders, merges them with the Legistar and Wikidata holders
 // by PIPE-confidence, and adds the facts the directories, body pages, charters and pension reports
 // state. A roster source is read again when it is due; its stored read is re-matched every day.
+import { wikidataReceipts } from './local/wikidata-retention.ts';
 import { retryDirectoryBatch } from './local/directory-access.ts';
 import {
   BJurisdictionSchema,
@@ -3013,6 +3014,8 @@ async function runState(
     offices.some((office) => roleTypes.has(office.officeTypeId)),
   );
   const wikidataAt = ctx.now.toISOString();
+  let checkedEdition: string | undefined;
+  let interruptedCurrent = false;
   if (wanted) {
     const edition = await listingEdition(ctx, state);
     let fips: ReadonlyMap<string, UnitFips> | null = null;
@@ -3030,7 +3033,11 @@ async function runState(
       checks.push({ name: 'wikidata', passed: false, detail: 'listing_missing' });
     } else {
       try {
-        const holders = await wikidataLocalHolders(ctx, stateByCode(state).fips);
+        const holders = await wikidataLocalHolders(ctx, stateByCode(state).fips, (error) => {
+          checks.push({ name: 'wikidata_history', passed: false, detail: error.reason });
+          ctx.log.warn('local.wikidata_history_failed', { state, reason: error.reason });
+        });
+        checkedEdition = edition;
         const placed = placeWikidataHolders(holders, officesByJurisdiction, fips);
         for (const [jurisdiction, list] of placed.placed) {
           wikidataByJurisdiction.set(jurisdiction, list);
@@ -3051,6 +3058,10 @@ async function runState(
           throw error;
         }
         ctx.log.warn('local.wikidata_failed', { state, reason: error.reason });
+        if (error.reason === 'timeout' || error.reason === 'network') {
+          checkedEdition = edition;
+          interruptedCurrent = true;
+        }
         checks.push({ name: 'wikidata', passed: false, detail: error.reason });
       }
     }
@@ -3191,6 +3202,73 @@ async function runState(
     Object.assign(datasets, rosters.datasets);
   }
 
+  // A transient failure can reuse only a previously placed, still unopposed pair.
+  // Never offer it as a second source to the roster merge or advance its check time.
+  const receipts: { digest: string }[] = [];
+  if (checkedEdition !== undefined) {
+    const excluded = new Set(vacancies.map((row) => row.office_key));
+    for (const row of rosters?.listed ?? []) if (row.office_key) excluded.add(row.office_key);
+    const context = {
+      state,
+      now: ctx.now,
+      edition: checkedEdition,
+      refs,
+      offices: officeRows,
+      excluded,
+    };
+    if (interruptedCurrent) {
+      const previous = await rowsOf(
+        ctx,
+        's09-local',
+        state,
+        'wikidata_receipts',
+        z.strictObject({ digest: z.string().regex(/^[a-f0-9]{64}$/) }),
+      );
+      if (previous.length > 0) {
+        const old = await rowsOf(
+          ctx,
+          's09-local',
+          state,
+          S09_LOCAL_FILES.officeholders,
+          BOfficeholderSchema,
+        );
+        for (const row of officeholders.values()) excluded.add(row.office_key);
+        const valid = wikidataReceipts({ ...context, holders: old, people: previousPeople });
+        const retained = new Set<string>();
+        for (const { digest } of previous) {
+          const pair = valid.get(digest);
+          if (!pair || excluded.has(pair.holder.office_key)) continue;
+          const { holder, person } = pair;
+          excluded.add(holder.office_key);
+          officeholders.set(holder.source_key, holder);
+          if (!people.has(person.source_key)) people.set(person.source_key, person);
+          retained.add(person.source_key);
+          receipts.push({ digest });
+        }
+        if (retained.size > 0) {
+          for (const alias of await rowsOf(
+            ctx,
+            's09-local',
+            state,
+            S09_LOCAL_FILES.personAliases,
+            BPersonAliasSchema,
+          )) {
+            if (retained.has(alias.person_key) && !aliases.has(alias.source_key))
+              aliases.set(alias.source_key, alias);
+          }
+        }
+      }
+      counts['wikidata_retained'] = receipts.length;
+    } else if (counts['holders_wikidata']) {
+      const current = wikidataReceipts({
+        ...context,
+        holders: [...officeholders.values()],
+        people: [...people.values()],
+      });
+      for (const digest of current.keys()) receipts.push({ digest });
+    }
+  }
+
   // Photos (D-942): only for people found through Wikidata or matched to their item.
   const previousPhotos = new Map<string, PhotoRecord>();
   for (const person of previousPeople) {
@@ -3246,6 +3324,7 @@ async function runState(
     await opts.out.writeRows(S09_LOCAL_FILES.vacancies, vacancies),
     await opts.out.writeRows(S09_LOCAL_FILES.assets, assets),
   ];
+  if (receipts.length) files.push(await opts.out.writeRows('wikidata_receipts', receipts));
   if (rosters !== null) {
     const used = new Set([...officeholders.values()].map((row) => row.person_key));
     files.push(
