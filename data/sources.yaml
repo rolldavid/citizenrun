@@ -25960,6 +25960,125 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: ia-league-0
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Thursday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 0 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-league-1
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Friday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 1 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-league-2
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Saturday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 2 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-league-3
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Sunday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 3 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-league-4
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Monday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 4 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-league-5
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Tuesday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 5 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-league-6
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Wednesday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 6 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ia-19001-city-officials
   kind: crawl_host
   name: 'City Elected Officials in Adair County, Iowa'

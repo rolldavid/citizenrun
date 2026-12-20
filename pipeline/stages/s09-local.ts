@@ -115,6 +115,19 @@ import { kentuckySeats } from './local/kentucky.ts';
 import { arkansasSeats } from './local/arkansas.ts';
 import { okCounties, okCurrent, readOklahoma } from '../sources/state-local-rosters/ok.ts';
 import { oklahomaSeats } from './local/oklahoma.ts';
+import {
+  leagueFallback,
+  iaLeagueTargets,
+  iaLeagueSeats,
+  leagueRotation,
+  retainLeague,
+} from './local/ia-league.ts';
+import {
+  isIaLeague,
+  leagueDay,
+  readIaLeague,
+  type LeagueTarget,
+} from '../sources/state-local-rosters/ia-league.ts';
 import { iowaDirectories, readIowaOfficials } from '../sources/state-local-rosters/ia.ts';
 import {
   mnTownships,
@@ -1012,6 +1025,7 @@ export type LocalRosterDeps = {
     units?: readonly BJurisdiction[],
     taxTargets?: readonly TaxTarget[],
     michigan?: readonly MtaTarget[],
+    league?: readonly LeagueTarget[],
   ) => Promise<readonly DirectoryRead[]>;
   readonly specialDistricts: (ctx: RunContext, state: string) => Promise<StateDistricts | null>;
   readonly bodies: (ctx: RunContext, state: string) => Promise<StateBodies>;
@@ -1369,6 +1383,7 @@ export function placeDirectoryRows(input: {
   const directSites = input.rows.some((r) => isSiteKey(r.directory))
     ? directOfficerSeats(input)
     : null;
+  const league = input.rows.some((r) => isIaLeague(r.directory)) ? iaLeagueSeats(input) : null;
   const mta = input.rows.some((r) => isMta(r.directory)) ? mtaSeats(input, directSites) : null;
   const iowa = input.rows.some((row) => row.directory.startsWith('ia-')) ? iowaSeats(input) : null;
   const affiliationRows = new Map<string, number>();
@@ -1393,6 +1408,7 @@ export function placeDirectoryRows(input: {
     if (
       checkedAt === undefined ||
       ((isSiteKey(row.directory) ||
+        isIaLeague(row.directory) ||
         isMta(row.directory) ||
         isTxTax(row.directory) ||
         row.directory === NJ_DCA ||
@@ -1438,6 +1454,7 @@ export function placeDirectoryRows(input: {
       iowa?.get(row) ??
       njMayors?.get(row) ??
       directSites?.get(row) ??
+      league?.get(row) ??
       mta?.get(row) ??
       townships?.get(row) ??
       wiTowns?.get(row) ??
@@ -1608,6 +1625,7 @@ export function placeDirectoryRows(input: {
       arkansas?.has(row) === true ||
       njMayors?.has(row) === true ||
       directSites?.has(row) === true ||
+      league?.has(row) === true ||
       mta?.has(row) === true ||
       oklahoma?.has(row) === true ||
       townships?.has(row) === true ||
@@ -2759,6 +2777,7 @@ async function runRosters(
           stored?.payload.outcomes[PHILADELPHIA_COMMITTEE.key] === undefined) ||
         (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
+        (state === 'IA' && leagueRotation(ctx.today, stored?.payload.outcomes).missing) ||
         (state === 'MI' && mtaRotation(ctx.today, stored?.payload.outcomes).missing) ||
         (state === 'TX' && txTaxRotation(ctx.today, stored?.payload.outcomes).missing) ||
         (state === 'TX' &&
@@ -2796,6 +2815,12 @@ async function runRosters(
           }
         }
       }
+      if (state === 'IA') {
+        for (const key of leagueRotation(ctx.today, stored?.payload.outcomes).skip) {
+          skip.add(key);
+          retry.delete(key);
+        }
+      }
       if (state === 'MI') {
         for (const key of mtaRotation(ctx.today, stored?.payload.outcomes).skip) {
           skip.add(key);
@@ -2815,6 +2840,7 @@ async function runRosters(
         units,
         state === 'TX' ? txTaxTargets({ units, refs: input.refs, records: titles }) : [],
         state === 'MI' ? mtaTargets({ units, refs: input.refs, records: titles }) : [],
+        state === 'IA' ? iaLeagueTargets({ units, refs: input.refs, records: titles }) : [],
       );
       const attemptedAt: Record<string, string> = {};
       const retriedOn: Record<string, string> = {};
@@ -2825,6 +2851,7 @@ async function runRosters(
       const prior = new Map<string, DirectoryHolder[]>();
       for (const row of stored?.payload.rows ?? []) {
         if (isTxTax(row.directory) && !retainTaxCheck(ctx.today, row)) continue;
+        if (isIaLeague(row.directory) && !retainLeague(ctx.today, row)) continue;
         if (isMta(row.directory) && !retainMta(ctx.today, row)) continue;
         const list = prior.get(row.directory) ?? [];
         list.push(row);
@@ -3111,7 +3138,7 @@ async function runRosters(
   const merged = mergeRosterHolders({
     people,
     officeholders,
-    holdings,
+    holdings: state === 'IA' ? leagueFallback(holdings, officeholders, input.vacancies) : holdings,
     seats,
     derived,
     vacancies: input.vacancies,
@@ -3388,6 +3415,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     units = [],
     taxTargets = [],
     michigan = [],
+    league = [],
   ) {
     const browser = browsers.get(ctx) ?? null;
     const reads: DirectoryRead[] = [];
@@ -3403,6 +3431,14 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
           errorClass: errorClassOf(error),
         });
         reads.push({ kind: 'failed', directory });
+      }
+    }
+    const ia = state === 'IA' ? leagueDay(ctx.today) : undefined;
+    if (ia && !skip.has(ia) && league.length) {
+      try {
+        reads.push(await readIaLeague(ctx, league));
+      } catch {
+        reads.push({ kind: 'failed', directory: ia });
       }
     }
     const mta = state === 'MI' ? mtaDay(ctx.today) : undefined;
