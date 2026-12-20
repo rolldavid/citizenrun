@@ -1,13 +1,16 @@
-import { and, asc, eq, or } from 'drizzle-orm';
+import { and, asc, eq, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
 import { users } from '../schema/accounts.ts';
+import { conversationMembers, conversations } from '../schema/messages.ts';
 import { blocks, comments, posts } from '../schema/social.ts';
 import {
   getTestDb,
   insertBlock,
   insertComment,
+  insertConversation,
+  insertOfficeShare,
   insertPost,
   insertRepost,
   insertUser,
@@ -19,6 +22,7 @@ import {
   ownComment,
   ownPost,
   visibleComment,
+  visibleConversation,
   visiblePost,
   visibleTo,
   visibleUser,
@@ -29,6 +33,9 @@ const au = alias(users, 'au');
 const c = alias(comments, 'c');
 const cu = alias(users, 'cu');
 const u = alias(users, 'u');
+const cv = alias(conversations, 'cv');
+const cm = alias(conversationMembers, 'cm');
+const other = alias(users, 'other');
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -285,5 +292,165 @@ describe('L-visible-to', () => {
     const liveOfNew = await post(newAuthor);
     expect(await visiblePostsFor(null)).toContain(liveOfNew);
     expect(await postIds(and(visiblePost(null, p, au), establishedAuthor(au)))).toEqual([liveOfB]);
+  });
+});
+
+describe('L-visible-to for conversations', () => {
+  /** The viewer's conversations: their member row, the conversation and the other member's user row. */
+  async function conversationsFor(viewer: string): Promise<string[]> {
+    const rows = await getTestDb()
+      .select({ id: cv.id })
+      .from(cm)
+      .innerJoin(cv, eq(cv.id, cm.conversationId))
+      .innerJoin(
+        other,
+        eq(
+          other.id,
+          sql`case when ${cv.userA} = ${viewer}::uuid then ${cv.userB} else ${cv.userA} end`,
+        ),
+      )
+      .where(and(eq(cm.userId, viewer), visibleConversation(viewer, cv, other)))
+      .orderBy(asc(cv.id));
+    return rows.map((row) => row.id);
+  }
+
+  async function pair(): Promise<{ viewer: string; otherId: string; id: string }> {
+    const viewer = await user();
+    const otherId = await user();
+    const { id } = await insertConversation(getTestDb(), { users: [viewer, otherId] });
+    return { viewer, otherId, id };
+  }
+
+  async function conversationExists(id: string): Promise<boolean> {
+    const rows = await getTestDb()
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(eq(conversations.id, id));
+    return rows.length === 1;
+  }
+
+  it('visibleConversation holds for an active other member and no block', async () => {
+    const { viewer, otherId, id } = await pair();
+    expect(await conversationsFor(viewer)).toEqual([id]);
+    expect(await conversationsFor(otherId)).toEqual([id]);
+  });
+
+  it('visibleConversation is false when the viewer blocks the other', async () => {
+    const { viewer, otherId, id } = await pair();
+    await block(viewer, otherId);
+    expect(await conversationsFor(viewer)).toEqual([]);
+    expect(await conversationsFor(otherId)).toEqual([]);
+    expect(await conversationExists(id)).toBe(true);
+  });
+
+  it('visibleConversation is false when the other blocks the viewer', async () => {
+    const { viewer, otherId, id } = await pair();
+    await block(otherId, viewer);
+    expect(await conversationsFor(viewer)).toEqual([]);
+    expect(await conversationExists(id)).toBe(true);
+  });
+
+  it('visibleConversation is false when the other member is suspended', async () => {
+    const { viewer, otherId, id } = await pair();
+    await suspend(otherId);
+    expect(await conversationsFor(viewer)).toEqual([]);
+    expect(await conversationExists(id)).toBe(true);
+  });
+
+  it('visibleConversation is false when the other member is deleting', async () => {
+    const { viewer, otherId, id } = await pair();
+    await getTestDb().update(users).set({ status: 'deleting' }).where(eq(users.id, otherId));
+    expect(await conversationsFor(viewer)).toEqual([]);
+    expect(await conversationExists(id)).toBe(true);
+  });
+
+  it('a block with a third user changes nothing', async () => {
+    const { viewer, otherId, id } = await pair();
+    const third = await user();
+    await block(viewer, third);
+    await block(third, otherId);
+    expect(await conversationsFor(viewer)).toEqual([id]);
+    expect(await conversationsFor(otherId)).toEqual([id]);
+  });
+});
+
+describe('L-visible-to for reposts and office shares', () => {
+  async function repostWorld(): Promise<{
+    viewer: string;
+    reposter: string;
+    originalAuthor: string;
+    original: string;
+    repost: string;
+  }> {
+    const viewer = await user();
+    const reposter = await user();
+    const originalAuthor = await user();
+    const original = await post(originalAuthor);
+    const repost = (await insertRepost(getTestDb(), { original, authorId: reposter })).id;
+    return { viewer, reposter, originalAuthor, original, repost };
+  }
+
+  /** Whether the list select with visiblePost returns the post for the viewer. */
+  async function listed(viewer: string | null, id: string): Promise<boolean> {
+    return (await visiblePostsFor(viewer)).includes(id);
+  }
+
+  it('a repost of a live original by active authors is visible', async () => {
+    const w = await repostWorld();
+    expect(await listed(w.viewer, w.repost)).toBe(true);
+  });
+
+  it('a repost whose original is held is hidden', async () => {
+    const w = await repostWorld();
+    await setPostStatus(w.original, 'held');
+    expect(await listed(w.viewer, w.repost)).toBe(false);
+  });
+
+  it('a repost whose original is removed is hidden', async () => {
+    const w = await repostWorld();
+    await setPostStatus(w.original, 'removed');
+    expect(await listed(w.viewer, w.repost)).toBe(false);
+  });
+
+  it('a repost whose original author is suspended is hidden', async () => {
+    const w = await repostWorld();
+    await suspend(w.originalAuthor);
+    expect(await listed(w.viewer, w.repost)).toBe(false);
+  });
+
+  it('a repost is hidden when the viewer blocks the original author', async () => {
+    const w = await repostWorld();
+    await block(w.viewer, w.originalAuthor);
+    expect(await listed(w.viewer, w.repost)).toBe(false);
+  });
+
+  it('a repost is hidden when the original author blocks the viewer', async () => {
+    const w = await repostWorld();
+    await block(w.originalAuthor, w.viewer);
+    expect(await listed(w.viewer, w.repost)).toBe(false);
+  });
+
+  it('a repost is hidden when the viewer blocks the reposter', async () => {
+    const w = await repostWorld();
+    await block(w.viewer, w.reposter);
+    expect(await listed(w.viewer, w.repost)).toBe(false);
+    expect(await listed(w.viewer, w.original)).toBe(true);
+  });
+
+  it('a logged-out reader sees a repost of a live original and not one of a held original', async () => {
+    const w = await repostWorld();
+    const heldOriginal = await post(await user(), 'held');
+    const repostOfHeld = (await insertRepost(getTestDb(), { original: heldOriginal })).id;
+    expect(await listed(null, w.repost)).toBe(true);
+    expect(await listed(null, repostOfHeld)).toBe(false);
+  });
+
+  it('an office share by an active author is visible, and hidden when the viewer blocks its author', async () => {
+    const viewer = await user();
+    const author = await user();
+    const share = (await insertOfficeShare(getTestDb(), { authorId: author })).id;
+    expect(await listed(viewer, share)).toBe(true);
+    await block(viewer, author);
+    expect(await listed(viewer, share)).toBe(false);
   });
 });

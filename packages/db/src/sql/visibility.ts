@@ -4,6 +4,7 @@ import type { AnyColumn, SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { BuildAliasTable } from 'drizzle-orm/pg-core';
 import { users } from '../schema/accounts.ts';
+import type { conversations } from '../schema/messages.ts';
 import { blocks, posts } from '../schema/social.ts';
 import type { comments } from '../schema/social.ts';
 
@@ -16,6 +17,8 @@ import type { comments } from '../schema/social.ts';
 export type PostsTable = typeof posts | BuildAliasTable<typeof posts, string>;
 export type CommentsTable = typeof comments | BuildAliasTable<typeof comments, string>;
 export type UsersTable = typeof users | BuildAliasTable<typeof users, string>;
+export type ConversationsTable =
+  typeof conversations | BuildAliasTable<typeof conversations, string>;
 
 // The fragments' own aliases. A FROM item is written as the base table followed by its alias, so
 // it renders `"blocks" "vis_b"`; an alias interpolated alone renders as its name only.
@@ -66,6 +69,19 @@ export function ownComment(viewerId: string | null, c: CommentsTable): SQL {
 /** A user another person may see: active and no block. */
 export function visibleUser(viewerId: string | null, u: UsersTable): SQL {
   return sql`(${u.status} = 'active' and ${visibleTo(viewerId, u.id)})`;
+}
+
+/**
+ * A conversation the viewer may see: the other member is active and neither blocks the other.
+ * Callers also join the viewer's conversation_members row. `c` is the caller's conversations
+ * table; the fragment reads only the other member's users row.
+ */
+export function visibleConversation(
+  viewerId: string,
+  c: ConversationsTable,
+  other: UsersTable,
+): SQL {
+  return sql`(${other.status} = 'active' and ${visibleTo(viewerId, other.id)})`;
 }
 
 /** The author's account is at least 7 days old at query time (L-account-age). */
