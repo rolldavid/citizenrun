@@ -4404,7 +4404,7 @@
         rule: null,
         checked_on: 2026-12-05,
       }
-  validators: { etag: true, last_modified: true, checked_on: 2026-12-05 }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-20 }
   files:
     - name: CalAccess/DATA/CVR_CAMPAIGN_DISCLOSURE_CD.TSV
       columns:
@@ -4499,10 +4499,224 @@
     - name: CalAccess/DATA/SMRY_CD.TSV
       columns:
         [FILING_ID, AMEND_ID, LINE_ITEM, REC_TYPE, FORM_TYPE, AMOUNT_A, AMOUNT_B, AMOUNT_C, ELEC_DT]
-  notes: 'The Secretary of State''s CAL-ACCESS export, linked "CAL-ACCESS raw data (ZIP)" from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity, which says the extracts are updated once per day: one zip of tab-separated files with a header line, 1,610,750,011 bytes on 2026-12-04. Only the two files listed are opened, for the ending cash balance (Form 460 line 16) of state candidates and their controlled committees. The cover file carries filers'', candidates'' and treasurers'' cities, states, ZIP codes, phones, faxes and emails (FILER_CITY to FILE_EMAIL, MAIL_*, TRES_*, CAND_CITY to CAND_EMAIL) and employer columns; none of them is read. The documentation is calaccess-documentation.zip on the same host. Robots: campaignfinance.cdn.sos.ca.gov has no robots.txt; cal-access.sos.ca.gov disallows every path, and no page of it is requested or linked.'
-  cadence: weekly
+  notes: 'The Secretary of State''s CAL-ACCESS export, linked "CAL-ACCESS raw data (ZIP)" from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity, which says the extracts are updated once per day: one zip of tab-separated files with a header line (1,612,168,355 bytes, Last-Modified 2026-12-20). Only the two files listed are opened. Ending balance (D-324): SMRY_CD.TSV rows with FORM_TYPE F460 and LINE_ITEM 16, AMOUNT_A, Form 460 summary line 16 "Ending cash balance"; its period end is the cover''s THRU_DATE of the same FILING_ID and AMEND_ID, and the highest AMEND_ID of a filing replaces the lower. Filer types read: ENTITY_CD CAO (candidate or officeholder) and CTL (controlled committee); office columns OFFICE_CD, DIST_NO, JURIS_CD, JURIS_DSCR. On 2026-12-20 both members were re-read through the host lock by range requests: the headers equal the recorded columns. The cover file carries filers'', candidates'' and treasurers'' cities, phones and emails and employer columns; none is read. Robots: campaignfinance.cdn.sos.ca.gov has no robots.txt; cal-access.sos.ca.gov, the host of the per-filing pages (PDFGen/pdfgen.prg?filingid=<id>&amendid=<n>), answered an Incapsula challenge on 2026-12-20, so balances cite the raw data page. Schedule: pipeline-results.yml 37 11 * * * daily; 37 2,5,8,14,17,20,23 * * * in report deadline windows (money --due).'
+  cadence: daily
   fetch_class: dataset
   schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+
+- id: wa-pdc
+  kind: dataset
+  name: 'Washington PDC campaign finance reporting history (7qr9-q2c9), read for C-4 cash on hand'
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/7qr9-q2c9.json
+  terms_url: https://data.wa.gov/d/7qr9-q2c9
+  terms_read_on: 2026-12-20
+  basis: "Public Domain (the dataset's licence in the portal's metadata). The description carries the condition of release that the publication is a list of individuals and may not be used for commercial purposes (RCW 42.56.070(9)), which a non-commercial service meets."
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.wa.gov/resource/7qr9-q2c9.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-20 }
+  fields:
+    - report_number
+    - amends_report
+    - amended_by_report
+    - origin
+    - committee_id
+    - fund_id
+    - filer_id
+    - election_year
+    - type
+    - filer_name
+    - office
+    - legislative_district
+    - position
+    - party
+    - ballot_number
+    - for_or_against
+    - jurisdiction
+    - jurisdiction_county
+    - jurisdiction_type
+    - receipt_date
+    - filing_method
+    - report_from
+    - report_through
+    - url
+    - user_data
+    - metadata
+    - version
+    - attachments
+    - total_cycle
+    - row_checksum
+    - metadata.sums.cash_summary.cash_on_hand.amount
+    - metadata.sums.cash_summary.cash_on_hand.date
+  notes: 'SoQL over https://data.wa.gov/resource/7qr9-q2c9.json, paged with $limit and $offset, no app token. Rows read: origin C4 and type Candidate (C-4 rows on 2026-12-20: Statewide 4,607, Legislative 48,265, Local 82,443, Judicial 8,262); Political Committee rows are skipped. Ending balance (D-324): metadata.sums.cash_summary.cash_on_hand, C-4 summary line 18 "cash on hand", with its date, the report period end (report_through); line 20 "balance" (cash on hand less line 19 liabilities) is never read. The metadata column is the PDC''s total of the report''s own summary lines, computed at submission. An amendment is a new report_number naming amends_report; a superseded row carries amended_by_report. Office: office, legislative_district, position; jurisdiction: jurisdiction, jurisdiction_county, jurisdiction_type. The request names only these columns, the report and filer ids, the dates, filer_name, url and metadata; user_data, attachments and committee contact data are never requested. Per-report page: the url column, https://my.pdc.wa.gov/campaign/public/-/#/public/campaign-finance-report/<report_number>. Schedule: pipeline-results.yml 37 11 * * * daily; 37 2,5,8,14,17,20,23 * * * in report deadline windows (money --due). robots.txt of data.wa.gov disallows only browse and search paths.'
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  credit: false
+
+- id: ny-boe
+  kind: adapter
+  name: New York State Board of Elections campaign finance disclosure downloads
+  publisher: New York State Board of Elections
+  url: https://publicreporting.elections.ny.gov/DownloadCampaignFinanceData/DownloadCampaignFinanceData
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; terms not read: the host answered a challenge.'
+  licence_spdx: null
+  attribution: New York State Board of Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NY
+  notes: 'finance: none, reason: refused. publicreporting.elections.ny.gov answered robots.txt with a Cloudflare challenge ("Just a moment...", 403) on 2026-12-20, as on 2026-11-29 and 2026-12-09; the layout host uatefspublicreporting.elections.ny.gov answered the same challenge. The bulk zip and its file format reference were not read, so whether a file states a closing balance is not known yet; the hand download waits on OI-local-fetches. The copy on data.ny.gov ("Campaign Finance Disclosure Reports Data: Beginning 1999", e9ss-239a; columns read from its metadata on 2026-12-20) is one row per transaction and holds no report balance.'
+
+- id: fl-dos
+  kind: adapter
+  name: Florida Division of Elections campaign finance database
+  publisher: Florida Department of State, Division of Elections
+  url: https://dos.elections.myflorida.com/campaign-finance/
+  adapter: none
+  reason: terms
+  terms_url: https://dos.fl.gov/copyright/
+  terms_read_on: 2026-12-15
+  basis: 'Terms forbid copying or republishing: the Department of State''s Copyright | Terms of Use say "No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way", except a download for personal, non-commercial use.'
+  licence_spdx: null
+  attribution: Florida Department of State, Division of Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: FL
+  notes: "finance: none, reason: terms. The Division's database is under the Department's terms above. On 2026-12-20 robots.txt of dos.elections.myflorida.com answered 404 and the campaign finance page answered 403 to the fetcher's user agent. Its query downloads (contributions, expenditures, transfers) are transactions; no report balance file was seen."
+
+- id: co-tracer
+  kind: adapter
+  name: Colorado TRACER bulk campaign finance files, read for ending balances
+  publisher: Colorado Secretary of State
+  url: https://tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/
+  adapter: none
+  reason: no_list
+  terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
+  terms_read_on: 2026-12-06
+  basis: 'Terms forbid automated collection ("Use of computerized robots or data mining of the information and images presented here is prohibited"); the yearly files are read only from copies the owner saved, as co-tracer-bulk.'
+  licence_spdx: null
+  attribution: Colorado Secretary of State
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: CO
+  notes: 'finance: none, reason: no_ending_balance (and terms). TRACER''s bulk files are yearly contribution, expenditure and loan files (co-tracer-bulk); their published layout, the "DOWNLOAD DATA FILE KEY" (owner''s saved copy), has no report ending cash balance, only a loan''s principal balance. A balance would have to be summed from transactions (D-324). No request was made to the host.'
+
+- id: mn-cfb-finance
+  kind: adapter
+  name: Minnesota Campaign Finance Board data downloads, read for ending balances
+  publisher: Minnesota Campaign Finance and Public Disclosure Board
+  url: https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; the Board publishes no web site terms of use.'
+  licence_spdx: null
+  attribution: Minnesota Campaign Finance and Public Disclosure Board
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  notes: "finance: none, reason: no_ending_balance. Read through the fetcher on 2026-12-20 (200): the page's 23 downloads are itemized contributions received over $200, itemized general expenditures and contributions made over $200, and itemized independent expenditures over $200, each by filer group, 2015 to present; none states a report's ending cash balance. The Board's per-candidate viewers are pages, not a bulk file. robots.txt disallows every path; recorded only (D-982). The Board's host row is mn-cfb."
+
+- id: va-elect
+  kind: adapter
+  name: Virginia Department of Elections campaign finance report files (Report.csv)
+  publisher: Virginia Department of Elections
+  url: https://apps.elections.virginia.gov/SBE_CSV/CF/
+  adapter: none
+  reason: blocked
+  terms_url: https://www.elections.virginia.gov/about-us/policies-and-guidelines/
+  terms_read_on: 2026-12-10
+  basis: "Public records; the department's policies page states no reuse terms."
+  licence_spdx: null
+  attribution: Virginia Department of Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VA
+  notes: 'finance: none, reason: refused. apps.elections.virginia.gov answered an Akamai "Access Denied" page with a Reference number (403) to robots.txt and to /SBE_CSV/CF/ on 2026-12-20, as on 2026-12-07 and 2026-12-10, so Report.csv''s header was not read; the hand download of the newest month folder waits on OI-local-fetches. The department''s per-report pages on cfreports.elections.virginia.gov answered 200: a report''s XML (Report/ReportXML/<id>) states EndingBalance and BalanceLastReportingPeriod, so the balance is published per report; whether Report.csv carries it is not known yet.'
+
+- id: nc-sbe-finance
+  kind: adapter
+  name: North Carolina State Board of Elections campaign finance data, read for ending balances
+  publisher: North Carolina State Board of Elections
+  url: https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch
+  adapter: none
+  reason: no_list
+  terms_url: https://www.nc.gov/disclaimer-terms-use
+  terms_read_on: 2026-12-10
+  basis: "Non-commercial copying permitted without alteration and citing the source (the State's website terms)."
+  licence_spdx: null
+  attribution: North Carolina State Board of Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NC
+  notes: "finance: none, reason: no_ending_balance. The Board's only bulk campaign finance data is the transaction search export (nc-sbe-cf), one row per transaction; a balance would have to be summed (D-324). The Board's public bucket (dl.ncsbe.gov, Campaign_Finance/ listed on 2026-12-20) holds manuals, forms, training and reporting schedules and no report data. A report's cash on hand appears only on its report pages. cf.ncsbe.gov has no robots.txt (404, 2026-12-20)."
+
+- id: mi-sos-finance
+  kind: adapter
+  name: Michigan Department of State campaign finance candidate summary page download
+  publisher: Michigan Department of State
+  url: https://www.michigan.gov/sos/elections/disclosure/cfr/committee-search/download-and-statistics/information-about-the-candidate-summary-page-download
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; terms not read: the host refused the fetcher.'
+  licence_spdx: null
+  attribution: Michigan Department of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'finance: none, reason: refused. www.michigan.gov answered robots.txt with an Akamai "Access Denied" page with a Reference number (403) on 2026-12-20, as on 2026-11-29 and 2026-12-06, and the summary page download''s documentation page answered 403 to the research tool. A search index describes one daily CSV of all electronically filed summary page data, amendments included; its columns, and whether it states an ending cash balance, are not known yet. The documentation page and one day''s file wait on OI-local-fetches. The candidate list row is mi-sos.'
+
+- id: pa-dos-finance
+  kind: adapter
+  name: Pennsylvania Department of State full campaign finance report export
+  publisher: Pennsylvania Department of State
+  url: https://www.pa.gov/agencies/dos/resources/voting-and-elections-resources/campaign-finance-data
+  adapter: none
+  reason: no_list
+  terms_url: https://www.pa.gov/privacy-policy
+  terms_read_on: 2026-11-29
+  basis: 'Public records; the terms do not restrict automated access or reuse.'
+  licence_spdx: null
+  attribution: Pennsylvania Department of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: PA
+  notes: 'finance: none, reason: no_ending_balance. The page (200 on 2026-12-20) links one "Full Campaign Finance Report Export" zip a year and its read-me, https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/campaign-finance/campaign-finance-data/readme-cf-data.txt (read 2026-12-20). The filer file''s header is CampaignfinanceID, FILERID, EYEAR, SubmittedDate, CYCLE, AMMEND, TERMINATE, FILERTYPE, FILERNAME, OFFICE, DISTRICT, PARTY, ADDRESS1, ADDRESS2, CITY, STATE, ZIPCODE, COUNTY, PHONE, BEGINNING, MONETARY, INKIND: the beginning cash balance and the period''s receipts, and no ending balance. The other four files are contributions, expenses, debts and receipts. An ending balance would have to be computed (D-324). The candidate database row is pa-dos.'
+
+- id: il-sbe-finance
+  kind: adapter
+  name: Illinois State Board of Elections downloadable campaign disclosure data
+  publisher: Illinois State Board of Elections
+  url: https://www.elections.il.gov/CampaignDisclosure/DownloadCDDataFiles.aspx
+  adapter: none
+  reason: robots
+  terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+  terms_read_on: 2026-12-05
+  basis: 'Public records of the State Board of Elections (5 ILCS 140); its Privacy Notice places no limit on automated reading.'
+  licence_spdx: null
+  attribution: Illinois State Board of Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'finance: none, reason: robots. robots.txt of www.elections.il.gov reads User-agent * Disallow / (2026-12-20); under D-982 it no longer limits a request, and the page answered 200 that day, listing the data files CampaignDisclosureDataDictionary, Candidates, CanElections, CmteCandidateLinks, CmteOfficerLinks, Committees, D2Totals, Expenditures, FiledDocs, Investments, Officers, PrevOfficers and Receipts. Their columns were not read. No finance adapter reads Illinois in this register; the Board host row is il-sbe.'
 
 - id: ma-ocpf
   kind: dataset
