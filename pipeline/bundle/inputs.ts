@@ -359,14 +359,22 @@ async function blockedHostsByState(ctx: RunContext): Promise<ReadonlyMap<string,
   const registry = new HostRegistry(ctx.bucket);
   await registry.load();
   const out = new Map<string, Set<string>>();
-  for (const host of registry.blockedHosts()) {
-    for (const entry of await readQueue(ctx.bucket, host)) {
-      if (entry.state === null) {
+  const queues = await readInBatches(
+    registry.blockedHosts(),
+    async (host) => {
+      const queue = await readQueue(ctx.bucket, host);
+      return { host, states: new Set(queue.map((entry) => entry.state)) };
+    },
+    'queue',
+  );
+  for (const { host, states } of queues) {
+    for (const state of states) {
+      if (state === null) {
         continue;
       }
-      const set = out.get(entry.state) ?? new Set<string>();
+      const set = out.get(state) ?? new Set<string>();
       set.add(host);
-      out.set(entry.state, set);
+      out.set(state, set);
     }
   }
   return out;

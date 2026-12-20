@@ -3,9 +3,11 @@
 export async function readInBatches<T, U>(
   items: readonly T[],
   read: (item: T) => Promise<U>,
+  workload: 'state' | 'queue' = 'state',
 ): Promise<U[]> {
   const results: U[] = [];
-  const width = 3;
+  // Queue files are small JSON objects in our bucket. This never touches the origin hosts.
+  const width = workload === 'queue' ? 12 : 3;
   for (let i = 0; i < items.length; i += width) {
     results.push(...(await Promise.all(items.slice(i, i + width).map(read))));
   }
