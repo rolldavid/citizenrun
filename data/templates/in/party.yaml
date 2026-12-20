@@ -2,11 +2,15 @@
 # Each major party elects its precinct committeemen on its own primary ballot, in different years: the
 # Democratic Party in 2022 and 2026, the Republican Party in 2024 and 2028 (IC 3-10-1-4.5, IC 3-10-1-4.6, as
 # the Election Division's calendars and candidate guide state them). One entry per party, narrowed to that
-# party's county jurisdictions by name, carries its own schedule (D-318). The number of committeemen in a
-# precinct is not stated in the publications read, so each entry is a placeholder entry with no count.
+# party's county jurisdictions by name, carries its own schedule (D-318). The regular elected term differs from an
+# appointment to a vacancy. IDP Rule 11(m) and IRSC Rule 3-8 allow multiple elected members to remain
+# after a precinct boundary change. IRSC Rule 3-1 also requires registered voters in the precinct.
+# Retain placeholders until effective precincts and exceptions can be checked. The appointed vice
+# is a separate position and does not count as a second elected member.
 # The state convention delegates, also elected at each primary, are not committee seats: recorded, not modelled.
 # Statute pass (D-942): the election code's one qualification for a committeeman candidate is the state party's
-# rules (IC 3-8-1-32); no text read fixes the day a committeeman's term begins, so neither entry has a term start.
+# rules (IC 3-8-1-32). Do not project a fixed term start from an election date. Republican Rule
+# 3-4(b) uses the county election board's declaration, while Democratic Rule 11(e) covers ties.
 schema_version: 1
 state: 'IN'
 party_committee:
@@ -41,7 +45,11 @@ party_committee:
         label_pattern: null
       body_size: null
       stagger: []
-      term_years: null
+      term_years:
+        value: 4
+        source_url: 'https://indems.org/wp-content/uploads/2026/04/IDP-Rules-March-2026-1.pdf'
+        quote: 'primary election held on the first Tuesday after the first Monday in May of 2018 and every four years thereafter.'
+        citation: 'Indiana Democratic Party Rules (April 1, 2026), Rule 11(c)'
       term_limit_terms: null
       schedule: 'in_party_democratic_precinct_committee'
       track_set: 'in_party_precinct_committee'
@@ -81,7 +89,11 @@ party_committee:
         label_pattern: null
       body_size: null
       stagger: []
-      term_years: null
+      term_years:
+        value: 4
+        source_url: 'https://indiana.gop/wp-content/uploads/sites/24/2026/08/6.20.26-Rules-of-the-Indiana-Republican-Party.pdf'
+        quote: 'The term of an elected precinct committeeman is four (4) years'
+        citation: 'Rules of the Indiana Republican State Committee (June 20, 2026), Rule 3-4(b)'
       term_limit_terms: null
       schedule: 'in_party_republican_precinct_committee'
       track_set: 'in_party_precinct_committee'

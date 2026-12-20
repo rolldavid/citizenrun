@@ -13992,6 +13992,38 @@
   state: IN
   link_only: true
 
+- id: in-democratic-precinct-rules
+  kind: crawl_host
+  name: 'Indiana Democratic precinct committee rules'
+  publisher: 'Indiana Democratic Party'
+  url: https://indems.org/wp-content/uploads/2026/04/IDP-Rules-March-2026-1.pdf
+  terms_url: https://indems.org/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Link only. The party resources page links its April 2026 rules. Other resources on this host showed an access challenge.'
+  licence_spdx: null
+  attribution: 'Indiana Democratic Party'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Rule 11(c) sets the election interval. Rule 11(m) preserves elected members after boundary changes. Do not request the host automatically.'
+  state: IN
+  link_only: true
+
+- id: in-republican-precinct-rules
+  kind: crawl_host
+  name: 'Indiana Republican precinct committee rules'
+  publisher: 'Indiana Republican State Committee'
+  url: https://indiana.gop/wp-content/uploads/sites/24/2026/08/6.20.26-Rules-of-the-Indiana-Republican-Party.pdf
+  terms_url: https://indiana.gop/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Link only. The party documents page links its June 2026 rules. The host challenged automated retrieval.'
+  licence_spdx: null
+  attribution: 'Indiana Republican State Committee'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Rule 3-4(b) sets the regular elected term. Rule 3-1 requires registered voters and Rule 3-8 addresses boundary changes.'
+  state: IN
+  link_only: true
+
 - id: in-election-division
   kind: crawl_host
   name: 'Election Division calendars, candidate guides and legislation summaries'

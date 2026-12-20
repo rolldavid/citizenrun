@@ -130,11 +130,15 @@ describe('Indiana party family', () => {
 
   it('precinct committees follow the code', () => {
     // Each major party elects its precinct committeemen on its own primary ballot, in its own years
-    // (IC 3-10-1-4.5, IC 3-10-1-4.6); no count per precinct is stated in the publications read.
+    // (IC 3-10-1-4.5, IC 3-10-1-4.6); both parties allow elected members to finish their terms after a boundary change.
     expect(committee.selection.value).toBe('primary_ballot');
     expect(committee.selection.citation).toBe('IC 3-10-1-4.6; IC 3-10-1-5');
     expect(committee.unit).toBe('precinct');
     expect(committee.term_years).toBeNull();
+    expect(committee.offices.map((o) => [o.term_years?.value, o.term_years?.citation])).toEqual([
+      [4, 'Indiana Democratic Party Rules (April 1, 2026), Rule 11(c)'],
+      [4, 'Rules of the Indiana Republican State Committee (June 20, 2026), Rule 3-4(b)'],
+    ]);
     expect(committee.parties).toEqual(['democratic', 'republican']);
     expect(
       committee.offices.map((o) => [
@@ -202,7 +206,7 @@ describe('Indiana party family', () => {
             `${county} ${label} Party Precinct Committeeman`,
             'party-precinct-committee',
             1,
-            null,
+            4,
             'primary_ballot',
             `county_approx:${jurisdiction}`,
             true,
@@ -311,8 +315,8 @@ describe('Indiana statute pass, party', () => {
   it('party offices carry their statute fields', () => {
     // The merged template keeps the family's two entries. Each carries the one qualification the
     // election code states for a precinct committeeman candidate, that state party rules set the
-    // candidate requirements (IC 3-8-1-32), and no term start: no text read fixes the day a
-    // committeeman's term begins (D-942).
+    // candidate requirements (IC 3-8-1-32). Neither a board declaration nor a tie decision
+    // is a fixed calendar date.
     expect(mergedCommittee.offices.map((o) => o.key)).toEqual([DEMOCRATIC_KEY, REPUBLICAN_KEY]);
     for (const entry of mergedCommittee.offices) {
       expect(entry.term_start, entry.key).toBeNull();
@@ -348,6 +352,14 @@ describe('Indiana statute pass, party', () => {
           offices.map((o) => o.office_type_id),
           jurisdiction,
         ).toEqual(['party-precinct-committee']);
+        const office = offices[0];
+        expect(office?.term_years).toBe(4);
+        expect(office?.placeholder).toBe(true);
+        expect(office?.field_meta['term_years']?.source_url).toBe(
+          party === 'democratic'
+            ? 'https://indems.org/wp-content/uploads/2026/04/IDP-Rules-March-2026-1.pdf'
+            : 'https://indiana.gop/wp-content/uploads/sites/24/2026/08/6.20.26-Rules-of-the-Indiana-Republican-Party.pdf',
+        );
         const own = mergedCommittee.offices.find((o) => o.key === key)?.eligibility ?? [];
         expect(own.map((e) => e.kind)).toEqual(['party_member']);
         expect(
