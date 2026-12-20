@@ -185,6 +185,7 @@ export const ROSTER_SOURCES = [
   'judges',
   'directories',
   'il_comptroller',
+  'il_iasb',
   'special_districts',
   'charters',
   'elections',

@@ -1,0 +1,304 @@
+import { describe, expect, it } from 'vitest';
+import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
+import { harness } from '../../crawlers/discover.fixtures.ts';
+import {
+  iasbBoard,
+  iasbIndex,
+  iasbUrl,
+  readIasbPage,
+} from '../../sources/state-local-rosters/il-iasb.ts';
+import { IasbState, iasbHoldings, iasbQueue, iasbTargets, rotateIasb } from './il-iasb.ts';
+
+const district = 'Example SD 123',
+  host = 'example-school.test',
+  today = '2026-12-20',
+  at = today + 'T04:00:00.000Z';
+const names = [
+  'Avery Sample',
+  'Casey Example',
+  'Jordan Fixture',
+  'Remy Example',
+  'Skyler Sample',
+  'Lee Fixture',
+  'Parker Test',
+];
+const roles = ['President', 'Vice President', 'Secretary', 'Member', 'Member', 'Member', 'Member'];
+const line = (name: string, role: string) => '<tr><td>' + name + '</td><td>' + role + '</td></tr>';
+function roster(label = district) {
+  return (
+    '<html><head><title>Search Result Styleguide</title></head><body>' +
+    '<div id="search-results"><div class="span7"><b><div>' +
+    label +
+    '</div></b>omit@example.org<a href="http://www.' +
+    host +
+    '/">Website</a></div></div>' +
+    '<table class="borderJumpFull"><thead><tr><td>Name</td><td>Position</td></tr></thead><tbody>' +
+    line('Staff Example', 'Recording Secretary') +
+    line('District Example', 'Superintendent') +
+    names.map((n, i) => line(n, 'Board ' + (roles[i] ?? ''))).join('') +
+    '</tbody></table></body></html>'
+  );
+}
+const unit = jurisdiction('census:990107', {
+  state: 'IL',
+  kind: 'school_district',
+  name: 'Example School District 123',
+  census_id: '990107',
+  census_active: true,
+});
+const board = office('il-example-school-board', {
+  title: unit.name + ' Board of Education',
+  office_type_id: 'school-board',
+  jurisdiction_key: unit.source_key,
+  district_key: 'tiger:unsd:1700123',
+  seats: 7,
+  body_size: 7,
+  partisan: false,
+});
+const ref = officeRef(board.slug, {
+  jurisdiction_kind: 'school_district',
+  jurisdiction_key: unit.source_key,
+  district_key: board.district_key,
+  office_type_id: 'school-board',
+  template_key: 'board-of-education',
+  seats: 7,
+  body_size: 7,
+  template_seats: 7,
+  schedule: 'il_consolidated',
+  track_set: 'il_consolidated_nonpartisan',
+  partisan: false,
+});
+const lea = {
+  leaid: '1700123',
+  fips: '17',
+  website: 'https://' + host,
+  name: district,
+  status: 1,
+  leaType: 1,
+  charter: false,
+  gradeLow: null,
+  gradeHigh: null,
+};
+const agencies = { directory: new Map([[lea.leaid, lea]]), byPid6: new Map([['990107', lea]]) };
+const blocked = new Set<string>();
+const input = {
+  units: new Map([[unit.source_key, unit]]),
+  records: new Map([[board.slug, board]]),
+  refs: [ref],
+  blocked,
+};
+const target = { district, host, lea: lea.leaid, slug: board.slug };
+const targets = [target];
+type Options = Parameters<typeof rotateIasb>[0];
+type State = NonNullable<Options['previous']>;
+const options: Options = {
+  today,
+  at,
+  targets,
+  previous: null,
+  blocked,
+  page: (d) => Promise.resolve({ kind: 'ok', html: roster(d) }),
+  save: (s) => {
+    IasbState.parse(s);
+    return Promise.resolve();
+  },
+};
+
+describe('IASB membership directory', () => {
+  it('accepts a complete search menu and uses only unambiguous published district names', () => {
+    const menu =
+      '<html><head><title>District Search</title></head><body>IASB Membership Directory<select name="C_3_1$ValueDropDownList0"><option>Please Select</option>' +
+      Array.from(
+        { length: 849 },
+        (_, i) =>
+          '<option value="Example SD ' + String(i) + '">Example SD ' + String(i) + '</option>',
+      ).join('') +
+      '</select></body></html>';
+    expect(iasbIndex(menu)).toHaveLength(849);
+    for (const bad of [
+      menu.replace('value="Example', 'value="Other'),
+      menu.replaceAll('SD 849', 'SD 848').replaceAll('SD 848', 'SD 847'),
+      menu.slice(0, -14),
+      menu.replace('Please Select', 'Districts'),
+    ])
+      expect(iasbIndex(bad)).toBeNull();
+    expect(iasbUrl(district)).toBe(
+      'https://iasb.netforument.com/eweb/DynamicPage.aspx?webcode=DistrictSearchResult&org_name=Example+SD+123',
+    );
+    expect(() => iasbUrl('https://fake.test/42')).toThrow();
+  });
+  it('retains precisely seven board roles, never district staff or contacts', () => {
+    const html = roster();
+    const members = iasbBoard(html, district, host);
+    expect(members).toHaveLength(7);
+    expect(members?.[2]).toEqual({ position: 'Board Secretary', name: names[2] });
+    expect(JSON.stringify(members)).not.toMatch(/@|Staff|Recording|Superintendent/);
+    for (const bad of [
+      html.slice(0, -20),
+      html.replace('Board Member', 'Student Board Member'),
+      html.replace('Board Secretary', 'District Secretary'),
+      html.replace('Board Secretary', 'Board President'),
+      html.replace('Board Secretary', 'Trustee 3'),
+      html.replace('Jordan Fixture', 'Board Vacancy'),
+      html.replace('Jordan Fixture', 'Remy Example'),
+      html.replace('Jordan Fixture', 'omit@example.org'),
+      html.replace('Jordan Fixture', '<span hidden>Jordan Fixture</span>'),
+      html.replace('</tbody>', line('Extra Member', 'Board Member') + '</tbody>'),
+      html.replace('123', '123A'),
+      html.replace(host, host + '.other.test'),
+      html.replace('http://www.', 'http://untrusted.test@www.'),
+      html.replace('<body>', '<body><input type="password">'),
+      html.replace('<body>', '<body><a>Terms of Use</a>'),
+    ])
+      expect(iasbBoard(bad, district, host)).toBeNull();
+  });
+  it('streams without a cache or redirects, stopping at refusals', async () => {
+    const { ctx } = harness({}, new Date(at));
+    const result = await readIasbPage(
+      {
+        fetcher: {
+          ...ctx.fetcher,
+          stream(req) {
+            expect(req.transientStream).toBe(true);
+            expect(req.followRedirect?.('https://other.test/')).toBe(false);
+            return Promise.resolve({ kind: 'challenge' as const, status: 403 });
+          },
+        },
+      },
+      district,
+    );
+    expect(result).toEqual({ kind: 'hold' });
+  });
+  it('requires a unique menu and agency name, exclusive host, LEA identifier and exact seven-seat office', () => {
+    expect(iasbTargets(input, agencies, [district])).toEqual(targets);
+    for (const choices of [[district, 'EXAMPLE SD 123'], ['Example HSD 123'], ['Example SD 123A']])
+      expect(iasbTargets(input, agencies, choices)).toEqual([]);
+    expect(iasbTargets({ ...input, refs: [ref, ref] }, agencies, [district])).toEqual([]);
+    for (const change of [{ placeholder: true }, { seats: 6 }, { partisan: true }])
+      expect(
+        iasbTargets(
+          { ...input, records: new Map([[board.slug, { ...board, ...change }]]) },
+          agencies,
+          [district],
+        ),
+      ).toEqual([]);
+    const wrong = 'tiger:unsd:1700456';
+    expect(
+      iasbTargets(
+        {
+          ...input,
+          refs: [{ ...ref, district_key: wrong }],
+          records: new Map([[board.slug, { ...board, district_key: wrong }]]),
+        },
+        agencies,
+        [district],
+      ),
+    ).toEqual([]);
+    for (const change of [{ name: 'Another SD 123' }, { website: 'https://other.test' }]) {
+      const extra = { ...lea, leaid: '1700999', ...change };
+      expect(
+        iasbTargets(
+          input,
+          {
+            ...agencies,
+            directory: new Map([
+              [lea.leaid, lea],
+              [extra.leaid, extra],
+            ]),
+          },
+          [district],
+        ),
+      ).toEqual([]);
+    }
+  });
+  it('preserves proof day across temporary errors, defers to local sources, and withdraws changed lists', async () => {
+    const { state } = await rotateIasb(options);
+    const found = iasbHoldings(state, targets, blocked, at);
+    expect(found).toHaveLength(7);
+    expect(found[0]).toMatchObject({
+      name: names[0],
+      since: null,
+      termEnd: null,
+      officeKey: target.slug,
+      proof: {
+        source_url: iasbUrl(district),
+        checked_at: at,
+        quote: 'Avery Sample Board President',
+      },
+    });
+    expect(iasbHoldings(state, targets, new Set([target.slug]), at)).toEqual([]);
+    expect(iasbHoldings(state, [{ ...target, host: 'other.test' }], blocked, at)).toEqual([]);
+    const later = {
+      ...options,
+      previous: state,
+      today: '2026-12-26',
+      at: '2026-12-26T03:00:00.000Z',
+    };
+    const temp = await rotateIasb({ ...later, page: () => Promise.resolve({ kind: 'temporary' }) });
+    expect(iasbHoldings(temp.state, targets, blocked, later.at)).toEqual(found);
+    const receipts = new Map(temp.state.entries.map((r) => [r.slug, r]));
+    expect(iasbQueue(later.today, targets, receipts, blocked)).toEqual([]);
+    expect(iasbQueue('2026-12-27', targets, receipts, blocked)).toEqual(targets);
+    expect(iasbHoldings(temp.state, targets, blocked, '2026-12-28T03:00:00.000Z')).toEqual([]);
+    for (const page of [
+      { kind: 'hold' },
+      { kind: 'removed' },
+      { kind: 'ok', html: roster().replace('Board President', 'Vacant') },
+    ] as const) {
+      const next = await rotateIasb({ ...later, page: () => Promise.resolve(page) });
+      expect(iasbHoldings(next.state, targets, blocked, later.at)).toEqual([]);
+    }
+    const election = await rotateIasb({
+      ...options,
+      today: '2027-04-05',
+      at: '2027-04-05T12:00:00.000Z',
+    });
+    expect(iasbHoldings(election.state, targets, blocked, '2027-04-06T03:00:00.000Z')).toEqual([]);
+  });
+  it('checkpoints in tens, resumes within the same daily cap, and does not request occupied boards', async () => {
+    const many = Array.from({ length: 150 }, (_, i) => ({
+      ...target,
+      slug: 'office-' + String(i),
+      district: 'Example SD ' + String(i),
+    }));
+    const saved: State[] = [];
+    const first = await rotateIasb({
+      ...options,
+      targets: many,
+      blocked: new Set(['office-0']),
+      save: (s) => {
+        saved.push(IasbState.parse(s));
+        return Promise.resolve();
+      },
+      page: () => Promise.resolve({ kind: 'removed' }),
+    });
+    expect(first.attempted).toBe(140);
+    const checkpoint = saved[0];
+    if (!checkpoint) throw Error('checkpoint');
+    expect(checkpoint.complete).toBe(false);
+    expect(checkpoint.entries).toHaveLength(10);
+    expect(checkpoint.entries.some((e) => e.slug === 'office-0')).toBe(false);
+    const replay = await rotateIasb({
+      ...options,
+      targets: many,
+      previous: checkpoint,
+      page: () => Promise.resolve({ kind: 'removed' }),
+    });
+    expect(replay.attempted).toBe(130);
+    expect(replay.state.complete).toBe(true);
+    expect(
+      (await rotateIasb({ ...options, targets: many, previous: replay.state })).attempted,
+    ).toBe(0);
+    const entries = new Map(checkpoint.entries.map((e) => [e.slug, e]));
+    const plan = iasbQueue('2026-12-28', many, entries, blocked);
+    expect(entries.has(plan[0]?.slug ?? '')).toBe(true);
+    expect(entries.has(plan[1]?.slug ?? '')).toBe(false);
+    const challenge = await rotateIasb({
+      ...options,
+      targets: many,
+      page: () => Promise.resolve({ kind: 'hold' }),
+    });
+    expect(challenge.state.stopped).toBe(true);
+    expect(challenge.attempted).toBe(0);
+  });
+});

@@ -7940,6 +7940,24 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: il-iasb-school-boards
+  kind: crawl_host
+  name: 'IASB Membership Directory'
+  publisher: 'Illinois Association of School Boards'
+  url: 'https://iasb.netforument.com/eweb/dynamicpage.aspx?site=iasb2&webcode=districtonlysearch'
+  hosts: [iasb.netforument.com]
+  terms_url: https://www.iasb.com/privacy-policy-statement
+  terms_read_on: 2026-12-20
+  basis: 'The public district search publishes school board names and positions. The linked privacy statement addresses visitor information and gives no restriction on reading the public lists. Use only the public office facts and credit the publisher.'
+  licence_spdx: null
+  attribution: 'Illinois Association of School Boards, IASB Membership Directory'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'The association identifies elected or appointed member roles in its Roster Management Instructions linked from https://www.iasb.com/memberships-and-divisions/membership/member-database-instructions. Require an exact district match, exclusive agency website and complete seven-member roster. Read public pages in weekly rotation. Never enter the member database or store contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-comptroller-local-officers
   kind: crawl_host
   name: 'Local government officers and annual financial reports'
