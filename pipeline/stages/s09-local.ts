@@ -110,6 +110,8 @@ import {
 import type { SdDistrict, SdHolderRow, SdLink, SdOffice } from '../sources/sd-rosters.ts';
 import { CA_ROSTER, readCaliforniaRoster } from '../sources/state-local-rosters/ca.ts';
 import { arCounties, arPeriod, readArkansas } from '../sources/state-local-rosters/ar.ts';
+import { kySources, kyPeriod, readKentucky } from '../sources/state-local-rosters/ky.ts';
+import { kentuckySeats } from './local/kentucky.ts';
 import { arkansasSeats } from './local/arkansas.ts';
 import { okCounties, okCurrent, readOklahoma } from '../sources/state-local-rosters/ok.ts';
 import { oklahomaSeats } from './local/oklahoma.ts';
@@ -1310,6 +1312,9 @@ export function placeDirectoryRows(input: {
   const townships = input.rows.some((row) => row.directory.startsWith('mn-'))
     ? townshipSeats(input)
     : null;
+  const kentucky = input.rows.some((r) => r.directory.startsWith('ky-'))
+    ? kentuckySeats(input)
+    : null;
   const arkansas = input.rows.some((row) => row.directory.startsWith('ar-'))
     ? arkansasSeats(input)
     : null;
@@ -1342,7 +1347,7 @@ export function placeDirectoryRows(input: {
     // old rows, even on subsequent days that only re-match a cache without fetching.
     if (
       checkedAt === undefined ||
-      ((isSiteKey(row.directory) || row.directory === NJ_DCA) &&
+      ((isSiteKey(row.directory) || row.directory === NJ_DCA || row.directory.startsWith('ky-')) &&
         (checkedAt.slice(0, 10) !== row.read_on ||
           status === 'refused' ||
           status === 'terms_refused')) ||
@@ -1376,6 +1381,7 @@ export function placeDirectoryRows(input: {
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
     const countySeat =
       divisions?.get(row) ??
+      kentucky?.get(row) ??
       arkansas?.get(row) ??
       oklahoma?.get(row) ??
       iowa?.get(row) ??
@@ -1393,6 +1399,7 @@ export function placeDirectoryRows(input: {
         row.directory === MS_DIRECTORY.key ||
         row.directory === PHILADELPHIA_COMMITTEE.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
+        row.directory.startsWith('ky-') ||
         row.directory.startsWith('ar-') ||
         row.directory.startsWith('ok-') ||
         row.directory.startsWith('ia-') ||
@@ -1536,6 +1543,7 @@ export function placeDirectoryRows(input: {
     const titleFor = exactTitles.get(row.directory);
     const exact =
       titleFor !== undefined ||
+      kentucky?.has(row) === true ||
       arkansas?.has(row) === true ||
       njMayors?.has(row) === true ||
       directSites?.has(row) === true ||
@@ -2648,6 +2656,9 @@ async function runRosters(
         (state === 'OK' &&
           okCurrent('County Clerk', ctx.today) &&
           okCounties.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'KY' &&
+          kyPeriod(ctx.today) &&
+          kySources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'NJ' && njPeriod(ctx.today) && stored?.payload.outcomes[NJ_DCA] === undefined) ||
         [...siteDay(state, ctx.today)].some((key) => stored?.payload.outcomes[key] === undefined) ||
         (state === 'IA' &&
@@ -3137,6 +3148,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NYC_COUNCIL.key, readNycCouncil],
   ],
   NJ: [[NJ_DCA, readNjMayors]],
+  KY: kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
   AR: arCounties.map((s): DirectoryReader => [s.key, (ctx) => readArkansas(ctx, s)]),
   OK: okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
   OH: [
