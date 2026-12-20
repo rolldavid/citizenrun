@@ -1098,7 +1098,7 @@
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [billstatus.ls.state.ms.us, www.legislature.ms.gov]
+  official_hosts: [billstatus.ls.state.ms.us, billstatus.lbo.ms.gov, www.legislature.ms.gov]
   sort: 2110
 - key: ms-senate
   name: Mississippi State Senate
@@ -1116,7 +1116,7 @@
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [billstatus.ls.state.ms.us, www.legislature.ms.gov]
+  official_hosts: [billstatus.ls.state.ms.us, billstatus.lbo.ms.gov, www.legislature.ms.gov]
   sort: 2120
 - key: mt-house
   name: Montana House of Representatives
