@@ -1438,7 +1438,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-02-06
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [www.oklegislature.gov, www.okhouse.gov, webserver1.lsb.state.ok.us]
   sort: 2830
@@ -1456,7 +1456,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-02-06
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [www.oklegislature.gov, www.okhouse.gov, webserver1.lsb.state.ok.us]
   sort: 2840
