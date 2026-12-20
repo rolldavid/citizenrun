@@ -67,7 +67,26 @@ function isMissingObject(error: unknown): boolean {
   return named.name === 'NoSuchKey' || named.$metadata?.httpStatusCode === HTTP_NOT_FOUND;
 }
 
-/** The data URI of a chosen photo, or null when its object is missing (logs og.media_missing). */
+/**
+ * The data URI of a photo's stored bytes, or null when they are empty or not an image the decoder
+ * reads: a stored object that is not a portrait leaves the illustration, as a missing one does.
+ */
+export async function embedStoredPhoto(bytes: Uint8Array): Promise<string | null> {
+  if (bytes.byteLength === 0) {
+    return null;
+  }
+  try {
+    // The share canvas is drawn at one pixel per unit, so the photo is exactly its slot.
+    return await embedJpeg(bytes, { width: PHOTO_BOX.width, height: PHOTO_BOX.height });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The data URI of a chosen photo, or null when its object is missing (logs og.media_missing) or
+ * unreadable (logs og.media_unreadable). A bucket that cannot be reached still throws.
+ */
 export async function photoDataUri(
   deps: Deps,
   photo: OgPhoto | null,
@@ -92,6 +111,9 @@ export async function photoDataUri(
     }
     throw error;
   }
-  // The share canvas is drawn at one pixel per unit, so the photo is exactly its slot.
-  return embedJpeg(bytes, { width: PHOTO_BOX.width, height: PHOTO_BOX.height });
+  const uri = await embedStoredPhoto(bytes);
+  if (uri === null) {
+    deps.logger.warn('og.media_unreadable', { type: ids.type, id: ids.id });
+  }
+  return uri;
 }
