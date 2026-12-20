@@ -14629,6 +14629,8 @@
   name: 'Election Division calendars, candidate guides and legislation summaries'
   publisher: 'Indiana Election Division'
   url: https://www.in.gov/sos/elections/
+  # State Forms Online Catalog shares the portal terms but lives on a sibling host.
+  hosts: [www.in.gov, forms.in.gov]
   terms_url: https://www.in.gov/core/terms_of_use.html
   terms_read_on: 2026-11-29
   basis: 'Link only: the in.gov terms forbid automated collection or reuse, as recorded for the in-sos row.'
