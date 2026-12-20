@@ -20,6 +20,7 @@ import {
   vaSheriffFact,
   vaSheriffPeriod,
 } from '../../sources/state-local-rosters/va-sheriffs.ts';
+import { SC_DIRECTORY, scRule } from '../../sources/state-local-rosters/sc-county.ts';
 import type { DirectoryRow } from '../../sources/state-local-rosters/types.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
@@ -63,7 +64,7 @@ const rules = [
   })),
 ];
 const known = new Map(rules.map((s) => [s.key, s]));
-export const singleCountySource = (key: string) => known.has(key);
+export const singleCountySource = (key: string) => key === SC_DIRECTORY.key || known.has(key);
 
 export function singleCountyParty(row: DirectoryRow): 'democratic' | 'republican' | null {
   if (row.directory === GA_CLERKS.key) return gaClerkParty(row.party);
@@ -106,12 +107,17 @@ export function singleCountySeats(input: {
   const unique = new Map<string, DirectoryHolder | null>();
   for (const r of input.rows) {
     if (!singleCountySource(r.directory)) continue;
-    const id = r.directory + '|' + r.unit_name;
+    const id =
+      r.directory +
+      '|' +
+      r.unit_name +
+      (r.directory === SC_DIRECTORY.key ? '|' + (r.office_title ?? '') : '');
     unique.set(id, unique.has(id) ? null : r);
   }
   for (const row of unique.values()) {
     if (!row?.name || !row.office_title) continue;
-    const rule = known.get(row.directory);
+    const rule =
+      row.directory === SC_DIRECTORY.key ? scRule(row.office_title) : known.get(row.directory);
     if (!rule || !rule.period(input.today)) continue;
     const fact = rule.fact(row.quote.split(' … '), row.read_on);
     if (

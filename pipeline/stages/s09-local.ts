@@ -209,6 +209,11 @@ import {
   illinoisClerkOfficeTitle,
 } from '../sources/state-local-rosters/il-clerks.ts';
 import {
+  SC_DIRECTORY,
+  scPeriod,
+  readScDirectory,
+} from '../sources/state-local-rosters/sc-county.ts';
+import {
   SC_DEMOCRATIC_CHAIRS,
   readSouthCarolinaDemocraticChairs,
   southCarolinaChairUnit,
@@ -2830,6 +2835,9 @@ async function runRosters(
         (state === 'PA' &&
           philadelphiaReviewActive(ctx.today, ctx.now) &&
           stored?.payload.outcomes[PHILADELPHIA_COMMITTEE.key] === undefined) ||
+        (state === 'SC' &&
+          scPeriod(ctx.today) &&
+          stored?.payload.outcomes[SC_DIRECTORY.key] === undefined) ||
         (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
         ((state === 'IA' || state === 'SC') &&
@@ -3408,7 +3416,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [SANGAMON_COMMITTEE.key, readSangamon],
     [KANE_COMMITTEE.key, readKane],
   ],
-  SC: [[SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs]],
+  SC: [
+    [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
+    [SC_DIRECTORY.key, readScDirectory],
+  ],
   SD: [[SD_MANUAL.key, readSouthDakotaManual]],
   TN: [
     [TN_COMPTROLLER.key, readTennesseeComptroller],

@@ -33746,3 +33746,20 @@
   hosts: [maps.laramiecounty.com]
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: sc-ac-counties
+  kind: crawl_host
+  name: '2026 Directory of County Officials and current county directories'
+  publisher: 'South Carolina Association of Counties'
+  url: https://www.sccounties.org/publications/directory-county-officials
+  terms_url: https://www.sccounties.org/privacy-policy
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only, linked to the county page and the dated association directory. No restriction on reading these facts found in the privacy policy. The association retains copyright in the directory.'
+  licence_spdx: null
+  attribution: 'South Carolina Association of Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Require exact office and name agreement between the March 26 print edition and the live county page. Treat as one source and stop before 2027. No contact data or inferred service dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

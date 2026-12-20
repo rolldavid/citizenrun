@@ -1,0 +1,177 @@
+import { describe, expect, it } from 'vitest';
+import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
+import { loadSources } from '../../lib/data-files.ts';
+import { bodyOfficeOf } from '../../stages/local/bodies.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import type { PdfItem } from './va.ts';
+import { SC_DIRECTORY, scPair, scPrint, scPeriod } from './sc-county.ts';
+const day = '2026-12-20',
+  area = 'Abbeville County',
+  name = 'Taylor Example';
+const url = 'https://www.sccounties.org/county/abbeville-county/directory';
+const cell = (x: number, y: number, str: string): PdfItem => ({ x, y, str, width: 50 });
+const print = [
+  cell(60, 761, area),
+  cell(60, 600, name),
+  cell(168, 600, 'Auditor'),
+  cell(312, 600, 'Private'),
+  cell(60, 500, 'Morgan Sample'),
+  cell(168, 500, 'Coroner'),
+];
+const tr = (person: string, role: string) =>
+  '<tr><td>' +
+  person +
+  '</td><td>' +
+  role +
+  '</td><td>private@example.org</td><td>Private</td></tr>';
+const html = (body: string) =>
+  '<link rel="canonical" href="' +
+  url +
+  '"><main><h1>' +
+  area +
+  '</h1><table><tr><th>Name</th><th>Position</th><th>Phone</th><th>Address</th></tr>' +
+  body +
+  '</table></main>';
+function pair(data = html(tr(name, 'Auditor') + tr('Morgan Sample', 'Coroner')), lines = print) {
+  const page = scPrint(lines);
+  return page && scPair(page, data, day);
+}
+function fixture() {
+  const u = jurisdiction('census:123456', {
+    kind: 'county',
+    state: 'SC',
+    name: area,
+    census_active: true,
+  });
+  const specs = [
+    ['Auditor', 'auditor', 'county-clerk'],
+    ['Coroner', 'coroner', 'county-row-other'],
+  ] as const;
+  const offices = specs.map(([title, key, type]) =>
+    office('sc-sample-' + key, {
+      jurisdiction_key: u.source_key,
+      title: area + ' ' + title,
+      district_key: 'tiger:county:45001',
+      office_type_id: type,
+      seats: 1,
+      partisan: true,
+    }),
+  );
+  const refs = offices.map((o, i) =>
+    officeRef(o.slug, {
+      jurisdiction_key: u.source_key,
+      jurisdiction_kind: 'county',
+      county_geoid: '45001',
+      district_key: o.district_key,
+      template_key: specs[i]?.[1] ?? null,
+      office_type_id: o.office_type_id,
+      seats: 1,
+    }),
+  );
+  const rows = (pair() ?? []).map(directoryHolderOf).filter((r) => r !== null);
+  const r = rows[0],
+    ref = refs[0];
+  if (!r || !ref) throw Error('Bad fixture');
+  const input = {
+    today: day,
+    checkedAt: day + 'T23:01:00.000Z',
+    rows,
+    refs,
+    offices: offices.map(bodyOfficeOf),
+    records: new Map(offices.map((o) => [o.slug, o])),
+    units: [u],
+    outcomes: { [SC_DIRECTORY.key]: 'ok' } as const,
+  };
+  return { r, ref, input };
+}
+describe('South Carolina county directory', () => {
+  it('matches each reviewed single-seat role in the same county and keeps the two publication links', async () => {
+    expect((await loadSources()).find((s) => s.id === SC_DIRECTORY.key)).toMatchObject({
+      url: SC_DIRECTORY.url,
+      state: 'SC',
+      cadence: 'weekly',
+    });
+    const { r, input } = fixture(),
+      placed = placeDirectoryRows(input);
+    expect(placed.holdings.map((h) => h.officeKey)).toEqual([
+      'sc-sample-auditor',
+      'sc-sample-coroner',
+    ]);
+    expect(placed.holdings[0]).toMatchObject({
+      name,
+      since: null,
+      termEnd: null,
+      proof: { source_url: url, quote: [SC_DIRECTORY.pdf, area, 'Auditor', name].join(' … ') },
+    });
+    expect(placed.holdings[0]?.rosterParty).toBeUndefined();
+    expect(r.as_of).toBe('2026-03-26');
+    expect(JSON.stringify([input.rows, placed])).not.toMatch(/@|Private/);
+    expect(
+      placeDirectoryRows({ ...input, rows: [...input.rows, r] }).holdings.map((h) => h.officeKey),
+    ).toEqual(['sc-sample-coroner']);
+  });
+  it('holds conflicting, repeated, missing, ambiguous and unsafe rows', () => {
+    const record = tr(name, 'Auditor');
+    for (const body of [
+      record + record,
+      record + tr('Other Example', 'Auditor'),
+      tr(name, 'Deputy Auditor'),
+      tr('Other Example', 'Auditor'),
+      tr('Vacant Position', 'Auditor'),
+      record.replace('<tr>', '<tr hidden>'),
+    ])
+      expect(pair(html(body))).toEqual([]);
+    for (const extra of [cell(60, 600, 'Other Example'), cell(168, 412, 'Auditor')])
+      expect(pair(html(record), [...print, extra])).toEqual([]);
+    for (const invalid of [
+      'Former Example',
+      'Interim Example',
+      'Vacant Position',
+      'unknown',
+      'private@example.org',
+      'Taylor 123',
+      'Acting Example',
+    ])
+      expect(
+        pair(
+          html(tr(invalid, 'Auditor')),
+          print.map((t) => (t.str === name ? { ...t, str: invalid } : t)),
+        ),
+      ).toEqual([]);
+    for (const text of [
+      html(record).replace(area, 'Aiken County'),
+      html(record).replace('abbeville', 'aiken'),
+      html(record).replace('Position', 'Other'),
+      html(record).replace('<td>', '<td colspan="2">'),
+    ])
+      expect(pair(text)).toBeNull();
+    expect(scPrint([...print, cell(60, 761, area)])).toBeNull();
+    expect(scPrint([cell(60, 761, 'Fairfeld County')])).toBeNull();
+    expect(scPeriod('2027-01-01')).toBe(false);
+  });
+  it('rechecks every placed observation against the slot, source and date', () => {
+    const { input, r, ref } = fixture();
+    for (const patch of [
+      { today: '2026-12-28' },
+      { outcomes: { [r.directory]: 'refused' } as const },
+      ...[
+        { template_key: 'coroner' },
+        { office_type_id: 'sheriff' },
+        { seats: 2 },
+        { county_geoid: '45003' },
+        { district_key: 'tiger:county:45003' },
+      ].map((p) => ({ refs: [{ ...ref, ...p }] })),
+      ...[
+        { source_url: SC_DIRECTORY.pdf },
+        { as_of: day },
+        { quote: r.quote.replace('Auditor', 'Coroner') },
+        { quote: r.quote.replace('2026', '2025') },
+        { unit_name: 'Aiken County' },
+        { name: 'Other Example' },
+        { term_end: '2027-02-01' },
+        { roster_party: 'republican' as const },
+      ].map((p) => ({ rows: [{ ...r, ...p }] })),
+    ])
+      expect(placeDirectoryRows({ ...input, rows: [r], ...patch }).holdings).toEqual([]);
+  });
+});
