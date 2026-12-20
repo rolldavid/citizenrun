@@ -1290,16 +1290,16 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.nmlegis.gov/Staff_Directory?Entity=House
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-01-01
+  window_from: 2017-01-17
   minutes_url: null
   official_hosts: [www.nmlegis.gov, nmlegis.gov]
   sort: 2510
 - key: nm-senate
-  name: New Mexico Senate
+  name: New Mexico State Senate
   tier: state
   scope: NM
   state: NM
@@ -1308,11 +1308,11 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.nmlegis.gov/Staff_Directory?Entity=Senate
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-01-01
+  window_from: 2017-01-17
   minutes_url: null
   official_hosts: [www.nmlegis.gov, nmlegis.gov]
   sort: 2520
