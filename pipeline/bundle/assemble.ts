@@ -356,10 +356,8 @@ function assembleState(
   const keptHolders = s09.officeholders.filter((holder) => officeKeys.has(holder.office_key));
   counts.holder_office_missing = s09.officeholders.length - keptHolders.length;
   const stage2People = [...known.people, ...coops.people];
-  const members = new Set([
-    ...stage2People.map((person) => person.source_key),
-    ...keptHolders.map((holder) => holder.person_key),
-  ]);
+  const knownPeople = new Set(stage2People.map((person) => person.source_key));
+  const members = new Set([...knownPeople, ...keptHolders.map((holder) => holder.person_key)]);
   const stage9People = new Map(
     s09.people
       .filter((person) => members.has(person.source_key))
@@ -367,9 +365,7 @@ function assembleState(
   );
   rows.people = [
     ...stage2People.map((person) => stage9People.get(person.source_key) ?? person),
-    ...[...stage9People.values()].filter(
-      (person) => !stage2People.some((other) => other.source_key === person.source_key),
-    ),
+    ...[...stage9People.values()].filter((person) => !knownPeople.has(person.source_key)),
   ];
   rows.person_aliases = s09.person_aliases.filter((alias) => members.has(alias.person_key));
   rows.officeholders = [...known.officeholders, ...coops.officeholders, ...keptHolders];

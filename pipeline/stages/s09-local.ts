@@ -1916,8 +1916,23 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       ? null
       : holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
   };
-  const currentOn = (office: string): BOfficeholder[] =>
-    [...rows.values()].filter((row) => row.office_key === office && row.until === null);
+  // A statewide register can contain thousands of positions. Index only current
+  // keys, and resolve the row on use so later confirmations see updated evidence.
+  const current = new Map<string, Set<string>>();
+  const index = (office: string, key: string): void => {
+    const keys = current.get(office) ?? new Set<string>();
+    keys.add(key);
+    current.set(office, keys);
+  };
+  for (const row of rows.values()) if (row.until === null) index(row.office_key, row.source_key);
+  const currentOn = (office: string): BOfficeholder[] => {
+    const result: BOfficeholder[] = [];
+    for (const key of current.get(office) ?? []) {
+      const row = rows.get(key);
+      if (row && row.office_key === office && row.until === null) result.push(row);
+    }
+    return result;
+  };
   const added = new Map<string, Map<string, RosterKind>>();
   const listed: ListedHolderRow[] = [];
 
@@ -2023,6 +2038,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         field_meta: meta,
       }),
     );
+    index(holding.officeKey, sourceKey);
     if (holding.carried) retained.add(sourceKey);
     const kinds = added.get(holding.officeKey) ?? new Map<string, RosterKind>();
     kinds.set(sourceKey, holding.kind);
@@ -2051,6 +2067,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }
       if (!rejected) continue;
       rows.delete(key);
+      current.get(office)?.delete(key);
       bump('roster_over_seats');
       const person = people.get(row.person_key);
       const url = row.field_meta['person']?.source_url;

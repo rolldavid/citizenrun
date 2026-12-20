@@ -1,7 +1,12 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { BOfficeholderSchema, BPersonAliasSchema, BPersonSchema } from '@citizenrun/shared';
+import {
+  BOfficeholderSchema,
+  BPersonAliasSchema,
+  BPersonSchema,
+  nameKey,
+} from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -1666,6 +1671,58 @@ describe('contact values in roster holdings (D-084)', () => {
       website: null,
       ...extra,
     }) satisfies RosterHolding;
+
+  it('keeps new, retired and capacity-rejected assignments separate across confirmations', () => {
+    const one = R_COUNCIL(1),
+      two = R_COUNCIL(2),
+      three = R_COUNCIL(3);
+    const seed = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [holding(one, 'Avery Quill'), holding(three, 'Avery Quill')],
+      seats: new Map(),
+      derived: [],
+    });
+    const extra = (office: string) =>
+      holding(office, 'Bailey Birch', { name: 'Bailey Birch', first: 'Bailey', last: 'Birch' });
+    const sourceUrl = 'https://county.example.gov/returns';
+    const merged = mergeRosterHolders({
+      people: seed.people,
+      officeholders: seed.officeholders.map((h) =>
+        h.office_key === three ? { ...h, until: '2026-10-01' } : h,
+      ),
+      seats: new Map(),
+      holdings: [
+        holding(one, 'Avery Quill', { seatLabel: 'District 1' }),
+        extra(one), // Over capacity, but the original holder stays.
+        extra(two),
+        extra(three), // Past holder does not count against capacity.
+        holding(two, 'Avery Quill'), // Reject both new holders for office two.
+      ],
+      derived: [one, two, three].flatMap((officeKey) => [
+        { officeKey, sourceUrl, nameKey: nameKey('Bailey', 'Birch') ?? '' },
+        { officeKey, sourceUrl, nameKey: nameKey('Avery', 'Quill') ?? '' },
+      ]),
+    });
+    expect(merged.counts).toMatchObject({
+      roster_new: 4,
+      roster_confirmed: 1,
+      roster_over_seats: 3,
+      derived_confirmed: 2,
+      roster_high: 2,
+    });
+    expect(
+      merged.officeholders.filter((row) => row.until === null).map((row) => row.office_key),
+    ).toEqual([one, three]);
+    expect(merged.officeholders.find((h) => h.office_key === one)).toMatchObject({
+      seat_label: 'District 1',
+      field_meta: { person: { second_source_url: sourceUrl } },
+    });
+    expect(
+      merged.officeholders.find((h) => h.until)?.field_meta['person']?.second_source_url,
+    ).toBeUndefined();
+    expect(merged.attempts.filter((a) => a.rejected)).toHaveLength(3);
+  });
 
   it('a vacancy and a current replacement both supersede carried directory evidence', () => {
     const merged = mergeRosterHolders({
