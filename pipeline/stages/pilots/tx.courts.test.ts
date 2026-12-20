@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { txRules } from '@citizenrun/rules/states/tx';
 import { txBaseRules } from '@citizenrun/rules/states/tx/base';
 import { TX_COURT_PARTISAN, txCourtsPart } from '@citizenrun/rules/states/tx/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -18,7 +19,10 @@ import { StatutePayRowSchema } from '../../pay/schema.ts';
 import { statewideOffices } from '../expand/statewide.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { parseYaml } from '../../lib/yaml.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -499,5 +503,187 @@ describe('Texas courts family', () => {
           .source_key,
       ).map((t) => [t.track, t.opens_on, t.closes_on, t.fee_cents, t.signatures]),
     ).toEqual([['party_primary', '2027-11-13', '2027-12-13', 250_000, 250]]);
+  });
+});
+
+// The statute pass on the merged template (data/templates/tx) with the registered module, over the
+// same saved units. The pass adds to the appellate entries the courts family added beside
+// milestone 2's (D-941); the milestone 2 trial courts keep every value. Every expected value is
+// written by hand from the fragment, Gov't Code §§ 22.201 and 601.003(a), Code Crim. Proc. arts.
+// 4.03 and 44.04(h), and the saved units. Texas holds no retention election: every judge of these
+// courts is elected at a partisan general election for a full term (Tex. Const. art. 5, §§ 2(c),
+// 4(a), 6(b), 7(c), 30), so the rules module is unchanged and no rules case is written.
+describe('Texas statute pass, court', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'tx');
+  const CODE = (page: string) => `https://tcss.legis.texas.gov/resources/${page}.htm`;
+  const BAIL_CCA =
+    'If the defendant requests bail after a petition for discretionary review has been filed, the Court of Criminal Appeals shall determine the amount of bail.';
+  const BAIL_COA =
+    'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.';
+  let statute: PilotRun;
+  let merged: StateTemplate;
+
+  beforeAll(async () => {
+    merged = StateTemplateSchema.parse(parseYaml(await readTemplateFile(FOLDER), 'tx'));
+    statute = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: txRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The entries come from the folder as read; the run's own template is narrowed to the units. */
+  const entriesOf = (type: string) => merged.statewide.filter((e) => e.office_type === type);
+
+  function stateOffice(title: string) {
+    return only(officesOf(statute, STATE).filter((o) => o.title === title));
+  }
+
+  function powerRows(title: string) {
+    const slug = stateOffice(title).slug;
+    return statute.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Code Crim. Proc. art. 44.04(h): the Court of Criminal Appeals sets bail once a petition for
+    // discretionary review is filed, a court of appeals before it; relevance 2, beside the trial
+    // court that sets bail and sentence (art. 44.04(c), (d)).
+    expect(powerRows('Presiding Judge, Court of Criminal Appeals')).toEqual([
+      ['bail-and-sentencing', 2, CODE('CR/htm/CR.44'), BAIL_CCA],
+    ]);
+    expect(powerRows('Judge, Court of Criminal Appeals, Place 9')).toEqual([
+      ['bail-and-sentencing', 2, CODE('CR/htm/CR.44'), BAIL_CCA],
+    ]);
+    for (const title of [
+      'Chief Justice, Third Court of Appeals',
+      'Justice, Third Court of Appeals, Place 4',
+      'Justice, Eighth Court of Appeals, Place 2',
+    ]) {
+      expect(powerRows(title), title).toEqual([
+        ['bail-and-sentencing', 2, CODE('CR/htm/CR.44'), BAIL_COA],
+      ]);
+    }
+    // Each row is the entry's own, word for word.
+    for (const entry of entriesOf('state-appellate-judge').filter((e) => e.powers.length > 0)) {
+      expect(
+        entry.powers.map((p) => [p.power, p.relevance, p.source_url, p.quote, p.citation]),
+        entry.key,
+      ).toEqual([
+        [
+          'bail-and-sentencing',
+          2,
+          CODE('CR/htm/CR.44'),
+          entry.key.startsWith('court-of-criminal-appeals-') ? BAIL_CCA : BAIL_COA,
+          'Tex. Code Crim. Proc. art. 44.04(h)',
+        ],
+      ]);
+    }
+    // The Supreme Court has no criminal jurisdiction (Const. art. 5, § 3(a)) and the Fifteenth
+    // Court of Appeals none either (Code Crim. Proc. art. 4.03); no id names what they decide, and
+    // the type has no default, so their offices have no rows: 9 + 80 = 89 entries with powers.
+    const withPowers = entriesOf('state-appellate-judge').filter((e) => e.powers.length > 0);
+    expect(withPowers).toHaveLength(89);
+    for (const entry of entriesOf('state-appellate-judge')) {
+      const none =
+        entry.key.startsWith('supreme-court-') || entry.key.startsWith('court-of-appeals-15-');
+      expect(entry.powers.length === 0, entry.key).toBe(none);
+    }
+    expect(powerRows('Chief Justice, Supreme Court')).toEqual([]);
+    expect(powerRows('Justice, Fifteenth Court of Appeals, Place 2')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The milestone 2 trial courts keep an empty list, so their offices take the type's defaults
+    // with no quote (data/relevance-defaults.yaml: bail-and-sentencing 3, housing-court 2).
+    expect(entriesOf('trial-judge').every((e) => e.powers.length === 0)).toBe(true);
+    expect(
+      powerRows('District Judge, 143rd Judicial District').map((r) => [r[0], r[1], r[3]]),
+    ).toEqual([
+      ['bail-and-sentencing', 3, null],
+      ['housing-court', 2, null],
+    ]);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Loving (48301) with Reeves and Ward is the 143rd Judicial District; Hays (48209) with Comal
+    // the 274th (Gov't Code ch. 24). Each district court has one judge for four years.
+    const sets = new Map(merged.county_sets.map((s) => [s.id, s]));
+    expect(sets.get('judicial-district-143')?.counties).toEqual(['48301', '48389', '48475']);
+    expect(sets.get('judicial-district-274')?.counties).toEqual(['48091', '48209']);
+    const onUnion = (id: string) =>
+      officesOf(statute, STATE)
+        .filter((o) => o.district_key === `county_union:TX:${id}`)
+        .map((o) => [o.title, o.office_type_id, o.seats, o.term_years]);
+    expect(onUnion('judicial-district-143')).toEqual([
+      ['District Judge, 143rd Judicial District', 'trial-judge', 1, 4],
+    ]);
+    expect(onUnion('judicial-district-274')).toEqual([
+      ['District Judge, 274th Judicial District', 'trial-judge', 1, 4],
+    ]);
+    // The Third Court of Appeals sits on its 24 counties (§ 22.201(d)), Hays and Travis among them.
+    expect(sets.get('court-of-appeals-district-3')?.counties).toHaveLength(24);
+    expect(onUnion('court-of-appeals-district-3').map((o) => [o[1], o[2], o[3]])).toEqual(
+      Array.from({ length: 6 }, () => ['state-appellate-judge', 1, 6]),
+    );
+  });
+
+  it('courts of one county are county offices', () => {
+    // A court of one county stands on that county's own union (D-1009): Travis's nine courts at
+    // law and two probate courts (Gov't Code ch. 25); the justice of the peace placeholder is on
+    // the county unit's own district.
+    expect(merged.county_sets.find((s) => s.id === 'travis-county')?.counties).toEqual(['48453']);
+    expect(
+      officesOf(statute, STATE)
+        .filter((o) => o.title.startsWith('Travis County '))
+        .map((o) => [o.title, o.office_type_id, o.seats, o.term_years, o.district_key])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+    ).toEqual([
+      ['Travis County Court at Law Judge', 'trial-judge', 9, 4, 'county_union:TX:travis-county'],
+      ['Travis County Probate Court Judge', 'trial-judge', 2, 4, 'county_union:TX:travis-county'],
+    ]);
+    expect(
+      officesOf(statute, TRAVIS)
+        .filter((o) => o.office_type_id === 'trial-judge')
+        .map((o) => [o.title, o.placeholder, o.district_key]),
+    ).toEqual([['Travis County Justice of the Peace', true, 'tiger:county:48453']]);
+  });
+
+  it('terms start as the law says', () => {
+    // Gov't Code § 601.003(a): January 1 of the year after the general election, for every
+    // appellate place (subsection (c) excludes only the governor, lieutenant governor and
+    // legislators).
+    const appellate = entriesOf('state-appellate-judge');
+    expect(appellate).toHaveLength(101);
+    for (const entry of appellate) {
+      expect(entry.term_start?.value, entry.key).toEqual({
+        month: 1,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 1,
+      });
+      expect([entry.term_start?.source_url, entry.term_start?.citation], entry.key).toEqual([
+        CODE('GV/htm/GV.601'),
+        "Tex. Gov't Code § 601.003(a)",
+      ]);
+      expect(entry.term_start?.quote).toBe(
+        'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.',
+      );
+    }
+    const rule = only(appellate.filter((e) => e.key === 'supreme-court-chief-justice')).term_start;
+    // The Chief Justice elected on 3 November 2026 takes office on 1 January 2027.
+    expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-01');
+    // The milestone 2 trial courts keep no rule (their values are not this pass's).
+    expect(entriesOf('trial-judge').every((e) => e.term_start === null)).toBe(true);
+  });
+
+  it('no court has a retention election', () => {
+    for (const entry of [...entriesOf('state-appellate-judge'), ...entriesOf('trial-judge')]) {
+      expect(entry.retention, entry.key).toBeNull();
+    }
+    expect(statute.expand.elections.filter((e) => e.kind === 'retention')).toEqual([]);
   });
 });
