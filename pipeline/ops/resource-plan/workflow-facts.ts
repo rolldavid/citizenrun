@@ -46,20 +46,23 @@ export const PLAN_OUTPUT_COMMANDS: Readonly<Record<string, readonly string[]>> =
 };
 
 /**
- * Crons that a job's condition does not show: the results plan turns the money job on at the
- * Monday 11 UTC run only (D-324), though the hourly cron starts every run.
+ * Crons that a job's condition does not show: the results plan turns the money job on at 11 UTC
+ * every day and at 2, 5, 8, 14, 17, 20 and 23 UTC for `money --due` (D-945), though the hourly
+ * cron starts every run.
  */
 export const EFFECTIVE_CRONS: Readonly<Record<string, readonly string[]>> = {
-  'pipeline-results.yml#money': ['37 11 * * 1'],
+  'pipeline-results.yml#money': ['37 11 * * *', '37 2,5,8,14,17,20,23 * * *'],
 };
 
 /**
  * Crons on which a job holds one resource, where they are fewer than the job's own: the local
- * plan withholds the Corpus Law key from the Sunday schedule, the day of the weekly collect run.
+ * plan withholds the Corpus Law key from the Sunday schedule, the day of the weekly collect run,
+ * and the money job reads the FEC files at the Monday 11 UTC run only (D-324: FEC weekly).
  */
 export const RESOURCE_CRONS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> =
   {
     'pipeline-local.yml#local-bodies': { 'corpus-law-ledger': ['17 3 * * 1-6'] },
+    'pipeline-results.yml#money': { 'fec-api-key': ['37 11 * * 1'] },
   };
 
 export type QueueMode = 'single' | 'max';

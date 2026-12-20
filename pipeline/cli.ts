@@ -122,7 +122,7 @@ import { nycLegistarTransport } from './lib/fetch/nyc-legistar.ts';
 import { nodeTransport } from './lib/fetch/transport.ts';
 import { userAgent } from './lib/fetch/user-agent.ts';
 import { HOME_COPY_SOURCE, HomeCopyError, assertRemoteTarget, homeCopy } from './lib/home-copy.ts';
-import { notePolls, readSources, runFreshness } from './lib/freshness.ts';
+import { notePolls, readSources, recordedOnlySources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
 import { runCollectLocal } from './collect/local.ts';
 import type { CollectLocalOptions } from './collect/local.ts';
@@ -1764,7 +1764,8 @@ const freshnessCommand: Command = {
       return 2;
     }
     const known = new Set((await readSources()).map((entry) => entry.id));
-    const unknown = (sources ?? []).filter((id) => !known.has(id));
+    const recordedOnly = await recordedOnlySources();
+    const unknown = (sources ?? []).filter((id) => !known.has(id) && !recordedOnly.has(id));
     if (unknown.length > 0) {
       console.error(`freshness: not a read source of data/sources.yaml: ${unknown.join(', ')}`);
       return 2;
