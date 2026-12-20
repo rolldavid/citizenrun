@@ -16,7 +16,7 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { labelFingerprint } from './audit-promote.ts';
 import { auditRunPrefix, batchFile } from './audit-worksheets.ts';
 import { auditState } from './bodies.ts';
-import { RecordsScopeError, runRecordsBuild } from './build.ts';
+import { RecordsScopeError, runRecordsBatch, runRecordsBuild } from './build.ts';
 import type { RecordsBuildInputs } from './build-inputs.ts';
 import {
   buildContext,
@@ -318,9 +318,20 @@ export function recordsBuildCases(make: MakeBucket): void {
     const { bucket, inputs } = await home();
     await runRecordsBuild(buildContext(bucket, { runId: 'fixture-good' }), 'US', { inputs });
     const good = await readStageMeta(bucket, RECORDS_STAGE, 'US');
-    const result = await runRecordsBuild(buildContext(bucket, { runId: 'fixture-bad' }), 'US', {
-      inputs: { ...inputs, audits: new Map([['us-house', auditFile('zz-stated-mismatch.yaml')]]) },
-    });
+    const attempts = await runRecordsBatch(
+      buildContext(bucket, { runId: 'fixture-bad' }),
+      ['US', 'WA'],
+      {
+        inputs: {
+          ...inputs,
+          audits: new Map([['us-house', auditFile('zz-stated-mismatch.yaml')]]),
+        },
+      },
+    );
+    expect(attempts).toHaveLength(1);
+    expect(await readStageMeta(bucket, RECORDS_STAGE, 'WA')).toBeNull();
+    const result = attempts[0];
+    if (!result) throw new Error('missing failure receipt');
     expect(result.checks.find((check) => check.name === 'audit_file:us-house')?.passed).toBe(false);
     const after = await readStageMeta(bucket, RECORDS_STAGE, 'US');
     expect(after?.run_id).toBe('fixture-good');

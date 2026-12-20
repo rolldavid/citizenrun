@@ -269,8 +269,10 @@ jobs:
           pattern='^[A-Z]{2}$'
           list="$(jq -er '.[]' <<< "$STATES")"
           if [ -z "$list" ]; then echo "missing states"; exit 1; fi
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+            scopes+=("$ST")
           done
           # The governors' actions of the states with no records body, from the same dump, in one run.
           rest=()
@@ -280,9 +282,9 @@ jobs:
           if [ -z "$SCOPE" ] && [ "${#rest[@]}" -gt 0 ]; then
             pnpm run pipeline records-executive --scope "$(IFS=,; echo "${rest[*]}")"
           fi
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
       - id: published
@@ -580,12 +582,14 @@ jobs:
         run: |
           pattern='^(US|[A-Z]{2})$'
           list="$(jq -r '.[]' <<< "$BUILD")"
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a scope code"; exit 1; fi
+            scopes+=("$ST")
           done
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - if: ${{ !cancelled() && steps.checks.outputs.changed == 'true' }}
         run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
@@ -649,12 +653,14 @@ jobs:
         run: |
           pattern='^[A-Z]{2}$'
           list="$(jq -r '.[]' <<< "$STATES")"
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+            scopes+=("$ST")
           done
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
       - id: published
@@ -721,12 +727,14 @@ jobs:
           pattern='^[A-Z]{2}$'
           list="$(jq -r '.[]' <<< "$STATES")"
           if [ -n "$MINUTES_STATES" ]; then list="$(printf '%s\n%s\n' "$list" "$(jq -r '.[]' <<< "$MINUTES_STATES")" | sort -u)"; fi
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+            scopes+=("$ST")
           done
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
       - id: published
@@ -883,7 +891,8 @@ jobs:
               # One run per scope; no scope is US.
               if [ "${#scopes[@]}" -eq 0 ]; then scopes=(US); fi ;;
             'records-build')
-              if [ "${#scopes[@]}" -eq 0 ]; then echo "records-build needs a scope"; exit 1; fi ;;
+              if [ "${#scopes[@]}" -eq 0 ]; then echo "records-build needs a scope"; exit 1; fi
+              args=(records-build --scope "$SCOPE") ;;
             'records-bundle')
               if [ -n "$SCOPE" ]; then echo "records-bundle takes no scope"; exit 1; fi
               args=(records-bundle) ;;
@@ -895,9 +904,7 @@ jobs:
           esac
           if [ "${#args[@]}" -eq 0 ]; then
             for code in "${scopes[@]}"; do
-              if [ "$COMMAND" = 'records-build' ]; then
-                args=(records-build --scope "$code")
-              elif [ "$code" = 'US' ]; then
+              if [ "$code" = 'US' ]; then
                 args=(own-words)
               else
                 args=(own-words --state "$code")

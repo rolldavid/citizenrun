@@ -70,11 +70,13 @@ export const OfficeholderFactsRowSchema = z.looseObject({
   office_key: z.string().min(1),
   since: IsoDateSchema.nullable().optional(),
   until: IsoDateSchema.nullable(),
+  term_end: IsoDateSchema.nullable().optional(),
 });
 export const OfficeFactsRowSchema = z.looseObject({
   source_key: z.string().min(1),
   office_type_id: z.string().min(1),
   jurisdiction_key: z.string().min(1),
+  term_years: z.number().positive().nullable().optional(),
 });
 
 export type PersonFactsRow = z.infer<typeof PersonFactsRowSchema>;
@@ -99,6 +101,19 @@ export function buildPeopleFacts(input: {
   const offices = new Map<string, OfficeFactsRow>();
   for (const row of input.offices) {
     if (!offices.has(row.source_key)) offices.set(row.source_key, row);
+  }
+  // Resolve each pair once. A current row wins, then the latest end. Ties keep input order.
+  const service = new Map<string, Map<string, OfficeholderFactsRow>>();
+  for (const row of input.officeholders) {
+    const terms = service.get(row.person_key) ?? new Map<string, OfficeholderFactsRow>();
+    const previous = terms.get(row.office_key);
+    if (
+      !previous ||
+      (previous.until !== null && (row.until === null || row.until > previous.until))
+    ) {
+      terms.set(row.office_key, row);
+    }
+    service.set(row.person_key, terms);
   }
   // Current holders in person-key then office-key byte order, so a person holding two offices of
   // one body's types always gives the same office.
@@ -126,14 +141,7 @@ export function buildPeopleFacts(input: {
       return out;
     },
     currentSince(personKey, officeKey) {
-      // The current row of the pair when there is one, else its latest ended row.
-      const rows = input.officeholders.filter(
-        (row) => row.person_key === personKey && row.office_key === officeKey,
-      );
-      const row =
-        rows.find((entry) => entry.until === null) ??
-        [...rows].sort((a, b) => byteOrder(b.until ?? '', a.until ?? ''))[0];
-      return row?.since ?? null;
+      return service.get(personKey)?.get(officeKey)?.since ?? null;
     },
   };
 }
@@ -141,7 +149,7 @@ export function buildPeopleFacts(input: {
 /** A manifest path resolved against its bundle folder; it never leaves `bundles/`. */
 function bundleKey(version: string, path: string): string {
   const key = posix.normalize(posix.join(`bundles/${version}`, path));
-  if (!key.startsWith('bundles/') || key.split('/').includes('..')) {
+  if (!key.startsWith(`bundles/${version}/`) || key.split('/').includes('..')) {
     throw new FullBundleInvalidError('a manifest path leaves bundles/');
   }
   return key;
@@ -155,8 +163,15 @@ async function readRows<T>(
   schema: z.ZodType<T>,
 ): Promise<T[]> {
   const rows: T[] = [];
-  for (const entry of manifest.files.filter((file) => file.name === name)) {
-    const bytes = await ctx.bucket.getBytes(bundleKey(manifest.version, entry.path));
+  const parts = manifest.files.filter((file) => file.name === name);
+  if (parts.length === 0) throw new FullBundleInvalidError(`the ${name} entry is absent`);
+  const seen = new Set<string>();
+  for (const entry of parts) {
+    const key = bundleKey(manifest.version, entry.path);
+    if (seen.has(key)) throw new FullBundleInvalidError(`the ${name} file is repeated`);
+    seen.add(key);
+    const before = rows.length;
+    const bytes = await ctx.bucket.getBytes(key);
     if (bytes === null) throw new FullBundleInvalidError(`the ${name} file is absent`);
     if (
       bytes.byteLength !== entry.bytes ||
@@ -167,6 +182,8 @@ async function readRows<T>(
     for await (const row of readNdjsonGz(Readable.from([Buffer.from(bytes)]), schema)) {
       rows.push(row);
     }
+    if (rows.length - before !== entry.rows)
+      throw new FullBundleInvalidError(`the ${name} count differs from its manifest entry`);
   }
   return rows;
 }
@@ -175,15 +192,26 @@ async function readRows<T>(
  * The people facts of the full bundle `bundles/index/full.json` names. FullBundleMissingError when
  * the pointer is absent; FullBundleInvalidError when its manifest or a file cannot be read.
  */
-export async function readPeopleFacts(ctx: RunContext): Promise<PeopleFacts> {
+export async function readPeopleRows(ctx: RunContext) {
   const pointer = await ctx.bucket.readIndexFile(bucketKeys.pointer('full'), BundlePointerSchema);
   if (pointer === null) throw new FullBundleMissingError();
   const manifest = await ctx.bucket.getJson(pointer.manifest, BundleManifestSchema);
   if (manifest === null) throw new FullBundleInvalidError('the manifest is absent');
-  return buildPeopleFacts({
+  if (pointer.kind !== 'full' || manifest.kind !== 'full' || manifest.version !== pointer.version)
+    throw new FullBundleInvalidError('the manifest differs from the full pointer');
+  return {
     fullVersion: manifest.version,
-    people: await readRows(ctx, manifest, 'people', PersonFactsRowSchema),
-    officeholders: await readRows(ctx, manifest, 'officeholders', OfficeholderFactsRowSchema),
-    offices: await readRows(ctx, manifest, 'offices', OfficeFactsRowSchema),
-  });
+    people: await readRows(ctx, manifest, 'people', z.object(PersonFactsRowSchema.shape)),
+    officeholders: await readRows(
+      ctx,
+      manifest,
+      'officeholders',
+      z.object(OfficeholderFactsRowSchema.shape),
+    ),
+    offices: await readRows(ctx, manifest, 'offices', z.object(OfficeFactsRowSchema.shape)),
+  };
+}
+
+export async function readPeopleFacts(ctx: RunContext): Promise<PeopleFacts> {
+  return buildPeopleFacts(await readPeopleRows(ctx));
 }

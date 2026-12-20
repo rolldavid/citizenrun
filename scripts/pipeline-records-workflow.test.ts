@@ -763,7 +763,7 @@ describe('pipeline-records workflow', () => {
       'pnpm run pipeline records-executive --scope "$(IFS=,; echo "${rest[*]}")"',
     );
     expect(states.indexOf('records-executive')).toBeLessThan(
-      states.indexOf('pnpm run pipeline records-build --scope "$ST"'),
+      states.indexOf('pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"'),
     );
     const listed = String(asMap(buildStep.env, 'env').EXECUTIVE_STATES).split(' ');
     expect(listed).toHaveLength(51);
@@ -839,13 +839,13 @@ describe('pipeline-records workflow', () => {
     expect(checkout(local)).toBe(checkout(job(RECORDS, 'congress')));
   });
 
-  it('the local job runs records-local --state all --with-discovery once, then records-local --plan, then records-build per planned state, then records-bundle', () => {
+  it('the local job runs records-local --state all --with-discovery once, then records-local --plan, then records-build for the planned scopes, then records-bundle', () => {
     const list = steps(job(RECORDS, 'local'));
     const at = (needle: string): number => list.findIndex((step) => runOf(step).includes(needle));
     const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
     const ingest = at('records-local --state all');
     const plan = list.findIndex((step) => step.id === 'plan');
-    const build = at('records-build --scope "$ST"');
+    const build = at('records-build --scope "$(IFS=,; echo "${scopes[*]}")"');
     const bundle = at('records-bundle');
     expect(download).toBeGreaterThan(-1);
     expect(list[download]?.['continue-on-error']).toBe(true);
@@ -1070,7 +1070,7 @@ describe('pipeline-records workflow', () => {
     const discover = at('records-minutes --discover');
     const check = list.findIndex((step) => step.id === 'minutes');
     const plan = list.findIndex((step) => step.id === 'plan');
-    const build = at('records-build --scope "$ST"');
+    const build = at('records-build --scope "$(IFS=,; echo "${scopes[*]}")"');
     const bundle = at('records-bundle');
     expect(runOf(list[discover] ?? {})).toBe(
       'pnpm run pipeline records-minutes --discover --state all --max-units 400',
