@@ -4,13 +4,16 @@ import type { BOffice, BOfficeholder } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { fixtureContext } from '../extract/queue.fixtures.ts';
 import { FactSchema } from '../lib/facts.ts';
+import type { FinanceCalendarRow } from '../lib/data-files.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
-import type { StageModule } from '../lib/runner.ts';
+import type { RunContext, StageModule } from '../lib/runner.ts';
+import type { RegisteredFinanceAdapter } from '../sources/finance-adapters.ts';
+import type { FinanceBalance } from '../sources/finance.ts';
 import { WeballFormatError, fecIdsToBioguide, parseWeballText } from '../sources/fec.ts';
 import type { WeballRow } from '../sources/fec.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
-import { cashFacts, makeS07Money } from './s07-money.ts';
+import { cashFacts, dueFinanceStates, makeS07Money } from './s07-money.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
 const CHECKED_AT = '2026-11-16T12:00:00.000Z';
@@ -437,5 +440,204 @@ describe('s07-money', () => {
     const result = await runStage(stage, ctx, ['NC'], { dryRun: false });
     expect(result.exitCode).not.toBe(0);
     expect(await readStageMeta(bucket, 's07-money', 'NC')).toBeNull();
+  });
+});
+
+/** The items, one at a time, as an adapter yields them. */
+async function* listed<T>(items: readonly T[]): AsyncIterable<T> {
+  for (const item of items) {
+    yield await Promise.resolve(item);
+  }
+}
+
+/** A made-up finance entry of `state` with a stored edition and the given balances. */
+function financeEntry(
+  state: 'WA' | 'CA',
+  balances: readonly FinanceBalance[] = [],
+): RegisteredFinanceAdapter {
+  const id = `zz-${state.toLowerCase()}-fixture`;
+  return {
+    adapter: { id, state, balances: () => listed(balances), registrations: () => listed([]) },
+    resolveOffice: () => null,
+    ensureEdition: () =>
+      Promise.resolve({
+        edition: '2026-11-19',
+        objectKey: `datasets/${id}/2026-11-19/file.json`,
+        sourceUrl: `https://${state.toLowerCase()}-finance.example.test/data.json`,
+      }),
+  };
+}
+
+/** One calendar page of `state` with the given due dates. */
+function calendar(state: 'WA' | 'CA', dueDates: string[]): FinanceCalendarRow {
+  return {
+    state,
+    source_id: `zz-${state.toLowerCase()}-fixture`,
+    due_dates: dueDates,
+    source_url: `https://${state.toLowerCase()}-finance.example.test/calendar`,
+    quote: 'Fixture reporting calendar',
+    retrieved_on: '2026-11-01',
+  };
+}
+
+/** A loadWeball that counts its calls and answers the saved excerpt. */
+function countingWeball(rows: readonly WeballRow[]): {
+  load: () => Promise<{ rows: readonly WeballRow[]; datasets: Record<string, never> }>;
+  calls: () => number;
+} {
+  let calls = 0;
+  return {
+    load: () => {
+      calls += 1;
+      return Promise.resolve({ rows, datasets: {} });
+    },
+    calls: () => calls,
+  };
+}
+
+describe('dueFinanceStates', () => {
+  it('a due date holds the state from that day through the second day after', () => {
+    const adapters = [financeEntry('WA'), financeEntry('CA')];
+    const due = (today: string, dates: string[]) => [
+      ...dueFinanceStates({ today, calendars: [calendar('WA', dates)], adapters }),
+    ];
+    expect(due('2026-11-20', ['2026-11-20'])).toEqual(['WA']);
+    expect(due('2026-11-20', ['2026-11-18'])).toEqual(['WA']);
+    expect(due('2026-11-20', ['2026-11-17'])).toEqual([]);
+    expect(due('2026-11-20', ['2026-11-21'])).toEqual([]);
+    // Across a month and a year end.
+    expect(due('2027-01-01', ['2026-12-30'])).toEqual(['WA']);
+    expect(due('2026-03-02', ['2026-02-28'])).toEqual(['WA']);
+    // A calendar of a state with no registered adapter runs nothing.
+    expect([
+      ...dueFinanceStates({
+        today: '2026-11-20',
+        calendars: [calendar('WA', ['2026-11-20'])],
+        adapters: [financeEntry('CA')],
+      }),
+    ]).toEqual([]);
+  });
+});
+
+describe('s07-money --due and the weekly FEC step', () => {
+  async function seed(ctx: RunContext, states: readonly string[]): Promise<void> {
+    for (const state of states) {
+      await runStage(knownStage(state, [holder('D000230')]), ctx, [state], { dryRun: false });
+    }
+  }
+
+  it('--due takes only states in a deadline window', async () => {
+    const bucket = createMemoryBucket();
+    // 2026-11-20, a Friday: today minus one is a Washington due date.
+    const ctx = fixtureContext(bucket, { runId: 'money-due' });
+    expect(ctx.today).toBe('2026-11-20');
+    await seed(ctx, ['CA', 'NC', 'WA']);
+    const weball = countingWeball([]);
+    const stage = makeS07Money({
+      loadWeball: weball.load,
+      loadLegislators: () => Promise.reject(new Error('no FEC step in a deadline-window run')),
+      financeAdapters: [financeEntry('CA'), financeEntry('WA')],
+      financeCalendars: () =>
+        Promise.resolve([
+          calendar('CA', ['2026-11-10', '2026-11-25']),
+          calendar('WA', ['2026-11-19']),
+        ]),
+      due: true,
+    });
+    expect(await stage.states(ctx)).toEqual(['WA']);
+    const all = await runStage(stage, ctx, 'all', { dryRun: false });
+    expect(all.exitCode).toBe(0);
+    expect(all.summaries.map((summary) => [summary.state, summary.status])).toEqual([
+      ['WA', 'done'],
+    ]);
+    // Named states outside a window keep their last output.
+    const named = await runStage(stage, ctx, ['CA', 'NC', 'WA'], { dryRun: false });
+    expect(named.summaries.map((summary) => [summary.state, summary.status])).toEqual([
+      ['CA', 'skipped'],
+      ['NC', 'skipped'],
+      ['WA', 'done'],
+    ]);
+    expect(weball.calls()).toBe(0);
+    expect(await readStageMeta(bucket, 's07-money', 'CA')).toBeNull();
+    const meta = await readStageMeta(bucket, 's07-money', 'WA');
+    expect(meta?.checks.map((check) => check.name)).toEqual([
+      'finance_edition:WA',
+      'finance_balances:WA',
+    ]);
+    expect(JSON.parse(meta?.checks[1]?.detail ?? '{}')).toEqual({
+      matched: 0,
+      matchedLocal: 0,
+      unmatchedOffice: 0,
+      unmatchedName: 0,
+      ambiguous: 0,
+      conflicts: 0,
+    });
+  });
+
+  it('the FEC files are read on Mondays and carried on other days', async () => {
+    const bucket = createMemoryBucket();
+    const monday = fixtureContext(bucket, {
+      runId: 'money-monday',
+      now: new Date('2026-11-16T11:37:00.000Z'),
+    });
+    await seed(monday, ['WA']);
+    const rows = parseWeballText(await sample('weball26-excerpt.txt'), 2026).map((entry) => ({
+      ...entry,
+      officeState: 'WA',
+    }));
+    const legislators = await sample('legislators-fec-excerpt.csv');
+    const weball = countingWeball(rows);
+    const datasets = {
+      'fec-weball:2026': {
+        edition: '2026-11-16',
+        downloaded_on: '2026-11-16',
+        source_url: 'https://www.fec.gov/files/bulk-downloads/2026/weball26.zip',
+      },
+    };
+    const make = (due: boolean) =>
+      makeS07Money({
+        loadWeball: async () => ({ ...(await weball.load()), datasets: { ...datasets } }),
+        loadLegislators: () => Promise.resolve({ key: 'fixture', text: legislators }),
+        financeAdapters: [financeEntry('WA')],
+        financeCalendars: () => Promise.resolve([calendar('WA', ['2026-11-19'])]),
+        due,
+      });
+    expect((await runStage(make(false), monday, ['WA'], { dryRun: false })).exitCode).toBe(0);
+    expect(weball.calls()).toBe(1);
+    const first = await readStageMeta(bucket, 's07-money', 'WA');
+    const fecFacts = [];
+    for await (const fact of readStageRows(bucket, 's07-money', 'WA', 'facts', FactSchema)) {
+      fecFacts.push(fact);
+    }
+    expect(fecFacts).toHaveLength(3);
+
+    // Friday's daily run and a deadline-window run read no FEC file and keep Monday's FEC part.
+    for (const [due, runId] of [
+      [false, 'money-friday'],
+      [true, 'money-friday-due'],
+    ] as const) {
+      const friday = fixtureContext(bucket, { runId });
+      expect((await runStage(make(due), friday, ['WA'], { dryRun: false })).exitCode).toBe(0);
+      expect(weball.calls(), runId).toBe(1);
+      const meta = await readStageMeta(bucket, 's07-money', 'WA');
+      expect(meta?.run_id).toBe(runId);
+      expect(meta?.checks[0]).toEqual(first?.checks[0]);
+      expect(meta?.datasets['fec-weball:2026']).toEqual(datasets['fec-weball:2026']);
+      expect(meta?.files.map((file) => [file.name, file.rows])).toEqual(
+        first?.files.map((file) => [file.name, file.rows]),
+      );
+      const kept = [];
+      for await (const fact of readStageRows(bucket, 's07-money', 'WA', 'facts', FactSchema)) {
+        kept.push(fact);
+      }
+      expect(kept).toEqual(fecFacts);
+    }
+
+    // A state with no FEC part yet reads the files on any day.
+    const fresh = createMemoryBucket();
+    const friday = fixtureContext(fresh, { runId: 'money-first' });
+    await seed(friday, ['WA']);
+    expect((await runStage(make(false), friday, ['WA'], { dryRun: false })).exitCode).toBe(0);
+    expect(weball.calls()).toBe(2);
   });
 });

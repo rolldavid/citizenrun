@@ -1,0 +1,12 @@
+{
+  "url": "https://data.wa.gov/resource/7qr9-q2c9.json?%24select=report_number%2Camends_report%2Camended_by_report%2Corigin%2Ccommittee_id%2Cfiler_id%2Celection_year%2Ctype%2Cfiler_name%2Coffice%2Clegislative_district%2Cposition%2Cjurisdiction%2Cjurisdiction_county%2Cjurisdiction_type%2Creceipt_date%2Creport_from%2Creport_through%2Curl%2Cmetadata&%24where=origin%3D%27C4%27+AND+%28filer_id+in+%28%27COUTT++528%27%2C%27MACED++592%27%2C%27GRIFDA+524%27%2C%27MEJIC--507%27%2C%27FERGR+*115%27%2C%27HUBEM--496%27%2C%27BROWL++204%27%2C%27CHO+S++034%27%29+OR+report_number%3D%27110374002%27%29+AND+report_through+%3E%3D+%272024-11-01%27&%24order=report_number&%24limit=500",
+  "fetchedAt": "2026-12-20T18:16:25.270Z",
+  "sha256": "1079276feda10f1b66050381bace66748da0c28df4f905996cb096f9b9c30fbb",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "4b7bd2a10d8add4e8c859b9ebde7c273f2063f417d74661af293acd0f9232eed",
+  "transformations": [
+    "The original is the reply to the url: 168 C4 rows of eight candidate filers and one political committee, in report_number order.",
+    "Kept 21 rows of nine filers chosen for the cases, in the reply order; written one row per line.",
+    "No column the request selects holds an address, phone, email or treasurer, so no cell was overwritten."
+  ]
+}

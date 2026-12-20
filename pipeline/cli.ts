@@ -130,7 +130,7 @@ import { nycLegistarTransport } from './lib/fetch/nyc-legistar.ts';
 import { nodeTransport } from './lib/fetch/transport.ts';
 import { userAgent } from './lib/fetch/user-agent.ts';
 import { HOME_COPY_SOURCE, HomeCopyError, assertRemoteTarget, homeCopy } from './lib/home-copy.ts';
-import { notePolls, readSources, runFreshness } from './lib/freshness.ts';
+import { notePolls, readSources, recordedOnlySources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
 import { runCollectLocal } from './collect/local.ts';
 import type { CollectLocalOptions } from './collect/local.ts';
@@ -283,7 +283,7 @@ import { runMoneyNoticeList } from './money/notice-list.ts';
 import { BodyKeySchema } from '@citizenrun/shared/kinds';
 import { labelQueueKey, recordsLabelSource } from './records/label-queue.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
-import { s07Money } from './stages/s07-money.ts';
+import { s07Money, s07MoneyDue } from './stages/s07-money.ts';
 import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
 import { makeS07Results, runResults, s07Results } from './stages/s07-results.ts';
 import {
@@ -454,6 +454,8 @@ export type CliDeps = {
   ) => Promise<WardsDiscoverResult>;
   /** `registration`: the stage with the command's `--fetch`; makeS07Registration unless a test gives another. */
   readonly registration?: (opts: { readonly fetch: boolean }) => StageModule;
+  /** `money --due`: the money stage of the deadline windows; s07MoneyDue unless a test gives another. */
+  readonly moneyDue?: StageModule;
   /** `records-congress`, `records-openstates`: both ingest stages over the composed records method. */
   readonly recordsStages?: (openstates: OpenstatesStageOptions) => RecordsStages;
   /** `collect-local` and its alias `fetch --hosts blocked`: runCollectLocal over the data files unless a test gives another. */
@@ -1442,6 +1444,52 @@ function crawlCommand(): Command {
   };
 }
 
+const MONEY_USAGE = 'money [--state <ST,ST|all>] [--due] [--dry-run] [--plan-out <path>]';
+
+/**
+ * `money` (stage 7, PIPE-results-money and PIPE-state-finance): the money stage over `--state`; with
+ * `--due` the stage of the report deadline windows (D-945), which runs only the finance states whose
+ * calendar holds a due date d with d <= today <= d + 2 and reads no FEC file. With `--plan-out` it
+ * writes the states it would run and runs nothing.
+ */
+function moneyCommand(module: StageModule, dueModule: StageModule): Command {
+  return {
+    name: 'money',
+    usage: MONEY_USAGE,
+    needsFetcher: (args) => !args.flags.has(PLAN_OUT),
+    async run(ctx, args) {
+      const due = args.flags.get(DUE);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== DUE) ||
+        (due !== undefined && due !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${MONEY_USAGE}`);
+        return 2;
+      }
+      const stage = due === undefined ? module : dueModule;
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        const all = await stage.states(ctx);
+        const wanted = args.states;
+        const states =
+          wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
+        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        return 0;
+      }
+      const { exitCode, summaries } = await runStage(stage, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+      });
+      if (args.dryRun) {
+        for (const summary of summaries) {
+          const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
+          console.log(`dry run ${summary.state}: ${summary.status}; ${files}`);
+        }
+      }
+      return exitCode;
+    },
+  };
+}
+
 const FORMS_USAGE =
   'forms [--state <ST,ST|all>] [--weekly | --recover-local] [--dry-run] [--plan-out <path>]';
 const WEEKLY = 'weekly';
@@ -1756,7 +1804,8 @@ const freshnessCommand: Command = {
       return 2;
     }
     const known = new Set((await readSources()).map((entry) => entry.id));
-    const unknown = (sources ?? []).filter((id) => !known.has(id));
+    const recordedOnly = await recordedOnlySources();
+    const unknown = (sources ?? []).filter((id) => !known.has(id) && !recordedOnly.has(id));
     if (unknown.length > 0) {
       console.error(`freshness: not a read source of data/sources.yaml: ${unknown.join(', ')}`);
       return 2;
@@ -5773,12 +5822,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     bodiesDiscoverCommand(),
     resultsCommand(stages.results, deps.resultsForDate),
     wardsDiscoverCommand(deps),
-    stageCommand({
-      name: 'money',
-      states: 'ST,ST|all',
-      needsFetcher: true,
-      module: stages.money,
-    }),
+    moneyCommand(stages.money, deps.moneyDue ?? s07MoneyDue),
     stageCommand({
       name: 'lean',
       states: 'ST,ST|all',
