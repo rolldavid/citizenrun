@@ -349,7 +349,7 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
     });
   }
 
-  for (const { path, entry } of chambers) {
+  for (const { path, entry } of [...offices, ...chambers]) {
     if (
       entry.next_pay !== undefined &&
       (entry.pay === null ||
@@ -360,7 +360,7 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
     ) {
       errors.push({
         path: `${path}.next_pay`,
-        message: 'the two salary schedules must have distinct, ordered periods',
+        message: 'salary schedules must cover the same office in distinct, ordered periods',
       });
     }
   }

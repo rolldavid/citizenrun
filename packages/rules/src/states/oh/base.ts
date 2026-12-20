@@ -147,10 +147,11 @@ const WARD_SIGNERS = versions(
   'municipal corporation elected by ward, the petition shall be signed by not less than twenty-five qualified electors',
   R3513_05_SPANS,
 );
+const GUIDE_2027 = 'https://www.ohiosos.gov/assets/candidate-requirement-guide-2027.pdf';
 // The guide gives the whole number for the half-minimum on this cycle's ward petition.
 const MINOR_WARD_SIGNERS_2027 = cite(
   'Ohio Secretary of State, 2027 Candidate Requirement Guide, p. 18, minor party (R.C. 3513.05)',
-  'https://www.ohiosos.gov/assets/candidate-requirement-guide-2027.pdf',
+  GUIDE_2027,
   'For Ward Representative: 13 valid signatures',
   '2027-01-01',
   '2027-12-31',
@@ -628,6 +629,15 @@ function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
     case 'oh_committee_gubernatorial':
       return committeeContests(office.schedule, year);
     case 'oh_municipal_primary':
+      // Reynoldsburg Charter §§ 3.01(c)–(d), 3.04(a) and 9.01. The four
+      // ward members and the president alternate with the citywide members.
+      if (
+        office.templateKey === 'reynoldsburg-council-ward' ||
+        office.templateKey === 'reynoldsburg-council-president'
+      )
+        return year % 4 === 3 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
+      if (office.templateKey === 'reynoldsburg-council-at-large')
+        return year % 4 === 1 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
       return even ? [] : partisanCycle(year, MUNICIPAL_GENERAL);
     case 'oh_municipal_general':
     case 'oh_township':
@@ -699,6 +709,77 @@ const STATUTORY_WARDS = new Set([
   'city-council-14-wards',
 ]);
 
+// The state guide gives the sum of both parts of R.C. 3513.10 for each office.
+// The municipal entries are statutory defaults. Do not extend them to a charter.
+function filingFee2027(page: 14 | 15 | 18 | 22): NonNullable<TrackOut['fee']> {
+  return {
+    value: { kind: 'fixed', cents: page === 18 ? 4500 : 3000 },
+    citation: cite(
+      `Ohio Secretary of State, 2027 Candidate Requirement Guide, p. ${String(page)} (R.C. 3513.10)`,
+      GUIDE_2027,
+      page === 14
+        ? 'Filing Fee $30 (R.C. 3513.10).'
+        : page === 18
+          ? 'Filing Fee $45 (R.C. 3513.10, R.C. 3513.261).'
+          : 'Filing Fee $30 (R.C. 3513.10, R.C. 3513.261).',
+      '2027-01-01',
+      '2027-12-31',
+    ),
+  };
+}
+
+const CITY_OFFICES = new Map([
+  ['city-council-at-large', 'city-council'],
+  ['city-council-president', 'city-officer'],
+  ['city-auditor', 'city-officer'],
+  ['city-treasurer', 'city-officer'],
+  ['city-director-of-law', 'city-officer'],
+  ['city-mayor', 'mayor'],
+]);
+const VILLAGE_OFFICES = new Map([
+  ['village-mayor', 'mayor'],
+  ['village-council', 'city-council'],
+  ['village-clerk', 'city-officer'],
+  ['village-treasurer', 'city-officer'],
+]);
+
+function municipalFee2027(office: OfficeRef, contest: ContestRef): TrackOut['fee'] {
+  if (
+    office.state !== STATE ||
+    office.jurisdictionKind !== 'city' ||
+    office.schedule !== 'oh_municipal_primary' ||
+    office.trackSet !== 'oh_partisan' ||
+    // A default schedule alone does not establish a partisan route under local law.
+    office.partisan !== true
+  )
+    return null;
+  const primary =
+    contest.kind === 'primary' &&
+    contest.date === '2027-05-04' &&
+    contest.party !== null &&
+    primaryParties(2027).includes(contest.party);
+  const independent =
+    contest.kind === 'general' && contest.date === '2027-11-02' && contest.party === null;
+  if (!primary && !independent) return null;
+  const { templateKey, officeTypeId } = office;
+  if (
+    CITY_OFFICES.get(templateKey) === officeTypeId ||
+    (officeTypeId === 'city-council' && STATUTORY_WARDS.has(templateKey))
+  ) {
+    return filingFee2027(18);
+  }
+  if (
+    templateKey.startsWith('larger-') &&
+    VILLAGE_OFFICES.get(templateKey.slice('larger-'.length)) === officeTypeId &&
+    office.population !== null &&
+    office.population >= 2000 &&
+    office.population < 5000
+  ) {
+    return filingFee2027(15);
+  }
+  return null;
+}
+
 /** The signers a party candidate's petition needs (R.C. 3513.05); a minor party's need half. */
 function primarySigners(
   office: OfficeRef,
@@ -716,7 +797,10 @@ function primarySigners(
       party === null
     )
       return null;
-    if (STATUTORY_WARDS.has(office.templateKey)) {
+    if (
+      STATUTORY_WARDS.has(office.templateKey) ||
+      (office.partisan === true && office.templateKey === 'reynoldsburg-council-ward')
+    ) {
       if (!minor)
         return { value: { kind: 'fixed', count: 25 }, citation: inForce(WARD_SIGNERS, primary) };
       return yearOf(primary) === 2027
@@ -726,6 +810,11 @@ function primarySigners(
     // An unknown or charter template cannot inherit the at-large minimum.
     if (
       office.templateKey !== 'city-council-at-large' &&
+      !(
+        office.partisan === true &&
+        (office.templateKey === 'hilliard-council-at-large' ||
+          office.templateKey === 'reynoldsburg-council-at-large')
+      ) &&
       office.templateKey !== 'larger-village-council'
     )
       return null;
@@ -743,6 +832,44 @@ function primarySigners(
     : { value: { kind: 'fixed', count: 50 }, citation: inForce(DECLARATION_SIGNERS, primary) };
 }
 
+const COUNTY_COMMITTEE_FEE = cite(
+  'R.C. 3513.10(C) (member of the county central committee of a political party)',
+  `${ORC}/section-3513.10`,
+  'No fee shall be required of candidates filing for the office',
+  '2025-09-30',
+);
+
+function countyCommitteeFee(office: OfficeRef, contest: ContestRef, due: IsoDate): TrackOut['fee'] {
+  if (
+    office.state !== STATE ||
+    office.jurisdictionKind !== 'party' ||
+    office.officeTypeId !== 'party-precinct-committee' ||
+    office.trackSet !== 'oh_precinct_committee' ||
+    office.partisan !== true ||
+    due < COUNTY_COMMITTEE_FEE.validFrom ||
+    contest.kind !== 'primary' ||
+    contest.party === null ||
+    !PRIMARY_PARTIES.some((party) => party === contest.party)
+  )
+    return null;
+  const ordinary =
+    office.templateKey === 'county-central-committee-member' && office.schedule === 'oh_primary';
+  const franklin =
+    office.templateKey === 'franklin-democratic-county-central-committee-member' &&
+    office.schedule === 'oh_committee_presidential' &&
+    contest.party === 'democratic' &&
+    office.countyGeoid === '39049';
+  const year = yearOf(contest.date);
+  if (
+    (!ordinary && !franklin) ||
+    year % 2 !== 0 ||
+    (franklin && !isPresidentialYear(year)) ||
+    primaryDay(year).date !== contest.date
+  )
+    return null;
+  return { value: { kind: 'none' }, citation: COUNTY_COMMITTEE_FEE };
+}
+
 /** The declaration of candidacy and petition, due at 4 p.m. on the 90th day before the primary (R.C. 3513.05). */
 function partyPrimaryTrack(
   office: OfficeRef,
@@ -758,6 +885,9 @@ function partyPrimaryTrack(
     : primarySigners(office, primary, contestRef.party);
   return {
     ...emptyTrack('party_primary', due),
+    fee: committee
+      ? countyCommitteeFee(office, contestRef, due.value)
+      : municipalFee2027(office, contestRef),
     closesTime: { value: SIXTEEN, citation },
     // The declaration and the petition are filed together (R.C. 3513.05).
     petitionDue: due,
@@ -772,19 +902,27 @@ function partyPrimaryTrack(
 }
 
 /** The statement of candidacy and petition, due at 4 p.m. the day before the primary (R.C. 3513.257). */
-function independentTrack(office: OfficeRef, election: IsoDate): TrackOut {
+function independentTrack(office: OfficeRef, contestRef: ContestRef): TrackOut {
+  const election = contestRef.date;
   const primary = primaryDay(yearOf(election)).date;
   const due = lastDay(daysBefore(primary, 1), INDEPENDENT_DEADLINE, election);
+  // R.C. 3513.257(B) and (C) use the last gubernatorial vote in the
+  // electorate (the ward for a ward race). Population cannot select a branch.
+  const needsVotes =
+    office.jurisdictionKind === 'city' && office.schedule === 'oh_municipal_primary';
   return {
     ...emptyTrack('independent', due),
+    fee: municipalFee2027(office, contestRef),
     closesTime: { value: SIXTEEN, citation: INDEPENDENT_DEADLINE },
     petitionDue: due,
-    signatures: isStatewide(office)
-      ? { value: { kind: 'fixed', count: 5000 }, citation: INDEPENDENT_STATEWIDE }
-      : {
-          value: { kind: 'percent_of_votes', percent: 1, base: 'last_governor' },
-          citation: INDEPENDENT_ONE_PERCENT,
-        },
+    signatures: needsVotes
+      ? null
+      : isStatewide(office)
+        ? { value: { kind: 'fixed', count: 5000 }, citation: INDEPENDENT_STATEWIDE }
+        : {
+            value: { kind: 'percent_of_votes', percent: 1, base: 'last_governor' },
+            citation: INDEPENDENT_ONE_PERCENT,
+          },
     whereToFile: filesWithCounty(office)
       ? { value: 'the board of elections of the county', citation: INDEPENDENT_FILED_WITH_COUNTY }
       : null,
@@ -814,12 +952,28 @@ function schoolSigners(population: number | null): Computed<SignatureRule> | nul
 }
 
 /** Nominating petitions due at 4 p.m. on the 90th day before the general (R.C. 3513.251, .253, .254). */
-function nonpartisanTrack(office: OfficeRef, election: IsoDate): TrackOut | null {
+function nonpartisanTrack(office: OfficeRef, contest: ContestRef): TrackOut | null {
+  const election = contest.date;
+  const regular2027 =
+    office.state === STATE &&
+    election === '2027-11-02' &&
+    contest.party === null &&
+    office.partisan !== true;
   const unrolled = daysBefore(election, 90);
   if (office.jurisdictionKind === 'township') {
+    // A township can instead use primaries. This is only the ordinary
+    // nonpartisan nominating petition for the two offices listed on p. 22.
+    const township =
+      regular2027 &&
+      office.partisan === false &&
+      office.schedule === 'oh_township' &&
+      ((office.templateKey === 'township-trustee' && office.officeTypeId === 'township-board') ||
+        (office.templateKey === 'township-fiscal-officer' &&
+          office.officeTypeId === 'township-officer'));
     const due = lastDay(unrolled, TOWNSHIP_DEADLINE, election);
     return {
       ...emptyTrack('nonpartisan', due),
+      fee: township ? filingFee2027(22) : null,
       closesTime: { value: SIXTEEN, citation: TOWNSHIP_DEADLINE },
       petitionDue: due,
       signatures: { value: { kind: 'fixed', count: 25 }, citation: TOWNSHIP_SIGNERS },
@@ -839,8 +993,28 @@ function nonpartisanTrack(office: OfficeRef, election: IsoDate): TrackOut | null
   if (office.jurisdictionKind === 'city') {
     // R.C. 3513.251 reaches a municipal corporation of fewer than two thousand people.
     const due = lastDay(unrolled, VILLAGE_DEADLINE, election);
+    const village =
+      regular2027 &&
+      office.partisan === false &&
+      office.schedule === 'oh_municipal_general' &&
+      VILLAGE_OFFICES.get(office.templateKey) === office.officeTypeId &&
+      office.population !== null &&
+      office.population >= 0 &&
+      office.population < 2000;
     return {
       ...emptyTrack('nonpartisan', due),
+      fee: village ? filingFee2027(14) : null,
+      whereToFile: village
+        ? {
+            value: 'the board of elections',
+            citation: cite(
+              'R.C. 3513.251 (filing authority)',
+              ORC_3513_251,
+              'Any nominating petition filed under this section shall be filed with the board of elections',
+              FROM_2010_07_02,
+            ),
+          }
+        : null,
       closesTime: { value: SIXTEEN, citation: VILLAGE_DEADLINE },
       petitionDue: due,
       signatures: { value: { kind: 'fixed', count: 10 }, citation: VILLAGE_SIGNERS },
@@ -860,7 +1034,7 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
         ];
       }
       if (contestRef.kind === 'general') {
-        return [independentTrack(office, contestRef.date), writeInTrack(office, contestRef.date)];
+        return [independentTrack(office, contestRef), writeInTrack(office, contestRef.date)];
       }
       return [];
     case 'oh_precinct_committee':
@@ -871,7 +1045,7 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
       if (contestRef.kind !== 'general') {
         return [];
       }
-      const track = nonpartisanTrack(office, contestRef.date);
+      const track = nonpartisanTrack(office, contestRef);
       return track === null
         ? [writeInTrack(office, contestRef.date)]
         : [track, writeInTrack(office, contestRef.date)];

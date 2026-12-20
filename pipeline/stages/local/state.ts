@@ -184,10 +184,12 @@ export function readingOrder<T extends { readonly client: string }>(
 export const ROSTER_SOURCES = [
   'judges',
   'directories',
+  'il_comptroller',
   'special_districts',
   'charters',
   'elections',
   'site_candidates',
+  'nyc_ed_2026',
 ] as const;
 export type RosterSource = (typeof ROSTER_SOURCES)[number];
 

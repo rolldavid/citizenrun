@@ -5,6 +5,7 @@ import {
   REPORT_TYPES,
   calendarCoverageEnd,
   ensureFilingHeaders,
+  fillBuildHeaders,
   loadFilingHeaders,
   makeCoverageEnd,
   reportName,
@@ -13,6 +14,61 @@ import { AIPAC_PAC, fixtureFiling, rawContext } from './raw-testing.ts';
 import type { FilingHeaderEntry, FilingLogEntry } from './types.ts';
 
 describe('the filing headers cache', () => {
+  it('retains unreadable and untouched headers as pending while caching valid files', async () => {
+    const bucket = createMemoryBucket();
+    const { ctx, requests } = await rawContext(
+      bucket,
+      new Map([
+        [2032495, await fixtureFiling(AIPAC_PAC, 2032495)],
+        [2037312, Buffer.from('invalid')],
+      ]),
+    );
+    const wanted = [2032495, 2037312, 2037313, 2037314, 2037315, 2037316].map((fileNumber) => ({
+      committeeId: AIPAC_PAC,
+      fileNumber,
+      filedOn: null,
+    }));
+    const outcome = await fillBuildHeaders(ctx, wanted, 3);
+    expect(outcome.read).toBe(1);
+    expect(outcome.pending.sort()).toEqual([2037312, 2037313, 2037314, 2037315, 2037316]);
+    expect(requests().filter((url) => url.includes('/dcdev/posted/'))).toHaveLength(3);
+    expect(bucket.keys().filter((key) => key.startsWith('raw/'))).toEqual([]);
+    const headers = await loadFilingHeaders(ctx, [2037312, 2032495, 2032495]);
+    expect([...headers.keys()]).toEqual([2032495]);
+    expect(makeCoverageEnd(headers, new Map())(2037312, '12G', 2026)).toBeNull();
+  });
+
+  it('rotates beyond failed priority requests and never HEADs the entire pending list', async () => {
+    const bucket = createMemoryBucket();
+    const { ctx, requests } = await rawContext(bucket, new Map());
+    const wanted = Array.from({ length: 100 }, (_, index) => ({
+      committeeId: AIPAC_PAC,
+      fileNumber: 2032000 + index,
+      filedOn: null,
+    }));
+    let checked = 0;
+    const counted = {
+      ...ctx,
+      bucket: {
+        ...ctx.bucket,
+        head: (key: string) => {
+          if (key.includes('/filing-headers/')) checked++;
+          return bucket.head(key);
+        },
+      },
+    };
+    for (const today of ['2026-12-04', '2026-12-05']) {
+      const result = await fillBuildHeaders({ ...counted, today }, wanted, 4);
+      expect(result.read).toBe(0);
+      expect(new Set(result.pending)).toEqual(new Set(wanted.map((w) => w.fileNumber)));
+    }
+    const urls = requests().filter((url) => url.includes('/dcdev/posted/'));
+    expect(checked).toBe(8);
+    expect(urls).toHaveLength(8);
+    expect(urls.slice(0, 3)).toEqual(urls.slice(4, 7));
+    expect(urls[3]).not.toEqual(urls[7]);
+  });
+
   it('reads at most maxFetches headers, caches each once, deletes the raw object and leaves the rest pending', async () => {
     const bucket = createMemoryBucket();
     const posted = new Map([

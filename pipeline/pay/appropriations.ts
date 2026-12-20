@@ -1,7 +1,26 @@
 // Fla. ch. 2026-232 § 8(1) and S.C. Act 259 of 2026, Part IA §§ 91A and 91B
 // apply for one fiscal year. Conn. Gen. Stat. § 2-9c adjusts salaries every
 // two years on the Wednesday following the first Monday of January.
-const SCHEDULES = new Map([
+type PayPeriod = { from: string; through: string | null; series?: string };
+const SCHEDULES = new Map<string, PayPeriod>([
+  // 2 M.R.S. § 1 changes the annual salary on the first Wednesday of January
+  // 2027. The two editions of the statute supply distinct cached citations.
+  [
+    'https://legislature.maine.gov/statutes/2/title2sec1.pdf',
+    { from: '1987-01-07', through: '2027-01-05', series: 'me-governor' },
+  ],
+  [
+    'https://legislature.maine.gov/statutes/2/title2sec1.html',
+    { from: '2027-01-06', through: null, series: 'me-governor' },
+  ],
+  // Texas 2026–27 General Appropriations Act, IV-36, Strategy A.1.1.
+  [
+    'https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf',
+    { from: '2025-09-01', through: '2027-08-31' },
+  ],
+  // Maine's 133rd Legislature convened December 2. Section 2 of title 3
+  // adjusts the rate each December 1. The second year is only an estimate.
+  ['https://legislature.maine.gov/doc/12758', { from: '2026-12-02', through: '2027-11-30' }],
   [
     'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML',
     { from: '2026-07-01', through: '2027-06-30' },
@@ -12,11 +31,11 @@ const SCHEDULES = new Map([
   ],
   [
     'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf',
-    { from: '2025-01-08', through: '2027-01-05' },
+    { from: '2025-01-08', through: '2027-01-05', series: 'ct-legislature' },
   ],
   [
     'https://www.cga.ct.gov/hr/legislators/salary.asp',
-    { from: '2027-01-06', through: '2029-01-02' },
+    { from: '2027-01-06', through: '2029-01-02', series: 'ct-legislature' },
   ],
 ]);
 
@@ -24,13 +43,22 @@ const SCHEDULES = new Map([
 export function followsPaySchedule(current: string, next: string): boolean {
   const a = SCHEDULES.get(current);
   const b = SCHEDULES.get(next);
-  return a !== undefined && b !== undefined && a.through < b.from;
+  return (
+    a?.series !== undefined &&
+    b !== undefined &&
+    b.series === a.series &&
+    a.through !== null &&
+    a.through < b.from
+  );
 }
 
 /** A daily recheck of a salary schedule cannot extend the period it covers. */
 export function payInForce(source: string | null | undefined, today: string): boolean {
   const period = source ? SCHEDULES.get(source) : undefined;
-  return period === undefined || (period.from <= today && today <= period.through);
+  return (
+    period === undefined ||
+    (period.from <= today && (period.through === null || today <= period.through))
+  );
 }
 
 /**

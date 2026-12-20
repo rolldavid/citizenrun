@@ -1,0 +1,270 @@
+import type { BJurisdiction, BOffice } from '@citizenrun/shared';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
+import { IsoDateSchema, IsoInstantSchema, SafeUrlSchema, SlugSchema } from '@citizenrun/shared';
+import { z } from 'zod';
+import type { RunContext } from '../../lib/runner.ts';
+import type { RosterHolding } from '../s09-local.ts';
+import {
+  IllinoisOfficer,
+  IL_UNITS,
+  fiscalEvidence,
+  fiscalUrl,
+  validOfficer,
+  officerText,
+  illinoisOfficials,
+  readIllinoisFile,
+} from '../../sources/state-local-rosters/il-comptroller.ts';
+
+function byteOrder(a: string, b: string) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+type Input = {
+  units: readonly BJurisdiction[];
+  refs: readonly OfficeRefRow[];
+  records: ReadonlyMap<string, BOffice>;
+};
+export function illinoisTargets(input: Input) {
+  const units = new Map(
+    input.units
+      .filter((r) => r.state === 'IL' && r.census_active === true)
+      .map((u) => [u.source_key, u]),
+  );
+  const counties = new Map<string, string | null>();
+  const targets = new Map<string, string | null>();
+  for (const r of input.refs) {
+    const county = r.county_geoid;
+    if (!county || !/^17\d{3}$/.test(county) || r.origin !== 's04-expand') continue;
+    const unit = units.get(r.jurisdiction_key);
+    if (!unit || unit.kind !== r.jurisdiction_kind) continue;
+    if (
+      unit.kind === 'county' &&
+      unit.name.endsWith(' County') &&
+      r.district_key === 'tiger:county:' + county
+    ) {
+      const key = unit.name.slice(0, -7).toLowerCase();
+      counties.set(key, counties.has(key) && counties.get(key) !== county ? null : county);
+      continue;
+    }
+    const o = input.records.get(r.slug);
+    if (
+      !o ||
+      o.placeholder ||
+      o.seats !== 1 ||
+      r.seats !== 1 ||
+      o.jurisdiction_key !== r.jurisdiction_key ||
+      o.office_type_id !== r.office_type_id ||
+      o.district_key !== r.district_key
+    )
+      continue;
+    const township = unit.kind === 'township';
+    if (
+      township
+        ? !/^tiger:cousub:17\d{8}$/.test(o.district_key) ||
+          !o.district_key.startsWith('tiger:cousub:' + county)
+        : unit.kind !== 'city' || !/^tiger:place:17\d{5}$/.test(o.district_key)
+    )
+      continue;
+    const allowed = township
+      ? { 'township-board': 'Supervisor', 'township-officer': 'Clerk' }
+      : { mayor: unit.name.endsWith(' village') ? 'President' : 'Mayor', 'city-officer': 'Clerk' };
+    const title = Object.entries(allowed).find(([type]) => type === r.office_type_id)?.[1];
+    if (!title || o.title !== unit.name + ' ' + title) continue;
+    const key = county + '|' + o.title.toLowerCase();
+    targets.set(key, targets.has(key) ? null : r.slug);
+  }
+  return (r: IllinoisOfficer) => {
+    const county = counties.get(r.county.toLowerCase());
+    return county
+      ? (targets.get(county + '|' + [r.unit, r.kind, r.title].join(' ').toLowerCase()) ?? null)
+      : null;
+  };
+}
+
+// This receipt checks a specific closed fiscal year, not a service date or
+// government term. The name and title still have to recur in each new extract.
+const Receipt = z.strictObject({
+  checked: IsoInstantSchema,
+  url: SafeUrlSchema,
+  year: z.literal('2026'),
+  quote: z.string().min(1).max(300),
+});
+const Lead = z.strictObject({
+  office: SlugSchema,
+  row: IllinoisOfficer,
+  verify: z.literal('match_fy2026_officer'),
+  tried: IsoDateSchema.nullable(),
+  evidence: Receipt.nullable(),
+});
+type Lead = z.infer<typeof Lead>;
+export const IllinoisState = z.strictObject({
+  source: z.literal(IL_UNITS),
+  provenance: z.literal('self_reported_registration_and_annual_reports'),
+  leads: z.array(Lead).max(10000),
+});
+type IllinoisState = z.infer<typeof IllinoisState>;
+type Lookup = ReturnType<typeof illinoisTargets>;
+
+// FY 2026 follows the May 2025 municipal and township turnover. Reassess
+// before the next consolidated election or when the fiscal edition changes.
+export function inIllinoisPeriod(day: string) {
+  return day >= '2026-12-20' && day < '2027-03-01';
+}
+function recent(lead: Lead, now: string) {
+  const e = lead.evidence;
+  if (
+    !e ||
+    e.url !== fiscalUrl(lead.row) ||
+    !lead.tried ||
+    e.checked.slice(0, 10) > lead.tried ||
+    lead.tried > now.slice(0, 10) ||
+    e.checked > now ||
+    !inIllinoisPeriod(e.checked.slice(0, 10))
+  )
+    return false;
+  const role = lead.row.role === 'CEO' ? 'Chief Executive Officer' : 'Chief Financial Officer';
+  const expected = ['For Fiscal Year', '2026', role, lead.row.first + ' ' + lead.row.last].join(
+    ' … ',
+  );
+  return (
+    e.quote.toLowerCase() === expected.toLowerCase() &&
+    Date.parse(now) - Date.parse(e.checked) <= 45 * 86400000
+  );
+}
+
+export async function checkIllinois(
+  ctx: Pick<RunContext, 'fetcher' | 'now' | 'today'>,
+  lookup: Lookup,
+  previous: IllinoisState | null,
+  limit = 100,
+) {
+  if (!inIllinoisPeriod(ctx.today)) return null;
+  const start = performance.now();
+  const csv = await readIllinoisFile(ctx);
+  if (csv === null) return null;
+  const rows = illinoisOfficials(csv);
+  // The public extract contains over 1,400 townships. An incomplete or
+  // restructured report must not silently replace the prior batch.
+  if (!rows || rows.filter((r) => r.kind === 'Township' && r.role === 'CEO').length < 700)
+    return null;
+  const prior = new Map(previous?.leads.map((l) => [l.office, l]));
+  const unique = new Map<string, Lead | null>();
+  const now = ctx.now.toISOString();
+  for (const row of rows) {
+    const office = lookup(row);
+    if (!office) continue;
+    if (unique.has(office)) {
+      unique.set(office, null);
+      continue;
+    }
+    const old = prior.get(office);
+    const same = old && old.row.role === row.role && officerText(old.row) === officerText(row);
+    const evidence = same && recent(old, now) ? old.evidence : null;
+    const tried = same && old.tried && old.tried <= ctx.today ? old.tried : null;
+    unique.set(office, { office, row, evidence, tried, verify: 'match_fy2026_officer' });
+  }
+  const leads = [...unique.values()].filter((l) => l !== null);
+  const groups = new Map<string, Lead[]>();
+  for (const lead of leads) {
+    const list = groups.get(lead.row.code) ?? [];
+    list.push(lead);
+    groups.set(lead.row.code, list);
+  }
+  // Resume oldest checks first. Prefer a page which can confirm both the
+  // supervisor and clerk when two units have the same priority.
+  const todo = [...groups.values()]
+    .flatMap((group) => {
+      const first = group[0];
+      if (!first) return [];
+      const oldest = group.map((l) => l.tried ?? '').sort()[0] ?? '';
+      return [{ group, first, oldest }];
+    })
+    .sort(
+      (a, b) =>
+        byteOrder(a.oldest, b.oldest) ||
+        b.group.length - a.group.length ||
+        byteOrder(a.first.row.code, b.first.row.code),
+    );
+  let requested = 0;
+  for (const { first, group, oldest } of todo) {
+    if (oldest && Date.parse(ctx.today) - Date.parse(oldest) < 7 * 86400000) break;
+    if (requested >= Math.min(100, limit) || performance.now() - start >= 300000) break;
+    requested++;
+    const html = await readIllinoisFile(ctx, first.row).catch(() => null);
+    if (html === null) {
+      // Stop the host on a failed request, but let the next run continue
+      // with another unit. The date of any prior receipt stays unchanged.
+      for (const lead of group) lead.tried = ctx.today;
+      break;
+    }
+    for (const lead of group) {
+      const proof = fiscalEvidence(html, lead.row);
+      lead.tried = ctx.today;
+      lead.evidence = proof
+        ? { checked: now, url: fiscalUrl(lead.row), year: '2026', quote: proof.quote }
+        : null;
+    }
+  }
+  return IllinoisState.parse({
+    source: IL_UNITS,
+    provenance: 'self_reported_registration_and_annual_reports',
+    leads,
+  });
+}
+
+export function illinoisHoldings(
+  state: IllinoisState,
+  lookup: Lookup,
+  checkedAt: string,
+  now: string,
+  blocked: ReadonlySet<string>,
+) {
+  const result: RosterHolding[] = [];
+  if (
+    !inIllinoisPeriod(now.slice(0, 10)) ||
+    !inIllinoisPeriod(checkedAt.slice(0, 10)) ||
+    checkedAt > now ||
+    !(Date.parse(now) - Date.parse(checkedAt) <= 7 * 86400000)
+  )
+    return result;
+  const seen = new Set<string>(),
+    duplicates = new Set<string>();
+  for (const lead of state.leads) {
+    if (seen.has(lead.office)) duplicates.add(lead.office);
+    seen.add(lead.office);
+  }
+  for (const lead of state.leads) {
+    const { office, row } = lead;
+    if (
+      !validOfficer(row) ||
+      duplicates.has(office) ||
+      lookup(row) !== office ||
+      blocked.has(office) ||
+      !recent(lead, checkedAt) ||
+      !recent(lead, now)
+    )
+      continue;
+    result.push({
+      kind: 'directory',
+      ...(checkedAt.slice(0, 10) < now.slice(0, 10) ? { carried: true as const } : {}),
+      officeKey: office,
+      name: row.first + ' ' + row.last,
+      first: row.first,
+      last: row.last,
+      middle: null,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url: IL_UNITS,
+        quote: officerText(row),
+        checked_at: checkedAt,
+        confidence: 'medium',
+      },
+    });
+  }
+  return result;
+}

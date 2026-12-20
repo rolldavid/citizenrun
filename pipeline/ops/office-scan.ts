@@ -16,11 +16,14 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage/report/reader.ts';
+import { publishAssignments } from './collection/holder-ledger.ts';
+import { holderSignals } from './collection/holder-signals.ts';
+import type { HolderSignals } from './collection/holder-signals.ts';
 import { publishLedger } from './collection/office-ledger.ts';
 import { reportResults } from './collection/contest-feedback.ts';
 import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
 import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
-import { bit, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
+import { bit, fields, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
 import type { Observation } from './collection/feedback.ts';
 import { ORDER_KEY, OrderSchema, workload } from './collection/work-order.ts';
 import type { Work } from './collection/work-order.ts';
@@ -90,6 +93,13 @@ const trackSchema = z.object({
 const holderSchema = officeKey.extend({
   person_key: SourceKeySchema,
   term_end: IsoDateSchema.nullish(),
+  seat_label: z.string().nullish(),
+  seat_up_next: z.boolean().nullish(),
+  term_limited: z.boolean().nullish(),
+  not_running: z.boolean().nullish(),
+  cash_on_hand_cents: z.int().nonnegative().nullish(),
+  cash_as_of: IsoDateSchema.nullish(),
+  cash_source_url: z.string().nullish(),
   since: IsoDateSchema.nullable(),
   until: IsoDateSchema.nullable(),
   field_meta: z
@@ -174,7 +184,12 @@ export function rankUnits(
     .slice(0, 2000)
     .map((r) => r.unit);
 }
-export async function scanOffices(bucket: DataBucket, version: string, day: string) {
+export async function scanOffices(
+  bucket: DataBucket,
+  version: string,
+  day: string,
+  assignments?: HolderSignals,
+) {
   const today = IsoDateSchema.parse(day);
   const through = new Date(Date.parse(today) + 60 * 86400000).toISOString().slice(0, 10);
   const pin = await readManifest(bucket, version, BundleManifestSchema, 'full:manifest');
@@ -265,7 +280,11 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
     margins = new Set<string>();
   for await (const h of rows('officeholders', holderSchema)) {
     if ((h.since !== null && h.since > today) || (h.until !== null && h.until < today)) continue;
-    if (!offices.has(h.office_key)) throw new Error('Unresolved holding');
+    const office = offices.get(h.office_key);
+    if (!office) throw new Error('Unresolved holding');
+    const state = places.get(office.unit)?.state;
+    if (!state) throw new Error('Unresolved holding jurisdiction');
+    assignments?.holder(h, office.type.startsWith('us-') ? 'federal' : state);
     const roster = holders.get(h.office_key) ?? new Map<string, boolean>();
     holders.set(h.office_key, roster);
     const person = h.field_meta?.person;
@@ -424,7 +443,17 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
   }
   if ((await manifestDigestNow(bucket, pin.key)) !== pin.sha256)
     throw new Error('Office scan edition changed');
-  return { version, asOf: today, states, types, gaps, places, proofs, observations };
+  return {
+    version,
+    asOf: today,
+    fullDigest: pin.sha256,
+    states,
+    types,
+    gaps,
+    places,
+    proofs,
+    observations,
+  };
 }
 
 // Integer ceiling keeps small populations in scope. A missing cohort has no target.
@@ -495,10 +524,12 @@ export function typeBreakdown(types: ReadonlyMap<string, Counts>): string {
 
 export async function publishPriorities(ctx: RunContext, version: string, day: string) {
   const { bucket } = ctx;
-  const { states, types, gaps, places, proofs, observations } = await scanOffices(
+  const assignments = holderSignals(day);
+  const { states, types, gaps, places, proofs, observations, fullDigest } = await scanOffices(
     bucket,
     version,
     day,
+    assignments,
   );
   const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
   if (pointer?.version !== version) throw new Error('Publication changed while scanning');
@@ -599,7 +630,9 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     String(planned) +
       ' modeled offices have instructions for ' +
       String(paths) +
-      ' checks apiece. The publication measures 15 signals. Other checks need separate evidence and applicability review. ' +
+      ' checks apiece. The publication measures ' +
+      String(fields.length) +
+      ' office signals. Other checks need separate evidence and applicability review. ' +
       String(recovering) +
       ' offices have a previously observed signal to recover. Schedules suggest when to review a source. They do not send messages, authorize spending or confirm a fetch.',
   );
@@ -652,5 +685,17 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       '',
       'Collection feedback unavailable for ' + unavailable.join(', ') + '. Default order used.',
     );
+  try {
+    lines.push(
+      '',
+      await publishAssignments(bucket, version, fullDigest, day, observations, assignments),
+    );
+  } catch {
+    ctx.log.warn('collection.assignment_evidence_unavailable');
+    lines.push(
+      '',
+      'Officeholder evidence unavailable. The last verified report is retained. Check the people, records and money editions before comparing coverage.',
+    );
+  }
   return { markdown: lines.join('\n') + '\n', missing, unavailable };
 }

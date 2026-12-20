@@ -45,3 +45,87 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: district-judge-state-base
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-judge-(?:[1-9][0-9]{0,2}|1-a|second-25|criminal-of-(?:dallas|jefferson)-county|dallas-county-criminal-no-[2-7]|tarrant-county-criminal-no-[1-4]|el-paso-county-criminal-no-1)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17500000
+      period: year
+      source_url: https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf
+      quote: 'The salary of Texas judges varies by court level and years of service. The state base salary of a district judge ($175,000) serves as the benchmark for salary increases based on years of service and for calculating the minimum salaries of the appellate, county court at law, and statutory probate court justices and judges.'
+      citation: 'Texas Office of Court Administration, Judicial Salaries, p. 1, state base only (Tex. Gov. Code § 659.012(a)(1))'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: '2026–27 General Appropriations Act, IV-36, Strategy A.1.1. District and criminal district judges only. Excludes county supplements, service increases and additional assignments.'
+  - key: appeals-1-14-state-base
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-(?:[1-9]|1[0-4])-justice-place-(?:[2-9]|1[0-3])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19250000
+      period: year
+      source_url: https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf
+      quote: 'COURT OF APPEALS JUSTICES 1ST – 14TH APPELLATE DISTRICTS Years of Service State Salary State Longevity Pay Maximum County Supplement Total Compensation 0-4 years (Base Salary) $192,500'
+      citation: 'Texas Office of Court Administration, Judicial Salaries, p. 2, state base only (Tex. Gov. Code § 659.012(a)(2))'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Excludes chief and presiding roles, service increases and supplements.'
+  - key: appeals-15-state-base
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-15-justice-place-[23]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20500000
+      period: year
+      source_url: https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf
+      quote: '15TH APPELLATE DISTRICT Years of Service State Salary State Longevity Pay Total Compensation 0-4 years (Base Salary) $205,000'
+      citation: 'Texas Office of Court Administration, Judicial Salaries, p. 3, state base only (Tex. Gov. Code § 659.012(a)(3))'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Excludes chief and presiding roles, service increases and supplements.'
+  - key: highest-courts-state-base
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^(?:supreme-court-justice|court-of-criminal-appeals-judge)-place-[2-9]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21000000
+      period: year
+      source_url: https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf
+      quote: 'SUPREME COURT JUSTICES AND COURT OF CRIMINAL APPEALS JUDGES Years of Service State Salary State Longevity Pay Total Compensation 0-4 years (Base Salary) $210,000'
+      citation: 'Texas Office of Court Administration, Judicial Salaries, p. 4, state base only (Tex. Gov. Code § 659.012(a)(4))'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Excludes chief and presiding roles, service increases and supplements.'
