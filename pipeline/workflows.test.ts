@@ -48,7 +48,7 @@ const WorkflowSchema = z.looseObject({
         z.string(),
         z.looseObject({
           type: z.string(),
-          default: z.string(),
+          default: z.union([z.string(), z.boolean()]),
           options: z.array(z.string()).optional(),
         }),
       ),
@@ -289,7 +289,17 @@ describe('pipeline-base.yml', () => {
       ...PG_CLIENT,
       'pnpm run pipeline lean --state "${{ matrix.state }}"',
     ]);
-    expect(runs(base, 'known')).toEqual(['pnpm run pipeline known --state "$STATES"']);
+    expect(runs(base, 'known')).toEqual([
+      'pnpm run pipeline templates --state "$STATES"',
+      'pnpm run pipeline known --state "$STATES"',
+    ]);
+    expect(base.on.workflow_dispatch.inputs.refresh_templates).toMatchObject({
+      type: 'boolean',
+      default: false,
+    });
+    expect(
+      job(base, 'known').steps.find((step) => step.run?.includes('pipeline templates'))?.if,
+    ).toBe("github.event_name == 'workflow_dispatch' && inputs.refresh_templates");
     expect(runs(base, 'people')).toEqual([
       'pnpm run pipeline people --state "$STATES"',
       'pnpm run pipeline people --state US',
@@ -3238,10 +3248,10 @@ describe('pipeline-ops.yml', () => {
   });
 });
 
-/** The records workflow, read loosely: its dispatch inputs include a boolean, which WorkflowSchema does not read. */
+/** Records jobs also expose outputs consumed by their publishers. */
 const records = z
   .looseObject({
-    on: z.looseObject({ schedule: z.array(z.strictObject({ cron: z.string() })) }),
+    on: WorkflowSchema.shape.on,
     jobs: z.record(z.string(), JobSchema.extend({ outputs: z.unknown().optional() })),
   })
   .parse(parse(text('pipeline-records.yml')));
@@ -3350,7 +3360,15 @@ function runDispatchStep(env: Readonly<Record<string, string>>): {
     'dispatch',
     (step) => step.run?.includes('"${args[@]}"') === true,
     [],
-    { COMMAND: '', BODY: '', DRAW: '', CHECK: 'false', SCOPE: '', ...env },
+    {
+      COMMAND: '',
+      BODY: '',
+      DRAW: '',
+      CHECK: 'false',
+      SCOPE: '',
+      BUNDLE_AFTER_BUILD: 'false',
+      ...env,
+    },
   );
   return { status: run.status, calls: run.calls };
 }
@@ -3552,6 +3570,24 @@ describe('the records workflow', () => {
     ]) {
       expect(holds(records.jobs[id]?.if ?? '', dispatch), id).toBe(false);
     }
+  });
+
+  it('publishes a requested staging replay once and only after the entire build succeeds', () => {
+    expect(records.on.workflow_dispatch.inputs.bundle_after_build).toMatchObject({
+      type: 'boolean',
+      default: false,
+    });
+    const request = { COMMAND: 'records-build', SCOPE: 'VA,DC', BUNDLE_AFTER_BUILD: 'true' };
+    const build = ['run', 'pipeline', 'records-build', '--scope', 'VA,DC'];
+    expect(runDispatchStep(request)).toEqual({
+      status: 0,
+      calls: [build, ['run', 'pipeline', 'records-bundle']],
+    });
+    expect(runDispatchStep({ ...request, STUB_EXIT: '1' })).toEqual({ status: 1, calls: [build] });
+    expect(runDispatchStep({ ...request, SCOPE: 'DC;WA' })).toEqual({ status: 1, calls: [] });
+    expect(runDispatchStep({ ...request, COMMAND: 'records-bundle', SCOPE: '' }).calls).toEqual([
+      ['run', 'pipeline', 'records-bundle'],
+    ]);
   });
 
   it('the dispatch job pins a batch for records-build, splits own-words and runs records-bundle alone', () => {

@@ -38,6 +38,10 @@ on:
         type: choice
         options: ['', golive, monthly, recall, fairness]
         default: ''
+      bundle_after_build:
+        description: For records-build, publish a staging bundle only after all requested scopes succeed
+        type: boolean
+        default: false
       check:
         description: Check the body's committed audits file (records-audit)
         type: boolean
@@ -853,6 +857,7 @@ jobs:
       # The dispatch inputs reach the shell only through these variables, checked below.
       - env:
           COMMAND: ${{ inputs.command }}
+          BUNDLE_AFTER_BUILD: ${{ inputs.bundle_after_build }}
           BODY: ${{ inputs.body }}
           DRAW: ${{ inputs.draw }}
           CHECK: ${{ inputs.check }}
@@ -912,7 +917,12 @@ jobs:
               pnpm run pipeline "${args[@]}"
             done
           else
-            pnpm run pipeline "${args[@]}"
+            pnpm run pipeline "${args[@]}" || exit "$?"
+            # Keep both steps under the same records writer. A failed or
+            # cancelled build must leave the previous pointer untouched.
+            if [ "$COMMAND" = 'records-build' ] && [ "$BUNDLE_AFTER_BUILD" = 'true' ]; then
+              pnpm run pipeline records-bundle
+            fi
           fi
 
   notice-list:
