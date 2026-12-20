@@ -11,6 +11,7 @@ import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { HI_SAVED_AT, isHawaiiReport, readHawaiiSalaryPages } from '../pay/hawaii-salaries.ts';
 import { MO_SALARY_ISSUE, savedSalaryText } from '../pay/saved-salary.ts';
 import type { CitedNode } from './cited.ts';
 
@@ -116,6 +117,22 @@ function hostOf(url: string): string {
   }
 }
 
+async function markText(
+  ctx: RunContext,
+  marks: Record<string, GroundedMark>,
+  group: readonly GroundItem[],
+  text: string,
+  checkedAt: string,
+): Promise<void> {
+  const sha = await storeText(ctx.bucket, text);
+  const keys = textKeys(text);
+  for (const { path, node } of group) {
+    marks[path] = isQuoteGrounded(node.quote, keys)
+      ? { grounded: true, checked_at: checkedAt, text_sha256: sha, reason: 'grounded' }
+      : { grounded: false, checked_at: checkedAt, text_sha256: sha, reason: 'not_found' };
+  }
+}
+
 /**
  * One mark per item, keyed by its path. A page that cannot be fetched carries forward an earlier
  * grounding of the same path, URL and quote with its own `checked_at` (reason `carried`), so the
@@ -136,7 +153,23 @@ export async function groundCited(
     }
   }
   const marks: Record<string, GroundedMark> = {};
+  const report =
+    opts.state === 'HI' && [...byUrl.keys()].some(isHawaiiReport)
+      ? await readHawaiiSalaryPages(ctx)
+      : null;
   for (const [url, group] of byUrl) {
+    if (isHawaiiReport(url)) {
+      const text = report?.get(url);
+      if (text !== undefined) {
+        await markText(ctx, marks, group, text, HI_SAVED_AT);
+      } else {
+        // A changed or missing manual source must not carry forward a prior match.
+        for (const { path } of group) {
+          marks[path] = { grounded: false, checked_at: null, text_sha256: null, reason: 'refused' };
+        }
+      }
+      continue;
+    }
     let result: FetchResult;
     try {
       result = await ctx.fetcher.fetch({
@@ -185,13 +218,7 @@ export async function groundCited(
       }
     }
     if (page.kind === 'text') {
-      const sha = await storeText(ctx.bucket, page.text);
-      const keys = textKeys(page.text);
-      for (const { path, node } of group) {
-        marks[path] = isQuoteGrounded(node.quote, keys)
-          ? { grounded: true, checked_at: checkedAt, text_sha256: sha, reason: 'grounded' }
-          : { grounded: false, checked_at: checkedAt, text_sha256: sha, reason: 'not_found' };
-      }
+      await markText(ctx, marks, group, page.text, checkedAt);
     } else if (result.kind === 'ok') {
       // The page was read but holds no text to check the quote against.
       for (const { path } of group) {

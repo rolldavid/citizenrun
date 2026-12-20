@@ -1,6 +1,12 @@
 import { countyCacheInForce, floridaFiscalPay } from './county-period.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
+export const HI_SALARY_REPORT =
+  'https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf';
+export const HI_EXECUTIVES = HI_SALARY_REPORT + '#page=18';
+export const HI_LEGISLATURE = HI_SALARY_REPORT + '#page=101';
+export const HI_LEGISLATURE_2027 = HI_SALARY_REPORT + '#page=23';
+
 export const MI_SALARY_ISSUE =
   'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf';
 
@@ -9,6 +15,11 @@ export const MI_SALARY_ISSUE =
 // two years on the Wednesday following the first Monday of January.
 type PayPeriod = { from: string; through: string | null; series?: string };
 const SCHEDULES = new Map<string, PayPeriod>([
+  // Hawaii Commission on Salaries, 2025 report, figures 1 and 3. Legislative
+  // adjustments start two years later than the executive schedule.
+  [HI_EXECUTIVES, { from: '2026-07-01', through: '2027-06-30' }],
+  [HI_LEGISLATURE, { from: '2024-01-01', through: '2026-12-31', series: 'hi-legislature' }],
+  [HI_LEGISLATURE_2027, { from: '2027-01-01', through: '2027-12-31', series: 'hi-legislature' }],
   // The California Legislative Analyst's Office labels the last bar 2026-27.
   [
     'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf',

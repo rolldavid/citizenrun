@@ -14466,7 +14466,7 @@
   ci_status: unknown
   state: HI
   link_only: true
-  notes: "Stored by datasets seed from the owner's saves (edition: the document year): the Commission on Salaries 2025 report, the Office of Hawaiian Affairs salary commission 2025 report and letter, the Kauai salary commission resolution and minutes, and the 2026 candidate manual. No reader yet."
+  notes: "Stored by datasets seed from the owner's saves (edition: the document year): the Commission on Salaries 2025 report, the Office of Hawaiian Affairs salary commission 2025 report and letter, the Kauai salary commission resolution and minutes, and the 2026 candidate manual. Statewide pay uses only the verified local 2025 Commission on Salaries report, PDF pages 18, 23 and 101."
   credit: false
   mode: manual
   mode_reason: terms_forbid
