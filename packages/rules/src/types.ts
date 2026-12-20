@@ -42,6 +42,8 @@ export type OfficeRef = {
     | 'special_district'
     | 'coop'
     | 'party';
+  /** The office's district key when supplied. A unit boundary alone never establishes a subdistrict seat. */
+  readonly districtKey?: string | null;
   readonly countyGeoid: string | null;
   readonly partisan: boolean | null;
   readonly schedule: string;

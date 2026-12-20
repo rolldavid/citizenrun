@@ -135,6 +135,10 @@ export function toRulesOfficeRef(row: OfficeRefRow, state: string): OfficeRef {
     templateKey: row.template_key ?? row.office_type_id,
     officeTypeId: row.office_type_id,
     jurisdictionKind: row.jurisdiction_kind,
+    ...(state === 'WI' &&
+    (row.template_key === 'school-board' || row.template_key === 'wi-muni-city-alderpersons')
+      ? { districtKey: row.district_key }
+      : {}),
     countyGeoid: row.county_geoid,
     partisan: row.partisan,
     schedule: row.schedule,
