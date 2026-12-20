@@ -22,3 +22,5 @@ export * from './record.ts';
 export * from './funding.ts';
 export * from './funding-sources.ts';
 export * from './feed.ts';
+export * from './messages.ts';
+export * from './realtime.ts';
