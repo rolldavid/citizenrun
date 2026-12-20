@@ -35,14 +35,23 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['covered', 'notCovered', 'onePeriod', 'manyPeriods'] as const;
+const STATE_NAMES = [
+  'covered',
+  'notCovered',
+  'onePeriod',
+  'manyPeriods',
+  'scoped',
+  'scopeSelect',
+  'scopeSwitching',
+] as const;
 
 const ALL: Readonly<Record<StateName, FundingSectionProps>> = STATES;
 
 const COMPACT = [390, 844] as const;
 const EXPANDED = [1440, 900] as const;
 
-const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
+const TEST_ID =
+  /^(?:[a-z0-9-]+\.[a-z0-9-]+|gallery\.funding-section-(?:scoped|scope-switching)-scope-WA)$/;
 const PRESSABLE =
   '[role="button"], [role="link"], [role="radio"], [role="combobox"], [role="option"], a, button';
 /** A transform that moves nothing, as the page writes it. */
@@ -167,6 +176,14 @@ describe('FundingSection', () => {
           expect(heading.parentElement?.parentElement?.contains(method), name).toBe(true);
           // Then the coverage line in body, or the seat line in the secondary caption.
           let last: Element = method;
+          if (fixture.scope !== undefined) {
+            const scope = inside.getByTestId(fixture.partTestIDs.scope);
+            expect(follows(last, scope), name).toBe(true);
+            last = scope;
+          } else {
+            expect(inside.queryByTestId(fixture.partTestIDs.scope), name).toBeNull();
+            expect(fixture.periodLoading, name).toBe(false);
+          }
           if (fixture.coverageLine !== null) {
             const line = inside.getByText(fixture.coverageLine);
             expect(line.style.fontSize, name).toBe('16px');
@@ -186,7 +203,10 @@ describe('FundingSection', () => {
             expect(follows(last, control), name).toBe(true);
             last = control;
           }
-          if (fixture.period !== null) {
+          if (fixture.periodLoading) {
+            expect(inside.getAllByRole('progressbar'), name).toHaveLength(3);
+            expect(inside.queryByTestId(fixture.period?.testID ?? ''), name).toBeNull();
+          } else if (fixture.period !== null) {
             const body = inside.getByTestId(fixture.period.testID);
             expect(follows(last, body), name).toBe(true);
             expect(body.parentElement?.style.marginTop, name).toBe(`${String(space.x4)}px`);
@@ -220,6 +240,7 @@ describe('FundingSection', () => {
       expect(fixture.headingLevel, state).toBe(2);
       expect(Object.keys(fixture.partTestIDs), state).toEqual([
         'method',
+        'scope',
         'period',
         'notShown',
         'footer',
@@ -279,6 +300,12 @@ describe('FundingSection', () => {
         const chosen = fixture.periods.find((period) => period.cycle === fixture.selectedCycle);
         expect(within(control).getByText(chosen?.label ?? ''), state).toBeDefined();
         expect(inside.queryByRole('radiogroup'), state).toBeNull();
+      } else if (fixture.scope !== undefined) {
+        const role = state === 'scopeSelect' ? 'combobox' : 'radiogroup';
+        expect(inside.getByRole(role, { name: 'Funding' })).toBe(
+          inside.getByTestId(fixture.partTestIDs.scope),
+        );
+        expect(inside.queryByTestId(fixture.partTestIDs.period)).toBeNull();
       } else {
         // One period or none: no control.
         expect(inside.queryByRole('radiogroup'), state).toBeNull();
@@ -318,6 +345,7 @@ describe('FundingSection', () => {
       ...STATES.covered,
       partTestIDs: {
         method: 'funding.method-link',
+        scope: 'funding.scope',
         period: 'funding.period',
         notShown: 'funding.not-shown',
         footer: 'funding.footer',
@@ -334,6 +362,121 @@ describe('FundingSection', () => {
     ]) {
       expect(within(page).getByTestId(id), id).toBeDefined();
     }
+  });
+
+  it('no scope, no control', () => {
+    for (const state of ['covered', 'notCovered', 'onePeriod', 'manyPeriods'] as const) {
+      const fixture = ALL[state];
+      const partTestIDs = { ...fixture.partTestIDs, scope: 'funding.scope' };
+      const root = draw({ ...fixture, partTestIDs });
+      expect(within(root).queryByTestId('funding.scope'), state).toBeNull();
+    }
+  });
+
+  it('the scope control by its labels', () => {
+    const partTestIDs = { ...STATES.scoped.partTestIDs, scope: 'funding.scope' };
+    const root = draw({ ...STATES.scoped, partTestIDs });
+    const group = within(root).getByRole('radiogroup', { name: 'Funding' });
+    const federal = within(group).getByRole('radio', { name: 'Federal', checked: false });
+    expect(federal).toBe(screen.getByTestId('funding.scope-federal'));
+    expect(within(group).getByRole('radio', { name: 'Washington', checked: true })).toBe(
+      screen.getByTestId('funding.scope-WA'),
+    );
+
+    const select = draw({ ...STATES.scopeSelect, partTestIDs });
+    const control = within(select).getByRole('combobox', { name: 'Funding' });
+    expect(control).toBe(screen.getByTestId('funding.scope'));
+    expect(control.textContent).toContain('District of Columbia');
+    expect(within(select).queryByRole('radiogroup')).toBeNull();
+  });
+
+  it('pressing a cell chooses its scope', () => {
+    freshClock();
+    const onChange = vi.fn<(value: string) => void>();
+    const root = draw({ ...STATES.scoped, scope: { ...STATES.scoped.scope, onChange } });
+    fireEvent.click(within(root).getByRole('radio', { name: 'Federal', checked: false }));
+    expect(onChange.mock.calls).toEqual([['federal']]);
+    expect(hapticsFake.calls).toEqual([{ method: 'selection' }]);
+  });
+
+  it('uses a list past four scopes or fourteen characters and forwards the choice', () => {
+    setViewport(360, 740);
+    freshClock();
+    const onChange = vi.fn<(value: string) => void>();
+    const options = [
+      ...STATES.scoped.scope.options,
+      { value: 'SC', label: 'South Carolina' },
+      { value: 'LA', label: 'Louisiana' },
+    ];
+    const scope = { ...STATES.scoped.scope, options, onChange };
+    const root = draw({ ...STATES.scoped, scope });
+    expect(within(root).getAllByRole('radio')).toHaveLength(4);
+    const expanded = draw({
+      ...STATES.scoped,
+      scope: { ...scope, options: [...options, { value: 'TX', label: 'Texas' }] },
+    });
+    expect(within(expanded).getByRole('combobox', { name: 'Funding' })).toBeTruthy();
+    const select = draw({
+      ...STATES.scopeSelect,
+      scope: { ...STATES.scopeSelect.scope, onChange },
+    });
+    fireEvent.click(within(select).getByRole('combobox', { name: 'Funding' }));
+    fireEvent.click(screen.getByTestId(`${STATES.scopeSelect.partTestIDs.scope}-options-federal`));
+    expect(onChange.mock.calls).toEqual([['federal']]);
+    expect(hapticsFake.calls).toEqual([{ method: 'selection' }]);
+  });
+
+  it('switching keeps the frame', () => {
+    const switching = STATES.scopeSwitching;
+    const partTestIDs = {
+      ...switching.partTestIDs,
+      scope: 'funding.scope',
+      period: 'funding.period',
+      footer: 'funding.footer',
+    };
+    const props = {
+      ...switching,
+      partTestIDs,
+      period: STATES.covered.period,
+      periods: STATES.covered.periods,
+      seatLine: STATES.covered.seatLine,
+      notShown: STATES.covered.notShown,
+    };
+    const view = renderWithProviders(<FundingSection {...props} />);
+    const root = screen.getByTestId(props.testID);
+    const voice = voiceOf(root);
+    const cell = screen.getByTestId('funding.scope-WA');
+    const footer = screen.getByTestId('funding.footer');
+    expect(within(root).getByRole('heading', { name: 'Funding' })).toBeDefined();
+    expect(root.getAttribute('aria-busy')).toBe('true');
+    expect(voice.textContent).toBe('');
+    const bars = within(root).getAllByRole('progressbar');
+    expect(bars).toHaveLength(3);
+    for (const bar of bars) expect(bar.getAttribute('aria-busy')).toBe('true');
+    for (const id of [
+      'funding.period',
+      'funding.raised',
+      props.period.testID,
+      props.partTestIDs.notShown,
+    ]) {
+      expect(within(root).queryByTestId(id)).toBeNull();
+    }
+    expect(
+      root.querySelector(
+        '[data-testid*="-group-"], [data-testid^="funding.group-"], [data-testid$="-raised"]',
+      ),
+    ).toBeNull();
+    expect(root.textContent).not.toContain(props.seatLine);
+    act(() => {
+      cell.focus();
+    });
+    view.rerender(
+      <FundingSection {...switching} partTestIDs={partTestIDs} periodLoading={false} />,
+    );
+    expect(document.activeElement).toBe(cell);
+    expect(screen.getByTestId('funding.footer')).toBe(footer);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(voice.textContent).toBe('Washington');
   });
 
   it('respects reduced motion', () => {
@@ -392,24 +535,35 @@ describe('FundingSection', () => {
     expect(size.target).toBeGreaterThanOrEqual(44);
   });
 
-  it('130% text', () => {
-    setViewport(...COMPACT);
-    for (const state of STATE_NAMES) {
-      const fixture = ALL[state];
-      const root = draw(fixture, { textScale: 1.3 });
-      // The words the section draws itself: not a button's label or a control's.
-      const own = words(root).filter(
-        (node) => node.closest('[aria-busy], [role="radio"], [role="combobox"]') === null,
-      );
-      for (const node of own) {
-        expect(node.style.height, state).toBe('');
-        expect(node.style.maxHeight, state).toBe('');
-        expect(node.style.cssText, state).not.toContain('line-clamp');
+  describe.each([360, COMPACT[0]])('at %i points', (width) => {
+    it('130% text', () => {
+      setViewport(width, COMPACT[1]);
+      for (const state of STATE_NAMES) {
+        const fixture = ALL[state];
+        const root = draw(fixture, { textScale: 1.3 });
+        if (fixture.scope !== undefined) {
+          const control = within(root).getByTestId(fixture.partTestIDs.scope);
+          for (const node of words(control)) {
+            expect(node.style.height, state).toBe('');
+            expect(node.style.maxHeight, state).toBe('');
+            expect(node.style.cssText, state).not.toContain('line-clamp');
+          }
+        }
+        // The words the section draws itself: not a button's label or a control's.
+        const own = words(root).filter(
+          (node) => node.closest('[aria-busy], [role="radio"], [role="combobox"]') === null,
+        );
+        for (const node of own) {
+          expect(node.style.height, state).toBe('');
+          expect(node.style.maxHeight, state).toBe('');
+          expect(node.style.cssText, state).not.toContain('line-clamp');
+        }
+        expect(
+          parseFloat(within(root).getByText(fixture.footer).style.fontSize),
+          state,
+        ).toBeCloseTo(13 * 1.3);
       }
-      expect(parseFloat(within(root).getByText(fixture.footer).style.fontSize), state).toBeCloseTo(
-        13 * 1.3,
-      );
-    }
+    });
   });
 
   it('choosing a period tells the caller, plays the selection haptic, says it and moves no focus', () => {
@@ -492,13 +646,17 @@ describe('FundingSection', () => {
     for (const state of STATE_NAMES) {
       const fixture = ALL[state];
       const root = draw(fixture);
-      const body = fixture.period === null ? null : within(root).getByTestId(fixture.period.testID);
+      const body =
+        fixture.period === null || fixture.periodLoading
+          ? null
+          : within(root).getByTestId(fixture.period.testID);
       const allowed = new Set<string | null>([
         fixture.title,
         fixture.method.label,
         fixture.coverageLine,
         fixture.seatLine,
         fixture.periodsLabel,
+        ...(fixture.scope?.options.map(({ label }) => label) ?? []),
         ...fixture.periods.map((period) => period.label),
         fixture.notShown?.text ?? null,
         fixture.footer,

@@ -12,6 +12,7 @@ import { renderHookWithClient } from '@/test/render-hook';
 
 import {
   DANA,
+  LEE,
   TOPIC_A,
   TOPIC_B,
   family,
@@ -399,6 +400,96 @@ describe('useRecordSection', () => {
     expect(sent('POST', '/v1/record-reports')).toHaveLength(1);
     expect(gets(RECORD_PATH)).toHaveLength(2);
   });
+
+  it.each([
+    { cached: true, sending: false },
+    { cached: false, sending: false },
+    { cached: true, sending: true },
+    { cached: false, sending: true },
+  ])(
+    'closes a section report when the person changes (cached=$cached, sending=$sending)',
+    async ({ cached, sending }) => {
+      setSessionPresence('present');
+      const words = quote({ topic: CLIMATE });
+      const original = record({ topics: [topic({ topic: CLIMATE, ownWords: words })] });
+      const other = record({ person: LEE });
+      const otherPath = `/v1/people/${LEE.id}/record`;
+      answer(json(200, original), [
+        { method: 'GET', path: otherPath, reply: json(200, other) },
+        {
+          method: 'POST',
+          path: '/v1/record-reports',
+          reply: json(201, { id: 'r1', held: true, dueAt: '2026-11-23T17:00:00.000Z' }),
+        },
+      ]);
+      const hook = renderHookWithClient(
+        (person: typeof DANA) =>
+          useRecordSection({
+            personId: person.id,
+            slug: person.slug,
+            personName: person.name,
+            shown: true,
+            focus: null,
+            isOwner: false,
+          }),
+        { initialProps: cached ? LEE : DANA },
+      );
+      const current = () => readyOf(hook.result.current);
+      if (cached) {
+        await settle();
+        expect(current().record).toEqual(other);
+        hook.rerender(DANA);
+      }
+      await settle();
+      expect(current().record).toEqual(original);
+      act(() => {
+        current().quoteHistory.onOpen(CLIMATE.issueId);
+      });
+      await settle();
+      expect(current().quoteHistory.quotes.items).toEqual([words]);
+      act(() => {
+        current().quoteHistory.onClose();
+      });
+      const form = { reason: 'not_theirs', sourceUrl: OFFICIAL, note: null } as const;
+      act(() => {
+        current().report.onOpen({ ...words.reportTarget, subject: CLIMATE.name });
+      });
+      const draft = current().report;
+      expect(draft.target?.targetKey).toBe(words.reportTarget.targetKey);
+      if (sending) {
+        act(() => {
+          draft.onSubmit(form);
+        });
+        expect(current().report.status).toBe('sending');
+      }
+      hook.rerender(LEE);
+      await settle();
+      expect(current().record).toEqual(other);
+      expect(current().report.target).toBeNull();
+      act(() => {
+        draft.onSubmit(form);
+        current().report.onSubmit(form);
+      });
+      await settle();
+      expect(sent('POST', '/v1/record-reports').map(({ body }) => body)).toEqual(
+        sending ? [{ ...form, ...words.reportTarget }] : [],
+      );
+      expect(current().report).toMatchObject({ status: 'idle', target: null, result: null });
+      expect(gets(RECORD_PATH)).toHaveLength(1);
+      expect(gets(otherPath)).toHaveLength(cached ? 2 : 1);
+      queryClientFake.setOnline(false);
+      hook.rerender(DANA);
+      const expected = sending
+        ? { ...words, quote: '', line: line('record.under_review'), underReview: true }
+        : words;
+      expect(current().record.topics[0]?.ownWords).toEqual(expected);
+      act(() => {
+        current().quoteHistory.onOpen(CLIMATE.issueId);
+      });
+      expect(current().quoteHistory.quotes.items).toEqual([expected]);
+      expect(gets(QUOTES_PATH)).toHaveLength(1);
+    },
+  );
 
   it('the reply text is never logged', async () => {
     const MARKER = 'reply-marker-5c1e';

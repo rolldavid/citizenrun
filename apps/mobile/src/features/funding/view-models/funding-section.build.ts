@@ -3,11 +3,25 @@ import { parseMoneyRowKey } from '@citizenrun/shared/funding';
 
 import type { ItemFocus } from '@/features/record';
 
-import { TOPIC_ROWS_MAX_KEYS } from './constants';
+import { FEDERAL_SCOPE, TOPIC_ROWS_MAX_KEYS } from './constants';
 import type { ShowAllEntry, TopicRowsEntry } from './funding-section.types';
 
 /** An entity key E-FND-02's `committee` admits. */
 const FEC_ENTITY_KEY = /^fec:C\d{8}$/;
+
+/** The scope encoded in a receipt key, or null for an unrecognized key. */
+export function rowScope(rowKey: string): string | null {
+  const parts = parseMoneyRowKey(rowKey);
+  if (parts === null) return null;
+  return parts.form === 'state' ? parts.state : FEDERAL_SCOPE;
+}
+
+/** The other available scope requested by a shared receipt. */
+export function focusScope(money: PersonMoney, focus: ItemFocus): string | null {
+  if (focus?.param !== 'row') return null;
+  const scope = rowScope(focus.value);
+  return scope !== null && scope !== money.scope && money.scopes.includes(scope) ? scope : null;
+}
 
 /** The key of one group's "Show all" in one period. */
 export function allKey(cycle: number, group: MoneyGroupName): string {

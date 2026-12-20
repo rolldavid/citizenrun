@@ -1,8 +1,10 @@
 import type { TFunction } from 'i18next';
 import type { CardContext } from '@citizenrun/cards';
+import { parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
 import type { RenderedLine } from '@citizenrun/shared/record';
 
 import type { FundingPeriodProps } from '@/ui/components/funding-period';
+import type { FundingSectionProps } from '@/ui/components/funding-section';
 import type { MoneyRowProps } from '@/ui/components/money-row';
 import type { MoneyRowDetailProps } from '@/ui/components/money-row-detail';
 
@@ -13,6 +15,31 @@ export type PresentCtx = CardContext;
 
 /** The translate function these presenters read the funding catalog with; the app's own `t` is one. */
 export type FundingT = TFunction<readonly ['common', 'funding']>;
+
+export type FundingScopeInput = {
+  value: string;
+  options: readonly string[];
+  onSelect: (scope: string) => void;
+};
+
+export function presentFundingScope(
+  scope: FundingScopeInput | null,
+  t: FundingT,
+): FundingSectionProps['scope'] {
+  if (scope === null) return undefined;
+  return {
+    label: t('funding:ui.section.title'),
+    value: scope.value,
+    options: scope.options.map((value) => ({
+      value,
+      label:
+        value === 'federal'
+          ? t('funding:ui.scope.federal')
+          : t(`common:state.${value.toLowerCase()}`, { defaultValue: value }),
+    })),
+    onChange: scope.onSelect,
+  };
+}
 
 /** What these presenters read of a money row. The API's money row is one. */
 export type MoneyRowShape = {
@@ -26,6 +53,7 @@ export type MoneyRowShape = {
   through: string | null;
   links: readonly { label: RenderedLine; url: string; host: string }[];
   underReview: boolean;
+  matchedByName: boolean;
 };
 
 /** What these presenters read of a group of a period. The API's money group is one. */
@@ -40,6 +68,7 @@ export type MoneyGroupShape<Row extends MoneyRowShape, Name extends string> = {
 
 /** What these presenters read of a period. The API's money period is one. */
 export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
+  cycle: number;
   coverageLine: RenderedLine | null;
   raised: RenderedLine | null;
   noCommitteeMoney: RenderedLine | null;
@@ -47,6 +76,7 @@ export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   typeBreakdownRows: readonly RenderedLine[];
   registrantTotal: RenderedLine | null;
   individualsTotal: RenderedLine | null;
+  platformTotals: readonly RenderedLine[];
   groups: readonly MoneyGroupShape<Row, Name>[];
   ieNone: RenderedLine | null;
 };
@@ -120,7 +150,10 @@ export function presentMoneyRow(
     props: {
       line,
       sideLine,
-      notes: notes.texts,
+      notes:
+        row.matchedByName && !row.underReview
+          ? [...notes.texts, t('funding:ui.state.matchedByName')]
+          : notes.texts,
       receipt: row.underReview
         ? null
         : {
@@ -184,6 +217,19 @@ export function presentMoneyRowDetail(
   };
 }
 
+function groupLabel(id: 'campaign' | 'earmarked' | 'bundled' | 'state', t: FundingT): string {
+  switch (id) {
+    case 'campaign':
+      return t('funding:ui.group.campaign');
+    case 'earmarked':
+      return t('funding:ui.group.earmarked');
+    case 'bundled':
+      return t('funding:ui.group.bundled');
+    case 'state':
+      return t('funding:ui.group.state');
+  }
+}
+
 /** A group's heading: a sentence as it was sent, or the label of a group that is sent none. */
 function headingOf(
   group: MoneyGroupShape<MoneyRowShape, string>,
@@ -191,9 +237,10 @@ function headingOf(
 ): Group['heading'] | null {
   switch (group.group) {
     case 'campaign':
-      return { text: t('funding:ui.group.campaign'), sentence: false };
     case 'earmarked':
-      return { text: t('funding:ui.group.earmarked'), sentence: false };
+    case 'bundled':
+    case 'state':
+      return { text: groupLabel(group.group, t), sentence: false };
     default: {
       const text = group.heading === null ? null : presentLine(group.heading, t);
       return text === null ? null : { text, sentence: true };
@@ -228,6 +275,10 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
   ctx: PresentCtx,
   bind: {
     testID: string;
+    defaultCycle: number | null;
+    stateSummary: RenderedLine | null;
+    asFiled: boolean;
+    stateSiteUrl: string | null;
     focusedRowKey: string | null;
     onOpenRow: (row: Row) => void;
     /** The rows behind "Show all", by group name, for this period. */
@@ -255,9 +306,20 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     return rendered;
   };
 
+  if (period.coverageLine !== null) {
+    return {
+      props: {
+        totals: [],
+        coverageLine: text(period.coverageLine),
+        groups: [],
+        testID: bind.testID,
+      },
+      dropped,
+    };
+  }
+
   const totals: Total[] = [];
-  const total = (id: Total['id'], line: RenderedLine | null, over: Partial<Total> = {}): void => {
-    const rendered = text(line);
+  const total = (id: Total['id'], rendered: string | null, over: Partial<Total> = {}): void => {
     if (rendered !== null) {
       totals.push({
         id,
@@ -271,25 +333,29 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
       });
     }
   };
-  total('raised', period.raised, { testID: 'funding.raised' });
+  const summary = period.cycle === bind.defaultCycle ? text(bind.stateSummary) : null;
+  total('stateSummary', summary);
+  if (bind.asFiled) total('stateAsFiled', t('funding:ui.state.asFiled'), { quiet: true });
+  if (summary === null) total('raised', text(period.raised), { testID: 'funding.raised' });
   const moneyHeld = period.noCommitteeMoney?.template === UNDER_REVIEW;
-  total('noCommitteeMoney', period.noCommitteeMoney, {
+  total('noCommitteeMoney', text(period.noCommitteeMoney), {
     report: moneyHeld ? null : bind.noneReport('committeeMoney'),
     underReview: moneyHeld,
     reportTestID: 'funding.no-committee-money-report',
   });
-  total('typeBreakdown', period.typeBreakdown);
+  total('typeBreakdown', text(period.typeBreakdown));
   let breakdownRows = 0;
   for (const row of period.typeBreakdownRows) {
     const before = totals.length;
-    total('typeBreakdownRow', row, {
+    total('typeBreakdownRow', text(row), {
       quiet: true,
       testID: `${TYPE_BREAKDOWN_ID}-${String(breakdownRows)}`,
     });
     breakdownRows += totals.length - before;
   }
-  total('registrantTotal', period.registrantTotal, { quiet: true });
-  total('individualsTotal', period.individualsTotal);
+  total('registrantTotal', text(period.registrantTotal), { quiet: true });
+  total('individualsTotal', text(period.individualsTotal));
+  for (const line of period.platformTotals) total('platformTotal', text(line));
 
   const groups: Group[] = [];
   for (const group of period.groups) {
@@ -403,8 +469,21 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
         : null;
     }
 
+    let siteLink: Group['siteLink'] = null;
+    if (name === 'state' && bind.stateSiteUrl !== null) {
+      const parsed = parseSafeUrl(bind.stateSiteUrl, SOURCE_URL_MAX);
+      if (parsed !== null) {
+        siteLink = {
+          label: t('funding:ui.state.seeAll'),
+          host: parsed.domain,
+          url: bind.stateSiteUrl,
+          testID: 'funding.state-see-all',
+        };
+      }
+    }
     groups.push({
       id: name,
+      siteLink,
       heading,
       rows,
       noneLine,
@@ -426,7 +505,7 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
   }
 
   return {
-    props: { totals, coverageLine: text(period.coverageLine), groups, testID: bind.testID },
+    props: { totals, coverageLine: null, groups, testID: bind.testID },
     dropped,
   };
 }

@@ -19,6 +19,9 @@ import type { RenderedLine, TemplateId } from '@citizenrun/shared/record';
 export const FX_DANA = 'openstates:ocd-person/00000000-0000-4000-8000-00000000d001';
 export const FX_LEE = 'openstates:ocd-person/00000000-0000-4000-8000-00000000d002';
 
+export const FX_ROBIN = 'openstates:ocd-person/00000000-0000-4000-8000-00000000d003';
+export const FX_LOCAL_BODY = 'legistar:fixture-city';
+
 export type FixturePerson = { id: string; key: string; slug: string; name: string };
 
 export const DANA: FixturePerson = {
@@ -32,6 +35,13 @@ export const LEE: FixturePerson = {
   key: FX_LEE,
   slug: 'lee-fixture',
   name: 'Lee Fixture',
+};
+
+export const ROBIN: FixturePerson = {
+  id: '01890000-0000-7000-8000-0000000000d3',
+  key: FX_ROBIN,
+  slug: 'robin-fixture',
+  name: 'Robin Fixture',
 };
 
 export type FixtureBody = { key: string; name: string; scope: string };
@@ -195,7 +205,12 @@ export function family(
 ): FamilyClaim {
   const { person = DANA, body: b = SENATE, topic: t = TOPIC_A, lines, ...rest } = o;
   const kind = rest.kind ?? 'votes';
-  const claimKey = claimTargetKey(person, b, t, kind);
+  const claimKey = claimTargetKey(
+    person,
+    { ...b, key: rest.bodyKey ?? b.key },
+    { ...t, familyId: rest.familyId ?? t.familyId },
+    kind,
+  );
   return {
     claimKey,
     reportTarget: { targetType: 'claim', targetKey: claimKey },
