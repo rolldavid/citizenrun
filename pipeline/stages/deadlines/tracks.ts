@@ -2,7 +2,7 @@
 // returns, with its fee and signatures evaluated, its proof from the closing date's citation and a
 // `field_meta` entry for every other column whose citation differs.
 import { evaluateFee, evaluateSignatures } from '@citizenrun/rules';
-import type { Citation, StateRules } from '@citizenrun/rules';
+import type { Citation, StateRules, TrackOut } from '@citizenrun/rules';
 import { BFilingTrackSchema } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, FieldMetaRow } from '@citizenrun/shared';
 import { resolve } from '../../lib/confidence.ts';
@@ -83,6 +83,21 @@ function computedMeta(
   return meta;
 }
 
+// The VT rules encode these lesser-of provisions as the fixed upper bound with the
+// complete clause in its citation. Without the applicable municipal legal-voter count,
+// the upper bound cannot be published as an exact signature requirement.
+function vermontLimit(state: string, out: TrackOut): Citation | null {
+  const rule = out.signatures;
+  if (state !== 'VT' || rule?.value.kind !== 'fixed' || rule.value.count !== 30) return null;
+  const section = rule.citation.citation;
+  if (
+    (out.track === 'nonpartisan' && section === '17 V.S.A. § 2681(b)') ||
+    (out.track === 'independent' && section === '17 V.S.A. § 2402(b)(1)(E)')
+  )
+    return rule.citation;
+  return null;
+}
+
 /** The B-filing_tracks rows of one election; implausible tracks are dropped and reported. */
 export function tracksFor(input: TrackInput): TrackResult {
   const { election, ref, state, rules } = input;
@@ -115,8 +130,21 @@ export function tracksFor(input: TrackInput): TrackResult {
     }
     // A fee of `none` is a real 0; a percent of unknown pay is null (00 section 4.5).
     const feeCents = out.fee === null ? null : evaluateFee(out.fee.value, office);
+    const limit = vermontLimit(state, out);
     const signatures =
-      out.signatures === null ? null : evaluateSignatures(out.signatures.value, { office });
+      out.signatures === null || limit !== null
+        ? null
+        : evaluateSignatures(out.signatures.value, { office });
+    const due = out.petitionDue?.citation ?? null;
+    // Null counts cannot carry field_meta. Keep the deadline quote verbatim and
+    // separately identify the petition's signature clause only on the same source.
+    const petitionCitation =
+      limit && due && limit.sourceUrl === due.sourceUrl
+        ? {
+            ...due,
+            citation: `${due.citation} (deadline). ${limit.citation} (signatures) — ${limit.quote}`,
+          }
+        : due;
     const closing = out.closesOn.citation;
     const proof = computedMeta('closes_on', out.closesOn.value, closing, input);
     const columns: readonly {
@@ -138,7 +166,7 @@ export function tracksFor(input: TrackInput): TrackResult {
       {
         field: 'petition_due',
         value: dates.petition_due,
-        citation: out.petitionDue?.citation ?? null,
+        citation: petitionCitation,
       },
       { field: 'fee_cents', value: feeCents, citation: out.fee?.citation ?? null },
       { field: 'signatures', value: signatures, citation: out.signatures?.citation ?? null },
