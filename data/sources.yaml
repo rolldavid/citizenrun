@@ -32815,6 +32815,125 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: sc-masc-0
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Thursday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 0 and 1. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-1
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Friday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 2 and 3. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-2
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Saturday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 4 and 5. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-3
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Sunday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 6. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-4
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Monday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 7. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-5
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Tuesday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 8 and 9. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-6
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Wednesday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 10. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: sc-democratic-county-chairs
   kind: crawl_host
   name: 'County Parties'

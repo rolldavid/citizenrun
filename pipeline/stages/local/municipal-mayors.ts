@@ -5,25 +5,35 @@ import {
   leagueDays,
   leagueDay,
   leagueFact,
-  type LeagueTarget,
 } from '../../sources/state-local-rosters/ia-league.ts';
+import { mascDay, mascDays, mascFact, isMasc } from '../../sources/state-local-rosters/sc-masc.ts';
+import type { LeagueTarget } from '../../sources/state-local-rosters/municipal-profiles.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
-export function leagueRotation(today: string, outcomes: Readonly<Record<string, string>> = {}) {
-  const held = leagueDays.some((k) =>
+type State = 'SC' | 'IA';
+export const isMunicipalMayor = (id: string) => isMasc(id) || isIaLeague(id);
+export function leagueRotation(
+  today: string,
+  outcomes: Readonly<Record<string, string>> = {},
+  state: State = 'IA',
+) {
+  const days = state === 'SC' ? mascDays : leagueDays;
+  const day = state === 'SC' ? mascDay : leagueDay;
+  const held = days.some((k) =>
     ['refused', 'terms_refused', 'ok_partly_refused'].includes(outcomes[k] ?? ''),
   );
-  const due = held ? undefined : leagueDay(today);
+  const due = held ? undefined : day(today);
   return {
     missing: due !== undefined && outcomes[due] === undefined,
-    skip: leagueDays.filter((k) => k !== due),
+    skip: days.filter((k) => k !== due),
   };
 }
 export function retainLeague(today: string, row: Pick<DirectoryHolder, 'read_on' | 'directory'>) {
+  const day = isMasc(row.directory) ? mascDay : leagueDay;
   return (
-    leagueDay(today) !== undefined &&
-    leagueDay(row.read_on) === row.directory &&
+    day(today) !== undefined &&
+    day(row.read_on) === row.directory &&
     row.read_on <= today &&
     Date.parse(today) - Date.parse(row.read_on) <= 7 * 86400000
   );
@@ -43,9 +53,9 @@ const covered = new Set<string>(
 );
 // Require independent city, county, place and mayor evidence in the active
 // edition. Keep every county with its own election directory out of the batch.
-export function iaLeagueTargets(input: Input) {
+export function municipalMayorTargets(input: Input, state: State) {
   const units = new Map(
-    input.units.filter((u) => u.state === 'IA' && u.census_active).map((u) => [u.source_key, u]),
+    input.units.filter((u) => u.state === state && u.census_active).map((u) => [u.source_key, u]),
   );
   const countyByCode = new Map<string, BJurisdiction | null>();
   const mayors: OfficeRefRow[] = [];
@@ -81,17 +91,19 @@ export function iaLeagueTargets(input: Input) {
     if (
       !city ||
       !code ||
-      !/^19\d{3}$/.test(code) ||
-      covered.has(code) ||
-      !city.name.endsWith(' city') ||
-      !/^tiger:place:19\d{5}$/.test(district) ||
+      !/^\d{5}$/.test(code) ||
+      !code.startsWith(state === 'SC' ? '45' : '19') ||
+      (state === 'IA' && covered.has(code)) ||
+      !(city.name.endsWith(' city') || (state === 'SC' && city.name.endsWith(' town'))) ||
+      !/^tiger:place:\d{7}$/.test(district) ||
+      !district.startsWith('tiger:place:' + code.slice(0, 2)) ||
       [city.name, district, unit, r.slug].some((k) => ambiguous.has(k)) ||
       r.origin !== 's04-expand' ||
       r.template_key !== 'mayor' ||
       r.seats !== 1 ||
-      r.body_size !== 1 ||
+      r.body_size !== (state === 'SC' ? null : 1) ||
       r.party !== null ||
-      r.partisan !== false
+      r.partisan !== (state === 'SC' ? null : false)
     )
       continue;
     const county = countyByCode.get(code),
@@ -109,16 +121,22 @@ export function iaLeagueTargets(input: Input) {
       slug: r.slug,
       place: district.slice(-7),
       city: city.name.slice(0, -5),
-      county: county.name.slice(0, -7),
+      county: state === 'SC' ? county.name : county.name.slice(0, -7),
+      kind: city.name.endsWith(' city') ? 'city' : 'town',
     });
   }
   return targets.sort((a, b) => a.place.localeCompare(b.place));
 }
 
-export function iaLeagueSeats(input: Input & { rows: readonly DirectoryHolder[]; today: string }) {
+export function municipalMayorSeats(
+  input: Input & { rows: readonly DirectoryHolder[]; today: string },
+) {
   const seats = new Map<DirectoryHolder, Position>();
-  const cities = new Map(iaLeagueTargets(input).map((t) => [t.city, t]));
-  const rows = input.rows.filter((r) => isIaLeague(r.directory));
+  const state = input.rows.some((r) => isMasc(r.directory)) ? 'SC' : 'IA';
+  const cities = new Map(municipalMayorTargets(input, state).map((t) => [t.city, t]));
+  const rows = input.rows.filter((r) =>
+    state === 'SC' ? isMasc(r.directory) : isIaLeague(r.directory),
+  );
   const seen = new Set<string>(),
     duplicates = new Set<string>();
   for (const row of rows)
@@ -136,14 +154,26 @@ export function iaLeagueSeats(input: Input & { rows: readonly DirectoryHolder[];
       !r.name
     )
       continue;
-    const proof = leagueFact(target, r.source_url, r.name, r.read_on);
+    const parts = r.quote.split(' … ');
+    const proof =
+      state === 'SC'
+        ? mascFact(
+            target,
+            r.source_url,
+            r.name,
+            parts[4] ?? '',
+            parts[6] ?? '',
+            r.read_on,
+            input.today,
+          )
+        : leagueFact(target, r.source_url, r.name, r.read_on);
     const holder = proof?.holder;
     if (
       !proof ||
       !holder ||
       proof.directory !== r.directory ||
       r.quote !== proof.quote ||
-      r.unit_kind !== 'city' ||
+      r.unit_kind !== target.kind ||
       r.office_title !== 'Mayor' ||
       holder.first !== r.first ||
       holder.middle !== r.middle ||
@@ -180,7 +210,9 @@ export function leagueFallback<
   vacancies: readonly { office_key: string }[],
 ) {
   const league = (r: T) =>
-    r.kind === 'directory' && r.proof.source_url?.startsWith('https://iowaleague.org/cities/');
+    r.kind === 'directory' &&
+    (r.proof.source_url?.startsWith('https://iowaleague.org/cities/') ||
+      r.proof.source_url?.startsWith('https://www.masc.sc/municipality/'));
   const blocked = new Set([
     ...current.filter((h) => h.until === null).map((h) => h.office_key),
     ...vacancies.map((v) => v.office_key),

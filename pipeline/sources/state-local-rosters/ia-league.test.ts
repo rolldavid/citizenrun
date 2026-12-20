@@ -6,11 +6,11 @@ import type { Fetcher } from '../../lib/fetch/types.ts';
 import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import {
-  iaLeagueTargets,
+  municipalMayorTargets,
   leagueFallback,
   retainLeague,
   leagueRotation,
-} from '../../stages/local/ia-league.ts';
+} from '../../stages/local/municipal-mayors.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
@@ -138,8 +138,8 @@ it('requires a single named mayor in the correct government form and ignores con
 
 it('checks government evidence, dates, exact city, county and single active office again on replay', () => {
   const f = model();
-  expect(iaLeagueTargets(f)).toMatchObject([target]);
-  expect(iaLeagueTargets(model('19001'))).toEqual([]);
+  expect(municipalMayorTargets(f, 'IA')).toMatchObject([target]);
+  expect(municipalMayorTargets(model('19001'), 'IA')).toEqual([]);
   expect(placeDirectoryRows(f).holdings).toHaveLength(1);
   for (const change of [
     { refs: f.refs.slice(1) },

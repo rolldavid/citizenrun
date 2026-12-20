@@ -2,18 +2,14 @@
 // throughout the year. https://iowaleague.org/cities-in-iowa/updating-city-information/
 // No member portal, mailing lists, personal contacts, or raw page cache.
 import { load } from 'cheerio';
-import type { RunContext } from '../../lib/runner.ts';
 import {
-  countsOf,
-  directoryRow,
-  failureOf,
-  holderName,
-  readFailure,
-  rowCarriesContact,
-  words,
-  type DirectoryRead,
-  type DirectoryRow,
-} from './types.ts';
+  mayorName,
+  municipalPage,
+  municipalProfiles,
+  type LeagueTarget,
+} from './municipal-profiles.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { directoryRow, rowCarriesContact, words, type DirectoryRead } from './types.ts';
 
 export const IA_LEAGUE = 'https://iowaleague.org/cities-in-iowa/';
 export const leagueDays = Array.from({ length: 7 }, (_, i) => 'ia-league-' + String(i));
@@ -26,7 +22,7 @@ export const leagueDay = (day: string) =>
   day >= '2026-12-20' && day < '2027-11-01'
     ? leagueDays[Math.floor(Date.parse(day) / 86400000) % 7]
     : undefined;
-export type LeagueTarget = { city: string; county: string; place: string };
+
 const profilePattern = /^https:\/\/iowaleague\.org\/cities\/[1-9]\d{0,5}\/$/;
 export function leagueProfiles(html: string, targets: readonly LeagueTarget[]) {
   const $ = load(html);
@@ -71,20 +67,10 @@ export function leagueProfiles(html: string, targets: readonly LeagueTarget[]) {
   return links.filter(({ target }) => !ambiguous.has(target.city));
 }
 
-const reject =
-  /\b(?:interim|acting|former|elect|deputy|assistant|vacan\w*|pending|tbd|appointed|appointment|resigned|open|mayor|city|council|clerk|office|contact|email|address|phone|fax|manager|deceased|retired|unknown|none|unfilled|term|candidate|street|road|box|board|county)\b/i;
 export function leagueFact(t: LeagueTarget, url: string, name: string, day: string) {
   const directory = leagueDay(day);
-  const holder = holderName(name);
-  if (
-    !directory ||
-    leagueGroup(t.place) !== directory ||
-    !profilePattern.test(url) ||
-    !holder ||
-    holder.full !== name ||
-    name.includes(',') ||
-    reject.test(name)
-  )
+  const holder = mayorName(name);
+  if (!directory || leagueGroup(t.place) !== directory || !profilePattern.test(url) || !holder)
     return null;
   const row = directoryRow({
     directory,
@@ -143,50 +129,6 @@ export function leagueMayor(html: string, t: LeagueTarget, url: string, day: str
   return leagueFact(t, url, words(cells.eq(1).text()), day);
 }
 
-async function page(
-  ctx: RunContext,
-  directory: string,
-  url: string,
-): Promise<string | DirectoryRead | null> {
-  const chunks: Uint8Array[] = [];
-  const result = await ctx.fetcher.stream(
-    {
-      url,
-      class: 'adapter',
-      state: 'IA',
-      transientStream: true,
-      maxBytes: 1_500_000,
-      followRedirect: () => false,
-    },
-    async (body) => {
-      for await (const chunk of body) {
-        if (!(chunk instanceof Uint8Array)) return 'abort';
-        chunks.push(chunk);
-      }
-      return 'done';
-    },
-  );
-  if (
-    result.kind === 'error' &&
-    (result.status === 401 || result.status === 403 || result.status === 429)
-  )
-    return { kind: 'refused', directory, url, status: result.status };
-  if (
-    url !== IA_LEAGUE &&
-    result.kind === 'error' &&
-    (result.status === 404 ||
-      result.status === 410 ||
-      result.reason === 'network' ||
-      result.reason === 'timeout')
-  )
-    return null;
-  if (result.kind === 'disallowed' && result.reason === 'terms_unread')
-    return { kind: 'refused', directory, url, status: null };
-  if (result.kind !== 'streamed') return readFailure(directory, failureOf(url, result));
-  if (result.status !== 200 || result.aborted || result.finalUrl !== url)
-    return { kind: 'fetch_error', directory, url };
-  return Buffer.concat(chunks).toString('utf8');
-}
 export async function readIaLeague(
   ctx: RunContext,
   targets: readonly LeagueTarget[],
@@ -197,38 +139,9 @@ export async function readIaLeague(
   const format = { kind: 'format', directory, url: IA_LEAGUE } as const;
   if (!due.length || due.length > 120 || new Set(due.map((t) => t.place)).size !== due.length)
     return format;
-  const index = await page(ctx, directory, IA_LEAGUE);
+  const index = await municipalPage('IA', false, ctx, directory, IA_LEAGUE);
   if (typeof index !== 'string') return index ?? format;
   const profiles = leagueProfiles(index, due);
   if (profiles.length < due.length / 2) return format;
-  const rows: DirectoryRow[] = [],
-    failed: string[] = [];
-  let consecutive = 0;
-  for (const { target, url } of profiles) {
-    const body = await page(ctx, directory, url);
-    if (typeof body !== 'string') {
-      if (body) return body;
-      if (++consecutive >= 3) return { kind: 'fetch_error', directory, url };
-      failed.push(url);
-      continue;
-    }
-    consecutive = 0;
-    const row = leagueMayor(body, target, url, ctx.today);
-    if (row) rows.push(row);
-  }
-  if (!rows.length || rows.length < profiles.length / 2) return format;
-  return {
-    kind: 'ok',
-    directory,
-    rows,
-    counts: countsOf(
-      rows,
-      1 + profiles.length - failed.length,
-      0,
-      profiles.length - failed.length - rows.length,
-    ),
-    failed,
-    refused: [],
-    unreadLines: [],
-  };
+  return municipalProfiles(ctx, 'IA', directory, profiles, leagueMayor, 1, IA_LEAGUE);
 }
