@@ -28581,6 +28581,23 @@
   schedule: { none: 'Historical review only. No scheduled stage reads these results.' }
   publication: { name: 'Biennial Michigan Manual', every_days: 730 }
 
+- id: ga-gsa-sheriffs
+  kind: crawl_host
+  name: 'Sheriffs by County'
+  publisher: 'Georgia Sheriffs’ Association'
+  url: https://georgiasheriffs.org/resources/sheriffs-by-county/
+  terms_url: https://georgiasheriffs.org/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the statewide association. No restriction on reading these facts found on the directory or in its privacy policy.'
+  licence_spdx: null
+  attribution: 'Georgia Sheriffs’ Association'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: GA
+  notes: 'Match serving names to the same publisher’s 2025–2028 term profiles in https://georgiasheriffs.org/wp-content/uploads/2026/01/2026-directory.pdf. Treat both as one source. Exclude contacts, consolidated counties and disputed or suspended officers. Review the next annual edition before February 2027.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: la-sos-dpec
   kind: crawl_host
   name: 'Louisiana Democratic parish executive committee members at large'

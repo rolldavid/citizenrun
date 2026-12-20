@@ -185,6 +185,12 @@ import { isSiteKey, siteDay, sitesFor } from '../sources/state-local-rosters/off
 import { unitHosts } from '../sources/state-local-rosters/official-site.ts';
 import { readOfficerSite } from '../sources/state-local-rosters/site-officers.ts';
 import { directOfficerSeats, sameOfficerSite } from './local/officer-sites.ts';
+import {
+  GA_SHERIFFS,
+  readGaSheriffs,
+  gaCurrent,
+} from '../sources/state-local-rosters/ga-sheriffs.ts';
+import { georgiaSheriffSeats } from './local/georgia.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
 import { mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
@@ -1371,6 +1377,9 @@ export function placeDirectoryRows(input: {
   const kentucky = input.rows.some((r) => r.directory.startsWith('ky-'))
     ? kentuckySeats(input)
     : null;
+  const georgia = input.rows.some((row) => row.directory === GA_SHERIFFS.key)
+    ? georgiaSheriffSeats(input)
+    : null;
   const arkansas = input.rows.some((row) => row.directory.startsWith('ar-'))
     ? arkansasSeats(input)
     : null;
@@ -1412,6 +1421,7 @@ export function placeDirectoryRows(input: {
         isMta(row.directory) ||
         isTxTax(row.directory) ||
         row.directory === NJ_DCA ||
+        row.directory === GA_SHERIFFS.key ||
         row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('nd-') ||
         row.directory.startsWith('ky-')) &&
@@ -1449,6 +1459,7 @@ export function placeDirectoryRows(input: {
     const countySeat =
       divisions?.get(row) ??
       kentucky?.get(row) ??
+      georgia?.get(row) ??
       arkansas?.get(row) ??
       oklahoma?.get(row) ??
       iowa?.get(row) ??
@@ -1470,6 +1481,7 @@ export function placeDirectoryRows(input: {
         row.directory === TX_DISTRICT ||
         row.directory === TX_COURTS ||
         row.directory.startsWith('mi-mta-') ||
+        row.directory === GA_SHERIFFS.key ||
         row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('nd-') ||
         isTxTax(row.directory) ||
@@ -1623,6 +1635,7 @@ export function placeDirectoryRows(input: {
     const exact =
       titleFor !== undefined ||
       kentucky?.has(row) === true ||
+      georgia?.has(row) === true ||
       arkansas?.has(row) === true ||
       njMayors?.has(row) === true ||
       directSites?.has(row) === true ||
@@ -2753,6 +2766,9 @@ async function runRosters(
         (state === 'ND' &&
           ndPeriod(ctx.today) &&
           ndTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'GA' &&
+          gaCurrent(ctx.today) &&
+          stored?.payload.outcomes[GA_SHERIFFS.key] === undefined) ||
         (state === 'AR' &&
           arPeriod(ctx.today) &&
           arCounties.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -3274,6 +3290,7 @@ type DirectoryReader = readonly [
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
   CA: [[CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)]],
   DC: [[DC_ANC.key, readAncDirectory]],
+  GA: [[GA_SHERIFFS.key, readGaSheriffs]],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
   IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
   LA: laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
