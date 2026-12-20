@@ -64,6 +64,21 @@ describe('blocked hosts are marked, not evaded', () => {
     });
   });
 
+  it('does not persist a signed blob link in the local recovery queue', async () => {
+    const bucket = createMemoryBucket();
+    const host = 'fixture.blob.core.windows.net';
+    const entry = {
+      url: 'https://' + host + '/fixture.pdf',
+      class: 'adapter' as const,
+      state: 'IL',
+      purpose: 'cache',
+      queued_at: iso(T0),
+    };
+    await queueForLocalFetch(bucket, host, { ...entry, url: entry.url + '?sv=dummy&sig=dummy' });
+    expect(bucket.keys()).toEqual([]);
+    await queueForLocalFetch(bucket, host, entry);
+    expect(await readQueue(bucket, host)).toEqual([entry]);
+  });
   it('the queue does not duplicate a URL', async () => {
     const bucket = createMemoryBucket();
     const entry = {
