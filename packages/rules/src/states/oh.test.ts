@@ -703,7 +703,44 @@ describe('Ohio rules beyond the fixtures', () => {
     if (nonpartisan !== null) {
       assertRunPlanTemplate(nonpartisan, 'OH');
     }
-    expect(ohRules.runPlan('county-commission', 'write_in', '2026-02-23')).toBeNull();
+  });
+
+  it('uses declarations of intent on existing write-in routes and keeps committee scope exact', () => {
+    for (const type of [
+      'party-precinct-committee',
+      'county-commission',
+      'city-council',
+      'township-officer',
+      'school-board',
+      'state-appellate-judge',
+      'us-house',
+    ]) {
+      const plan = ohRules.runPlan(type, 'write_in', '2026-12-20');
+      expect(plan, type).not.toBeNull();
+      if (plan === null) continue;
+      assertRunPlanTemplate(plan, 'OH');
+      expect(plan.steps.find((s) => s.id === 'prepare_declaration')).toMatchObject({
+        anchor: 'closes_on',
+        formKinds: ['declaration'],
+        note: {
+          ruleCitation: 'R.C. 3513.041',
+          quote: expect.stringContaining('declaration of intent'),
+        },
+      });
+      expect(plan.steps.find((s) => s.id === 'check_eligibility')?.note?.ruleCitation).toBe(
+        type === 'party-precinct-committee' ? 'R.C. 3517.02' : undefined,
+      );
+      expect(plan.steps.some((s) => s.id === 'register_committee')).toBe(false);
+      expect(ohRules.runPlan(type, 'write_in', '2021-08-03')).toBeNull();
+    }
+    for (const type of [
+      'party-committee',
+      'pension-board',
+      'soil-water-conservation-board',
+      'unknown',
+    ]) {
+      expect(ohRules.runPlan(type, 'write_in', '2026-12-20')).toBeNull();
+    }
   });
 
   it('minor parties hold primaries in the years a schedule names them', async () => {
@@ -758,15 +795,14 @@ describe('Ohio rules beyond the fixtures', () => {
       count: 1000,
     });
     expect(signers(senate, '2022-05-03', 'green')).toBeNull();
-    // A committee candidate of a minor party needs as many signers as a major party's (read in
-    // the text in force from 2026-06-16).
+    // A minor party is subject to the same county committee exception in R.C. 3513.051.
     const committee = office({
       officeTypeId: 'party-precinct-committee',
       jurisdictionKind: 'party',
       schedule: 'oh_primary',
       trackSet: 'oh_precinct_committee',
     });
-    expect(signers(committee, '2028-03-21', 'green')?.value).toEqual({ kind: 'fixed', count: 5 });
+    expect(signers(committee, '2028-03-21', 'green')).toBeNull();
   });
 
   it('records the statutory absence of a county central committee filing fee only on a matching regular primary', () => {
@@ -791,7 +827,8 @@ describe('Ohio rules beyond the fixtures', () => {
               validFrom: '2025-09-30',
             },
           },
-          signatures: date === '2026-05-05' ? null : { value: { kind: 'fixed', count: 5 } },
+          signatures: null,
+          petitionDue: null,
           alternatives: [],
           opensOn: null,
         });
@@ -821,6 +858,79 @@ describe('Ohio rules beyond the fixtures', () => {
       expect(tracks(ref, date)['party_primary']?.fee).toBeNull();
     for (const party of [null, 'other'])
       expect(tracks(ref, '2028-03-21', party)['party_primary']?.fee).toBeNull();
+  });
+
+  it('uses only the county, party and election for which the board actually published Form 2-L', () => {
+    const republican = office({
+      templateKey: 'county-central-committee-member',
+      officeTypeId: 'party-precinct-committee',
+      jurisdictionKind: 'party',
+      countyGeoid: '39049',
+      schedule: 'oh_primary',
+      trackSet: 'oh_precinct_committee',
+    });
+    const democratic = {
+      ...republican,
+      schedule: 'oh_committee_presidential',
+      templateKey: 'franklin-democratic-county-central-committee-member',
+    };
+    const tracks = (o: OfficeRef, date: string, party: string) =>
+      byTrack(ohRules.filingTracks({ office: o, contest: { kind: 'primary', party, date } }));
+    for (const date of ['2020-03-17', '2024-03-19', '2026-05-05']) {
+      const primary = tracks(republican, date, 'republican')['party_primary'];
+      expect(primary?.signatures?.value).toEqual({ kind: 'range', min: 5, max: 15 });
+      expect(primary?.signatures?.citation.validTo).toBe(date);
+      expect(primary?.signatures?.citation.citation).toContain('Form 2-L');
+      expect(primary?.petitionDue?.value).toBe(primary?.closesOn.value);
+      expect(tracks(democratic, date, 'democratic')['party_primary']?.signatures !== null).toBe(
+        date !== '2026-05-05',
+      );
+    }
+    for (const x of [
+      tracks(republican, '2028-03-21', 'republican'),
+      tracks(republican, '2026-05-05', 'democratic'),
+      tracks(republican, '2026-05-06', 'republican'),
+      tracks({ ...republican, countyGeoid: '39107' }, '2026-05-05', 'republican'),
+      tracks(republican, '2020-03-17', 'libertarian'),
+    ]) {
+      expect(x['party_primary']?.signatures).toBeNull();
+      expect(x['party_primary']?.petitionDue).toBeNull();
+      expect(x['party_primary']?.closesOn.value).toBeTruthy();
+      expect(x['write_in']).toBeDefined();
+    }
+    const state = tracks(
+      {
+        ...republican,
+        officeTypeId: 'party-committee',
+        templateKey: 'state-central-committee-member',
+        schedule: 'oh_committee_gubernatorial',
+      },
+      '2030-05-07',
+      'democratic',
+    );
+    expect(state['party_primary']?.signatures?.value).toEqual({ kind: 'fixed', count: 5 });
+    expect(state['write_in']).toBeUndefined();
+  });
+
+  it('explains both county filing paths even when the signature step is hidden', () => {
+    const plan = ohRules.runPlan('party-precinct-committee', 'party_primary', '2026-12-20');
+    if (plan === null) throw new Error('missing committee plan');
+    assertRunPlanTemplate(plan, 'OH');
+    const notes = plan.steps.filter((s) => s.when === 'always').map((s) => s.note);
+    expect(notes.some((n) => n?.sourceUrl.endsWith('section-3513.051'))).toBe(true);
+    expect(notes.some((n) => n?.quote.includes('2-L') && n.quote.includes('2-M'))).toBe(true);
+    expect(
+      notes.some(
+        (n) =>
+          n?.quote.includes('five qualified electors') && n.ruleCitation?.includes('only when'),
+      ),
+    ).toBe(true);
+    for (const earlier of [
+      ohRules.runPlan('party-precinct-committee', 'party_primary', '2026-12-19'),
+      ohRules.runPlan('party-committee', 'party_primary', '2026-12-20'),
+    ]) {
+      expect(earlier?.steps.some((s) => s.note?.quote.includes('2-M'))).toBe(false);
+    }
   });
 
   it('party committees are elected for their party terms', () => {
@@ -923,7 +1033,7 @@ describe('Ohio rules beyond the fixtures', () => {
     expect(pay('county-auditor', null, 2024)).toBeNull();
   });
 
-  it("the campaign committee's treasurer is a step of every run plan", () => {
+  it("the campaign committee's treasurer follows the ordinary declaration", () => {
     const calls = [
       ['county-commission', 'party_primary', '2026-02-04'],
       ['county-commission', 'independent', '2026-05-04'],

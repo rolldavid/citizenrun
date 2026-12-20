@@ -223,17 +223,38 @@ describe('Wisconsin municipal family', () => {
 
   it('signatures are a range', () => {
     // 8.10(3)(j) and (k): 20 to 40 electors for an alderperson of an aldermanic district.
-    const signatures = trackOf(ALDERPERSONS, SPRING_2026).signatures;
+    const district = office({ districtKey: 'ward:5501234:district-1' });
+    const signatures = trackOf(district, SPRING_2026).signatures;
     expect(signatures?.value).toEqual({ kind: 'range', min: 20, max: 40 });
     expect(signatures?.citation.citation).toBe('Wis. Stat. 8.10(3)(j), (k)');
     expect(signatures).not.toBeNull();
     if (signatures !== null) {
-      expect(evaluateSignatures(signatures.value, { office: ALDERPERSONS })).toBe(20);
+      expect(evaluateSignatures(signatures.value, { office: district })).toBe(20);
     }
     // A city of 150,000 or more may be of the 1st class (62.05(1)); a city-wide office's range
     // turns on the class the mayor's proclamation sets (62.05(2)): neither is known.
-    expect(trackOf(office({ population: 563_531 }), SPRING_2026).signatures).toBeNull();
-    expect(trackOf(office({ population: null }), SPRING_2026).signatures).toBeNull();
+    for (const population of [null, 0, 150_000, 563_531]) {
+      expect(trackOf({ ...district, population }, SPRING_2026).signatures).toBeNull();
+    }
+    expect(trackOf({ ...district, officeTypeId: 'mayor' }, SPRING_2026).signatures).toBeNull();
+    expect(
+      trackOf(office({ districtKey: 'ward:5501234:aldermanic-district-2' }), SPRING_2026).signatures
+        ?.value,
+    ).toEqual(signatures?.value);
+    expect(trackOf(ALDERPERSONS, SPRING_2026).signatures).toBeNull();
+    for (const districtKey of [
+      null,
+      'tiger:place:5501234',
+      'ward:5501234:ward-1',
+      'parent_fallback:census:990001:district-1',
+      'ward:9900100:district-1',
+      'ward:5501234:district-0',
+    ]) {
+      const track = trackOf(office({ districtKey }), SPRING_2026);
+      expect(track.signatures).toBeNull();
+      expect(track.petitionOpens?.value).toBe('2025-12-01');
+      expect(track.petitionDue?.value).toBe('2026-01-06');
+    }
     expect(trackOf(MAYOR, SPRING_2026).signatures).toBeNull();
   });
 
@@ -319,6 +340,11 @@ describe('Wisconsin municipal family', () => {
     assertRunPlanTemplate(plan, 'WI');
     const byId = new Map(plan.steps.map((s) => [s.id, s]));
     expect(byId.get('choose_ballot_line')?.note).toBeNull();
+    expect(byId.get('check_eligibility')).toMatchObject({
+      when: 'always',
+      note: { ruleCitation: 'Wis. Stat. 8.10(2)(a)' },
+    });
+    expect(rules.runPlan('township-board', null, '2025-12-01')?.steps[0]?.note).toBeNull();
     expect(byId.get('collect_signatures')?.note?.ruleCitation).toBe('Wis. Stat. 8.10(2)(a)');
     expect(byId.get('prepare_declaration')?.note?.ruleCitation).toBe('Wis. Stat. 8.21(1)');
     expect(byId.get('file_paperwork')?.note?.ruleCitation).toBe('Wis. Stat. 8.10(6)(c)');

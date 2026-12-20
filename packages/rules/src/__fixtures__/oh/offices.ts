@@ -44,6 +44,7 @@ export const STATE = {
 } as const;
 
 export const COUNTY_CENTRAL_COMMITTEE: FixtureOffice = {
+  countyGeoid: '39049',
   templateKey: 'county-central-committee-member',
   officeTypeId: 'party-precinct-committee',
   jurisdictionKind: 'party',

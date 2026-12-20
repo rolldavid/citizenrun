@@ -280,6 +280,43 @@ describe('Illinois party family', () => {
     }
   });
 
+  it('publishes the petition window and separate ten-signer proof only on the non-Cook precinct primary', () => {
+    for (const county of ['17031', '17037']) {
+      const office = only(officesOf(run, 'party:IL:' + county + ':democratic'));
+      const election = only(
+        electionsOf(run, office.slug).filter((e) => e.election_date === '2028-03-21'),
+      );
+      const tracks = tracksOf(run, election.source_key);
+      expect(tracks.map((t) => t.track)).toEqual(['party_primary', 'write_in']);
+      for (const t of tracks) {
+        if (county === '17037' && t.track === 'party_primary') {
+          expect(t).toMatchObject({
+            opens_on: '2027-11-01',
+            closes_on: '2027-11-08',
+            petition_opens: '2027-08-10',
+            petition_due: '2027-11-08',
+            signatures: 10,
+            fee_cents: null,
+            field_meta: {
+              signatures: {
+                rule_citation: '10 ILCS 5/7-10(i)',
+                source_url:
+                  'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-10.htm',
+              },
+              petition_opens: { rule_citation: '10 ILCS 5/7-10' },
+            },
+          });
+        } else
+          expect(t).toMatchObject({
+            signatures: null,
+            petition_opens: null,
+            petition_due: null,
+            fee_cents: null,
+          });
+      }
+    }
+  });
+
   it('the Cook committeepersons file with the county clerk on the published 2026 dates', () => {
     const office = only(officesOf(run, 'party:IL:17031:democratic'));
     const election = only(

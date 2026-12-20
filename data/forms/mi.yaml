@@ -1,8 +1,6 @@
-# Michigan's official candidate forms (PIPE-forms, D-334): the Bureau of Elections' affidavit of identity, its
-# write-in declaration of intent and its candidate committee statement of organization. The Department of State's host
-# challenges automated requests, so each URL is the Bureau's own address as the Ottawa County Clerk's Running for
-# Office page links it, and each form is link only until the owner seeds a copy saved in a browser. Nominating
-# petition sheets have no entry yet: no county or city clerk page read links the Bureau's petition files.
+# Michigan candidate forms (D-334). Official addresses were listed by the Ottawa County Clerk.
+# The statewide site's posted policy restricts automated access and republication.
+# Keep these as references until permission has been confirmed. Do not distribute saved PDFs.
 - id: mi-ed-104-affidavit-of-identity
   kind: declaration
   title: ED-104 Affidavit of Identity and Receipt of Filing

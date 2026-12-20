@@ -25,6 +25,12 @@ const DEMO_KEY = 'DEMO_KEY';
 // Every raw value has a maximum length.
 const MAX_VALUE_LENGTH = 512;
 
+// Keep query credentials out of copies, diagnostic dumps and serialization of the environment.
+const nySenateKeys = new WeakMap<PipelineEnv, string>();
+export function nyOpenLegKey(env: PipelineEnv): string | undefined {
+  return nySenateKeys.get(env);
+}
+
 // Keep this query credential out of copies, diagnostic dumps and serialization of the environment.
 const legistarTokens = new WeakMap<PipelineEnv, string>();
 export function nycLegistarToken(env: PipelineEnv): string | undefined {
@@ -149,6 +155,10 @@ const PipelineEnvFields = z.object({
   // GH_TOKEN is read when GITHUB_TOKEN is unset.
   GITHUB_TOKEN: z.string().max(MAX_VALUE_LENGTH).optional(),
   GH_TOKEN: z.string().max(MAX_VALUE_LENGTH).optional(),
+  NY_OPENLEG_API_KEY: z
+    .string()
+    .regex(/^[a-zA-Z0-9_~-]{16,160}$/u)
+    .optional(),
   NYC_LEGISTAR_TOKEN: z
     .string()
     .max(MAX_VALUE_LENGTH)
@@ -340,7 +350,12 @@ export function loadEnv(
     OPENSTATES_API_KEY: parsed.OPENSTATES_API_KEY,
     GITHUB_TOKEN: parsed.GITHUB_TOKEN ?? parsed.GH_TOKEN,
   });
-  if (parsed.NYC_LEGISTAR_TOKEN !== undefined) {
+  for (const [name, store] of [
+    ['NYC_LEGISTAR_TOKEN', legistarTokens],
+    ['NY_OPENLEG_API_KEY', nySenateKeys],
+  ] as const) {
+    const secret = parsed[name];
+    if (secret === undefined) continue;
     // Never forward a query credential through an environment-configured proxy or debug trace.
     if (
       values['NODE_USE_ENV_PROXY'] === '1' ||
@@ -351,11 +366,14 @@ export function loadEnv(
         arg.replaceAll('_', '-').includes('--use-env-proxy'),
       )
     ) {
-      throw new EnvError(['NYC_LEGISTAR_TOKEN']);
+      throw new EnvError([name]);
     }
-    legistarTokens.set(env, parsed.NYC_LEGISTAR_TOKEN);
+    store.set(env, secret);
     // A command reads its environment once. Its browser and other child processes do not need this key.
-    if (source === process.env) delete process.env.NYC_LEGISTAR_TOKEN;
+    if (source === process.env) {
+      if (name === 'NYC_LEGISTAR_TOKEN') delete process.env.NYC_LEGISTAR_TOKEN;
+      else delete process.env.NY_OPENLEG_API_KEY;
+    }
   }
   const missing: { variable: string; ownerInput: string }[] = [];
   if (env.FEC_API_KEY === null) {
@@ -371,4 +389,15 @@ export function loadEnv(
     }
   }
   return env;
+}
+
+// A public-site review needs the shared fetch limits only. Do not load bucket credentials
+// or API variables for a local review.
+export function publicSitePolicy(
+  source: Readonly<Record<string, string | undefined>> = process.env,
+) {
+  const cap = PipelineEnvFields.shape.PIPELINE_HOST_DAILY_CAP.parse(
+    source['PIPELINE_HOST_DAILY_CAP'] || undefined,
+  );
+  return { isCi: source['CI'] === 'true', hostDailyCap: cap ? Number(cap) : undefined };
 }

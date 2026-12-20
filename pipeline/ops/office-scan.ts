@@ -547,6 +547,8 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   ];
   const order: Work[] = [];
   const reports: string[] = [];
+  let reviewOffices = 0,
+    reviewNames = 0;
   let planned = 0,
     paths = 0,
     recovering = 0;
@@ -572,7 +574,9 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
         if (feedback.withoutWikidata) withoutWikidata.push(code);
         scores = feedback.scores;
         try {
-          const ledger = await publishLedger(bucket, feedback.plan, offices);
+          const ledger = await publishLedger(bucket, feedback.plan, offices, feedback.capacity);
+          reviewOffices += feedback.capacity.size;
+          for (const check of feedback.capacity.values()) reviewNames += check.listed;
           planned += ledger.offices;
           paths = ledger.paths;
           recovering += ledger.losses;
@@ -636,6 +640,14 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       String(recovering) +
       ' offices have a previously observed signal to recover. Schedules suggest when to review a source. They do not send messages, authorize spending or confirm a fetch.',
   );
+  if (reviewOffices)
+    lines.push(
+      '',
+      String(reviewOffices) +
+        ' offices need a seat-count or district review. Their pages listed ' +
+        String(reviewNames) +
+        ' names across the affected groups. Each group lists more names than its modeled capacity. None of these signals establishes an assignment or changes the seat count.',
+    );
   if (incomplete.length || unavailable.length)
     lines.push(
       '',

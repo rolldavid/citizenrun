@@ -1,4 +1,5 @@
 import type { Db, FlagReader, Tx } from '@citizenrun/db';
+import { FALLBACK_TIME_ZONE } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 
 // The recipients of a `new_candidacy` event (J-notify.event steps 1 and 2: the
@@ -25,7 +26,10 @@ const SILENT_STATUSES: ReadonlySet<string> = new Set([
 /** The claim statuses after which a declarer is not asked "Is this you?" again. */
 const ASKED_CLAIM_STATUSES = ['pending', 'approved', 'rejected'] as const;
 
+type FilingInput = { candidacyId: string; bundleId: string | null; now: Date };
+
 type Subject = {
+  current_contest: boolean;
   id: string;
   person_id: string;
   status: string;
@@ -35,14 +39,18 @@ type Subject = {
   bundle_status: string | null;
 };
 
-/** Step 1: the candidacy, its office and whether the event still holds. */
-async function subjectOf(
+/** A delayed filing or registration can cross midnight or outlive its election. */
+export async function readFilingSubject(
   db: Db | Tx,
-  input: { candidacyId: string; bundleId: string | null },
+  input: FilingInput,
+  event: 'new_candidacy' | 'new_registration',
 ): Promise<{ subject: Subject } | { dropped: NewCandidacyDrop }> {
-  // index: candidacies_pkey; elections_pkey; offices_pkey; reports_target; data_bundles_pkey
+  // index: candidacies_pkey; elections_pkey; offices_pkey; jurisdictions_pkey; reports_target; data_bundles_pkey
   const [subject] = await db.execute<Subject>(
     sql`select c.id, c.person_id, c.status, o.id as office_id, o.state,
+               (e.retired_at is null and o.retired_at is null and j.retired_at is null
+                and e.election_date >= (${input.now.toISOString()}::timestamptz
+                    at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date) as current_contest,
                exists (select 1 from reports r
                        where r.target_type = 'candidacy' and r.target_id = c.id
                          and r.status = 'open') as reported,
@@ -50,13 +58,18 @@ async function subjectOf(
         from candidacies c
         join elections e on e.id = c.election_id
         join offices o on o.id = e.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
         where c.id = ${input.candidacyId}::uuid`,
     'objects',
   );
   if (subject === undefined) {
     return { dropped: 'gone' };
   }
-  if (SILENT_STATUSES.has(subject.status)) {
+  const silent =
+    event === 'new_registration'
+      ? subject.status !== 'committee_registered'
+      : SILENT_STATUSES.has(subject.status);
+  if (!subject.current_contest || silent) {
     return { dropped: 'not_notifiable' };
   }
   if (subject.reported) {
@@ -72,10 +85,10 @@ async function subjectOf(
 /** The new_candidacy fan-out with the reason it is empty, for the job's log line. */
 export async function readNewCandidacy(
   db: Db | Tx,
-  input: { candidacyId: string; bundleId: string | null },
+  input: FilingInput,
   flags: FlagReader,
 ): Promise<{ fanout: NewCandidacyFanout } | { dropped: NewCandidacyDrop }> {
-  const found = await subjectOf(db, input);
+  const found = await readFilingSubject(db, input, 'new_candidacy');
   if ('dropped' in found) {
     return found;
   }
@@ -128,7 +141,7 @@ export async function readNewCandidacy(
 
 /**
  * Recipients of a new candidacy, or null when the event no longer holds (J-notify.event step 1):
- * the candidacy is gone, `committee_registered`, `withdrawn` or `disqualified`, has an open
+ * the contest has passed or retired, the candidacy is gone, `committee_registered`, `withdrawn` or `disqualified`, has an open
  * `candidacy` report, or its bundle is not `loaded`. Every recipient is an active user: the
  * declarers of the office who get the "Is this you?" prompt (candidate tools on in the office's
  * state, no pending, approved or rejected claim for the person), and the office's followers with no
@@ -137,7 +150,7 @@ export async function readNewCandidacy(
  */
 export async function newCandidacyFanout(
   tx: Db | Tx,
-  input: { candidacyId: string; bundleId: string | null },
+  input: FilingInput,
   flags: FlagReader,
 ): Promise<NewCandidacyFanout | null> {
   const read = await readNewCandidacy(tx, input, flags);

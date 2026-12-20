@@ -397,12 +397,6 @@ const COMMITTEE_PETITIONS = code(
   '(5) Petitions of candidates for precinct, township or ward committeepersons shall be filed in the office of the county clerk not more than 141 nor less than 134 days prior to the date of the primary.',
   PA_103_586_FROM,
 );
-const PRECINCT_SIGNATURES = cite(
-  '10 ILCS 5/7-10(i)',
-  ilcsUrl(ELECTION_CODE, '7-10'),
-  "the candidate's petition for nomination must contain at least 10 signatures of the primary electors of his or her party for the precinct.",
-  '2022-01-07',
-);
 const MUNICIPAL_PETITIONS_OLD = cite(
   '10 ILCS 5/7-12(3)',
   PA_102_15,
@@ -745,38 +739,56 @@ function establishedPartyTracks(office: OfficeRef, contest: ContestRef): readonl
   return [];
 }
 
+// P.A. 102-692. The 2022 general primary had its own circulation window
+// (§ 2A-1.1b). Use this rule only for subsequent regular general primaries.
+const PRECINCT_MINIMUM = cite(
+  '10 ILCS 5/7-10(i)',
+  ilcsUrl(ELECTION_CODE, '7-10'),
+  "Except as otherwise provided in this Code, if a candidate seeks to run for precinct committeeperson, then the candidate's petition for nomination must contain at least 10 signatures of the primary electors of his or her party for the precinct.",
+  '2022-01-07',
+);
+const PRECINCT_CIRCULATION = code(
+  '7-10',
+  'Except as otherwise provided in this Code, no petition sheet shall be circulated more than 90 days preceding the last day provided in Section 7-12 for the filing of such petition.',
+  '2022-01-07',
+);
+
 function precinctCommitteeTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
-  if (contest.kind !== 'primary') {
-    return [];
-  }
+  if (contest.kind !== 'primary') return [];
   const dates = windowDates(COMMITTEE_PRIMARY_WINDOWS, contest.date);
   const primary = track(
     'party_primary',
     dates,
     computed('the county clerk', FILE_WITH_COUNTY_CLERK),
   );
-  // Cook's ward and township offices share this filing window but have different signature rules.
   const year = yearOf(contest.date);
+  const county = office.countyGeoid;
+  // The Cook ward/township offices also use this track set. § 7-10(i) sets
+  // different thresholds for those offices. § 7-8(b) excludes Cook precincts.
   const precinct =
     office.state === STATE &&
-    office.templateKey === 'precinct-committeeperson' &&
-    office.officeTypeId === 'party-precinct-committee' &&
     office.jurisdictionKind === 'party' &&
+    office.officeTypeId === 'party-precinct-committee' &&
+    office.templateKey === 'precinct-committeeperson' &&
     office.schedule === GENERAL_PRIMARY &&
     office.partisan === true &&
-    office.countyGeoid?.startsWith('17') &&
-    office.countyGeoid !== '17031' &&
-    dates.opensOn.value >= PRECINCT_SIGNATURES.validFrom &&
+    county !== null &&
+    /^17\d{2}[13579]$/.test(county) &&
+    county <= '17203' &&
+    county !== '17031' &&
+    PRIMARY_PARTIES.some((party) => party === contest.party) &&
+    year >= 2024 &&
     isEven(year) &&
-    contest.date === generalPrimaryDate(year).date &&
-    PRIMARY_PARTIES.some((party) => contest.party === party);
-  if (!precinct) return [primary, writeInTrack(contest)];
+    contest.date === generalPrimaryDate(year).date;
   return [
-    {
-      ...primary,
-      petitionDue: dates.closesOn,
-      signatures: computed({ kind: 'fixed', count: 10 } as const, PRECINCT_SIGNATURES),
-    },
+    precinct
+      ? {
+          ...primary,
+          petitionOpens: computed(daysBefore(dates.closesOn.value, 90), PRECINCT_CIRCULATION),
+          petitionDue: dates.closesOn,
+          signatures: computed({ kind: 'fixed' as const, count: 10 }, PRECINCT_MINIMUM),
+        }
+      : primary,
     writeInTrack(contest),
   ];
 }

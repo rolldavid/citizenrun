@@ -482,3 +482,97 @@ describe('NY statewide part', () => {
     }
   });
 });
+
+describe('NY State Board of Elections, Where to File Petitions, legislative districts', () => {
+  it.each([
+    ['us-house', 'cd', 26, 13, 11, 2],
+    ['state-senate', 'sldu', 63, 20, 26, 17],
+    ['state-house', 'sldl', 150, 42, 65, 43],
+  ] as const)(
+    'covers every %s district for regular petitions',
+    (type, layer, total, state, city, county) => {
+      const counts = { state: 0, city: 0, county: 0 };
+      for (let i = 1; i <= total; i++) {
+        const districtKey = `tiger:${layer}:36${String(i).padStart(layer === 'cd' ? 2 : 3, '0')}`;
+        const ref = { ...office(type), districtKey };
+        const tracks = [
+          primary('2026-06-23'),
+          general('2026-11-03'),
+          primary('2028-06-27', 'working_families'),
+          general('2028-11-07'),
+        ].flatMap((contest) => rules.filingTracks({ office: ref, contest }));
+        expect(tracks).toHaveLength(6);
+        const destination = tracks[0]?.whereToFile;
+        expect(destination?.citation.sourceUrl).toBe(
+          'https://legislation.nysenate.gov/pdf/laws/ELN6-144/',
+        );
+        expect(destination?.citation.citation).toContain(
+          'https://elections.ny.gov/where-file-petitions',
+        );
+        expect(
+          tracks.every((t) => t.whereToFile?.value === destination?.value && t.closesTime === null),
+        ).toBe(true);
+        if (destination?.value === 'New York State Board of Elections') counts.state++;
+        else if (destination?.value === 'New York City Board of Elections') counts.city++;
+        else {
+          expect(destination?.value).toMatch(/ County Board of Elections$/);
+          counts.county++;
+        }
+      }
+      expect(counts).toEqual({ state, city, county });
+    },
+  );
+
+  it.each([
+    ['us-house', 'tiger:cd:3601', 'Suffolk County'],
+    ['us-house', 'tiger:cd:3602', 'New York State'],
+    ['us-house', 'tiger:cd:3604', 'Nassau County'],
+    ['us-house', 'tiger:cd:3605', 'New York City'],
+    ['state-senate', 'tiger:sldu:36035', 'Westchester County'],
+    ['state-senate', 'tiger:sldu:36059', 'New York City'],
+    ['state-house', 'tiger:sldl:36105', 'Dutchess County'],
+    ['state-house', 'tiger:sldl:36149', 'Erie County'],
+    ['state-house', 'tiger:sldl:36150', 'New York State'],
+  ])('uses the published %s board for %s', (type, districtKey, board) => {
+    const [track] = rules.filingTracks({
+      office: { ...office(type), districtKey },
+      contest: general('2026-11-03'),
+    });
+    expect(track?.whereToFile?.value).toBe(`${board} Board of Elections`);
+    expect(track?.whereToFile?.citation.quote).toContain(
+      board === 'New York State' ? 'two or more counties' : 'wholly within the city',
+    );
+  });
+
+  it('does not extend the chart to other schedules, jurisdictions, maps or party contests', () => {
+    const ref = { ...ASSEMBLY, districtKey: 'tiger:sldl:36001' };
+    for (const change of [
+      { districtKey: null },
+      { districtKey: 'tiger:sldu:36001' },
+      { districtKey: 'tiger:sldl:36151' },
+      { districtKey: 'tiger:sldl:3601' },
+      { districtKey: 'tiger:sldl:37001' },
+      { templateKey: 'party-committee' },
+      { partisan: false },
+      { schedule: 'special' },
+      { jurisdictionKind: 'county' as const },
+    ]) {
+      const [track] = rules.filingTracks({
+        office: { ...ref, ...change },
+        contest: general('2028-11-07'),
+      });
+      expect(track?.whereToFile).toBeNull();
+    }
+    for (const contest of [
+      general('2024-11-05'),
+      general('2030-11-05'),
+      general('2028-11-06'),
+      { ...general('2028-11-07'), party: 'democratic' },
+      primary('2028-06-20'),
+      primary('2028-06-27', 'other'),
+    ]) {
+      for (const track of rules.filingTracks({ office: ref, contest }))
+        expect(track.whereToFile).toBeNull();
+    }
+  });
+});

@@ -4,6 +4,7 @@ import { BElectionSchema, SlugSchema } from '@citizenrun/shared';
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import { z } from 'zod';
+import { readRuleChecks } from '../templates/rule-checks.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { CERTIFICATION_FILE } from './deadlines/certification.ts';
@@ -90,6 +91,7 @@ export function makeS05Deadlines(deps: S05Deps): StageModule {
         placeholders,
         rules: deps.rulesFor(state),
         newestRetrievedOn,
+        ruleChecks: await readRuleChecks(ctx, state),
       });
       const files = [
         await opts.out.writeRows(S05_FILES.filingTracks, output.tracks),

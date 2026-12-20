@@ -4,6 +4,7 @@
 import type { RulesFixture } from '../../../types.ts';
 import { SCHOOL_BOARD } from './offices.ts';
 
+const CEDARBURG = { ...SCHOOL_BOARD, districtKey: 'tiger:unsd:5502460' };
 const ELECTION =
   'An election is to be held in the School District of Cedarburg on Tuesday, April 6, 2027.';
 const FILING =
@@ -20,7 +21,7 @@ export const fixture: RulesFixture = {
   contests: [
     {
       id: 'wi-2027-school-spring-cedarburg',
-      office: SCHOOL_BOARD,
+      office: CEDARBURG,
       year: 2027,
       expect: [{ date: '2027-04-06', kind: 'general', party: null }],
       quote: ELECTION,
@@ -29,7 +30,7 @@ export const fixture: RulesFixture = {
   cases: [
     {
       id: 'wi-2027-school-declaration-cedarburg',
-      office: SCHOOL_BOARD,
+      office: CEDARBURG,
       contest: { date: '2027-04-06', kind: 'general', party: null },
       expect: [
         {
