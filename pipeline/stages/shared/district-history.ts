@@ -19,7 +19,7 @@ const DistrictHistorySchema = z.strictObject({
   matches: z.array(z.tuple([z.string(), z.string()])).max(1000),
 });
 export type DistrictHistory = z.infer<typeof DistrictHistorySchema>;
-type Layer = { year: number; layer: PastLayer; file: string };
+type Layer = { year: number; layer: PastLayer; file: string; pastSha256: string };
 const slot = (r: Layer) => String(r.year) + '|' + r.layer;
 function checked(rows: readonly DistrictHistory[]): void {
   const seen = new Set<string>();
@@ -108,6 +108,8 @@ export async function districtHistory(
       if (sha === old.pastSha256) out.push(old);
       continue;
     }
+    if (sha !== item.pastSha256)
+      throw new Error('Past geometry changed while computing district history');
     const prefix = id + '|';
     const matches = [...(fresh?.overlap ?? [])]
       .filter(([k]) => k.startsWith(prefix))

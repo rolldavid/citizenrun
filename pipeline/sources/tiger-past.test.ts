@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import mapshaper from 'mapshaper';
 import { describe, expect, it } from 'vitest';
@@ -139,6 +140,7 @@ describe('past TIGER layers', () => {
     const result = await loadPastLayer(ctx, 2022, 'cd', '37');
     if (result.status !== 'ok') throw new Error(JSON.stringify(result));
     expect(result.file).toBe('tl_2022_37_cd118.zip');
+    expect(result.sha256).toBe(createHash('sha256').update(zip).digest('hex'));
     expect(result.features.map((f) => [f.geoid, f.code])).toEqual([
       ['3701', '01'],
       ['3702', '02'],
@@ -300,6 +302,7 @@ describe('plans in force at the 2020 general', () => {
     if (result.status !== 'ok') throw new Error(JSON.stringify(result));
     expect(result).toMatchObject({
       file: 'congress-sl-2019-249.zip',
+      sha256: createHash('sha256').update(zip).digest('hex'),
       dataset: 'ncleg-district-plans',
       edition: '2020',
     });

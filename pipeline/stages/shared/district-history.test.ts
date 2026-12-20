@@ -19,7 +19,7 @@ const file = 'tl_2022_12_sldl.zip';
 const edition = '2022',
   dataset = 'tiger-sld-past';
 const receipt = bucketKeys.dataset(dataset, edition, EDITION_RECORD_FILE);
-const layer = { year: 2022, layer: 'sldl', file } as const;
+const layer = { year: 2022, layer: 'sldl', file, pastSha256: 'a'.repeat(64) } as const;
 const current = 'tiger:sldl:12007';
 async function seed(
   ctx: RunContext,
@@ -83,6 +83,7 @@ describe('the district overlap receipt', () => {
     const { ctx, fresh } = await setup();
     await ctx.bucket.putJson(receipt, archive('b'), EditionRecordSchema);
     expect(await districtHistory(ctx, 'FL')).toEqual([]);
+    await expect(districtHistory(ctx, 'FL', fresh)).rejects.toThrow('Past geometry changed');
     await ctx.bucket.putJson(receipt, archive('a'), EditionRecordSchema);
     await seed(ctx, 's01-base', 'geometry', [{ id: 'new' }]);
     expect(await districtHistory(ctx, 'FL')).toEqual([]);

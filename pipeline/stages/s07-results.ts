@@ -1742,7 +1742,7 @@ async function medslPart(
 
   // 3. Past layers and the overlap.
   const past: PastShape[] = [];
-  const layers: { year: number; layer: PastLayer; file: string }[] = [];
+  const layers: { year: number; layer: PastLayer; file: string; pastSha256: string }[] = [];
   const pastFeatures = new Map<string, string[]>();
   // The names a label rule reads (D-313), of the legislative layers.
   const pastNames = new Map<string, LabelFeature[]>();
@@ -1757,7 +1757,7 @@ async function medslPart(
         });
         continue;
       }
-      layers.push({ year, layer, file: loaded.file });
+      layers.push({ year, layer, file: loaded.file, pastSha256: loaded.sha256 });
       const dataset = loaded.dataset ?? pastDataset(layer);
       datasets[`${dataset}:${String(year)}`] = datasetEntry(ctx, dataset, String(year));
       pastFeatures.set(
