@@ -7,6 +7,7 @@
 // LD-2 report only the registrant's ids, its name, the filing date and the issue area codes. No
 // lobbyist's name, contact, address, contribution or expense item is read past these parsers (L-41).
 import type { Readable } from 'node:stream';
+import { HOUSE_LDA_MAX_BYTES, archiveHouseFile } from './house-lda-archive.ts';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -31,7 +32,7 @@ export const HOUSE_LDA_LISTS = {
 export const HOUSE_LDA_FIRST_YEAR = 2018;
 
 /** The largest file a download accepts (the LD-2 quarter zips are about 50 MB). */
-export const HOUSE_LDA_MAX_BYTES = 200_000_000;
+export { HOUSE_LDA_MAX_BYTES };
 
 export type HouseLdaListEntry = {
   list: 'LD' | 'LC';
@@ -580,18 +581,14 @@ async function ensureFile(ctx: RunContext, url: string): Promise<Copy> {
         await ctx.bucket.delete([partKey]);
         return { failed: 'needs_seed' };
       }
-      const part = await ctx.bucket.getStream(partKey);
-      if (part === null) {
-        return { failed: 'part_missing' };
-      }
       const edition = editionOf(result.lastModified, ctx.now);
       const key = bucketKeys.dataset(HOUSE_LDA_DATASET, edition, file);
-      const written = await ctx.bucket.putStream(
-        key,
-        part.body,
-        result.contentType ?? 'application/octet-stream',
-      );
+      const written = await archiveHouseFile(ctx.bucket, partKey, key, result);
       await ctx.bucket.delete([partKey]);
+      if ('failed' in written) {
+        ctx.log.warn('house_lda.archive_failed', { category: written.failed, bytes: result.bytes });
+        return written;
+      }
       await recordCopy(ctx, { edition, file, url }, written, {
         etag: result.etag,
         lastModified: result.lastModified,
