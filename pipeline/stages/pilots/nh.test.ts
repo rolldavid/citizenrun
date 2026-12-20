@@ -202,8 +202,8 @@ describe('New Hampshire, the merged template', () => {
     expect(template.statewide.map((e) => e.key)).toEqual(['governor']);
     expect(template.legislature.map((c) => c.office_type)).toEqual(['state-senate', 'state-house']);
     expect(template.county_sets).toEqual([]);
-    // RSA 23:7: each county convention sets its elected officers' pay.
-    expect(template.county_pay).toBe('local');
+    // County conventions set pay under RSA 23:7. RSA 548:17 fixes the register of probate salary.
+    expect(template.county_pay).toBe('mixed');
     expect(template.party_committee.offices.map((o) => o.key)).toEqual(['county-committee-member']);
     expect(template.government_types.map((t) => [t.key, t.kind])).toEqual([
       ['county', 'county'],
