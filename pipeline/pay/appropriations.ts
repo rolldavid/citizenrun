@@ -1,4 +1,4 @@
-import { countyCacheInForce } from './county-period.ts';
+import { countyCacheInForce, floridaFiscalPay } from './county-period.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
 // Fla. ch. 2026-232 § 8(1) and S.C. Act 259 of 2026, Part IA §§ 91A and 91B
@@ -159,5 +159,8 @@ export function payForRules(
   cents: number | null,
   source: string | null | undefined,
 ): number | null {
-  return source && (SCHEDULES.has(source) || OHIO_COUNTY_PAY.has(source)) ? null : cents;
+  return source &&
+    (SCHEDULES.has(source) || OHIO_COUNTY_PAY.has(source) || floridaFiscalPay(source))
+    ? null
+    : cents;
 }

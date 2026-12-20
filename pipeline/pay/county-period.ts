@@ -58,6 +58,12 @@ export function registerPayInForce(row: PayRegisterRow, today: string): boolean 
   );
 }
 
+// An office reference is reused across contests. A fiscal report or formula does
+// not establish the monthly salary on July 1 before each qualifying period.
+export function floridaFiscalPay(source: string): boolean {
+  return source === FL_1001_47_URL || source === FL_CHAPTER_145_URL || source.startsWith(FL_REPORT);
+}
+
 export function countyCacheInForce(
   source: string,
   citation: string | undefined,

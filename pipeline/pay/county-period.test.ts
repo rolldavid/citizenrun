@@ -3,7 +3,7 @@ import { rulesFor } from '@citizenrun/rules';
 import type { OfficeRef } from '@citizenrun/rules';
 import { flEdrUrl } from '../sources/pay/fl-edr.ts';
 import { officePay } from '../stages/expand/pay.ts';
-import { cachedPayInForce } from './appropriations.ts';
+import { cachedPayInForce, payForRules } from './appropriations.ts';
 import { countyPayOn } from './county-period.ts';
 import type { PayRegisterRow } from './schema.ts';
 
@@ -31,6 +31,7 @@ function rate(state: string, type: string, date: string) {
   const meta = { source_url: sourceUrl, rule_citation: citation, quote };
   return {
     annual: answer.value.amountCents,
+    filingBasis: payForRules(answer.value.amountCents, sourceUrl),
     current: (on: string) => cachedPayInForce(meta, on, answer.value.amountCents, type),
   };
 }
@@ -50,6 +51,17 @@ describe('county salary periods', () => {
       expect(first?.current(after)).toBe(false);
       expect(rate('FL', type, after)).toBeNull();
     }
+  });
+
+  it('keeps Florida fiscal salaries separate from the July 1 qualifying fee basis', () => {
+    for (const type of ['school-superintendent', 'sheriff']) {
+      const active = rate('FL', type, '2026-12-20');
+      expect(active?.annual).toBeGreaterThan(0);
+      expect(active?.filingBasis).toBeNull();
+    }
+    expect(payForRules(8_500_000, flEdrUrl(2026))).toBeNull();
+    expect(payForRules(8_500_000, flEdrUrl(2025))).toBeNull();
+    expect(payForRules(8_500_000, 'https://example.test/fixture')).toBe(8_500_000);
   });
 
   it('uses the July effective date for the second Virginia column, leaving other items alone', () => {
