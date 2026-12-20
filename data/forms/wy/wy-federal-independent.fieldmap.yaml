@@ -1,0 +1,59 @@
+form_id: wy-federal-independent
+sha256: 6d12a32b7cd31d89803e0ffbefd42cf31ad0900977758d3ed7fe3a2e8513759c
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'date of signing'
+  - 'month of signing'
+  - 'year of signing'
+  - 'name'
+  - 'month'
+  - 'day'
+  - 'year'
+  - 'year through'
+  - 'month through'
+  - 'day end'
+  - 'Print Name'
+  - 'Residence Address'
+  - 'CityStateZip'
+fields:
+  - {
+      pdf_name: 'name of person',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The candidate statement above the signature lines. Birth date and residence date are left for the candidate.',
+    }
+  - {
+      pdf_name: 'that I am a registered voter residing at',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'The residence on the voter roll: house number, street, city, state and ZIP. The mailing address, telephones, e-mail and website are left for the candidate.',
+    }
+  - {
+      pdf_name: 'number of',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office sought.',
+    }
+  - {
+      pdf_name: 'Print or type your name exactly as you wish it to appear on the ballot',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The ballot name: professional titles and degrees may not appear (W.S. 22-6-111).',
+    }
+  - {
+      pdf_name: 'Current Residence Address',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'The candidate’s current residence under the signature line.',
+    }

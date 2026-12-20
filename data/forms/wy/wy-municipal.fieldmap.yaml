@@ -1,0 +1,41 @@
+form_id: wy-municipal
+sha256: 37e2a34d475a55b07cc1d6e74e53310570f79162d56842ef842b387d38a3952f
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'DATED the'
+  - '20'
+  - 'undefined'
+fields:
+  - {
+      pdf_name: 'month',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name in the sworn statement. Birth date, residence dates, county, election district, precinct, ward and city are left for the candidate.',
+    }
+  - {
+      pdf_name: 'day this petition is filed do hereby petition and request that my name be printed upon the official municipal primary',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'The residence address. The mailing address and e-mail are left for the candidate.',
+    }
+  - {
+      pdf_name: 'I hereby',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office sought.',
+    }
+  - {
+      pdf_name: 'Print or type your name exactly as you wish it to appear',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The ballot name: professional titles and degrees may not appear (W.S. 22-6-111).',
+    }

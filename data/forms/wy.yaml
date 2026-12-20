@@ -7,7 +7,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/Federal_Offices_Application_Major_Party_Primary.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-federal-major-party.fieldmap.yaml
 - id: wy-federal-minor-provisional
   kind: declaration
   title: Federal Offices - Application for Minor and Provisional Party Candidates
@@ -15,7 +15,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/Minor_Provisional_Party_Federal_Offices_Application_General.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-federal-minor-provisional.fieldmap.yaml
 - id: wy-statewide-major-party
   kind: declaration
   title: Statewide Offices - Application for Nomination by Party Primary
@@ -30,7 +30,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/State_Offices_Application_Major_Party_Primary.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-statewide-major-party.fieldmap.yaml
 - id: wy-statewide-minor-provisional
   kind: declaration
   title: Statewide Offices - Application for Minor and Provisional Party Candidates
@@ -45,7 +45,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/Minor_Provisional_Party_State_Offices_Application_General.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-statewide-minor-provisional.fieldmap.yaml
 - id: wy-legislative-major-party
   kind: declaration
   title: Legislative Offices - Application for Nomination by Party Primary
@@ -53,7 +53,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/Legislative_Offices_Application_Major_Party_Primary.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-legislative-major-party.fieldmap.yaml
 - id: wy-legislative-minor-provisional
   kind: declaration
   title: Legislative Offices - Application for Minor and Provisional Party Candidates
@@ -61,7 +61,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/Minor_Provisional_Party_Legislative_Offices_Application_General.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-legislative-minor-provisional.fieldmap.yaml
 - id: wy-county-major-party
   kind: declaration
   title: County Offices - Application for Nomination by Party Primary
@@ -78,7 +78,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/County_Offices_DA_Application_Major_Party_Primary.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-county-major-party.fieldmap.yaml
 - id: wy-county-minor-provisional
   kind: declaration
   title: County Offices - Application for Minor and Provisional Party Candidates
@@ -95,7 +95,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/County_Offices_DA_Application_Minor_Provisional_Party_General.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-county-minor-provisional.fieldmap.yaml
 - id: wy-municipal
   kind: declaration
   title: Municipal Office - Application for Nomination
@@ -103,7 +103,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/Municipal_Offices_Application_for_Nomination_by_Primary.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-municipal.fieldmap.yaml
 - id: wy-community-college
   kind: declaration
   title: Community College Board Trustee - Application for Election
@@ -111,7 +111,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/Community_College_Board_Application.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-community-college.fieldmap.yaml
 - id: wy-school-board
   kind: declaration
   title: School Board Trustee - Application for Election
@@ -119,7 +119,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/School_Board_Trustee_Application.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-school-board.fieldmap.yaml
 - id: wy-judicial
   kind: declaration
   title: Declaration of Intent - Supreme Court Justices, District Court Judges and Circuit Court Judges
@@ -127,7 +127,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/Judicial_Declaration_of_Intent_SC_District_Circuit.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-judicial.fieldmap.yaml
 - id: wy-chancery
   kind: declaration
   title: Declaration of Intent - Judge of the Chancery Court of Wyoming
@@ -135,7 +135,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/Judicial_Declaration_of_Intent_Chancery_Court.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-chancery.fieldmap.yaml
 - id: wy-magistrate
   kind: declaration
   title: Declaration of Intent - Magistrate of Circuit Court
@@ -143,7 +143,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/Magistrate_Circuit_Court_Declaration_of_Intent.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-magistrate.fieldmap.yaml
 - id: wy-precinct
   kind: declaration
   title: Precinct Committeemen and Precinct Committeewomen - Application for Election by Party Primary
@@ -151,7 +151,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.wyo.gov/Forms/Elections/Apps/Precinct_Person_Application_by_Party_Primary.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-precinct.fieldmap.yaml
 - id: wy-committee
   kind: finance_registration
   title: Statement of Formation - Candidate’s Campaign Committee (County Clerk filings only)
@@ -180,7 +180,7 @@
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://sos.wyo.gov/Forms/Elections/General/2026_Federal_Independent_Candidate_Petition.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-federal-independent.fieldmap.yaml
 - id: wy-statewide-independent
   kind: petition
   title: Statewide Petition for Nomination of Independent Candidates for Partisan Office
@@ -195,7 +195,7 @@
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://sos.wyo.gov/Forms/Elections/General/2026_Independent_Candidate_Petition_State_Office.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-statewide-independent.fieldmap.yaml
 - id: wy-legislative-county-independent
   kind: petition
   title: Legislative and County Petition for Nomination of Independent Candidates for Partisan Office
@@ -214,4 +214,4 @@
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://sos.wyo.gov/Forms/Elections/General/2026_Legislature_or_County_Independent_Candidate_Petition.pdf
-  field_map: null
+  field_map: data/forms/wy/wy-legislative-county-independent.fieldmap.yaml
