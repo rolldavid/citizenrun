@@ -1,0 +1,12 @@
+{
+  "url": "https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_general_election_qualified_candidates.xlsx",
+  "fetchedAt": "2026-11-29T17:44:29.811Z",
+  "sha256": "37f8c37450f43c1be5fe15e575ccd70cb3e80de0f3ec842820d4a0248834f78a",
+  "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "originalSha256": "d30d2a95abfad041f840595af3028699b2fa06b9c45fa35dbeffb6d76bbbfddc",
+  "transformations": [
+    "Keep original worksheet row numbers {\"Candidate Listing\":[2,8,11,14,15,18,21,23,39,187,325,337,373,387,404,459,757,1702],\"Registered Write-in Candidates\":[11,13],\"Last Updated\":[]}",
+    "Rebuild sheets with synthetic names, address and contact placeholders. Remove links, disclosures, metadata and styles. Keep contest, district, party, term and vote limit.",
+    "Rename Name On Ballot to Changed."
+  ]
+}
