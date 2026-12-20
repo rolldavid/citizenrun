@@ -222,7 +222,12 @@ export function txConfirmed(
 }
 
 type Download = { kind: 'body'; bytes: Buffer } | DirectoryRead;
-async function get(ctx: RunContext, url: string): Promise<Download> {
+export async function txCourtFile(
+  ctx: RunContext,
+  url: string,
+  directory = TX_COURTS,
+  digest = digests.get(url),
+): Promise<Download> {
   const chunks: Uint8Array[] = [];
   const r = await ctx.fetcher.stream(
     {
@@ -241,13 +246,12 @@ async function get(ctx: RunContext, url: string): Promise<Download> {
       return 'done';
     },
   );
-  if (r.kind !== 'streamed') return readFailure(TX_COURTS, failureOf(url, r));
+  if (r.kind !== 'streamed') return readFailure(directory, failureOf(url, r));
   if (r.status !== 200 || r.aborted || r.finalUrl !== url)
-    return { kind: 'fetch_error', directory: TX_COURTS, url };
-  const digest = digests.get(url),
-    bytes = Buffer.concat(chunks);
+    return { kind: 'fetch_error', directory, url };
+  const bytes = Buffer.concat(chunks);
   if (digest && createHash('sha256').update(bytes).digest('hex') !== digest)
-    return { kind: 'format', directory: TX_COURTS, url };
+    return { kind: 'format', directory, url };
   return { kind: 'body', bytes };
 }
 
@@ -263,11 +267,11 @@ export function txCitation(title: string, url: string) {
 export async function readTexasCountyCourts(ctx: RunContext): Promise<DirectoryRead> {
   const directory = TX_COURTS;
   if (!txCourtPeriod(ctx.today)) return { kind: 'not_found', directory, url: personnel };
-  const a = await get(ctx, personnel);
+  const a = await txCourtFile(ctx, personnel);
   if (a.kind !== 'body') return a;
   const data = txPersonnel(await pdfItems(a.bytes));
   if (data?.counties.size !== 254) return { kind: 'format', directory, url: personnel };
-  const b = await get(ctx, clerks);
+  const b = await txCourtFile(ctx, clerks);
   if (b.kind !== 'body') return b;
   const names = txClerkNames(await pdfItems(b.bytes));
   if (names.length !== 508) return { kind: 'format', directory, url: clerks };
@@ -276,7 +280,7 @@ export async function readTexasCountyCourts(ctx: RunContext): Promise<DirectoryR
     const seen = new Set<string>();
     for (let page = 0; page < 6; page++) {
       const url = txElectedPage(role, page);
-      const res = await get(ctx, url);
+      const res = await txCourtFile(ctx, url);
       if (res.kind !== 'body') return res;
       const records = txElected(res.bytes.toString('utf8'), role, page);
       if (!records) return { kind: 'format', directory, url };

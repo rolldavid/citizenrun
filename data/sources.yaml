@@ -29454,6 +29454,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tx-oca-district-judges
+  kind: crawl_host
+  name: 'Texas district court judges'
+  publisher: 'Texas Office of Court Administration'
+  url: https://card.txcourts.gov/ajrdata.aspx
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-20
+  basis: 'Published judicial directory. Site policies reviewed for public office facts only. No automated collection restriction found.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'The searchable Judicial Directory is updated between editions per https://card.txcourts.gov/directorysearch.aspx. Read only numbered District Court judges, cross-check against the April directory, and discard all contact columns. No terms of service restriction on these facts found.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-oca-district-index
+  kind: crawl_host
+  name: 'Texas judges by judicial district'
+  publisher: 'Texas Office of Court Administration'
+  url: https://www.txcourts.gov/media/1462770/district-judges-by-judicial-district.pdf
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-20
+  basis: 'Published judicial directory. Site policies reviewed for public office facts only. No automated collection restriction found.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'https://www.txcourts.gov/judicial-directory.aspx dates this file to April 2026. Pin the reviewed file and require agreement on district number, full name and listed county with the current register. Read both in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-oca-county-officers
   kind: crawl_host
   name: 'Texas county court officers'

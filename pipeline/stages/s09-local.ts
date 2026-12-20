@@ -123,6 +123,11 @@ import {
 } from './local/illinois.ts';
 import { pennsylvaniaSeats } from './local/pennsylvania.ts';
 import { townshipSeats } from './local/minnesota.ts';
+import { texasDistrictSeats } from './local/texas-district.ts';
+import {
+  TX_DISTRICT,
+  readTexasDistrictJudges,
+} from '../sources/state-local-rosters/tx-district.ts';
 import { texasCourtSeats } from './local/texas-courts.ts';
 import {
   TX_COURTS,
@@ -1249,6 +1254,9 @@ export function placeDirectoryRows(input: {
       observeLink(attempts, fact, 'state-directory');
     bump(`fact_${field}`);
   };
+  const texasDistricts = input.rows.some((row) => row.directory === TX_DISTRICT)
+    ? texasDistrictSeats(input)
+    : null;
   const texasCourts = input.rows.some((row) => row.directory === TX_COURTS)
     ? texasCourtSeats(input)
     : null;
@@ -1316,9 +1324,11 @@ export function placeDirectoryRows(input: {
       townships?.get(row) ??
       pa?.get(row) ??
       ms?.get(row) ??
+      texasDistricts?.get(row) ??
       texasCourts?.get(row);
     if (
-      (row.directory === TX_COURTS ||
+      (row.directory === TX_DISTRICT ||
+        row.directory === TX_COURTS ||
         row.directory === MS_DIRECTORY.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
         row.directory.startsWith('ia-') ||
@@ -1463,6 +1473,7 @@ export function placeDirectoryRows(input: {
       townships?.has(row) === true ||
       pa?.has(row) === true ||
       ms?.has(row) === true ||
+      texasDistricts?.has(row) === true ||
       texasCourts?.has(row) === true;
     // The Maryland Manual, among others, lists school boards on the county's
     // own page. A district number there must never become a county commission
@@ -2539,7 +2550,8 @@ async function runRosters(
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' &&
           txCourtPeriod(ctx.today) &&
-          stored?.payload.outcomes[TX_COURTS] === undefined) ||
+          (stored?.payload.outcomes[TX_COURTS] === undefined ||
+            stored.payload.outcomes[TX_DISTRICT] === undefined)) ||
         (state === 'WA' &&
           inClallamTerm(ctx.today) &&
           stored?.payload.outcomes[WA_SOS_COUNTY_OFFICES.key] !== undefined &&
@@ -3021,6 +3033,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   TX: [
     [TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs],
     [TX_COURTS, readTexasCountyCourts],
+    [TX_DISTRICT, readTexasDistrictJudges],
   ],
   VA: [[VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)]],
   WA: [
