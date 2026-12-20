@@ -103,6 +103,7 @@ import {
 import type { LabelKind, LabelQueueEntry } from './label-queue.ts';
 import { runBodyFixtures } from './motion-rules.fixtures.ts';
 import { motionRuleSummary } from './motion-rules.ts';
+import { membershipCheck, membershipInputs } from './membership-refresh.ts';
 import { buildPeopleFacts, readPeopleRows } from './own-words-people.ts';
 import type { PeopleFacts } from './own-words-people.ts';
 import type { FormerMembership } from './prior-office.ts';
@@ -438,7 +439,8 @@ async function prepareBuild(ctx: RunContext, scopes: readonly string[], opts: Re
     priorOffice: localFiles.priorOffice,
   };
   const earlier = earlierOfficeInputs(files, people, inputs.bodies);
-  return { inputs, localFiles, people, files, earlier, terms };
+  const membership = membershipInputs(rows, inputs.bodies);
+  return { inputs, localFiles, people, files, earlier, terms, membership };
 }
 
 /** A single writer in caller order. A failed check stops the batch before another scope starts. */
@@ -1035,6 +1037,7 @@ async function buildScope(
     position_claims: distinctByKey([out.claims]),
     recallPool: out.recallPool,
   };
+  checks.push(membershipCheck(prepared.membership, scope));
   const result = await writeScopeOutput(
     ctx,
     scope,
