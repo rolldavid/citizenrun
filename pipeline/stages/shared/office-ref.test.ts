@@ -147,3 +147,24 @@ describe('office reference rows', () => {
     });
   });
 });
+
+it('exposes known NY legislative district identifiers only for their partisan rules', () => {
+  const row: OfficeRefRow = {
+    ...ROW,
+    origin: 's02-known',
+    template_key: null,
+    jurisdiction_kind: 'state',
+    track_set: 'ny_partisan',
+    office_type_id: 'state-house',
+    district_key: 'tiger:sldl:36101',
+  };
+  expect(toRulesOfficeRef(row, 'NY').districtKey).toBe(row.district_key);
+  for (const change of [
+    { origin: 's04-expand' as const },
+    { track_set: 'ny_muni_partisan' },
+    { office_type_id: 'us-senate' },
+    { template_key: 'other' },
+  ])
+    expect(toRulesOfficeRef({ ...row, ...change }, 'NY')).not.toHaveProperty('districtKey');
+  expect(toRulesOfficeRef(row, 'VT')).not.toHaveProperty('districtKey');
+});
