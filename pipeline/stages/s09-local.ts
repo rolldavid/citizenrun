@@ -170,6 +170,8 @@ import { readOfficerSite } from '../sources/state-local-rosters/site-officers.ts
 import { directOfficerSeats, sameOfficerSite } from './local/officer-sites.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
+import { mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
+import { isMta, mtaDay, readMta, type MtaTarget } from '../sources/state-local-rosters/mi-mta.ts';
 import { MI_SOS, readMichiganSos } from '../sources/state-local-rosters/mi.ts';
 import {
   IL_CIRCUIT_CLERKS,
@@ -1003,6 +1005,7 @@ export type LocalRosterDeps = {
     skip?: ReadonlySet<string>,
     units?: readonly BJurisdiction[],
     taxTargets?: readonly TaxTarget[],
+    michigan?: readonly MtaTarget[],
   ) => Promise<readonly DirectoryRead[]>;
   readonly specialDistricts: (ctx: RunContext, state: string) => Promise<StateDistricts | null>;
   readonly bodies: (ctx: RunContext, state: string) => Promise<StateBodies>;
@@ -1357,6 +1360,7 @@ export function placeDirectoryRows(input: {
   const directSites = input.rows.some((r) => isSiteKey(r.directory))
     ? directOfficerSeats(input)
     : null;
+  const mta = input.rows.some((r) => isMta(r.directory)) ? mtaSeats(input, directSites) : null;
   const iowa = input.rows.some((row) => row.directory.startsWith('ia-')) ? iowaSeats(input) : null;
   const affiliationRows = new Map<string, number>();
   const districtCounts = new Map<string, number>();
@@ -1380,6 +1384,7 @@ export function placeDirectoryRows(input: {
     if (
       checkedAt === undefined ||
       ((isSiteKey(row.directory) ||
+        isMta(row.directory) ||
         isTxTax(row.directory) ||
         row.directory === NJ_DCA ||
         row.directory.startsWith('nd-') ||
@@ -1423,6 +1428,7 @@ export function placeDirectoryRows(input: {
       iowa?.get(row) ??
       njMayors?.get(row) ??
       directSites?.get(row) ??
+      mta?.get(row) ??
       townships?.get(row) ??
       wiTowns?.get(row) ??
       pa?.get(row) ??
@@ -1435,6 +1441,7 @@ export function placeDirectoryRows(input: {
       (row.directory === TX_STATUTORY ||
         row.directory === TX_DISTRICT ||
         row.directory === TX_COURTS ||
+        row.directory.startsWith('mi-mta-') ||
         row.directory.startsWith('nd-') ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
@@ -1589,6 +1596,7 @@ export function placeDirectoryRows(input: {
       arkansas?.has(row) === true ||
       njMayors?.has(row) === true ||
       directSites?.has(row) === true ||
+      mta?.has(row) === true ||
       oklahoma?.has(row) === true ||
       townships?.has(row) === true ||
       wiTowns?.has(row) === true ||
@@ -2731,6 +2739,7 @@ async function runRosters(
           stored?.payload.outcomes[PHILADELPHIA_COMMITTEE.key] === undefined) ||
         (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
+        (state === 'MI' && mtaRotation(ctx.today, stored?.payload.outcomes).missing) ||
         (state === 'TX' && txTaxRotation(ctx.today, stored?.payload.outcomes).missing) ||
         (state === 'TX' &&
           txCourtPeriod(ctx.today) &&
@@ -2767,6 +2776,12 @@ async function runRosters(
           }
         }
       }
+      if (state === 'MI') {
+        for (const key of mtaRotation(ctx.today, stored?.payload.outcomes).skip) {
+          skip.add(key);
+          retry.delete(key);
+        }
+      }
       if (state === 'TX') {
         for (const key of txTaxRotation(ctx.today, stored?.payload.outcomes).skip) {
           skip.add(key);
@@ -2779,6 +2794,7 @@ async function runRosters(
         skip,
         units,
         state === 'TX' ? txTaxTargets({ units, refs: input.refs, records: titles }) : [],
+        state === 'MI' ? mtaTargets({ units, refs: input.refs, records: titles }) : [],
       );
       const attemptedAt: Record<string, string> = {};
       const retriedOn: Record<string, string> = {};
@@ -2789,6 +2805,7 @@ async function runRosters(
       const prior = new Map<string, DirectoryHolder[]>();
       for (const row of stored?.payload.rows ?? []) {
         if (isTxTax(row.directory) && !retainTaxCheck(ctx.today, row)) continue;
+        if (isMta(row.directory) && !retainMta(ctx.today, row)) continue;
         const list = prior.get(row.directory) ?? [];
         list.push(row);
         prior.set(row.directory, list);
@@ -3342,7 +3359,14 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     Object.assign(counts, combined.counts);
     return StoredJudgesSchema.parse({ entries: combined.entries, counts, edition });
   },
-  async directories(ctx, state, skip = new Set<string>(), units = [], taxTargets = []) {
+  async directories(
+    ctx,
+    state,
+    skip = new Set<string>(),
+    units = [],
+    taxTargets = [],
+    michigan = [],
+  ) {
     const browser = browsers.get(ctx) ?? null;
     const reads: DirectoryRead[] = [];
     for (const [directory, read] of DIRECTORY_READERS[state] ?? []) {
@@ -3357,6 +3381,14 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
           errorClass: errorClassOf(error),
         });
         reads.push({ kind: 'failed', directory });
+      }
+    }
+    const mta = state === 'MI' ? mtaDay(ctx.today) : undefined;
+    if (mta && !skip.has(mta) && michigan.length) {
+      try {
+        reads.push(await readMta(ctx, michigan));
+      } catch {
+        reads.push({ kind: 'failed', directory: mta });
       }
     }
     const tax = state === 'TX' ? taxDay(ctx.today) : undefined;

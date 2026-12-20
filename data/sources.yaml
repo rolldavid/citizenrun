@@ -28666,6 +28666,125 @@
   cadence: weekly
   schedule: { none: 'Not read: the terms forbid use without written permission (D-331 rule 6).' }
 
+- id: mi-mta-0
+  kind: crawl_host
+  name: 'Michigan township officials, Thursday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 0 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mta-1
+  kind: crawl_host
+  name: 'Michigan township officials, Friday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 1 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mta-2
+  kind: crawl_host
+  name: 'Michigan township officials, Saturday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 2 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mta-3
+  kind: crawl_host
+  name: 'Michigan township officials, Sunday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 3 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mta-4
+  kind: crawl_host
+  name: 'Michigan township officials, Monday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 4 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mta-5
+  kind: crawl_host
+  name: 'Michigan township officials, Tuesday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 5 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mta-6
+  kind: crawl_host
+  name: 'Michigan township officials, Wednesday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 6 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: mi-sos-local-officials
   kind: crawl_host
   name: 'Election officials (county, city and township clerks)'

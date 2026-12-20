@@ -46,7 +46,7 @@ export type SiteReference = Pick<
   | 'seats'
 >;
 export function officerReference<T extends SiteReference>(
-  s: OfficerSite,
+  s: Pick<OfficerSite, 'state' | 'seats' | 'kind' | 'district' | 'unit'>,
   role: string,
   refs: readonly T[],
 ) {
