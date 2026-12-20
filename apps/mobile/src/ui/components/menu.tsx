@@ -117,14 +117,22 @@ export function Menu({
   }
 
   const compact = layout.breakpoint === 'compact';
+  const enabled = items.flatMap((item, index) => (item.disabled ? [] : [index]));
+  const position = Math.max(0, enabled.indexOf(active));
   const onKeyDown = (event: KeyGroupKey): void => {
-    const next = menuRowAfterKey(event.key, active, items.length);
-    if (next === null) {
+    const index = menuRowAfterKey(event.key, position, enabled.length);
+    const next = index === null ? undefined : enabled[index];
+    if (next === undefined) {
       return;
     }
     event.preventDefault();
     setActive(next);
     rows.current[next]?.focus();
+  };
+  const dismiss = (): void => {
+    // A share attempt can keep the menu open. A later dismissal still gets its exit motion.
+    setChose(false);
+    onClose();
   };
 
   const list = (
@@ -143,7 +151,10 @@ export function Menu({
             hover="fill"
             feedback="fill"
             radius={radius.small}
-            focusable={at === active}
+            focusable={at === enabled[position]}
+            onFocusChange={(focused) => {
+              if (focused) setActive(at);
+            }}
             testID={`${testID}-${item.id}`}
             onPress={() => {
               setChose(true);
@@ -169,13 +180,13 @@ export function Menu({
     return null;
   }
   return compact ? (
-    <Sheet open={open} onClose={onClose} testID={testID}>
+    <Sheet open={open} onClose={dismiss} testID={testID}>
       {list}
     </Sheet>
   ) : (
     <Popover
       open={open}
-      onClose={onClose}
+      onClose={dismiss}
       anchor={anchor}
       placement="below-end"
       padded={false}

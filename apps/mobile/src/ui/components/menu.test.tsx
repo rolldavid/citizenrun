@@ -555,6 +555,75 @@ describe('Menu', () => {
     errors.mockRestore();
   });
 
+  it('keeps one enabled stop when offline actions are disabled', () => {
+    const items = STATES.sevenItems.items.map((item, index) => ({
+      ...item,
+      disabled: index !== 1 && index !== 4,
+    }));
+    draw({ ...STATES.sevenItems, items }, EXPANDED);
+    const stops = () => rows().filter((row) => row.tabIndex === 0);
+    const copy = screen.getByRole('menuitem', { name: 'Copy link' });
+    const mute = screen.getByRole('menuitem', { name: 'Mute' });
+    expect(stops()).toEqual([copy]);
+    act(() => {
+      copy.focus();
+    });
+    for (const [key, expected] of [
+      ['ArrowDown', mute],
+      ['ArrowDown', mute],
+      ['Home', copy],
+      ['End', mute],
+      ['ArrowUp', copy],
+    ] as const) {
+      fireEvent.keyDown(document.activeElement ?? document.body, { key });
+      expect(document.activeElement, key).toBe(expected);
+      expect(stops()).toEqual([expected]);
+    }
+  });
+
+  it('keeps the dismissal motion after an action leaves the menu open', () => {
+    function Held(): JSX.Element {
+      const [open, setOpen] = useState(true);
+      const [selected, setSelected] = useState(false);
+      return (
+        <Anchored
+          props={{
+            ...STATES.otherPost,
+            open,
+            onClose: () => {
+              setOpen(false);
+            },
+            items: STATES.otherPost.items.map((item) => ({
+              ...item,
+              onSelect: () => {
+                setSelected(true);
+                setOpen(true);
+              },
+              disabled: selected && item.id === 'report',
+            })),
+          }}
+        />
+      );
+    }
+    renderWithProviders(<Held />);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Report' }));
+    expect(screen.getByRole('menuitem', { name: 'Report' }).getAttribute('aria-disabled')).toBe(
+      'true',
+    );
+    fireEvent.click(screen.getByTestId('gallery.menu-other-post-grabber'));
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.sheet - 1);
+    });
+    expect(screen.queryByRole('menu')).not.toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
   it('one stop in the Tab order, moved through with the arrows', () => {
     draw(STATES.otherPost, EXPANDED);
     const focused = (): string | null =>

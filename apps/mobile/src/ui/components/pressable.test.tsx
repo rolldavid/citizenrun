@@ -1021,6 +1021,33 @@ describe('Pressable', () => {
     expect(draw({ role: 'radio', focusable: true }).getAttribute('tabindex')).toBe('0');
   });
 
+  it('keeps an activation action on enabled options outside the Tab order', () => {
+    for (const role of ['radio', 'menuitem', 'option', 'tab', 'checkbox'] as const) {
+      const presses: string[] = [];
+      const props = {
+        ...STATES.idle,
+        testID: PROBE,
+        role,
+        focusable: false,
+        onPress: () => presses.push(role),
+      };
+      const target = draw(props);
+      expect(target.getAttribute('tabindex')).toBe('-1');
+      expect(nativeProps().accessibilityActions).toEqual([{ name: 'activate' }]);
+      const dispatch = nativeProps().onAccessibilityAction;
+      if (typeof dispatch !== 'function') throw new Error('Missing activation handler');
+      dispatch({ nativeEvent: { actionName: 'increment' } });
+      expect(presses).toEqual([]);
+      dispatch({ nativeEvent: { actionName: 'activate' } });
+      expect(presses).toEqual([role]);
+      for (const state of [{ disabled: true }, { state: { busy: true } }, { focusable: true }]) {
+        draw({ ...props, ...state });
+        expect(nativeProps().accessibilityActions).toBeUndefined();
+        expect(nativeProps().onAccessibilityAction).toBeUndefined();
+      }
+    }
+  });
+
   it('ref focuses', () => {
     const ref = createRef<ReactNative.ViewInstance>();
     const element = draw({ role: 'option', focusable: false, ref });
