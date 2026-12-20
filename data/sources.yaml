@@ -28419,6 +28419,1315 @@
     job: bundle
     cron: 7 9 * * *
 
+- id: ar-court-county-judges
+  kind: crawl_host
+  name: 'County Judges and County Clerks'
+  publisher: 'Arkansas Judiciary'
+  url: https://arcourts.gov/directories/county-judge-clerk
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official state court directory. No use terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Arkansas Judiciary'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Use only Judge rows to corroborate a county profile. A Clerk row cannot establish a Circuit Clerk.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-court-circuit-clerks
+  kind: crawl_host
+  name: 'Circuit Clerks'
+  publisher: 'Arkansas Judiciary'
+  url: https://arcourts.gov/directories/circuit-clerks
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official state court directory. No use terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Arkansas Judiciary'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Use a single clerk in a named county table to corroborate a county profile. Exclude duplicate names, multi-clerk counties and combined titles.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05001-officials
+  kind: crawl_host
+  name: 'Arkansas County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/arkansas/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05003-officials
+  kind: crawl_host
+  name: 'Ashley County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/ashley/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05005-officials
+  kind: crawl_host
+  name: 'Baxter County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/baxter/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05007-officials
+  kind: crawl_host
+  name: 'Benton County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/benton/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05009-officials
+  kind: crawl_host
+  name: 'Boone County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/boone/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05011-officials
+  kind: crawl_host
+  name: 'Bradley County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/bradley/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05013-officials
+  kind: crawl_host
+  name: 'Calhoun County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/calhoun/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05015-officials
+  kind: crawl_host
+  name: 'Carroll County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/carroll/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05017-officials
+  kind: crawl_host
+  name: 'Chicot County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/chicot/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05019-officials
+  kind: crawl_host
+  name: 'Clark County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/clark/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05021-officials
+  kind: crawl_host
+  name: 'Clay County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/clay/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05023-officials
+  kind: crawl_host
+  name: 'Cleburne County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/cleburne/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05025-officials
+  kind: crawl_host
+  name: 'Cleveland County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/cleveland/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05027-officials
+  kind: crawl_host
+  name: 'Columbia County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/columbia/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05029-officials
+  kind: crawl_host
+  name: 'Conway County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/conway/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05031-officials
+  kind: crawl_host
+  name: 'Craighead County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/craighead/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05033-officials
+  kind: crawl_host
+  name: 'Crawford County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/crawford/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05035-officials
+  kind: crawl_host
+  name: 'Crittenden County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/crittenden/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05037-officials
+  kind: crawl_host
+  name: 'Cross County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/cross/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05039-officials
+  kind: crawl_host
+  name: 'Dallas County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/dallas/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05041-officials
+  kind: crawl_host
+  name: 'Desha County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/desha/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05043-officials
+  kind: crawl_host
+  name: 'Drew County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/drew/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05045-officials
+  kind: crawl_host
+  name: 'Faulkner County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/faulkner/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05047-officials
+  kind: crawl_host
+  name: 'Franklin County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/franklin/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05049-officials
+  kind: crawl_host
+  name: 'Fulton County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/fulton/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05051-officials
+  kind: crawl_host
+  name: 'Garland County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/garland/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05053-officials
+  kind: crawl_host
+  name: 'Grant County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/grant/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05055-officials
+  kind: crawl_host
+  name: 'Greene County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/greene/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05057-officials
+  kind: crawl_host
+  name: 'Hempstead County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/hempstead/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05059-officials
+  kind: crawl_host
+  name: 'Hot Spring County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/hot-spring/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05061-officials
+  kind: crawl_host
+  name: 'Howard County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/howard/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05063-officials
+  kind: crawl_host
+  name: 'Independence County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/independence/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05065-officials
+  kind: crawl_host
+  name: 'Izard County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/izard/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05067-officials
+  kind: crawl_host
+  name: 'Jackson County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/jackson/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05069-officials
+  kind: crawl_host
+  name: 'Jefferson County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/jefferson/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05071-officials
+  kind: crawl_host
+  name: 'Johnson County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/johnson/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05073-officials
+  kind: crawl_host
+  name: 'Lafayette County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/lafayette/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05075-officials
+  kind: crawl_host
+  name: 'Lawrence County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/lawrence/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05077-officials
+  kind: crawl_host
+  name: 'Lee County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/lee/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05079-officials
+  kind: crawl_host
+  name: 'Lincoln County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/lincoln/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05081-officials
+  kind: crawl_host
+  name: 'Little River County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/little-river/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05083-officials
+  kind: crawl_host
+  name: 'Logan County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/logan/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05085-officials
+  kind: crawl_host
+  name: 'Lonoke County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/lonoke/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05087-officials
+  kind: crawl_host
+  name: 'Madison County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/madison/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05089-officials
+  kind: crawl_host
+  name: 'Marion County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/marion/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05091-officials
+  kind: crawl_host
+  name: 'Miller County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/miller/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05093-officials
+  kind: crawl_host
+  name: 'Mississippi County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/mississippi/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05095-officials
+  kind: crawl_host
+  name: 'Monroe County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/monroe/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05097-officials
+  kind: crawl_host
+  name: 'Montgomery County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/montgomery/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05099-officials
+  kind: crawl_host
+  name: 'Nevada County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/nevada/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05101-officials
+  kind: crawl_host
+  name: 'Newton County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/newton/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05103-officials
+  kind: crawl_host
+  name: 'Ouachita County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/ouachita/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05105-officials
+  kind: crawl_host
+  name: 'Perry County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/perry/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05107-officials
+  kind: crawl_host
+  name: 'Phillips County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/phillips/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05109-officials
+  kind: crawl_host
+  name: 'Pike County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/pike/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05111-officials
+  kind: crawl_host
+  name: 'Poinsett County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/poinsett/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05113-officials
+  kind: crawl_host
+  name: 'Polk County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/polk/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05115-officials
+  kind: crawl_host
+  name: 'Pope County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/pope/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05117-officials
+  kind: crawl_host
+  name: 'Prairie County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/prairie/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05119-officials
+  kind: crawl_host
+  name: 'Pulaski County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/pulaski/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05121-officials
+  kind: crawl_host
+  name: 'Randolph County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/randolph/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05125-officials
+  kind: crawl_host
+  name: 'Saline County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/saline/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05127-officials
+  kind: crawl_host
+  name: 'Scott County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/scott/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05129-officials
+  kind: crawl_host
+  name: 'Searcy County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/searcy/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05131-officials
+  kind: crawl_host
+  name: 'Sebastian County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/sebastian/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05133-officials
+  kind: crawl_host
+  name: 'Sevier County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/sevier/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05135-officials
+  kind: crawl_host
+  name: 'Sharp County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/sharp/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05123-officials
+  kind: crawl_host
+  name: 'St. Francis County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/st-francis/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05137-officials
+  kind: crawl_host
+  name: 'Stone County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/stone/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05139-officials
+  kind: crawl_host
+  name: 'Union County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/union/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05141-officials
+  kind: crawl_host
+  name: 'Van Buren County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/van-buren/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05143-officials
+  kind: crawl_host
+  name: 'Washington County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/washington/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05145-officials
+  kind: crawl_host
+  name: 'White County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/white/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05147-officials
+  kind: crawl_host
+  name: 'Woodruff County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/woodruff/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05149-officials
+  kind: crawl_host
+  name: 'Yell County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/yell/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ar-courts
   kind: crawl_host
   name: Arkansas Judiciary court pages
