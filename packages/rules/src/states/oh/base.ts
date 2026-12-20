@@ -814,6 +814,44 @@ function primarySigners(
     : { value: { kind: 'fixed', count: 50 }, citation: inForce(DECLARATION_SIGNERS, primary) };
 }
 
+const COUNTY_COMMITTEE_FEE = cite(
+  'R.C. 3513.10(C) (member of the county central committee of a political party)',
+  `${ORC}/section-3513.10`,
+  'No fee shall be required of candidates filing for the office',
+  '2025-09-30',
+);
+
+function countyCommitteeFee(office: OfficeRef, contest: ContestRef, due: IsoDate): TrackOut['fee'] {
+  if (
+    office.state !== STATE ||
+    office.jurisdictionKind !== 'party' ||
+    office.officeTypeId !== 'party-precinct-committee' ||
+    office.trackSet !== 'oh_precinct_committee' ||
+    office.partisan !== true ||
+    due < COUNTY_COMMITTEE_FEE.validFrom ||
+    contest.kind !== 'primary' ||
+    contest.party === null ||
+    !PRIMARY_PARTIES.some((party) => party === contest.party)
+  )
+    return null;
+  const ordinary =
+    office.templateKey === 'county-central-committee-member' && office.schedule === 'oh_primary';
+  const franklin =
+    office.templateKey === 'franklin-democratic-county-central-committee-member' &&
+    office.schedule === 'oh_committee_presidential' &&
+    contest.party === 'democratic' &&
+    office.countyGeoid === '39049';
+  const year = yearOf(contest.date);
+  if (
+    (!ordinary && !franklin) ||
+    year % 2 !== 0 ||
+    (franklin && !isPresidentialYear(year)) ||
+    primaryDay(year).date !== contest.date
+  )
+    return null;
+  return { value: { kind: 'none' }, citation: COUNTY_COMMITTEE_FEE };
+}
+
 /** The declaration of candidacy and petition, due at 4 p.m. on the 90th day before the primary (R.C. 3513.05). */
 function partyPrimaryTrack(
   office: OfficeRef,
@@ -829,7 +867,9 @@ function partyPrimaryTrack(
     : primarySigners(office, primary, contestRef.party);
   return {
     ...emptyTrack('party_primary', due),
-    fee: committee ? null : municipalFee2027(office, contestRef),
+    fee: committee
+      ? countyCommitteeFee(office, contestRef, due.value)
+      : municipalFee2027(office, contestRef),
     closesTime: { value: SIXTEEN, citation },
     // The declaration and the petition are filed together (R.C. 3513.05).
     petitionDue: due,
