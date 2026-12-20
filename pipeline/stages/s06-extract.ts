@@ -18,6 +18,7 @@ import type { OfficeSeats } from '../extract/conflicts.ts';
 import { readFindings } from '../extract/findings-file.ts';
 import type { Finding, FindingsFile } from '../extract/findings-file.ts';
 import { holderDetailColumns, holderDetails } from '../extract/holder-details.ts';
+import { fileGroups } from '../extract/parallel-files.ts';
 import { readLocalFindings } from '../extract/local-findings-file.ts';
 import type { LocalFindingsFile } from '../extract/local-findings-file.ts';
 import {
@@ -485,8 +486,13 @@ async function findingsOf(
   pass: 'A' | 'B',
 ): Promise<ReadonlyMap<string, FindingsFile>> {
   const files = new Map<string, FindingsFile>();
-  for (const sha of new Set(units.map((unit) => unit.unit_sha256))) {
-    const file = await readFindings(ctx.bucket, sha, pass);
+  const hashes = [...new Set(units.map((unit) => unit.unit_sha256))];
+  for await (const { row: sha, result: file } of fileGroups(
+    hashes,
+    (sha) => sha,
+    (sha) => readFindings(ctx.bucket, sha, pass),
+    16,
+  )) {
     if (file !== null) {
       files.set(sha, file);
     }
@@ -500,8 +506,13 @@ async function localFindingsOf(
   units: readonly UnitRow[],
 ): Promise<ReadonlyMap<string, LocalFindingsFile>> {
   const files = new Map<string, LocalFindingsFile>();
-  for (const sha of new Set(units.map((unit) => unit.unit_sha256))) {
-    const file = await readLocalFindings(ctx.bucket, sha);
+  const hashes = [...new Set(units.map((unit) => unit.unit_sha256))];
+  for await (const { row: sha, result: file } of fileGroups(
+    hashes,
+    (sha) => sha,
+    (sha) => readLocalFindings(ctx.bucket, sha),
+    16,
+  )) {
     if (file !== null) {
       files.set(sha, file);
     }
