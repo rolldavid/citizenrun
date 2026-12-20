@@ -88,6 +88,12 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf',
     { from: '2026-11-03', through: '2028-12-31' },
   ],
+  // NC S.L. 2026-41 §§ 41.6–41.7. Recheck at the next fiscal year.
+  // The executive schedule in § 41.4 uses the HTML edition separately.
+  [
+    'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
   // N.H. Const. pt. II, art. 15. The two-year term begins on Organization Day.
   // Require the salary clause, and recheck before the next general election.
   [

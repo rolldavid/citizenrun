@@ -24,3 +24,69 @@ entries:
     full_time: null
     hours_per_week: null
     note: G.S. 139-7 has supervisors compensated at the per diem rate for State boards under G.S. 138-5, which is this rate for each day of service. A per-day rate, so the yearly amount depends on the days served.
+  # Section 41.7 replaces the clerk staffing bands. Section 41.6 sets
+  # distinct leadership rates, so omit single-seat superior districts
+  # where the lone judge may be the senior regular resident judge.
+  - key: clerk-of-superior-court
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^clerk-of-superior-court$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15444700
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf
+      quote: 'in the amount of one hundred fifty-four thousand four hundred forty-seven dollars ($154,447).'
+      citation: 'N.C. S.L. 2026-41 § 41.7, G.S. 7A-101(a), clerk of superior court annual base from July 1, 2026. Excludes longevity pay.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-court-judge
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-court-district-(?:[1-9]|12|1[4-8]|[23][0-9]|4[0-3])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16749900
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf
+      quote: 'Judge, District Court 167,499'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: superior-court-judge
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superior-court-district-(?:[1-5]|11|13|17|18|19|20|21|22|28|29|30|32|33|35|36|37|38|39|40)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17419900
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf
+      quote: 'Judge, Superior Court 174,199'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

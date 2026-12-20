@@ -5,6 +5,10 @@
 import { join } from 'node:path';
 import { waRules } from '@citizenrun/rules/states/wa';
 import { describe, expect, it } from 'vitest';
+import { parseYaml } from '../lib/yaml.ts';
+import { defaultTemplatesDir, readTemplateFile } from '../templates/load.ts';
+import { StateTemplateSchema } from '../templates/schema.ts';
+import { cachedPayInForce, payForRules } from './appropriations.ts';
 import { dataDir } from '../lib/paths.ts';
 import { loadPilotUnits, runPilotExpansion } from '../stages/pilots/harness.ts';
 import { officePay, statuteApplies } from '../stages/expand/pay.ts';
@@ -87,6 +91,27 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
     },
   },
   NC: {
+    'clerk-of-superior-court': {
+      office_types: ['county-row-other'],
+      pay: { kind: 'salary', amount_cents: 15444700, period: 'year' },
+      pay_max: null,
+      citation:
+        'N.C. S.L. 2026-41 § 41.7, G.S. 7A-101(a), clerk of superior court annual base from July 1, 2026. Excludes longevity pay.',
+    },
+    'district-court-judge': {
+      office_types: ['trial-judge'],
+      pay: { kind: 'salary', amount_cents: 16749900, period: 'year' },
+      pay_max: null,
+      citation:
+        'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.',
+    },
+    'superior-court-judge': {
+      office_types: ['trial-judge'],
+      pay: { kind: 'salary', amount_cents: 17419900, period: 'year' },
+      pay_max: null,
+      citation:
+        'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.',
+    },
     'soil-water-supervisor-per-diem': {
       office_types: ['soil-water-conservation-board'],
       pay: null,
@@ -223,8 +248,7 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
           entry.key,
         ).toEqual(want.pay_max);
         expect((entry.pay ?? entry.pay_max)?.citation, entry.key).toBe(want.citation);
-        // No entry here speaks of benefits, full-time or hours: none of the statutes read gives
-        // both parts of benefits (ruling R4) or declares an office full-time.
+        // These entries cover rates and caps only.
         expect(entry.benefits, entry.key).toBeNull();
         expect(entry.full_time, entry.key).toBeNull();
         expect(entry.hours_per_week, entry.key).toBeNull();
@@ -262,6 +286,93 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
         }
       }
     }
+  });
+
+  it('keeps NC judicial pay on reviewed templates for FY27 and out of annual filing fee inputs', async () => {
+    const path = join(defaultTemplatesDir(), 'nc.yaml');
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(path), path));
+    const file = (await files()).get('NC');
+    if (!file) throw new Error('missing NC schedules');
+    const statute = groundedRows(file, '2026-12-01T00:00:00.000Z');
+    const office: DraftOfficeForPay = {
+      source_key: 'fixture',
+      jurisdiction_key: 'state:NC',
+      jurisdiction_kind: 'state',
+      special_district_function: null,
+      unit_name: 'North Carolina',
+      population: null,
+      office_type_id: 'trial-judge',
+      title: 'Judge',
+      placeholder: false,
+    };
+    const rate = (draft: DraftOfficeForPay, date = '2026-12-01', rows = statute) =>
+      officePay({
+        office: draft,
+        template: [],
+        county: null,
+        inputs: { register: [], statute: rows },
+        now: new Date(date),
+      });
+    let district = 0;
+    let superior = 0;
+    for (const entry of template.statewide) {
+      const amount = rate({ ...office, template_key: entry.key, office_type_id: entry.office_type })
+        .columns.pay_annual_cents;
+      if (entry.key.startsWith('superior-court-district-') && (entry.seats.count?.value ?? 0) > 1) {
+        expect(amount, entry.key).toBe(17_419_900);
+        superior++;
+      } else if (entry.key.startsWith('district-court-district-')) {
+        expect(entry.seats.count?.value).toBeGreaterThan(1);
+        expect(amount, entry.key).toBe(16_749_900);
+        district++;
+      } else expect(amount, entry.key).toBeNull();
+    }
+    expect({ district, superior }).toEqual({ district: 39, superior: 24 });
+    const clerk = {
+      ...office,
+      jurisdiction_key: 'county:37001',
+      jurisdiction_kind: 'county',
+      office_type_id: 'county-row-other',
+      template_key: 'clerk-of-superior-court',
+    };
+    const county = template.government_types.find((e) => e.kind === 'county');
+    expect(county?.offices.find((e) => e.key === clerk.template_key)?.office_type).toBe(
+      clerk.office_type_id,
+    );
+    for (const [draft, cents] of [
+      [clerk, 15_444_700],
+      [{ ...office, template_key: 'district-court-district-1' }, 16_749_900],
+      [{ ...office, template_key: 'superior-court-district-1' }, 17_419_900],
+    ] as const) {
+      const joined = rate(draft, '2026-07-01');
+      const proof = joined.meta['pay_annual_cents'];
+      expect(joined.columns.pay_annual_cents).toBe(cents);
+      expect(rate(draft, '2027-06-30').columns.pay_annual_cents).toBe(cents);
+      expect(rate(draft, '2026-06-30').columns.pay_annual_cents).toBeNull();
+      expect(rate(draft, '2027-07-01').columns.pay_annual_cents).toBeNull();
+      expect(
+        rate(
+          draft,
+          '2026-12-01',
+          statute.map((row) => ({ ...row, grounded: {} })),
+        ).columns.pay_annual_cents,
+      ).toBeNull();
+      expect(cachedPayInForce(proof, '2027-07-01', cents, draft.office_type_id)).toBe(false);
+      expect(payForRules(cents, proof?.source_url)).toBeNull();
+    }
+    for (const other of [
+      { ...clerk, jurisdiction_kind: 'city' },
+      { ...clerk, template_key: 'clerk' },
+      { ...clerk, placeholder: true },
+      { ...clerk, office_type_id: 'trial-judge' },
+      { ...office, template_key: 'district-court-district-10' },
+      { ...office, template_key: 'superior-court-district-1-chief' },
+    ])
+      expect(rate(other).columns.pay_annual_cents).toBeNull();
+    // The Council of State uses section 41.4 and the HTML citation.
+    const governor = template.statewide.find((e) => e.key === 'governor')?.pay;
+    if (!governor || !('amount_cents' in governor)) throw new Error('missing NC governor salary');
+    expect(payForRules(governor.amount_cents, governor.source_url)).toBe(governor.amount_cents);
   });
 
   it('requires a verified in-period schedule and a matching state and office template', async () => {
