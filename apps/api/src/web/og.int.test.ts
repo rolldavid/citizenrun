@@ -1,4 +1,4 @@
-import { DeleteObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { CANVAS } from '@citizenrun/cards';
 import { buildShareModel, PREVIEW_TEMPLATE_VERSION } from '@citizenrun/cards/server';
 import { offices } from '@citizenrun/db';
@@ -432,6 +432,47 @@ describe('the office share image', () => {
       expect(missing).toHaveLength(1);
       expect(missing[0]?.parsed).toMatchObject({ level: 'warn', type: 'office', id: pd.officeId });
       expect(missing[0]?.raw).not.toContain(pd.photoKey);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'an empty or corrupt photo object falls back',
+    async () => {
+      for (const body of [new Uint8Array(0), new Uint8Array([0xff, 0xd8, 0xff])]) {
+        const pd = await officeWithHolder({
+          width: 400,
+          height: 500,
+          license: 'LicenseRef-PD-USGov',
+        });
+        if (pd.photoKey === null) {
+          throw new Error('the fixture has a photo');
+        }
+        const { client, bucket } = testApp.deps.storage.media;
+        await client.send(
+          new PutObjectCommand({
+            Bucket: bucket,
+            Key: pd.photoKey,
+            Body: body,
+            ContentType: 'image/jpeg',
+          }),
+        );
+
+        const fallback = await renderOf(pd.officeId, { photoSlotEnabled: true });
+        expect(pngSize(fallback)).toEqual(SHARE_SIZE);
+        expect(same(fallback, await renderOf(pd.officeId, { photoSlotEnabled: false }))).toBe(true);
+        const unreadable = testApp.logs.filter(
+          (line) =>
+            line.parsed['event'] === 'og.media_unreadable' && line.parsed['id'] === pd.officeId,
+        );
+        expect(unreadable).toHaveLength(1);
+        expect(unreadable[0]?.parsed).toMatchObject({
+          level: 'warn',
+          type: 'office',
+          id: pd.officeId,
+        });
+        expect(unreadable[0]?.raw).not.toContain(pd.photoKey);
+      }
     },
     RENDER_TIMEOUT_MS,
   );

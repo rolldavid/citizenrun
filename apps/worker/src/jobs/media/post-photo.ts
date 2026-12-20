@@ -24,6 +24,7 @@ import {
   passedWithoutHold,
   recordMediaOutcome,
   refuseExactBlocked,
+  writeDerivatives,
 } from '../../lib/media/post-media.ts';
 import type { MediaFailureReason, MediaHold, PostMediaTarget } from '../../lib/media/post-media.ts';
 import { familyOfContentType, sniffImage } from '../../lib/media/sniff.ts';
@@ -208,18 +209,21 @@ async function processUnfinished(
   const screened = await screen(ctx, photo, large, progress);
 
   // Step 9: at the keys the route wrote on the row; a retry overwrites the same objects.
-  for (const [key, output] of [
-    [media.objectKey, large],
-    [media.thumbKey, small],
-  ] as const) {
-    await putObject(
-      ctx.storage.media,
-      key,
-      output.bytes,
-      { contentType: DERIVATIVE_CONTENT_TYPE, cacheControl: DERIVATIVE_CACHE_CONTROL },
-      ctx.signal,
-    );
-  }
+  const thumbKey = media.thumbKey;
+  await writeDerivatives(ctx, target, async () => {
+    for (const [key, output] of [
+      [media.objectKey, large],
+      [thumbKey, small],
+    ] as const) {
+      await putObject(
+        ctx.storage.media,
+        key,
+        output.bytes,
+        { contentType: DERIVATIVE_CONTENT_TYPE, cacheControl: DERIVATIVE_CACHE_CONTROL },
+        ctx.signal,
+      );
+    }
+  });
 
   await recordMediaOutcome(
     ctx,

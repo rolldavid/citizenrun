@@ -14,7 +14,7 @@ import { Text } from '@/ui/components/text';
 import { presentItemMenu } from '@/ui/present/item-menu';
 import type { HomeData } from '../view-models/home.types';
 import type { Row } from './feed-items';
-import { presentReasonLabel } from './present-home';
+import { presentItemReason, presentReasonLabel } from './present-home';
 
 export function menuFor(
   row: Row | undefined,
@@ -54,6 +54,7 @@ export function HomeOverlays({
   anchor,
   shareAnchor,
   offline,
+  now,
   t,
 }: {
   data: HomeData;
@@ -61,10 +62,12 @@ export function HomeOverlays({
   anchor: RefObject<ViewInstance | null>;
   shareAnchor: RefObject<ViewInstance | null>;
   offline: boolean;
+  now: Date; // Home's clock, shared with the cards
   t: TFunction;
 }): JSX.Element {
-  const { t: translate } = useTranslation(['feed', 'common'] as const);
+  const { t: translate, i18n } = useTranslation(['feed', 'common'] as const);
   const { why, deletePost } = data;
+  const explained = why && data.items.find(({ item }) => item.id === why.itemId);
   const sending = deletePost?.status === 'sending';
   const items = menuFor(row, t, data.onCloseMenu, offline);
   return (
@@ -85,7 +88,11 @@ export function HomeOverlays({
       >
         {why && (
           <>
-            <Text role="body">{presentReasonLabel(why.reason, t)}</Text>
+            <Text role="body">
+              {explained
+                ? presentItemReason(explained.item, t, { now, locale: i18n.language })
+                : presentReasonLabel(why.reason, t)}
+            </Text>
             <Text role="caption" tone="secondary">
               <Trans
                 t={translate}

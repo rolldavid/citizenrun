@@ -1,8 +1,9 @@
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import type { JSX, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NowOverrideContext, useNow } from './now';
+import type { NextChange } from './now';
 
 const FIXED = new Date('2026-11-15T17:00:00.000Z');
 
@@ -34,5 +35,37 @@ describe('useNow and its override', () => {
     expect(result.current.toISOString()).toBe(FIXED.toISOString());
     // Without an override the midnight timer runs as before.
     expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it('moves at the instant nextChange names, without focus or midnight', () => {
+    vi.setSystemTime(new Date('2026-11-20T22:59:59.000Z'));
+    const boundary = new Date('2026-11-20T23:00:00.000Z');
+    const nextChange: NextChange = (at) => (at < boundary ? boundary : null);
+    const { result } = renderHook(() => useNow(nextChange));
+
+    expect(result.current.toISOString()).toBe('2026-11-20T22:59:59.000Z');
+    act(() => {
+      vi.advanceTimersByTime(999);
+    });
+    expect(result.current.toISOString()).toBe('2026-11-20T22:59:59.000Z');
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(result.current.toISOString()).toBe('2026-11-20T23:00:00.000Z');
+  });
+
+  it('moves at once when new data brings a boundary the shown time has passed', () => {
+    vi.setSystemTime(new Date('2026-11-20T21:00:00.000Z'));
+    const { result, rerender } = renderHook(({ next }) => useNow(next), {
+      initialProps: { next: undefined as NextChange | undefined },
+    });
+    // The clock moves on with no timer due: the shown time stays where it was.
+    vi.setSystemTime(new Date('2026-11-20T23:30:00.000Z'));
+    rerender({ next: undefined });
+    expect(result.current.toISOString()).toBe('2026-11-20T21:00:00.000Z');
+
+    const boundary = new Date('2026-11-20T23:00:00.000Z');
+    rerender({ next: (at: Date) => (at < boundary ? boundary : null) });
+    expect(result.current.toISOString()).toBe('2026-11-20T23:30:00.000Z');
   });
 });
