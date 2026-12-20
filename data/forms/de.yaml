@@ -25,6 +25,8 @@
   ballot_line: null
   source_url: https://elections.delaware.gov/candidates/campaignfinance/pdfs/candidate_filing_form_federal_cityofwilmington.pdf
   field_map: null
+# The packet's only AcroForm fields are on its map request and voter file request pages; its
+# candidate filing pages are flat, so no field map fills them.
 - id: de-wilmington-filing-packet
   kind: declaration
   title: Candidate Filing Packet
@@ -86,6 +88,8 @@
   ballot_line: write_in
   source_url: https://elections.delaware.gov/candidates/campaignfinance/pdfs/Write%20In%20Candidate%20Declaration.pdf
   field_map: null
+# As above: the fields are the map request, voter file request and fingerprint code box, not
+# the filing form.
 - id: de-school-board-filing
   kind: declaration
   title: School Board Filing Packet
