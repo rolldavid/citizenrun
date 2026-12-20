@@ -34,9 +34,21 @@ const STATE_NAMES = [
   'underReview',
   'focused',
   'long',
+  'stateRow',
+  'stateIe',
+  'matchedByName',
+  'bundled',
+  'bundledPeople',
+  'bundledPeopleSmall',
 ] as const;
 
 const ALL: Readonly<Record<StateName, MoneyRowProps>> = STATES;
+
+function receiptName(state: StateName): string {
+  return state === 'bundledPeopleSmall'
+    ? 'Filings, for this row'
+    : 'Filings · reports through Wednesday, September 30, 2026, for this row';
+}
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PRESSABLE = '[role="button"], [role="link"], a, button';
@@ -180,7 +192,7 @@ describe('MoneyRow', () => {
       expect(screen.getByRole('group', { name: said }), state).toBe(row);
       // Its one target is the receipt row, a button named in words.
       const receipt = screen.getByRole('button', {
-        name: 'Filings · reports through Wednesday, September 30, 2026, for this row',
+        name: receiptName(state),
       });
       expect(row.contains(receipt), state).toBe(true);
       expect(document.querySelectorAll(PRESSABLE), state).toHaveLength(1);
@@ -199,7 +211,7 @@ describe('MoneyRow', () => {
         expect(
           screen
             .getByRole('button', {
-              name: 'Filings · reports through Wednesday, September 30, 2026, for this row',
+              name: receiptName(state),
             })
             .getAttribute('data-testid'),
           state,
@@ -288,7 +300,25 @@ describe('MoneyRow', () => {
     }
   });
 
-  it('amount is not set apart', () => {
+  it('matched by name is the last note', () => {
+    const lines = words(draw(STATES.matchedByName));
+    expect(lines.at(-2)?.textContent).toBe('Matched to this person by name, office and district.');
+    expect(lines.at(-1)?.textContent).toBe(STATES.matchedByName.receipt.label);
+  });
+
+  it('a small Form 3L group shows no figure', () => {
+    const text = draw(STATES.bundledPeopleSmall).textContent;
+    const dates = 'Tuesday, July 1, 2025 to Wednesday, December 31, 2025';
+    expect(text).toBe(
+      `Fixture for Congress reported contributions bundled by fewer than 5 registered lobbyists, ${dates} (FEC Form 3L).Filings`,
+    );
+    expect(text).not.toContain('$');
+    expect(text.replace(dates, '').replace('fewer than 5', '').replace('Form 3L', '')).not.toMatch(
+      /\d/,
+    );
+  });
+
+  it('plain type', () => {
     const allowed = [BODY, CAPTION, META].map((style) => style.join(' '));
     for (const state of STATE_NAMES) {
       const row = draw(ALL[state]);
@@ -300,6 +330,9 @@ describe('MoneyRow', () => {
         expect(node.children, state).toHaveLength(0);
       }
     }
+  });
+
+  it('amount is not set apart', () => {
     const row = draw(STATES.default);
     const line = screen.getByText(STATES.default.line);
     expect(line.textContent).toContain('$10,000');

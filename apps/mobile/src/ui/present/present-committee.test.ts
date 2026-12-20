@@ -798,3 +798,40 @@ describe('presentBasisSheet', () => {
     expect(props.reviewedOn).toBe('Reviewed Wednesday, March 3, 2027');
   });
 });
+
+describe('lobbying registration', () => {
+  const registrant = { name: 'Fixture Advocacy Group LLC', issueCodes: ['BUD', 'HCR', 'TAX'] };
+
+  it('the registrant block', () => {
+    expect(present({ registrant }).registrant).toEqual({
+      title: 'Lobbying registration',
+      testID: 'committee.registrant',
+      rows: [
+        {
+          label: 'Registrant',
+          value: { text: 'Fixture Advocacy Group LLC', about: false },
+          testID: 'committee.registrant-name',
+        },
+        {
+          label: 'Issue codes it reported',
+          value: { text: 'BUD, HCR, and TAX', about: false },
+          testID: 'committee.registrant-codes',
+        },
+      ],
+    });
+  });
+
+  it('no registrant, no block', () => {
+    expect(present().registrant).toBeNull();
+  });
+
+  it('codes not read are not known yet', () => {
+    const page = present({ registrant: { ...registrant, issueCodes: null } });
+    expect(page.registrant?.rows[1]?.value).toEqual({ text: null, about: false });
+  });
+
+  it('an empty code list is not known yet', () => {
+    const page = present({ registrant: { ...registrant, issueCodes: [] } });
+    expect(page.registrant?.rows[1]?.value).toEqual({ text: null, about: false });
+  });
+});

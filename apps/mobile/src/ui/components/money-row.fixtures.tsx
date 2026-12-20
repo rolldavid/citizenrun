@@ -19,6 +19,16 @@ const LIMIT =
 const LONG_COMMITTEE =
   'Fixture Committee for the Advancement of Longest Names in Wren County and the Surrounding Fixture Region of State ZZ PAC';
 
+const STATE_ROW = 'Fixture Organization A $12,500 (6 contributions)';
+const DATES = 'Tuesday, July 1, 2025 to Wednesday, December 31, 2025';
+const FILED = {
+  sideLine: null,
+  notes: [],
+  receipt: RECEIPT,
+  underReview: false,
+  focused: false,
+};
+
 export const STATES = {
   default: {
     line: DIRECT,
@@ -96,6 +106,38 @@ export const STATES = {
     underReview: false,
     focused: false,
     testID: 'gallery.money-row-long',
+  },
+  stateRow: {
+    ...FILED,
+    line: STATE_ROW,
+    testID: 'gallery.money-row-state-row',
+  },
+  stateIe: {
+    ...FILED,
+    line: `Fixture Organization B reported spending $8,000 opposing Dana Fixture, ${DATES}. Independent spending is not a contribution to any candidate.`,
+    testID: 'gallery.money-row-state-ie',
+  },
+  matchedByName: {
+    ...FILED,
+    line: STATE_ROW,
+    notes: ['Matched to this person by name, office and district.'],
+    testID: 'gallery.money-row-matched-by-name',
+  },
+  bundled: {
+    ...FILED,
+    line: `Fixture for Congress reported that Fixture Committee A PAC forwarded, or was credited with, $42,000 in contributions to it, ${DATES} (FEC Form 3L). Amounts of $23,300 or less in a period are not reported.`,
+    testID: 'gallery.money-row-bundled',
+  },
+  bundledPeople: {
+    ...FILED,
+    line: `Fixture for Congress reported $175,000 bundled by 7 registered lobbyists, ${DATES} (FEC Form 3L).`,
+    testID: 'gallery.money-row-bundled-people',
+  },
+  bundledPeopleSmall: {
+    ...FILED,
+    line: `Fixture for Congress reported contributions bundled by fewer than 5 registered lobbyists, ${DATES} (FEC Form 3L).`,
+    receipt: { label: 'Filings', accessibilityLabel: 'Filings, for this row', onPress: open },
+    testID: 'gallery.money-row-bundled-people-small',
   },
 } as const satisfies Readonly<Record<string, MoneyRowProps>>;
 

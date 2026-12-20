@@ -74,7 +74,12 @@ function nameOf(element: Element): string {
 }
 
 function controls(): HTMLElement[] {
-  return [...screen.queryAllByRole('button'), ...screen.queryAllByRole('link')];
+  return [
+    ...screen.queryAllByRole('button'),
+    ...screen.queryAllByRole('link'),
+    ...screen.queryAllByRole('radio'),
+    ...screen.queryAllByRole('combobox'),
+  ];
 }
 
 /** The ids inside `root`, in the order drawn. */
@@ -102,7 +107,7 @@ function withoutLeaving(press: () => void): void {
 describe('PersonFundingScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(9);
+    expect(Object.keys(FIXTURES)).toHaveLength(14);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -123,7 +128,7 @@ describe('PersonFundingScreenView', () => {
         for (const control of controls()) {
           expect(nameOf(control), name).not.toBe('');
           expect(control.getAttribute('data-testid') ?? '', `${name}: ${nameOf(control)}`).toMatch(
-            /^[a-z0-9-]+\.[a-z0-9-]+$/u,
+            /^(?:[a-z0-9-]+\.[a-z0-9-]+|funding\.scope-WA)$/u,
           );
         }
         if (vm.status === 'ready') {
@@ -134,7 +139,15 @@ describe('PersonFundingScreenView', () => {
           expect(follows(person, section), name).toBe(true);
           expect(nameOf(person), name).toContain(vm.data.person.name);
           expect(person.getAttribute('href'), name).toBe(vm.data.person.href);
-          expect(person.textContent, name).toContain('U.S. Representative');
+          const member = [
+            'fundingState',
+            'fundingStateAsFiled',
+            'fundingStateAsFiledNoSummary',
+            'fundingBundled',
+          ].includes(name);
+          expect(person.textContent, name).toContain(
+            member ? 'Fixture House member' : 'U.S. Representative',
+          );
         } else {
           expect(screen.queryByTestId('funding.person'), name).toBeNull();
         }
@@ -193,6 +206,15 @@ describe('PersonFundingScreenView', () => {
     }
   });
 
+  it('changing the office line leaves state funding untouched', () => {
+    const vm = readyOf(fixtures.fundingState);
+    draw(vm);
+    const original = screen.getByTestId('funding.section').outerHTML;
+    draw(withData(vm, { person: { ...vm.data.person, line: 'Fixture Senate member' } }));
+    expect(screen.getByTestId('funding.person').textContent).toContain('Fixture Senate member');
+    expect(screen.getByTestId('funding.section').outerHTML).toBe(original);
+  });
+
   it('the same section as the person page draws', () => {
     setViewport(...COMPACT);
     draw(fixtures.personFundingReady);
@@ -231,7 +253,9 @@ describe('PersonFundingScreenView', () => {
         // Back, the person's page, the way to the method, the rows' own taps and what they open.
         for (const control of controls()) {
           const id = control.getAttribute('data-testid') ?? '';
-          expect(id, name).toMatch(/^(?:shell\.app-bar-back|funding\.[a-z0-9-]+)$/u);
+          expect(id, name).toMatch(
+            /^(?:shell\.app-bar-back|funding\.[a-z0-9-]+|funding\.scope-WA)$/u,
+          );
         }
       }
     }

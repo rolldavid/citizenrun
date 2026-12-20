@@ -29,6 +29,7 @@ export type TopicRows = {
 
 export type FundingSectionData = {
   money: PersonMoney; // E-FND-01, unchanged
+  scope: { value: string; options: readonly string[]; onSelect: (scope: string) => void } | null;
   selectedCycle: number | null; // the period drawn; starts at money.defaultCycle, or the first period when that is null; null when periods is []
   onSelectCycle: (cycle: number) => void; // local: every period is already in `money`
   /** "Show all" for one group of the selected period, keyed '<cycle>:<group>'. Absent until asked for. */

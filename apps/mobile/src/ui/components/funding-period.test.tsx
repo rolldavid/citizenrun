@@ -40,6 +40,11 @@ const STATE_NAMES = [
   'groupMoreFailed',
   'groupUnchecked',
   'groupTopicRows',
+  'stateScope',
+  'stateAsFiled',
+  'stateAsFiledNoSummary',
+  'bundled',
+  'platformTotal',
 ] as const;
 
 const ALL: Readonly<Record<StateName, FundingPeriodProps>> = STATES;
@@ -107,6 +112,8 @@ function given(props: FundingPeriodProps): Set<string> {
   add(props.coverageLine);
   for (const group of props.groups) {
     add(group.heading.text);
+    add(group.siteLink?.label);
+    add(group.siteLink?.host);
     for (const row of group.rows) {
       add(row.line);
       add(row.sideLine);
@@ -322,12 +329,14 @@ describe('FundingPeriod', () => {
       const receipts = fixture.groups.flatMap((group) =>
         group.rows.filter((row) => row.receipt !== null),
       );
-      expect(
-        inside.queryAllByRole('button', {
-          name: 'Filings · reports through Wednesday, September 30, 2026, for this row',
-        }),
-        state,
-      ).toHaveLength(receipts.length);
+      const longLabel = 'Filings · reports through Wednesday, September 30, 2026, for this row';
+      const shortLabel = 'Filings, for this row';
+      expect(inside.queryAllByRole('button', { name: longLabel }), state).toHaveLength(
+        receipts.length - (state === 'bundled' ? 1 : 0),
+      );
+      expect(inside.queryAllByRole('button', { name: shortLabel }), state).toHaveLength(
+        state === 'bundled' ? 1 : 0,
+      );
     }
   });
 
@@ -456,6 +465,87 @@ describe('FundingPeriod', () => {
         );
       }
     }
+  });
+
+  it('the summary leads the period', () => {
+    const root = draw(STATES.stateScope);
+    expect(words(root)[0]?.textContent).toBe(STATES.stateScope.totals[0]?.text);
+    expect(words(root)[0]?.textContent).toContain('$184,500 in contributions');
+    expect(root.textContent).not.toMatch(/raised|raising/);
+  });
+
+  it.each([
+    ['as filed under the summary', 'stateAsFiled'],
+    ['as filed with no summary', 'stateAsFiledNoSummary'],
+  ] as const)('%s', (_name, state) => {
+    const root = draw(STATES[state]);
+    const summary = state === 'stateAsFiled';
+    const note = within(root).getByText('Totals for this state are shown as filed.');
+    expect(words(root)[summary ? 1 : 0]).toBe(note);
+    expect(note.style.fontSize).toBe('13px');
+    expect(note.style.color).toBe(written(color.light.textSecondary));
+    expect(root.textContent.includes('$184,500 in contributions')).toBe(summary);
+    if (summary) expect(words(root)[0]?.textContent).toBe(STATES.stateAsFiled.totals[0]?.text);
+  });
+
+  it('see all after the rows', () => {
+    const group = onlyGroup('stateScope');
+    if (group.siteLink === null) throw new Error('missing site link');
+    const root = draw({
+      ...STATES.stateScope,
+      groups: [{ ...group, siteLink: { ...group.siteLink, testID: 'funding.state-see-all' } }],
+    });
+    const items = within(root).getAllByRole('listitem');
+    expect(items).toHaveLength(5);
+    const link = within(root).getByRole('link', {
+      name: 'See all on the state site, opens in your browser',
+    });
+    expect(link).toBe(within(root).getByTestId('funding.state-see-all'));
+    expect(items.at(-1)?.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(link.getAttribute('href')).toBe('https://disclosure.example.org/search');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer nofollow');
+    expect(link.getAttribute('target')).toBe('_blank');
+    const label = within(link).getByText('See all on the state site');
+    const host = within(link).getByText('disclosure.example.org');
+    expect(label.nextElementSibling).toBe(host);
+    expect(label.style.fontSize).toBe('16px');
+    expect(host.style.fontSize).toBe('12px');
+    expect(host.style.color).toBe(written(color.light.textSecondary));
+  });
+
+  it('no site link elsewhere', () => {
+    for (const state of STATE_NAMES) {
+      const root = draw(ALL[state]);
+      for (const group of ALL[state].groups) {
+        const block = within(root).getByTestId(group.testID);
+        expect(
+          within(block).queryAllByRole('link', { name: /See all on the state site/ }),
+        ).toHaveLength(group.id === 'state' ? 1 : 0);
+      }
+    }
+  });
+
+  it('the Form 3L group', () => {
+    const root = draw(STATES.bundled);
+    const heading = within(root).getByRole('heading', { name: 'Reported on FEC Form 3L' });
+    expect(heading.style.textTransform).toBe('uppercase');
+    const rows = within(root).getAllByRole('listitem');
+    expect(rows).toHaveLength(3);
+    expect(rows[0]?.textContent).toContain('forwarded, or was credited with');
+    expect(rows[1]?.textContent).toContain('7 registered lobbyists');
+    expect(rows[2]?.textContent).toContain('fewer than 5 registered lobbyists');
+  });
+
+  it("a platform total stands after the individuals' total and in no group", () => {
+    const root = draw(STATES.platformTotal);
+    const platform = within(root).getByText(/Fixture Pay Platform/);
+    const individuals = within(root).getByText(/^Individuals gave/);
+    const campaign = within(root).getByTestId(onlyGroup('platformTotal').testID);
+    expect(platform.style.fontSize).toBe('16px');
+    expect(individuals.compareDocumentPosition(platform)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(platform.compareDocumentPosition(campaign)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(campaign.textContent).not.toContain('Fixture Pay Platform');
+    expect(within(campaign).getAllByRole('listitem')).toHaveLength(2);
   });
 
   it('keeps the order it is given', () => {

@@ -10,7 +10,13 @@ import type {
   PersonMoney,
   RecipientKind,
 } from '@citizenrun/shared';
-import { SPENDING_CHANNELS, moneyRowKey } from '@citizenrun/shared/funding';
+import {
+  SPENDING_CHANNELS,
+  committeeLink as periodLink,
+  entityKey,
+  mayCountPeople,
+  moneyRowKey,
+} from '@citizenrun/shared/funding';
 import { fundingNoneKey, itemUrl, line } from '@citizenrun/shared/record';
 import type { RenderedLine } from '@citizenrun/shared/record';
 
@@ -32,6 +38,12 @@ export const FIXTURE_PERSON = {
   id: '01890000-0000-7000-8000-0000000000f1',
   slug: 'dana-fixture',
   name: 'Dana Fixture',
+} as const;
+
+export const FIXTURE_LEE = {
+  id: '01890000-0000-7000-8000-0000000000d2',
+  slug: 'lee-fixture',
+  name: 'Lee Fixture',
 } as const;
 
 const PERSON_KEY = `person:${FIXTURE_PERSON.slug}`;
@@ -147,6 +159,7 @@ function rowKey(input: {
     case 'earmarked_through':
     case 'via_jfc':
     case 'jfc_transfer':
+    case 'bundled_3l':
       return moneyRowKey({
         form: 'federal_contribution',
         cycle,
@@ -155,10 +168,9 @@ function rowKey(input: {
         channel,
         jfcCommitteeId: channel === 'via_jfc' ? (input.jfc?.fecId ?? null) : null,
       });
-    case 'bundled_3l':
     case 'state_direct':
     case 'state_ie':
-      throw new RangeError('the funding fixtures hold federal rows only');
+      throw new RangeError('use stateRow for a state receipt');
   }
 }
 
@@ -195,17 +207,23 @@ export type RowInput = {
 
 /** One money row as E-FND-01 sends it, its key, report target and link built from its parts. */
 export function moneyRow(input: RowInput): MoneyRow {
+  return federalRow(input, FIXTURE_PERSON.slug);
+}
+
+function federalRow(input: RowInput, slug: string, aggregateKey?: string): MoneyRow {
   const cycle = input.cycle ?? FIXTURE_CYCLE;
   const recipient = input.recipient ?? FIXTURE_CAMPAIGN;
   const election = input.election ?? null;
-  const key = rowKey({
-    committee: input.committee,
-    recipient,
-    channel: input.channel,
-    cycle,
-    election,
-    jfc: input.jfc ?? null,
-  });
+  const key =
+    aggregateKey ??
+    rowKey({
+      committee: input.committee,
+      recipient,
+      channel: input.channel,
+      cycle,
+      election,
+      jfc: input.jfc ?? null,
+    });
   const { committee } = input;
   return {
     key,
@@ -240,10 +258,196 @@ export function moneyRow(input: RowInput): MoneyRow {
     itemUrl: itemUrl({
       targetType: 'money_row',
       targetKey: key,
-      personSlug: FIXTURE_PERSON.slug,
+      personSlug: slug,
       committeeFecId: null,
     }),
   };
+}
+
+export function stateRow(o: {
+  scope: 'WA' | 'LA';
+  cycle: number;
+  filerId: string;
+  entity: string;
+  entitySlug: string;
+  channel: 'state_direct' | 'state_ie';
+  position?: 'support' | 'oppose';
+  amountCents: number;
+  count: number | null;
+  personName: string;
+  from: string;
+  to: string;
+  agency: string;
+  host: string;
+  reportNumber: string;
+  matchedByName?: boolean;
+  slug: string;
+}): MoneyRow {
+  const { scope, cycle, entity, channel, amountCents, count, from, to, host } = o;
+  const donor = entityKey({ kind: 'state', state: scope, slug: o.entitySlug });
+  const key = moneyRowKey({
+    form: 'state',
+    state: scope,
+    cycle,
+    stateFilerId: o.filerId,
+    entityKey: donor,
+    channel,
+    position: o.position ?? null,
+  });
+  if (channel === 'state_direct' && (count === null || !mayCountPeople(count))) {
+    throw new RangeError('a listed state contribution needs at least five contributions');
+  }
+  return {
+    key,
+    reportTarget: { targetType: 'money_row', targetKey: key },
+    channel,
+    recipientKind: 'campaign',
+    recipientCommittee: { fecId: o.filerId, name: `Committee to Elect ${o.personName}` },
+    committee: {
+      key: donor,
+      fecId: null,
+      name: entity,
+      nameAsFiled: entity.toUpperCase(),
+      fecKind: null,
+      designation: null,
+      hasPage: false,
+    },
+    cycle,
+    election: null,
+    amountCents,
+    count,
+    smallGroup: false,
+    underFloor: false,
+    line:
+      channel === 'state_direct'
+        ? line('money.state_row', { entity, amountCents, count })
+        : line(o.position === 'oppose' ? 'money.state_ie_oppose' : 'money.state_ie_support', {
+            entity,
+            amountCents,
+            name: o.personName,
+            from,
+            to,
+          }),
+    sideLine: null,
+    notes: [],
+    filerStatus: 'complete',
+    filerAsOf: null,
+    through: to,
+    links: [
+      {
+        label: line('money.link_state_report', { agency: o.agency }),
+        url: `https://${host}/reports/${o.reportNumber}`,
+        host,
+      },
+    ],
+    underReview: false,
+    matchedByName: o.matchedByName ?? false,
+    itemUrl: itemUrl({
+      targetType: 'money_row',
+      targetKey: key,
+      personSlug: o.slug,
+      committeeFecId: null,
+    }),
+  };
+}
+
+export function bundledRow(o: {
+  kind: 'bundler' | 'people' | 'peopleSmall';
+  cycle: number;
+  recipientFecId: string;
+  recipientName: string;
+  bundlerFecId?: string;
+  bundlerName?: string;
+  amountCents?: number;
+  count?: number;
+  periodFrom: string;
+  periodTo: string;
+  thresholdCents?: number;
+  fileNumber?: string;
+  slug: string;
+}): MoneyRow {
+  const { kind, cycle, recipientFecId, recipientName, periodFrom, periodTo, amountCents, count } =
+    o;
+  const recipient = { fecId: recipientFecId, name: recipientName };
+  const period = { recipientCommittee: recipientName, periodFrom, periodTo };
+  const base = {
+    recipient,
+    cycle,
+    through: periodTo,
+    channel: 'bundled_3l',
+  } as const;
+  // The two aggregate lines have no wire key (D-720).
+  const aggregateKey = `fixture:${String(cycle)}:${recipientFecId}:bundled_people`;
+  const campaign = { ...recipient, nameAsFiled: recipientName.toUpperCase() };
+  if (kind === 'peopleSmall') {
+    return federalRow(
+      {
+        ...base,
+        committee: campaign,
+        smallGroup: true,
+        line: line('money.bundled_people_small', period),
+        links: [periodLink(recipientFecId, cycle, recipientName)],
+      },
+      o.slug,
+      `${aggregateKey}_small`,
+    );
+  }
+
+  if (o.fileNumber === undefined || amountCents === undefined) {
+    throw new RangeError('missing Form 3L file or amount');
+  }
+  const host = 'docquery.fec.gov';
+  const links = [
+    {
+      label: line('money.link_form3l', period),
+      url: `https://${host}/cgi-bin/forms/${recipientFecId}/${o.fileNumber}/`,
+      host,
+    },
+  ];
+  if (kind === 'people') {
+    if (count === undefined || !mayCountPeople(count)) {
+      throw new RangeError('a reported total needs at least five people');
+    }
+    return federalRow(
+      {
+        ...base,
+        committee: campaign,
+        amountCents,
+        count,
+        links,
+        line: line('money.bundled_people', { ...period, amountCents, count }),
+      },
+      o.slug,
+      aggregateKey,
+    );
+  }
+
+  const { bundlerFecId, bundlerName, thresholdCents } = o;
+  if (bundlerFecId === undefined || bundlerName === undefined || thresholdCents === undefined) {
+    throw new RangeError('missing bundler or Form 3L threshold');
+  }
+  return federalRow(
+    {
+      ...base,
+      committee: {
+        fecId: bundlerFecId,
+        name: bundlerName,
+        nameAsFiled: bundlerName.toUpperCase(),
+        fecKind: 'Q',
+        designation: 'B',
+        hasPage: true,
+      },
+      amountCents,
+      links,
+      line: line('money.bundled', {
+        ...period,
+        committee: bundlerName,
+        amountCents,
+        thresholdCents,
+      }),
+    },
+    o.slug,
+  );
 }
 
 /** A committee's own contribution to the campaign, with the legal limit beside it. */
@@ -429,6 +633,10 @@ export function sectionData(
   return {
     money,
     selectedCycle: money.defaultCycle ?? money.periods[0]?.cycle ?? null,
+    scope:
+      money.scopes.length > 1
+        ? { value: money.scope, options: money.scopes, onSelect: noop }
+        : null,
     onSelectCycle: noop,
     all: {},
     onShowAll: noop,
@@ -449,7 +657,7 @@ export function sectionReady(
   money: PersonMoney,
   over: Partial<FundingSectionData> = {},
   state: { stale?: boolean; refreshing?: boolean } = {},
-): SectionState<FundingSectionData> {
+): Extract<SectionState<FundingSectionData>, { status: 'ready' }> {
   return {
     status: 'ready',
     data: sectionData(money, over),

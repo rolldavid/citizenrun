@@ -11,7 +11,7 @@ import { GROUND, PREVIEW, STATES } from './receipt-links.fixtures';
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['one', 'several', 'none'] as const;
+const STATE_NAMES = ['one', 'several', 'none', 'form3l', 'stateReport'] as const;
 
 const ALL: Readonly<Record<StateName, ReceiptLinksProps>> = STATES;
 
@@ -146,22 +146,28 @@ describe('ReceiptLinks', () => {
   it('respects reduced motion', () => {
     // Lines of words: nothing of them moves, with motion or without.
     for (const reducedMotion of [true, false]) {
-      draw(STATES.several, { reducedMotion });
-      for (const part of screen.getByRole('list').querySelectorAll<HTMLElement>('*')) {
-        expect(part.style.transform).toBe('');
-        expect(part.style.transition).toBe('');
-        expect(part.style.animationName).toBe('');
+      for (const state of STATE_NAMES) {
+        if (ALL[state].links.length === 0) continue;
+        draw(ALL[state], { reducedMotion });
+        for (const part of screen.getByRole('list').querySelectorAll<HTMLElement>('*')) {
+          expect(part.style.transform).toBe('');
+          expect(part.style.transition).toBe('');
+          expect(part.style.animationName).toBe('');
+        }
       }
     }
   });
 
   it('44-point targets', () => {
     // Each link keeps a target's height to itself, with no other link inside it.
-    draw(STATES.several);
-    for (const anchor of screen.getAllByRole('link')) {
-      const room = anchor.closest<HTMLElement>('[style*="min-height"]');
-      expect(room?.style.minHeight).toBe(`${String(size.target)}px`);
-      expect(room?.querySelectorAll(PRESSABLE)).toHaveLength(1);
+    for (const state of STATE_NAMES) {
+      if (ALL[state].links.length === 0) continue;
+      draw(ALL[state]);
+      for (const anchor of screen.getAllByRole('link')) {
+        const room = anchor.closest<HTMLElement>('[style*="min-height"]');
+        expect(room?.style.minHeight).toBe(`${String(size.target)}px`);
+        expect(room?.querySelectorAll(PRESSABLE)).toHaveLength(1);
+      }
     }
     expect(size.target).toBeGreaterThanOrEqual(44);
   });
@@ -178,6 +184,23 @@ describe('ReceiptLinks', () => {
         expect(room.style.height, state).toBe('');
       }
     }
+  });
+
+  it.each([
+    [
+      'form3l',
+      'The Form 3L Fixture for Congress filed for Tuesday, July 1, 2025 to Wednesday, December 31, 2025.',
+      'docquery.fec.gov',
+    ],
+    [
+      'stateReport',
+      'The report as filed with the Fixture Disclosure Commission.',
+      'disclosure.example.org',
+    ],
+  ] as const)('%s', (state, label, host) => {
+    draw(STATES[state]);
+    const link = screen.getByRole('link', { name: nameOf(label) });
+    expect(link.parentElement?.nextElementSibling?.textContent).toBe(host);
   });
 
   it('no link draws nothing', () => {

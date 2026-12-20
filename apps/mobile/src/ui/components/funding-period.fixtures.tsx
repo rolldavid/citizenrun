@@ -2,6 +2,7 @@ import type { ColorToken } from '@/ui/tokens';
 
 import type { FundingPeriodProps } from './funding-period';
 import type { MoneyRowProps } from './money-row';
+import { STATES as ROWS } from './money-row.fixtures';
 import type { InteractionPreviewState } from './pressable';
 
 type Total = FundingPeriodProps['totals'][number];
@@ -65,6 +66,7 @@ function group(state: string, id: string, heading: Group['heading'], over: Parti
     id,
     heading,
     rows: [],
+    siteLink: null,
     noneLine: null,
     uncheckedLine: null,
     topicRows: null,
@@ -156,6 +158,44 @@ function openGroup(
       onRetry: press,
     },
   });
+}
+
+const SUMMARY = total(
+  'stateSummary',
+  "From Wednesday, January 1, 2025 to Wednesday, September 30, 2026, Dana Fixture's campaign reported $184,500 in contributions to the Fixture Disclosure Commission: 30% from organizations, 10% from party and caucus committees and 60% from individuals, by the categories the campaign filed. Organizational contributors of $1,000 or more, by reviewed donor name, in alphabetical order:",
+);
+const AS_FILED = total('stateAsFiled', 'Totals for this state are shown as filed.', {
+  quiet: true,
+});
+
+function stateGroup(state: string, matched: boolean): Group {
+  const host = matched ? 'ethics.example.org' : 'disclosure.example.org';
+  const lines = [
+    ROWS.stateRow.line,
+    'Fixture Organization B $4,000 (2 contributions)',
+    'Fixture Organization C $5,000 (1 contribution)',
+  ];
+  if (!matched) {
+    lines.push(
+      'Fixture Organization D $6,000 (3 contributions)',
+      'Fixture Organization E reported spending $8,000 supporting Dana Fixture, Tuesday, July 1, 2025 to Wednesday, December 31, 2025. Independent spending is not a contribution to any candidate.',
+    );
+  }
+  const notes = matched ? ROWS.matchedByName.notes : [];
+  return group(
+    state,
+    'state',
+    { text: 'Organizations, as filed with the state', sentence: false },
+    {
+      rows: lines.map((line, index) => row(state, 'state', index, line, null, notes)),
+      siteLink: {
+        label: 'See all on the state site',
+        host,
+        url: `https://${host}/search`,
+        testID: idOf(state, 'state-see-all'),
+      },
+    },
+  );
 }
 
 export const STATES = {
@@ -341,6 +381,57 @@ export const STATES = {
       }),
     ],
     testID: 'gallery.funding-period-group-topic-rows',
+  },
+  stateScope: {
+    totals: [SUMMARY],
+    coverageLine: null,
+    groups: [stateGroup('state-scope', false)],
+    testID: 'gallery.funding-period-state-scope',
+  },
+  stateAsFiled: {
+    totals: [SUMMARY, AS_FILED],
+    coverageLine: null,
+    groups: [stateGroup('state-as-filed', true)],
+    testID: 'gallery.funding-period-state-as-filed',
+  },
+  stateAsFiledNoSummary: {
+    totals: [AS_FILED],
+    coverageLine: null,
+    groups: [stateGroup('state-as-filed-no-summary', true)],
+    testID: 'gallery.funding-period-state-as-filed-no-summary',
+  },
+  bundled: {
+    totals: [],
+    coverageLine: null,
+    groups: [
+      group(
+        'bundled',
+        'bundled',
+        { text: 'Reported on FEC Form 3L', sentence: false },
+        {
+          rows: [ROWS.bundled, ROWS.bundledPeople, ROWS.bundledPeopleSmall].map((item, index) => ({
+            ...item,
+            testID: idOf('bundled', `group-bundled-row-${String(index)}`),
+          })),
+        },
+      ),
+    ],
+    testID: 'gallery.funding-period-bundled',
+  },
+  platformTotal: {
+    totals: [
+      total('raised', RAISED, { testID: idOf('platform-total', 'raised') }),
+      total('individualsTotal', INDIVIDUALS),
+      total(
+        'platformTotal',
+        "Donors' contributions passed on through Fixture Pay Platform, a payment platform, as the campaign reported them: $48,150 in 2025-26.",
+      ),
+    ],
+    coverageLine: null,
+    groups: [
+      campaignGroup('platform-total', { rows: campaignRows('platform-total', 2), showAll: null }),
+    ],
+    testID: 'gallery.funding-period-platform-total',
   },
 } satisfies Readonly<Record<string, FundingPeriodProps>>;
 

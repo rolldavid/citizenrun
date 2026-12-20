@@ -5,10 +5,11 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import type { ReportControl } from '@/ui/present/present-funding';
-import { rule, space } from '@/ui/tokens';
+import { rule, size, space } from '@/ui/tokens';
 
 import { Button } from './button';
 import { GroupCard } from './group-card';
+import { Link } from './link';
 import { MoneyGroupHeading } from './money-group-heading';
 import { MoneyRow } from './money-row';
 import type { MoneyRowProps } from './money-row';
@@ -27,7 +28,10 @@ export type FundingPeriodProps = {
       | 'typeBreakdown'
       | 'typeBreakdownRow'
       | 'registrantTotal'
-      | 'individualsTotal';
+      | 'individualsTotal'
+      | 'platformTotal'
+      | 'stateSummary'
+      | 'stateAsFiled';
     text: string;
     /** In the secondary caption: a line that stands under another. */
     quiet: boolean;
@@ -44,6 +48,7 @@ export type FundingPeriodProps = {
     /** `sentence`: a heading sent as a sentence; false: a short label. */
     heading: { text: string; sentence: boolean };
     rows: readonly MoneyRowProps[];
+    siteLink: { label: string; host: string; url: string; testID: string } | null;
     /** The one "none" a group may carry, as it was sent. */
     noneLine: { text: string; report: ReportControl; underReview: boolean } | null;
     /** A check that could not be made: not a "none", and not reportable. */
@@ -181,7 +186,17 @@ function GroupBlock({ group }: { group: Group }): JSX.Element {
   const { t } = useTranslation('common');
   // The sentence of "Show all", kept from the press that opened the group, for the status below.
   const [opened, setOpened] = useState<string | null>(null);
-  const { heading, rows, noneLine, uncheckedLine, topicRows, showAll, more, partTestIDs } = group;
+  const {
+    heading,
+    rows,
+    siteLink,
+    noneLine,
+    uncheckedLine,
+    topicRows,
+    showAll,
+    more,
+    partTestIDs,
+  } = group;
   return (
     <View testID={group.testID}>
       <MoneyGroupHeading text={heading.text} sentence={heading.sentence} level={3} />
@@ -239,6 +254,24 @@ function GroupBlock({ group }: { group: Group }): JSX.Element {
           />
         </View>
       ) : null}
+      {siteLink === null ? null : (
+        <View style={{ marginTop: space.x3 }}>
+          <Link
+            external={true}
+            variant="inline"
+            href={siteLink.url}
+            label={siteLink.label}
+            testID={siteLink.testID}
+          >
+            <View style={{ minHeight: size.target, justifyContent: 'center', gap: space.x1 }}>
+              <Text role="body">{siteLink.label}</Text>
+              <Text role="meta" tone="secondary">
+                {siteLink.host}
+              </Text>
+            </View>
+          </Link>
+        </View>
+      )}
       {more === null ? (
         showAll === null ? null : (
           <View style={CONTROLS}>

@@ -13,6 +13,7 @@ import { formatList } from '@/ui/present';
 import { presentLines } from '@/ui/present/present-line';
 import { space } from '@/ui/tokens';
 
+import { METHOD_KIND_CHANNELS } from '../view-models/constants';
 import { newestStatusCycle, statusCount } from '../view-models/how-we-count.build';
 import type { MethodAnchor, MethodSectionAnchor } from '../view-models/how-we-count.build';
 import type { HowWeCountViewModel } from '../view-models/how-we-count.types';
@@ -38,19 +39,6 @@ export const MONEY_ANCHORS = [
   'not-shown',
   'cannot-show',
 ] as const satisfies readonly MethodAnchor[];
-
-/** The kinds of row the page explains, in the order Funding lists them. */
-const CHANNELS = [
-  'direct',
-  'earmarked_through',
-  'ie_support',
-  'ie_oppose',
-  'comm_cost_support',
-  'comm_cost_oppose',
-  'ec',
-  'via_jfc',
-  'jfc_transfer',
-] as const;
 
 const STATUSES = [
   'reconciled',
@@ -204,7 +192,7 @@ export function MoneySections({
             { id: 'what', header: t('method:kinds.colWhat') },
             { id: 'source', header: t('method:kinds.colSource') },
           ]}
-          rows={CHANNELS.map((channel, index) => ({
+          rows={METHOD_KIND_CHANNELS.map((channel, index) => ({
             id: String(index),
             cells: {
               kind: known(t(`funding:ui.channel.${channel}`)),

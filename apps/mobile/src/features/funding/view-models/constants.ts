@@ -1,5 +1,14 @@
 export const SHOW_ALL_PAGE_SIZE = 25; // E-FND-02
-export const FUNDING_GROUPS = ['campaign', 'earmarked', 'others', 'leadership', 'jfc'] as const; // L-money-channels
+export const FUNDING_GROUPS = [
+  'campaign',
+  'earmarked',
+  'others',
+  'leadership',
+  'jfc',
+  'bundled',
+  'state',
+] as const; // L-money-channels
+export const FEDERAL_SCOPE = 'federal'; // E-FND-01
 export const METHOD_HREF = '/how-we-count#money'; // SCR-how-we-count
 export const NOT_SHOWN_HREF = '/how-we-count#not-shown'; // SCR-how-we-count
 export const TOPIC_LIST_HREF_PREFIX = '/how-we-count#topic-'; // SCR-how-we-count

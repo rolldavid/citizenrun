@@ -14,11 +14,13 @@ import {
   COMMITTEE_F,
   FIXTURE_CAMPAIGN,
   FIXTURE_CYCLE,
+  FIXTURE_LEE,
   FIXTURE_PERSON,
   FIXTURE_THROUGH,
   LONG_NAME_A,
   LONG_NAME_B,
   TEN_COMMITTEES,
+  bundledRow,
   committeeLink,
   directRow,
   moneyGroup,
@@ -30,6 +32,7 @@ import {
   sectionReady,
   showAllEntry,
   spendingRow,
+  stateRow,
 } from './money-fixture-builders';
 
 // The Funding section's states (FundingSectionModel). Every person and committee is invented; the
@@ -613,4 +616,226 @@ export const fundingTopicRows: FundingSectionModel = sectionReady(READY_MONEY, {
 export const fundingTopicRowsFailed: FundingSectionModel = sectionReady(READY_MONEY, {
   committees: namedRows({ rows: [], status: 'failed', onRetry: noop }),
   focus: { param: 'committees', value: NAMED_KEYS.join(',') },
+});
+
+const WA = {
+  scope: 'WA',
+  cycle: CYCLE,
+  filerId: 'F-1001',
+  agency: 'the Fixture Disclosure Commission',
+  host: 'disclosure.example.org',
+  slug: FIXTURE_PERSON.slug,
+  personName: NAME,
+  channel: 'state_direct',
+  from: '2025-01-01',
+  to: FIXTURE_THROUGH,
+} as const;
+
+const LA = {
+  scope: 'LA',
+  cycle: CYCLE,
+  filerId: 'F-2001',
+  agency: 'the Fixture Ethics Board',
+  host: 'ethics.example.org',
+  slug: FIXTURE_LEE.slug,
+  personName: FIXTURE_LEE.name,
+  channel: 'state_direct',
+  from: '2023-01-01',
+  to: FIXTURE_THROUGH,
+  matchedByName: true,
+} as const;
+
+export const fundingState = sectionReady(
+  personMoney({
+    scope: WA.scope,
+    scopes: ['federal', WA.scope],
+    periods: [
+      moneyPeriod({
+        groups: [
+          moneyGroup('others', []),
+          moneyGroup('state', [
+            stateRow({
+              ...WA,
+              entity: 'Fixture Builders Association',
+              entitySlug: 'fixture-builders-association',
+              amountCents: 1_250_000,
+              count: 6,
+              reportNumber: 'R-1001',
+            }),
+            stateRow({
+              ...WA,
+              entity: 'Fixture Growers Council',
+              entitySlug: 'fixture-growers-council',
+              amountCents: 800_000,
+              count: 5,
+              reportNumber: 'R-1002',
+            }),
+            stateRow({
+              ...WA,
+              entity: 'Fixture Nurses Union',
+              entitySlug: 'fixture-nurses-union',
+              amountCents: 1_500_000,
+              count: 9,
+              reportNumber: 'R-1003',
+            }),
+            stateRow({
+              ...WA,
+              entity: 'Fixture Utility Company',
+              entitySlug: 'fixture-utility-company',
+              amountCents: 550_000,
+              count: 5,
+              reportNumber: 'R-1004',
+            }),
+            stateRow({
+              ...WA,
+              entity: 'Fixture Voters Alliance',
+              entitySlug: 'fixture-voters-alliance',
+              channel: 'state_ie',
+              position: 'support',
+              amountCents: 2_500_000,
+              count: null,
+              from: '2026-06-01',
+              to: '2026-08-31',
+              reportNumber: 'R-1005',
+            }),
+          ]),
+        ],
+      }),
+    ],
+    stateSummary: line('money.state_summary', {
+      from: WA.from,
+      to: WA.to,
+      name: NAME,
+      totalCents: 18_450_000,
+      agency: WA.agency,
+      orgBp: 4120,
+      partyBp: 1180,
+      individualsBp: 4700,
+      floorCents: 100_000,
+    }),
+    stateSiteUrl: `https://${WA.host}/search`,
+  }),
+);
+
+const AS_FILED = personMoney({
+  personId: FIXTURE_LEE.id,
+  name: LA.personName,
+  itemUrl: `/c/${LA.slug}/funding`,
+  scope: LA.scope,
+  scopes: [LA.scope],
+  periods: [
+    moneyPeriod({
+      groups: [
+        moneyGroup('others', [], {
+          heading: line('money.others_heading', { name: LA.personName }),
+        }),
+        moneyGroup('state', [
+          stateRow({
+            ...LA,
+            entity: 'Fixture Energy Council',
+            entitySlug: 'fixture-energy-council',
+            amountCents: 1_000_000,
+            count: 5,
+            reportNumber: 'R-2001',
+          }),
+          stateRow({
+            ...LA,
+            entity: 'Fixture Realtors Fund',
+            entitySlug: 'fixture-realtors-fund',
+            amountCents: 750_000,
+            count: 5,
+            reportNumber: 'R-2002',
+          }),
+          stateRow({
+            ...LA,
+            entity: 'Fixture Teachers Association',
+            entitySlug: 'fixture-teachers-association',
+            amountCents: 600_000,
+            count: 6,
+            reportNumber: 'R-2003',
+          }),
+        ]),
+      ],
+    }),
+  ],
+  stateSummary: line('money.state_summary', {
+    from: LA.from,
+    to: LA.to,
+    name: LA.personName,
+    totalCents: 9_870_000,
+    agency: LA.agency,
+    orgBp: 5230,
+    partyBp: 870,
+    individualsBp: 3900,
+    floorCents: 100_000,
+  }),
+  asFiled: true,
+  stateSiteUrl: `https://${LA.host}/search`,
+});
+
+export const fundingStateAsFiled = sectionReady(AS_FILED);
+export const fundingStateAsFiledNoSummary = sectionReady({ ...AS_FILED, stateSummary: null });
+
+const FORM_3L = {
+  cycle: CYCLE,
+  recipientFecId: FIXTURE_CAMPAIGN.fecId,
+  recipientName: FIXTURE_CAMPAIGN.name,
+  slug: FIXTURE_PERSON.slug,
+  periodFrom: '2026-01-01',
+  periodTo: '2026-06-30',
+};
+
+export const fundingBundled = sectionReady(
+  personMoney({
+    periods: [
+      {
+        ...readyPeriod(),
+        groups: [
+          moneyGroup('campaign', TEN_DIRECT.slice(0, 2)),
+          moneyGroup('others', []),
+          moneyGroup('bundled', [
+            bundledRow({
+              ...FORM_3L,
+              kind: 'bundler',
+              bundlerName: COMMITTEE_B.name,
+              bundlerFecId: COMMITTEE_B.fecId,
+              amountCents: 4_200_000,
+              thresholdCents: 2_000_000,
+              fileNumber: '1000001',
+            }),
+            bundledRow({
+              ...FORM_3L,
+              kind: 'people',
+              amountCents: 1_150_000,
+              count: 7,
+              fileNumber: '1000001',
+            }),
+            bundledRow({
+              ...FORM_3L,
+              kind: 'peopleSmall',
+              periodFrom: '2025-07-01',
+              periodTo: '2025-12-31',
+            }),
+          ]),
+        ],
+        ieNone: IE_NONE,
+        noneItemUrls: { ie: noneItemUrl('ie_none'), committeeMoney: null },
+        noneReportTargets: { ie: noneTarget('ie_none'), committeeMoney: null },
+      },
+    ],
+  }),
+);
+
+export const fundingPlatformTotal = sectionReady({
+  ...READY_MONEY,
+  periods: READY_MONEY.periods.map((period) => ({
+    ...period,
+    platformTotals: [
+      line('money.platform_total', {
+        platform: 'Fixture Pay Platform',
+        amountCents: 4_815_000,
+        cycle: CYCLE,
+      }),
+    ],
+  })),
 });

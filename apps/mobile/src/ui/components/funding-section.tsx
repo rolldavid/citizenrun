@@ -11,9 +11,11 @@ import { FundingFooter } from './funding-footer';
 import { FundingPeriod } from './funding-period';
 import type { FundingPeriodProps } from './funding-period';
 import { Link } from './link';
+import { Rule } from './rule';
 import { SectionHeader } from './section-header';
 import { SegmentedControl } from './segmented-control';
 import { Select } from './select';
+import { Skeleton } from './skeleton';
 import { Text } from './text';
 
 export type FundingSectionProps = {
@@ -21,6 +23,14 @@ export type FundingSectionProps = {
   title: string;
   /** The link to how the section is counted. */
   method: { label: string; href: string };
+  scope?: {
+    label: string;
+    value: string;
+    options: readonly { value: string; label: string }[];
+    onChange: (value: string) => void;
+  };
+  /** The requested scope is waiting for its periods. */
+  periodLoading: boolean;
   /** The one line of a person with no covered period; then no period is drawn. */
   coverageLine: string | null;
   /** The line that says when the seat is next elected. */
@@ -39,13 +49,14 @@ export type FundingSectionProps = {
   /** The note that stands when a line was left out. */
   newerLines: string | null;
   /** The ids of the parts that are siblings of the section's own id. */
-  partTestIDs: { method: string; period: string; notShown: string; footer: string };
+  partTestIDs: { method: string; scope: string; period: string; notShown: string; footer: string };
   headingLevel: 2;
   testID: string;
 };
 
-/** Up to this many periods stand side by side in a segmented control; more open as a list. */
+/** The maximum number of periods or scopes shown side by side. */
 const MOST_CELLS = 4;
+const CONTROL_LABEL_MAX = 14; // 06a C-SegmentedControl
 
 // One column, no wider than a column of long-form text.
 const SECTION: ViewStyle = { alignSelf: 'stretch', width: '100%', maxWidth: size.longForm };
@@ -54,7 +65,7 @@ const BLOCK: ViewStyle = { marginTop: space.x4 };
 // At its own width, at the start of the column.
 const CONTROL: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
 const SELECT: ViewStyle = { alignSelf: 'stretch', maxWidth: size.rightColumn };
-// What a change of period says is heard, not seen: one point of room, with nothing drawn outside it.
+// A polite announcement for a change of period or scope.
 const SAID: ViewStyle = {
   position: 'absolute',
   width: rule.hairline,
@@ -64,7 +75,7 @@ const SAID: ViewStyle = {
 
 /**
  * C-FundingSection: the frame of a person's Funding section. The heading with the link to how it is
- * counted, the coverage line or the seat line, the period control, the selected period, the
+ * counted, the scope, the coverage or seat line, the period control, the selected period, the
  * not-shown line and the fixed footer, in one column. The period control is nothing for one period,
  * cells side by side for two to four, and a list for five or more. Choosing a period moves no focus
  * and is said as a status. The section has no total of its own and never picks a period.
@@ -72,6 +83,8 @@ const SAID: ViewStyle = {
 export function FundingSection({
   title,
   method,
+  scope,
+  periodLoading,
   coverageLine,
   seatLine,
   periods,
@@ -86,8 +99,14 @@ export function FundingSection({
   headingLevel,
   testID,
 }: FundingSectionProps): JSX.Element {
-  // The label of the period last chosen here, for the status below.
+  // Announce the requested scope only once its periods have arrived.
   const [said, setSaid] = useState<string | null>(null);
+  const readyScope = periodLoading ? null : scope?.value;
+  const [lastScope, setLastScope] = useState(readyScope);
+  if (readyScope !== lastScope) {
+    setLastScope(readyScope);
+    setSaid(scope?.options.find((option) => option.value === readyScope)?.label ?? null);
+  }
   const options = periods.map(({ cycle, label }) => ({ value: String(cycle), label }));
   const choose = (value: string): void => {
     const chosen = periods.find(({ cycle }) => String(cycle) === value);
@@ -99,7 +118,13 @@ export function FundingSection({
   };
 
   return (
-    <View role="region" aria-label={title} style={SECTION} testID={testID}>
+    <View
+      role="region"
+      aria-label={title}
+      aria-busy={periodLoading || undefined}
+      style={SECTION}
+      testID={testID}
+    >
       <SectionHeader
         label={title}
         level={headingLevel}
@@ -113,65 +138,99 @@ export function FundingSection({
           />
         }
       />
-      {coverageLine !== null ? (
-        <View style={AFTER_HEADER}>
-          <Text role="body" selectable={true}>
-            {coverageLine}
-          </Text>
-        </View>
-      ) : seatLine !== null ? (
-        <View style={AFTER_HEADER}>
-          <Text role="caption" tone="secondary">
-            {seatLine}
-          </Text>
-        </View>
-      ) : null}
-      {periods.length < 2 ? null : periods.length <= MOST_CELLS ? (
+      {scope === undefined ? null : (
         <View style={CONTROL}>
-          <SegmentedControl
-            label={periodsLabel}
-            value={selectedCycle === null ? '' : String(selectedCycle)}
-            options={options}
-            onChange={choose}
-            testID={partTestIDs.period}
-          />
+          {scope.options.length >= 2 &&
+          scope.options.length <= MOST_CELLS &&
+          scope.options.every(({ label }) => label.length <= CONTROL_LABEL_MAX) ? (
+            <SegmentedControl {...scope} testID={partTestIDs.scope} />
+          ) : (
+            <View style={SELECT}>
+              <Select
+                {...scope}
+                wrapValue={true}
+                placeholder={scope.label}
+                onChange={(value) => {
+                  playHaptic('selection');
+                  scope.onChange(value);
+                }}
+                testID={partTestIDs.scope}
+              />
+            </View>
+          )}
+        </View>
+      )}
+      {periodLoading ? (
+        <View style={{ marginTop: space.x3, gap: space.x3 }}>
+          <Skeleton shape="line" lines={3} />
+          <Rule variant="soft" />
+          <Skeleton shape="line" lines={3} />
+          <Rule variant="soft" />
+          <Skeleton shape="line" lines={3} />
         </View>
       ) : (
-        <View style={CONTROL}>
-          <View style={SELECT}>
-            <Select
-              label={periodsLabel}
-              value={selectedCycle === null ? null : String(selectedCycle)}
-              options={options}
-              placeholder={periodsLabel}
-              onChange={(value) => {
-                // The cells play this themselves; a list does not.
-                playHaptic('selection');
-                choose(value);
-              }}
-              testID={partTestIDs.period}
-            />
-          </View>
-        </View>
-      )}
-      {period === null ? null : (
-        <View style={BLOCK}>
-          <FundingPeriod {...period} />
-        </View>
-      )}
-      {notShown === null ? null : (
-        <View style={BLOCK}>
-          <Text role="caption" tone="secondary">
-            <Link href={notShown.href} testID={partTestIDs.notShown}>
-              {notShown.text}
-            </Link>
-          </Text>
-        </View>
+        <>
+          {coverageLine !== null ? (
+            <View style={AFTER_HEADER}>
+              <Text role="body" selectable={true}>
+                {coverageLine}
+              </Text>
+            </View>
+          ) : seatLine !== null ? (
+            <View style={AFTER_HEADER}>
+              <Text role="caption" tone="secondary">
+                {seatLine}
+              </Text>
+            </View>
+          ) : null}
+          {periods.length < 2 ? null : periods.length <= MOST_CELLS ? (
+            <View style={CONTROL}>
+              <SegmentedControl
+                label={periodsLabel}
+                value={selectedCycle === null ? '' : String(selectedCycle)}
+                options={options}
+                onChange={choose}
+                testID={partTestIDs.period}
+              />
+            </View>
+          ) : (
+            <View style={CONTROL}>
+              <View style={SELECT}>
+                <Select
+                  label={periodsLabel}
+                  value={selectedCycle === null ? null : String(selectedCycle)}
+                  options={options}
+                  placeholder={periodsLabel}
+                  onChange={(value) => {
+                    // The cells play this themselves; a list does not.
+                    playHaptic('selection');
+                    choose(value);
+                  }}
+                  testID={partTestIDs.period}
+                />
+              </View>
+            </View>
+          )}
+          {period === null ? null : (
+            <View style={BLOCK}>
+              <FundingPeriod {...period} />
+            </View>
+          )}
+          {notShown === null ? null : (
+            <View style={BLOCK}>
+              <Text role="caption" tone="secondary">
+                <Link href={notShown.href} testID={partTestIDs.notShown}>
+                  {notShown.text}
+                </Link>
+              </Text>
+            </View>
+          )}
+        </>
       )}
       <View style={BLOCK}>
         <FundingFooter text={footer} note={newerLines} testID={partTestIDs.footer} />
       </View>
-      {/* A change of period is said to a screen reader as a status that waits its turn. */}
+      {/* A change of scope or period is said to a screen reader as a status that waits its turn. */}
       <View style={SAID} role="status" aria-live="polite" pointerEvents="none">
         {said === null ? null : <Text role="caption">{said}</Text>}
       </View>

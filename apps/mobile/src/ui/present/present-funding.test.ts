@@ -17,6 +17,7 @@ import type { UnderReviewProps } from '@/ui/components/under-review';
 import {
   presentFundingPeriod,
   presentFundingPointer,
+  presentFundingScope,
   presentMoneyRow,
   presentMoneyRowDetail,
 } from './present-funding';
@@ -33,7 +34,7 @@ import type {
  * presenters take the caller's own row type and hand the same rows back.
  */
 type MoneyRow = MoneyRowShape & {
-  channel: 'direct' | 'earmarked_through';
+  channel: 'direct' | 'earmarked_through' | 'state_direct';
   cycle: number;
   amountCents: number | null;
   count: number | null;
@@ -41,12 +42,12 @@ type MoneyRow = MoneyRowShape & {
   underFloor: boolean;
   itemUrl: string;
 };
-type MoneyGroupName = 'campaign' | 'earmarked' | 'others' | 'leadership' | 'jfc';
+type MoneyGroupName =
+  'campaign' | 'earmarked' | 'others' | 'leadership' | 'jfc' | 'state' | 'bundled';
 type MoneyGroup = MoneyGroupShape<MoneyRow, MoneyGroupName> & {
   showAll: { channels: readonly string[]; recipientKind: string } | null;
 };
 type MoneyPeriod = MoneyPeriodShape<MoneyRow, MoneyGroupName> & {
-  cycle: number;
   groups: readonly MoneyGroup[];
 };
 
@@ -95,6 +96,7 @@ function direct(letter: string, amountCents: number, over: Partial<MoneyRow> = {
       },
     ],
     underReview: false,
+    matchedByName: false,
     itemUrl: `/c/dana-fixture/funding?item=${fecId}`,
     ...over,
   };
@@ -146,6 +148,7 @@ function period(over: Partial<MoneyPeriod> = {}): MoneyPeriod {
     typeBreakdownRows: [],
     registrantTotal: null,
     individualsTotal: null,
+    platformTotals: [],
     groups: [],
     ieNone: null,
     ...over,
@@ -157,6 +160,10 @@ type Bind = Parameters<typeof presentFundingPeriod<MoneyRow, MoneyGroupName>>[3]
 function bind(over: Partial<Bind> = {}): Bind {
   return {
     testID: 'funding.period-body',
+    defaultCycle: 2026,
+    stateSummary: null,
+    asFiled: false,
+    stateSiteUrl: null,
     focusedRowKey: null,
     onOpenRow: () => undefined,
     showAll: {},
@@ -829,17 +836,21 @@ describe('the props of the nine components', () => {
     // No props type of the Funding components can carry a vote: none has a key a vote would use.
     type VoteKey = 'vote' | 'option' | 'tallies' | 'partyTallies' | 'counted' | 'motion';
     type Element<T> = T extends readonly (infer Item)[] ? Item : never;
+    type Scope = NonNullable<FundingSectionProps['scope']>;
     type Total = Element<FundingPeriodProps['totals']>;
     type Group = Element<FundingPeriodProps['groups']>;
     type Link = Element<ReceiptLinksProps['links']>;
     type Keys =
       | keyof FundingSectionProps
       | keyof FundingSectionProps['partTestIDs']
+      | keyof Scope
+      | keyof Element<Scope['options']>
       | keyof Element<FundingSectionProps['periods']>
       | keyof FundingPeriodProps
       | keyof Total
       | keyof Group
       | keyof Group['heading']
+      | keyof NonNullable<Group['siteLink']>
       | keyof NonNullable<Group['noneLine']>
       | keyof NonNullable<Group['more']>
       | keyof Group['partTestIDs']
@@ -880,5 +891,271 @@ describe('the props of the nine components', () => {
     for (const key of ['vote', 'option', 'tallies', 'partyTallies', 'counted', 'motion']) {
       expect(keys.has(key), key).toBe(false);
     }
+  });
+});
+
+describe('funding scopes', () => {
+  const stateSummary = line('money.state_summary', {
+    from: '2025-01-01',
+    to: '2026-09-30',
+    name: 'Dana Fixture',
+    totalCents: 18_450_000,
+    agency: 'the Fixture Disclosure Commission',
+    orgBp: 4120,
+    partyBp: 1180,
+    individualsBp: 4700,
+    floorCents: 100_000,
+  });
+  const asFiled = {
+    id: 'stateAsFiled',
+    text: 'Totals for this state are shown as filed.',
+    quiet: true,
+    report: null,
+    underReview: false,
+    testID: null,
+    reportTestID: null,
+  };
+  const platform = (name: string): RenderedLine =>
+    line('money.platform_total', { platform: name, amountCents: 4_815_000, cycle: 2026 });
+  const stateSiteUrl = 'https://disclosure.example.org/search';
+  const stateRow = (entity: string, amountCents: number): MoneyRow =>
+    direct('A', amountCents, {
+      channel: 'state_direct',
+      key: entity,
+      sideLine: null,
+      line: line('money.state_row', { entity, amountCents, count: 6 }),
+    });
+  const row = stateRow('Fixture Organization A', 100_000);
+  const render = (fields: Partial<MoneyPeriod>, options: Partial<Bind> = {}) =>
+    presentFundingPeriod(period(fields), t, ctx, bind(options));
+
+  it('scope options', () => {
+    expect(presentFundingScope(null, t)).toBeUndefined();
+    const onSelect = vi.fn<(scope: string) => void>();
+    const scope = presentFundingScope({ value: 'WA', options: ['federal', 'WA'], onSelect }, t);
+    expect(scope).toEqual({
+      label: 'Funding',
+      value: 'WA',
+      options: [
+        { value: 'federal', label: 'Federal' },
+        { value: 'WA', label: 'Washington' },
+      ],
+      onChange: onSelect,
+    });
+    scope?.onChange('federal');
+    expect(onSelect).toHaveBeenCalledWith('federal');
+  });
+
+  it('the summary stands in place of raised', () => {
+    const current = render({ cycle: 2026 }, { stateSummary });
+    expect(current.props.totals).toEqual([
+      {
+        id: 'stateSummary',
+        text: expect.stringContaining('$184,500'),
+        quiet: false,
+        report: null,
+        underReview: false,
+        testID: null,
+        reportTestID: null,
+      },
+    ]);
+    expect(current.dropped).toBe(0);
+  });
+
+  it('the summary only in the default period', () => {
+    expect(render({ cycle: 2026 }, { stateSummary }).props.totals[0]?.id).toBe('stateSummary');
+    for (const options of [{ defaultCycle: 2026 }, { defaultCycle: null }]) {
+      const older = render({ cycle: 2024 }, { stateSummary, ...options });
+      expect(older.props.totals.map(({ id }) => id)).toEqual(['raised']);
+    }
+  });
+
+  it('as filed under the summary', () => {
+    const options = { stateSummary, asFiled: true };
+    expect(render({}, options).props.totals).toEqual([
+      expect.objectContaining({ id: 'stateSummary' }),
+      asFiled,
+    ]);
+  });
+
+  it('as filed in every covered period', () => {
+    const options = { stateSummary, asFiled: true };
+    expect(render({ cycle: 2026 }, options).props.totals.map(({ id }) => id)).toEqual([
+      'stateSummary',
+      'stateAsFiled',
+    ]);
+    expect(render({ cycle: 2024 }, options).props.totals).toEqual([
+      asFiled,
+      expect.objectContaining({ id: 'raised' }),
+    ]);
+    const gap = render(
+      {
+        cycle: 2022,
+        coverageLine: line('money.not_covered', {}),
+        platformTotals: [platform('Fixture Pay Platform')],
+      },
+      options,
+    );
+    expect(gap.props.totals).toEqual([]);
+    expect(gap.props.coverageLine).toBeTruthy();
+  });
+
+  it('an as-filed scope with no summary draws the as-filed line first in block 6', () => {
+    const result = render({}, { stateSummary: null, asFiled: true });
+    expect(result.props.totals).toEqual([asFiled, expect.objectContaining({ id: 'raised' })]);
+    expect(result.dropped).toBe(0);
+  });
+
+  it('an unknown summary template is dropped and counted', () => {
+    const result = render({}, { stateSummary: newer(), asFiled: true });
+    expect(result.props.totals).toEqual([asFiled, expect.objectContaining({ id: 'raised' })]);
+    expect(result.dropped).toBe(1);
+  });
+
+  it("a platform total stands after the individuals' total and in no group", () => {
+    const { props } = render({
+      individualsTotal: line('money.individuals_total', {
+        itemizedCents: 70_000_000,
+        unitemizedCents: 15_000_000,
+        cycle: 2026,
+      }),
+      platformTotals: [platform('Fixture Pay Platform')],
+      groups: [group('campaign', [direct('A', 100_000)])],
+    });
+    expect(props.totals.map(({ id }) => id)).toEqual([
+      'raised',
+      'individualsTotal',
+      'platformTotal',
+    ]);
+    expect(props.totals.at(-1)).toEqual({
+      id: 'platformTotal',
+      text: "Donors' contributions passed on through Fixture Pay Platform, a payment platform, as the campaign reported them: $48,150 in 2025-26.",
+      quiet: false,
+      report: null,
+      underReview: false,
+      testID: null,
+      reportTestID: null,
+    });
+    expect(props.groups).toHaveLength(1);
+    expect(JSON.stringify(props.groups)).not.toContain('Fixture Pay Platform');
+  });
+
+  it('platform totals in the order sent', () => {
+    const result = render({
+      raised: null,
+      platformTotals: [platform('Fixture Z'), platform('Fixture A')],
+    });
+    expect(result.props.totals.map(({ id, text }) => [id, text])).toEqual([
+      ['platformTotal', expect.stringContaining('Fixture Z')],
+      ['platformTotal', expect.stringContaining('Fixture A')],
+    ]);
+    expect(result.dropped).toBe(0);
+  });
+
+  it('an unknown platform line is dropped and counted', () => {
+    const result = render({
+      raised: null,
+      platformTotals: [platform('Fixture Z'), newer(), platform('Fixture A')],
+    });
+    expect(result.props.totals.map(({ id, text }) => [id, text])).toEqual([
+      ['platformTotal', expect.stringContaining('Fixture Z')],
+      ['platformTotal', expect.stringContaining('Fixture A')],
+    ]);
+    expect(result.dropped).toBe(1);
+  });
+
+  it('a state period draws none', () => {
+    const state = render({ platformTotals: [], groups: [group('state', [row])] }, { stateSummary });
+    expect(state.props.totals.map(({ id }) => id)).toEqual(['stateSummary']);
+  });
+
+  it('matched by name is the last note', () => {
+    const matched = {
+      ...row,
+      matchedByName: true,
+      notes: [line('money.ie_partial', { committee: 'Fixture PAC' })],
+    };
+    const sent =
+      "From Fixture PAC's notices and the reports the FEC has itemized so far. Its latest reports are not itemized yet, so this may change.";
+    expect(presentMoneyRow(matched, t, ctx, rowBind)?.props.notes).toEqual([
+      sent,
+      'Matched to this person by name, office and district.',
+    ]);
+    expect(
+      presentMoneyRow({ ...matched, underReview: true, line: HELD }, t, ctx, rowBind)?.props.notes,
+    ).toEqual([sent]);
+  });
+
+  it('one path for every row', () => {
+    const federal = direct('A', 100_000, { line: row.line, sideLine: null });
+    const result = presentMoneyRow(row, t, ctx, rowBind);
+    expect(result?.props.line).toBe('Fixture Organization A $1,000 (6 contributions)');
+    expect(result).toEqual(presentMoneyRow(federal, t, ctx, rowBind));
+  });
+
+  it('see all needs a parsed site link', () => {
+    const groups = [group('state', [row]), group('campaign', [row])];
+    for (const url of [null, 'not a url', 'javascript:invalid']) {
+      expect(render({ groups }, { stateSiteUrl: url }).props.groups.map((g) => g.siteLink)).toEqual(
+        [null, null],
+      );
+    }
+    expect(render({ groups }, { stateSiteUrl }).props.groups.map((g) => g.siteLink)).toEqual([
+      {
+        label: 'See all on the state site',
+        host: 'disclosure.example.org',
+        url: stateSiteUrl,
+        testID: 'funding.state-see-all',
+      },
+      null,
+    ]);
+  });
+
+  it('the English labels for funding scopes and filings', () => {
+    const scope = presentFundingScope(
+      { value: 'WA', options: ['federal', 'WA'], onSelect: () => undefined },
+      t,
+    );
+    const { props } = render(
+      {
+        groups: [group('bundled', [row]), group('state', [{ ...row, matchedByName: true }])],
+      },
+      { stateSiteUrl, asFiled: true },
+    );
+    expect(scope?.options[0]?.label).toBe('Federal');
+    expect(props.totals[0]?.text).toBe('Totals for this state are shown as filed.');
+    expect(props.groups[0]?.heading.text).toBe('Reported on FEC Form 3L');
+    expect(props.groups[1]?.heading.text).toBe('Organizations, as filed with the state');
+    expect(props.groups[1]?.siteLink?.label).toBe('See all on the state site');
+    expect(props.groups[1]?.rows[0]?.notes.at(-1)).toBe(
+      'Matched to this person by name, office and district.',
+    );
+  });
+
+  it('group headings', () => {
+    const rows = [stateRow('Fixture B', 300_000), stateRow('Fixture C', 400_000), row];
+    const { props } = render({
+      groups: [group('bundled', [row]), group('others', [row]), group('state', rows)],
+    });
+    expect(props.groups.map((g) => g.heading)).toEqual([
+      { text: 'Reported on FEC Form 3L', sentence: false },
+      {
+        text: "Spending by others, for or against Dana Fixture. Not received by Dana Fixture's campaign.",
+        sentence: true,
+      },
+      { text: 'Organizations, as filed with the state', sentence: false },
+    ]);
+  });
+
+  it("the server's order", () => {
+    const rows = [stateRow('Fixture B', 300_000), stateRow('Fixture C', 400_000), row];
+    const { props } = render({
+      groups: [group('bundled', [row]), group('others', [row]), group('state', rows)],
+    });
+    expect(props.groups[2]?.rows.map((r) => r.line)).toEqual([
+      'Fixture B $3,000 (6 contributions)',
+      'Fixture C $4,000 (6 contributions)',
+      'Fixture Organization A $1,000 (6 contributions)',
+    ]);
   });
 });

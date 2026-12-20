@@ -96,6 +96,8 @@ const BLOCKS = [
   'committee.totals',
   'committee.transfers',
   'committee.status',
+  'committee.registrant',
+  'committee.links',
   'committee.links-0',
   'committee.changes',
   'committee.report',
@@ -104,7 +106,7 @@ const BLOCKS = [
 describe('CommitteeScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(16);
+    expect(Object.keys(FIXTURES)).toHaveLength(17);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -140,6 +142,7 @@ describe('CommitteeScreenView', () => {
             drawn.map((id) => ids.indexOf(id)),
             name,
           ).toEqual(drawn.map((id) => ids.indexOf(id)).sort((a, b) => a - b));
+          expect(ids.includes('committee.registrant'), name).toBe(committee.registrant !== null);
           expect(ids.includes('committee.topics'), name).toBe(committee.topics.length > 0);
           expect(ids.includes('committee.facts'), name).toBe(committee.facts.length > 0);
           expect(ids.includes('committee.transfers'), name).toBe(committee.transfers.length > 0);
@@ -190,7 +193,7 @@ describe('CommitteeScreenView', () => {
     expect(screen.getByTestId('committee.header')).toBeTruthy();
   });
 
-  it('committee page names no person', { timeout: 30_000 }, () => {
+  it('the committee page names no person', { timeout: 30_000 }, () => {
     setViewport(...COMPACT);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
@@ -211,6 +214,42 @@ describe('CommitteeScreenView', () => {
           /Dana Fixture|Carol Wynn/u,
         );
       }
+    }
+  });
+
+  it('block 8 sits between status and links', () => {
+    const ids = idsIn(draw(fixtures.committeeRegistrant));
+    expect(ids).toContain('committee.status');
+    expect(ids.indexOf('committee.registrant')).toBeGreaterThan(ids.indexOf('committee.status'));
+    expect(ids.indexOf('committee.links')).toBeGreaterThan(ids.indexOf('committee.registrant'));
+    const block = screen.getByTestId('committee.registrant');
+    expect(within(block).getByRole('heading', { name: 'Lobbying registration' })).toBeTruthy();
+    const name = within(block).getByTestId('committee.registrant-name');
+    const codes = within(block).getByTestId('committee.registrant-codes');
+    expect(name.textContent).toBe('Registrant Fixture Advocacy Group LLC');
+    expect(codes.textContent).toBe('Issue codes it reported BUD, HCR, and TAX');
+    expect(block.querySelector('a, svg, img')).toBeNull();
+  });
+
+  it('no block without a registrant', () => {
+    draw(fixtures.committeeReady);
+    expect(screen.queryByTestId('committee.registrant')).toBeNull();
+    expect(screen.queryByText('Lobbying registration')).toBeNull();
+  });
+
+  it('shows an unknown tag when no issue codes were read', () => {
+    const vm = readyOf(fixtures.committeeRegistrant);
+    const { committee } = vm.data;
+    if (committee.registrant === null) throw new Error('missing registrant');
+    for (const issueCodes of [null, []]) {
+      draw(
+        withData(vm, {
+          committee: { ...committee, registrant: { ...committee.registrant, issueCodes } },
+        }),
+      );
+      expect(
+        within(screen.getByTestId('committee.registrant-codes')).getByText('not known yet'),
+      ).toBeTruthy();
     }
   });
 

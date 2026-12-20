@@ -175,7 +175,7 @@ function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
       : -1;
   const dropped = page.dropped + (topics?.dropped ?? 0);
 
-  const { transfers, status, changes } = page;
+  const { transfers, status, registrant, changes } = page;
   return (
     <Frame plainTitle={true} offline={vm.stale}>
       <View style={PAGE}>
@@ -292,8 +292,17 @@ function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
           </View>
         </View>
 
+        {registrant === null ? null : (
+          <View style={BLOCK} testID={registrant.testID}>
+            <SectionHeader label={registrant.title} />
+            {registrant.rows.map((row) => (
+              <FactRow key={row.testID} {...row} />
+            ))}
+          </View>
+        )}
+
         {page.links.links.length === 0 ? null : (
-          <View style={BLOCK}>
+          <View style={BLOCK} testID={COMMITTEE_TEST_IDS.links}>
             <ReceiptLinks {...page.links} testID={COMMITTEE_TEST_IDS.links} />
           </View>
         )}

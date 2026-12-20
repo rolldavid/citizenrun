@@ -3,26 +3,26 @@ import type { SectionState } from '@/features/record';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import type { FundingSectionData } from './funding-section.types';
-import { fundingReady, fundingTopicRows } from './funding-section.fixtures';
-import { FIXTURE_PERSON, SHARE_MENU_CLOSED } from './money-fixture-builders';
+import * as section from './funding-section.fixtures';
+import { FIXTURE_LEE, FIXTURE_PERSON, SHARE_MENU_CLOSED } from './money-fixture-builders';
 import type { PersonFundingReadyData, PersonFundingViewModel } from './person-funding.types';
 
 // SCR-c-slug-funding's states: Dana Fixture, a House member of the invented state ZZ.
 
 function readySection(): Extract<SectionState<FundingSectionData>, { status: 'ready' }> {
-  if (fundingReady === null || fundingReady.status !== 'ready') {
-    throw new RangeError('fundingReady is a ready section');
+  if (section.fundingReady === null || section.fundingReady.status !== 'ready') {
+    throw new RangeError('section.fundingReady is a ready section');
   }
-  return fundingReady;
+  return section.fundingReady;
 }
 
 const SECTION = readySection();
 
 function topicRowsSection(): Extract<SectionState<FundingSectionData>, { status: 'ready' }> {
-  if (fundingTopicRows === null || fundingTopicRows.status !== 'ready') {
-    throw new RangeError('fundingTopicRows is a ready section');
+  if (section.fundingTopicRows === null || section.fundingTopicRows.status !== 'ready') {
+    throw new RangeError('section.fundingTopicRows is a ready section');
   }
-  return fundingTopicRows;
+  return section.fundingTopicRows;
 }
 
 const READY_DATA: PersonFundingReadyData = {
@@ -47,7 +47,7 @@ function ready(data: PersonFundingReadyData, stale = false): PersonFundingViewMo
 
 const FIRST_ROW_KEY = SECTION.data.money.periods[0]?.groups[0]?.rows[0]?.key ?? null;
 if (FIRST_ROW_KEY === null) {
-  throw new RangeError('fundingReady has a campaign row');
+  throw new RangeError('section.fundingReady has a campaign row');
 }
 
 export const personFundingLoading: PersonFundingViewModel = { status: 'loading' };
@@ -87,3 +87,23 @@ export const personFundingStale: PersonFundingViewModel = ready(
   { ...READY_DATA, section: { ...SECTION, stale: true } },
   true,
 );
+
+function forMember(
+  person: typeof FIXTURE_PERSON | typeof FIXTURE_LEE,
+  model: PersonFundingReadyData['section'],
+) {
+  return ready({
+    ...READY_DATA,
+    person: { ...person, href: `/c/${person.slug}`, line: 'Fixture House member', photo: null },
+    section: model,
+  });
+}
+
+export const fundingState = forMember(FIXTURE_PERSON, section.fundingState);
+export const fundingStateAsFiled = forMember(FIXTURE_LEE, section.fundingStateAsFiled);
+export const fundingStateAsFiledNoSummary = forMember(
+  FIXTURE_LEE,
+  section.fundingStateAsFiledNoSummary,
+);
+export const fundingBundled = forMember(FIXTURE_PERSON, section.fundingBundled);
+export const fundingPlatformTotal = ready({ ...READY_DATA, section: section.fundingPlatformTotal });
