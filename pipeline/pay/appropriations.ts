@@ -88,6 +88,12 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf',
     { from: '2026-11-03', through: '2028-12-31' },
   ],
+  // N.D.C.C. § 54-03-20(7)(a). Require grounded monthly compensation,
+  // and recheck the amount at the next biennial appropriation boundary.
+  [
+    'https://ndlegis.gov/cencode/t54c03.pdf',
+    { from: '2026-07-01', through: '2027-06-30', series: 'nd-legislature' },
+  ],
   // New York UCS-360, April 1, 2026 column. Review at the next fiscal year.
   [
     'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city',
