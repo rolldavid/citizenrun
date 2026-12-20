@@ -1,7 +1,16 @@
-import { CLIENT_ERRORS_RETENTION_DAYS, markAccountDeleting } from '@citizenrun/db';
 import {
+  CLIENT_ERRORS_RETENTION_DAYS,
+  clearBlockedMessageMedia,
+  clearRemovedMessageContent,
+  clearReportContexts,
+  markAccountDeleting,
+  selectPurgeableRemovedMessages,
+} from '@citizenrun/db';
+import {
+  BLOCKED_PHOTO_KEEP_HOURS,
   BundleManifestSchema,
   EXPORT_FILE_TTL_MS,
+  REMOVED_CONTENT_KEEP_DAYS,
   SESSION_ABSOLUTE_MAX_MS,
   uuidFloor,
 } from '@citizenrun/shared';
@@ -146,6 +155,7 @@ export type RetentionRuleId =
   | 'H5'
   | 'H6'
   | 'H7'
+  | 'H8'
   | 'H9'
   | 'H10'
   | 'N1'
@@ -174,6 +184,7 @@ export type RetentionRuleId =
   | 'N25'
   | 'N26'
   | 'N27'
+  | 'N28'
   | 'N29'
   | 'N31'
   | 'N32'
@@ -341,6 +352,63 @@ const H5: RetentionRule = {
       );
     }, ctx);
   },
+};
+
+// J-cleanup.retention H8: the objects of photos blocked a day ago, and the originals of
+// their uploads; then media_key and media cleared through the message-body module, so the row
+// leaves messages_media_unsettled. A photo under an active legal hold is never selected.
+const H8: RetentionRule = {
+  id: 'H8',
+  scope: 'hourly',
+  tables: ['messages'],
+  run: (ctx, now) =>
+    runBatches(async () => {
+      // index: messages_media_unsettled
+      const rows = await ctx.db.execute<{
+        id: string;
+        media_key: string | null;
+        upload_id: string | null;
+        upload_key: string | null;
+      }>(
+        sql`select m.id::text as id, m.media_key, u.id::text as upload_id, u.key as upload_key
+            from messages m
+            left join uploads u on u.id = m.upload_id and u.object_deleted_at is null
+            where m.status = 'blocked' and m.media_key is not null
+              and m.created_at < ${instant(now)} - make_interval(hours => ${BLOCKED_PHOTO_KEEP_HOURS}::int)
+              and not exists (select 1 from legal_holds h
+                              where h.target_type = 'message' and h.target_id = m.id
+                                and h.status = 'active')
+            order by m.id
+            limit ${RETENTION_BATCH_MAX}`,
+        'objects',
+      );
+      if (rows.length === 0) {
+        return 0;
+      }
+      const keys = rows.flatMap((row) =>
+        [row.media_key, row.upload_key].filter((key): key is string => key !== null),
+      );
+      // Objects go first, outside any transaction; a missing key is not an error.
+      await deleteKeys(ctx.storage.media, keys, {
+        signal: ctx.signal,
+        afterBatch: () => ctx.touch(),
+      });
+      const uploadIds = rows.flatMap((row) => (row.upload_id === null ? [] : [row.upload_id]));
+      return ctx.db.transaction(async (tx) => {
+        const cleared = await clearBlockedMessageMedia(
+          tx,
+          rows.map((row) => row.id),
+        );
+        if (uploadIds.length === 0) {
+          return cleared;
+        }
+        const marked = await tx.execute<never>(
+          sql`update uploads set object_deleted_at = ${instant(now)}
+              where id in ${uploadIds} and object_deleted_at is null`,
+        );
+        return cleared + (marked.rowCount ?? 0);
+      });
+    }, ctx),
 };
 
 // Marks one unfinished sign-up deleting and enqueues its deletion in the same transaction, so a
@@ -1014,7 +1082,7 @@ async function deleteRemovedPostMedia(
   );
 }
 
-// J-cleanup.retention N18 (R-134): the media of a post removed between 30 and 60 days ago, so a
+// J-cleanup.retention N18: the media of a post removed between 30 and 60 days ago, so a
 // restore within 30 days still finds it. Posts are read by id after a cursor, so every removed post
 // of the window is visited once a run; a second run deletes nothing.
 const N18: RetentionRule = {
@@ -1053,7 +1121,7 @@ const N18: RetentionRule = {
   },
 };
 
-// J-cleanup.retention N19 (T:428, R-108, R-133): decided reports a year after the decision; message
+// J-cleanup.retention N19: decided reports a year after the decision; message
 // copies in `context` ninety days after it; the reporter's address hash once decided.
 const N19: RetentionRule = {
   id: 'N19',
@@ -1072,18 +1140,10 @@ const N19: RetentionRule = {
         ),
       ctx,
     );
+    // The message-body module clears contexts, at most 10,000 rows a call (INV-44).
+    const decidedBefore = new Date(now.getTime() - REPORT_CONTEXT_KEEP_DAYS * DAY_MS);
     const contexts = await runBatches(
-      () =>
-        // index: reports_decided
-        changed(
-          ctx,
-          sql`update reports set context = null, context_cleared_at = ${instant(now)}
-              where id in (
-                select id from reports
-                where decided_at < ${before(now, REPORT_CONTEXT_KEEP_DAYS * DAY_MS)}
-                  and context is not null
-                limit ${RETENTION_BATCH_MAX})`,
-        ),
+      () => ctx.db.transaction((tx) => clearReportContexts(tx, { decidedBefore })),
       ctx,
     );
     const addresses = await runBatches(
@@ -1100,6 +1160,40 @@ const N19: RetentionRule = {
       ctx,
     );
     return deleted + contexts + addresses;
+  },
+};
+
+// J-cleanup.retention N28: the text and photo of a message removed fourteen days ago. The
+// message-body module selects the rows and applies the report window; the objects go first, then
+// the content is cleared in one short transaction.
+const N28: RetentionRule = {
+  id: 'N28',
+  scope: 'nightly',
+  tables: ['messages'],
+  run: (ctx, now) => {
+    const removedBefore = new Date(now.getTime() - REMOVED_CONTENT_KEEP_DAYS * DAY_MS);
+    return runBatches(async () => {
+      const rows = await selectPurgeableRemovedMessages(ctx.db, {
+        removedBefore,
+        limit: RETENTION_BATCH_MAX,
+      });
+      if (rows.length === 0) {
+        return 0;
+      }
+      const keys = rows.flatMap((row) => row.objectKeys);
+      if (keys.length > 0) {
+        await deleteKeys(ctx.storage.media, keys, {
+          signal: ctx.signal,
+          afterBatch: () => ctx.touch(),
+        });
+      }
+      return ctx.db.transaction((tx) =>
+        clearRemovedMessageContent(
+          tx,
+          rows.map((row) => row.id),
+        ),
+      );
+    }, ctx);
   },
 };
 
@@ -1550,6 +1644,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H5,
   H6,
   H7,
+  H8,
   H9,
   H10,
   N1,
@@ -1578,6 +1673,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N25,
   N26,
   N27,
+  N28,
   N29,
   N31,
   N32,
