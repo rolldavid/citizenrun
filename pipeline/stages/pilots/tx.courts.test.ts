@@ -253,14 +253,18 @@ describe('Texas courts family', () => {
     ]);
   });
 
-  it('joins the state base only to the 519 district judges in the October 2026 court structure', async () => {
+  it('matches district judges and appellate places to the correct state base', async () => {
     const file = await loadStatutePayFile('TX');
-    const entry = file?.entries.find((e) => e.key === 'district-judge-state-base');
-    const schedule = StatutePayRowSchema.parse({
-      ...entry,
-      state: 'TX',
-      grounded: { pay: { grounded: true, checked_at: NOW.toISOString(), reason: 'grounded' } },
-    });
+    if (file === null) throw new Error('missing Texas schedules');
+    const statute = file.entries
+      .filter((entry) => entry.applies_to.jurisdiction_kind === 'state')
+      .map((entry) =>
+        StatutePayRowSchema.parse({
+          ...entry,
+          state: 'TX',
+          grounded: { pay: { grounded: true, checked_at: NOW.toISOString(), reason: 'grounded' } },
+        }),
+      );
     const { drafts } = statewideOffices({
       stateFips: '48',
       stateName: 'Texas',
@@ -276,18 +280,32 @@ describe('Texas courts family', () => {
         relevanceDefaults: new Map(),
         districtKeys: new Set(),
         unionPopulations: new Map(),
-        pay: { register: [], statute: [schedule] },
+        pay: { register: [], statute },
       },
     });
     const paid = drafts.filter((d) => d.office.pay_annual_cents !== null);
-    expect(paid).toHaveLength(519);
+    // October 2026 court structure, including 13 criminal district courts.
+    const district = paid.filter((d) => d.office.title.startsWith('District Judge, '));
+    expect(district).toHaveLength(519);
     expect(paid.filter((d) => d.office.title.includes('Criminal Judicial District'))).toHaveLength(
       13,
     );
+    const appellate = paid.filter((d) => d.office.office_type_id === 'state-appellate-judge');
+    expect(appellate).toHaveLength(84);
+    expect(paid).toHaveLength(603);
     for (const { office, ref } of paid) {
-      expect(office.title).toMatch(/^District Judge, /);
-      expect(office.pay_annual_cents).toBe(17_500_000);
-      expect(office.field_meta['pay_annual_cents']?.source_url).toBe(entry?.pay?.source_url);
+      expect(office.title).not.toMatch(/Chief|Presiding/);
+      const amount = office.title.startsWith('District Judge, ')
+        ? 17_500_000
+        : /Supreme Court|Court of Criminal Appeals/.test(office.title)
+          ? 21_000_000
+          : office.title.includes('Fifteenth Court of Appeals')
+            ? 20_500_000
+            : 19_250_000;
+      expect(office.pay_annual_cents, office.title).toBe(amount);
+      expect(office.field_meta['pay_annual_cents']?.source_url).toBe(
+        'https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf',
+      );
       expect(ref.pay_annual_cents).toBeNull();
     }
   });

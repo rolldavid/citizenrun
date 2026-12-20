@@ -89,6 +89,27 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
     },
   },
   TX: {
+    'appeals-1-14-state-base': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 19_250_000, period: 'year' },
+      pay_max: null,
+      citation:
+        'Texas Office of Court Administration, Judicial Salaries, p. 2, state base only (Tex. Gov. Code § 659.012(a)(2))',
+    },
+    'appeals-15-state-base': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 20_500_000, period: 'year' },
+      pay_max: null,
+      citation:
+        'Texas Office of Court Administration, Judicial Salaries, p. 3, state base only (Tex. Gov. Code § 659.012(a)(3))',
+    },
+    'highest-courts-state-base': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 21_000_000, period: 'year' },
+      pay_max: null,
+      citation:
+        'Texas Office of Court Administration, Judicial Salaries, p. 4, state base only (Tex. Gov. Code § 659.012(a)(4))',
+    },
     'district-judge-state-base': {
       office_types: ['trial-judge'],
       pay: { kind: 'salary', amount_cents: 17_500_000, period: 'year' },
