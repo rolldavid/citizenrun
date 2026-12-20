@@ -192,6 +192,20 @@ describe('Iowa counties family rules', () => {
     expect(track.withdrawalDeadline?.citation.citation).toBe('Iowa Code § 43.16(2)(b)');
   });
 
+  it('cites no candidate filing fee on each current county route without backdating', () => {
+    expect(trackOf(TREASURER, PRIMARY_2026, 'party_primary').fee).toBeNull();
+    expect(trackOf(TREASURER, GENERAL_2026, 'independent').fee).toBeNull();
+    for (const [contest, track] of [
+      [{ ...PRIMARY_2026, date: '2028-06-06' }, 'party_primary'],
+      [{ ...GENERAL_2026, date: '2028-11-07' }, 'independent'],
+    ] as const) {
+      const current = trackOf(AUDITOR, contest, track);
+      expect(current.fee?.value).toEqual({ kind: 'none' });
+      expect(current.petitionDue).toEqual(current.closesOn);
+      expect(current.alternatives).toEqual([]);
+    }
+  });
+
   it('county offices file with the county auditor', () => {
     // 43.11(1) and 44.4(1)(a) send county papers to the county commissioner, who is the county
     // auditor (47.2(1)); state offices file with the state commissioner (the statewide family's).
