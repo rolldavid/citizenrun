@@ -177,3 +177,62 @@ describe('app env', () => {
     expect(getAppEnv()).toBe(first);
   });
 });
+
+describe('socket origin', () => {
+  /** The module's wsOrigin when EXPO_PUBLIC_WS_ORIGIN holds this value (undefined: unset). */
+  async function wsOriginWith(value: string | undefined): Promise<string | null> {
+    vi.stubEnv('EXPO_PUBLIC_WS_ORIGIN', value);
+    vi.resetModules();
+    try {
+      return (await vi.importActual<typeof envModule>('./env')).wsOrigin;
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  }
+
+  it('wsOrigin is null when the variable is unset', async () => {
+    expect(await wsOriginWith(undefined)).toBeNull();
+    expect(envModule.readWsOrigin(undefined)).toBeNull();
+  });
+
+  it('wsOrigin is null when it is empty', async () => {
+    expect(await wsOriginWith('')).toBeNull();
+    expect(envModule.readWsOrigin('   ')).toBeNull();
+  });
+
+  it('wsOrigin reads ws://localhost:8080', async () => {
+    expect(await wsOriginWith('ws://localhost:8080')).toBe('ws://localhost:8080');
+    expect(envModule.readWsOrigin(' ws://localhost:8080\n')).toBe('ws://localhost:8080');
+  });
+
+  it('wsOrigin drops one trailing slash', async () => {
+    expect(await wsOriginWith('ws://localhost:8080/')).toBe('ws://localhost:8080');
+    expect(envModule.readWsOrigin('ws://localhost:8080//')).toBeNull();
+  });
+
+  it('wsOrigin accepts a wss origin with a port', async () => {
+    expect(await wsOriginWith('wss://api.example.test:8443')).toBe('wss://api.example.test:8443');
+    expect(envModule.readWsOrigin('wss://api.example.test')).toBe('wss://api.example.test');
+  });
+
+  it('a value with a path, a query or an http scheme gives null', async () => {
+    for (const value of [
+      'ws://localhost:8080/v1/ws',
+      'ws://localhost:8080?x=1',
+      'ws://localhost:8080#x',
+      'http://localhost:8080',
+      'https://api.example.test',
+      'localhost:8080',
+      'ws://',
+      'ws://local host:8080',
+    ]) {
+      expect(envModule.readWsOrigin(value)).toBeNull();
+    }
+    expect(await wsOriginWith('ws://localhost:8080/v1/ws')).toBeNull();
+    expect(await wsOriginWith('http://localhost:8080')).toBeNull();
+  });
+
+  it('the socket origin is read by a literal member access', () => {
+    expect(source).toContain('process.env.EXPO_PUBLIC_WS_ORIGIN');
+  });
+});

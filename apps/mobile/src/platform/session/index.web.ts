@@ -1,12 +1,14 @@
-import { configureApiClient } from '@citizenrun/shared';
+import { configureApiClient, WS_PATH } from '@citizenrun/shared';
 import Constants from 'expo-constants';
 
+import { wsOrigin } from '@/lib/env';
 import { auth } from '@/platform/auth';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
 import { webClientInfo } from './origin';
 import type { Session, SessionCallbacks } from './types';
+import { toWsOrigin } from './ws-origin';
 
 let callbacks: SessionCallbacks | null = null;
 let configured = false;
@@ -29,6 +31,13 @@ async function endLocal(): Promise<void> {
   } catch {
     // dropped
   }
+}
+
+// PM-session-realtime: the browser sends the session cookie and Origin itself, and a page cannot set headers on a
+// socket, so the client value goes in the query (D-233).
+function openRealtimeSocket(clientHeader: string): WebSocket {
+  const origin = wsOrigin ?? toWsOrigin(window.location.origin);
+  return new WebSocket(origin + WS_PATH + '?client=' + encodeURIComponent(clientHeader));
 }
 
 export const session: Session = {
@@ -61,6 +70,7 @@ export const session: Session = {
   // the response set the cookie
   adopt: () => Promise.resolve(),
   endLocal: () => endLocal(),
+  openRealtimeSocket,
 };
 
 export type * from './types';
