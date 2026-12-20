@@ -15,6 +15,7 @@
 // Const. art. V, secs. 19 and 27.4(c)); the positions the circuit sections add stand in the years
 // those sections name. Every other seat, and every retention question, is elected in a year its
 // result-derived cycle gives (D-942), and else in no year (D-923).
+import { DISTRICT_SIGNATURES, independentPlan } from './independent.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import type { KeyCycleLike } from '../../cycles.ts';
@@ -520,11 +521,6 @@ const PETITION_WINDOW = section(
   'The secretary of state or any election authority shall not accept for filing any petition for the formation of a new party or for the nomination of an independent candidate which is submitted prior to 8:00 a.m. on the day immediately following the general election next preceding the general election for which the petition is submitted or which is submitted after 5:00 p.m. on the fifteenth Monday immediately preceding the general election for which the petition is submitted.',
   '2018-11-07',
 );
-const PETITION_SIGNATURES = section(
-  '115.321',
-  'If the independent candidate is to be nominated for a district or county office, the petition shall be signed by the number of registered voters in the district or county which is equal to at least two percent of the total number of voters who voted at the last election for candidates for the office being sought or is equal to ten thousand voters, whichever is less.',
-  '1993-08-28',
-);
 const PETITION_WHERE_CIRCUIT = section(
   '115.321',
   'Any person desiring to be an independent candidate for any office to be filled by voters throughout the state, or for any congressional district, state senate district, state representative district, or circuit judge district, shall file a petition with the secretary of state.',
@@ -594,7 +590,7 @@ function petitionTrack(office: OfficeRef, general: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: due,
     fee: computed({ kind: 'none' }, NO_INDEPENDENT_FEE),
-    signatures: computed({ kind: 'fixed', count: PETITION_SIGNATURE_CAP }, PETITION_SIGNATURES),
+    signatures: computed({ kind: 'fixed', count: PETITION_SIGNATURE_CAP }, DISTRICT_SIGNATURES),
     alternatives: [],
     whereToFile: isAssociate(office)
       ? computed('the county election authority', PETITION_WHERE_COUNTY)
@@ -736,7 +732,9 @@ function runPlan(
   ) {
     return null;
   }
-  return MO_COURT_RUN_PLAN;
+  return kind === 'independent'
+    ? independentPlan(MO_COURT_RUN_PLAN, DISTRICT_SIGNATURES)
+    : MO_COURT_RUN_PLAN;
 }
 
 /** Missouri's courts family. */

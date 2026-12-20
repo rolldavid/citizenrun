@@ -7,6 +7,7 @@
 // RSMo 115.453(4), the withdrawal day of RSMo 115.359, the state canvass of RSMo 115.511 and the run
 // plans. No section of the election code moves these dates off a weekend or a holiday, and each
 // falls on a fixed weekday that no Missouri holiday can take.
+import { DISTRICT_SIGNATURES, independentPlan } from './independent.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -384,16 +385,6 @@ const STATEWIDE_SIGNATURES = cite(
   'If an independent candidate is to be nominated for a statewide office, the petition shall be signed by at least ten thousand registered voters of the state.',
   '1993-08-28',
 );
-/**
- * "The lesser of" two percent of the office's last vote and ten thousand: the stated number, the
- * most a candidate can be asked for (PIPE-rules-api), since the vote by district is not loaded.
- */
-const DISTRICT_SIGNATURES = cite(
-  'RSMo 115.321.4',
-  SECTION_115_321,
-  'If the independent candidate is to be nominated for a district or county office, the petition shall be signed by the number of registered voters in the district or county which is equal to at least two percent of the total number of voters who voted at the last election for candidates for the office being sought or is equal to ten thousand voters, whichever is less.',
-  '1993-08-28',
-);
 
 /**
  * The petition, filed with its declaration of candidacy (RSMo 115.327), from 8:00 a.m. on the day
@@ -574,6 +565,12 @@ function runPlan(
 ): RunPlanTemplate | null {
   if (on < RUN_PLAN_FROM || !MO_STATEWIDE_RUN_PLAN_TYPES.includes(officeTypeId)) {
     return null;
+  }
+  if (track === 'independent') {
+    return independentPlan(
+      plan(),
+      STATEWIDE_TYPES.has(officeTypeId) ? STATEWIDE_SIGNATURES : DISTRICT_SIGNATURES,
+    );
   }
   return PLAN_TRACKS.has(track) ? plan() : null;
 }

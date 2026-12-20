@@ -150,7 +150,13 @@ describe('Missouri courts part', () => {
     const tracks: (TrackKind | null)[] = ['party_primary', 'independent', 'write_in', null];
     for (const track of tracks) {
       const plan = rules.runPlan('trial-judge', track, '2026-01-01');
-      expect(plan, String(track)).toBe(MO_COURT_RUN_PLAN);
+      if (track === 'independent') {
+        expect(plan?.steps.find((s) => s.id === 'file_paperwork')?.note?.ruleCitation).toBe(
+          'RSMo 115.321.4',
+        );
+      } else {
+        expect(plan, String(track)).toBe(MO_COURT_RUN_PLAN);
+      }
       if (plan !== null) {
         assertRunPlanTemplate(plan, 'MO');
         expect(plan.steps.map((s) => [s.id, s.anchor])).toEqual([
