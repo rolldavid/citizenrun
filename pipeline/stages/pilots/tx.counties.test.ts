@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { txRules } from '@citizenrun/rules/states/tx';
 import { txBaseRules } from '@citizenrun/rules/states/tx/base';
 import {
   TX_COUNTIES_BASE_SCHEDULES,
@@ -22,7 +23,7 @@ import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { patternMatches } from '../expand/match.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -356,5 +357,140 @@ describe('Texas counties fragment', () => {
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.closes_on, t.petition_due]),
     ).toEqual([['independent', '2025-12-08', '2026-06-25']]);
+  });
+});
+
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'tx');
+const STATUTES = 'https://tcss.legis.texas.gov/resources/';
+/** Gov't Code § 601.003(a): a county or district term begins on January 1 after the election. */
+const JANUARY_FIRST = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Texas statute pass, county', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: txRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function countyEntry(key: string) {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) throw new Error(`no county entry ${key}`);
+    return found;
+  }
+
+  /**
+   * The family's district attorney entries (Gov't Code ch. 43), from the fragment: the expansion's
+   * template keeps only those whose county union meets a saved unit.
+   */
+  function districtAttorneys() {
+    return fragment.statewide;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function powerRows(slug: string) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Local Gov't Code § 116.112(a): the commissioners court may direct the treasurer to invest
+    // county funds, so the treasurer shares the decision.
+    const treasurer = countyEntry('county-treasurer');
+    expect(treasurer.powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
+      ['public-fund-investment', 2, "Tex. Local Gov't Code § 116.112(a)"],
+    ]);
+    expect(treasurer.powers[0]?.source_url).toBe(`${STATUTES}LG/htm/LG.116.htm`);
+    expect(powerRows(mergedOffice(HOPKINS, 'Hopkins County Treasurer').slug)).toEqual(
+      treasurer.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]),
+    );
+    // Code Crim. Proc. art. 2A.102(a): each district attorney represents the state in every
+    // criminal case of the district courts of the district.
+    const das = districtAttorneys();
+    expect(das).toHaveLength(82);
+    for (const da of das) {
+      expect(
+        da.powers.map((p) => [p.power, p.relevance, p.citation, p.source_url]),
+        da.key,
+      ).toEqual([
+        [
+          'charging-decisions',
+          3,
+          'Tex. Code Crim. Proc. art. 2A.102(a)',
+          `${STATUTES}CR/htm/CR.2A.htm`,
+        ],
+      ]);
+      expect(da.powers[0]?.quote, da.key).toBe(
+        "Each district attorney shall represent the state in all criminal cases in the district courts of the attorney's district and in appeals from those cases.",
+      );
+    }
+    const eighth = mergedOffice('state:TX', 'District Attorney, 8th Judicial District');
+    const eighthEntry = das.find((d) => d.key === 'district-attorney-8');
+    expect(powerRows(eighth.slug)).toEqual(
+      (eighthEntry?.powers ?? []).map((p) => [p.power, p.relevance, p.quote, p.source_url]),
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The treasurer's and the district attorney's defaults are each granted by the statute, so each
+    // is carried with its relevance and now with its quote.
+    for (const [type, unit, title] of [
+      ['county-treasurer', HOPKINS, 'Hopkins County Treasurer'],
+      ['district-attorney', 'state:TX', 'District Attorney, 8th Judicial District'],
+    ] as const) {
+      const rows = powerRows(mergedOffice(unit, title).slug);
+      expect(
+        rows.map(([power, relevance]) => [power, relevance]),
+        title,
+      ).toEqual([...(defaults.get(type) ?? [])]);
+      expect(
+        rows.every(([, , quote]) => typeof quote === 'string' && quote.length > 0),
+        title,
+      ).toBe(true);
+    }
+    // The district clerk's type has no default and its entry no power: it has no rows.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(countyEntry('district-clerk').powers).toEqual([]);
+    expect(powerRows(mergedOffice(HOPKINS, 'Hopkins County District Clerk').slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Gov't Code § 601.003(a) on the county treasurer and on each district attorney.
+    const rule = (key: string, start: StateTemplate['statewide'][number]['term_start']) => {
+      expect(start?.value, key).toEqual(JANUARY_FIRST);
+      expect(start?.citation, key).toBe("Tex. Gov't Code § 601.003(a)");
+      expect(start?.source_url, key).toBe(`${STATUTES}GV/htm/GV.601.htm`);
+    };
+    rule('county-treasurer', countyEntry('county-treasurer').term_start);
+    for (const da of districtAttorneys()) {
+      rule(da.key, da.term_start);
+    }
+    // The milestone 2 county offices are another pass's and keep no term start here.
+    for (const key of MILESTONE_2_KEYS) {
+      expect(countyEntry(key).term_start, key).toBeNull();
+    }
   });
 });
