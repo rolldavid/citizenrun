@@ -23,6 +23,7 @@ import {
   payDir,
 } from '../pay/data-files.ts';
 import type { SocrataPayrollFile, StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
+import { savedSalaryText } from '../pay/saved-salary.ts';
 import { groupRegister, payGroupKey } from '../pay/group.ts';
 import type { MatchedRecord, TitleMapRow } from '../pay/group.ts';
 import type { RegisterEdition } from '../pay/register.ts';
@@ -346,6 +347,7 @@ export async function groundStatutes(
     let text: string | null = null;
     let unchanged = false;
     let readable = true;
+    let checkedAt = now;
     if (result.kind === 'not_modified') {
       unchanged = before !== null;
       pages.push(
@@ -371,8 +373,25 @@ export async function groundStatutes(
         pages.push({ url, etag: null, last_modified: null, text_sha256: null, checked_at: now });
       }
     } else {
-      readable = false;
-      if (before !== null) pages.push(before);
+      const saved =
+        result.kind === 'disallowed' && result.reason === 'local_only'
+          ? await savedSalaryText(ctx, state, url, before?.checked_at ?? null)
+          : null;
+      if (saved === null) {
+        readable = false;
+        if (before !== null) pages.push(before);
+      } else {
+        checkedAt = saved.savedAt;
+        text = saved.text;
+        pages.push({
+          url,
+          etag: null,
+          last_modified: null,
+          text_sha256: await storeText(ctx.bucket, text),
+          checked_at: checkedAt,
+        });
+        bump(counts, 'statute_saved');
+      }
     }
     if (!readable) {
       bump(counts, 'statute_unreachable');
@@ -420,7 +439,7 @@ export async function groundStatutes(
       }
       setMark(key, part, {
         grounded,
-        checked_at: now,
+        checked_at: checkedAt,
         reason: grounded ? 'grounded' : 'ungrounded',
       });
       if (!grounded && mark?.grounded === true) {

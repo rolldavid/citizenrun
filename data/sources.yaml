@@ -13342,6 +13342,7 @@
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: mo-register-elected-salaries
+  owner_item: mo-register-elected-salaries
   kind: crawl_host
   name: 'Missouri Register, December 1, 2026, FY27 compensation schedules'
   publisher: 'Missouri Secretary of State'
