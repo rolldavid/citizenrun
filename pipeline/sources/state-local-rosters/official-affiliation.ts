@@ -4,6 +4,7 @@ import { looksPersonal } from '@citizenrun/shared';
 import type { DirectoryHolder } from '../../stages/local/state.ts';
 import { MD_MANUAL } from './md.ts';
 import { PA_DCED_OFFICIALS } from './pa.ts';
+import { paEvidence } from './pa-statewide.ts';
 import type { DirectoryRow } from './types.ts';
 
 type Party = NonNullable<DirectoryHolder['roster_party']>;
@@ -62,11 +63,34 @@ function pennsylvania(row: DirectoryHolder, name: string, today: string): Party 
     row.as_of > row.read_on ||
     !(Date.parse(today) - Date.parse(row.as_of) <= 365 * 86400000) ||
     !row.office_title ||
-    !/^(?:Mayor \/ Executive|Council Member|Commissioner|Supervisor)$/u.test(row.office_title) ||
     !row.unit_kind ||
     !row.term_end ||
     !/^\d{4}$/u.test(row.term_end)
   )
+    return null;
+  if (row.quote.includes(' … ')) {
+    // Statewide workbook. Recheck the official code and municipal class,
+    // county review holds, turnover and exact update date before crediting
+    // the party column. Placement separately requires the complete board.
+    const source = paEvidence(row.quote, today)?.row;
+    return source?.holder?.full === name &&
+      source.holder.first === row.first &&
+      source.holder.last === row.last &&
+      source.holder.middle === row.middle &&
+      source.holder.suffix === row.suffix &&
+      source.unit.name === row.unit_name &&
+      source.unit.kind === row.unit_kind &&
+      source.officeTitle === row.office_title &&
+      source.asOf === row.as_of &&
+      source.termEnd === row.term_end &&
+      source.role === row.role &&
+      row.seat === null &&
+      officialPartyLabel(source) === row.roster_party
+      ? row.roster_party
+      : null;
+  }
+  // County-only CSV verification keeps its original, narrower role list.
+  if (!/^(?:Mayor \/ Executive|Council Member|Commissioner|Supervisor)$/u.test(row.office_title))
     return null;
   const labels = row.roster_party === 'democratic' ? ['Democrat', 'Democratic'] : ['Republican'];
   const prefixes = paKinds.get(row.unit_kind);

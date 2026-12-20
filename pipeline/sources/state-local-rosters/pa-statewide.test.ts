@@ -322,3 +322,54 @@ it('withholds county office scopes where independent reports conflicted', () => 
     expect(rows?.map((r) => r.officeTitle)).toEqual(['Mayor / Executive']);
   }
 });
+
+it('credits only the exact PA political affiliation on a current, partisan, successfully placed roster', () => {
+  const m = model();
+  const input = {
+    ...m,
+    records: new Map([...m.records].map(([k, r]) => [k, { ...r, partisan: true }])),
+    outcomes: { [PA_DCED_OFFICIALS.key]: 'ok' },
+  };
+  const { holdings } = placeDirectoryRows(input);
+  expect(holdings.map((h) => h.rosterParty)).toEqual(Array(5).fill('republican'));
+  const row = m.rows.find((r) => r.office_title === 'Tax Collector');
+  if (!row) throw Error('fixture');
+  const democrat = {
+    ...row,
+    quote: row.quote.replace('Republican', 'Democratic'),
+    roster_party: 'democratic' as const,
+  };
+  expect(placeDirectoryRows({ ...input, rows: [democrat] }).holdings[0]).toMatchObject({
+    rosterParty: 'democratic',
+    proof: { quote: democrat.quote, source_url: PA_DCED_OFFICIALS.url, checked_at: checkedAt },
+  });
+  for (const changed of [
+    { ...row, roster_party: 'democratic' as const },
+    { ...row, quote: row.quote.replace('Republican', 'Other') },
+    { ...row, quote: row.quote.replace('Republican', '') },
+    { ...row, saved_at: checkedAt },
+  ]) {
+    expect(
+      placeDirectoryRows({ ...input, rows: [changed] }).holdings.map((h) => h.rosterParty),
+    ).toEqual([undefined]);
+  }
+  for (const diff of [
+    { records: m.records },
+    { outcomes: {} },
+    { checkedAt: '2026-12-21T04:00:00.000Z' },
+  ]) {
+    expect(
+      placeDirectoryRows({ ...input, ...diff, rows: [row] }).holdings.map((h) => h.rosterParty),
+    ).toEqual([undefined]);
+  }
+  for (const quote of [
+    row.quote.replace('ALPHA', 'INDIANA'),
+    row.quote.replace('20 …', '02 …'),
+    row.quote.replace('2026-03-21', '2026-03-15'),
+    row.quote.replace('SAMPLE TWP', 'OTHER TWP'),
+    row.quote.replace('2030', '2028'),
+    row.quote.replace('Riley Sample', 'Jordan Sample'),
+  ])
+    expect(placeDirectoryRows({ ...input, rows: [{ ...row, quote }] }).holdings).toEqual([]);
+  expect(placeDirectoryRows({ ...input, rows: [row, democrat] }).holdings).toEqual([]);
+});
