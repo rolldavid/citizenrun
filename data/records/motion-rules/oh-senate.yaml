@@ -1,0 +1,36 @@
+# DATA-records-motion-rules
+# The source writes each Senate roll call with the short result its vote record gives it. "Reported"
+# and "Reported - Substitute" are a committee's report of the measure (the legislature's vote pages
+# call these roll calls "Favorable Passage", taken in committee). Bills on third consideration are
+# put on the question "Shall the bill pass?" and resolutions on "Shall the resolution be adopted?"
+# (Senate Rule 41); the source writes these "Pass", "Passed" and "Adopted", and uses "Passed" for a
+# vote to pass a bill notwithstanding the Governor's objections too. The yeas and nays are called on
+# concurring in House amendments and on conference reports (Senate Rule 65); for the 2023-2024
+# session the source writes the Senate's concurrence in House amendments "Concurred in Senate
+# amendments". A failed vote to concur, written "Refused to concur in ... amendments", does not
+# decide the bill.
+body: oh-senate
+version: '2026.1'
+rules:
+  - id: oh-senate-committee-report
+    match: { question_pattern: '^Reported(?: - Substitute)?$' }
+    kind: committee
+  - id: oh-senate-refused-to-concur
+    match: { question_pattern: '^Refused to concur in (?:House|Senate) amendments$' }
+    kind: procedure
+  - id: oh-senate-veto-override
+    match: { question: 'Item passed notwithstanding objections of the Governor' }
+    kind: passage
+  - id: oh-senate-concurrence
+    match: { question_pattern: '^Concurred in (?:House|Senate) amendments$' }
+    kind: passage
+  - id: oh-senate-conference-report
+    match: { question: 'Conference report agreed to' }
+    kind: passage
+  - id: oh-senate-resolution-adopted
+    match: { question: 'Adopted' }
+    kind: passage
+  - id: oh-senate-third-consideration
+    match: { question_pattern: '^(?:Pass|Passed)$' }
+    kind: passage
+default: unknown
