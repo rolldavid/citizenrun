@@ -1,6 +1,7 @@
 // PIPE-templates step 3: every cited quote checked against the text of its page, fetched once per
 // URL through the fetcher. Grounding never throws for a fetch outcome and never fails the stage
 // (P8-18).
+import { statuteHtml } from './il-law.ts';
 import { assertNever } from '@citizenrun/shared';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
@@ -88,7 +89,10 @@ async function pageText(
   switch (mediaType(result.contentType)) {
     case 'text/html':
     case 'application/xhtml+xml':
-      return { kind: 'text', text: extractHtmlText(decodeHtml(body, result.contentType)) };
+      return {
+        kind: 'text',
+        text: extractHtmlText(statuteHtml(result.finalUrl, decodeHtml(body, result.contentType))),
+      };
     case 'application/pdf': {
       try {
         const pdf = await extractPdfText(body);

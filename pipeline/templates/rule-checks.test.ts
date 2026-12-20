@@ -253,3 +253,37 @@ it('dates an exact Senate PDF check only when in the template group and shows th
   await table(ctx, 's04-expand', 'elections', [revised], 'NY');
   expect(await previousRules(ctx, 'NY', templates)).toEqual(probes);
 });
+
+describe('Illinois statute continuation lines', () => {
+  const url = 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm';
+  const page =
+    '<table width="500"><tr><td>A candidate files</td></tr>' +
+    '<tr><td><table width="100%" border="0" cellspacing="0" cellpadding="0"><tr>' +
+    '<td width="1"><code><font size="2" face="Courier New">&nbsp;&nbsp;</font></code></td>' +
+    '<td><div align="justify"><code><font size="2" face="Courier New">on day 134.</font></code></div></td>' +
+    '</tr></table></td></tr></table>';
+  async function verify(sourceUrl: string, body: string) {
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, { [sourceUrl]: { body, contentType: 'text/html' } });
+    const ctx = fixtureContext({ bucket, fetcher, now });
+    const item = {
+      path: 'law',
+      node: { source_url: sourceUrl, quote: 'A candidate files on day 134.', citation: 'fixture' },
+    };
+    const marks = await groundCited(ctx, [item], {
+      state: 'IL',
+      previous: null,
+      rulePaths: new Set(['law']),
+    });
+    return marks['law']?.grounded;
+  }
+  it('removes only the printed indent without loosening the exact quote comparison', async () => {
+    expect(await verify(url, page)).toBe(true);
+    expect(await verify(url, page.replace('134', '135'))).toBe(false);
+    expect(await verify(url, page.replace('day 134', 'day | 134'))).toBe(false);
+    expect(await verify(url, page.replace('&nbsp;', 'unless'))).toBe(false);
+    expect(await verify(url, page.replace('width="1"', 'width="10"'))).toBe(false);
+    expect(await verify(url, page.replace('width="500"', 'width="600"'))).toBe(false);
+    expect(await verify(url.replace('ilga.gov', 'example.test'), page)).toBe(false);
+  });
+});
