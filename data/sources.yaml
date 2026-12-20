@@ -7852,17 +7852,17 @@
   name: New York State Senate Open Legislation API
   publisher: New York State Senate
   url: https://legislation.nysenate.gov/static/docs/html/bills.html
-  terms_url: null
-  terms_read_on: null
-  basis: "The Senate's public legislative data service: bills with their actions and the Senate's floor and committee votes with each member's vote."
+  terms_url: https://legislation.nysenate.gov/static/docs/html/getting_started.html
+  terms_read_on: 2026-12-20
+  basis: 'The Senate permits reuse, including commercial use, of republished legislative data. Attribute the Senate and use the public law section as the readable citation. The API is not an official or independent second source.'
   licence_spdx: null
   attribution: New York State Senate
   robots_checked_on: 2026-12-16
   ci_status: unknown
-  notes: "Read by the native roll-call parser ny-openleg once a key is configured: every /api/3/ request needs a key (the key query parameter) and answered 401 without one on 2026-12-16. The documentation (/static/docs/html/bills.html, read through the fetcher on 2026-12-16) gives a bill's answer /api/3/bills/<session>/<printNo> with votes.items (version, voteType FLOOR or COMMITTEE, voteDate, memberVotes by code) and the updates list /api/3/bills/updates/<from>/<to>?filter=vote. robots.txt has a User-agent * group with no Disallow line. Terms not read."
+  notes: 'Templates compare current public section PDFs with the law document endpoint documented at https://legislation.nysenate.gov/static/docs/html/laws.html. One request per section, sequentially through the host limiter with the staging credential. No key in public links. A mismatch holds the new check. The native bill parser is separate and does not participate in this check.'
   hosts: [legislation.nysenate.gov]
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: ca-lao-trial-court-salaries
   kind: crawl_host

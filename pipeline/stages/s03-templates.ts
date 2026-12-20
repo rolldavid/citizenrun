@@ -10,6 +10,7 @@ import { datasetEntry } from '../sources/dataset.ts';
 import { applyTemplateChecks, readTemplateChecks } from '../templates/checked.ts';
 import { citedNodes } from '../templates/cited.ts';
 import type { TemplateError } from '../templates/errors.ts';
+import { crossCheckNyLaws } from '../templates/ny-law.ts';
 import { previousRules, ruleReceipts, RULE_CHECKS_FILE } from '../templates/rule-checks.ts';
 import { groundCited } from '../templates/ground.ts';
 import type { GroundedMark, PreviousMarks } from '../templates/ground.ts';
@@ -190,6 +191,7 @@ export function makeS03Templates(deps: S03Deps): StageModule {
       const templateMarks = Object.fromEntries(
         Object.entries(allMarks).filter(([key]) => !rulePaths.has(key)),
       );
+      const senate = await crossCheckNyLaws(ctx, state, probes, allMarks);
       const receipts = ruleReceipts(state, probes, allMarks, ctx.now);
       const { marks } = applyTemplateChecks(
         nodes,
@@ -219,6 +221,18 @@ export function makeS03Templates(deps: S03Deps): StageModule {
       const templateFile = await opts.out.writeRows(S03_FILES.template, [output]);
       const quotesFile = await opts.out.writeRows(S03_FILES.quotes, rows);
       const files = [templateFile, quotesFile];
+      if (senate.length) {
+        files.push(await opts.out.writeRows('ny_openleg_checks', senate));
+        ctx.log.info('templates.ny_openleg_checks', {
+          citations: senate.length,
+          agrees: senate.filter((r) => r.result === 'agrees').length,
+          differs: senate.filter((r) => r.result === 'differs').length,
+          denied: senate.filter((r) => r.result === 'denied').length,
+          invalid: senate.filter((r) => r.result === 'invalid').length,
+          limited: senate.filter((r) => r.result === 'limited').length,
+          unavailable: senate.filter((r) => r.result === 'unavailable').length,
+        });
+      }
       if (receipts.length) {
         files.push(await opts.out.writeRows(RULE_CHECKS_FILE, receipts));
         const valid = receipts.filter((r) => r.reason === 'grounded');

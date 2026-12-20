@@ -63,18 +63,19 @@ async function table(
   id: StageModule['id'],
   name: string,
   rows: ReadonlyArray<Record<string, unknown>>,
+  state = 'ZZ',
 ) {
   const module: StageModule = {
     id,
     milestone: 2,
-    states: () => Promise.resolve(['ZZ']),
+    states: () => Promise.resolve([state]),
     blockingChecks: [],
     async run(_ctx, _state, opts) {
       const file = await opts.out.writeRows(name, rows);
       return { files: [file], checks: [], datasets: {} };
     },
   };
-  const result = await runStage(module, ctx, ['ZZ'], { dryRun: false });
+  const result = await runStage(module, ctx, [state], { dryRun: false });
   expect(result.exitCode).toBe(0);
 }
 
@@ -210,4 +211,45 @@ describe('rechecking exact calendar citations', () => {
       expect((await readRuleChecks(ctx, 'ZZ')).size).toBe(0);
     }
   });
+});
+
+it('dates an exact Senate PDF check only when in the template group and shows the reviewed link on each replay', async () => {
+  const html = 'https://www.nysenate.gov/legislation/laws/ELN/8-100';
+  const url = 'https://legislation.nysenate.gov/pdf/laws/ELN8-100/';
+  const bucket = createMemoryBucket();
+  const fetcher = fakeFetcher(bucket, { [url]: { contentType: 'text/plain', body: sentence } });
+  const ctx = fixtureContext({ bucket, fetcher, now });
+  const old = { ...p, source_url: html, confidence: 'high' as const };
+  const input = row(old);
+  await table(ctx, 's04-expand', 'elections', [input], 'NY');
+  expect(await previousRules(ctx, 'NY', [template])).toEqual([]);
+  const templates = [{ ...template, node: { ...template.node, source_url: url } }];
+  const probes = await previousRules(ctx, 'NY', templates);
+  expect(probes.map((t) => t.node.source_url)).toEqual([url]);
+  const marks = await groundCited(ctx, probes, {
+    state: 'NY',
+    previous: null,
+    rulePaths: new Set(probes.map((t) => t.path)),
+  });
+  const receipts = ruleReceipts('NY', probes, marks, now);
+  await table(ctx, 's03-templates', RULE_CHECKS_FILE, receipts, 'NY');
+  const checks = await readRuleChecks(ctx, 'NY');
+  const revised = electionCheck('NY', input, checks);
+  expect(revised.field_meta.election_date).toMatchObject({
+    source_url: url,
+    checked_at: now.toISOString(),
+    confidence: 'medium',
+  });
+  for (const other of [
+    html + '?year=2021',
+    html + '/history',
+    html.replace('8-100', '8-101'),
+    html.replace('/ELN/', '/TWN/'),
+  ]) {
+    const different = row({ ...old, source_url: other });
+    expect(electionCheck('NY', different, checks)).toBe(different);
+  }
+  expect(electionCheck('NJ', input, checks)).toBe(input);
+  await table(ctx, 's04-expand', 'elections', [revised], 'NY');
+  expect(await previousRules(ctx, 'NY', templates)).toEqual(probes);
 });
