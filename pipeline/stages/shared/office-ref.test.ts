@@ -43,6 +43,20 @@ const CYCLE: DerivedCycleRow = {
 };
 
 describe('office reference rows', () => {
+  it('exposes the office district only for Wisconsin rules that check it', () => {
+    const school = { ...ROW, template_key: 'school-board', district_key: 'tiger:unsd:5502460' };
+    const council = {
+      ...ROW,
+      template_key: 'wi-muni-city-alderpersons',
+      district_key: 'ward:5501234:district-1',
+    };
+    for (const row of [school, council]) {
+      expect(toRulesOfficeRef(row, 'WI').districtKey).toBe(row.district_key);
+      expect(toRulesOfficeRef(row, 'VT')).not.toHaveProperty('districtKey');
+    }
+    expect(toRulesOfficeRef(ROW, 'WI')).not.toHaveProperty('districtKey');
+  });
+
   it('hold up to 1,000 seats and a body of up to 1,000, as B-offices does', () => {
     const seats = OfficeRefRowSchema.shape.seats;
     const bodySize = OfficeRefRowSchema.shape.body_size;

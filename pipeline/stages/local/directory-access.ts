@@ -77,3 +77,31 @@ export function directorySchedule(
     entries.length === 0 ? rosterDue(stored.read_on, today, days) : skip.size < entries.length;
   return { skip, retry, due };
 }
+
+// Each register's outcome is kept in the roster state. The runner's check detail is a summary
+// capped at 2,000 characters. A statewide group must fit even if every county reports a refusal.
+export function directoryDetail(outcomes: Readonly<Record<string, string>>): string {
+  const sorted = Object.entries(outcomes).sort(([a], [b]) =>
+    Buffer.compare(Buffer.from(a), Buffer.from(b)),
+  );
+  const lines = sorted.map(([id, status]) => id + '=' + status);
+  const detail = lines.join(' ');
+  if (detail.length <= 2000) return detail;
+  const counts = new Map<string, number>();
+  for (const [, status] of sorted) counts.set(status, (counts.get(status) ?? 0) + 1);
+  let summary = 'directories=' + String(sorted.length);
+  for (const status of [...counts.keys()].sort()) {
+    const count = ' ' + status + '=' + String(counts.get(status));
+    if (summary.length + count.length > 2000)
+      return 'directories=' + String(sorted.length) + ' outcomes=' + String(counts.size);
+    summary += count;
+  }
+  const sample = ' sample:';
+  if (summary.length + sample.length + 1 + (lines[0]?.length ?? 0) > 2000) return summary;
+  summary += sample;
+  for (const line of lines) {
+    if (summary.length + line.length + 1 > 2000) break;
+    summary += ' ' + line;
+  }
+  return summary;
+}

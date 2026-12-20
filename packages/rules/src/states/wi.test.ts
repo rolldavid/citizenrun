@@ -418,11 +418,13 @@ describe('Wisconsin composed rules', () => {
 
   it('signatures are a range', async () => {
     await eachZone(() => {
-      // 8.10(3)(j), (k): alderpersons of a city under 150,000, not less than 20 nor more than 40.
-      const signatures = only(alderpersons, SPRING_2026, 'nonpartisan').signatures;
+      // 8.10(3)(j), (k) requires an aldermanic district for this range.
+      expect(only(alderpersons, SPRING_2026, 'nonpartisan').signatures).toBeNull();
+      const district = { ...alderpersons, districtKey: 'ward:5501234:district-1' };
+      const signatures = only(district, SPRING_2026, 'nonpartisan').signatures;
       expect(signatures?.value).toEqual({ kind: 'range', min: 20, max: 40 });
       if (signatures !== null) {
-        expect(evaluateSignatures(signatures.value, { office: alderpersons })).toBe(20);
+        expect(evaluateSignatures(signatures.value, { office: district })).toBe(20);
       }
       // 8.15(6)(d): an Assembly candidate, not less than 200 nor more than 400.
       expect(only(assembly, PRIMARY_2026, 'party_primary').signatures?.value).toEqual({

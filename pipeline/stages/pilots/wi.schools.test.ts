@@ -246,8 +246,8 @@ describe('WI school and education boards', () => {
   });
 
   it('the 2027 window comes from the part', () => {
-    // Nomination papers from December 1, 2026; the first Tuesday in January 2027 is the 5th, at
-    // 5 p.m., with the school district clerk (8.10(2)(a), 120.06(6)(b)2.).
+    // The declaration is due at 5 p.m. with the school district clerk. The notice does not
+    // confirm that nomination papers are required for Nicolet in 2027 (120.06(6)(b)2.).
     const office = officeTitled('Nicolet Union High School District School Board');
     const election = electionsOf(run, office.slug).find((e) => e.election_date === '2027-04-06');
     expect(election).toBeDefined();
@@ -263,15 +263,7 @@ describe('WI school and education boards', () => {
         t.where_to_file,
       ]),
     ).toEqual([
-      [
-        'nonpartisan',
-        null,
-        '2027-01-05',
-        '17:00',
-        '2026-12-01',
-        '2027-01-05',
-        'the school district clerk',
-      ],
+      ['nonpartisan', null, '2027-01-05', '17:00', null, null, 'the school district clerk'],
     ]);
   });
 });

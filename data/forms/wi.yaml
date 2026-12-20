@@ -1,7 +1,7 @@
 # Wisconsin's official candidate forms (PIPE-forms, D-334): the Elections Commission's declaration of candidacy,
 # nomination papers and notification of noncandidacy, and the Ethics Commission's local candidate committee
 # registration, whose form has a field map. The Elections Commission's host challenges automated requests, so its
-# forms' URLs are the Commission's own addresses as the Dane County Clerk's Run for Office page links them, and each
+# forms' URLs are the Commission's own addresses as linked by the Dane County Clerk and the Cedarburg School District, and each
 # is link only until the owner seeds a copy saved in a browser. Candidates for state office register their committees
 # online with the Ethics Commission, which publishes no registration form for them.
 - id: wi-el-162-declaration-of-candidacy
@@ -32,10 +32,20 @@
     - city-officer
     - township-board
     - township-officer
-    - school-board
   jurisdiction_key: null
   ballot_line: null
   source_url: https://elections.wi.gov/sites/default/files/legacy/2019-08/EL-162%2520Declaration%2520of%2520Candidacy%2520%2528Rev.%25202019-08%2529_Fillable.pdf
+  field_map: null
+# Wisconsin Elections Commission ELIS-5, spring 2027. Cedarburg's school
+# election notice links to the Commission's school district declaration.
+- id: wi-el-162sd-school-district-declaration
+  kind: declaration
+  title: EL-162sd Declaration of Candidacy for School District Candidates
+  office_types:
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.wi.gov/sites/default/files/documents/EL-162sd%20Declaration%20of%20Candidacy%20SD%20Candidates%20%28Rev.%202019-08%29_Fillable.pdf
   field_map: null
 - id: wi-el-168-nomination-paper-partisan
   kind: petition

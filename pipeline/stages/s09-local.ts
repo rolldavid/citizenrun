@@ -9,7 +9,7 @@
 // by PIPE-confidence, and adds the facts the directories, body pages, charters and pension reports
 // state. A roster source is read again when it is due; its stored read is re-matched every day.
 import { wikidataReceipts } from './local/wikidata-retention.ts';
-import { directoryCheck, directorySchedule } from './local/directory-access.ts';
+import { directoryCheck, directoryDetail, directorySchedule } from './local/directory-access.ts';
 import {
   BJurisdictionSchema,
   BOfficeSchema,
@@ -2850,10 +2850,7 @@ async function runRosters(
     checks.push({
       name: 'directories',
       passed: true,
-      detail: Object.entries(directories.read.payload.outcomes)
-        .sort(([a], [b]) => byteOrder(a, b))
-        .map(([key, outcome]) => `${key}=${outcome}`)
-        .join(' '),
+      detail: directoryDetail(directories.read.payload.outcomes),
     });
   }
   if (!dryRun && Object.keys(candidates).length > 0) {
