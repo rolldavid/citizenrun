@@ -1,0 +1,88 @@
+# The Secretary of State combines the consent and petition in one packet. The first page
+# places county candidates with state candidates, despite the federal packet filenames.
+# Campaign finance registration is online at campaignfinance.vermont.gov.
+- id: vt-primary-state-county
+  kind: petition
+  title: 2026 August Primary Major Party Petition, Consent & Financial Disclosure for Statewide, General Assembly & County Candidates
+  office_types: &state_county
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - sheriff
+    - district-attorney
+    - county-row-other
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_august_primary_major_party_petition_consent_financial_disclosure_statewide_general_assembly.pdf
+  field_map: null
+- id: vt-primary-federal
+  kind: petition
+  title: 2026 August Primary Major Party Petition & Consent for Federal Candidates
+  office_types: [us-house, us-senate]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_august_primary_major_party_petition_consent_federal_county.pdf
+  field_map: null
+- id: vt-independent-state-county
+  kind: petition
+  title: 2026 General Election Independent Petition, Consent & Financial Disclosure for Statewide, General Assembly & County Candidates
+  office_types: *state_county
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_general_election_independent_petition_consent_financial_disclosure_statewide_general_assembly.pdf
+  field_map: null
+- id: vt-independent-federal
+  kind: petition
+  title: 2026 General Election Independent Petition & Consent for Federal Candidates
+  office_types: [us-house, us-senate]
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_general_election_independent_petition_consent_federal_county.pdf
+  field_map: null
+- id: vt-independent-justice-of-the-peace
+  kind: petition
+  title: 2026 General Election Independent Petition & Consent for Justice of the Peace
+  office_types: [trial-judge]
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_general_election_independent_petition_consent_justice_of_the_peace.pdf
+  field_map: null
+- id: vt-write-in-registration
+  kind: declaration
+  title: Vermont Write-in Candidate Registration Form
+  office_types:
+    - us-house
+    - us-senate
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/vermont_write-in_candidate_registration.pdf
+  field_map: null
+- id: vt-local-candidate-petition
+  kind: petition
+  title: Local Candidate Petition
+  office_types:
+    &local [township-board, township-officer, mayor, city-council, city-officer, school-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/local_office_candidates/local_candidate_petition.pdf
+  field_map: null
+- id: vt-local-candidate-consent
+  kind: declaration
+  title: Consent of Candidate for Local Elections
+  office_types: *local
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/local_office_candidates/consent_candidate_local_elections.pdf
+  field_map: null
