@@ -306,6 +306,50 @@ export async function holdForKnownMaterial(
   ctx.log.warn('media.known_material', { target: 'post_media', mediaId });
 }
 
+// The cleanup of a post deleted while a job of its medium ran (E-POST-03): the one the delete
+// queued may have emptied the post's prefix before this job wrote there. The job leaves objects an
+// active legal hold covers.
+async function queueLatePostCleanup(
+  ctx: JobContext,
+  target: PostMediaTarget,
+  tx?: Tx,
+): Promise<void> {
+  const { uploadId } = target.media;
+  await ctx.enqueue(
+    'uploads.cleanup',
+    { scope: 'post', postId: target.post.id, uploadIds: uploadId === null ? [] : [uploadId] },
+    tx === undefined ? {} : { tx },
+  );
+}
+
+/**
+ * Video step 8 and photo step 9: the derivative writes. When one fails after the post was deleted,
+ * the writes before it may have landed after the delete's cleanup, and a retry finds no medium to
+ * clean up after, so the post's cleanup is queued again before the error goes on to retry.
+ */
+export async function writeDerivatives(
+  ctx: JobContext,
+  target: PostMediaTarget,
+  write: () => Promise<void>,
+): Promise<void> {
+  try {
+    await write();
+  } catch (error) {
+    try {
+      const [post] = await ctx.db
+        .select({ id: posts.id })
+        .from(posts)
+        .where(eq(posts.id, target.post.id));
+      if (post === undefined) {
+        await queueLatePostCleanup(ctx, target);
+      }
+    } catch {
+      ctx.log.warn('media.late_cleanup_failed', { target: 'post_media', mediaId: target.media.id });
+    }
+    throw error;
+  }
+}
+
 /**
  * Steps 10 to 12 in one transaction that locks the post before the medium, so two jobs of one post
  * never deadlock: the medium's row, its hold flag, the second look, then the post decision. A
@@ -330,12 +374,7 @@ export async function recordMediaOutcome(
       .where(eq(posts.id, postId))
       .for('update');
     if (post === undefined) {
-      const { uploadId } = target.media;
-      await ctx.enqueue(
-        'uploads.cleanup',
-        { scope: 'post', postId, uploadIds: uploadId === null ? [] : [uploadId] },
-        { tx },
-      );
+      await queueLatePostCleanup(ctx, target, tx);
       return 'settled';
     }
     const [media] = await tx

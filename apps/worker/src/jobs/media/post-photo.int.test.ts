@@ -8,6 +8,7 @@ import {
   getTestBucket,
   getTestDb,
   getTestObject,
+  insertLegalHold,
   insertMediaHashBlock,
   insertPost,
   insertPostMedia,
@@ -43,6 +44,7 @@ import type { Bucket } from '../../lib/storage.ts';
 import { listAllObjects } from '../../lib/storage.ts';
 import { FakeAi } from '../../testing/fakes/ai.ts';
 import { FakeClassifier } from '../../testing/fakes/classifier.ts';
+import { RefusedPut, refusingPut } from '../../testing/fakes/refusing-bucket.ts';
 import { stubKnownMaterial } from '../../testing/fakes/known-material.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import type { RunJobOverrides, RunJobResult } from '../../testing/job.ts';
@@ -1014,6 +1016,61 @@ describe('J-media.process for a post photo', () => {
     expect(await getTestObject('media', fixture.upload.key)).toBeNull();
     expect(events('media.done')).toEqual([]);
   });
+
+  describe.each([{ held: false }, { held: true }])(
+    'a post deleted before a derivative write fails (legal hold: $held)',
+    ({ held }) => {
+      it.each(['object', 'thumb'] as const)(
+        'a failed %s write queues the cleanup the retry cannot',
+        async (refused) => {
+          const clock = new FakeClock();
+          const fixture = await postPhoto(clock, await solidJpeg(1000, 700));
+          if (held) {
+            await insertLegalHold(getTestDb(), {
+              targetType: 'post',
+              targetId: fixture.post.id,
+              userId: fixture.author.id,
+            });
+          }
+          const deleted = {
+            scope: 'post' as const,
+            postId: fixture.post.id,
+            uploadIds: [fixture.upload.id],
+          };
+          // E-POST-03 lands while the photo is screened, and its cleanup runs before the writes.
+          const classifier = new (class extends FakeClassifier {
+            override async score(
+              images: readonly Uint8Array[],
+              signal?: AbortSignal,
+            ): ReturnType<FakeClassifier['score']> {
+              await getTestDb().delete(posts).where(eq(posts.id, fixture.post.id));
+              expect((await runJob(uploadsCleanup, deleted, { clock })).outcome).toBe('completed');
+              return super.score(images, signal);
+            }
+          })();
+          const media = refusingPut(await getTestBucket('media'), fixture.keys[refused]);
+
+          const first = await run(fixture, { clock, classifier, media });
+          expect(first.outcome).toBe('failed');
+          expect(first.error).toBeInstanceOf(RefusedPut);
+          const landed = refused === 'thumb' ? [fixture.keys.object] : [];
+          expect(await derivatives(fixture)).toEqual(landed);
+          expect(await queuedFor('uploads.cleanup', fixture.post.id)).toEqual([deleted]);
+
+          // The retry finds no medium, so it has nothing to clean up after.
+          expect((await run(fixture, { clock, retryCount: 1 })).outcome).toBe('completed');
+          expect(events('media.skipped')).toEqual([
+            expect.objectContaining({ target: 'post_media', reason: 'not_found' }),
+          ]);
+
+          expect((await runJob(uploadsCleanup, deleted, { clock })).outcome).toBe('completed');
+          // An active legal hold keeps what landed; otherwise the prefix is empty again.
+          expect(await derivatives(fixture)).toEqual(held ? landed : []);
+          expect(events('uploads.cleanup.held')).toHaveLength(held ? 2 : 0);
+        },
+      );
+    },
+  );
 
   it('a live transition for a suspended author is refused', async () => {
     const clock = new FakeClock();
