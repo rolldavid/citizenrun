@@ -112,6 +112,45 @@ async function fetchList(
   });
 }
 
+/** True when position `at`, after any spaces, ends a field: a comma, a line break or the end. */
+function endsField(text: string, at: number): boolean {
+  let i = at;
+  while (text[i] === ' ' || text[i] === '\t') i++;
+  const next = text[i];
+  return next === undefined || next === ',' || next === '\r' || next === '\n';
+}
+
+/**
+ * The list quotes every cell but writes a nickname's quotes inside a quoted cell unescaped
+ * (`"Name "Nick""`). Inside a quoted cell, a quote that neither ends the cell nor starts an
+ * escaped pair is doubled, so the CSV reader keeps it as text.
+ */
+export function escapeStrayQuotes(text: string): string {
+  let out = '';
+  let quoted = false;
+  let fieldStart = true;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i] ?? '';
+    if (!quoted) {
+      if (c === '"' && fieldStart) quoted = true;
+      fieldStart =
+        c === ',' || c === '\r' || c === '\n' || (fieldStart && (c === ' ' || c === '\t'));
+      out += c;
+    } else if (c !== '"') {
+      out += c;
+    } else if (endsField(text, i + 1)) {
+      quoted = false;
+      out += c;
+    } else if (text[i + 1] === '"' && !endsField(text, i + 2)) {
+      out += '""';
+      i++;
+    } else {
+      out += '""';
+    }
+  }
+  return out;
+}
+
 const CalendarDateSchema = z.iso.date();
 
 function dateOf(text: string): string | null {
@@ -152,7 +191,7 @@ function electionDate(
 function parseList(raw: Uint8Array, ctx: ParseContext, list: List): ParseResult {
   let records: string[][];
   try {
-    records = parseCsv(new TextDecoder('utf-8', { fatal: true }).decode(raw), {
+    records = parseCsv(escapeStrayQuotes(new TextDecoder('utf-8', { fatal: true }).decode(raw)), {
       skip_empty_lines: true,
       trim: true,
     });

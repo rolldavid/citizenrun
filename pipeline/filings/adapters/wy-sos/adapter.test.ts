@@ -8,7 +8,7 @@ import { filingKey } from '../../filing-key.ts';
 import { mapStatus, UnmappedStatusError } from '../../status-map.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import { wyParseContext as ctx } from './__fixtures__/zz-parse-context.fixtures.ts';
-import { WY_LIST_PAGE, wySos, wySosPrimaryElection } from './adapter.ts';
+import { escapeStrayQuotes, WY_LIST_PAGE, wySos, wySosPrimaryElection } from './adapter.ts';
 import { fullCheck } from './check-full.ts';
 import { WY_SOS_STATUS } from './status-map.ts';
 
@@ -86,6 +86,23 @@ describe('Wyoming rosters', () => {
       ['Sample', null, 'FixtureAQ', null],
       ['Sample', null, 'FixtureAS', null],
     ]);
+  });
+
+  it('keeps a nickname the list writes in unescaped quotes', () => {
+    const body = first.replace(',Sample,', ',"Sample "Sam"",');
+    expect(body).toContain('"Sample "Sam""');
+    const { rows, errors } = one(body);
+    expect(errors).toBe(0);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.row.first_name).toBe('Sample');
+    expect(rows[0]?.row.last_name).toBe('FixtureAA');
+    expect(rows[0]?.row.name).toBe('FixtureAA, Sample "Sam" Q.');
+    expect(escapeStrayQuotes(new TextDecoder().decode(general.bytes))).toBe(
+      new TextDecoder().decode(general.bytes),
+    );
+    expect(escapeStrayQuotes('"a","b ""c"" d"\r\n')).toBe('"a","b ""c"" d"\r\n');
+    expect(escapeStrayQuotes('"a","b "c"",d\n')).toBe('"a","b ""c""",d\n');
+    expect(escapeStrayQuotes('"a" , "b"\n')).toBe('"a" , "b"\n');
   });
 
   it('every party label is listed and the court rows are nonpartisan', () => {
