@@ -1,0 +1,1142 @@
+// The California adapter (`ca-calaccess`, PIPE-money-state) on the cut, redacted copy of the
+// Secretary of State's export under __fixtures__/ca: the covers, the Schedule A receipts, the
+// amendment rule, the summaries and the totals check, the header checks, the join tiers and the
+// receipt links. No case fetches: a fake fetcher serves a zip built in memory from the saved
+// tables with a stored-method writer local to this file.
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { Readable } from 'node:stream';
+import { crc32 } from 'node:zlib';
+import { createLogger, looksPersonal } from '@citizenrun/shared';
+import { hostAllowed } from '@citizenrun/shared/record';
+import { describe, expect, it } from 'vitest';
+import { SourceEntrySchema } from '../../lib/data-files.ts';
+import type { SourceEntry } from '../../lib/data-files.ts';
+import type { FetchResult, Fetcher, StreamMeta, StreamResult } from '../../lib/fetch/types.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  CA_CALACCESS_ZIP,
+  CA_COVER_MEMBER,
+  CA_DATASET_ID,
+  CA_RECEIPTS_MEMBER,
+  CA_SUMMARY_MEMBER,
+  CaCalaccessError,
+  CaFieldsChanged,
+  CaSourceRefused,
+  caCalaccessEntry,
+  caCalaccessProfile,
+  cleanAmount,
+  makeCaCalaccessAdapter,
+  parseCaDate,
+} from '../../sources/states/ca-calaccess.ts';
+import type { CaAdapterDeps } from '../../sources/states/ca-calaccess.ts';
+import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { SidecarSchema, readSavedSample } from '../../testing/saved-sample.ts';
+import { parseCents } from '../amounts.ts';
+import type { StatePerson } from './inputs.ts';
+import { filerNameVariants, proposeLinks, usedLinks } from './join.ts';
+import type { UsedLink } from './join.ts';
+import {
+  buildStateReceipts,
+  classify,
+  donorIndex,
+  latestSummaries,
+  personTotals,
+  secondSourceSum,
+  spellingKey,
+} from './rows.ts';
+import { unclassifiedStateClassifier } from './rows-individuals.ts';
+import { totalsCheckFields } from './scope.ts';
+import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
+import type { StateFiler, StateScopeEntry, StateWindow } from './types.ts';
+
+const testScope: StateScopeEntry = {
+  scope: 'CA',
+  topic_lines_live: false,
+  window_rule: 'two_year_dated',
+  topics_matched_on: null,
+  official_hosts: ['fixture.example'],
+  totals_as_filed: false,
+  state_site_url: 'https://fixture.example/search',
+};
+
+const FIXTURE_DIR = join(import.meta.dirname, '__fixtures__', 'ca');
+const NOW = new Date('2026-12-20T12:00:00.000Z');
+const TODAY = '2026-12-20';
+const NO_PAIRS: ReadonlySet<string> = new Set();
+/** A seat held reads every two-year period since 2018 (D-1024). */
+const CYCLES_SINCE_2018 = [2018, 2020, 2022, 2024, 2026];
+const LAST_MODIFIED = 'Sun, 20 Dec 2026 10:05:24 GMT';
+
+/** `<dir>/<name>`; throws naming the file when it does not exist. */
+function fixtureFile(name: string): string {
+  const path = join(FIXTURE_DIR, name);
+  if (!existsSync(path)) {
+    throw new Error(`no fixture named ${name}`);
+  }
+  return path;
+}
+
+function tableBytes(name: string): Buffer {
+  return readFileSync(fixtureFile(name));
+}
+
+type Row = Record<string, string>;
+type Table = { header: string[]; rows: Row[] };
+
+/** A saved tab-separated table, read as the adapter reads it. */
+function tsvTable(bytes: Buffer): Table {
+  const lines = bytes
+    .toString('utf8')
+    .split(/\r?\n/u)
+    .filter((line) => line !== '');
+  const [head = '', ...rest] = lines;
+  const header = head.split('\t').map((column) => column.trim());
+  return {
+    header,
+    rows: rest.map((line) => {
+      const cells = line.split('\t');
+      return Object.fromEntries(header.map((column, i) => [column, (cells[i] ?? '').trim()]));
+    }),
+  };
+}
+
+function encodeTsv(table: Table): Buffer {
+  const lines = [table.header, ...table.rows.map((row) => table.header.map((c) => row[c] ?? ''))];
+  return Buffer.from(`${lines.map((cells) => cells.join('\t')).join('\n')}\n`, 'utf8');
+}
+
+const COVERS = tsvTable(tableBytes('CVR_CAMPAIGN_DISCLOSURE_CD.TSV'));
+const RECEIPTS = tsvTable(tableBytes('RCPT_CD.TSV'));
+const SUMMARIES = tsvTable(tableBytes('SMRY_CD.TSV'));
+
+/** The period the capture cut to: the last complete two-year period before its own. */
+function capturePeriod(): { from: string; to: string; cycle: number } {
+  const { fetchedAt } = JSON.parse(readFileSync(fixtureFile('RCPT_CD.TSV.meta.json'), 'utf8')) as {
+    fetchedAt: string;
+  };
+  const year = Number.parseInt(fetchedAt.slice(0, 4), 10);
+  const end = (year % 2 === 0 ? year : year + 1) - 2;
+  return { from: `${String(end - 1)}-01-01`, to: `${String(end)}-12-31`, cycle: end };
+}
+
+const PERIOD = capturePeriod();
+
+function amendOf(row: Row): number {
+  return Number.parseInt(row['AMEND_ID'] ?? '', 10);
+}
+
+/** Each filing's latest amendment over the three tables. */
+function latestAmends(
+  tables: readonly Table[] = [COVERS, RECEIPTS, SUMMARIES],
+): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const table of tables) {
+    for (const row of table.rows) {
+      const id = row['FILING_ID'] ?? '';
+      out.set(id, Math.max(out.get(id) ?? -1, amendOf(row)));
+    }
+  }
+  return out;
+}
+
+const LATEST = latestAmends();
+
+/** The cover of a filing's latest amendment. */
+function coverOf(filingId: string): Row | undefined {
+  return COVERS.rows.find(
+    (row) => row['FILING_ID'] === filingId && amendOf(row) === LATEST.get(filingId),
+  );
+}
+
+function filerOfFiling(filingId: string): string {
+  return coverOf(filingId)?.['FILER_ID'] ?? '';
+}
+
+function dateOf(row: Row): string | null {
+  return parseCaDate(row['RCPT_DATE'] ?? '');
+}
+
+function inPeriod(row: Row): boolean {
+  const date = dateOf(row);
+  return date !== null && date >= PERIOD.from && date <= PERIOD.to;
+}
+
+function centsOf(row: Row, column = 'AMOUNT'): number {
+  return parseCents(cleanAmount(row[column] ?? ''));
+}
+
+/** The receipts the adapter keeps: Schedule A, no memo, the filing's latest amendment, in the period. */
+function kept(row: Row): boolean {
+  return (
+    row['FORM_TYPE'] === 'A' &&
+    (row['MEMO_CODE'] ?? '') === '' &&
+    amendOf(row) === LATEST.get(row['FILING_ID'] ?? '') &&
+    inPeriod(row)
+  );
+}
+
+const FIXTURE_FILER_IDS = [
+  ...new Set(RECEIPTS.rows.map((row) => filerOfFiling(row['FILING_ID'] ?? ''))),
+]
+  .filter((id) => id !== '')
+  .sort();
+
+function window(filerIds: readonly string[] = FIXTURE_FILER_IDS): StateWindow {
+  return {
+    rule: 'two_year_dated',
+    cycle: PERIOD.cycle,
+    from: PERIOD.from,
+    to: PERIOD.to,
+    chamber: null,
+    filerIds: [...filerIds].sort(),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// A stored-method zip, read by readZipSequential as it reads the export
+
+function storedZip(entries: readonly { name: string; bytes: Buffer }[]): Buffer {
+  const locals: Buffer[] = [];
+  const centrals: Buffer[] = [];
+  let offset = 0;
+  for (const entry of entries) {
+    const name = Buffer.from(entry.name, 'utf8');
+    const crc = crc32(entry.bytes);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(entry.bytes.length, 18);
+    local.writeUInt32LE(entry.bytes.length, 22);
+    local.writeUInt16LE(name.length, 26);
+    locals.push(local, name, entry.bytes);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(entry.bytes.length, 20);
+    central.writeUInt32LE(entry.bytes.length, 24);
+    central.writeUInt16LE(name.length, 28);
+    central.writeUInt32LE(offset, 42);
+    centrals.push(central, name);
+    offset += 30 + name.length + entry.bytes.length;
+  }
+  const directory = Buffer.concat(centrals);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, directory, end]);
+}
+
+/** The member order of the export as the capture recorded it. */
+function recordedOrder(): string[] {
+  return (
+    JSON.parse(readFileSync(fixtureFile('zip-entries.json'), 'utf8')) as { entries: string[] }
+  ).entries;
+}
+
+/** The test archive: the three tables in the export's order, with one other member before them. */
+function testZip(
+  opts: { covers?: Table; receipts?: Table; summaries?: Table; reversed?: boolean } = {},
+): Buffer {
+  const bytes = new Map<string, Buffer>([
+    [CA_COVER_MEMBER, encodeTsv(opts.covers ?? COVERS)],
+    [CA_RECEIPTS_MEMBER, encodeTsv(opts.receipts ?? RECEIPTS)],
+    [CA_SUMMARY_MEMBER, encodeTsv(opts.summaries ?? SUMMARIES)],
+  ]);
+  const order = recordedOrder().filter((name) => bytes.has(name));
+  if (opts.reversed === true) order.reverse();
+  return storedZip([
+    { name: 'CalAccess/DATA/FIXTURE_CD.TSV', bytes: Buffer.from('FIXTURE_ID\r\n1\r\n', 'utf8') },
+    ...order.map((name) => ({ name, bytes: bytes.get(name) ?? Buffer.alloc(0) })),
+  ]);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The fake fetcher and context
+
+type FakeFetcher = Fetcher & {
+  readonly urls: string[];
+  readonly fetchCalls: number;
+  readonly downloadCalls: number;
+};
+
+function fakeFetcher(answer: Buffer | Exclude<StreamResult, { kind: 'streamed' }>): FakeFetcher {
+  const urls: string[] = [];
+  let fetchCalls = 0;
+  let downloadCalls = 0;
+  return {
+    urls,
+    get fetchCalls() {
+      return fetchCalls;
+    },
+    get downloadCalls() {
+      return downloadCalls;
+    },
+    fetch(): Promise<FetchResult> {
+      fetchCalls += 1;
+      return Promise.reject(new Error('the adapter called fetch()'));
+    },
+    download(): Promise<FetchResult> {
+      downloadCalls += 1;
+      return Promise.reject(new Error('the adapter called download()'));
+    },
+    async stream(req, consume: (body: Readable, meta: StreamMeta) => Promise<'done' | 'abort'>) {
+      urls.push(req.url);
+      if (!Buffer.isBuffer(answer)) {
+        return answer;
+      }
+      const chunks: Buffer[] = [];
+      for (let at = 0; at < answer.length; at += 1024) {
+        chunks.push(answer.subarray(at, at + 1024));
+      }
+      const verdict = await consume(Readable.from(chunks), {
+        status: 200,
+        contentType: 'application/zip',
+        etag: null,
+        lastModified: LAST_MODIFIED,
+        contentRange: null,
+        contentLength: answer.length,
+      });
+      return {
+        kind: 'streamed',
+        finalUrl: req.url,
+        status: 200,
+        bytes: answer.length,
+        aborted: verdict === 'abort',
+      };
+    },
+  };
+}
+
+function context(fetcher: Fetcher): RunContext {
+  const log = createLogger({ service: 'pipeline', level: 'error', sink: () => undefined });
+  return fixtureContext({ bucket: createMemoryBucket(), fetcher, now: NOW, log });
+}
+
+/** A fixture `ca-calaccess-cf` register entry; `files` as given. */
+function sourceEntry(files: SourceEntry['files']): SourceEntry {
+  return SourceEntrySchema.parse({
+    id: CA_DATASET_ID,
+    kind: 'dataset',
+    name: 'Fixture dataset',
+    publisher: 'Fixture publisher',
+    url: CA_CALACCESS_ZIP,
+    terms_url: null,
+    terms_read_on: null,
+    basis: 'Fixture',
+    licence_spdx: null,
+    attribution: null,
+    robots_checked_on: null,
+    ci_status: 'unknown',
+    notes: null,
+    ...(files === undefined ? {} : { files }),
+  });
+}
+
+function recorded(receiptColumns: readonly string[] = RECEIPTS.header): CaAdapterDeps {
+  return {
+    sources: () =>
+      Promise.resolve([
+        sourceEntry([
+          { name: CA_COVER_MEMBER, columns: COVERS.header },
+          { name: CA_RECEIPTS_MEMBER, columns: [...receiptColumns] },
+          { name: CA_SUMMARY_MEMBER, columns: SUMMARIES.header },
+        ]),
+      ]),
+  };
+}
+
+const RECORDED = recorded();
+
+/** No rows: what an adapter without summaries reads. */
+async function* NO_ROWS(): AsyncGenerator<never> {}
+
+async function collect<T>(iterable: AsyncIterable<T>): Promise<T[]> {
+  const out: T[] = [];
+  for await (const item of iterable) out.push(item);
+  return out;
+}
+
+async function run(
+  opts: {
+    zip?: Buffer;
+    filerIds?: readonly string[];
+    deps?: CaAdapterDeps;
+  } = {},
+) {
+  const fetcher = fakeFetcher(opts.zip ?? testZip());
+  const adapter = makeCaCalaccessAdapter(opts.deps ?? RECORDED);
+  const ctx = context(fetcher);
+  const filers = await collect(adapter.filers(ctx));
+  const w = window(opts.filerIds);
+  const rows = await collect(adapter.contributions(ctx, w));
+  const summaries = await collect(adapter.summaries?.(ctx, w) ?? NO_ROWS());
+  return { adapter, fetcher, filers, rows, summaries, report: adapter.report() };
+}
+
+function stringsOf(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.flatMap(stringsOf);
+  if (typeof value === 'object' && value !== null) return Object.values(value).flatMap(stringsOf);
+  return [];
+}
+
+function upperTokens(value: string): string[] {
+  return value
+    .toUpperCase()
+    .split(/[^A-Z0-9]+/u)
+    .filter((token) => token !== '');
+}
+
+const FORM_WORDS = new Set([
+  'INC',
+  'INCORPORATED',
+  'LLC',
+  'LLP',
+  'CORP',
+  'CORPORATION',
+  'CO',
+  'COMPANY',
+  'THE',
+  'OF',
+  'AND',
+  'PAC',
+]);
+
+function spellingFamily(name: string): string {
+  return upperTokens(name)
+    .filter((token) => !FORM_WORDS.has(token))
+    .join(' ');
+}
+
+function person(
+  extra: Partial<StatePerson> & Pick<StatePerson, 'firstName' | 'lastName' | 'chamber'>,
+): StatePerson {
+  return {
+    personKey: 'openstates:fixture-1',
+    role: 'officeholder',
+    name: `${extra.firstName ?? ''} ${extra.lastName ?? ''}`,
+    officeKey: 'ca-fixture-office',
+    district: null,
+    raceKey: null,
+    electionKey: null,
+    electionYear: null,
+    ...extra,
+  };
+}
+
+/** A filer of the fixture whose seat and family name no other fixture filer shares. */
+function soleHolder(filers: readonly StateFiler[]): StateFiler {
+  const familyOf = (filer: StateFiler): string =>
+    filerNameVariants(filer.candidateName, 'last_first')[0]?.last ?? '';
+  const found = filers.find(
+    (filer) =>
+      filer.district !== null &&
+      filers.filter(
+        (other) =>
+          other.officeText === filer.officeText &&
+          other.district === filer.district &&
+          familyOf(other) === familyOf(filer),
+      ).length === 1,
+  );
+  if (found === undefined) {
+    throw new Error('the covers hold no filer with a seat of its own');
+  }
+  return found;
+}
+
+/** A summary table of every fixture filing with a cover in the period: F460 line 1 as given. */
+function summaryTable(
+  lines: readonly { filingId: string; form: string; line: string; cents: number }[],
+): Table {
+  return {
+    header: SUMMARIES.header,
+    rows: lines.map((line) => ({
+      FILING_ID: line.filingId,
+      AMEND_ID: String(LATEST.get(line.filingId) ?? 0),
+      LINE_ITEM: line.line,
+      REC_TYPE: 'SMRY',
+      FORM_TYPE: line.form,
+      AMOUNT_A: (line.cents / 100).toFixed(2),
+      AMOUNT_B: '',
+      AMOUNT_C: '',
+      ELEC_DT: '',
+    })),
+  };
+}
+
+/** The filings of the fixture covers whose period ends in the period, with their kept receipts' cents. */
+function periodFilings(): { filingId: string; filerId: string; cents: number }[] {
+  return [...LATEST.keys()]
+    .map((filingId) => {
+      const cover = coverOf(filingId);
+      const thru = parseCaDate(cover?.['THRU_DATE'] ?? '');
+      const from = parseCaDate(cover?.['FROM_DATE'] ?? '');
+      return { filingId, cover, thru, from };
+    })
+    .filter(
+      (f) =>
+        f.cover !== undefined &&
+        f.thru !== null &&
+        f.from !== null &&
+        f.thru >= PERIOD.from &&
+        f.thru <= PERIOD.to,
+    )
+    .map((f) => ({
+      filingId: f.filingId,
+      filerId: f.cover?.['FILER_ID'] ?? '',
+      cents: RECEIPTS.rows
+        .filter((row) => row['FILING_ID'] === f.filingId && kept(row))
+        .reduce((sum, row) => sum + centsOf(row), 0),
+    }));
+}
+
+// ---------------------------------------------------------------------------------------------
+
+describe('the ca-calaccess parsers', () => {
+  it('addresses, phones and emails are dropped at parse', async () => {
+    const { filers, rows, summaries, report } = await run();
+    expect(rows.length).toBeGreaterThan(0);
+    for (const text of stringsOf([filers, rows, summaries, report])) {
+      expect(looksPersonal(text), text).toBe(false);
+      for (const fixtureValue of ['Testville', '00000', '555-0100', 'fixture@example.test']) {
+        expect(text).not.toContain(fixtureValue);
+      }
+    }
+    expect(stringsOf(rows).some((text) => text === 'Person' || text === 'Fixture')).toBe(false);
+  });
+
+  it("an individual's rows leave the adapter only as one total per filer and class, with no name", async () => {
+    const individuals = RECEIPTS.rows.filter((row) => row['ENTITY_CD'] === 'IND' && kept(row));
+    expect(individuals.length).toBeGreaterThan(0);
+    const { rows } = await run();
+    const byFiler = new Map<string, number>();
+    for (const row of individuals) {
+      const filerId = filerOfFiling(row['FILING_ID'] ?? '');
+      byFiler.set(filerId, (byFiler.get(filerId) ?? 0) + centsOf(row));
+    }
+    const totals = rows.filter((row) => row.contributorClass === 'IND');
+    expect(
+      totals.map((row) => [row.filerId, row.amountCents, row.organisationName, row.industryKey]),
+    ).toEqual(
+      [...byFiler]
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([filerId, cents]) => [filerId, cents, null, null]),
+    );
+  });
+
+  it("every class in the capture's codes file is in the profile, mapped by the filed code only", () => {
+    const codes = JSON.parse(readFileSync(fixtureFile('codes.json'), 'utf8')) as Record<
+      string,
+      Record<string, number>
+    >;
+    // The classes the Assembly and Senate committees' Schedule A rows of the period file.
+    const filed = Object.keys(codes['receiptEntityChamberScheduleA'] ?? {});
+    expect(filed.length).toBeGreaterThan(0);
+    for (const code of filed) {
+      expect(Object.hasOwn(caCalaccessProfile.classes, code), code).toBe(true);
+    }
+    expect(caCalaccessProfile.classes['IND']).toBe('individual');
+    expect(caCalaccessProfile.classes['PTY']).toBe('party_caucus');
+  });
+
+  it("a report's superseded amendment adds no row", async () => {
+    const { rows, report } = await run();
+    const expected = RECEIPTS.rows.filter(kept).reduce((sum, row) => sum + centsOf(row), 0);
+    expect(rows.reduce((sum, row) => sum + row.amountCents, 0)).toBe(expected);
+    const superseded = RECEIPTS.rows.filter(
+      (row) =>
+        amendOf(row) < (LATEST.get(row['FILING_ID'] ?? '') ?? 0) &&
+        inPeriod(row) &&
+        FIXTURE_FILER_IDS.includes(filerOfFiling(row['FILING_ID'] ?? '')),
+    );
+    expect(report.duplicatesRemoved).toBe(superseded.length);
+  });
+
+  it("a filing's earlier amendment adds no row", async () => {
+    const template = RECEIPTS.rows.find(kept);
+    if (template === undefined) throw new Error('no kept receipt');
+    const filingId = template['FILING_ID'] ?? '';
+    const latest = LATEST.get(filingId) ?? 0;
+    const receipts: Table = {
+      header: RECEIPTS.header,
+      rows: [
+        { ...template, AMEND_ID: String(latest + 1), AMOUNT: '250.00' },
+        { ...template, AMEND_ID: String(latest), AMOUNT: '999.00' },
+      ],
+    };
+    const { rows, report } = await run({
+      zip: testZip({ receipts }),
+      filerIds: [filerOfFiling(filingId)],
+    });
+    expect(rows.map((row) => [row.reportId, row.amountCents])).toEqual([[filingId, 25_000]]);
+    expect(report.duplicatesRemoved).toBe(1);
+    expect(report.rowsDropped).toContainEqual({ reason: 'superseded_amendment', count: 1 });
+  });
+
+  it('memo entries, other schedules and rows outside the window add no row', async () => {
+    const template = RECEIPTS.rows.find(kept);
+    if (template === undefined) throw new Error('no kept receipt');
+    const receipts: Table = {
+      header: RECEIPTS.header,
+      rows: [
+        { ...template, AMOUNT: '100.00' },
+        { ...template, AMOUNT: '200.00', MEMO_CODE: 'X' },
+        { ...template, AMOUNT: '400.00', FORM_TYPE: 'C' },
+        { ...template, AMOUNT: '800.00', RCPT_DATE: `1/1/${String(PERIOD.cycle - 3)} 12:00:00 AM` },
+      ],
+    };
+    const { rows, report } = await run({
+      zip: testZip({ receipts }),
+      filerIds: [filerOfFiling(template['FILING_ID'] ?? '')],
+    });
+    expect(rows.reduce((sum, row) => sum + row.amountCents, 0)).toBe(10_000);
+    expect(report.rowsDropped).toEqual(
+      expect.arrayContaining([
+        { reason: 'memo', count: 1 },
+        { reason: 'schedule_other', count: 1 },
+      ]),
+    );
+  });
+
+  it('a row that files no class counts in one total with no name and no category', async () => {
+    const template = RECEIPTS.rows.find((row) => row['ENTITY_CD'] === 'IND' && kept(row));
+    if (template === undefined) throw new Error("no individual's receipt");
+    const receipts: Table = {
+      header: RECEIPTS.header,
+      rows: [
+        { ...template, ENTITY_CD: '', CTRIB_NAML: 'Fixture Organisation', AMOUNT: '100.00' },
+        { ...template, ENTITY_CD: '', AMOUNT: '50.00' },
+      ],
+    };
+    const classifier = recordingClassifier();
+    const { rows } = await run({
+      zip: testZip({ receipts }),
+      filerIds: [filerOfFiling(template['FILING_ID'] ?? '')],
+      deps: { ...RECORDED, classifier },
+    });
+    expect(
+      rows.map((row) => [
+        row.contributorClass,
+        row.amountCents,
+        row.organisationName,
+        row.industryKey,
+      ]),
+    ).toEqual([['', 15_000, null, null]]);
+    expect(classifier.texts).toEqual([]);
+    const classified = classify(rows, caCalaccessProfile);
+    expect(classified.contractBreaches).toBe(0);
+    expect(classified.rows.map((row) => row.category)).toEqual(['unclassified']);
+  });
+
+  it('a class the profile does not hold is yielded with no name and reported by classify', async () => {
+    const template = RECEIPTS.rows.find(
+      (row) => kept(row) && caCalaccessProfile.classes[row['ENTITY_CD'] ?? ''] === 'organisation',
+    );
+    if (template === undefined) throw new Error("no organisation's receipt");
+    const { rows } = await run({
+      zip: testZip({
+        receipts: { header: RECEIPTS.header, rows: [{ ...template, ENTITY_CD: 'ZZZ' }] },
+      }),
+      filerIds: [filerOfFiling(template['FILING_ID'] ?? '')],
+    });
+    expect(rows.map((row) => [row.contributorClass, row.organisationName])).toEqual([
+      ['ZZZ', null],
+    ]);
+    expect(classify(rows, caCalaccessProfile).unknownClasses).toEqual(['ZZZ']);
+  });
+
+  it("an organisation's row keeps its name as filed from the last-name column", async () => {
+    const org = RECEIPTS.rows.find(
+      (row) => kept(row) && caCalaccessProfile.classes[row['ENTITY_CD'] ?? ''] === 'organisation',
+    );
+    if (org === undefined) throw new Error("no organisation's receipt");
+    const { rows } = await run();
+    expect(rows).toContainEqual({
+      filerId: filerOfFiling(org['FILING_ID'] ?? ''),
+      reportId: org['FILING_ID'],
+      date: dateOf(org),
+      amountCents: centsOf(org),
+      contributorClass: org['ENTITY_CD'],
+      organisationName: org['CTRIB_NAML'],
+      industryKey: null,
+      contributorsCapped: null,
+    });
+  });
+});
+
+describe('the ca-calaccess covers', () => {
+  it('an Assembly office code maps to the house and a Senate code to the senate', () => {
+    expect(caCalaccessProfile.chamberOf('ASM')).toBe('house');
+    expect(caCalaccessProfile.chamberOf(' sen ')).toBe('senate');
+    expect(caCalaccessProfile.chamberOf('GOV')).toBeNull();
+    expect(caCalaccessProfile.chamberOf(null)).toBeNull();
+  });
+
+  it("a filer is named by the cover's candidate, never by the committee's name, and its seat is its newest filing's", async () => {
+    const { filers } = await run();
+    expect(filers.length).toBeGreaterThan(0);
+    for (const filer of filers) {
+      const covers = COVERS.rows.filter((row) => row['FILER_ID'] === filer.filerId);
+      expect(covers.length).toBeGreaterThan(0);
+      const last = covers[0]?.['CAND_NAML'] ?? '';
+      expect(filer.candidateName.startsWith(last)).toBe(true);
+      expect(covers.some((row) => row['FILER_NAML'] === filer.candidateName)).toBe(false);
+      expect(['ASM', 'SEN']).toContain(filer.officeText);
+      expect(filer.electionYear).toBeNull();
+    }
+  });
+
+  it('a cover for another office or of another committee kind lists no filer', async () => {
+    const template = COVERS.rows.find(
+      (row) => row['OFFICE_CD'] === 'ASM' || row['OFFICE_CD'] === 'SEN',
+    );
+    if (template === undefined) throw new Error('no chamber cover');
+    const covers: Table = {
+      header: COVERS.header,
+      rows: [
+        { ...template, FILING_ID: '900000001', FILER_ID: '900000001', OFFICE_CD: 'GOV' },
+        { ...template, FILING_ID: '900000002', FILER_ID: '900000002', ENTITY_CD: 'RCP' },
+        { ...template, FILING_ID: '900000003', FILER_ID: '900000003', FORM_TYPE: 'F450' },
+        { ...template, FILING_ID: '900000004', FILER_ID: '900000004' },
+      ],
+    };
+    const { filers } = await run({ zip: testZip({ covers }) });
+    expect(filers.map((filer) => filer.filerId)).toEqual(['900000004']);
+  });
+});
+
+describe('the ca-calaccess summaries and the totals check', () => {
+  it('summaries yield the contributions line, not loans', async () => {
+    const filing = periodFilings()[0];
+    if (filing === undefined) throw new Error('no fixture filing in the period');
+    const summaries = summaryTable([
+      { filingId: filing.filingId, form: 'F460', line: '1', cents: 123_400 },
+      { filingId: filing.filingId, form: 'F460', line: '2', cents: 500_000 },
+      { filingId: filing.filingId, form: 'A', line: '2', cents: 4_500 },
+      { filingId: filing.filingId, form: 'F460', line: '5', cents: 623_400 },
+    ]);
+    const { summaries: out } = await run({
+      zip: testZip({ summaries }),
+      filerIds: [filing.filerId],
+    });
+    const cover = coverOf(filing.filingId);
+    expect(out).toEqual([
+      {
+        filerId: filing.filerId,
+        reportId: filing.filingId,
+        periodFrom: parseCaDate(cover?.['FROM_DATE'] ?? ''),
+        periodTo: parseCaDate(cover?.['THRU_DATE'] ?? ''),
+        contributionsCents: 123_400,
+        unitemisedCents: 4_500,
+      },
+    ]);
+  });
+
+  it("a summary of a filing's earlier amendment is not read", async () => {
+    const filing = periodFilings()[0];
+    if (filing === undefined) throw new Error('no fixture filing in the period');
+    const latest = LATEST.get(filing.filingId) ?? 0;
+    const table = summaryTable([
+      { filingId: filing.filingId, form: 'F460', line: '1', cents: 100_000 },
+    ]);
+    const old = { ...(table.rows[0] ?? {}), AMEND_ID: String(latest - 1), AMOUNT_A: '7.00' };
+    const { summaries: out } = await run({
+      zip: testZip({ summaries: { header: table.header, rows: [old, ...table.rows] } }),
+      filerIds: [filing.filerId],
+    });
+    expect(out.map((row) => row.contributionsCents)).toEqual([100_000]);
+  });
+
+  it('a run with summaries stores agrees for matching fixture totals and conflict for a fixture whose summary is 1% higher', async () => {
+    const filings = periodFilings().filter((f) => f.cents > 0);
+    const filerId = filings[0]?.filerId;
+    if (filerId === undefined) throw new Error('no fixture filing with receipts in the period');
+    const own = filings.filter((f) => f.filerId === filerId);
+    const check = async (bump: number) => {
+      const summaries = summaryTable(
+        own.map((f, i) => ({
+          filingId: f.filingId,
+          form: 'F460',
+          line: '1',
+          cents: f.cents + (i === 0 ? bump : 0),
+        })),
+      );
+      const { rows, summaries: out } = await run({
+        zip: testZip({ summaries }),
+        filerIds: [filerId],
+      });
+      const w = window([filerId]);
+      const classified = classify(rows, caCalaccessProfile).rows;
+      const totals = personTotals([filerId], w, classified);
+      const second = secondSourceSum([filerId], w, latestSummaries(out));
+      const url = testScope.state_site_url;
+      return totalsCheckFields(
+        totals.totalCents,
+        second === null ? null : { cents: second.cents, url },
+      );
+    };
+    const total = own.reduce((sum, f) => sum + f.cents, 0);
+    expect(await check(0)).toEqual({
+      second_source_cents: total,
+      second_source_url: testScope.state_site_url,
+      totals_agreement: 'agrees',
+    });
+    const onePercent = Math.ceil(total / 100);
+    expect(await check(onePercent)).toEqual({
+      second_source_cents: total + onePercent,
+      second_source_url: testScope.state_site_url,
+      totals_agreement: 'conflict',
+    });
+  });
+
+  it('the summaries a contributions pass read are served without another request', async () => {
+    const { fetcher, report } = await run();
+    expect(fetcher.urls).toEqual([CA_CALACCESS_ZIP, CA_CALACCESS_ZIP]);
+    expect(report.requests).toBe(2);
+  });
+});
+
+describe('the ca-calaccess header checks and the source', () => {
+  it('a selected column missing from the header fails with CaFieldsChanged', async () => {
+    const drop = (table: Table, column: string): Table => ({
+      header: table.header.filter((c) => c !== column),
+      rows: table.rows,
+    });
+    await expect(
+      run({ zip: testZip({ covers: drop(COVERS, 'OFFICE_CD') }) }),
+    ).rejects.toMatchObject({
+      name: 'CaFieldsChanged',
+      datasetId: CA_DATASET_ID,
+      column: 'OFFICE_CD',
+    });
+    await expect(run({ zip: testZip({ receipts: drop(RECEIPTS, 'AMOUNT') }) })).rejects.toThrow(
+      CaFieldsChanged,
+    );
+    await expect(
+      run({ zip: testZip({ summaries: drop(SUMMARIES, 'AMOUNT_A') }) }),
+    ).rejects.toMatchObject({ column: 'AMOUNT_A' });
+  });
+
+  it("a column read that the register's recorded header lacks fails before any request", async () => {
+    const fetcher = fakeFetcher(testZip());
+    const adapter = makeCaCalaccessAdapter(
+      recorded(RECEIPTS.header.filter((column) => column !== 'RCPT_DATE')),
+    );
+    const ctx = context(fetcher);
+    await collect(adapter.filers(ctx));
+    await expect(collect(adapter.contributions(ctx, window()))).rejects.toMatchObject({
+      column: 'RCPT_DATE',
+    });
+    expect(fetcher.urls).toHaveLength(1);
+  });
+
+  it('the members are read in whatever order the zip holds them', async () => {
+    const forward = await run();
+    const reversed = await run({ zip: testZip({ reversed: true }) });
+    expect(reversed.rows).toEqual(forward.rows);
+    expect(reversed.summaries).toEqual(forward.summaries);
+    expect(reversed.filers).toEqual(forward.filers);
+  });
+
+  it('a window whose rule is not two_year_dated is refused', async () => {
+    const adapter = makeCaCalaccessAdapter(RECORDED);
+    const ctx = context(fakeFetcher(testZip()));
+    await expect(
+      collect(adapter.contributions(ctx, { ...window(), rule: 'latest_campaign' })),
+    ).rejects.toThrow(CaCalaccessError);
+  });
+
+  it('a challenge or a robots refusal throws CaSourceRefused and yields no row', async () => {
+    for (const answer of [
+      { kind: 'challenge', status: 403 } as const,
+      { kind: 'disallowed', reason: 'blocked_host' } as const,
+    ]) {
+      const adapter = makeCaCalaccessAdapter(RECORDED);
+      const ctx = context(fakeFetcher(answer));
+      await expect(collect(adapter.filers(ctx))).rejects.toThrow(CaSourceRefused);
+    }
+  });
+
+  it('the adapter writes nothing to the bucket and never calls fetch()', async () => {
+    const fetcher = fakeFetcher(testZip());
+    const bucket = createMemoryBucket();
+    const adapter = makeCaCalaccessAdapter(RECORDED);
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    await collect(adapter.filers(ctx));
+    await collect(adapter.contributions(ctx, window()));
+    await collect(adapter.summaries?.(ctx, window()) ?? NO_ROWS());
+    expect(bucket.keys()).toEqual([]);
+    expect(fetcher.fetchCalls).toBe(0);
+    expect(fetcher.downloadCalls).toBe(0);
+    expect(adapter.report().datasets).toEqual({
+      [CA_DATASET_ID]: {
+        edition: '2026-12-20',
+        downloaded_on: TODAY,
+        source_url: CA_CALACCESS_ZIP,
+      },
+    });
+  });
+});
+
+describe('the ca-calaccess join and links', () => {
+  it("the report link is on a host of the scope's official_hosts", async () => {
+    const { rows } = await run();
+    const classified = classify(rows, caCalaccessProfile);
+    expect(classified.unknownClasses).toEqual([]);
+    const named = classified.rows.find((row) => row.organisationName !== null);
+    if (named === undefined) throw new Error('no named row');
+    const donors = donorIndex({
+      state: 'CA',
+      reviewedOn: '2026-12-01',
+      sha256: 'a'.repeat(64),
+      donors: [
+        {
+          key: 'state:CA:fixture-donor-1',
+          name: 'Fixture Donor 1',
+          spellings: [named.organisationName ?? ''],
+          decidedOn: '2026-12-01',
+        },
+      ],
+    });
+    const links: UsedLink[] = [
+      {
+        personKey: 'openstates:fixture-1',
+        filerId: named.filerId,
+        cycle: PERIOD.cycle,
+        method: 'state_rule',
+        reviewedOn: '2026-12-01',
+        committeeName: 'Fixture Campaign',
+      },
+    ];
+    expect(caCalaccessProfile.reportUrl(named.reportId, named.filerId)).toBeNull();
+    const built = buildStateReceipts({
+      state: 'CA',
+      scopeEntry: testScope,
+      profile: caCalaccessProfile,
+      links,
+      windows: [window([named.filerId])],
+      rows: classified.rows,
+      spending: [],
+      donors,
+      today: TODAY,
+      now: NOW.toISOString(),
+    });
+    expect(built.receipts.length).toBeGreaterThan(0);
+    for (const receipt of built.receipts) {
+      expect(receipt.source_url).toBe(testScope.state_site_url);
+      expect(hostAllowed(receipt.source_url, testScope.official_hosts)).toBe(true);
+    }
+  });
+
+  it('an unreviewed spelling is never named', async () => {
+    const { rows } = await run();
+    const classified = classify(rows, caCalaccessProfile).rows;
+    const named = classified.filter((row) => row.organisationName !== null);
+    const families = new Map<string, Set<string>>();
+    for (const row of named) {
+      const family = spellingFamily(row.organisationName ?? '');
+      families.set(
+        family,
+        (families.get(family) ?? new Set()).add(spellingKey(row.organisationName ?? '')),
+      );
+    }
+    const pair = [...families.values()].find((spellings) => spellings.size >= 2);
+    if (pair === undefined)
+      throw new Error('the receipts hold no organisation under two spellings');
+    const [reviewed, omitted] = [...pair].sort();
+    const donors = donorIndex({
+      state: 'CA',
+      reviewedOn: '2026-12-01',
+      sha256: 'a'.repeat(64),
+      donors: [
+        {
+          key: 'state:CA:fixture-donor-1',
+          name: 'Fixture Donor 1',
+          spellings: [reviewed ?? ''],
+          decidedOn: '2026-12-01',
+        },
+      ],
+    });
+    const filerIds = [...new Set(classified.map((row) => row.filerId))].sort();
+    const links: UsedLink[] = filerIds.map((filerId, i) => ({
+      personKey: `openstates:fixture-${String(i + 1)}`,
+      filerId,
+      cycle: PERIOD.cycle,
+      method: 'state_rule',
+      reviewedOn: '2026-12-01',
+      committeeName: 'Fixture Campaign',
+    }));
+    const built = buildStateReceipts({
+      state: 'CA',
+      scopeEntry: testScope,
+      profile: caCalaccessProfile,
+      links,
+      windows: [window(filerIds)],
+      rows: classified,
+      spending: [],
+      donors,
+      today: TODAY,
+      now: NOW.toISOString(),
+    });
+    const entities = new Set(donors.values());
+    expect(built.receipts.some((receipt) => receipt.channel === 'state_direct')).toBe(true);
+    expect(built.receipts.every((receipt) => entities.has(receipt.entity_key))).toBe(true);
+    expect(JSON.stringify(built.receipts).toUpperCase()).not.toContain(omitted);
+  });
+
+  it('a filer whose family name matches and whose given name does not is queued, not linked', async () => {
+    const { filers } = await run();
+    const filer = soleHolder(filers);
+    const family = filerNameVariants(filer.candidateName, 'last_first')[0]?.last ?? null;
+    const chamber = caCalaccessProfile.chamberOf(filer.officeText);
+    if (chamber === null) throw new Error('not a chamber');
+    const someone = person({
+      firstName: 'Fixture',
+      lastName: family,
+      chamber,
+      district: Number(filer.district),
+    });
+    const { proposals, noFiler } = proposeLinks({
+      persons: [someone],
+      filers,
+      profile: caCalaccessProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    expect(noFiler).toEqual([]);
+    expect(proposals).toEqual(
+      CYCLES_SINCE_2018.map((cycle) =>
+        expect.objectContaining({
+          personKey: someone.personKey,
+          filerId: filer.filerId,
+          cycle,
+          tier: 'chamber_district_family',
+          outcome: 'given_name_disagrees',
+        }),
+      ),
+    );
+    const used = usedLinks({
+      state: caCalaccessEntry.state,
+      rule: 'two_year_dated',
+      proposals,
+      noFiler,
+      entries: [],
+      filers: new Map(filers.map((f) => [f.filerId, f])),
+    });
+    expect(used.links).toEqual([]);
+    expect(used.queue.length).toBe(CYCLES_SINCE_2018.length);
+  });
+});
+
+describe('the ca-calaccess entry and the saved files', () => {
+  it('the entry names the adapter, its state and its profile, with no report link', () => {
+    expect(caCalaccessEntry.id).toBe('ca-calaccess');
+    expect(caCalaccessEntry.state).toBe('CA');
+    expect(caCalaccessEntry.profile).toBe(caCalaccessProfile);
+    expect(caCalaccessProfile.duplicateRule).toBe('superseded_original');
+    expect(caCalaccessProfile.termYears).toBeNull();
+    expect(caCalaccessProfile.datasets).toEqual([CA_DATASET_ID]);
+    expect('summaries' in caCalaccessEntry.create(unclassifiedStateClassifier())).toBe(true);
+  });
+
+  it('every saved file has a sidecar of the six allowed keys, the tables a cut and redacted original', async () => {
+    const names = readdirSync(FIXTURE_DIR).sort();
+    const files = names.filter((name) => !name.endsWith('.meta.json'));
+    expect(files.filter((name) => name.startsWith('zz-'))).toEqual([]);
+    const allowed = new Set([
+      'url',
+      'fetchedAt',
+      'sha256',
+      'contentType',
+      'originalSha256',
+      'transformations',
+    ]);
+    for (const name of files) {
+      const raw = JSON.parse(readFileSync(fixtureFile(`${name}.meta.json`), 'utf8')) as Record<
+        string,
+        unknown
+      >;
+      expect(Object.keys(raw).filter((key) => !allowed.has(key))).toEqual([]);
+      expect(SidecarSchema.safeParse(raw).success).toBe(true);
+      const { meta } = await readSavedSample(fixtureFile(name));
+      expect(meta.url).toBe(CA_CALACCESS_ZIP);
+      if (name === 'CVR_CAMPAIGN_DISCLOSURE_CD.TSV' || name === 'RCPT_CD.TSV') {
+        expect(meta.originalSha256).toMatch(/^[0-9a-f]{64}$/);
+        expect(meta.transformations?.some((entry) => entry.startsWith('cut to '))).toBe(true);
+        expect(meta.transformations?.some((entry) => entry.startsWith('redacted: '))).toBe(true);
+      }
+    }
+  });
+});
+
+describe('the ca-calaccess contributor classifier', () => {
+  const template = RECEIPTS.rows.find((row) => row['ENTITY_CD'] === 'IND' && kept(row));
+  if (template === undefined) throw new Error("the receipts hold no individual's row");
+  const filerId = filerOfFiling(template['FILING_ID'] ?? '');
+
+  function individual(n: number, employer: string): Row {
+    return {
+      ...template,
+      CTRIB_NAMF: 'Fixture',
+      CTRIB_NAML: `Person ${String(n)}`,
+      CTRIB_ZIP4: '00000',
+      CTRIB_EMP: employer,
+      CTRIB_OCC: 'FIXTURE OCCUPATION MARKER 1',
+      AMOUNT: '100.00',
+    };
+  }
+
+  it('employer and occupation reach the classifier and not the row', async () => {
+    const receipts: Table = {
+      header: RECEIPTS.header,
+      rows: [1, 2, 3, 4, 5, 6, 7].map((n) =>
+        individual(n, n <= 6 ? 'FIXTURE EMPLOYER MARKER 1' : 'FIXTURE EMPLOYER 2'),
+      ),
+    };
+    const classifier = recordingClassifier({ 'FIXTURE EMPLOYER MARKER 1': 'naics-54' });
+    const { rows, report } = await run({
+      zip: testZip({ receipts }),
+      filerIds: [filerId],
+      deps: { ...RECORDED, classifier },
+    });
+    expect(classifier.texts).toContainEqual({
+      kind: 'individual',
+      employer: 'FIXTURE EMPLOYER MARKER 1',
+      occupation: 'FIXTURE OCCUPATION MARKER 1',
+    });
+    const text = JSON.stringify(rows);
+    for (const marker of ['MARKER', 'FIXTURE EMPLOYER', 'Person 1']) {
+      expect(text).not.toContain(marker);
+    }
+    expect(rows.map((row) => [row.industryKey, row.amountCents, row.contributorsCapped])).toEqual([
+      [null, 10_000, 1],
+      ['naics-54', 60_000, 5],
+    ]);
+    expect(report.categoryCents).toEqual({ rule: 60_000, model: 0, none: 10_000 });
+  });
+
+  it('without the employer and occupation in the recorded header neither is read', async () => {
+    const classifier = recordingClassifier({ 'FIXTURE EMPLOYER MARKER 1': 'naics-54' });
+    const { rows } = await run({
+      zip: testZip({
+        receipts: { header: RECEIPTS.header, rows: [individual(1, 'FIXTURE EMPLOYER MARKER 1')] },
+      }),
+      filerIds: [filerId],
+      deps: {
+        ...recorded(RECEIPTS.header.filter((c) => c !== 'CTRIB_EMP' && c !== 'CTRIB_OCC')),
+        classifier,
+      },
+    });
+    expect(classifier.texts).toEqual([{ kind: 'individual', employer: null, occupation: null }]);
+    expect(rows.map((row) => row.industryKey)).toEqual([null]);
+  });
+});
