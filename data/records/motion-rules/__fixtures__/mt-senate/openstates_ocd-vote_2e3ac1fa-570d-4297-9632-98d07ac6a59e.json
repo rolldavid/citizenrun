@@ -1,0 +1,124 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:21:00.967559+00",
+      "2024-09-28 00:21:00.967593+00",
+      "{}",
+      "ocd-vote/2e3ac1fa-570d-4297-9632-98d07ac6a59e",
+      "",
+      "(S) Resolution Adopted",
+      "{}",
+      "2023-02-01T20:35:00+00:00",
+      "pass",
+      "ocd-bill/bf5adcc4-6c08-4867-b82a-d907b923433e",
+      "8f8e27b4-f32e-41da-9419-0f64e575b423",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "41ce0b49-1c56-415f-b111-6d524a0cad68",
+        "yes",
+        "45",
+        "ocd-vote/2e3ac1fa-570d-4297-9632-98d07ac6a59e"
+      ],
+      [
+        "d48a41eb-b74e-4381-b3be-f17814db64e4",
+        "no",
+        "5",
+        "ocd-vote/2e3ac1fa-570d-4297-9632-98d07ac6a59e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-20 23:33:01.514211+00",
+      "2024-09-27 23:51:59.531968+00",
+      "{\"bill_draft_number\": \"LC4505\"}",
+      "ocd-bill/bf5adcc4-6c08-4867-b82a-d907b923433e",
+      "SR 28",
+      "Confirm governor's appointee for director of department of agriculture",
+      "{resolution}",
+      "{\"Agriculture  (see also: Livestock; Taxation--Agriculture/Livestock)\",Legislature,\"Public Officers and Employees\"}",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2023-01-13T15:17:04+00:00",
+      "2023-02-10T19:10:00+00:00",
+      "(S) Filed with Secretary of State",
+      "2023-02-10T16:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0a317937-dc0f-4b3d-ba38-3863d5a1e1fe",
+        "SR0028_1.pdf",
+        "",
+        "ocd-bill/bf5adcc4-6c08-4867-b82a-d907b923433e",
+        "{}",
+        ""
+      ],
+      [
+        "be406d1a-c46b-4700-8929-9b9ccad95792",
+        "SR0028_X.pdf",
+        "",
+        "ocd-bill/bf5adcc4-6c08-4867-b82a-d907b923433e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-06 12:34:01.845106+00",
+      "2026-01-07 12:27:07.615022+00",
+      "{}",
+      "ocd-vote/03666493-b6c6-4ed8-9db7-46757674c984",
+      "2025-HB 304-1822",
+      "Take HB 304 from JUH - Karlen",
+      "{}",
+      "2025-03-06T03:09:59+00:00",
+      "pass",
+      "ocd-bill/66e6b7fc-a6b3-4a7e-a66b-5ceb9f66a339",
+      null,
+      "6279417f-7cb7-4410-87a2-12ce4e19b2ca",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b8043ee4-6069-49e8-bcaa-8d1ab275624d",
+        "yes",
+        "50",
+        "ocd-vote/03666493-b6c6-4ed8-9db7-46757674c984"
+      ],
+      [
+        "14c6af66-b85f-4ece-8ff1-f6c171c8c62b",
+        "no",
+        "48",
+        "ocd-vote/03666493-b6c6-4ed8-9db7-46757674c984"
+      ],
+      [
+        "c1ef2a8e-6bbd-44e0-b498-5590f901ab6d",
+        "absent",
+        "1",
+        "ocd-vote/03666493-b6c6-4ed8-9db7-46757674c984"
+      ],
+      [
+        "2ebc3252-30e7-46a1-b8a8-df43a1758530",
+        "excused",
+        "1",
+        "ocd-vote/03666493-b6c6-4ed8-9db7-46757674c984"
+      ],
+      [
+        "a1a41b71-bd52-447a-8fbc-f1cbe955424b",
+        "abstain",
+        "0",
+        "ocd-vote/03666493-b6c6-4ed8-9db7-46757674c984"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-24 16:17:18.911123+00",
+      "2026-08-10 12:21:32.540109+00",
+      "{\"by_request_of\": \"Jonathan Karlen\", \"bill_draft_number\": \"LC1958\"}",
+      "ocd-bill/66e6b7fc-a6b3-4a7e-a66b-5ceb9f66a339",
+      "HB 304",
+      "Revise security deposit laws to provide tenants more information and time",
+      "{bill}",
+      "{\"Landlord and Tenant\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "6279417f-7cb7-4410-87a2-12ce4e19b2ca",
+      "2024-11-23T18:37:50+00:00",
+      "2025-05-20T17:00:00+00:00",
+      "(H) Died in Process",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3fddd79b-a0e1-4110-9754-da72d8522cb9",
+        "HB0304_1(1).pdf",
+        "",
+        "ocd-bill/66e6b7fc-a6b3-4a7e-a66b-5ceb9f66a339",
+        "{}",
+        ""
+      ],
+      [
+        "8205e05a-ef50-4927-8266-8ee173b5f4a4",
+        "HB0304_1(2).pdf",
+        "",
+        "ocd-bill/66e6b7fc-a6b3-4a7e-a66b-5ceb9f66a339",
+        "{}",
+        ""
+      ],
+      [
+        "939e822a-5223-4957-ad04-09267d3e1fbf",
+        "HB0304_1(3).pdf",
+        "",
+        "ocd-bill/66e6b7fc-a6b3-4a7e-a66b-5ceb9f66a339",
+        "{}",
+        ""
+      ],
+      [
+        "2f5d0020-5ee1-4557-bdef-a701b47c8588",
+        "HB0304_1(4).pdf",
+        "",
+        "ocd-bill/66e6b7fc-a6b3-4a7e-a66b-5ceb9f66a339",
+        "{}",
+        ""
+      ],
+      [
+        "c13fbc07-4d46-4a16-b1fb-1ebce9c51e98",
+        "HB0304_1(5).pdf",
+        "",
+        "ocd-bill/66e6b7fc-a6b3-4a7e-a66b-5ceb9f66a339",
+        "{}",
+        ""
+      ],
+      [
+        "a4856a00-4e41-4545-b131-473428b7f5ca",
+        "HB0304_1.pdf",
+        "",
+        "ocd-bill/66e6b7fc-a6b3-4a7e-a66b-5ceb9f66a339",
+        "{}",
+        ""
+      ],
+      [
+        "3e76807c-8eac-42ab-a418-58ad739613f2",
+        "HB0304.001.001_Amendments-in-Context_final-full(1).pdf",
+        "",
+        "ocd-bill/66e6b7fc-a6b3-4a7e-a66b-5ceb9f66a339",
+        "{}",
+        ""
+      ],
+      [
+        "0b6e2da6-aad0-4fa6-83fc-09c359775fe0",
+        "HB0304.001.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/66e6b7fc-a6b3-4a7e-a66b-5ceb9f66a339",
+        "{}",
+        ""
+      ],
+      [
+        "43b09304-d930-4df5-881d-89f2f14d63d3",
+        "LC1958.pdf",
+        "",
+        "ocd-bill/66e6b7fc-a6b3-4a7e-a66b-5ceb9f66a339",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

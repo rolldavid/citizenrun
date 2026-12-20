@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:14:03.375565+00",
+      "2024-09-28 00:14:03.375586+00",
+      "{}",
+      "ocd-vote/bf8486b2-87d7-4255-8ea3-581bc91caa27",
+      "",
+      "(S) 2nd Reading Pass Motion Failed",
+      "{}",
+      "2023-01-19T20:56:00+00:00",
+      "fail",
+      "ocd-bill/8ae139cb-d4aa-4859-978c-5fb04c1e4b86",
+      "273f84fb-36ff-4a46-bc0d-261f456e5fb5",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c91bf887-6742-44ed-b760-e39bc4c65821",
+        "yes",
+        "19",
+        "ocd-vote/bf8486b2-87d7-4255-8ea3-581bc91caa27"
+      ],
+      [
+        "f794aec7-5e6c-41b4-bab9-52007debd1e0",
+        "no",
+        "31",
+        "ocd-vote/bf8486b2-87d7-4255-8ea3-581bc91caa27"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 18:29:11.130224+00",
+      "2024-09-27 23:35:38.921043+00",
+      "{\"bill_draft_number\": \"LC0525\"}",
+      "ocd-bill/8ae139cb-d4aa-4859-978c-5fb04c1e4b86",
+      "SB 114",
+      "Eliminate anonymous reporting in child protective services cases",
+      "{bill}",
+      "{\"Minors  (see also: Family Law)\",\"Social Services\"}",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-10-03T15:02:56+00:00",
+      "2023-05-03T03:30:00+00:00",
+      "(S) Died in Process",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3b25f4bc-254d-49f7-adf1-799ab2761f98",
+        "SB0114_1.pdf",
+        "",
+        "ocd-bill/8ae139cb-d4aa-4859-978c-5fb04c1e4b86",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-27 23:53:11.17057+00",
+      "2024-09-27 23:53:11.170598+00",
+      "{}",
+      "ocd-vote/43dd978f-0912-4a57-8332-c556e643c36c",
+      "",
+      "(S) Tabled in Committee",
+      "{}",
+      "2023-03-27T21:00:00+00:00",
+      "pass",
+      "ocd-bill/f397bdf0-e25c-42a9-9ae1-841908b6908d",
+      "a4e02d3d-b4bf-4f9f-9065-4357479007e4",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "69f46381-e072-4f45-a303-45c887771611",
+        "yes",
+        "6",
+        "ocd-vote/43dd978f-0912-4a57-8332-c556e643c36c"
+      ],
+      [
+        "8fab2be7-d09b-48e7-a34e-e616c3f32e35",
+        "no",
+        "4",
+        "ocd-vote/43dd978f-0912-4a57-8332-c556e643c36c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-14 07:13:38.023594+00",
+      "2024-09-27 23:45:44.691684+00",
+      "{\"by_request_of\": \"Department of Revenue\", \"bill_draft_number\": \"LC0462\"}",
+      "ocd-bill/f397bdf0-e25c-42a9-9ae1-841908b6908d",
+      "HB 108",
+      "Revise requirements for establishing alternative hours for local DOR offices",
+      "{bill}",
+      "{\"Counties  (see also: Local Government)\",\"State Government\",\"Taxation (Generally)\",Taxation--Property}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-09-19T15:14:16+00:00",
+      "2023-05-08T17:15:10+00:00",
+      "(S) Died in Standing Committee",
+      "2023-01-20T21:57:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ab41cc5f-3169-4b69-9168-761ce3ea4444",
+        "HB0108_1.pdf",
+        "",
+        "ocd-bill/f397bdf0-e25c-42a9-9ae1-841908b6908d",
+        "{}",
+        ""
+      ],
+      [
+        "fb6cc826-00e4-45e8-9b78-c0121d215fa8",
+        "HB0108_2.pdf",
+        "",
+        "ocd-bill/f397bdf0-e25c-42a9-9ae1-841908b6908d",
+        "{}",
+        ""
+      ],
+      [
+        "9706eef4-6ef7-4332-9238-5008b06e94ca",
+        "HB0108.001.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/f397bdf0-e25c-42a9-9ae1-841908b6908d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-27 23:58:43.207936+00",
+      "2024-09-27 23:58:43.20796+00",
+      "{}",
+      "ocd-vote/17f32f41-fd87-4ed1-bfda-1297c1b37934",
+      "",
+      "(S) 2nd Reading Motion to Amend Failed",
+      "{}",
+      "2023-02-03T20:55:02+00:00",
+      "fail",
+      "ocd-bill/931bca51-dcae-4663-9654-24a3dd771983",
+      "d3f8badf-85e2-4eab-b06d-46f810370a55",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "930b61ca-35c1-43af-a24e-003ef4fe79b1",
+        "yes",
+        "8",
+        "ocd-vote/17f32f41-fd87-4ed1-bfda-1297c1b37934"
+      ],
+      [
+        "ed16acf5-6551-4818-9bb2-437740097c3f",
+        "no",
+        "42",
+        "ocd-vote/17f32f41-fd87-4ed1-bfda-1297c1b37934"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-14 07:12:19.942187+00",
+      "2024-09-27 23:43:42.464079+00",
+      "{\"by_request_of\": \"Department of Agriculture\", \"bill_draft_number\": \"LC0232\"}",
+      "ocd-bill/931bca51-dcae-4663-9654-24a3dd771983",
+      "HB 113",
+      "Repeal licensing of hucksters",
+      "{bill}",
+      "{\"Agriculture  (see also: Livestock; Taxation--Agriculture/Livestock)\",\"Local Government  (see also: City Subjects; County Subjects)\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-08-24T19:24:32+00:00",
+      "2023-03-06T19:57:05+00:00",
+      "Chapter Number Assigned",
+      "2023-02-23T16:00:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 26, HB 113\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ca62e121-8126-423d-a4d6-a0f73aa55aef",
+        "HB0113_1.pdf",
+        "",
+        "ocd-bill/931bca51-dcae-4663-9654-24a3dd771983",
+        "{}",
+        ""
+      ],
+      [
+        "7e1103a3-73cc-4e73-99b3-6a16043b9474",
+        "HB0113_X.pdf",
+        "",
+        "ocd-bill/931bca51-dcae-4663-9654-24a3dd771983",
+        "{}",
+        ""
+      ],
+      [
+        "4bcf56a3-097c-4f87-85d7-7f429b52b5ae",
+        "HB0113.001.002.pdf",
+        "",
+        "ocd-bill/931bca51-dcae-4663-9654-24a3dd771983",
+        "{}",
+        ""
+      ],
+      [
+        "14227538-4bd7-4e6e-b6bf-7b1bf74dfb59",
+        "HB0113001CWS15248.slc.pdf",
+        "",
+        "ocd-bill/931bca51-dcae-4663-9654-24a3dd771983",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:03:50.128335+00",
+      "2024-09-28 00:03:50.128356+00",
+      "{}",
+      "ocd-vote/38d27d64-7a55-4bfe-9ac2-0b92abc0477f",
+      "",
+      "(H) 3rd Reading Passed",
+      "{}",
+      "2023-02-14T21:05:00+00:00",
+      "pass",
+      "ocd-bill/3bab7d8a-aadf-41e4-9ed7-55a0c2b319d1",
+      "a00c078e-3120-400c-bc1c-79bdbb1d437a",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8d073712-b556-4e3f-b552-8b2ba267f4f0",
+        "yes",
+        "91",
+        "ocd-vote/38d27d64-7a55-4bfe-9ac2-0b92abc0477f"
+      ],
+      [
+        "bc0ef85a-dbbf-4839-b5df-02f5f4588043",
+        "no",
+        "6",
+        "ocd-vote/38d27d64-7a55-4bfe-9ac2-0b92abc0477f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-01 22:36:43.972594+00",
+      "2024-09-27 23:24:21.195182+00",
+      "{\"by_request_of\": \"Children, Families, Health, and Human Services Interim Committee\", \"bill_draft_number\": \"LC0158\"}",
+      "ocd-bill/3bab7d8a-aadf-41e4-9ed7-55a0c2b319d1",
+      "HB 29",
+      "Revise laws related to involuntary commitment of people with dementia or TBI",
+      "{bill}",
+      "{\"Aging and Senior Citizens (same as:  Senior Citizens)\",\"Appropriations  (see also: State Finance)\",\"Institutions  (see also: Dev. Dis., Persons With; Mental Illness)\",\"Mental Illness or Incapacity  (see also: Institutions)\",\"Social Services\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-07-26T19:59:52+00:00",
+      "2023-06-21T19:42:00+00:00",
+      "Chapter Number Assigned",
+      "2023-04-27T15:00:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 777, HB 29\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "eb1dcc0d-eaae-475b-a494-1644d5951ccb",
+        "HB0029_1.pdf",
+        "",
+        "ocd-bill/3bab7d8a-aadf-41e4-9ed7-55a0c2b319d1",
+        "{}",
+        ""
+      ],
+      [
+        "b112c914-f57f-4d49-aca4-52c9c3ed4204",
+        "HB0029_X.pdf",
+        "",
+        "ocd-bill/3bab7d8a-aadf-41e4-9ed7-55a0c2b319d1",
+        "{}",
+        ""
+      ],
+      [
+        "b9e019ed-5856-4bb0-a6f8-b19c7845f088",
+        "HB0029.002.001(1).pdf",
+        "",
+        "ocd-bill/3bab7d8a-aadf-41e4-9ed7-55a0c2b319d1",
+        "{}",
+        ""
+      ],
+      [
+        "7459e2b2-49e9-414c-bb1e-5dd38093a4a1",
+        "HB0029.002.001.pdf",
+        "",
+        "ocd-bill/3bab7d8a-aadf-41e4-9ed7-55a0c2b319d1",
+        "{}",
+        ""
+      ],
+      [
+        "1c3dca17-c841-4213-9cbd-09f45c843b59",
+        "HB0029.002.001_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/3bab7d8a-aadf-41e4-9ed7-55a0c2b319d1",
+        "{}",
+        ""
+      ],
+      [
+        "742f2ca4-5321-441d-bb4a-6506e6e3bcc3",
+        "HB0029.002.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/3bab7d8a-aadf-41e4-9ed7-55a0c2b319d1",
+        "{}",
+        ""
+      ],
+      [
+        "c0d0fd39-89cc-43da-96d0-131806c897d4",
+        "HB0029GovVeto.pdf",
+        "",
+        "ocd-bill/3bab7d8a-aadf-41e4-9ed7-55a0c2b319d1",
+        "{}",
+        ""
+      ],
+      [
+        "3e775006-fefb-4250-8be0-38623d674348",
+        "HB0029VetoPoll.pdf",
+        "",
+        "ocd-bill/3bab7d8a-aadf-41e4-9ed7-55a0c2b319d1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

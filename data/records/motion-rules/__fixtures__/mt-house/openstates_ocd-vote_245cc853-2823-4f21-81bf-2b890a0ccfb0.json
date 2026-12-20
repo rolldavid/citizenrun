@@ -1,0 +1,220 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:14:30.890403+00",
+      "2024-09-28 00:14:30.890426+00",
+      "{}",
+      "ocd-vote/245cc853-2823-4f21-81bf-2b890a0ccfb0",
+      "",
+      "(H) 3rd Reading Passed",
+      "{}",
+      "2023-02-08T22:20:00+00:00",
+      "pass",
+      "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+      "caa7961e-1b9a-4b57-885f-0890ba120033",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a6790cf0-cc77-42b4-b782-ae4d180bf6c9",
+        "yes",
+        "65",
+        "ocd-vote/245cc853-2823-4f21-81bf-2b890a0ccfb0"
+      ],
+      [
+        "fdc40966-e23d-405e-8f47-13ed45a6972b",
+        "no",
+        "33",
+        "ocd-vote/245cc853-2823-4f21-81bf-2b890a0ccfb0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-06 07:16:30.137728+00",
+      "2024-09-27 23:17:08.879387+00",
+      "{\"bill_draft_number\": \"LC1942\"}",
+      "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+      "HB 196",
+      "Revise election laws related to the counting of votes",
+      "{bill}",
+      "{\"Elections  (see also: Ballot Issues)\",\"Local Government  (see also: City Subjects; County Subjects)\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-12-01T16:40:03+00:00",
+      "2023-05-19T19:57:56+00:00",
+      "Chapter Number Assigned",
+      "2023-05-04T23:00:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 582, HB 196\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "88ec3ed8-dedb-48da-be0d-2ae58bc7243a",
+        "HB0196_1.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "26b5e431-95cb-4971-8367-c8c968834132",
+        "HB0196_2.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "e74dba94-2cab-4661-98ae-14b9827752ba",
+        "HB0196_3.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "72dda50f-c4c4-49a7-b804-9948e896675f",
+        "HB0196_X.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "c601c173-d3f7-4c95-a5b2-7c7e12efe98e",
+        "HB0196.001.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "2ce926cb-f3ed-4e17-af34-e9a895c110ae",
+        "HB0196.001.002_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "1de17b63-ecfb-46e6-a18c-cb9af08a053f",
+        "HB0196.001.003_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "b8fcbdab-09c9-413c-aa3d-3875e517edd4",
+        "HB0196.001.004_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "db80258e-a66b-445d-a5ba-a09d532935e3",
+        "HB0196.002.002_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "02372b0d-dc54-4031-8a84-19eec87bd12d",
+        "HB0196.002.003_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "3dade3bc-af93-42b5-8b9a-b4fe33c5bc6e",
+        "HB0196.002.004_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "bec115c0-5a1b-413d-b373-16888195a199",
+        "HB0196.002.005_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "76f3761b-b225-483d-a108-6544d9da3a2e",
+        "HB0196.002.005_combo_final-condensed.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ],
+      [
+        "68bba9eb-31ae-4669-ac45-eb622fd35daa",
+        "HB0196.002.005_combo_final-full.pdf",
+        "",
+        "ocd-bill/6c0b79c9-e14b-45ae-9768-80efd7f02326",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
