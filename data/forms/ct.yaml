@@ -1,0 +1,128 @@
+# The November state election includes municipal registrars of voters.
+- id: ct-party-endorsement
+  kind: declaration
+  title: Certificate of Party Endorsement, 15% Eligibility, or Nomination (November 3, 2026)
+  office_types: &state_election
+    - us-house
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - trial-judge
+    - city-officer
+    - township-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://portal.ct.gov/-/media/sots/electionservices/candidate_ballot_information/2026/certificate-of-party-endorsement-15-eligibility-or-nomination.pdf?hash=537C1ECBFD7E6E5BBA0E13A8123E31AD&rev=03f5ddbe6d234babb155d6900820b976
+  field_map: null
+- id: ct-vacancy-in-nomination
+  kind: declaration
+  title: Vacancy in Nomination (November 3, 2026)
+  office_types: *state_election
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://portal.ct.gov/-/media/sots/electionservices/candidate_ballot_information/2026/2026-vacancy-in-nomination-form.pdf?hash=1E27C1CBBF1416083CCC78E1E11AA8C4&rev=a919fcb7e2b7401d949af819353f39c9
+  field_map: null
+- id: ct-write-in-registration
+  kind: declaration
+  title: Registration of Write-In Candidacy (ED-622a, November 3, 2026)
+  office_types: *state_election
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://portal.ct.gov/-/media/sots/electionservices/write-in-candidacy/2026/november-election-2026/write-in-letter-and-application.pdf?hash=371144171B41B92755A1A0C88F58DDE5&rev=7eba05df79b240639c7298b57c176559
+  field_map: null
+# ED-619ST requires the Secretary to issue the signature pages with Part A completed.
+- id: ct-primary-petition
+  kind: petition
+  title: Primary Petition for State and Congressional Offices (ED-619ST, August 11, 2026)
+  office_types:
+    - us-house
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://portal.ct.gov/-/media/sots/electionservices/lead_communications/2026/april/2026-petitions-and-instructions.pdf?hash=06023062D77E1654D3E6511AFF81FC47&rev=ec4c87d2fee24ca18b5bbf6beab41873
+  field_map: null
+- id: ct-nominating-petition
+  kind: petition
+  title: Application for Nominating Petition and Candidates’ Statement of Consent (ED-602b, November 3, 2026)
+  office_types: *state_election
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://portal.ct.gov/-/media/sots/electionservices/nominating_petitions_info/2026/november-2026/2026-ed-602b-nov.pdf?hash=0CBD96232B833715D3FDEA39EF3DB6B0&rev=5bf3290b376d42f085260e21aace8da5
+  field_map: null
+- id: ct-party-designation
+  kind: other
+  title: Application for Reservation of Party Designation and Formation of Party Designation Committee (ED-601)
+  office_types:
+    - us-house
+    - us-senate
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - trial-judge
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - school-board
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://portal.ct.gov/-/media/sots/electionservices/nominating_petitions_info/2022/ed-601-rev-2022.pdf?hash=A6C2DD4ED9B9321B680C4652E66BD030&rev=32a150b796e7423583f81a7c23e48f7c
+  field_map: null
+- id: ct-seec-1
+  kind: finance_registration
+  title: SEEC Form 1 - Registration by Candidate (includes Forms 1A and 1B)
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - trial-judge
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - school-board
+    - party-precinct-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://seec.ct.gov/Portal/data/forms/RegForms/SEECForm1AB_FORM_Fill2025.pdf
+  field_map: null
+- id: ct-seec-4
+  kind: finance_registration
+  title: SEEC Form 4 - Exploratory Committee Registration
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - trial-judge
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://seec.ct.gov/Portal/data/forms/RegForms/SEECForm4_2016Fill.pdf
+  field_map: null
