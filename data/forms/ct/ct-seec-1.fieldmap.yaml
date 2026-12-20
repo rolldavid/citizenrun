@@ -1,0 +1,62 @@
+form_id: ct-seec-1
+sha256: 4a49ebe8d1a62bcdec5870dd624031cec7b36d2fadf50ca72e356e31b1c6df33
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'CANDIDATE SIGNATURE'
+  - 'DATE mmddyyyy'
+  - 'TREASURER SIGNATURE'
+  - 'DATE mmddyyyy_2'
+  - 'DEPUTY TREASURER SIGNATURE'
+  - 'DATE mmddyyyy_3'
+  - 'CANDIDATE SIGNATURE_2'
+  - 'DATE mmddyyyy_4'
+fields:
+  - {
+      pdf_name: '1 ELECTION DATE mmddyyyyInitial Amendment',
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: 'Box 1 asks for the date as mm/dd/yyyy.',
+    }
+  - {
+      pdf_name: '3 OFFICE OR POSITION SOUGHTRow1',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The municipality and district number boxes beside it are left for the candidate.',
+    }
+  - {
+      pdf_name: 'Street Address',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's residence street address in box 7; city, state and ZIP code have their own boxes, left for the candidate.",
+    }
+  - {
+      pdf_name: 'CANDIDATE NAMEInitial Amendment',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The candidate name in the header of Form 1A, page 2. The name parts in box 6 are left for the candidate.',
+    }
+  - {
+      pdf_name: 'CANDIDATE NAMEInitial Amendment_2',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The candidate name in the header of Form 1A, page 3.',
+    }
+  - {
+      pdf_name: 'CANDIDATE NAMEInitial Amendment_3',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The candidate name in the header of Form 1B.',
+    }

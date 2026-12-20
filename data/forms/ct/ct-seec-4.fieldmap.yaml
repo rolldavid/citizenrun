@@ -1,0 +1,28 @@
+form_id: ct-seec-4
+sha256: bed36385d620326868844a7d24b8b2173a900943bc8d16520c723a715e9e475b
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'topmostSubform[0].Page3[0].TextField1[1]'
+  - 'topmostSubform[0].Page3[0].DateField1[1]'
+  - 'topmostSubform[0].Page3[0].TextField1[0]'
+  - 'topmostSubform[0].Page3[0].DateField1[0]'
+  - 'topmostSubform[0].Page4[0].TextField1[0]'
+  - 'topmostSubform[0].Page4[0].DateField1[0]'
+fields:
+  - {
+      pdf_name: 'topmostSubform[0].Page1[0].DateField2[0]',
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: 'Box 4, the election date, asked as mm/dd/yyyy.',
+    }
+  - {
+      pdf_name: 'topmostSubform[0].Page1[0].TextField1[7]',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's residence street address in box 8. The name parts in box 7 and the committee's details are left for the candidate.",
+    }

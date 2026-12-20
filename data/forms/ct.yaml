@@ -103,7 +103,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://seec.ct.gov/Portal/data/forms/RegForms/SEECForm1AB_FORM_Fill2025.pdf
-  field_map: null
+  field_map: data/forms/ct/ct-seec-1.fieldmap.yaml
 - id: ct-seec-4
   kind: finance_registration
   title: SEEC Form 4 - Exploratory Committee Registration
@@ -125,4 +125,4 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://seec.ct.gov/Portal/data/forms/RegForms/SEECForm4_2016Fill.pdf
-  field_map: null
+  field_map: data/forms/ct/ct-seec-4.fieldmap.yaml
