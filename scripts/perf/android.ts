@@ -118,11 +118,21 @@ export function parseAndroidArgs(argv: readonly string[]): AndroidArgs {
   return { mode, packageId, out, environment, renderMode, launch: !noLaunch, readyId };
 }
 
-/** The integer after "TotalTime:" of `am start -W`; throws when absent. */
+// Older am output can omit LaunchState. A reported warm or failed launch invalidates the run.
+function checkColdLaunch(output: string): void {
+  const status = /^[ \t]*Status:[ \t]*(.*)$/m.exec(output)?.[1]?.trim();
+  const state = /^[ \t]*LaunchState:[ \t]*(.*)$/m.exec(output)?.[1]?.trim();
+  if ((status !== undefined && status !== 'ok') || (state !== undefined && state !== 'COLD')) {
+    throw new RunError('am start did not report a successful cold launch');
+  }
+}
+
+/** The integer after "TotalTime:" for a cold launch. */
 export function parseTotalTime(amStartOutput: string): number {
+  checkColdLaunch(amStartOutput);
   const match = /^\s*TotalTime:\s*([0-9]+)\s*$/m.exec(amStartOutput);
   if (match?.[1] === undefined) {
-    throw new Error('am start printed no TotalTime');
+    throw new RunError('am start printed no TotalTime');
   }
   return Number(match[1]);
 }
@@ -135,30 +145,43 @@ export type GfxStats = {
   framesOver33Ms: number;
 };
 
-/** The frame statistics of `dumpsys gfxinfo <package>`: the first of each line, never the legacy count. */
+/** Use the first summary throughout, even when gfxinfo also reports individual windows. */
 export function parseGfxinfo(text: string): GfxStats {
-  const total = /^\s*Total frames rendered:\s*([0-9]+)/m.exec(text);
-  const janky = /^\s*Janky frames:\s*([0-9]+)\s*\(([0-9]+(?:\.[0-9]+)?)%\)/m.exec(text);
-  const p95 = /^\s*95th percentile:\s*([0-9]+(?:\.[0-9]+)?)ms/m.exec(text);
+  return frameStats(text, false);
+}
+
+function frameStats(text: string, requireHistogram: boolean): GfxStats {
+  const summary = text.split(/^[ \t]*Total frames rendered:/m, 2)[1] ?? '';
+  const total = /^\s*([0-9]+)/.exec(summary);
+  const janky = /^\s*Janky frames:\s*([0-9]+)\s*\(([0-9]+(?:\.[0-9]+)?)%\)/m.exec(summary);
+  const p95 = /^\s*95th percentile:\s*([0-9]+(?:\.[0-9]+)?)ms/m.exec(summary);
   if (
     total?.[1] === undefined ||
     janky?.[1] === undefined ||
     janky[2] === undefined ||
     p95?.[1] === undefined
   ) {
-    throw new Error('gfxinfo printed no frame statistics');
+    throw new RunError('gfxinfo printed no frame statistics');
   }
+  const totalFrames = Number(total[1]);
   let framesOver33Ms = 0;
-  const histogram = /^\s*HISTOGRAM:(.*)$/m.exec(text);
-  if (histogram?.[1] !== undefined) {
-    for (const bucket of histogram[1].matchAll(/([0-9]+)ms=([0-9]+)/g)) {
-      if (Number(bucket[1]) > 33) {
-        framesOver33Ms += Number(bucket[2]);
-      }
+  const histogram = /^\s*HISTOGRAM:(.*)$/m.exec(summary)?.[1]?.trim() ?? '';
+  let countedFrames = 0;
+  for (const entry of histogram.split(/\s+/)) {
+    const bucket = /^(\d+)ms=(\d+)$/.exec(entry);
+    if (!bucket) {
+      if (requireHistogram) throw new RunError('gfxinfo printed no usable frame histogram');
+      continue;
     }
+    const count = Number(bucket[2]);
+    countedFrames += count;
+    if (Number(bucket[1]) > 33) framesOver33Ms += count;
+  }
+  if (requireHistogram && (totalFrames === 0 || countedFrames === 0)) {
+    throw new RunError('gfxinfo printed no usable frame histogram');
   }
   return {
-    totalFrames: Number(total[1]),
+    totalFrames,
     jankyFrames: Number(janky[1]),
     jankyPct: Number(janky[2]),
     p95Ms: Number(p95[1]),
@@ -547,13 +570,14 @@ async function screenSize(deps: AndroidDeps): Promise<{ w: number; h: number }> 
   return { w: Number(size[1]), h: Number(size[2]) };
 }
 
-async function readGfx(deps: AndroidDeps, packageId: string): Promise<GfxStats> {
-  const text = await adbOk(deps, ['shell', 'dumpsys', 'gfxinfo', packageId], 'dumpsys gfxinfo');
-  try {
-    return parseGfxinfo(text);
-  } catch {
-    throw new RunError('gfxinfo printed no frame statistics');
-  }
+async function readGfx(deps: AndroidDeps, args: AndroidArgs): Promise<GfxStats> {
+  const text = await adbOk(
+    deps,
+    ['shell', 'dumpsys', 'gfxinfo', args.packageId],
+    'dumpsys gfxinfo',
+  );
+  // Only the scroll budget requires proof that no frame took more than 33 ms.
+  return frameStats(text, args.mode === 'scroll');
 }
 
 type Measured = Pick<
@@ -569,21 +593,20 @@ type Measured = Pick<
   | 'renderMode'
 > & { notes: string[]; summary: string };
 
+function startActivity(deps: AndroidDeps, packageId: string): Promise<string> {
+  return adbOk(
+    deps,
+    ['shell', 'am', 'start', '-S', '-W', '-n', `${packageId}/.MainActivity`],
+    'am start',
+  );
+}
+
 async function measureColdStart(deps: AndroidDeps, args: AndroidArgs): Promise<Measured> {
   const samples: number[] = [];
   for (let i = 0; i < COLD_LAUNCHES; i += 1) {
     await adbOk(deps, ['shell', 'am', 'force-stop', args.packageId], 'am force-stop');
     await deps.sleep(COLD_PAUSE_MS);
-    const started = await adbOk(
-      deps,
-      ['shell', 'am', 'start', '-S', '-W', '-n', `${args.packageId}/.MainActivity`],
-      'am start',
-    );
-    try {
-      samples.push(parseTotalTime(started));
-    } catch {
-      throw new RunError('am start printed no TotalTime');
-    }
+    samples.push(parseTotalTime(await startActivity(deps, args.packageId)));
   }
   const statistic = coldStartStatistic(samples);
   return {
@@ -610,11 +633,20 @@ function gfxSummary(stats: GfxStats): string {
 }
 
 async function measureScroll(deps: AndroidDeps, args: AndroidArgs): Promise<Measured> {
-  const ready = await pollScreen(
-    deps,
-    SCROLL_READY_MS,
-    (xml) => findUiNode(xml, args.readyId) !== null,
-  );
+  checkColdLaunch(await startActivity(deps, args.packageId));
+  const ready = await pollScreen(deps, SCROLL_READY_MS, (xml) => {
+    const list = findUiNode(xml, args.readyId);
+    if (!list) return false;
+    // Home also mounts feed.list around the loading skeletons.
+    if (args.readyId !== 'feed.list') return true;
+    const [left, top, right, bottom] = list.bounds;
+    return ['feed.canvas-live', 'feed.item', 'feed.item-box', 'feed.suggestions'].some((id) => {
+      const item = findUiNode(xml, id);
+      if (!item) return false;
+      const [x1, y1, x2, y2] = item.bounds;
+      return Math.min(right, x2) > Math.max(left, x1) && Math.min(bottom, y2) > Math.max(top, y1);
+    });
+  });
   if (ready === null) {
     throw new RunError(`${args.readyId} is not on screen`);
   }
@@ -630,7 +662,7 @@ async function measureScroll(deps: AndroidDeps, args: AndroidArgs): Promise<Meas
     );
     await deps.sleep(SWIPE_PAUSE_MS);
   }
-  const stats = await readGfx(deps, args.packageId);
+  const stats = await readGfx(deps, args);
   return {
     budget: 'BUD-feed-scroll',
     renderMode: null,
@@ -781,7 +813,7 @@ async function measureMap(deps: AndroidDeps, args: AndroidArgs): Promise<Measure
       `double taps not recognised (${String(doubleTapsMissed)} of ${String(doubleTaps)})`,
     );
   }
-  const stats = await readGfx(deps, args.packageId);
+  const stats = await readGfx(deps, args);
 
   let surfaceView: SurfaceViewFigure | null = null;
   if (layer !== null && refreshPeriodMs !== null) {

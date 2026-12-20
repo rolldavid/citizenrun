@@ -689,10 +689,38 @@ describe('main', () => {
     expect(h.joined().filter((l) => l === `shell am force-stop ${PKG}`)).toHaveLength(10);
   });
 
+  it.each(['Status: timeout', 'LaunchState: WARM', 'LaunchState: HOT'])(
+    'rejects a launch reporting %s even with a TotalTime and a visible feed',
+    async (status) => {
+      const stdout = `${status}\nTotalTime: 1200\n`;
+      expect(() => parseTotalTime(stdout)).toThrow();
+      for (const mode of ['cold-start', 'scroll']) {
+        const h = fakeAdb({
+          dump: () =>
+            '<hierarchy><node resource-id="feed.list" bounds="[0,0][1080,2400]">' +
+            '<node resource-id="feed.item" bounds="[0,180][1080,1700]" /></node></hierarchy>',
+        });
+        const deps: AndroidDeps = {
+          ...h.deps,
+          adb: (args) =>
+            args.join(' ') === `shell am start -S -W -n ${PKG}/.MainActivity`
+              ? Promise.resolve({ code: 0, stdout, stderr: '' })
+              : h.deps.adb(args),
+        };
+        expect(await main([mode, '--package', PKG, '--out', '/p/run.json'], deps)).toBe(4);
+        expect(h.joined().some((line) => line.startsWith('shell input swipe'))).toBe(false);
+        expect(h.written.size).toBe(0);
+      }
+    },
+  );
+
   it('a scroll run', async () => {
+    const loading = '<hierarchy><node text="" resource-id="feed.list" bounds="[0,0][1080,2400]" />';
     const h = fakeAdb({
-      dump: () =>
-        '<hierarchy><node text="" resource-id="feed.list" bounds="[0,0][1080,2400]" /></hierarchy>',
+      dump: (index) =>
+        index === 0
+          ? loading + '</hierarchy>'
+          : loading + '<node resource-id="feed.item" bounds="[0,180][1080,1700]" /></hierarchy>',
       gfx: gfx(),
     });
     expect(await main(['scroll', '--package', PKG, '--out', '/p/s.json'], h.deps)).toBe(1);
@@ -701,6 +729,16 @@ describe('main', () => {
     // The fixture's histogram holds two frames over 33 ms, which the scroll budget does not allow.
     expect(record.pass).toBe(false);
     expect(record.target).toEqual({ jankyPctMax: 1, p95MsMax: 16, framesOver33MsMax: 0 });
+    const commands = h.joined();
+    const launch = commands.indexOf(`shell am start -S -W -n ${PKG}/.MainActivity`);
+    const reset = commands.indexOf(`shell dumpsys gfxinfo ${PKG} reset`);
+    expect(launch).toBeGreaterThanOrEqual(0);
+    expect(
+      commands.slice(launch, reset).filter((line) => line.startsWith('shell uiautomator dump')),
+    ).toHaveLength(2);
+    expect(commands.slice(0, reset).some((line) => line.startsWith('shell input swipe'))).toBe(
+      false,
+    );
     const swipes = h.joined().filter((l) => l.startsWith('shell input swipe'));
     expect(swipes).toHaveLength(30);
     expect(swipes[0]).toBe('shell input swipe 540 1800 540 600 300');
@@ -708,6 +746,45 @@ describe('main', () => {
     const missing = fakeAdb({ dump: () => '<hierarchy></hierarchy>' });
     expect(await main(['scroll', '--package', PKG, '--out', '/p/s.json'], missing.deps)).toBe(4);
     expect(missing.printed.at(-1)).toBe('perf:android: feed.list is not on screen');
+  });
+
+  it('never swipes a loading list or accepts a scroll without a frame histogram', async () => {
+    const args = ['scroll', '--package', PKG, '--out', '/p/s.json'];
+    const list = '<hierarchy><node resource-id="feed.list" bounds="[0,0][1080,2400]" />';
+    const loading = fakeAdb({ dump: () => list + '</hierarchy>' });
+    expect(await main(args, loading.deps)).toBe(4);
+    expect(loading.joined().some((line) => line.startsWith('shell input swipe'))).toBe(false);
+    expect(loading.written.size).toBe(0);
+    const incomplete = fakeAdb({
+      dump: () =>
+        list + '<node resource-id="feed.canvas-live" bounds="[0,180][1080,1700]" /></hierarchy>',
+      gfx: gfx().replace('HISTOGRAM:', 'GPU HISTOGRAM:'),
+    });
+    expect(await main(args, incomplete.deps)).toBe(4);
+    expect(incomplete.printed.at(-1)).toContain('gfxinfo');
+    expect(incomplete.written.size).toBe(0);
+  });
+
+  it('requires measured frame counts from the same gfxinfo summary as the scroll statistics', async () => {
+    const args = ['scroll', '--package', PKG, '--out', '/p/s.json'];
+    const dump = () =>
+      '<hierarchy><node resource-id="feed.list" bounds="[0,0][1080,2400]">' +
+      '<node resource-id="feed.item-box" bounds="[0,180][1080,1700]" /></node></hierarchy>';
+    const summary = gfx().split('HISTOGRAM:')[0] ?? '';
+    const valid = summary + 'HISTOGRAM: 5ms=1380 14ms=108 33ms=12 34ms=0\n';
+    for (const invalid of [summary + 'HISTOGRAM: 5ms=0 34ms=0\n', summary + valid]) {
+      const h = fakeAdb({ dump, gfx: invalid });
+      expect(await main(args, h.deps)).toBe(4);
+      expect(h.written.size).toBe(0);
+    }
+    const h = fakeAdb({ dump, gfx: valid + gfx() });
+    expect(await main(args, h.deps)).toBe(0);
+    expect(recordOf(h.written, '/p/s.json').statistic).toEqual({
+      kind: 'gfxinfo',
+      jankyPct: 0.8,
+      p95Ms: 14,
+      framesOver33Ms: 0,
+    });
   });
 
   it('bad arguments exit 2 before adb is called', async () => {

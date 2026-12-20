@@ -18,6 +18,7 @@ import {
   buildRecord,
   environmentOf,
   fundingSchedule,
+  locationSchedule,
   main,
   mineStateCheck,
   nearestRankP95,
@@ -34,6 +35,7 @@ import { CAPITOLS, PERF_POINTS } from './points.ts';
 
 const BASE = 'http://localhost:8080';
 const OUT = '/p/m03-{budget}.json';
+const DIR_ARGS = ['--base-url', BASE, '--out-dir', '/tmp/x', '--prefix', 'm06-'];
 
 function argsError(argv: readonly string[]): PerfArgsError {
   try {
@@ -48,6 +50,52 @@ function argsError(argv: readonly string[]): PerfArgsError {
 }
 
 describe('parsePerfApiArgs', () => {
+  it('accepts exactly one of --out and --out-dir', () => {
+    expect(parsePerfApiArgs(DIR_ARGS)).toMatchObject({
+      out: null,
+      outDir: '/tmp/x',
+      prefix: 'm06-',
+      email: PERF_EMAIL,
+      address: false,
+    });
+    for (const argv of [
+      ['--base-url', BASE],
+      [...DIR_ARGS, '--out', OUT],
+    ]) {
+      const message = argsError(argv).message;
+      expect(message).toContain('--out-dir');
+      expect(message).toMatch(/--out\b(?!-)/);
+      expect(message).not.toContain('/tmp');
+    }
+    expect(parsePerfApiArgs(['--base-url', BASE, '--out', OUT]).outDir).toBeNull();
+    expect(
+      parsePerfApiArgs(['--base-url', BASE, '--out', '/tmp/a.json', '--address']),
+    ).toMatchObject({
+      outDir: null,
+      out: '/tmp/a.json',
+      prefix: '',
+    });
+    expect(argsError([...DIR_ARGS, '--prefix', 'x']).message).toContain('--prefix');
+    expect(argsError([...DIR_ARGS, '--out-dir', 'x']).message).toContain('--out-dir');
+    expect(argsError([...DIR_ARGS.slice(0, 4), '--prefix', '../']).message).toContain('--prefix');
+  });
+
+  it('writes one file per budget in the output directory', () => {
+    const args = parsePerfApiArgs(DIR_ARGS);
+    expect(args.budgets).toHaveLength(4);
+    expect(args.budgets.map((id) => recordPathFor(args, id)).sort()).toEqual([
+      '/tmp/x/m06-BUD-api-explore.json',
+      '/tmp/x/m06-BUD-api-feed.json',
+      '/tmp/x/m06-BUD-api-lookup.json',
+      '/tmp/x/m06-BUD-api-office.json',
+    ]);
+    const address = parsePerfApiArgs([...DIR_ARGS.slice(0, 4), '--address']);
+    expect(address.budgets).toEqual(['BUD-api-address-lookup']);
+    expect(recordPathFor(address, 'BUD-api-address-lookup')).toBe(
+      '/tmp/x/BUD-api-address-lookup.json',
+    );
+  });
+
   it('arguments', () => {
     expect(argsError(['--out', OUT]).message).toContain('--base-url');
     expect(argsError(['--base-url', BASE]).message).toContain('--out');
@@ -167,6 +215,8 @@ describe('parsePerfApiArgs', () => {
 
 describe('serverTimingMs', () => {
   it('server timing', () => {
+    expect(serverTimingMs('app;dur=123.4')).toBe(123.4);
+    expect(serverTimingMs('db;dur=5, app;dur=88')).toBe(88);
     expect(serverTimingMs('app;dur=41')).toBe(41);
     expect(serverTimingMs('cache;desc="x", app;dur=12.5')).toBe(12.5);
     for (const bad of [null, 'app', 'app;dur=', 'app;dur=-1', 'db;dur=3']) {
@@ -179,6 +229,7 @@ describe('nearestRankP95', () => {
   const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i + 1);
 
   it('nearest rank', () => {
+    expect(nearestRankP95(range(60).map((n) => 1 + ((n * 17) % 60)))).toBe(57);
     expect(nearestRankP95(range(200))).toBe(190);
     expect(nearestRankP95(range(20))).toBe(19);
     expect(nearestRankP95(range(10))).toBe(10);
@@ -187,6 +238,37 @@ describe('nearestRankP95', () => {
     const input = [5, 3, 9, 1];
     nearestRankP95(input);
     expect(input).toEqual([5, 3, 9, 1]);
+  });
+});
+
+describe('locationSchedule', () => {
+  it('spaces builds across points and reserves the last ten locations for lookup only', () => {
+    const calls = locationSchedule(20);
+    expect(calls).toHaveLength(80);
+    const locations = calls.filter((call) => call.kind === 'location');
+    expect(locations).toHaveLength(20);
+    expect(calls.filter((call) => call.kind === 'feed')).toHaveLength(60);
+    for (let i = 0; i < 10; i += 1) {
+      expect(calls[i * 7]).toEqual({ kind: 'location', pointIndex: i, atMs: i * 186_000 });
+      for (let j = 0; j < 6; j += 1) {
+        expect(calls[i * 7 + j + 1]).toEqual({
+          kind: 'feed',
+          pointIndex: i,
+          atMs: 1000 + (6 * i + j) * 31_000,
+        });
+      }
+    }
+    for (const [index, call] of locations.entries()) {
+      expect(call.pointIndex).toBe(index);
+      if (index > 0)
+        expect(call.atMs - (locations[index - 1]?.atMs ?? Infinity)).toBeGreaterThanOrEqual(6500);
+    }
+    expect((calls[70]?.atMs ?? 0) - (calls[69]?.atMs ?? Infinity)).toBeGreaterThanOrEqual(6500);
+    expect(locationSchedule(0)).toEqual([]);
+    expect(locationSchedule(1)).toEqual(calls.slice(0, 7));
+    for (const count of [-1, 0.5, 21, Infinity]) {
+      expect(() => locationSchedule(count)).toThrow(RangeError);
+    }
   });
 });
 
@@ -212,6 +294,22 @@ function part(samples: number[]): PartStat {
 }
 
 describe('buildRecord', () => {
+  it('keeps only durations and run metadata in a feed record', () => {
+    const meta = { ...META, email: PERF_EMAIL, code: '123456', token: TOKEN, lat: 1, lng: 2 };
+    const samples = Array.from({ length: 60 }, (_, i) => 60 - i);
+    const record = buildRecord('BUD-api-feed', samples, meta);
+    expect(record).toMatchObject({
+      budget: 'BUD-api-feed',
+      sampleSize: 60,
+      samples,
+      statistic: { kind: 'nearest-rank p95', valueMs: 57 },
+      target: { lt: 300, unit: 'ms' },
+      pass: true,
+    });
+    expect(JSON.stringify(record)).not.toMatch(/@|123456|"lat"|"lng"|tokenFixture/);
+    expect(buildRecord('BUD-api-feed', Array<number>(60).fill(300), META).pass).toBe(false);
+  });
+
   it('the record', () => {
     const record = buildRecord('BUD-api-office', Array<number>(20).fill(150), META);
     expect(Object.keys(record)).toEqual([
@@ -286,9 +384,13 @@ const CODE = '424242';
 const TOKEN = 'tokenFixture0000000000000000000000000000000';
 const PENDING = 'pendingFixture00000000000000000000000000000';
 
-type Kind = 'start' | 'verify' | 'issues' | 'setIssues' | 'location' | 'list' | 'office' | 'search';
+type Kind =
+  'start' | 'verify' | 'issues' | 'setIssues' | 'location' | 'list' | 'office' | 'search' | 'feed';
 
 type Overrides = {
+  feed?: (index: number) => { status: number; snapshotId: string | null; timing: number | null };
+  mineDelay?: number;
+  needsOnboarding?: boolean;
   mineState?: (pointIndex: number) => string;
   officeDur?: (index: number) => number;
   locationTiming?: boolean;
@@ -313,6 +415,8 @@ function harness(
   const bodies: string[] = [];
   let verifyCalls = 0;
   let currentPoint = -1;
+  let needsLocation = overrides.needsOnboarding ?? false;
+  const feedPoints: number[] = [];
   let locationCalls = 0;
   let officeCalls = 0;
   let searchCalls = 0;
@@ -370,6 +474,25 @@ function harness(
       if (headers.get('Authorization') !== `Bearer ${TOKEN}`) {
         return error(401, 'unauthenticated');
       }
+      if (method === 'GET' && path === '/v1/me') {
+        return json(200, { onboardingStep: needsLocation ? 'location' : 'done' });
+      }
+      if (method === 'POST' && path === '/v1/me/onboarding/skip' && raw === '{"step":"location"}') {
+        needsLocation = false;
+        return json(200, { onboardingStep: 'done' });
+      }
+      if (method === 'GET' && path === '/v1/feed' && url.search === '?refresh=1') {
+        if (needsLocation) return error(403, 'onboarding_incomplete');
+        const index = feedPoints.length;
+        feedPoints.push(currentPoint);
+        note('feed');
+        const result = overrides.feed?.(index) ?? {
+          status: 200,
+          snapshotId: `fixture-snapshot-${String(index)}`,
+          timing: index + 0.5,
+        };
+        return json(result.status, { snapshotId: result.snapshotId }, result.timing);
+      }
       if (method === 'GET' && path === '/v1/issues') {
         note('issues');
         const items = ['housing', 'energy', 'schools', 'transit', 'water', 'jobs', 'health'].map(
@@ -402,6 +525,7 @@ function harness(
         note('list');
         const q = url.searchParams;
         if (q.get('scope') === 'mine') {
+          if (currentPoint === 0) clock += overrides.mineDelay ?? 0;
           const point = PERF_POINTS[currentPoint];
           const state = overrides.mineState?.(currentPoint) ?? point?.state ?? 'ZZ';
           return json(200, {
@@ -470,6 +594,7 @@ function harness(
     printed,
     written,
     starts,
+    feedPoints,
     counts,
     headersSeen,
     bodies,
@@ -506,6 +631,83 @@ function expectNoSecretPrinted(printed: readonly string[]): void {
 }
 
 describe('main', () => {
+  it('checks each location and samples 60 fresh builds before measuring office and explore', async () => {
+    const h = harness({ needsOnboarding: true, mineDelay: 1800 });
+    expect(await main(DIR_ARGS, h.deps)).toBe(0);
+    expect(h.written.size).toBe(4);
+    expect(h.feedPoints).toEqual(Array.from({ length: 60 }, (_, i) => Math.floor(i / 6)));
+    const builds = h.starts.get('feed') ?? [];
+    const locations = h.starts.get('location') ?? [];
+    const lists = h.starts.get('list') ?? [];
+    expect(locations).toHaveLength(20);
+    expect(lists).toHaveLength(222);
+    for (const [i, time] of builds.entries()) {
+      if (i > 0) expect(time - (builds[i - 1] ?? Infinity)).toBeGreaterThanOrEqual(31_000);
+      expect(time).toBeGreaterThan(lists[Math.floor(i / 6)] ?? Infinity);
+    }
+    expect(lists[20]).toBeGreaterThan(locations[19] ?? Infinity);
+    expect(h.starts.get('office')?.[0]).toBeGreaterThan(lists[21] ?? Infinity);
+    expect(h.starts.get('search')?.[0]).toBeGreaterThan(h.starts.get('office')?.at(-1) ?? Infinity);
+    const feed: unknown = JSON.parse(h.written.get('/tmp/x/m06-BUD-api-feed.json') ?? '{}');
+    expect(feed).toMatchObject({
+      sampleSize: 60,
+      samples: Array.from({ length: 60 }, (_, i) => i + 0.5),
+      statistic: { kind: 'nearest-rank p95', valueMs: 56.5 },
+      environment: 'local',
+    });
+    expect(JSON.stringify(feed)).not.toMatch(/@|fixture-snapshot|"lat"|"lng"|tokenFixture/);
+    expectNoSecretPrinted(h.printed);
+  });
+
+  it('records a feed-only miss without spending location updates on the other points', async () => {
+    const h = harness({
+      feed: (i) => ({ status: 200, snapshotId: String(i), timing: 300 }),
+    });
+    expect(await main([...DIR_ARGS, '--budgets', 'BUD-api-feed'], h.deps)).toBe(1);
+    expect(h.locationCalls()).toBe(10);
+    expect(h.feedPoints).toHaveLength(60);
+    expect([...h.written.keys()]).toEqual(['/tmp/x/m06-BUD-api-feed.json']);
+    expect(h.printed.at(-1)).toBe('BUD-api-feed p95 300 ms (target under 300 ms): miss');
+  });
+
+  it('retains finished feed results when a later lookup fails its state check', async () => {
+    const h = harness({ mineState: (i) => (i === 10 ? 'ZZ' : (PERF_POINTS[i]?.state ?? 'ZZ')) });
+    expect(await main(DIR_ARGS, h.deps)).toBe(4);
+    expect(h.locationCalls()).toBe(11);
+    expect([...h.written.keys()]).toEqual(['/tmp/x/m06-BUD-api-feed.json']);
+    expect(h.counts.has('office')).toBe(false);
+  });
+
+  it('stops on a repeated snapshot across points, missing id, HTTP failure or missing timing', async () => {
+    for (const failure of [
+      { status: 200, snapshotId: 'same', timing: 2 },
+      { status: 200, snapshotId: '0', timing: 2 },
+      { status: 200, snapshotId: null, timing: 2 },
+      { status: 503, snapshotId: 'other', timing: 2 },
+      { status: 200, snapshotId: 'other', timing: null },
+    ]) {
+      const h = harness({
+        feed: (i) =>
+          i === 6
+            ? failure
+            : {
+                status: 200,
+                snapshotId: i === 5 ? 'same' : String(i),
+                timing: 3,
+              },
+      });
+      expect(await main(DIR_ARGS, h.deps)).toBe(4);
+      expect(h.printed.at(-1)).toContain(
+        failure.timing === null
+          ? 'Server-Timing'
+          : 'feed build skipped: the snapshot did not change',
+      );
+      expect(h.feedPoints).toHaveLength(7);
+      expect(h.locationCalls()).toBe(2);
+      expect(h.written.size).toBe(0);
+    }
+  });
+
   it('a full run against a fake API', async () => {
     const h = harness();
     expect(await main(RUN_ARGS, h.deps)).toBe(0);
