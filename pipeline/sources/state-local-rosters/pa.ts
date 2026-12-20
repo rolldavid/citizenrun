@@ -59,7 +59,7 @@ export const PA_PRESSES = ['Select All', 'Display Report', 'Export drop down men
 /** The viewer's CSV export control. */
 export const PA_CSV_EXPORT = 'CSV (comma delimited)';
 
-const COUNTY_CODE = /^\d{2}$/u;
+const COUNTY_CODE = /^(?:0[1-9]|[1-5]\d|6[0-7])$/u;
 
 /** The browser session steps the reader uses. */
 export type PaExportSession = Pick<FormBrowserSession, 'readSelectOptions' | 'exportAfterChoices'>;
@@ -149,14 +149,14 @@ const REQUIRED_COLUMNS = [
  */
 export function parsePaOfficials(
   csv: string,
-  source: { readonly sourceUrl: string; readonly readOn: string },
+  source: { readonly sourceUrl: string; readonly readOn: string; readonly county?: string },
 ): { rows: DirectoryRow[]; unread: string[] } | null {
   let records: CsvRecord[];
   try {
     records = parse<CsvRecord>(csv.replace(/^\uFEFF/u, ''), {
       columns: true,
       skip_empty_lines: true,
-      relax_column_count: true,
+      relax_column_count: false,
     });
   } catch {
     return null;
@@ -168,6 +168,7 @@ export function parsePaOfficials(
   for (const record of records) {
     const get = (column: string): string => words(record[column] ?? '');
     const county = get('COUNTY_NAME');
+    if (source.county && county.toUpperCase() !== source.county) return null;
     const unitRaw = get('MUNICIPALITY_NAME');
     const unitClass = get('MUNICIPALITY_CLASS');
     const title = get('TITLE');
@@ -214,20 +215,15 @@ export function parsePaOfficials(
   return { rows, unread };
 }
 
-/** The counties to read: every county option of the report, or the ones asked for. */
-function countiesOf(
-  options: readonly { readonly value: string; readonly label: string }[],
-  only: readonly string[] | undefined,
-): string[] {
-  const codes = options.map((option) => option.value).filter((value) => COUNTY_CODE.test(value));
-  return only === undefined ? codes : codes.filter((code) => only.includes(code));
+// S09 replaces an earlier directory on success. A partial list or an invalid
+// report must interrupt this pass, so a prior verified read can retain its date.
+function incomplete(ctx: RunContext, step: 'county_list' | 'export'): DirectoryRead {
+  const directory = PA_DCED_OFFICIALS.key;
+  ctx.log.warn('local.pa_report_failed', { directory, step, reason: 'incomplete' });
+  return { kind: 'failed', directory };
 }
 
-/**
- * Reads the report county by county through the browser session: the county is chosen, every office
- * is selected, the report is displayed and its CSV export pressed. A challenge on the first county
- * is the whole read's outcome; on a later county it lists the county as refused.
- */
+/** Only a complete series of the requested county reports can replace the last read. */
 export async function readPennsylvaniaOfficials(
   ctx: RunContext,
   deps: { readonly session: () => Promise<PaExportSession>; readonly counties?: readonly string[] },
@@ -243,17 +239,25 @@ export async function readPennsylvaniaOfficials(
       select: PA_COUNTY_SELECT,
     });
   } catch (error) {
-    return startFailure(key, error);
+    return reportFailure(ctx, key, error, 'county_list');
   }
-  const counties = countiesOf(options, deps.counties);
-  if (counties.length === 0) return { kind: 'not_found', directory: key, url: PA_REPORT_PAGE };
+  const requested = deps.counties === undefined ? null : new Set(deps.counties);
+  const counties = options.filter(
+    (o) => COUNTY_CODE.test(o.value) && (!requested || requested.has(o.value)),
+  );
+  const expected = requested?.size ?? 67;
+  if (
+    !expected ||
+    counties.length !== expected ||
+    new Set(counties.map((o) => o.value)).size !== expected ||
+    new Set(counties.map((o) => words(o.label).toUpperCase())).size !== expected ||
+    counties.some((o) => !words(o.label))
+  )
+    return incomplete(ctx, 'county_list');
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
-  const refused: string[] = [];
-  const failed: string[] = [];
-  let documents = 0;
-  for (const county of counties) {
-    const label = `${PA_REPORT_PAGE}#county=${county}`;
+  let droppedContact = 0;
+  for (const { value: county, label } of counties) {
     let csv: string;
     try {
       const exported = await session.exportAfterChoices({
@@ -265,32 +269,28 @@ export async function readPennsylvaniaOfficials(
       });
       csv = Buffer.from(exported.bytes).toString('utf8');
     } catch (error) {
-      if (!(error instanceof BrowserExportError)) throw error;
-      if (deferredError(error)) return { kind: 'deferred', directory: key };
-      if (error.result === 'challenge' && documents === 0 && refused.length === 0) {
-        return { kind: 'refused', directory: key, url: PA_REPORT_PAGE, status: null };
-      }
-      (error.result === 'challenge' ? refused : failed).push(label);
-      continue;
+      return reportFailure(ctx, key, error, 'export');
     }
-    const parsed = parsePaOfficials(csv, { sourceUrl: PA_REPORT_PAGE, readOn: ctx.today });
-    if (parsed === null) {
-      failed.push(label);
-      continue;
-    }
-    documents += 1;
-    rows.push(...parsed.rows);
+    const parsed = parsePaOfficials(csv, {
+      sourceUrl: PA_REPORT_PAGE,
+      readOn: ctx.today,
+      county: words(label).toUpperCase(),
+    });
+    if (!parsed) return incomplete(ctx, 'export');
+    const clean = cleanRows(parsed.rows);
+    if (!clean.rows.length) return incomplete(ctx, 'export');
+    droppedContact += clean.droppedContact;
+    rows.push(...clean.rows);
     unread.push(...parsed.unread);
   }
-  const clean = cleanRows(rows);
   const unreadLines = withoutContact(unread);
   return {
     kind: 'ok',
     directory: key,
-    rows: clean.rows,
-    counts: countsOf(clean.rows, documents, clean.droppedContact, unreadLines.length),
-    refused,
-    failed,
+    rows,
+    counts: countsOf(rows, counties.length, droppedContact, unreadLines.length),
+    refused: [],
+    failed: [],
     unreadLines,
   };
 }
@@ -298,14 +298,27 @@ export async function readPennsylvaniaOfficials(
 function deferredError(error: BrowserExportError): boolean {
   return (
     error.result === 'disallowed' &&
-    (error.reason === 'daily_cap' || error.reason === 'retry_later')
+    (error.reason === 'daily_cap' || error.reason === 'retry_later' || error.reason === 'host_cap')
   );
 }
 
-function startFailure(directory: string, error: unknown): DirectoryRead {
+function reportFailure(
+  ctx: RunContext,
+  directory: string,
+  error: unknown,
+  step: 'county_list' | 'export',
+): DirectoryRead {
   if (!(error instanceof BrowserExportError)) throw error;
+  // No viewer URLs, session values, form data or arbitrary exception strings.
+  const reason =
+    /^(?:load|select|select_option|control|click|export_control|no_download|too_large|http_\d{3}|host_cap|daily_cap|retry_later|blocked_host|refused_path)$/u.test(
+      error.reason,
+    )
+      ? error.reason
+      : 'other';
+  ctx.log.warn('local.pa_report_failed', { directory, step, reason });
   if (deferredError(error)) return { kind: 'deferred', directory };
-  if (error.result === 'challenge' || error.reason === 'blocked_host') {
+  if (error.result === 'challenge' || error.result === 'disallowed') {
     return { kind: 'refused', directory, url: PA_REPORT_PAGE, status: null };
   }
   return { kind: 'fetch_error', directory, url: PA_REPORT_PAGE };
