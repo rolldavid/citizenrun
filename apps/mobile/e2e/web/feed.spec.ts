@@ -26,9 +26,13 @@ test.use({
 test('the feed pages, likes, hides and explains', async ({ page }, info) => {
   await freezeClock(page);
   const reload = async () => {
-    const first = nextFeedPage(page, { cursor: false });
-    await page.reload();
-    return first;
+    // A mutation can refetch the outgoing document's feed just before reload.
+    // Start listening at the new document's commit, before its scripts fetch the feed.
+    const first = page
+      .waitForEvent('framenavigated', (frame) => frame === page.mainFrame())
+      .then(() => nextFeedPage(page, { cursor: false }));
+    const [result] = await Promise.all([first, page.reload()]);
+    return result;
   };
   const opening = nextFeedPage(page, { cursor: false });
   await page.goto('/');

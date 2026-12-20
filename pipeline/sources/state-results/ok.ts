@@ -1,39 +1,118 @@
-// Oklahoma's results (`ok-sos-results`): the State Election Board's results site, which holds
-// each election from 2018 on by date, county and municipal contests included
-// (PIPE-results-state). Both of its hosts answered the fetcher's first request with a challenge
-// (403), results.okelections.gov again on 2026-12-16, and the Board's own pages only link the
-// results site, so the source is `robots` (a refusing host, not robots.txt, D-982): it requests
-// nothing, and the exports wait for a hand download (owner item ok-sos-results-exports). No file
-// has been saved, so no layout is known and the parser refuses every export until one is.
+// Oklahoma publishes three views of the same election. Only the statewide race file supplies
+// tallies. The county and precinct ZIPs are supporting evidence, never additional votes.
+import { parse as parseCsv } from 'csv-parse/sync';
+import { ContestAccumulator, cleanCell, countCell, decodeText, sortTallies } from './read.ts';
 import { ResultsFormatError } from './types.ts';
-import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
+import type { ContestTally, StateResultsSource } from './types.ts';
 
-const SOURCE_ID: string = 'ok-sos-results';
+const SOURCE_ID = 'ok-sos-results';
 export const SOURCE_IDS = [SOURCE_ID] as const;
+const HEADER =
+  'elec_date,entity_description,race_number,race_description,race_party,tot_race_prec,race_prec_reporting,cand_number,cand_name,cand_party,cand_absmail_votes,cand_early_votes,cand_elecday_votes,cand_tot_votes,race_county_owner';
+
+function invalid(reason: string): never {
+  throw new ResultsFormatError(SOURCE_ID, reason);
+}
+
+function requiredCount(cell: string | undefined): number {
+  const n = countCell(SOURCE_ID, cell);
+  if (n === null || n < 0) invalid('missing or negative count');
+  return n;
+}
+
+function races(raw: Uint8Array, date: string): readonly ContestTally[] {
+  let rows: string[][];
+  try {
+    rows = parseCsv(decodeText(raw), {
+      skip_empty_lines: true,
+      relax_column_count: true,
+    });
+  } catch {
+    invalid('malformed statewide CSV');
+  }
+  const header = rows.shift();
+  if (header?.length !== 15 || header.join(',') !== HEADER || rows.length === 0)
+    invalid('expected the statewide race export');
+  const [year, month, day] = date.split('-');
+  const expected = String(Number(month)) + '/' + String(Number(day)) + '/' + String(year);
+  const byId = new Map<string, ContestAccumulator>();
+  const metadata = new Map<string, string>();
+  const seen = new Set<string>();
+  const labels = new Set<string>();
+  for (const row of rows) {
+    // Some unowned races end with an extra empty field.
+    if (row.length !== 15 && !(row.length === 16 && row[14] === '' && row[15] === ''))
+      invalid('unexpected race columns');
+    const [when, entity, race, title, party, total, reported, number, name, affiliation] =
+      row.map(cleanCell);
+    if (
+      when !== expected ||
+      !entity ||
+      !race ||
+      !title ||
+      !number ||
+      !name ||
+      party ||
+      !/^\d+$/u.test(race) ||
+      !/^\d+$/u.test(number)
+    )
+      invalid('unrecognized general election row');
+    const precincts = requiredCount(total);
+    const votes = requiredCount(row[13]);
+    if (
+      !precincts ||
+      precincts !== requiredCount(reported) ||
+      votes !== requiredCount(row[10]) + requiredCount(row[11]) + requiredCount(row[12])
+    )
+      invalid('incomplete or inconsistent totals');
+    const key = race + ':' + number;
+    if (seen.has(key)) invalid('duplicate candidate row');
+    seen.add(key);
+    const identity = JSON.stringify([title, entity, row[14], precincts]);
+    if (metadata.has(race) && metadata.get(race) !== identity) invalid('conflicting race identity');
+    metadata.set(race, identity);
+    // Propositions and judicial retention yes/no questions do not identify candidates.
+    if (!title.startsWith('FOR ')) continue;
+    const place = entity === 'FEDERAL, STATE AND COUNTY' ? null : entity;
+    let contest = byId.get(race);
+    if (!contest) {
+      const label = JSON.stringify([title, place]);
+      if (labels.has(label)) invalid('two race IDs have an indistinguishable label');
+      labels.add(label);
+      contest = new ContestAccumulator(title, {
+        districtText: null,
+        partyText: null,
+        electionLabel: null,
+      });
+      byId.set(race, contest);
+    }
+    if (contest.candidates.has(name)) invalid('ambiguous candidate identity');
+    contest.add({
+      choice: name,
+      namedWriteIn: null,
+      partyText: affiliation || null,
+      votes,
+      place,
+      magnitude: null,
+    });
+  }
+  return sortTallies([...byId.values()].map((c) => c.tally(SOURCE_ID)));
+}
 
 export const SOURCE: StateResultsSource = {
-  // The id joins ResultsSourceId when the reader is registered.
-  id: SOURCE_ID as ResultsSourceId,
+  id: SOURCE_ID,
   state: 'OK',
   status: 'robots',
   resolver: 'inventory',
-  // No certified label of the host is recorded.
   certifiedLabel: null,
-  parserVersion: 1,
-
-  listDates(): Promise<readonly string[] | null> {
-    // The host cannot be read by the fetcher: no request.
+  parserVersion: 2,
+  listDates() {
     return Promise.resolve(null);
   },
-
-  fetchDate(): Promise<StoredExport | null> {
-    // The host cannot be read by the fetcher: no request.
+  fetchDate() {
     return Promise.resolve(null);
   },
-
-  parse(): Promise<readonly ContestTally[]> {
-    return Promise.reject(
-      new ResultsFormatError(SOURCE_ID, 'no layout of the results exports is known yet'),
-    );
+  parse(raw, date) {
+    return Promise.resolve().then(() => races(raw, date));
   },
 };

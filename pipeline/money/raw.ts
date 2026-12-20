@@ -908,7 +908,7 @@ function filingCheck(
   };
 }
 
-/** The work list, in the order the run reads it: a backfill's pending committees first. */
+/** The work list, in the order the run reads it: resume pending work first, favoring current filings within each group. */
 function workList(
   ctx: RunContext,
   inputs: RawReadInputs,
@@ -953,6 +953,7 @@ function workList(
     .sort(
       (a, b) =>
         Number(!pendingFirst.has(a.committeeId)) - Number(!pendingFirst.has(b.committeeId)) ||
+        Number(b.cycles.includes(current)) - Number(a.cycles.includes(current)) ||
         a.committeeId.localeCompare(b.committeeId),
     );
 }
@@ -1449,18 +1450,28 @@ async function runRaw(
     });
   }
   const progress = await readProgress(ctx);
-  const readBefore = (committeeId: string, cycle: number): boolean => {
-    if (progress?.cycles[String(cycle)]?.done.includes(committeeId) === true) {
-      return true;
-    }
-    return (
-      previous
-        .get(cycle)
-        ?.checks.some((line) => line.committeeId === committeeId && REPLACING.has(line.outcome)) ===
-      true
+  // A weekly read can satisfy a later backfill. Use the same cycle-specific evidence for
+  // scheduling and the checkpoint, even if the run stops before its first request.
+  const reached = new Map<number, Set<string>>();
+  for (const cycle of cycles) {
+    const done = new Set(progress?.cycles[String(cycle)]?.done ?? []);
+    const selected = new Set(
+      inputs.selection.filter((entry) => entry.cycle === cycle).map((entry) => entry.committeeId),
     );
-  };
-  const work = workList(ctx, inputs, opts, progress, readBefore);
+    for (const line of previous.get(cycle)?.checks ?? []) {
+      if (line.cycle === cycle && selected.has(line.committeeId) && REPLACING.has(line.outcome)) {
+        done.add(line.committeeId);
+      }
+    }
+    reached.set(cycle, done);
+  }
+  const work = workList(
+    ctx,
+    inputs,
+    opts,
+    progress,
+    (id, cycle) => reached.get(cycle)?.has(id) === true,
+  );
   const topicListed = new Set(
     inputs.selection.filter((entry) => entry.topicListed).map((entry) => entry.committeeId),
   );
@@ -1481,7 +1492,6 @@ async function runRaw(
     no_filings: 0,
     not_reached: 0,
   };
-  const reached = new Map<number, Set<string>>(cycles.map((c) => [c, new Set()]));
   const taken = new Set<string>();
   let resumed = 0;
   for (const item of work) {
@@ -1689,10 +1699,7 @@ async function writeProgress(
   const cycles: RawProgress['cycles'] = {};
   for (const cycle of [...loaded].sort((a, b) => a - b)) {
     const key = String(cycle);
-    const done = new Set(progress?.cycles[key]?.done ?? []);
-    for (const id of reached.get(cycle) ?? []) {
-      done.add(id);
-    }
+    const done = reached.get(cycle) ?? new Set<string>();
     const selected = new Set(
       inputs.selection.filter((entry) => entry.cycle === cycle).map((entry) => entry.committeeId),
     );

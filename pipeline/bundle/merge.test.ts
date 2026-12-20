@@ -73,6 +73,60 @@ const ORIGINS: OriginIndex = new Map([
 ]);
 
 describe('mergeFacts', () => {
+  it.each([
+    'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML',
+    'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a',
+  ])('expires a cached fiscal salary and only its proof for %s', (url) => {
+    const rate = proof({ source_url: url });
+    const term = proof();
+    const cached = office(SLUG, {
+      pay_kind: 'salary',
+      pay_period: 'year',
+      pay_annual_cents: 1_040_000,
+      pay_amount_cents: 1_040_000,
+      field_meta: {
+        pay_kind: rate,
+        pay_period: rate,
+        pay_amount_cents: rate,
+        pay_annual_cents: rate,
+        term_years: term,
+      },
+    });
+    const rows = rowsWith({ offices: [cached] });
+    const on = (date: string) => mergeFacts(rows, [], ORIGINS, new Date(date)).rows.offices[0];
+    for (const date of ['2026-06-30', '2027-07-01']) {
+      const expired = on(date);
+      expect(expired).toMatchObject({
+        pay_kind: null,
+        pay_period: null,
+        pay_amount_cents: null,
+        pay_annual_cents: null,
+      });
+      expect(expired?.field_meta).toEqual({ term_years: term });
+    }
+    for (const date of ['2026-07-01', '2027-01-01', '2027-06-30']) {
+      expect(on(date)).toEqual(cached);
+    }
+  });
+
+  it('drops a cached legislative salary on the day the term changes', () => {
+    const old = proof({ source_url: 'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf' });
+    const rows = rowsWith({
+      offices: [
+        office(SLUG, {
+          pay_annual_cents: 4_360_000,
+          field_meta: { pay_annual_cents: old },
+        }),
+      ],
+    });
+    expect(
+      mergeFacts(rows, [], ORIGINS, new Date('2027-01-05')).rows.offices[0]?.pay_annual_cents,
+    ).toBe(4_360_000);
+    const next = mergeFacts(rows, [], ORIGINS, new Date('2027-01-06')).rows.offices[0];
+    expect(next?.pay_annual_cents).toBeNull();
+    expect(next?.field_meta['pay_annual_cents']).toBeUndefined();
+  });
+
   it("a stage 5 fact fills the office's fee with computed proof", () => {
     const rows = rowsWith({ offices: [office(SLUG)] });
     const out = mergeFacts(rows, [fact('filing_fee_cents', 45_000)], ORIGINS, NOW);

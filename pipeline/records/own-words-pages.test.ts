@@ -16,8 +16,11 @@ import {
   FM1_RENT,
   FM1_STATEMENT,
   FakePageFetcher,
+  fixtureInputs,
   fixturePage,
   fixtureSite,
+  publishFixtureFullBundle,
+  readQuoteRows,
   testContext,
 } from './own-words.fixtures.ts';
 import type { Answer } from './own-words.fixtures.ts';
@@ -31,6 +34,7 @@ import {
   writePageRecords,
 } from './own-words-pages.ts';
 import type { PageRecord } from './own-words-pages.ts';
+import { runOwnWords } from './own-words.ts';
 import type { OwnWordsPerson } from './own-words-sources.ts';
 
 const FM1: OwnWordsPerson = {
@@ -77,6 +81,30 @@ function records(...list: PageRecord[]): Map<string, PageRecord> {
 }
 
 describe('own-words pages (PC12B-49)', () => {
+  it('withholds personal text from cached pages before linking quote history', async () => {
+    const { ctx, bucket } = setup(new Map());
+    const safe = releaseRecord('2026-12-01T14:00:00.000Z');
+    const flagged = {
+      ...safe,
+      url: FM1_RENT,
+      pageDate: '2026-04-10',
+      quotes: [
+        quote('transit', 'For more transit details, call 202-555-0100.', '2026-11-02'),
+        quote('schools', 'Send school feedback to PO Box 1234.', '2026-11-02'),
+      ],
+    };
+    await publishFixtureFullBundle(bucket);
+    await writePageRecords(ctx, records(safe, flagged));
+    const result = await runOwnWords(ctx, 'US', await fixtureInputs(false));
+    const rows = await readQuoteRows(bucket, 'US');
+    expect(rows.map((row) => row.quote).sort()).toEqual([TRANSIT, SCHOOLS].sort());
+    expect(rows.every((row) => row.replaced_by_key === null)).toBe(true);
+    expect((await readPageRecords(ctx)).get(pageRecordKey(FM1_RENT, FM1_KEY))?.quotes).toEqual([]);
+    const check = result.checks.find((item) => item.name === 'own_words_quotes');
+    expect(check?.detail).toContain('withheld_personal=2');
+    for (const entry of flagged.quotes) expect(check?.detail).not.toContain(entry.quote);
+  });
+
   it('ten fetches a person at most, walk included', async () => {
     const links = Array.from(
       { length: 15 },

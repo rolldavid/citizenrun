@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BIssueFamily, BPositionClaim, KindManifest } from '@citizenrun/shared/kinds';
+import { bodyCheckLines } from './build-local.ts';
+import { bodyCheckName } from './body-check-name.ts';
 import { mergeScopes } from './bundle-assemble.ts';
 import type { FinalRows } from './bundle-assemble.ts';
 import {
@@ -287,6 +289,24 @@ describe('checkRecordsGates', () => {
 });
 
 describe('the other checks of the manifest', () => {
+  it('preserves distinct long body checks through the manifest without hiding missing gates', () => {
+    const first = 'az-' + 'a'.repeat(76) + 'b';
+    const second = first.slice(0, -1) + 'c';
+    const written = bodyCheckLines(first, 'off', 'ok', 4);
+    const found = perBodyChecks([first, second], written);
+    expect(found.slice(0, 3)).toEqual(written);
+    expect(found[2]?.detail).toBe('4');
+    expect(found.slice(3).every((line) => !line.passed)).toBe(true);
+    const names = found.map((line) => line.name);
+    expect(new Set(names).size).toBe(6);
+    expect([...names, bodyCheckName('audit_file', first)].every((name) => name.length <= 80)).toBe(
+      true,
+    );
+    const fits = 'a'.repeat(65);
+    expect(bodyCheckName('people_missing', fits)).toBe('people_missing:' + fits);
+    expect(bodyCheckName('people_missing', fits + 'b')).not.toBe('people_missing:' + fits);
+  });
+
   it('per-body checks are copied, and one the outputs lack fails', () => {
     const checks = perBodyChecks(['us-house', 'nc-house'], fixtureChecks('US'));
     expect(checks.slice(0, 3)).toEqual([

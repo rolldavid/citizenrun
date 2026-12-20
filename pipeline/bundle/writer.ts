@@ -89,12 +89,20 @@ import {
   updateSlugRegistries,
 } from './checks.ts';
 import type { CheckResult, ManifestCheck } from './checks.ts';
-import { CoverageStatsSchema, coverageStats } from './coverage.ts';
+import {
+  CoverageStatsSchema,
+  coverageStats,
+  bundleWindows,
+  loadFilingCoverageInputs,
+  conflictCounts,
+  recordsAsOf,
+} from './coverage.ts';
 import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFileAsync } from './files.ts';
 import { planGeometry } from './geometry.ts';
+import { staleCalendar } from './stage-plan.ts';
 import { baseStates, readInputs } from './inputs.ts';
 import type { BundleInputs } from './inputs.ts';
 import {
@@ -559,6 +567,18 @@ export async function runBundle(
     }
   }
   const read = await readInputs(ctx, await baseStates(ctx));
+  // The known offices can refresh while the stage matrix runs. Check what this bundle will use.
+  if (opts.kind === 'full') {
+    const stale = read.states.flatMap(({ state, known, templates, expand, deadlines }) =>
+      staleCalendar({
+        known: known.meta,
+        templates: templates.meta,
+        expand: expand.meta,
+        deadlines: deadlines.meta,
+      }).map((reason) => `calendar_stale:${state}:${reason}`),
+    );
+    if (stale.length > 0) return stop('checks_failed', [...failed, ...stale]);
+  }
   // Stage 8's carried sources, only at a revision whose files include filings.
   const withFilings = opts.kind === 'full' && revisionWritesFilings(deps.writerRevision);
   const inputs = withFilings
@@ -968,7 +988,34 @@ export async function runBundle(
         newest_source: info.newestRetrievedOn,
       });
     }
+    // These diagnostics are independent. An unavailable report must neither block
+    // publication nor turn a missing measurement into a confirmed zero.
+    const scopes = states.map((s) => s.state);
+    const diagnostic = async <T>(name: string, read: () => Promise<T>) => {
+      try {
+        return await read();
+      } catch {
+        ctx.log.warn('coverage.input_unavailable', { name });
+        return undefined;
+      }
+    };
+    const [filingCoverage, records, conflicts] = await Promise.all([
+      withFilings
+        ? diagnostic('filings', async () =>
+            loadFilingCoverageInputs(
+              ctx,
+              deps.filingAdapters ?? FILING_ADAPTERS,
+              await bundleWindows(states, ctx.now),
+            ),
+          )
+        : undefined,
+      diagnostic('records', () => recordsAsOf(ctx, scopes)),
+      diagnostic('conflicts', () => conflictCounts(ctx, scopes)),
+    ]);
     const coverage = coverageStats({
+      ...(filingCoverage ? { filingCoverage } : {}),
+      ...(records ? { records } : {}),
+      ...(conflicts ? { conflicts } : {}),
       version: fullVersion,
       now: ctx.now,
       today: ctx.today,

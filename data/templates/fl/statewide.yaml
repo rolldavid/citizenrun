@@ -49,7 +49,13 @@ statewide:
       quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
       citation: 's. 101.151(3)(a), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14140000
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Governor.................................................. 141,400'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -120,7 +126,13 @@ statewide:
       quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
       citation: 's. 101.151(3)(a), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13551600
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Lieutenant Governor....................................... 135,516'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -191,7 +203,13 @@ statewide:
       quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
       citation: 's. 101.151(3)(a), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13998800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Attorney General.......................................... 139,988'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -267,7 +285,13 @@ statewide:
       quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
       citation: 's. 101.151(3)(a), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13998800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Chief Financial Officer................................... 139,988'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)'
     pay_range: null
     benefits: null
     eligibility:
@@ -338,7 +362,13 @@ statewide:
       quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
       citation: 's. 101.151(3)(a), F.S.'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13998800
+      period: 'year'
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Commissioner of Agriculture............................... 139,988'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)'
     pay_range: null
     benefits: null
     eligibility:

@@ -302,6 +302,24 @@ describe('Ohio municipal family', () => {
     expect(dates(CELINA_CITY, 'Celina city Director of Law')).toEqual([]);
   });
 
+  it('keeps ward and at-large petition counts distinct through expansion and deadline calculation', () => {
+    for (const [title, count] of [
+      ['Celina city Council, Ward 2', 25],
+      ['Celina city Council, At Large', 50],
+    ] as const) {
+      const primaries = electionsOf(run, office(CELINA_CITY, title).slug).filter(
+        (e) => e.kind === 'primary' && e.election_date === '2027-05-04',
+      );
+      expect(primaries).toHaveLength(2);
+      for (const election of primaries) {
+        const track = tracksOf(run, election.source_key).find((t) => t.track === 'party_primary');
+        expect(track).toMatchObject({ opens_on: null, closes_on: '2027-02-03', signatures: count });
+        if (count === 25)
+          expect(track?.field_meta['signatures']?.quote).toContain('elected by ward');
+      }
+    }
+  });
+
   it('cited eligibility and local pay reach the offices', () => {
     const ward = office(CELINA_CITY, 'Celina city Council, Ward 2');
     // R.C. 731.02: an elector of the city who has lived in the ward for a year.

@@ -13,7 +13,7 @@ import type { DataBucket } from '../../bucket.ts';
 import { systemClock } from '../clock.ts';
 import type { Clock } from '../clock.ts';
 import type { Fetcher } from '../types.ts';
-import { reserveCorpusLawCall } from './corpus-ledger.ts';
+import { corpusPaused, noteCorpusExhaustion, reserveCorpusLawCall } from './corpus-ledger.ts';
 import { readInMemory, resultFields } from './json-export.ts';
 import type { InMemoryAnswer } from './json-export.ts';
 
@@ -367,6 +367,7 @@ export function createCorpusLawClient(deps: CorpusLawDeps): CorpusLawClient {
   let waited = false;
   let stopped: 'rate_limited' | 'quota_exhausted' | null = null;
   let noKeyLogged = false;
+  let checkedPause = false;
 
   const post = async (key: string, method: string, params: unknown, id: number) => {
     const headers: Record<string, string> = {
@@ -440,6 +441,15 @@ export function createCorpusLawClient(deps: CorpusLawDeps): CorpusLawClient {
       }
       return { kind: 'no_key' };
     }
+    if (!checkedPause) {
+      // The hint is optional. A read failure must still go through the mandatory ledger.
+      try {
+        if (await corpusPaused(deps.bucket, new Date(clock.now()))) return stop('quota_exhausted');
+      } catch {
+        deps.log.warn('corpus_law.pause_read_failed', {});
+      }
+      checkedPause = true;
+    }
     for (;;) {
       const reservation = await reserveCorpusLawCall(deps.bucket, {
         at: new Date(clock.now()),
@@ -474,6 +484,12 @@ export function createCorpusLawClient(deps: CorpusLawDeps): CorpusLawClient {
           await clock.sleep(CORPUS_LAW_RATE_WAIT_MS);
           continue;
         case 'quota_exhausted':
+          // Do not let an optional planning hint turn a provider refusal into a failed state.
+          try {
+            await noteCorpusExhaustion(deps.bucket, new Date(started));
+          } catch {
+            deps.log.warn('corpus_law.pause_write_failed', {});
+          }
           return stop('quota_exhausted');
         case 'refused':
         case 'failed':

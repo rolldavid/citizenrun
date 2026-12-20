@@ -7,6 +7,7 @@
 // state whose output is missing or stale, and a body whose fixtures fail carry their body row and
 // no other row (PC12B-52). Every byte read is a stage output, a stored finding or a repository
 // file: this makes no request. Nothing here logs; the caller logs counts.
+import { bodyCheckName } from './body-check-name.ts';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { BRecordBodyMemberSchema } from '@citizenrun/shared/kinds';
@@ -171,9 +172,9 @@ export function bodyCheckLines(
 ): CheckLine[] {
   const detail = `stage=${stage}; reason=${reason}`;
   return [
-    { name: `motion_rules:${bodyKey}`, passed: true, detail },
-    { name: `recall:${bodyKey}`, passed: true, detail },
-    { name: `people_missing:${bodyKey}`, passed: true, detail: String(peopleMissing) },
+    { name: bodyCheckName('motion_rules', bodyKey), passed: true, detail },
+    { name: bodyCheckName('recall', bodyKey), passed: true, detail },
+    { name: bodyCheckName('people_missing', bodyKey), passed: true, detail: String(peopleMissing) },
   ];
 }
 

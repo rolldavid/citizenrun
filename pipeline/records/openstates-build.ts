@@ -1,6 +1,8 @@
 // The pure half of PIPE-records-openstates: a state's decoded dump rows to roll calls, member
 // votes, party tallies, service dates, measures, version dates, sponsors and source links. No
 // clock, environment or network here; the stage passes `checkedAt`.
+import { marylandBillSourceUrl } from './openstates-maryland.ts';
+import { oklahomaBillSourceUrl } from './openstates-oklahoma.ts';
 import { createHash } from 'node:crypto';
 import { SafeUrlSchema } from '@citizenrun/shared';
 import {
@@ -269,6 +271,85 @@ export function billSourceUrl(
   return https.find((url) => hostMatches(new URL(url).hostname, officialHosts)) ?? https[0] ?? null;
 }
 
+type MeasureIdentity = { state: string; session: string | undefined; identifier: string };
+
+const IA_LEGISLATURE = 'www.legis.iowa.gov';
+const IA_ASSEMBLIES = new Map([
+  ['2023-2024', '90'],
+  ['2025-2026', '91'],
+]);
+
+/**
+ * Iowa's bill history links in the dump contain one raw space in billName.
+ * Encode only that space, only on the supplied HTTPS link for this bill and
+ * General Assembly. Never construct a source when the dump omitted it.
+ */
+export function iowaBillSourceUrl(
+  urls: readonly string[],
+  officialHosts: readonly string[],
+  bill: MeasureIdentity,
+): string | null {
+  if (bill.state !== 'IA' || !officialHosts.includes(IA_LEGISLATURE)) return null;
+  const ga = IA_ASSEMBLIES.get(bill.session ?? '');
+  if (!ga || !/^[HS](?:F|R|JR|CR) [1-9][0-9]{0,3}$/.test(bill.identifier)) return null;
+  const raw = urls.find(
+    (url) =>
+      url ===
+      `https://${IA_LEGISLATURE}/legislation/billTracking/billHistory?billName=${bill.identifier}&ga=${ga}`,
+  );
+  if (raw === undefined) return null;
+  const encoded = raw.replace(' ', '%20');
+  return isSafe(encoded) ? encoded : null;
+}
+
+const CA_LEGISLATURE = 'leginfo.legislature.ca.gov';
+
+/**
+ * Prefer existing valid sources. Iowa's exact raw-space case is handled above.
+ * California's regular-session AB and SB pages have the same bill_id over HTTPS
+ * (e.g. 202320240AB37 and 202520260SB237). Only change the scheme of a supplied
+ * source matching the session and bill exactly. Keep the original dump rows intact.
+ */
+export function measureSourceUrl(
+  urls: readonly string[],
+  officialHosts: readonly string[],
+  bill: MeasureIdentity,
+  counts: Counts,
+): string | null {
+  // URL parsing can silently remove a tab or newline. In Iowa, send any raw
+  // whitespace through the exact source check instead.
+  const existing = billSourceUrl(
+    bill.state === 'IA' ? urls.filter((url) => !/\s/u.test(url)) : urls,
+    officialHosts,
+  );
+  if (existing !== null) return existing;
+  if (bill.state === 'IA') {
+    const encoded = iowaBillSourceUrl(urls, officialHosts, bill);
+    if (encoded !== null) bump(counts, 'bill_source_url_encoded');
+    return encoded;
+  }
+  if (bill.state === 'MD' || bill.state === 'OK') {
+    const repair = bill.state === 'MD' ? marylandBillSourceUrl : oklahomaBillSourceUrl;
+    const secure = repair(urls, officialHosts, bill);
+    if (secure !== null) bump(counts, 'bill_source_url_upgraded');
+    return secure;
+  }
+  if (bill.state !== 'CA' || !officialHosts.includes(CA_LEGISLATURE)) return null;
+  const session = bill.session;
+  if (session === undefined || !/^20[0-9][13579]20[0-9]{2}$/.test(session)) return null;
+  if (Number(session.slice(0, 4)) + 1 !== Number(session.slice(4))) return null;
+  if (!/^(AB|SB) [1-9][0-9]{0,3}$/.test(bill.identifier)) return null;
+  const id = session + '0' + bill.identifier.replace(' ', '');
+  const raw = urls.find(
+    (url) => url === `http://${CA_LEGISLATURE}/faces/billNavClient.xhtml?bill_id=${id}`,
+  );
+  if (raw === undefined) return null;
+  const upgraded = upgrade(raw);
+  if (upgraded === null || !isSafe(upgraded)) return null;
+  bump(counts, 'bill_source_url_upgraded');
+  return upgraded;
+}
+
 /** The host of a link, lower case. */
 export function hostOf(url: string): string {
   return new URL(url).hostname.toLowerCase();
@@ -356,6 +437,48 @@ export function partyAt(lookup: PartyLookup, personId: string, day: string): str
   return found.size === 1 ? ([...found][0] ?? null) : null;
 }
 
+/**
+ * Resolve each linked member once per event. A disagreement withholds the member for the
+ * whole event, even if a later row repeats the first choice. Unlinked rows have no such key.
+ */
+export function resolveMemberVotes(votes: readonly RawVote[]) {
+  const linked = new Map<string, VoteOption>();
+  const disputed = new Set<string>();
+  const fallback = { yes: 0, no: 0, present: 0, notVoting: 0 };
+  const count = (option: VoteOption) => {
+    if (option === 'yes' || option === 'no') fallback[option] += 1;
+    else if (option === 'present' || option === 'abstain') fallback.present += 1;
+    else fallback.notVoting += 1;
+  };
+  let artefacts = 0;
+  let unlinked = 0;
+  let duplicates = 0;
+  for (const { voterId, artefact, option } of votes) {
+    if (artefact) {
+      artefacts += 1;
+      continue;
+    }
+    const choice = memberOption(option);
+    if (voterId === null) {
+      unlinked += 1;
+      count(choice);
+      continue;
+    }
+    const previous = linked.get(voterId);
+    if (previous === undefined && !disputed.has(voterId)) {
+      linked.set(voterId, choice);
+      continue;
+    }
+    duplicates += 1;
+    if (previous !== undefined && previous !== choice) {
+      linked.delete(voterId);
+      disputed.add(voterId);
+    }
+  }
+  for (const option of linked.values()) count(option);
+  return { linked, unlinked, artefacts, duplicates, conflicts: disputed.size, fallback };
+}
+
 export type BuiltRollCall = {
   readonly rollCall: IngestRollCall;
   readonly memberVotes: readonly MemberVoteRow[];
@@ -401,22 +524,11 @@ export function buildRollCall(
   }
   if (link.upgraded) bump(counts, 'source_url_upgraded');
 
-  // Member votes: linked rows only, the first row of a voter kept.
-  const linked = new Map<string, VoteOption>();
-  let unlinked = 0;
-  let artefacts = 0;
-  for (const vote of event.votes) {
-    if (vote.voterId === null) {
-      if (vote.artefact) artefacts += 1;
-      else unlinked += 1;
-      continue;
-    }
-    if (linked.has(vote.voterId)) {
-      bump(counts, 'duplicate_member_rows');
-      continue;
-    }
-    linked.set(vote.voterId, memberOption(vote.option));
-  }
+  const { linked, unlinked, artefacts, duplicates, conflicts, fallback } = resolveMemberVotes(
+    event.votes,
+  );
+  if (duplicates) bump(counts, 'duplicate_member_rows', duplicates);
+  if (conflicts) bump(counts, 'conflicting_member_votes', conflicts);
   bump(counts, 'member_rows', event.votes.length);
   bump(counts, 'linked_rows', event.votes.length - unlinked - artefacts);
   bump(counts, 'unlinked_rows', unlinked);
@@ -437,24 +549,13 @@ export function buildRollCall(
     notVoting = sum(['absent', 'excused', 'not voting', 'other']);
   } else {
     bump(counts, 'counts_from_member_rows');
-    yes = 0;
-    no = 0;
-    present = 0;
-    notVoting = 0;
-    for (const vote of event.votes) {
-      if (vote.artefact) continue;
-      const option = memberOption(vote.option);
-      if (option === 'yes') yes += 1;
-      else if (option === 'no') no += 1;
-      else if (option === 'present' || option === 'abstain') present += 1;
-      else notVoting += 1;
-    }
+    ({ yes, no, present, notVoting } = fallback);
   }
 
   const tallyOnly = event.votes.length === 0;
   if (tallyOnly) bump(counts, 'roll_calls_tally_only');
   let partyTallies: PartyTally[] | null = null;
-  if (linked.size > 0 && unlinked === 0) {
+  if (linked.size > 0 && unlinked === 0 && conflicts === 0) {
     const byParty = new Map<string, PartyTally>();
     let known = true;
     for (const [voterId, option] of linked) {

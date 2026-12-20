@@ -62,12 +62,13 @@ import {
 import { loadPublishedPeopleKeys } from './inputs.ts';
 import { readDailyBills, reconcileMemberVotes, writeApiCursor } from './openstates-daily.ts';
 import type { MemberVoteConflict } from './openstates-daily.ts';
+import type { ReaderScope } from './dump-reader.ts';
+import { isReaderScope, needsReaderReplay, recordReaderRevision } from './dump-reader.ts';
 import { writeIngestReport, writeRecordsRows, writeRecordsState } from './io.ts';
 import {
   ARTEFACT_VOTER_NAMES,
   arrayElements,
   billAbstract,
-  billSourceUrl,
   buildRollCall,
   bump,
   cleanText,
@@ -76,6 +77,7 @@ import {
   cutChars,
   datedVersions,
   hostOf,
+  measureSourceUrl,
   measureTypeOf,
   membershipContains,
   serviceRows,
@@ -184,6 +186,8 @@ export class TextUnitHashError extends Error {
 export type OpenstatesStageOptions = {
   /** The states one run reads the dump for together; absent: every state of `states()`. */
   readonly states?: readonly string[];
+  /** The manual single-state repair also checks the committed reader revision. */
+  readonly repairScope?: ReaderScope;
   /** `--from-restore <dir> --month <YYYY-MM>` (OI-local-fetches). */
   readonly restore?: { readonly dir: string; readonly month: string } | null;
   /** The alias files by state code; absent: `data/records/aliases/` (DATA-records-aliases). */
@@ -283,7 +287,7 @@ function failAll(
   );
 }
 
-async function readCursor(ctx: RunContext): Promise<DumpCursor> {
+async function readCursor(ctx: RunContext, strict: boolean): Promise<DumpCursor> {
   try {
     return (
       (await ctx.bucket.getJson(recordsStateKey('dump-cursor.json'), DumpCursorSchema)) ?? {
@@ -291,7 +295,7 @@ async function readCursor(ctx: RunContext): Promise<DumpCursor> {
       }
     );
   } catch (error) {
-    if (!(error instanceof BucketJsonError)) throw error;
+    if (strict || !(error instanceof BucketJsonError)) throw error;
     ctx.log.warn('records.dump_cursor_unreadable', {});
     return { states: {} };
   }
@@ -1064,9 +1068,13 @@ function phaseTwo(
     for (const row of sponsorRows(measureKey, bill.sponsors, counts)) sponsors.push(row);
 
     const bodyKey = bill.fromOrgId === null ? null : (state.chambers.get(bill.fromOrgId) ?? null);
-    const sourceUrl = billSourceUrl(
+    const identifier = cleanText(bill.identifier ?? '');
+    const session = bill.sessionId === null ? undefined : state.sessions.get(bill.sessionId);
+    const sourceUrl = measureSourceUrl(
       bill.sources,
       bodyKey === null ? allHosts : (bodyHosts.get(bodyKey) ?? allHosts),
+      { state: state.state, session, identifier },
+      counts,
     );
     if (sourceUrl === null) bump(counts, 'measures_no_source');
     else hosts.add(hostOf(sourceUrl));
@@ -1077,8 +1085,6 @@ function phaseTwo(
       cacheTexts.set(summarySha, abstract);
     }
     const title = cleanText(bill.title ?? '');
-    const identifier = cleanText(bill.identifier ?? '');
-    const session = bill.sessionId === null ? undefined : state.sessions.get(bill.sessionId);
     if (title === '' || identifier === '' || session === undefined || session === '') {
       bump(counts, 'measures_incomplete');
     } else {
@@ -1255,6 +1261,7 @@ async function prepareRun(
   requested: readonly string[],
   restore: OpenstatesStageOptions['restore'],
   aliasFiles: OpenstatesStageOptions['aliases'],
+  repairScope: OpenstatesStageOptions['repairScope'],
 ): Promise<Map<string, StateOutcome>> {
   const outcomes = new Map<string, StateOutcome>();
   let tables: DumpTables;
@@ -1273,11 +1280,18 @@ async function prepareRun(
       tables = await openRestoredTables(restore.dir);
     } else {
       const located = await locateDump(ctx);
-      const current = await readCursor(ctx);
+      const current = await readCursor(ctx, repairScope !== undefined);
       stale = [];
       for (const state of requested) {
         const entry = current.states[state];
-        if (entry?.dump_month === located.month && entry.last_modified === located.lastModified) {
+        const same =
+          entry?.dump_month === located.month && entry.last_modified === located.lastModified;
+        const replay =
+          same &&
+          repairScope === state &&
+          requested.length === 1 &&
+          (await needsReaderReplay(ctx, repairScope, entry));
+        if (same && !replay) {
           outcomes.set(state, { kind: 'skipped' });
           ctx.log.info('records.openstates_not_modified', { state, month: located.month });
         } else {
@@ -1434,7 +1448,15 @@ export function createRecordsOpenstatesStage(
     const requested = [...new Set([...(options.states ?? [...bodiesByState.keys()]), state])]
       .filter((s) => bodiesByState.has(s))
       .filter((s) => !memo?.outcomes.has(s));
-    const all = prepareRun(ctx, method, bodiesByState, requested, options.restore, options.aliases);
+    const all = prepareRun(
+      ctx,
+      method,
+      bodiesByState,
+      requested,
+      options.restore,
+      options.aliases,
+      options.repairScope,
+    );
     for (const s of requested) {
       memo.outcomes.set(
         s,
@@ -1566,18 +1588,15 @@ export function createRecordsOpenstatesStage(
           SelectionRowSchema,
         );
       }
-      const cursor = await readCursor(ctx);
-      const next: DumpCursor = {
-        states: {
-          ...cursor.states,
-          [state]: {
-            dump_month: commit.cursor.month,
-            last_modified: commit.cursor.lastModified,
-            finished_at: ctx.now.toISOString(),
-          },
-        },
+      const cursor = await readCursor(ctx, options.repairScope !== undefined);
+      const entry = {
+        dump_month: commit.cursor.month,
+        last_modified: commit.cursor.lastModified,
+        finished_at: ctx.now.toISOString(),
       };
+      const next: DumpCursor = { states: { ...cursor.states, [state]: entry } };
       await writeRecordsState(ctx, recordsStateKey('dump-cursor.json'), [next], DumpCursorSchema);
+      if (isReaderScope(state) && !options.restore) await recordReaderRevision(ctx, state, entry);
       commits.delete(state);
     },
   };
@@ -1838,7 +1857,7 @@ export type DailyMerge = {
 /**
  * The state's monthly output with its daily rows merged by roll-call key (D-945): a roll call the
  * monthly output holds, by key or as the same vote, keeps the monthly row; a member vote both hold
- * keeps the dump's option, and a differing one is a conflict; every other daily row is added.
+ * keeps the dump's option, and a differing one is a conflict. Only new roll calls add member votes.
  */
 export function mergeDailyAdditions(monthly: IngestOutput | null, daily: DailyRows): DailyMerge {
   const base: IngestOutput = monthly ?? { ...EMPTY_DAILY, datasets: {} };
@@ -1860,6 +1879,7 @@ export function mergeDailyAdditions(monthly: IngestOutput | null, daily: DailyRo
   const votes = reconcileMemberVotes(
     base.memberVotes,
     daily.memberVotes.filter((vote) => keys.has(vote.roll_call_key)),
+    new Set(added.map(sourceKeyOf)),
   );
   return {
     output: {
@@ -1878,7 +1898,7 @@ export function mergeDailyAdditions(monthly: IngestOutput | null, daily: DailyRo
 }
 
 /** The last run's daily rows with this run's, a row read again taking this run's copy. */
-function combineDaily(previous: DailyRows | null, next: DailyRows): DailyRows {
+export function combineDaily(previous: DailyRows | null, next: DailyRows): DailyRows {
   const newest = <T>(older: readonly T[], newer: readonly T[], key: (row: T) => string): T[] => {
     const out = new Map<string, T>();
     for (const row of older) out.set(key(row), row);
@@ -1886,9 +1906,15 @@ function combineDaily(previous: DailyRows | null, next: DailyRows): DailyRows {
     return [...out.values()];
   };
   const old = previous ?? EMPTY_DAILY;
+  // Re-read events replace their full member list, including any newly withheld votes.
+  const refreshed = new Set(next.rollCalls.map(sourceKeyOf));
   return {
     rollCalls: newest(old.rollCalls, next.rollCalls, sourceKeyOf),
-    memberVotes: newest(old.memberVotes, next.memberVotes, sourceKeyOf),
+    memberVotes: newest(
+      old.memberVotes.filter((row) => !refreshed.has(row.roll_call_key)),
+      next.memberVotes,
+      sourceKeyOf,
+    ),
     members: newest(old.members, next.members, memberKeyOf),
     measures: newest(old.measures, next.measures, sourceKeyOf),
     versions: newest(old.versions, next.versions, sourceKeyOf),

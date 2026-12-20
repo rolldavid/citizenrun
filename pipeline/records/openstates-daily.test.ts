@@ -289,6 +289,55 @@ async function built(extract: DumpExtract) {
 }
 
 describe('the API rows read as the dump rows', () => {
+  it('withholds disputed choices in any order and counts each agreement once', async () => {
+    const extract = await extractStates(
+      dumpTables(),
+      [{ state: 'ZZ', bodies: BODIES }],
+      quietLog(),
+    );
+    const event = extract.states.get('ZZ')?.events[0];
+    if (!event) throw new Error('missing event');
+    const ctx = {
+      sessionIdentifier: '2026',
+      bill: null,
+      checkedAt: CHECKED_AT,
+      lookup: {
+        partyOrgs: new Map([['group', 'Example']]),
+        memberships: new Map(
+          [1, 2].map((n) => [person(n), [{ orgId: 'group', start: '2026-01-01', end: null }]]),
+        ),
+        parties: await loadParties(),
+      },
+    };
+    const one = { voterId: person(1), option: 'yes', artefact: false };
+    const two = { voterId: person(2), option: 'no', artefact: false };
+    const repeated = [two, two];
+    const rows = [one, ...repeated, { ...one, option: 'no' }, one, { ...one, option: 'absent' }];
+    const consistent = buildRollCall({ ...event, votes: repeated, counts: new Map() }, ctx, {});
+    expect(consistent?.rollCall.party_tallies).toEqual([
+      { party: 'example', yes: 0, no: 1, other: 0 },
+    ]);
+    for (const votes of [rows, [...rows].reverse()]) {
+      const counts: Counts = {};
+      const fallback = buildRollCall({ ...event, votes, counts: new Map() }, ctx, counts);
+      expect(fallback?.memberVotes).toEqual(consistent?.memberVotes);
+      expect(fallback?.rollCall).toMatchObject({
+        yes_count: 0,
+        no_count: 1,
+        not_voting_count: 0,
+        party_tallies: null,
+      });
+      expect(counts).toMatchObject({
+        duplicate_member_rows: 4,
+        conflicting_member_votes: 1,
+        linked_rows: 6,
+      });
+      const official = buildRollCall({ ...event, votes }, ctx, {});
+      expect(official?.memberVotes).toEqual(consistent?.memberVotes);
+      expect(official?.rollCall).toMatchObject({ yes_count: 2, no_count: 1, party_tallies: null });
+    }
+  });
+
   it('a vote event gives the same roll call key, options, counts and bill as the dump decoder', async () => {
     const fromApi = await built(
       await extractStates(

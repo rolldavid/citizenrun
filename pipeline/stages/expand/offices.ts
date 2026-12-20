@@ -7,6 +7,7 @@ import type { StateRules } from '@citizenrun/rules';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { officeIdentity } from '../../lib/slug.ts';
+import { payForRules, payInForce } from '../../pay/appropriations.ts';
 import type { CitedNode } from '../../templates/cited.ts';
 import { citedConfidence, citedEvidence, citedMeta } from '../../templates/output.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
@@ -167,6 +168,7 @@ function entryPayEvidence(
   if ('rule' in pay) {
     return 'county_pay';
   }
+  if (!payInForce(pay.source_url, ctx.today)) return null;
   const stated: StatedPay = { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period };
   return citedEvidence(ctx.out, `${path}.pay`, pay, stated);
 }
@@ -367,7 +369,13 @@ export function entryOffices(
         field_meta: fieldMeta,
       },
       powers,
-      ref: { ...ref, pay_annual_cents: joined.columns.pay_annual_cents },
+      ref: {
+        ...ref,
+        pay_annual_cents: payForRules(
+          joined.columns.pay_annual_cents,
+          joined.meta['pay_annual_cents']?.source_url,
+        ),
+      },
       seatsUpNext: variant.seatsUpNext,
       statewide: target.statewide,
       payConflicts: joined.conflicts,

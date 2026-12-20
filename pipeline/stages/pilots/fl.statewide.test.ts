@@ -168,11 +168,11 @@ const Y2026 = cycle('2026-08-18', '2026-11-03');
 const Y2028 = cycle('2028-08-22', '2028-11-07');
 
 const EXECUTIVES = [
-  ['attorney-general', 'Attorney General of Florida'],
-  ['governor', 'Governor of Florida'],
-  ['state-treasurer', 'Chief Financial Officer of Florida'],
-  ['statewide-executive-other', 'Commissioner of Agriculture of Florida'],
-  ['statewide-executive-other', 'Lieutenant Governor of Florida'],
+  ['attorney-general', 'Attorney General of Florida', 13_998_800],
+  ['governor', 'Governor of Florida', 14_140_000],
+  ['state-treasurer', 'Chief Financial Officer of Florida', 13_998_800],
+  ['statewide-executive-other', 'Commissioner of Agriculture of Florida', 13_998_800],
+  ['statewide-executive-other', 'Lieutenant Governor of Florida', 13_551_600],
 ] as const;
 
 describe('FL statewide family', () => {
@@ -251,10 +251,10 @@ describe('FL statewide family', () => {
       .filter((o) => EXECUTIVES.some(([, title]) => title === o.title))
       .map((o) => [o.office_type_id, o.title, o.seats, o.district_key, o.pay_annual_cents])
       .sort((a, b) => (String(a[1]) < String(b[1]) ? -1 : 1));
-    // No statute fixes a statewide salary, so pay reads "not known yet".
+    // Ch. 2026-232, § 8(1) sets annual salaries effective July 1, 2026.
     expect(executives).toEqual(
-      EXECUTIVES.map(([type, title]) => [type, title, 1, STATE_DISTRICT, null]).sort((a, b) =>
-        String(a[1]) < String(b[1]) ? -1 : 1,
+      EXECUTIVES.map(([type, title, salary]) => [type, title, 1, STATE_DISTRICT, salary]).sort(
+        (a, b) => (String(a[1]) < String(b[1]) ? -1 : 1),
       ),
     );
     // Stage 2's refs: 40 Senate and 120 House districts, 28 congressional districts and the two

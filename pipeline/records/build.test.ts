@@ -2,13 +2,20 @@
 // build.int.test.ts), then the 30-day member-vote rule (D-945) and the merge of a state's daily rows.
 import { describe, expect, it } from 'vitest';
 import { recordsAsOf } from '../bundle/coverage.ts';
+import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { RECENT_VOTE_DAYS, recentFrom, runRecordsBuild } from './build.ts';
 import { recordsBuildCases } from './build-cases.ts';
-import { buildContext, fixtureInputs, writeFixtureHome } from './build-testing.ts';
+import {
+  buildContext,
+  fixtureInputs,
+  publishFullBundle,
+  writeFixtureHome,
+  writeIngest,
+} from './build-testing.ts';
 import { readScopeOutput } from './bundle-rows.ts';
 import type { ScopeRows } from './bundle-rows.ts';
-import { mergeDailyAdditions, writeDailyAdditions } from './openstates.ts';
+import { combineDaily, mergeDailyAdditions, writeDailyAdditions } from './openstates.ts';
 import type { DailyRows } from './openstates.ts';
 import {
   NOW,
@@ -16,6 +23,7 @@ import {
   WA_BILLS,
   WA_MEMBERS,
   WA_VOTES,
+  fullRows,
   washingtonIngest,
 } from './__fixtures__/build/zz-world.ts';
 
@@ -80,6 +88,38 @@ describe('roll calls of the last 30 days carry their member votes', { timeout: 3
     }
   });
 
+  it('uses dated current state holders for the check without publishing unlinked records', async () => {
+    const bucket = createMemoryBucket();
+    const inputs = await fixtureInputs();
+    await writeFixtureHome(bucket, inputs);
+    const full = fullRows();
+    for (const holder of full.officeholders) {
+      if (holder['person_key'] === WA_MEMBERS[1]) holder['since'] = '2025-03-10';
+      if (holder['person_key'] === WA_MEMBERS[2]) holder['since'] = '2025-03-11';
+    }
+    await publishFullBundle(bucket, full);
+    const ingest = washingtonIngest();
+    await writeIngest(bucket, 'WA', {
+      ...ingest,
+      memberVotes: ingest.memberVotes.filter((row) => row.person_key === WA_MEMBERS[0]),
+      members: ingest.members.filter((row) => row.person_key === WA_MEMBERS[0]),
+    });
+    const { log, lines } = captureLogger();
+    const ctx = buildContext(bucket, { log });
+    await runRecordsBuild(ctx, 'WA', { inputs });
+    const result = await readScopeOutput(ctx, 'WA');
+    expect(result?.rows.record_body_members.map((row) => row.person_key)).toEqual([WA_MEMBERS[0]]);
+    const done = lines.find((line) => line.parsed['event'] === 'stage.done')?.parsed;
+    expect(done?.['bodies']).toContainEqual(
+      expect.objectContaining({
+        bodyKey: 'wa-house',
+        members: 1,
+        completeness_total: 2,
+        completeness_passed: 1,
+      }),
+    );
+  });
+
   it('a recent committee vote is still never sent out', async () => {
     const bucket = createMemoryBucket();
     const inputs = await fixtureInputs();
@@ -142,6 +182,24 @@ describe("records-build --scope <ST> merges the state's daily rows by roll-call 
     expect(rows?.member_votes.filter((vote) => vote.roll_call_key === DAILY_VOTE)).toHaveLength(4);
     // The monthly roll calls are all still there.
     expect(rows?.roll_calls.map((row) => row.source_key)).toContain(WA_VOTES.passageA);
+  });
+
+  it('a cached option cannot fill a gap in a refreshed roll call', () => {
+    const previous = dailyRows();
+    const next = { ...previous, memberVotes: previous.memberVotes.slice(1) };
+    const unrelated = washingtonIngest();
+    const combined = combineDaily(
+      {
+        ...previous,
+        rollCalls: [...previous.rollCalls, ...unrelated.rollCalls],
+        memberVotes: [...previous.memberVotes, ...unrelated.memberVotes],
+      },
+      next,
+    );
+    expect(combined.memberVotes).toEqual([...unrelated.memberVotes, ...next.memberVotes]);
+    const merged = mergeDailyAdditions({ ...next, datasets: {} }, previous);
+    expect(merged.output.memberVotes).toEqual(next.memberVotes);
+    expect(merged.conflicts).toEqual([]);
   });
 
   it("the monthly row stands: a member's other option is a conflict, the same vote under another id a duplicate", () => {

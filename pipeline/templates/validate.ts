@@ -3,6 +3,7 @@
 // label they refuse, as PIPE-template-schema writes them.
 import type { StateRules } from '@citizenrun/rules';
 import { DataFileError, parseYaml } from '../lib/yaml.ts';
+import { followsPaySchedule } from '../pay/appropriations.ts';
 import { joinPath } from './errors.ts';
 import type { TemplateError } from './errors.ts';
 import { StateTemplateSchema } from './schema.ts';
@@ -346,6 +347,22 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
       path: 'legislature',
       message: 'legislature needs exactly one state-house entry',
     });
+  }
+
+  for (const { path, entry } of chambers) {
+    if (
+      entry.next_pay !== undefined &&
+      (entry.pay === null ||
+        !('kind' in entry.pay) ||
+        entry.pay.kind !== 'salary' ||
+        entry.pay.period !== 'year' ||
+        !followsPaySchedule(entry.pay.source_url, entry.next_pay.source_url))
+    ) {
+      errors.push({
+        path: `${path}.next_pay`,
+        message: 'the two salary schedules must have distinct, ordered periods',
+      });
+    }
   }
 
   // Rule 10: district labels, seats up, letter labels and floterial districts.

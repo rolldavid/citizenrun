@@ -295,10 +295,11 @@ describe('stage 6 crawl', () => {
     const before = await readPageIndex(bucket, 'ZZ');
     const cityRow = before.get(city('/council-compensation'));
     expect(cityRow?.selected).toBe(true);
-    // The clock reads 0 at the start and before the county, then is past the budget.
-    let calls = 0;
-    const clock = { now: () => (calls++ < 2 ? 0 : 10_000) };
+    // The county's last page uses up the budget before the city walk begins.
     const fetcher = fakeFetcher(bucket, siteAnswers());
+    const clock = {
+      now: () => (fetcher.requests.some((r) => r.url === county('/about')) ? 10_000 : 0),
+    };
     const { detail } = await crawl(bucket, fetcher, {
       now: new Date('2026-06-02T06:11:00.000Z'),
       deps: { budgetMs: 5_000, clock, dryRun: false },

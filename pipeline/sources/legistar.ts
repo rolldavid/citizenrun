@@ -19,6 +19,7 @@ import type {
   LocalMatterText,
   LocalVoteRow,
 } from './legistar-model.ts';
+import { nycLegistarRequest } from '../lib/fetch/nyc-legistar.ts';
 import { appendAll } from '../lib/arrays.ts';
 
 export type {
@@ -183,7 +184,7 @@ async function get(ctx: RunContext, url: string): Promise<Got> {
   const result = await ctx.fetcher.fetch({
     url,
     class: 'api',
-    headers: { Accept: 'application/json' },
+    ...nycLegistarRequest(url),
   });
   switch (result.kind) {
     case 'ok':

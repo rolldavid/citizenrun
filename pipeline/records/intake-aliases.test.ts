@@ -96,6 +96,44 @@ describe('aliasCandidates', () => {
     ]);
   });
 
+  it('compares a full given name before a middle initial and preserves the spelling for review', () => {
+    const rows = aliasCandidates({
+      body: 'zz-senate',
+      unlinked: [
+        row('Fixture, Member Q.', '2023-02-01', 1),
+        row('Fixture, Different M.', '2023-02-01', 2),
+        row('Fixture, Q.', '2023-02-01', 3),
+        row('Fixture, Q. Member', '2023-02-01', 4),
+      ],
+      linked: [],
+      members: [member(ONE, 'Member Fixture', always, { given: 'Member', family: 'Fixture' })],
+    });
+    expect(rows.map((r) => [r.sourceName, r.outcome])).toEqual([
+      ['Fixture, Different M.', 'no_candidate'],
+      ['Fixture, Member Q.', 'proposed'],
+      ['Fixture, Q.', 'no_candidate'],
+      ['Fixture, Q. Member', 'no_candidate'],
+    ]);
+    expect(rows[1]?.candidates).toEqual([
+      { person: ONE, basis: ['name_match'], sourceLinkedRows: 0 },
+    ]);
+  });
+
+  it('keeps the service and competing surname checks for middle-initial proposals', () => {
+    const unlinked = [row('Fixture, Member Q.', '2023-02-01', 1)];
+    const input = { body: 'zz-senate', unlinked, linked: [] };
+    const ambiguous = aliasCandidates({
+      ...input,
+      members: [member(ONE, 'Member Fixture', always), member(TWO, 'Other Fixture', always)],
+    });
+    expect(ambiguous[0]?.outcome).toBe('ambiguous');
+    const expired = aliasCandidates({
+      ...input,
+      members: [member(ONE, 'Member Fixture', [{ from: null, to: '2023-01-31' }])],
+    });
+    expect(expired[0]?.outcome).toBe('outside_service');
+  });
+
   it('leaves two candidates, or another member of the family serving then, ambiguous', () => {
     const members = [
       member(ONE, 'Fixture Member One', always, { given: 'One', family: 'Fixture' }),

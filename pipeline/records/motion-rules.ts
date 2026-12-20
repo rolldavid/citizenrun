@@ -43,6 +43,7 @@ type CompiledRule = {
   readonly fastTrackStatute: FastTrackStatute | null;
   readonly question: string | null;
   readonly questionPattern: RegExp | null;
+  readonly measureTitlePattern: RegExp | null;
   readonly procedure: RegExp | null;
   readonly measureTypes: ReadonlySet<MeasureType> | null;
   readonly statute: FastTrackStatute | null;
@@ -95,6 +96,10 @@ export function compileMotionRules(file: MotionRulesFile): CompiledMotionRules {
         rule.match.question_pattern === undefined
           ? null
           : new RegExp(rule.match.question_pattern, FLAGS),
+      measureTitlePattern:
+        rule.match.measure_title_pattern === undefined
+          ? null
+          : new RegExp(rule.match.measure_title_pattern, FLAGS),
       procedure:
         rule.match.procedure === undefined ? null : new RegExp(rule.match.procedure, FLAGS),
       measureTypes:
@@ -122,6 +127,10 @@ function holds(
     (input.measureType === null || !rule.measureTypes.has(input.measureType))
   ) {
     return false;
+  }
+  if (rule.measureTitlePattern !== null) {
+    const title = normalise(input.measureTitle ?? '');
+    if (!title || !rule.measureTitlePattern.test(title)) return false;
   }
   if (rule.statute !== null) {
     const title = input.measureTitle === null ? null : normalise(input.measureTitle);
@@ -398,6 +407,8 @@ const EXAMPLES_PER_ROW = 10;
 const PLAIN_PATTERN = /^\^([A-Za-z][A-Za-z ,.'’-]*)$/u;
 
 function exampleOf(match: MotionRulesFile['rules'][number]['match']): string | null {
+  // The question alone would be a misleading example when the title distinguishes the kind.
+  if (match.measure_title_pattern !== undefined) return null;
   if (match.question !== undefined) return match.question;
   const plain =
     match.question_pattern === undefined ? null : PLAIN_PATTERN.exec(match.question_pattern);

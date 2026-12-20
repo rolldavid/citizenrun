@@ -44,6 +44,8 @@ export interface FilingAdapter {
   readonly class: AdapterClass;
   readonly conditional: boolean; // the source answers ETag or Last-Modified: eligible for hourly runs (D-083)
   readonly coversLocalOffices: boolean;
+  /** Recheck office and ballot placement when an identical list meets an updated inventory. */
+  readonly recheckPlacement?: boolean;
   /** Fetch the current list into raw/filings/; null when not modified since the last snapshot. */
   fetch(ctx: AdapterContext): Promise<RawSnapshot | null>;
   /** Pure: bytes of the raw snapshot to parsed rows. Drops every non-allow-listed field. */

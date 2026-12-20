@@ -9,13 +9,20 @@ import { contentTypeOf, extOf, matchSave } from '../../owner-saves/match.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
+import { SOURCE as okSource } from './ok.ts';
+import { SOURCE as miSource } from './mi.ts';
 import { hiElectionOf, hiMediaUrls, hiResults } from './hi.ts';
 import { runHistory } from './history.ts';
 import { runStateResults } from './index.ts';
 import { laResults, laWorkbookUrl } from './la.ts';
 import { MD_SOURCES, mdDataPageUrls, mdPartDate, mdPartLink } from './md.ts';
 import { ExportSidecarSchema, exportKey, listReadableExports, readDateTallies } from './store.ts';
-import { REVIEWED_EXPORTS } from './verified-saves.ts';
+import {
+  REVIEWED_EXPORTS,
+  SAMPLED_EXPORTS,
+  canReadStored,
+  withVerifiedSaves,
+} from './verified-saves.ts';
 
 const LA = join(
   import.meta.dirname,
@@ -60,6 +67,46 @@ describe('reviewed hand saves in the results store', () => {
   it('binds every approved digest to its original source, full election date and ballot', async () => {
     const dates = new Set<string>();
     for (const entry of REVIEWED_EXPORTS) {
+      expect(entry.sha256).toMatch(/^[a-f0-9]{64}$/u);
+      expect(matchSave(entry.state.toLowerCase(), entry.name, await items)).not.toBeNull();
+      expect(entry.date < entry.fetchedAt.slice(0, 10)).toBe(true);
+      dates.add(entry.source + ':' + entry.date);
+      if (!SAMPLED_EXPORTS.includes(entry)) {
+        const url = new URL(entry.url);
+        expect(url.protocol).toBe('https:');
+        if (entry.state === 'LA') {
+          expect(entry.source).toBe(laResults.id);
+          expect(entry.url).toBe(laWorkbookUrl(entry.date));
+          expect(entry.name).toBe(
+            decodeURIComponent(url.pathname.split('/').pop() ?? '').replaceAll('+', ' '),
+          );
+        } else if (entry.state === 'MD') {
+          const part = (['general', 'democratic', 'republican', 'nonpartisan'] as const).find(
+            (_, i) => MD_SOURCES[i]?.id === entry.source,
+          );
+          if (!part) throw new Error('unrecognized Maryland ballot');
+          const year = Number(entry.date.slice(0, 4));
+          expect(mdPartDate(part, year)).toBe(entry.date);
+          expect(
+            mdDataPageUrls(year).map((page) =>
+              mdPartLink('<a href="' + entry.name + '"></a>', page, part),
+            ),
+          ).toContain(entry.url);
+        } else if (entry.state === 'AK') {
+          expect(entry.source).toBe('ak-doe-results');
+          expect(url.host).toBe('www.elections.alaska.gov');
+          expect(url.pathname).toContain('/' + entry.date.slice(2, 4) + 'GENR/');
+          expect(url.pathname.endsWith('/' + entry.name)).toBe(true);
+        } else {
+          expect(entry.state === 'MI' || entry.state === 'OK').toBe(true);
+          expect(entry.source).toBe(entry.state === 'MI' ? miSource.id : okSource.id);
+          expect(url.host).toBe(
+            entry.state === 'MI' ? 'mvic.sos.state.mi.us' : 'results.okelections.gov',
+          );
+          expect(entry.name).toContain(entry.date.replaceAll('-', ''));
+        }
+        continue;
+      }
       let path: string;
       if (entry.state === 'LA') {
         path = LA;
@@ -91,6 +138,36 @@ describe('reviewed hand saves in the results store', () => {
       dates.add(entry.source + ':' + entry.date);
     }
     expect(dates.size).toBe(REVIEWED_EXPORTS.length);
+  });
+
+  it('keeps closed hosts offline and excludes unrelated native objects', async () => {
+    const { ctx } = await stage(
+      'ok',
+      'ok-sos-results-exports-20261103-race.csv',
+      new TextEncoder().encode('untrusted'),
+    );
+    for (const source of [okSource, miSource]) {
+      expect(canReadStored(source)).toBe(true);
+      expect(canReadStored({ ...source, state: 'LA' })).toBe(false);
+      expect(
+        await withVerifiedSaves(
+          ctx,
+          source,
+          [
+            {
+              url: 'https://example.org/',
+              objectKey: 'elsewhere',
+              date: DATE,
+              sha256: '0'.repeat(64),
+              etag: null,
+              lastModified: null,
+              fetchedAt: '2026-07-01T00:00:00.000Z',
+            },
+          ],
+          10000,
+        ),
+      ).toEqual([]);
+    }
   });
 
   it('reads the full Louisiana file offline for one date and for a history run, without certifying it', async () => {

@@ -1,40 +1,222 @@
-// Michigan's results (`mi-sos-results`): the Bureau of Elections publishes each election's
-// official results on the state portal and its archive of results files on the campaign finance
-// host (PIPE-results-state). The fetcher refused the portal (its terms are not yet recorded), the
-// archive host answered its first request with a challenge (403) and the results site
-// mielections.us took no connection, so the source is `robots` (a refusing host, not robots.txt,
-// D-982): it requests nothing, and the files wait for a hand download (owner item
-// mi-sos-results-files). No file has been saved, so no layout is known and the parser refuses every
-// export until one is.
+// Michigan's saved county TXT is a tab-delimited general election export. Its opening
+// "turnout" figure counts all votes across questions and offices, not individual voters.
+import { novemberElectionDay } from '@citizenrun/rules';
+import { choiceRole } from './aggregate.ts';
+import { ContestAccumulator, sortTallies } from './read.ts';
 import { ResultsFormatError } from './types.ts';
-import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
+import type { ContestTally, StateResultsSource } from './types.ts';
 
-const SOURCE_ID: string = 'mi-sos-results';
+const SOURCE_ID = 'mi-sos-results';
 export const SOURCE_IDS = [SOURCE_ID] as const;
 
+// The capitalization and the last column's spelling are part of the published format.
+const HEADER = [
+  'ElectionDate',
+  'OfficeCode(text)',
+  'DistrictCode(Text)',
+  'StatusCode',
+  'CountyCode',
+  'CountyName',
+  'OfficeDescription',
+  'PartyOrder',
+  'PartyDescription',
+  'CandidateID',
+  'CandidateLastName',
+  'CandidateFirstName',
+  'CandidateMiddleName',
+  'CandidateFormerName',
+  'CandidateVotes',
+  'WriteIn(W)/Uncommitted(Z)',
+  'Recount(*)',
+  'Nomindated(N)/Elected(E)',
+];
+
+function invalid(message: string): never {
+  throw new ResultsFormatError(SOURCE_ID, message);
+}
+
+function consistent(seen: Map<string, string>, key: string, value: string): void {
+  if (seen.has(key) && seen.get(key) !== value) invalid('conflicting county or choice identity');
+  seen.set(key, value);
+}
+
+type Race = {
+  contest: ContestAccumulator;
+  identities: Map<string, string>;
+  choices: Map<string, string>;
+  rows: Set<string>;
+};
+
+function countyText(raw: Uint8Array, date: string): readonly ContestTally[] {
+  const year = Number(date.slice(0, 4));
+  if (!/^20\d\d-11-\d\d$/u.test(date) || year % 2 !== 0 || novemberElectionDay(year) !== date) {
+    invalid('expected a November general election date');
+  }
+  let text: string;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(raw);
+  } catch {
+    invalid('invalid county export encoding');
+  }
+  const lines = text.replace(/\r?\n$/u, '').split(/\r?\n/u);
+  const total = /^TOTAL VOTER TURNOUT: (\d{1,3}(?:,\d{3})*|\d+)$/u.exec(lines.shift() ?? '')?.[1];
+  if (total === undefined || lines.shift() !== HEADER.join('\t'))
+    invalid('unexpected county export header');
+  const records = /^RECORDS: ([1-9]\d*)\tRESULTS: OFFICIAL$/u.exec(lines.pop() ?? '')?.[1];
+  if (Number(records) !== lines.length) invalid('missing official footer or wrong record count');
+
+  const counties = new Map<string, string>();
+  const codes = new Map<string, string>();
+  const races = new Map<string, Race>();
+  const proposals = new Map<string, Set<string>>();
+  let votes = 0;
+  for (const line of lines) {
+    const cells = line.split('\t');
+    if (cells.length !== HEADER.length || cells.some((cell) => /\p{Cc}/u.test(cell)))
+      invalid('unexpected county row layout');
+    const [
+      day,
+      office,
+      district,
+      status,
+      county,
+      place,
+      title,
+      order,
+      party,
+      id,
+      last,
+      first,
+      middle,
+      former,
+      count,
+      flag,
+      recount,
+      elected,
+    ] = cells.map((v) => v.trim());
+    if (
+      day !== date ||
+      !office ||
+      !district ||
+      !status ||
+      !county ||
+      !place ||
+      !title ||
+      !order ||
+      !id ||
+      !last ||
+      !count ||
+      !/^[1-9]\d{0,7}$/u.test(office) ||
+      !/^[0-9A-Z]{1,5}$/u.test(district) ||
+      !/^\d{1,8}$/u.test(status) ||
+      !/^[1-9]\d?$/u.test(county) ||
+      Number(county) > 83 ||
+      !/^[1-9]\d{0,11}$/u.test(id) ||
+      !/^\d{1,9}$/u.test(count) ||
+      (flag !== '' && flag !== 'Y') ||
+      former ||
+      recount ||
+      elected
+    ) {
+      invalid('unexpected county result fields');
+    }
+    consistent(counties, county, place);
+    consistent(codes, place.toUpperCase(), county);
+    votes += Number(count);
+    // Questions contribute to both file totals, never to a candidate tally.
+    const key = JSON.stringify([office, district, status, title]);
+    if (order === '99' || /^PROPOSAL\b/iu.test(title)) {
+      const answer = last.toUpperCase();
+      if (
+        !/^PROPOSAL \d+-\d+$/u.test(title) ||
+        status !== office ||
+        order !== '99' ||
+        party ||
+        first ||
+        middle ||
+        flag ||
+        (answer !== 'YES' && answer !== 'NO')
+      )
+        invalid('unexpected proposal row');
+      const ballot = key + ':' + county;
+      const answers = proposals.get(ballot) ?? new Set<string>();
+      if (answers.has(answer)) invalid('duplicate proposal choice');
+      answers.add(answer);
+      proposals.set(ballot, answers);
+      continue;
+    }
+    // District padding, status and the full title matter. A court can elect judges to both
+    // full and partial terms under one set of codes.
+    const seats =
+      /\b(?:\d+ YEAR TERMS?|PARTIAL TERM ENDING \d+\/\d+\/\d+) \(([1-9]\d?)\) POSITIONS?$/u.exec(
+        title,
+      )?.[1];
+    if (!seats || !first || !party || !/^[1-8]$/u.test(order))
+      invalid('unexpected candidate or position count');
+    const name = [first, middle, last].filter(Boolean).join(' ').replace(/\s+/gu, ' ');
+    if (name.length > 200 || choiceRole(name) !== 'candidate')
+      invalid('unexpected candidate label');
+    let race = races.get(key);
+    if (race === undefined) {
+      race = {
+        contest: new ContestAccumulator(title, {
+          districtText: /^0+$/u.test(district) ? null : district,
+          partyText: null,
+          electionLabel: null,
+        }),
+        identities: new Map(),
+        choices: new Map(),
+        rows: new Set(),
+      };
+      races.set(key, race);
+    }
+    // The downstream accumulator uses names. Only sum rows after proving the name and
+    // candidate ID correspond one to one in this contest and each county contributes once.
+    consistent(race.identities, id, JSON.stringify([name, order, party, flag]));
+    consistent(race.choices, name.normalize('NFC').toUpperCase(), id);
+    const row = county + ':' + id;
+    if (race.rows.has(row)) invalid('duplicate county result');
+    race.rows.add(row);
+    race.contest.add({
+      choice: name,
+      namedWriteIn: flag === 'Y' ? name : null,
+      partyText: party,
+      votes: Number(count),
+      place,
+      magnitude: Number(seats),
+    });
+  }
+  if (!Number.isSafeInteger(votes) || votes !== Number(total.replaceAll(',', '')))
+    invalid('inconsistent vote total');
+  if (races.size === 0 || [...proposals.values()].some((answers) => answers.size !== 2))
+    invalid('incomplete county export');
+  const tallies: ContestTally[] = [];
+  for (const { contest, rows, identities } of races.values()) {
+    if (rows.size !== contest.places.size * identities.size)
+      invalid('incomplete county candidate slate');
+    tallies.push(contest.tally(SOURCE_ID));
+  }
+  return sortTallies(tallies);
+}
+
 export const SOURCE: StateResultsSource = {
-  // The id joins ResultsSourceId when the reader is registered.
-  id: SOURCE_ID as ResultsSourceId,
+  id: SOURCE_ID,
   state: 'MI',
   status: 'robots',
   resolver: 'inventory',
-  // No certified label of the host is recorded.
+  // The footer identifies the file layout. Hand saves retain their provisional status.
   certifiedLabel: null,
-  parserVersion: 1,
+  parserVersion: 2,
 
-  listDates(): Promise<readonly string[] | null> {
-    // The host cannot be read by the fetcher: no request.
+  listDates() {
     return Promise.resolve(null);
   },
 
-  fetchDate(): Promise<StoredExport | null> {
-    // The host cannot be read by the fetcher: no request.
+  fetchDate() {
     return Promise.resolve(null);
   },
 
-  parse(): Promise<readonly ContestTally[]> {
-    return Promise.reject(
-      new ResultsFormatError(SOURCE_ID, 'no layout of the results files is known yet'),
-    );
+  parse(raw, date) {
+    return Promise.resolve().then(() => countyText(raw, date));
   },
 };

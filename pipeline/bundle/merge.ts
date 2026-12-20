@@ -34,6 +34,7 @@ import {
   checkTerm,
   checkTrackDates,
 } from '../lib/plausibility.ts';
+import { payInForce } from '../pay/appropriations.ts';
 import { certifiedElectionKeys, historyElections } from '../stages/history/elections.ts';
 import { metaToEvidence } from '../stages/shared/evidence.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
@@ -228,13 +229,26 @@ export function mergeFacts(
   origins: OriginIndex,
   now: Date,
 ): { rows: AssembledRows; conflicts: number; dropped: Record<string, number> } {
+  // A successful stage can be reused after its fiscal year has closed. Remove its
+  // expired rates before resolving any independent evidence for those fields.
+  const today = now.toISOString().slice(0, 10);
+  const currentOffices = rows.offices.map((office) => {
+    const expired = (
+      ['pay_kind', 'pay_period', 'pay_amount_cents', 'pay_annual_cents'] as const
+    ).filter((field) => !payInForce(office.field_meta[field]?.source_url, today));
+    if (expired.length === 0) return office;
+    const current = { ...office, field_meta: withoutMeta(office.field_meta, expired) };
+    for (const field of expired) current[field] = null;
+    return current;
+  });
   const grouped = groupFacts(facts);
   let conflicts = 0;
   const out: AssembledRows = { ...rows };
   for (const table of META_TABLES) {
+    const input = table === 'offices' ? currentOffices : rows[table];
     const merged = mergeTableFacts(
       table,
-      rows[table] as readonly (BOffice & { source_key: string })[],
+      input as readonly (BOffice & { source_key: string })[],
       grouped,
       (row, field) => {
         const value = (row as unknown as Record<string, unknown>)[field];
@@ -254,7 +268,7 @@ export function mergeFacts(
       OPTIONAL_COLUMNS[table],
     );
     const before = new Map(
-      (rows[table] as readonly { source_key: string }[]).map((row) => [row.source_key, row]),
+      (input as readonly { source_key: string }[]).map((row) => [row.source_key, row]),
     );
     (out as Record<MetaTable, unknown[]>)[table] = merged.rows.map((row) => {
       let fieldMeta = row.field_meta;
