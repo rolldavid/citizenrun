@@ -162,7 +162,9 @@ function entryPayEvidence(
   entry: OfficeEntry,
   path: string,
 ): Evidence | 'county_pay' | null {
-  const pay = entry.pay;
+  const next = entry.next_pay;
+  const useNext = next !== undefined && payInForce(next.source_url, ctx.today);
+  const pay = useNext ? next : entry.pay;
   if (pay === null || 'local' in pay) {
     return null;
   }
@@ -171,7 +173,9 @@ function entryPayEvidence(
   }
   if (!payInForce(pay.source_url, ctx.today)) return null;
   const stated: StatedPay = { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period };
-  return citedEvidence(ctx.out, `${path}.pay`, pay, stated);
+  const payPath = path + (useNext ? '.next_pay' : '.pay');
+  if (next !== undefined && ctx.out.grounded[payPath]?.grounded !== true) return null;
+  return citedEvidence(ctx.out, payPath, pay, stated);
 }
 
 /** Statutory county pay from the rules (D-317) as computed evidence; null when there is none. */

@@ -108,6 +108,12 @@ import {
 import type { SdDistrict, SdHolderRow, SdLink, SdOffice } from '../sources/sd-rosters.ts';
 import { CA_ROSTER, readCaliforniaRoster } from '../sources/state-local-rosters/ca.ts';
 import { iowaDirectories, readIowaOfficials } from '../sources/state-local-rosters/ia.ts';
+import {
+  mnTownships,
+  readTownships,
+  townshipYear,
+} from '../sources/state-local-rosters/mn-townships.ts';
+import { townshipSeats } from './local/minnesota.ts';
 import { iowaSeats } from './local/iowa.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
@@ -148,6 +154,13 @@ import {
   sangamonUnit,
 } from '../sources/state-local-rosters/il-committee.ts';
 import { savedOhioReports } from '../sources/state-local-rosters/oh-committee-save.ts';
+import {
+  NYC_BOE_ED,
+  NYC_DCP_ED,
+  NycDistrictInventorySchema,
+  readNycDistrictInventory,
+  nycDistrictCounts,
+} from '../sources/state-local-rosters/nyc-election-districts.ts';
 import { nycLegistarToken } from '../env.ts';
 import {
   nycCouncilTermsUrl,
@@ -1184,6 +1197,9 @@ export function placeDirectoryRows(input: {
       observeLink(attempts, fact, 'state-directory');
     bump(`fact_${field}`);
   };
+  const townships = input.rows.some((row) => row.directory.startsWith('mn-'))
+    ? townshipSeats(input)
+    : null;
   const iowa = input.rows.some((row) => row.directory.startsWith('ia-')) ? iowaSeats(input) : null;
   const districtCounts = new Map<string, number>();
   for (const row of input.rows)
@@ -1226,13 +1242,16 @@ export function placeDirectoryRows(input: {
     const committee = ohioCommitteeSource(row.directory);
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
     const precinctCounty = sangamon ? '17167' : committee?.fips;
-    const ia = iowa?.get(row);
-    if (row.directory.startsWith('ia-') && !ia) {
+    const countySeat = iowa?.get(row) ?? townships?.get(row);
+    if (
+      (row.directory.startsWith('ia-') || /^mn-\d{5}-townships$/.test(row.directory)) &&
+      !countySeat
+    ) {
       bump('directory_out_of_scope');
       continue;
     }
-    const unitKey = ia
-      ? ia.unit
+    const unitKey = countySeat
+      ? countySeat.unit
       : sangamon
         ? sangamonUnit(row, input.units, input.today)
         : committee
@@ -1352,7 +1371,7 @@ export function placeDirectoryRows(input: {
       continue;
     }
     const titleFor = exactTitles.get(row.directory);
-    const exact = titleFor !== undefined;
+    const exact = titleFor !== undefined || townships?.has(row) === true;
     // The Maryland Manual, among others, lists school boards on the county's
     // own page. A district number there must never become a county commission
     // or city council seat, nor may the board's facts transfer to that body.
@@ -1419,8 +1438,8 @@ export function placeDirectoryRows(input: {
       bump('not_current');
       continue;
     }
-    const placement = ia
-      ? { slug: ia.slug, seat: null }
+    const placement = countySeat
+      ? { slug: countySeat.slug, seat: null }
       : role === null
         ? exactDirectorySeat(
             row.office_title === null || !titleFor
@@ -2171,6 +2190,25 @@ async function runRosters(
   );
   const inventory = partyInventory(input.officeRows);
   if (Object.values(inventory).some((n) => n > 0)) add('party_', inventory);
+  if (state === 'NY' && inventory.placeholder > 0 && ctx.today >= '2026-12-20') {
+    const stored = await refreshed(
+      ctx,
+      state,
+      'nyc_ed_2026',
+      NycDistrictInventorySchema,
+      (previous) =>
+        previous === null || (previous.payload.kind === 'unavailable' && weekly(previous)),
+      () => readNycDistrictInventory(ctx),
+      dryRun,
+    );
+    if (stored.read) {
+      add('party_nyc_', nycDistrictCounts(stored.read.payload, input.officeRows));
+      if (stored.read.payload.kind === 'ok') {
+        record('ny-nyc-ed-november-2026', stored.read, NYC_BOE_ED, stored.read.payload.election);
+        record('ny-nyc-dcp-ed-2026', stored.read, NYC_DCP_ED, stored.read.payload.map_revision);
+      }
+    }
+  }
   if (state === 'WA' && inventory.precinct_vtd > 0) {
     const parties = await rowsOf(ctx, 's04-expand', state, 'jurisdictions', BJurisdictionSchema);
     add('party_schedule_', await waSchedule(ctx.bucket, ctx.now, input.officeRows, parties));
@@ -2360,6 +2398,9 @@ async function runRosters(
       (state === 'WI' &&
         inWisconsinCircuitPeriod(ctx.today) &&
         stored?.payload.outcomes[WI_CIRCUIT_CLERKS.key] === undefined) ||
+      (state === 'MN' &&
+        townshipYear(ctx.today) &&
+        mnTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
       (state === 'IA' &&
         iowaDirectories.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
       (state === 'IL' &&
@@ -2736,7 +2777,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
   MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],
-  MN: [[MN_SOS.key, () => Promise.resolve(readMinnesotaSos())]],
+  MN: [
+    [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
+    ...mnTownships.map((s): DirectoryReader => [s.key, (ctx) => readTownships(ctx, s)]),
+  ],
   MO: [[MO_MANUAL.key, readMissouriManual]],
   NC: [[NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)]],
   NY: [

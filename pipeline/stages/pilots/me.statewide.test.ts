@@ -21,6 +21,9 @@ import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
+import { statewideOffices } from '../expand/statewide.ts';
+import { buildKnownBodies } from '../s02-known.ts';
+import { district, knownInput } from '../s02-known.fixtures.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
 
@@ -138,8 +141,8 @@ describe('ME statewide family', () => {
       STATE_DISTRICT,
       1,
     ]);
-    // 2 M.R.S. § 1: $125,000 from the first Wednesday of January 2027.
-    expect(gov.pay_annual_cents).toBe(12_500_000);
+    // The pilot marks all quotes unverified, including both annual schedules.
+    expect(gov.pay_annual_cents).toBeNull();
     // Me. Const. art. V, pt. 1, §§ 4 and 5; no common item.
     expect(gov.eligibility?.map((e) => [e.kind, e.value])).toEqual([
       ['min_age', '30'],
@@ -162,6 +165,96 @@ describe('ME statewide family', () => {
       count('us-house'),
       count('us-senate'),
     ]).toEqual([35, 151, 2, 2]);
+  });
+
+  it('changes the governor salary on the first Wednesday in January with its own evidence', () => {
+    const current = 'https://legislature.maine.gov/statutes/2/title2sec1.pdf';
+    const future = 'https://legislature.maine.gov/statutes/2/title2sec1.html';
+    const verified = {
+      grounded: true,
+      checked_at: NOW.toISOString(),
+      text_sha256: '0'.repeat(64),
+      reason: 'grounded',
+    } as const;
+    for (const [today, mark, amount, source] of [
+      ['2027-01-05', 'pay', 7_000_000, current],
+      ['2027-01-06', 'next_pay', 12_500_000, future],
+      ['2027-01-05', 'next_pay', null, undefined],
+      ['2027-01-06', 'pay', null, undefined],
+    ] as const) {
+      const grounded = { ...run.template.grounded, ['statewide.0.' + mark]: verified };
+      const { drafts } = statewideOffices({
+        stateFips: '23',
+        stateName: 'Maine',
+        statePopulation: null,
+        template: run.template.template,
+        ctx: {
+          out: { ...run.template, grounded },
+          rules,
+          state: 'ME',
+          today,
+          now: new Date(today),
+          newestRetrievedOn: null,
+          relevanceDefaults: new Map(),
+          districtKeys: new Set(),
+          unionPopulations: new Map(),
+        },
+      });
+      expect(drafts).toHaveLength(1);
+      expect(drafts[0]?.office.pay_annual_cents).toBe(amount);
+      expect(drafts[0]?.office.field_meta['pay_annual_cents']?.source_url).toBe(source);
+      expect(drafts[0]?.ref.pay_annual_cents).toBeNull();
+    }
+  });
+
+  it('rejects a later pay schedule belonging to another office', async () => {
+    const text = fragment.text.replace(
+      'https://legislature.maine.gov/statutes/2/title2sec1.html',
+      'https://www.cga.ct.gov/hr/legislators/salary.asp',
+    );
+    const result = validateTemplateText(text, {
+      state: 'ME',
+      ...(await loadReferenceIds(repoRoot())),
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => e.path)).toEqual(['statewide.0.next_pay']);
+  });
+
+  it('uses only the first-year legislative base, excluding the estimate and payroll options', async () => {
+    const districts = units.knownRefs
+      .filter((r) => r.office_type_id === 'state-house' || r.office_type_id === 'state-senate')
+      .map((r) => district('ME', r.district_key, r.district_key));
+    const input = await knownInput({
+      state: 'ME',
+      stateFips: '23',
+      stateName: 'Maine',
+      districts,
+      template: run.template,
+      rules: meRules,
+    });
+    const source = 'https://legislature.maine.gov/doc/12758';
+    for (const [today, amount] of [
+      ['2026-12-01', null],
+      ['2026-12-02', 2_652_252],
+      ['2027-11-30', 2_652_252],
+      ['2027-12-01', null],
+    ] as const) {
+      const known = buildKnownBodies({ ...input, today, now: new Date(today) });
+      const offices = known.offices.filter((o) => o.office_type_id.startsWith('state-'));
+      expect(offices).toHaveLength(186);
+      for (const office of offices) {
+        expect(office.pay_annual_cents, today).toBe(amount);
+        expect(office.field_meta['pay_annual_cents']?.source_url).toBe(
+          amount === null ? undefined : source,
+        );
+      }
+      expect(
+        known.officeRefs
+          .filter((r) => r.office_type_id.startsWith('state-'))
+          .every((r) => r.pay_annual_cents === null),
+      ).toBe(true);
+    }
   });
 
   it('legislative offices take their chamber eligibility', () => {

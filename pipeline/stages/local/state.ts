@@ -188,6 +188,7 @@ export const ROSTER_SOURCES = [
   'charters',
   'elections',
   'site_candidates',
+  'nyc_ed_2026',
 ] as const;
 export type RosterSource = (typeof ROSTER_SOURCES)[number];
 
