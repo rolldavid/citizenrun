@@ -9,6 +9,7 @@
 // 1 to 5. Every byte read is a stage output, a records state object (the executive orders' texts by
 // URL), a cached text, a stored finding or a repository file: this stage makes no request, and a
 // voted text that is not cached waits for the next ingest (D-562). Logs carry counts only.
+import { stateRecessKeys } from './state-recess.ts';
 import { bodyCheckName } from './body-check-name.ts';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
@@ -171,7 +172,7 @@ export function recentFrom(today: string): string {
 }
 
 /**
- * A body's output with the 30-day rule (D-945): each roll call voted on or after `from` that the labels did not
+ * A body's output with the 30-day rule (D-945) and retained state calls: each eligible call that the labels did not
  * send out (no committee or nomination vote) is added with its kept member votes, its measure, its
  * version and the measure's sponsors, when the measure goes out (it has an https source) and its
  * version is known. No label, claim or evidence row is added.
@@ -180,6 +181,7 @@ export function withRecentRollCalls(
   sent: BodyOutput,
   i: {
     readonly from: string;
+    readonly retained?: ReadonlySet<string>;
     readonly rollCalls: readonly BRollCall[];
     readonly memberVotes: readonly BMemberVote[];
     readonly sponsors: readonly BMeasureSponsor[];
@@ -190,7 +192,7 @@ export function withRecentRollCalls(
   const already = new Set(sent.rollCalls.map((row) => row.source_key));
   const recent = i.rollCalls.filter(
     (row) =>
-      row.vote_date >= i.from &&
+      (row.vote_date >= i.from || i.retained?.has(row.source_key) === true) &&
       !already.has(row.source_key) &&
       !NEVER_SENT.has(row.kind) &&
       i.measureSent(row.measure_key) &&
@@ -755,6 +757,22 @@ export async function runRecordsBuild(
         ? recordBodyRow({ ...rowInput, composition: publishedComposition(report) })
         : first;
     // 2.12 What goes out.
+    const measureSent = (key: string) => {
+      const row = measuresByKey.get(key);
+      return row !== undefined && bundleMeasure(row) !== null;
+    };
+    const versionKnown = (key: string) => versionsByKey.has(key);
+    const retained =
+      entry.tier === 'state' && work.hold !== 'fixtures_failed'
+        ? stateRecessKeys({
+            today: ctx.today,
+            rollCalls: work.rollCalls,
+            members: work.members,
+            memberVotes: work.keptVotes,
+            measureSent,
+            versionKnown,
+          })
+        : new Set<string>();
     const sent = withRecentRollCalls(
       bodyOutput({
         rollCalls: rollCallsB,
@@ -767,11 +785,9 @@ export async function runRecordsBuild(
         rollCalls: rollCallsB,
         memberVotes: work.keptVotes,
         sponsors: keptSponsors,
-        measureSent: (key) => {
-          const row = measuresByKey.get(key);
-          return row !== undefined && bundleMeasure(row) !== null;
-        },
-        versionKnown: (key) => versionsByKey.has(key),
+        retained,
+        measureSent,
+        versionKnown,
       },
     );
     out.bodies.push(row);
@@ -805,6 +821,11 @@ export async function runRecordsBuild(
       stage: row.stage,
       reason,
       roll_calls: work.rollCalls.length,
+      published_roll_calls: sent.rollCalls.length,
+      published_member_votes: sent.memberVotes.length,
+      retained_older_state_calls: sent.rollCalls.filter(
+        (r) => r.vote_date < recentStart && retained.has(r.source_key),
+      ).length,
       tally_only: work.rollCalls.filter((r) => r.tally_only).length,
       selected: work.selection.filter((s) => s.selected).length,
       selected_sponsorship: work.ruleCounts?.selected_sponsorship ?? 0,
