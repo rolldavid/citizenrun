@@ -109,6 +109,8 @@ import {
 } from '../sources/sd-rosters.ts';
 import type { SdDistrict, SdHolderRow, SdLink, SdOffice } from '../sources/sd-rosters.ts';
 import { CA_ROSTER, readCaliforniaRoster } from '../sources/state-local-rosters/ca.ts';
+import { okCounties, okCurrent, readOklahoma } from '../sources/state-local-rosters/ok.ts';
+import { oklahomaSeats } from './local/oklahoma.ts';
 import { iowaDirectories, readIowaOfficials } from '../sources/state-local-rosters/ia.ts';
 import {
   mnTownships,
@@ -1295,6 +1297,9 @@ export function placeDirectoryRows(input: {
   const townships = input.rows.some((row) => row.directory.startsWith('mn-'))
     ? townshipSeats(input)
     : null;
+  const oklahoma = input.rows.some((row) => row.directory.startsWith('ok-'))
+    ? oklahomaSeats(input)
+    : null;
   const iowa = input.rows.some((row) => row.directory.startsWith('ia-')) ? iowaSeats(input) : null;
   const affiliationRows = new Map<string, number>();
   const districtCounts = new Map<string, number>();
@@ -1347,6 +1352,7 @@ export function placeDirectoryRows(input: {
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
     const countySeat =
       divisions?.get(row) ??
+      oklahoma?.get(row) ??
       iowa?.get(row) ??
       townships?.get(row) ??
       pa?.get(row) ??
@@ -1360,6 +1366,7 @@ export function placeDirectoryRows(input: {
         row.directory === MS_DIRECTORY.key ||
         row.directory === PHILADELPHIA_COMMITTEE.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
+        row.directory.startsWith('ok-') ||
         row.directory.startsWith('ia-') ||
         /^mn-\d{5}-townships$/.test(row.directory)) &&
       !countySeat
@@ -1499,6 +1506,7 @@ export function placeDirectoryRows(input: {
     const titleFor = exactTitles.get(row.directory);
     const exact =
       titleFor !== undefined ||
+      oklahoma?.has(row) === true ||
       townships?.has(row) === true ||
       pa?.has(row) === true ||
       divisions?.has(row) === true ||
@@ -2596,6 +2604,9 @@ async function runRosters(
         (state === 'MN' &&
           townshipYear(ctx.today) &&
           mnTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'OK' &&
+          okCurrent('County Clerk', ctx.today) &&
+          okCounties.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'IA' &&
           iowaDirectories.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'IL' &&
@@ -3073,6 +3084,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
     [NYC_COUNCIL.key, readNycCouncil],
   ],
+  OK: okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
   OH: [
     [OH_SOS_BOARDS.key, (ctx) => readOhioBoards(ctx)],
     ...ohioCommitteeSources.map((s): DirectoryReader => [

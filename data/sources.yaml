@@ -29523,6 +29523,482 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ok-election-board-officers
+  kind: crawl_host
+  name: '2024 Roster of Oklahoma State and County Officers'
+  publisher: 'Oklahoma State Election Board'
+  url: https://oklahoma.gov/content/dam/ok/en/elections/rosters/officer-roster-2024.pdf
+  terms_url: https://oklahoma.gov/about/policy-disclaimers.html
+  terms_read_on: 2026-12-20
+  basis: 'Published State Election Board office facts. The policy disclaimers contain no automated access or reuse restriction on these facts.'
+  licence_spdx: null
+  attribution: 'Oklahoma State Election Board'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Review the pinned roster only to corroborate current county directory entries. Exclude contact details and political affiliations. Do not infer current service from the election.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40003-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Alfalfa County, Oklahoma'
+  publisher: 'Alfalfa County, Oklahoma'
+  url: https://alfalfa.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Alfalfa County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40007-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Beaver County, Oklahoma'
+  publisher: 'Beaver County, Oklahoma'
+  url: https://beaver.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Beaver County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40009-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Beckham County, Oklahoma'
+  publisher: 'Beckham County, Oklahoma'
+  url: https://beckham.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Beckham County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40011-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Blaine County, Oklahoma'
+  publisher: 'Blaine County, Oklahoma'
+  url: https://blaine.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Blaine County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40013-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Bryan County, Oklahoma'
+  publisher: 'Bryan County, Oklahoma'
+  url: https://bryan.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Bryan County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40021-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Cherokee County, Oklahoma'
+  publisher: 'Cherokee County, Oklahoma'
+  url: https://cherokee.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Cherokee County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40029-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Coal County, Oklahoma'
+  publisher: 'Coal County, Oklahoma'
+  url: https://coal.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Coal County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40039-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Custer County, Oklahoma'
+  publisher: 'Custer County, Oklahoma'
+  url: https://custer.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Custer County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40041-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Delaware County, Oklahoma'
+  publisher: 'Delaware County, Oklahoma'
+  url: https://delaware.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Delaware County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40053-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Grant County, Oklahoma'
+  publisher: 'Grant County, Oklahoma'
+  url: https://grant.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Grant County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40055-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Greer County, Oklahoma'
+  publisher: 'Greer County, Oklahoma'
+  url: https://greer.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Greer County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40067-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Jefferson County, Oklahoma'
+  publisher: 'Jefferson County, Oklahoma'
+  url: https://jefferson.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Jefferson County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40069-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Johnston County, Oklahoma'
+  publisher: 'Johnston County, Oklahoma'
+  url: https://johnston.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Johnston County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40073-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Kingfisher County, Oklahoma'
+  publisher: 'Kingfisher County, Oklahoma'
+  url: https://kingfisher.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Kingfisher County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40077-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Latimer County, Oklahoma'
+  publisher: 'Latimer County, Oklahoma'
+  url: https://latimer.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Latimer County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40085-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Love County, Oklahoma'
+  publisher: 'Love County, Oklahoma'
+  url: https://love.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Love County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40089-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in McCurtain County, Oklahoma'
+  publisher: 'McCurtain County, Oklahoma'
+  url: https://mccurtain.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'McCurtain County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40091-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in McIntosh County, Oklahoma'
+  publisher: 'McIntosh County, Oklahoma'
+  url: https://mcintosh.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'McIntosh County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40095-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Marshall County, Oklahoma'
+  publisher: 'Marshall County, Oklahoma'
+  url: https://marshall.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Marshall County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40097-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Mayes County, Oklahoma'
+  publisher: 'Mayes County, Oklahoma'
+  url: https://mayes.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Mayes County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40101-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Muskogee County, Oklahoma'
+  publisher: 'Muskogee County, Oklahoma'
+  url: https://muskogee.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Muskogee County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40113-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Osage County, Oklahoma'
+  publisher: 'Osage County, Oklahoma'
+  url: https://osage.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Osage County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40121-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Pittsburg County, Oklahoma'
+  publisher: 'Pittsburg County, Oklahoma'
+  url: https://pittsburg.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Pittsburg County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40135-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Sequoyah County, Oklahoma'
+  publisher: 'Sequoyah County, Oklahoma'
+  url: https://sequoyah.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Sequoyah County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40139-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Texas County, Oklahoma'
+  publisher: 'Texas County, Oklahoma'
+  url: https://texas.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Texas County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40141-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Tillman County, Oklahoma'
+  publisher: 'Tillman County, Oklahoma'
+  url: https://tillman.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Tillman County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40153-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Woodward County, Oklahoma'
+  publisher: 'Woodward County, Oklahoma'
+  url: https://woodward.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Woodward County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-oca-district-judges
   kind: crawl_host
   name: 'Texas district court judges'
