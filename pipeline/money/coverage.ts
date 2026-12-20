@@ -113,13 +113,25 @@ export async function loadFilingHeaders(
   fileNumbers: readonly number[],
 ): Promise<Map<number, FilingHeaderEntry>> {
   const out = new Map<number, FilingHeaderEntry>();
-  for (const fileNumber of new Set(fileNumbers)) {
-    const found = await ctx.bucket.getJson(
-      bucketKeys.filingHeaderKey(fileNumber),
-      FilingHeaderEntrySchema,
+  // These are immutable objects in our private store. Leave public FEC reads serial.
+  // Bound both outstanding reads and promises, even on the first nationwide build.
+  const unique = [...new Set(fileNumbers)];
+  const width = 12;
+  for (let i = 0; i < unique.length; i += width) {
+    const entries = await Promise.all(
+      unique.slice(i, i + width).map(async (fileNumber) => {
+        const found = await ctx.bucket.getJson(
+          bucketKeys.filingHeaderKey(fileNumber),
+          FilingHeaderEntrySchema,
+        );
+        if (found !== null && found.fileNumber !== fileNumber) {
+          throw new Error('Filing header cache key mismatch');
+        }
+        return found;
+      }),
     );
-    if (found !== null) {
-      out.set(fileNumber, found);
+    for (const found of entries) {
+      if (found !== null) out.set(found.fileNumber, found);
     }
   }
   return out;
@@ -195,6 +207,7 @@ export async function ensureFilingHeaders(
           fileNumber: want.fileNumber,
           reason: header.error,
         });
+        pending.push(want.fileNumber);
         continue;
       }
       await writeFilingHeader(ctx, {
@@ -213,6 +226,37 @@ export async function ensureFilingHeaders(
     }
   }
   ctx.log.info('money.filing_headers', { read, pending: pending.length, fetches });
+  return { read, pending };
+}
+
+/**
+ * The build has already enumerated the cache and ordered unique missing filings by priority.
+ * Limit fresh downloads so one backfill cannot starve publication. Keep three quarters of
+ * each batch for the newest reports and walk the rest daily, including past failed headers.
+ * Untouched files cost no HEAD requests. They remain pending, with no inferred dates.
+ */
+export async function fillBuildHeaders(
+  ctx: RunContext,
+  missing: Parameters<typeof ensureFilingHeaders>[1],
+  budget = 180,
+): Promise<{ read: number; pending: number[] }> {
+  if (!Number.isSafeInteger(budget) || budget < 1) throw new Error('Invalid filing header budget');
+  const ordered = [...missing];
+  if (missing.length > budget) {
+    const reserve = Math.ceil(budget / 4);
+    const priority = budget - reserve;
+    const tail = missing.slice(priority);
+    const day = Math.floor(Date.parse(ctx.today) / 86_400_000);
+    const offset = (day * reserve) % tail.length;
+    ordered.length = priority;
+    for (const entry of tail.slice(offset)) ordered.push(entry);
+    for (const entry of tail.slice(0, offset)) ordered.push(entry);
+  }
+  const { read, pending } = await ensureFilingHeaders(ctx, ordered.slice(0, budget), {
+    maxFetches: budget,
+  });
+  for (const entry of ordered.slice(budget)) pending.push(entry.fileNumber);
+  ctx.log.info('money.header_backlog', { wanted: missing.length, read, pending: pending.length });
   return { read, pending };
 }
 
