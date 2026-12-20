@@ -1656,10 +1656,7 @@
   notes: 'The members of Congress who no longer serve (D-1024), one static file of about 9 MB (200, Last-Modified 2026-12-02 when checked on 2026-12-14), read by a conditional request and stored beside legislators-current.yaml under congress-legislators-terms. Only the members with a term that ends on or after 2017-01-03 are kept, with those terms only; biographies, the other ids, social accounts and every contact key of a term (address, phone, office, URL, contact form) are dropped as the file is parsed (D-084). unitedstates.github.io has no robots.txt (404). No attribution is required; the project is credited as a courtesy under congress-legislators.'
   cadence: daily
   fetch_class: dataset
-  schedule:
-    {
-      none: 'Read by the past holders of the people stage and by the records inputs; no scheduled stage downloads it yet.',
-    }
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
   fields:
     - id.bioguide
     - id.lis
