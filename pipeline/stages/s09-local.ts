@@ -123,6 +123,12 @@ import {
 } from './local/illinois.ts';
 import { pennsylvaniaSeats } from './local/pennsylvania.ts';
 import { townshipSeats } from './local/minnesota.ts';
+import { texasCourtSeats } from './local/texas-courts.ts';
+import {
+  TX_COURTS,
+  txCourtPeriod,
+  readTexasCountyCourts,
+} from '../sources/state-local-rosters/tx-courts.ts';
 import { mississippiSeats } from './local/mississippi.ts';
 import { MS_DIRECTORY, msCurrent, readMississippi } from '../sources/state-local-rosters/ms.ts';
 import { iowaSeats } from './local/iowa.ts';
@@ -1243,6 +1249,9 @@ export function placeDirectoryRows(input: {
       observeLink(attempts, fact, 'state-directory');
     bump(`fact_${field}`);
   };
+  const texasCourts = input.rows.some((row) => row.directory === TX_COURTS)
+    ? texasCourtSeats(input)
+    : null;
   const ms = input.rows.some((row) => row.directory === MS_DIRECTORY.key)
     ? mississippiSeats(input)
     : null;
@@ -1302,9 +1311,15 @@ export function placeDirectoryRows(input: {
     const partyChair = texas || carolina;
     const committee = ohioCommitteeSource(row.directory);
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
-    const countySeat = iowa?.get(row) ?? townships?.get(row) ?? pa?.get(row) ?? ms?.get(row);
+    const countySeat =
+      iowa?.get(row) ??
+      townships?.get(row) ??
+      pa?.get(row) ??
+      ms?.get(row) ??
+      texasCourts?.get(row);
     if (
-      (row.directory === MS_DIRECTORY.key ||
+      (row.directory === TX_COURTS ||
+        row.directory === MS_DIRECTORY.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
         row.directory.startsWith('ia-') ||
         /^mn-\d{5}-townships$/.test(row.directory)) &&
@@ -1447,7 +1462,8 @@ export function placeDirectoryRows(input: {
       titleFor !== undefined ||
       townships?.has(row) === true ||
       pa?.has(row) === true ||
-      ms?.has(row) === true;
+      ms?.has(row) === true ||
+      texasCourts?.has(row) === true;
     // The Maryland Manual, among others, lists school boards on the county's
     // own page. A district number there must never become a county commission
     // or city council seat, nor may the board's facts transfer to that body.
@@ -2521,6 +2537,9 @@ async function runRosters(
           ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
+        (state === 'TX' &&
+          txCourtPeriod(ctx.today) &&
+          stored?.payload.outcomes[TX_COURTS] === undefined) ||
         (state === 'WA' &&
           inClallamTerm(ctx.today) &&
           stored?.payload.outcomes[WA_SOS_COUNTY_OFFICES.key] !== undefined &&
@@ -2999,7 +3018,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TN_COMPTROLLER.key, readTennesseeComptroller],
     [TN_SHERIFFS.key, readTennesseeSheriffs],
   ],
-  TX: [[TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs]],
+  TX: [
+    [TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs],
+    [TX_COURTS, readTexasCountyCourts],
+  ],
   VA: [[VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)]],
   WA: [
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],

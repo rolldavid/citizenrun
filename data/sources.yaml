@@ -29315,6 +29315,57 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tx-oca-county-officers
+  kind: crawl_host
+  name: 'Texas county court officers'
+  publisher: 'Texas Office of Court Administration'
+  url: https://www.txcourts.gov/media/1462771/district-county-and-justice-court-judges-and-personnel-by-county.pdf
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-20
+  basis: 'Published judicial directory. Site policies reviewed for public office facts only. No automated collection restriction found.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'https://www.txcourts.gov/judicial-directory.aspx dates this file to April 2026. Verify the named clerk or constitutional county judge against the current Secretary of State county register or the alphabetical clerk listing. Exclude combined clerk roles. Read in memory and reject changes to the reviewed file.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-oca-clerk-index
+  kind: crawl_host
+  name: 'Texas district and county clerks by name'
+  publisher: 'Texas Office of Court Administration'
+  url: https://www.txcourts.gov/media/1462769/district-county-clerks.pdf
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-20
+  basis: 'Published judicial directory. Site policies reviewed for public office facts only. No automated collection restriction found.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'https://www.txcourts.gov/judicial-directory.aspx dates this file to April 2026. Use the explicit Co Clk and Dist Clk rows only to cross-check the by-county directory. Read in memory and reject changes to the reviewed file.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-sos-county-officers
+  kind: crawl_host
+  name: 'Texas county judges and clerks'
+  publisher: 'Texas Secretary of State'
+  url: https://www.sos.texas.gov/elections/election-officials-and-officeholders
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public officeholder directory. The state disclaims accuracy, timeliness and completeness. Require corroboration with the judicial directory.'
+  licence_spdx: null
+  attribution: 'Texas Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Six pages each for the County clerk and County judge filters. Verify the county, exact title and name. Read in memory without retaining any contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-democratic-county-chairs
   kind: crawl_host
   name: 'County Parties'
