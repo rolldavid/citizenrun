@@ -67,7 +67,12 @@ async function currentSection(ctx: RunContext, lawId: string, location: string):
       d.activeDate > ctx.now.toISOString().slice(0, 10)
     )
       return { kind: 'invalid' };
-    return { kind: 'ok', key: tightKey(d.text), hash: answer.sha256, active: d.activeDate };
+    // The Senate's current-section payload can contain literal backslash-n
+    // line wraps after JSON decoding. Decode only that known layout convention
+    // on this field. Keep punctuation, omissions and unrecognised escapes
+    // significant, and keep the hash of the unmodified response.
+    const sectionText = d.text.replace(/(?<!\\)\\(?:r\\n|n)/gu, ' ');
+    return { kind: 'ok', key: tightKey(sectionText), hash: answer.sha256, active: d.activeDate };
   } catch {
     return { kind: 'unavailable' };
   }
