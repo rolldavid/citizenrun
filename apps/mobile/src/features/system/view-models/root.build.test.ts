@@ -4,6 +4,7 @@ import type { GuardResult } from '@/lib/navigation';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 
 import { agreementsNeeded, buildShell, guardSessionOf, systemScreenFor } from './root.build';
+import { messagesBadgeCount } from './unread-badges';
 import { markContinued, resetSuspensionVisit } from './suspension-visit';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
@@ -73,13 +74,21 @@ describe('the suspended screen and banner', () => {
     const first = systemScreenFor({ ...base, me });
     expect(first).toBe('suspended');
     expect(
-      buildShell({ path: '/', system: first, session, me, unreadActivity: 0 }).suspended,
+      buildShell({ path: '/', system: first, session, me, unreadActivity: 0, unreadMessages: 0 })
+        .suspended,
     ).toEqual(SUSPENSION);
 
     markContinued(me.id);
     const after = systemScreenFor({ ...base, me });
     expect(after).toBeNull();
-    const shell = buildShell({ path: '/', system: after, session, me, unreadActivity: 0 });
+    const shell = buildShell({
+      path: '/',
+      system: after,
+      session,
+      me,
+      unreadActivity: 0,
+      unreadMessages: 0,
+    });
     expect(shell.suspended).toEqual(SUSPENSION);
     expect(shell.mode).toBe('app');
     expect(shell.active).toBe('home');
@@ -95,6 +104,7 @@ describe('the suspended screen and banner', () => {
         session: guardSessionOf('present', me),
         me,
         unreadActivity: 0,
+        unreadMessages: 0,
       }).suspended,
     ).toBeNull();
   });
@@ -125,6 +135,7 @@ describe('the suspended screen and banner', () => {
         session: guardSessionOf('present', me),
         me,
         unreadActivity: 0,
+        unreadMessages: 0,
       });
       expect(shell.mode).toBe('bare');
       expect(shell.active).toBeNull();
@@ -150,7 +161,14 @@ describe('buildShell', () => {
 
   it('builds the shell with its empty members', () => {
     expect(
-      buildShell({ path: '/', system: null, session: signedIn, me: null, unreadActivity: 0 }),
+      buildShell({
+        path: '/',
+        system: null,
+        session: signedIn,
+        me: null,
+        unreadActivity: 0,
+        unreadMessages: 0,
+      }),
     ).toEqual({
       mode: 'app',
       active: 'home',
@@ -167,11 +185,18 @@ describe('buildShell', () => {
         session: signedIn,
         me: null,
         unreadActivity: 0,
+        unreadMessages: 0,
       }).mode,
     ).toBe('bare');
     expect(
-      buildShell({ path: '/', system: 'update', session: signedIn, me: null, unreadActivity: 0 })
-        .mode,
+      buildShell({
+        path: '/',
+        system: 'update',
+        session: signedIn,
+        me: null,
+        unreadActivity: 0,
+        unreadMessages: 0,
+      }).mode,
     ).toBe('bare');
     // The agreements sheet stands over the navigator, so the shell stays.
     expect(
@@ -181,6 +206,7 @@ describe('buildShell', () => {
         session: signedIn,
         me: null,
         unreadActivity: 0,
+        unreadMessages: 0,
       }),
     ).toMatchObject({
       mode: 'app',
@@ -193,6 +219,7 @@ describe('buildShell', () => {
         session: signedIn,
         me: null,
         unreadActivity: 0,
+        unreadMessages: 0,
       }).active,
     ).toBe('profile');
     expect(
@@ -202,6 +229,7 @@ describe('buildShell', () => {
         session: { kind: 'pending' },
         me: null,
         unreadActivity: 0,
+        unreadMessages: 0,
       }).signedIn,
     ).toBe(false);
     expect(
@@ -211,6 +239,7 @@ describe('buildShell', () => {
         session: { kind: 'none' },
         me: null,
         unreadActivity: 0,
+        unreadMessages: 0,
       }).signedIn,
     ).toBe(false);
   });
@@ -227,7 +256,14 @@ describe('buildShell', () => {
       },
     });
     expect(
-      buildShell({ path: '/', system: null, session: signedIn, me, unreadActivity: 0 }).place,
+      buildShell({
+        path: '/',
+        system: null,
+        session: signedIn,
+        me,
+        unreadActivity: 0,
+        unreadMessages: 0,
+      }).place,
     ).toEqual({
       name: 'Fixture City',
       districtCount: 4,
@@ -247,17 +283,38 @@ describe('buildShell', () => {
       },
     });
     expect(
-      buildShell({ path: '/', system: null, session: signedIn, me, unreadActivity: 0 }).place,
+      buildShell({
+        path: '/',
+        system: null,
+        session: signedIn,
+        me,
+        unreadActivity: 0,
+        unreadMessages: 0,
+      }).place,
     ).toBeNull();
     expect(
-      buildShell({ path: '/', system: null, session: signedIn, me: null, unreadActivity: 0 }).place,
+      buildShell({
+        path: '/',
+        system: null,
+        session: signedIn,
+        me: null,
+        unreadActivity: 0,
+        unreadMessages: 0,
+      }).place,
     ).toBeNull();
   });
 
   it('a system screen that replaces the navigator makes every path bare with no active item', () => {
     for (const path of ['/', '/settings', '/welcome']) {
       for (const system of ['update', 'adultsOnly'] as const) {
-        const shell = buildShell({ path, system, session: signedIn, me: null, unreadActivity: 0 });
+        const shell = buildShell({
+          path,
+          system,
+          session: signedIn,
+          me: null,
+          unreadActivity: 0,
+          unreadMessages: 0,
+        });
         expect(shell.mode).toBe('bare');
         expect(shell.active).toBeNull();
       }
@@ -269,6 +326,7 @@ describe('buildShell', () => {
         session: { kind: 'none' },
         me: null,
         unreadActivity: 0,
+        unreadMessages: 0,
       }).mode,
     ).toBe('bare');
   });
@@ -276,7 +334,14 @@ describe('buildShell', () => {
   it("the Activity badge is Me's unread count", () => {
     const me = fixtureMe({ unreadNotifications: 7 });
     expect(
-      buildShell({ path: '/', system: null, session: signedIn, me, unreadActivity: 7 }).unread,
+      buildShell({
+        path: '/',
+        system: null,
+        session: signedIn,
+        me,
+        unreadActivity: 7,
+        unreadMessages: 0,
+      }).unread,
     ).toEqual({ messages: 0, activity: 7 });
   });
 
@@ -284,8 +349,26 @@ describe('buildShell', () => {
     // C-CountBadge draws "99+"; the shell keeps the number.
     const me = fixtureMe({ unreadNotifications: 1000 });
     expect(
-      buildShell({ path: '/', system: null, session: signedIn, me, unreadActivity: 1000 }).unread
-        .activity,
+      buildShell({
+        path: '/',
+        system: null,
+        session: signedIn,
+        me,
+        unreadActivity: 1000,
+        unreadMessages: 0,
+      }).unread.activity,
     ).toBe(1000);
+  });
+
+  it('the Messages badge shows unread active conversations only', () => {
+    const shell = buildShell({
+      path: '/',
+      system: null,
+      session: signedIn,
+      me: fixtureMe(),
+      unreadActivity: 2,
+      unreadMessages: messagesBadgeCount({ messages: 3, requests: 5 }),
+    });
+    expect(shell.unread).toEqual({ messages: 3, activity: 2 });
   });
 });

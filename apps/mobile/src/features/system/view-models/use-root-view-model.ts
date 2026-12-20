@@ -3,6 +3,7 @@ import { onlineManager } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
+import { useUnreadMessageCounts } from '@/features/messages';
 import { reportClientError } from '@/lib/client-errors';
 import {
   clearRememberedNext,
@@ -15,6 +16,7 @@ import {
   trackCurrentPath,
 } from '@/lib/navigation';
 import { usePushWiring } from '@/lib/push-wiring';
+import { useLiveUpdates } from '@/lib/realtime';
 import { getSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
@@ -40,9 +42,12 @@ import { buildShell, guardSessionOf, systemScreenFor } from './root.build';
 import type { NavItem, RootViewModel } from './root.types';
 import { buildSuspended } from './suspended.build';
 import { markContinued } from './suspension-visit';
+import { messagesBadgeCount } from './unread-badges';
 
 /** The root layout's values: boot, theme, fonts, the system screen and the shell (SCR-root-layout). */
 export function useRootViewModel(): RootViewModel {
+  // One live connection per signed-in client (L-realtime-client).
+  useLiveUpdates();
   const client = queryClient.get();
   useStartup();
   const boot = useBoot();
@@ -97,12 +102,18 @@ export function useRootViewModel(): RootViewModel {
   const themeChoice = useThemeChoice();
   // Signed out nothing is unread; Me's count is never null.
   const unreadActivity = me === null ? 0 : me.unreadNotifications;
+  const guardSession = guardSessionOf(g.presence, me);
+  // E-MSG-12 answers 403 until onboarding is done.
+  const unreadMessageCounts = useUnreadMessageCounts({
+    enabled: guardSession.kind === 'ready' && guardSession.onboardingStep === 'done',
+  });
   const shell = buildShell({
     path,
     system,
-    session: guardSessionOf(g.presence, me),
+    session: guardSession,
     me,
     unreadActivity,
+    unreadMessages: messagesBadgeCount(unreadMessageCounts),
   });
   usePushWiring({
     boot: g.boot,
