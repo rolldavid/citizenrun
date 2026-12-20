@@ -5,6 +5,7 @@
 // home rule charter city whose charter sets its own election years takes no contest here (D-330).
 // Write-in requests for city and town offices exist only where the governing body adopts a
 // resolution (204B.09, subd. 3), so no write-in track is given.
+import { LOCAL_FEE_PETITION } from './fee-petition.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   TUESDAY,
@@ -381,34 +382,65 @@ function certificationDate(input: {
 
 // ---------------------------------------------------------------------------------------------
 // Run plan (PIPE-runplan-format): the generic steps, for the affidavit filed with the municipal
-// clerk; no petition, ballot line or committee step of its own.
+// clerk. A petition in place of a fee is optional and does not make signatures
+// a general requirement. The auditor is not a default township filing office.
 
 const RUN_PLAN_OFFICE_TYPES = ['mayor', 'city-council', 'township-board', 'township-officer'];
 
-const RUN_PLAN: RunPlanTemplate = {
-  state: 'MN',
-  validFrom: IN_FORCE_2019,
-  steps: [
-    step('check_eligibility', 'always', null, []),
-    step('choose_ballot_line', 'partisan', null, []),
-    step('collect_signatures', 'signatures', 'petition_due', ['petition']),
-    step('prepare_declaration', 'always', 'closes_on', ['declaration']),
-    step('pay_filing_fee', 'fee', 'closes_on', []),
-    step('file_paperwork', 'always', 'closes_on', []),
-    step('confirm_on_ballot', 'always', null, []),
-  ],
-  notarizationCents: null,
-  requiredAdsCents: null,
-  campaignFundsChildcare: null,
+type Note = NonNullable<RunPlanTemplate['steps'][number]['note']>;
+
+const TOWN_AUTHORIZATION: Note = {
+  quote:
+    'Subject to the approval of the county auditor, the town clerk may authorize candidates for township offices to file affidavits of candidacy with the county auditor.',
+  sourceUrl: WHERE_TO_FILE.sourceUrl,
+  ruleCitation: WHERE_TO_FILE.citation,
 };
+
+const MUNICIPAL_FEE_OPTION: Note = {
+  quote:
+    'A candidate for municipal office may file a petition in place of the filing fees specified in subdivision 3. The petition shall meet the requirements of section 204B.11, subdivision 2.',
+  sourceUrl: TOWN_FEE.sourceUrl,
+  ruleCitation: 'Minn. Stat. 205.13, subd. 4',
+};
+
+function municipalPlan(town: boolean): RunPlanTemplate {
+  return {
+    state: 'MN',
+    validFrom: IN_FORCE_2019,
+    steps: [
+      step('check_eligibility', 'always', null, []),
+      step('choose_ballot_line', 'partisan', null, []),
+      step('collect_signatures', 'signatures', 'petition_due', ['petition']),
+      step(
+        'prepare_declaration',
+        'always',
+        'closes_on',
+        ['declaration'],
+        town ? TOWN_AUTHORIZATION : null,
+      ),
+      step('pay_filing_fee', 'fee', 'closes_on', [], MUNICIPAL_FEE_OPTION),
+      // Even an unknown local fee hides pay_filing_fee. Keep the condition and
+      // formula visible without assigning an amount or a signature count.
+      step('file_paperwork', 'always', 'closes_on', [], LOCAL_FEE_PETITION),
+      step('confirm_on_ballot', 'always', null, []),
+    ],
+    notarizationCents: null,
+    requiredAdsCents: null,
+    campaignFundsChildcare: null,
+  };
+}
+
+const CITY_PLAN = municipalPlan(false);
+const TOWN_PLAN = municipalPlan(true);
 
 function step(
   id: RunPlanTemplate['steps'][number]['id'],
   when: RunPlanTemplate['steps'][number]['when'],
   anchor: RunPlanTemplate['steps'][number]['anchor'],
   formKinds: RunPlanTemplate['steps'][number]['formKinds'],
+  note: Note | null = null,
 ): RunPlanTemplate['steps'][number] {
-  return { id, when, anchor, offsetDays: 0, ruleCitation: null, formKinds, note: null };
+  return { id, when, anchor, offsetDays: 0, ruleCitation: null, formKinds, note };
 }
 
 function runPlan(
@@ -419,7 +451,10 @@ function runPlan(
   if (!RUN_PLAN_OFFICE_TYPES.includes(officeTypeId) || track !== 'nonpartisan') {
     return null;
   }
-  return on < RUN_PLAN.validFrom ? null : RUN_PLAN;
+  if (on < IN_FORCE_2019) return null;
+  return officeTypeId === 'township-board' || officeTypeId === 'township-officer'
+    ? TOWN_PLAN
+    : CITY_PLAN;
 }
 
 /** Minnesota's municipal family: city and town elections and their affidavits of candidacy. */
