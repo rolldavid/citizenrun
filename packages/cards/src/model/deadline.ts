@@ -1,4 +1,10 @@
-import { assertNever, daysUntil, formatDate, formatLocalTime, isAbout } from '@citizenrun/shared';
+import {
+  assertNever,
+  filingWindowState,
+  formatDate,
+  formatLocalTime,
+  isAbout,
+} from '@citizenrun/shared';
 import type { FilingTrack, LocalDeadline, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 import { checkedDate } from '../text/source-line.ts';
@@ -30,11 +36,21 @@ function countOf(
   ctx: CardContext,
 ): { deadline: LocalDeadline; days: number } | null {
   const deadline = data.election.filingDeadline;
-  if (deadline === null) {
+  if (deadline === null || data.election.filingStatus === 'closed') {
     return null;
   }
-  const days = daysUntil(deadline.date, deadline.timezone, ctx.now);
-  return days < 0 ? null : { deadline, days };
+  // A cached election can cross its closing hour before the next refresh.
+  const window = filingWindowState(
+    {
+      opensOn: data.election.filingOpens,
+      closesOn: deadline.date,
+      closesTime: deadline.time,
+      zone: deadline.timezone,
+    },
+    ctx.now,
+  );
+  if (window.state === 'closed' || window.state === 'unknown') return null;
+  return { deadline, days: window.state === 'open' ? window.daysLeft : window.closesInDays };
 }
 
 /** The headline track: the first whose closing date is the election's filing deadline. */

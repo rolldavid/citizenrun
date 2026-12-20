@@ -130,6 +130,33 @@ describe('buildDeadlineModel', () => {
     expect(one?.caption).toBe('day left to file');
   });
 
+  it('stops a cached countdown at the local closing minute even if the status is still open', () => {
+    const item = data(deadlineOn('2026-11-15', '09:00'));
+    const before = { ...FIXTURE_CTX, now: new Date('2026-11-15T16:59:59Z') };
+    expect(buildDeadlineModel(item, t, before)?.days).toBe(0);
+    expect(buildDeadlineModel(item, t, FIXTURE_CTX)).toBeNull();
+    expect(altText(item, t, FIXTURE_CTX)).toBe('');
+  });
+
+  it('omits the countdown and its alt text when filing is already closed today', () => {
+    const item = data({ ...deadlineOn('2026-11-15'), filingStatus: 'closed' });
+    expect(buildDeadlineModel(item, t, FIXTURE_CTX)).toBeNull();
+    expect(altTextSentences(item, t, FIXTURE_CTX)).toEqual([]);
+  });
+
+  it('counts until local midnight when the source gives no closing hour', () => {
+    const item = data(deadlineOn('2026-11-15'));
+    const at = (instant: string) =>
+      buildDeadlineModel(item, t, { ...FIXTURE_CTX, now: new Date(instant) });
+    expect(at('2026-11-16T07:59:59Z')?.days).toBe(0);
+    expect(at('2026-11-16T08:00:00Z')).toBeNull();
+  });
+
+  it('counts down to the deadline before the filing window opens', () => {
+    const item = data({ filingOpens: '2026-11-16', filingStatus: 'not_open_yet' });
+    expect(buildDeadlineModel(item, t, FIXTURE_CTX)?.days).toBe(5);
+  });
+
   it('the kicker by trigger', () => {
     expect(buildDeadlineModel(data({}, { trigger: 'closing' }), t, FIXTURE_CTX)?.kickerLabel).toBe(
       'Filing deadline',
@@ -195,6 +222,13 @@ describe('buildDeadlineModel', () => {
     expect(model?.facts[0]).toMatchObject({ kind: 'phrase', label: 'Signatures needed' });
     expect(model?.facts[1]).toMatchObject({ kind: 'figure', value: '$50' });
     expect(model?.sources).toEqual(['Confirm with your election office.']);
+  });
+
+  it('keeps only the caution when a link has no usable publisher', () => {
+    const item = withTrack({ sourceUrl: 'http://elections.fixture.test/calendar' });
+    expect(buildDeadlineModel(item, t, FIXTURE_CTX)?.sources).toEqual([
+      'Confirm with your election office.',
+    ]);
   });
 
   it('the source line by confidence', () => {
