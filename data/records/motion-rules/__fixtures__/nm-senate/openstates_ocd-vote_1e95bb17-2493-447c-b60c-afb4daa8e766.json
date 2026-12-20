@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-20 03:28:57.400838+00",
+      "2026-02-20 03:28:57.400867+00",
+      "{}",
+      "ocd-vote/1e95bb17-2493-447c-b60c-afb4daa8e766",
+      "",
+      "senate passage",
+      "{passage}",
+      "2026-02-18",
+      "pass",
+      "ocd-bill/4fe283fc-ffab-4ab6-96f8-a2d5b5cefc46",
+      null,
+      "b4351744-5ccb-4659-9422-0249cc4ea80e",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "0",
+      "https://www.nmlegis.gov/Sessions/26%20Regular/votes/HB0124SVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "42d00210-c58e-457b-a57a-150fdfb401e2",
+        "yes",
+        "22",
+        "ocd-vote/1e95bb17-2493-447c-b60c-afb4daa8e766"
+      ],
+      [
+        "442c39ac-7d8f-46cb-aeb5-37f252bf05c6",
+        "no",
+        "12",
+        "ocd-vote/1e95bb17-2493-447c-b60c-afb4daa8e766"
+      ],
+      [
+        "5efbf07c-5a5a-4fd5-8b6d-b8abccbb120f",
+        "excused",
+        "3",
+        "ocd-vote/1e95bb17-2493-447c-b60c-afb4daa8e766"
+      ],
+      [
+        "605640c1-190a-497f-a3af-d8fe5c73f2fb",
+        "absent",
+        "5",
+        "ocd-vote/1e95bb17-2493-447c-b60c-afb4daa8e766"
+      ],
+      [
+        "b2914aa9-9cb1-45c0-a730-18314bac3baf",
+        "other",
+        "0",
+        "ocd-vote/1e95bb17-2493-447c-b60c-afb4daa8e766"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-23 06:04:13.105958+00",
+      "2026-03-26 18:13:08.225995+00",
+      "{}",
+      "ocd-bill/4fe283fc-ffab-4ab6-96f8-a2d5b5cefc46",
+      "HB 124",
+      "NEW AMERICANS DIVISION IN WSD",
+      "{bill}",
+      "{\"DOMESTIC RELATIONS (marriage, divorce, custody, support)\",\"STATE AGENCIES & DEPARTMENTS (including reorganization)\"}",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "b4351744-5ccb-4659-9422-0249cc4ea80e",
+      "2026-01-22",
+      "2026-03-10",
+      "Signed",
+      "2026-02-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "75d45a59-2934-4029-9dc8-331feaec44cc",
+        "introduced version",
+        "",
+        "ocd-bill/4fe283fc-ffab-4ab6-96f8-a2d5b5cefc46",
+        "{}",
+        ""
+      ],
+      [
+        "55212d8b-5e51-459b-92b7-b3b42c29fd1a",
+        "Final Version",
+        "",
+        "ocd-bill/4fe283fc-ffab-4ab6-96f8-a2d5b5cefc46",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

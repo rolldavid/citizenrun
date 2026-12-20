@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 14:40:21.325234+00",
+      "2024-07-06 00:24:43.775502+00",
+      "{}",
+      "ocd-vote/b43a1eb2-8262-41cb-ad8e-e585f42fdc20",
+      "",
+      "house passage",
+      "{passage}",
+      "2024-02-14",
+      "fail",
+      "ocd-bill/af0dd617-41f4-48a2-82c2-4b99ad96713d",
+      null,
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "0",
+      "https://www.nmlegis.gov/Sessions/24%20Regular/votes/SB0003HVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dccf6636-ed45-44c3-ad54-296efad4df94",
+        "yes",
+        "34",
+        "ocd-vote/b43a1eb2-8262-41cb-ad8e-e585f42fdc20"
+      ],
+      [
+        "f36cec36-7d76-49ec-8937-83d700501965",
+        "no",
+        "36",
+        "ocd-vote/b43a1eb2-8262-41cb-ad8e-e585f42fdc20"
+      ],
+      [
+        "2bace449-480e-4bd9-9e60-69359b1c70d1",
+        "excused",
+        "0",
+        "ocd-vote/b43a1eb2-8262-41cb-ad8e-e585f42fdc20"
+      ],
+      [
+        "15955f76-efbc-48b7-851f-4cb7f21d7f19",
+        "absent",
+        "0",
+        "ocd-vote/b43a1eb2-8262-41cb-ad8e-e585f42fdc20"
+      ],
+      [
+        "2aeb3730-582f-43bd-a7fb-6b884f9fdaba",
+        "other",
+        "0",
+        "ocd-vote/b43a1eb2-8262-41cb-ad8e-e585f42fdc20"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-17 02:01:36.113633+00",
+      "2024-02-15 00:02:21.215162+00",
+      "{}",
+      "ocd-bill/af0dd617-41f4-48a2-82c2-4b99ad96713d",
+      "SB 3",
+      "PAID FAMILY MEDICAL LEAVE ACT",
+      "{bill}",
+      "{\"BUSINESS & INDUSTRY\",\"CHILDREN & FAMILIES\",\"HEALTH & HEALTH FACILITIES\"}",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "2024-01-16",
+      "2024-02-14",
+      "failed passage in House",
+      "2024-02-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a8700517-7f86-4f19-8388-fc2e102be18a",
+        "introduced version",
+        "",
+        "ocd-bill/af0dd617-41f4-48a2-82c2-4b99ad96713d",
+        "{}",
+        ""
+      ],
+      [
+        "e5c20349-d744-4c3a-a93d-dc5b9c8faadf",
+        "Amendments in Context",
+        "",
+        "ocd-bill/af0dd617-41f4-48a2-82c2-4b99ad96713d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

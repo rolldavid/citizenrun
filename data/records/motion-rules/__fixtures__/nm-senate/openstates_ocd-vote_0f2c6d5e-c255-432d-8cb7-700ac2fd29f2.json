@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 14:40:40.039189+00",
+      "2024-02-22 14:40:40.039213+00",
+      "{}",
+      "ocd-vote/0f2c6d5e-c255-432d-8cb7-700ac2fd29f2",
+      "",
+      "senate passage",
+      "{passage}",
+      "2024-02-14",
+      "pass",
+      "ocd-bill/f715bfb3-0417-434b-8b4f-52356b50b0a3",
+      null,
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "0",
+      "https://www.nmlegis.gov/Sessions/24%20Regular/votes/HB0181SVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "69ba363f-2ff0-49f7-9a6e-6321e4aa42bb",
+        "yes",
+        "35",
+        "ocd-vote/0f2c6d5e-c255-432d-8cb7-700ac2fd29f2"
+      ],
+      [
+        "3c968ffc-597c-4da9-a34a-597c94df0e9b",
+        "no",
+        "2",
+        "ocd-vote/0f2c6d5e-c255-432d-8cb7-700ac2fd29f2"
+      ],
+      [
+        "d6b79e79-9c15-49d8-9e92-56c8c7dda39b",
+        "excused",
+        "3",
+        "ocd-vote/0f2c6d5e-c255-432d-8cb7-700ac2fd29f2"
+      ],
+      [
+        "eda00fdd-45bf-4f1e-8e69-2ec3f573b2a0",
+        "absent",
+        "2",
+        "ocd-vote/0f2c6d5e-c255-432d-8cb7-700ac2fd29f2"
+      ],
+      [
+        "d1625a82-8702-4cbd-a6bb-b616ceae8d6a",
+        "other",
+        "0",
+        "ocd-vote/0f2c6d5e-c255-432d-8cb7-700ac2fd29f2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-19 04:01:54.21039+00",
+      "2024-03-05 00:05:41.056337+00",
+      "{}",
+      "ocd-bill/f715bfb3-0417-434b-8b4f-52356b50b0a3",
+      "HB 181",
+      "LIFE & HEALTH INSURANCE GUARANTY ACT CHANGES",
+      "{bill}",
+      "{INSURANCE}",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "2024-01-18",
+      "2024-03-04",
+      "Signed",
+      "2024-02-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0fa4cb4c-8664-45a8-94cf-386a0098a07d",
+        "introduced version",
+        "",
+        "ocd-bill/f715bfb3-0417-434b-8b4f-52356b50b0a3",
+        "{}",
+        ""
+      ],
+      [
+        "7fcb51ae-b701-4c3f-94fe-d6509a1b1f64",
+        "Final Version",
+        "",
+        "ocd-bill/f715bfb3-0417-434b-8b4f-52356b50b0a3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

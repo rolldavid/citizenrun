@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 14:40:43.675692+00",
+      "2024-07-06 00:24:08.381696+00",
+      "{}",
+      "ocd-vote/f84e2e96-6f3f-4386-90de-c79c04543e50",
+      "",
+      "house passage",
+      "{passage}",
+      "2024-02-10",
+      "pass",
+      "ocd-bill/8eeb160e-f8d0-4a5d-ba55-cfe984d420ce",
+      null,
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "0",
+      "https://www.nmlegis.gov/Sessions/24%20Regular/votes/HB0102HVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9a102ebd-db09-45e5-91c8-dcd34a237244",
+        "yes",
+        "35",
+        "ocd-vote/f84e2e96-6f3f-4386-90de-c79c04543e50"
+      ],
+      [
+        "5814a6ee-d876-4265-bcde-3c0a7df4d752",
+        "no",
+        "27",
+        "ocd-vote/f84e2e96-6f3f-4386-90de-c79c04543e50"
+      ],
+      [
+        "e157e150-457e-4b82-a332-c30a10969f7d",
+        "excused",
+        "4",
+        "ocd-vote/f84e2e96-6f3f-4386-90de-c79c04543e50"
+      ],
+      [
+        "dbac6201-3a98-441f-b523-7460bb013b09",
+        "absent",
+        "4",
+        "ocd-vote/f84e2e96-6f3f-4386-90de-c79c04543e50"
+      ],
+      [
+        "776a316c-70df-4858-8b6c-e280c38d2947",
+        "other",
+        "0",
+        "ocd-vote/f84e2e96-6f3f-4386-90de-c79c04543e50"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-11 00:01:15.027129+00",
+      "2024-03-19 20:02:01.643067+00",
+      "{}",
+      "ocd-bill/8eeb160e-f8d0-4a5d-ba55-cfe984d420ce",
+      "HB 102",
+      "MAGISTRATE AS COURT OF RECORD",
+      "{bill}",
+      "{\"COURTS (judges, DAs, public defenders)\"}",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "2024-01-10",
+      "2024-03-19",
+      "action postponed indefinitely",
+      "2024-02-10",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1f6a46ea-84be-497c-a5bf-51200bb08f63",
+        "introduced version",
+        "",
+        "ocd-bill/8eeb160e-f8d0-4a5d-ba55-cfe984d420ce",
+        "{}",
+        ""
+      ],
+      [
+        "29ab3859-e6a2-45a3-8e17-3bf86cf4cd6d",
+        "Amendments in Context",
+        "",
+        "ocd-bill/8eeb160e-f8d0-4a5d-ba55-cfe984d420ce",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
