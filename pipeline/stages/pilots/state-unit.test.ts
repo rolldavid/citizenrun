@@ -2,7 +2,8 @@
 // Dakota, Mississippi, Utah and Tennessee, West Virginia, Indiana, Montana, Colorado, Pennsylvania,
 // the District of Columbia and Hawaii, New Mexico, Maryland, Massachusetts, Idaho, Missouri and New
 // York, Georgia, Iowa, Nevada, Arizona, South Carolina and New Jersey, Oregon, Alabama, Arkansas,
-// Kentucky and Wisconsin, and Oklahoma, Michigan, North Dakota, Florida, Kansas and Alaska
+// Kentucky and Wisconsin, Oklahoma, Michigan, North Dakota, Florida, Kansas and Alaska, and
+// Vermont, Wyoming, Connecticut, Delaware, New Hampshire and Rhode Island
 // (PIPE-state-unit items 1, 2, 3, 6 and 7): each
 // state's template, registered rules module, fixtures, time-zone entry and legislator mapping, read
 // from the committed files and the rules package's public entry. PILOT_EXPECT is written by hand
@@ -118,7 +119,13 @@ const PILOT_EXPECT: Readonly<
     | 'ND'
     | 'FL'
     | 'KS'
-    | 'AK',
+    | 'AK'
+    | 'VT'
+    | 'WY'
+    | 'CT'
+    | 'DE'
+    | 'NH'
+    | 'RI',
     PilotExpect
   >
 > = {
@@ -1450,11 +1457,192 @@ const PILOT_EXPECT: Readonly<
     // The state ballot counting review ends on no day the code fixes (AS 15.15.440, 15.15.450).
     certificationNotFixed: ['ak_gubernatorial', 'ak_federal'],
   },
+  VT: {
+    name: 'Vermont',
+    fips: '50',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-treasurer',
+      'statewide-executive-other',
+    ],
+    specialDistrictFunctions: [FIRE, FIRE_AND_WATER, WATER, SOIL],
+    partySelection: 'caucus',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    // Both chambers' districts are named, not numbered (D-313).
+    chambers: [
+      {
+        officeType: 'state-senate',
+        highest: 16,
+        labels: [
+          ['Addison', '50ADD'],
+          ['Chittenden Central', '50CHC'],
+          ['Windsor', '50WSR'],
+        ],
+      },
+      {
+        officeType: 'state-house',
+        highest: 109,
+        labels: [
+          ['Addison-1', '50A-1'],
+          ['Windsor-Windham', '50Y-W'],
+          ['Windsor-Orange-2', '50YO2'],
+        ],
+      },
+    ],
+    pensionBoard: true,
+  },
+  WY: {
+    name: 'Wyoming',
+    fips: '56',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'governor',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, HOSPITAL, WATER, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 31 },
+      { officeType: 'state-house', highest: 62 },
+    ],
+    pensionBoard: false,
+    // The state canvassing board meets on a day the Secretary of State sets (W.S. 22-16-118).
+    certificationNotFixed: [
+      'wy_statewide',
+      'wy_school_superintendent',
+      'wy_court_retention',
+      'wy_primary_general',
+    ],
+  },
+  CT: {
+    name: 'Connecticut',
+    fips: '09',
+    // No county government: the planning regions are TIGER's county-equivalents only.
+    unitKinds: ['city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    // Fire and water districts keep their own special acts, so each takes the placeholder office.
+    specialDistrictFunctions: [],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 36 },
+      { officeType: 'state-house', highest: 151 },
+    ],
+    pensionBoard: true,
+    // The officers' votes are declared "before December fifteenth" (Conn. Const. art. IV, § 4); no
+    // section read gives the other offices a computable day.
+    certificationNotFixed: ['ct_statewide', 'ct_pension_board', 'ct_court_probate', 'ct_state'],
+  },
+  DE: {
+    name: 'Delaware',
+    fips: '10',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'insurance-commissioner',
+      'state-treasurer',
+      'statewide-executive-other',
+    ],
+    // The listing has no Delaware fire, water, hospital or soil-and-water district unit.
+    specialDistrictFunctions: [],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 21 },
+      { officeType: 'state-house', highest: 41 },
+    ],
+    pensionBoard: false,
+    // The board of canvass certifies once it has tabulated every district (15 Del. C. § 5701(a)).
+    certificationNotFixed: ['de_statewide', 'de_state_officers', 'de_primary_general'],
+  },
+  NH: {
+    name: 'New Hampshire',
+    fips: '33',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: ['governor'],
+    specialDistrictFunctions: [FIRE, FIRE_AND_WATER, WATER, SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 24 },
+      // The House's base districts are named by county and number (D-313).
+      {
+        officeType: 'state-house',
+        highest: 164,
+        labels: [
+          ['Belknap 1', '33001'],
+          ['Belknap 4', '33004'],
+          ['Sullivan 6', '33906'],
+        ],
+      },
+    ],
+    pensionBoard: false,
+    // RSA 659 declares the result when every return is in and RSA 660 allows recounts on
+    // application; neither gives a computable day.
+    certificationNotFixed: ['nh_state'],
+  },
+  RI: {
+    name: 'Rhode Island',
+    fips: '44',
+    // No county government.
+    unitKinds: ['city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-treasurer',
+      'statewide-executive-other',
+    ],
+    // Fire districts keep their own acts, so each takes the placeholder office.
+    specialDistrictFunctions: [WATER, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 38 },
+      { officeType: 'state-house', highest: 75 },
+    ],
+    pensionBoard: true,
+    // The state board certifies "immediately" once the count is done (R.I. Gen. Laws §§ 17-22-5,
+    // 17-22-6), after the recount period (§ 17-15-31).
+    certificationNotFixed: ['ri_statewide', 'ri_pension_board', 'ri_primary_general'],
+  },
 };
 
 const YEARS = [2026, 2027, 2028] as const;
 
-/** The six states of the newest wave with their FIPS codes, for the display check of their zones. */
+/** The states of the two newest waves with their FIPS codes, for the display check of their zones. */
 const WAVE_ZONE_STATES: readonly (readonly [string, string])[] = [
   ['OK', '40'],
   ['MI', '26'],
@@ -1462,6 +1650,12 @@ const WAVE_ZONE_STATES: readonly (readonly [string, string])[] = [
   ['FL', '12'],
   ['KS', '20'],
   ['AK', '02'],
+  ['VT', '50'],
+  ['WY', '56'],
+  ['CT', '09'],
+  ['DE', '10'],
+  ['NH', '33'],
+  ['RI', '44'],
 ];
 
 /** True when the GEOID is a five-digit county code that starts with the state's FIPS code. */
@@ -1495,7 +1689,8 @@ describe('time zones', () => {
     }
     expect(problems).toEqual([]);
     // Michigan's four Central counties, North Dakota's nine and Kansas's four Mountain counties and
-    // Florida's nine Central counties, as their unit records give them.
+    // Florida's nine Central counties, as their unit records give them; Vermont's, Wyoming's,
+    // Connecticut's, Delaware's, New Hampshire's and Rhode Island's entries have none.
     expect(overrides).toBe(26);
   });
 
