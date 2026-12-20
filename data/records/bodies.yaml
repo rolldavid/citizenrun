@@ -1134,7 +1134,7 @@
   stage_target: listed
   window_from: 2017-01-02
   minutes_url: null
-  official_hosts: [laws.leg.mt.gov, bills.legmt.gov, leg.mt.gov]
+  official_hosts: [laws.leg.mt.gov, bills.legmt.gov, leg.mt.gov, bearbeta.legmt.gov]
   sort: 2210
 - key: mt-senate
   name: Montana Senate
@@ -1152,7 +1152,7 @@
   stage_target: listed
   window_from: 2017-01-02
   minutes_url: null
-  official_hosts: [laws.leg.mt.gov, bills.legmt.gov, leg.mt.gov]
+  official_hosts: [laws.leg.mt.gov, bills.legmt.gov, leg.mt.gov, bearbeta.legmt.gov]
   sort: 2220
 - key: nd-house
   name: North Dakota House of Representatives
