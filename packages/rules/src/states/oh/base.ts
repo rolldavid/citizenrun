@@ -702,7 +702,7 @@ const STATUTORY_WARDS = new Set([
 
 // The state guide gives the sum of both parts of R.C. 3513.10 for each office.
 // The municipal entries are statutory defaults. Do not extend them to a charter.
-function filingFee2027(page: 14 | 15 | 18): NonNullable<TrackOut['fee']> {
+function filingFee2027(page: 14 | 15 | 18 | 22): NonNullable<TrackOut['fee']> {
   return {
     value: { kind: 'fixed', cents: page === 18 ? 4500 : 3000 },
     citation: cite(
@@ -943,9 +943,19 @@ function nonpartisanTrack(office: OfficeRef, contest: ContestRef): TrackOut | nu
     office.partisan !== true;
   const unrolled = daysBefore(election, 90);
   if (office.jurisdictionKind === 'township') {
+    // A township can instead use primaries. This is only the ordinary
+    // nonpartisan nominating petition for the two offices listed on p. 22.
+    const township =
+      regular2027 &&
+      office.partisan === false &&
+      office.schedule === 'oh_township' &&
+      ((office.templateKey === 'township-trustee' && office.officeTypeId === 'township-board') ||
+        (office.templateKey === 'township-fiscal-officer' &&
+          office.officeTypeId === 'township-officer'));
     const due = lastDay(unrolled, TOWNSHIP_DEADLINE, election);
     return {
       ...emptyTrack('nonpartisan', due),
+      fee: township ? filingFee2027(22) : null,
       closesTime: { value: SIXTEEN, citation: TOWNSHIP_DEADLINE },
       petitionDue: due,
       signatures: { value: { kind: 'fixed', count: 25 }, citation: TOWNSHIP_SIGNERS },

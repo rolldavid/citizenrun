@@ -474,6 +474,47 @@ describe('Ohio rules beyond the fixtures', () => {
     }
   });
 
+  it('cites the 2027 township fee only on regular trustee and fiscal officer petitions', () => {
+    const tracks = (ref: OfficeRef, date = '2027-11-02', party: string | null = null) =>
+      byTrack(ohRules.filingTracks({ office: ref, contest: { date, kind: 'general', party } }));
+    const fiscal = {
+      ...TOWNSHIP_TRUSTEE,
+      templateKey: 'township-fiscal-officer',
+      officeTypeId: 'township-officer',
+    };
+    for (const ref of [TOWNSHIP_TRUSTEE, fiscal]) {
+      expect(tracks(ref)['nonpartisan']).toMatchObject({
+        fee: {
+          value: { kind: 'fixed', cents: 3000 },
+          citation: {
+            sourceUrl: 'https://www.ohiosos.gov/assets/candidate-requirement-guide-2027.pdf',
+            quote: 'Filing Fee $30 (R.C. 3513.10, R.C. 3513.261).',
+            validFrom: '2027-01-01',
+            validTo: '2027-12-31',
+          },
+        },
+        signatures: { value: { kind: 'fixed', count: 25 } },
+        closesOn: { value: '2027-08-04' },
+        closesTime: { value: '16:00' },
+        opensOn: null,
+      });
+      expect(tracks(ref)['write_in']?.fee).toBeNull();
+      for (const override of [
+        { state: 'MO' },
+        { partisan: true },
+        { partisan: null },
+        { templateKey: 'other' },
+        { officeTypeId: 'other' },
+        { schedule: 'oh_school' },
+      ]) {
+        expect(tracks({ ...ref, ...override })['nonpartisan']?.fee).toBeNull();
+      }
+      for (const date of ['2025-11-04', '2027-11-03', '2029-11-06'])
+        expect(tracks(ref, date)['nonpartisan']?.fee).toBeNull();
+      expect(tracks(ref, '2027-11-02', 'republican')['nonpartisan']?.fee).toBeNull();
+    }
+  });
+
   it('the presidential-year primary date', () => {
     const dates = (year: number) =>
       ohRules.contests({ office: COMMISSIONER, year }).map((c) => [c.date, c.kind, c.party]);
