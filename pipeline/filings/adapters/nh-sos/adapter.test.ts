@@ -1,9 +1,22 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PDFDocument, StandardFonts, degrees } from '@cantoo/pdf-lib';
+import { nhRules } from '@citizenrun/rules/states/nh';
 import { AllowedFilingRowSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { expectNoPersonalData } from '../../../testing/filings.ts';
+import { loadPilotUnits, runPilotExpansion } from '../../../stages/pilots/harness.ts';
+import { repoRoot } from '../../../stages/shared/repo.ts';
+import {
+  expectNoPersonalData,
+  filingsRunContext,
+  memoryBucket,
+  writeStageOutput,
+} from '../../../testing/filings.ts';
+import { readSavedSample } from '../../../testing/saved-sample.ts';
+import { loadParseContext } from '../../context.ts';
+import { filingKey } from '../../filing-key.ts';
+import { nhParseContext } from './__fixtures__/parse-context.fixtures.ts';
+import { fullCheck } from './check-full.ts';
 import { FilingFormatError } from '../../types.ts';
 import type { RawPart } from '../../types.ts';
 import {
@@ -94,6 +107,293 @@ describe('the New Hampshire candidate lists', () => {
     expect(new Set(general.map((filing) => filing.electionKind))).toEqual(new Set(['general']));
   });
 
+  it('keeps the saved rows stable and resolves contests after merging parties', async () => {
+    const { bytes } = await readSavedSample(join(FIXTURES, 'nh-sos-2026-12-09.txt'));
+    const parsed = nhSos.parse(bytes, nhParseContext);
+    expect(parsed.rows.map((f) => f.row)).toEqual(parseNhLists(bytes).rows.map((f) => f.row));
+    expectNoPersonalData(parsed.rows);
+    expect(parsed.rows.map((f) => f.officeHint)).toEqual([
+      ...Array<string>(3).fill('nh-governor-of-new-hampshire'),
+      ...Array<string>(3).fill('nh-new-hampshire-u-s-senator-class-2'),
+      ...Array<string>(2).fill('nh-new-hampshire-state-house-district-rockingham-09'),
+      'nh-belknap-county-sheriff',
+      'nh-belknap-county-attorney',
+      null,
+      ...Array<string>(3).fill('nh-governor-of-new-hampshire'),
+      ...Array<string>(2).fill('nh-new-hampshire-state-house-district-rockingham-30'),
+    ]);
+    expect(parsed.rows[10]?.row).toMatchObject({ party: 'dem_rep', status: 'advanced' });
+    expect(fullCheck(bytes, nhParseContext)).toEqual({
+      rows: 16,
+      errors: 0,
+      placed: 15,
+      unplaced: 1,
+      unresolvedElections: 1,
+      statusLabels: 3,
+      partyLabels: 5,
+      invalidRows: 0,
+      personalRows: 0,
+    });
+  });
+
+  it('withholds stale and contradictory House headings without changing the filing', () => {
+    const candidate = '24 Fixture Candidate\t693 DEM';
+    for (const lines of [
+      ['24 BELKNAP', '24 Sheriff', '24 State Representative', '24 District 1'],
+      ['24 State Representative', '24 CARROLL', '24 District 1ST BELKNAP'],
+    ]) {
+      const raw = combineNhParts([layerPart([...lines, candidate])]);
+      const parsed = nhSos.parse(raw, nhParseContext);
+      expect(parsed.rows).toHaveLength(1);
+      expect(parsed.rows).toEqual(parseNhLists(raw).rows);
+    }
+  });
+
+  it('keeps a conflicting heading unplaced across a merge in either order', () => {
+    const candidate = '24 Fixture Candidate\t693 DEM';
+    const valid = ['24 District 1', candidate];
+    const conflicting = ['24 District 1ST CARROLL', candidate];
+    for (const pair of [
+      [valid, conflicting],
+      [conflicting, valid],
+    ]) {
+      const raw = combineNhParts([
+        layerPart([
+          '24 State Representative',
+          '24 BELKNAP',
+          ...pair.flat(),
+          '24 CARROLL',
+          '24 District 1',
+          '24 Fixture Other\t693 DEM',
+        ]),
+      ]);
+      const { rows, errors } = nhSos.parse(raw, nhParseContext);
+      expect(errors).toBe(0);
+      expect(rows.map((f) => f.row)).toEqual(parseNhLists(raw).rows.map((f) => f.row));
+      expect(rows.map((f) => f.officeHint)).toEqual([
+        null,
+        'nh-new-hampshire-state-house-district-carroll-01',
+      ]);
+    }
+  });
+
+  it('requires a commissioner district qualifier to agree with the county heading', () => {
+    const office = 'nh-belknap-county-commissioner-district-1';
+    for (const [district, hint] of [
+      ['District 1', office],
+      ['District 1ST BELKNAP', office],
+      ['District 1st Carroll', null],
+      ['District 1ST HILLSBRGH', null],
+      ['District 1ST UNKNOWN', null],
+    ] as const) {
+      const body = combineNhParts([
+        layerPart([
+          '24 BELKNAP',
+          '24 COUNTY COMMISSIONER',
+          '24 ' + district,
+          '24 Fixture Candidate\t693 DEM',
+        ]),
+      ]);
+      const { rows, errors } = nhSos.parse(body, nhParseContext);
+      expect(errors).toBe(0);
+      expect(rows.map((f) => f.row)).toEqual(parseNhLists(body).rows.map((f) => f.row));
+      expect(rows, district).toMatchObject([
+        {
+          row: {
+            office_text: 'County Commissioner, Belknap County District 1',
+            jurisdiction_text: 'Belknap County',
+            district_text: 'District 1',
+          },
+          officeHint: hint,
+        },
+      ]);
+    }
+  });
+
+  it('checks commissioner headings against the county schedule on both ballots', async () => {
+    const units = await loadPilotUnits(
+      join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'nh', 'counties'),
+    );
+    const bucket = memoryBucket();
+    const run = filingsRunContext({ bucket, now: nhParseContext.checkedAt });
+    const { expand } = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'nh'),
+      rules: nhRules,
+      units,
+      now: run.now,
+      today: run.today,
+    });
+    await writeStageOutput(bucket, 's01-base', 'NH', { jurisdictions: units.jurisdictions });
+    await writeStageOutput(bucket, 's04-expand', 'NH', {
+      offices: expand.offices,
+      elections: expand.elections,
+    });
+    const ctx = await loadParseContext(run, 'NH', run.today);
+    for (const label of [GENERAL, 'State Primary September 8, 2026: cumulative filings']) {
+      const body = combineNhParts([
+        layerPart(
+          [
+            '24 HILLSBOROUGH',
+            '24 COUNTY COMMISSIONER',
+            '24 District 1ST HILLSBRGH',
+            '24 Fixture One\t693 DEM',
+            '24 CARROLL',
+            '24 COUNTY COMMISSIONER',
+            '24 District 1ST CARROLL',
+            '24 Fixture Two\t693 DEM',
+            '24 District 2ND HILLSBRGH',
+            '24 Fixture Three\t693 DEM',
+            '24 District 2ND CARROLL',
+            '24 Fixture Four\t693 DEM',
+          ],
+          label,
+        ),
+      ]);
+      const { rows, errors } = nhSos.parse(body, ctx);
+      expect(errors).toBe(0);
+      expect(rows.map((f) => f.officeHint)).toEqual([
+        'nh-hillsborough-county-commissioner-district-1',
+        null, // Carroll District 1 has no regular contest in 2026.
+        null, // The district heading names the previous county.
+        'nh-carroll-county-commissioner-district-2',
+      ]);
+    }
+  });
+
+  it('places House filings in all four base districts absent from the current roster', () => {
+    const headings = [
+      '24 State Representative',
+      '24 CHESHIRE County',
+      '24 District 1',
+      '24 Fixture One\t693 REP',
+      '24 COOS County',
+      '24 District 6',
+      '24 Fixture Two\t693 REP',
+      '24 GRAFTON County',
+      '24 District 9',
+      '24 Fixture Three\t693 REP',
+      '24 ROCKINGHAM County',
+      '24 District 22',
+      '24 Fixture Four\t693 REP',
+    ];
+    for (const label of [GENERAL, 'State Primary September 8, 2026: cumulative filings']) {
+      const { rows, errors } = nhSos.parse(
+        combineNhParts([layerPart(headings, label)]),
+        nhParseContext,
+      );
+      expect(errors).toBe(0);
+      expect(rows.map((f) => f.officeHint)).toEqual([
+        'nh-new-hampshire-state-house-district-cheshire-01',
+        'nh-new-hampshire-state-house-district-coos-06',
+        'nh-new-hampshire-state-house-district-grafton-09',
+        'nh-new-hampshire-state-house-district-rockingham-22',
+      ]);
+    }
+  });
+
+  it('lists every party and presence status and rejects an unknown list', () => {
+    const parsed = parseNhLists(LIST);
+    expect(parsed.partyLabels).toEqual(['CON', 'DEM', 'DEM/REP', 'LIB', 'REP']);
+    expect([...new Set(parsed.rows.map((f) => f.row.party))].sort()).toEqual([
+      'constitution',
+      'dem_rep',
+      'democratic',
+      'libertarian',
+      'republican',
+    ]);
+    expect(NH_LIST_STATUS).toEqual({
+      'candidate list': 'on_ballot',
+      'cumulative filings': 'filed',
+      winners: 'advanced',
+    });
+    const unknown = parseNhLists(
+      combineNhParts([
+        layerPart(
+          ['24 Governor', '24 Fixture Candidate\t693 REP'],
+          'State Primary September 8, 2026: unknown',
+        ),
+      ]),
+    );
+    expect(unknown).toMatchObject({ rows: [], errors: 1 });
+  });
+
+  it('preserves the remaining party labels and combined nominations', () => {
+    const body = combineNhParts([
+      layerPart([
+        '24 Governor',
+        '24 Fixture One\t693 CLA',
+        '24 Fixture Two\t693 IND',
+        '24 Fixture Three\t693 DEM',
+        '24 Fixture Three\t693 IND',
+        '24 Fixture Four\t693 DEM',
+        '24 Fixture Four\t693 UND',
+      ]),
+    ]);
+    const { rows, errors, partyLabels } = nhSos.parse(body, nhParseContext);
+    expect(errors).toBe(0);
+    expect(partyLabels).toEqual(['CLA', 'DEM', 'DEM/IND', 'DEM/UND', 'IND', 'UND']);
+    expect(rows.map(({ row }) => row.party)).toEqual(['cla', 'independent', 'dem_ind', 'dem_und']);
+  });
+
+  it('refuses a saved body stripped of its first part header and an HTML error page', () => {
+    expect(() => parseNhLists(LIST.subarray(LIST.indexOf(10) + 1))).toThrow(FilingFormatError);
+    expect(() =>
+      parseNhLists(Buffer.from('<html><body>Service Unavailable</body></html>')),
+    ).toThrow(FilingFormatError);
+  });
+
+  it('reads five name parts cases and keeps the literal filing key', () => {
+    const names = [
+      'Fixture Person',
+      'Fixture Middle Person',
+      'Fixture M. Person',
+      'Fixture Person Jr.',
+      'Fixture A. Person III',
+    ];
+    const body = combineNhParts([
+      layerPart(['24 Governor', ...names.map((name) => '24 ' + name + '\t693 DEM')]),
+    ]);
+    const { rows } = nhSos.parse(body, nhParseContext);
+    expect(rows.map(({ row: r }) => [r.first_name, r.middle_name, r.last_name, r.suffix])).toEqual([
+      ['Fixture', null, 'Person', null],
+      ['Fixture', 'Middle', 'Person', null],
+      ['Fixture', 'M.', 'Person', null],
+      ['Fixture', null, 'Person', 'jr'],
+      ['Fixture', 'A.', 'Person', 'iii'],
+    ]);
+    const row = rows[0]?.row;
+    if (!row) throw new Error('missing row');
+    expect(
+      filingKey({
+        state: nhSos.state,
+        source: nhSos.id,
+        electionDate: row.election_date,
+        officeText: row.office_text,
+        rawName: row.name,
+      }),
+    ).toBe('NH|nh-sos|2026-11-03|governor|Fixture Person');
+  });
+
+  it('keeps a convention delegate unplaced', () => {
+    const body = combineNhParts([
+      layerPart(
+        [
+          '24 Delegate to the State Convention',
+          '24 Belknap County',
+          '24 District 1',
+          '24 Fixture Candidate\t693 REP',
+        ],
+        'State Primary September 8, 2026: cumulative filings',
+      ),
+    ]);
+    expect(nhSos.parse(body, nhParseContext).rows).toMatchObject([
+      {
+        officeHint: null,
+        row: { office_text: 'Delegate to the State Convention, Belknap County District 1' },
+      },
+    ]);
+  });
+
   it('names the office with its county and district', () => {
     const rows = parseNhLists(LIST).rows.map((filing) => filing.row);
     const villee = rows.find((row) => row.name === 'Stephen Villee');
@@ -179,14 +479,14 @@ describe('the New Hampshire candidate lists', () => {
     const planted = combineNhParts([
       layerPart([
         '24 Governor',
-        '24 Fixture Person\t188 123 Fixture St, Testville, ZZ 00000 919-555-0100\t693 DEM',
+        '24 Fixture Person\t188 123 Fixture St, Testville, ZZ 00000 919-555-0100 fixture@example.test\t693 DEM',
       ]),
     ]);
     const result = parseNhLists(planted);
     expect(result.rows).toHaveLength(1);
     expectNoPersonalData(result.rows);
     const text = JSON.stringify(result.rows);
-    for (const value of ['123 Fixture St', '919-555-0100', 'Testville']) {
+    for (const value of ['123 Fixture St', '919-555-0100', 'Testville', 'fixture@example.test']) {
       expect(text).not.toContain(value);
     }
   });
@@ -255,7 +555,10 @@ describe('the New Hampshire candidate lists', () => {
     expect(nhSos.id).toBe('nh-sos');
     expect(nhSos.class).toBe('fragmented');
     expect(nhSos.coversLocalOffices).toBe(true);
-    await expect(nhSos.fetch({} as never)).rejects.toThrow();
+    await expect(nhSos.fetch({} as never)).rejects.toMatchObject({
+      name: 'FilingFetchError',
+      reason: 'disallowed',
+    });
   });
 });
 
