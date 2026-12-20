@@ -271,7 +271,7 @@ describe('Ohio municipal council party petitions', () => {
     jurisdictionKind: 'city',
     schedule: 'oh_municipal_primary',
     trackSet: 'oh_partisan',
-    partisan: null,
+    partisan: true,
   });
   const primary = (ref: OfficeRef, party: string | null, date = '2027-05-04') =>
     byTrack(ohRules.filingTracks({ office: ref, contest: { date, kind: 'primary', party } }));
@@ -342,8 +342,21 @@ describe('Ohio municipal council party petitions', () => {
       { ...small, population: 2000 },
       { ...small, templateKey: 'village-council-other' },
       { ...small, partisan: true },
+      { ...small, partisan: null },
     ]) {
       expect(general(ref)['nonpartisan']).toMatchObject({ fee: null, whereToFile: null });
+    }
+  });
+
+  it('does not infer a partisan filing fee from a default municipal schedule', () => {
+    for (const templateKey of [
+      'city-council-4-wards',
+      'city-council-at-large',
+      'larger-village-council',
+    ]) {
+      const unverified = { ...ward, templateKey, population: 3200, partisan: null };
+      expect(primary(unverified, 'democratic')['party_primary']?.fee).toBeNull();
+      expect(general(unverified)['independent']?.fee).toBeNull();
     }
   });
 
