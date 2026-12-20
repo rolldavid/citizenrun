@@ -18,6 +18,7 @@ import type { PushMessage, PushTicket } from '../../lib/push.ts';
 import { renderPush } from '../../lib/push-text/render.ts';
 import type { PushRow } from '../../lib/push-text/render.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import {
   PUSH_CREDENTIALS_THROTTLE_SECONDS,
@@ -460,6 +461,8 @@ export const notifyPush: JobDefinition<'notify.push'> = {
         return pushNotification(payload, ctx, now);
       case 'group':
         return pushGroup(payload, ctx, now);
+      case 'message':
+        throw new PermanentJobError('message target not built');
       default:
         return assertNever(payload);
     }

@@ -324,7 +324,7 @@ export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 
 const SessionIds = z.array(Id).min(1).max(10).nullable();
 
-/** What a `notify.push` job sends: one stored notification, or a batched group of one type. */
+/** What a `notify.push` job sends: one stored notification, a batched group of one type, or one message. */
 export const NotifyPushSchema = z.discriminatedUnion('kind', [
   z
     .object({ kind: z.literal('notification'), notificationId: Id, sessionIds: SessionIds })
@@ -336,6 +336,9 @@ export const NotifyPushSchema = z.discriminatedUnion('kind', [
       type: GroupedPushTypeSchema,
       sessionIds: SessionIds,
     })
+    .strict(),
+  z
+    .object({ kind: z.literal('message'), messageId: Id, recipientId: Id, sessionIds: SessionIds })
     .strict(),
 ]);
 export type NotifyPush = z.infer<typeof NotifyPushSchema>;
@@ -404,6 +407,7 @@ export const ReplayLogPayloadSchema = z
 const MediaTargetSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('post_media'), mediaId: Id }).strict(),
   z.object({ target: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
+  z.object({ target: z.literal('message'), messageId: Id }).strict(),
 ]);
 
 export const JOB_PAYLOADS = {

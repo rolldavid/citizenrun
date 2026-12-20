@@ -1,5 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { processAvatar } from './avatar.ts';
 import { processPostPhoto } from './post-photo.ts';
@@ -18,6 +19,8 @@ export const mediaProcessImage: JobDefinition<'media.process.image'> = {
         return processAvatar(payload, ctx);
       case 'post_media':
         return processPostPhoto(payload, ctx);
+      case 'message':
+        throw new PermanentJobError('message target not built');
       default:
         return assertNever(payload);
     }
