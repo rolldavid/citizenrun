@@ -1,0 +1,635 @@
+import {
+  CONVERSATION_REPORT_CONTEXT,
+  LAST_PREVIEW_CODE_POINTS,
+  MessageMediaJsonSchema,
+  PUSH_PREVIEW_CODE_POINTS,
+  REPORT_CONTEXT_AFTER,
+  REPORT_CONTEXT_BEFORE,
+  REPORTED_OBJECT_KEEP_DAYS,
+  ReportContextSchema,
+  previewText,
+} from '@citizenrun/shared';
+import type { MessageMediaJson, ReportContext } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import type { Db, Tx } from './client.ts';
+
+// L-message-body: the only code that reads or writes messages.body, conversations.last_preview and
+// reports.context (INV-44, D-488). Every statement is a parameterised template; nothing here logs.
+
+export type { MessageMediaJson, ReportContext } from '@citizenrun/shared';
+
+export type StoredMessageStatus = 'processing' | 'sent' | 'hidden' | 'blocked';
+type SharedTypeValue = 'post' | 'office' | 'person' | 'user';
+
+export type MessageRow = {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  /** Null when the message has no text or is removed (masked in SQL). */
+  body: string | null;
+  mediaKey: string | null;
+  media: MessageMediaJson | null;
+  sharedType: SharedTypeValue | null;
+  sharedId: string | null;
+  status: StoredMessageStatus;
+  deletedAt: Date | null;
+  createdAt: Date;
+};
+
+// The driver hands timestamps back as Postgres text; that text goes back into SQL unchanged, so no
+// microsecond is lost, and becomes a Date only on the way out.
+type PgInstant = Date | string;
+
+function instantParam(value: PgInstant | null): SQL {
+  if (value === null) {
+    return sql`${null}::timestamptz`;
+  }
+  return sql`${typeof value === 'string' ? value : value.toISOString()}::timestamptz`;
+}
+
+function toDate(value: PgInstant): Date {
+  return value instanceof Date ? value : new Date(value);
+}
+
+function toDateOrNull(value: PgInstant | null): Date | null {
+  return value === null ? null : toDate(value);
+}
+
+function idArray(ids: readonly string[]): SQL {
+  return sql`${sql.param([...ids])}::uuid[]`;
+}
+
+/** D-488: the stored preview of a sent text message with no photo and no shared item; null otherwise. */
+function lastPreviewOf(message: {
+  status: StoredMessageStatus;
+  body: string | null;
+  mediaKey: string | null;
+  sharedType: string | null;
+}): string | null {
+  if (
+    message.status !== 'sent' ||
+    message.body === null ||
+    message.mediaKey !== null ||
+    message.sharedType !== null
+  ) {
+    return null;
+  }
+  return previewText(message.body, LAST_PREVIEW_CODE_POINTS, 'collapse');
+}
+
+/** The last_* move: one statement that never moves the columns back to an older message. */
+async function moveLast(
+  tx: Tx,
+  args: {
+    conversationId: string;
+    messageId: string;
+    senderId: string;
+    createdAt: PgInstant;
+    preview: string | null;
+  },
+): Promise<void> {
+  await tx.execute(
+    sql`update conversations
+        set last_message_at = ${instantParam(args.createdAt)},
+            last_message_id = ${args.messageId}::uuid,
+            last_sender_id = ${args.senderId}::uuid,
+            last_preview = ${args.preview}::text
+        where id = ${args.conversationId}::uuid
+          and (last_message_id is null or last_message_id < ${args.messageId}::uuid)`,
+  );
+}
+
+/** Masked columns of `messages m`: a removed row returns no text, photo or shared item. */
+const MASKED_COLUMNS = sql`m.id, m.conversation_id, m.sender_id,
+  case when m.deleted_at is null then m.body end as body,
+  case when m.deleted_at is null then m.media_key end as media_key,
+  case when m.deleted_at is null then m.media end as media,
+  case when m.deleted_at is null then m.shared_type end as shared_type,
+  case when m.deleted_at is null then m.shared_id end as shared_id,
+  m.status, m.deleted_at, m.created_at`;
+
+type MaskedDbRow = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  body: string | null;
+  media_key: string | null;
+  media: MessageMediaJson | null;
+  shared_type: SharedTypeValue | null;
+  shared_id: string | null;
+  status: StoredMessageStatus;
+  deleted_at: PgInstant | null;
+  created_at: PgInstant;
+};
+
+function messageRowOf(row: MaskedDbRow): MessageRow {
+  return {
+    id: row.id,
+    conversationId: row.conversation_id,
+    senderId: row.sender_id,
+    body: row.body,
+    mediaKey: row.media_key,
+    media: row.media,
+    sharedType: row.shared_type,
+    sharedId: row.shared_id,
+    status: row.status,
+    deletedAt: toDateOrNull(row.deleted_at),
+    createdAt: toDate(row.created_at),
+  };
+}
+
+async function countOf(db: Db | Tx, statement: SQL): Promise<number> {
+  const rows = await db.execute<{ n: number }>(
+    sql`with changed as (${statement}) select count(*)::int as n from changed`,
+    'objects',
+  );
+  return rows[0]?.n ?? 0;
+}
+
+/** Inserts one message (on conflict (id) do nothing). For status sent or hidden also moves the conversation's last_* columns. */
+export async function insertMessage(
+  tx: Tx,
+  input: {
+    id: string;
+    conversationId: string;
+    senderId: string;
+    body: string | null;
+    uploadId: string | null;
+    mediaKey: string | null;
+    sharedType: MessageRow['sharedType'];
+    sharedId: string | null;
+    status: 'processing' | 'sent' | 'hidden';
+  },
+): Promise<{ inserted: boolean }> {
+  if ((input.mediaKey !== null) !== (input.status === 'processing')) {
+    throw new Error('message insert does not match its status');
+  }
+  const rows = await tx.execute<{ created_at: PgInstant }>(
+    sql`insert into messages
+          (id, conversation_id, sender_id, body, upload_id, media_key, shared_type, shared_id, status)
+        values (${input.id}::uuid, ${input.conversationId}::uuid, ${input.senderId}::uuid,
+          ${input.body}::text, ${input.uploadId}::uuid, ${input.mediaKey}::text,
+          ${input.sharedType}::text, ${input.sharedId}::uuid, ${input.status})
+        on conflict (id) do nothing
+        returning created_at`,
+    'objects',
+  );
+  const inserted = rows[0];
+  if (inserted === undefined) {
+    return { inserted: false };
+  }
+  if (input.status === 'sent' || input.status === 'hidden') {
+    await moveLast(tx, {
+      conversationId: input.conversationId,
+      messageId: input.id,
+      senderId: input.senderId,
+      createdAt: inserted.created_at,
+      preview: lastPreviewOf(input),
+    });
+  }
+  return { inserted: true };
+}
+
+/** Worker: a processing photo becomes sent; stores media; moves last_* when newer. False when the row is not processing or is removed. */
+export async function markMessageDelivered(
+  tx: Tx,
+  messageId: string,
+  media: MessageMediaJson,
+): Promise<{ delivered: boolean }> {
+  const parsed = MessageMediaJsonSchema.parse(media);
+  const rows = await tx.execute<{
+    conversation_id: string;
+    sender_id: string;
+    created_at: PgInstant;
+  }>(
+    sql`update messages set status = 'sent', media = ${JSON.stringify(parsed)}::jsonb
+        where id = ${messageId}::uuid and status = 'processing' and deleted_at is null
+        returning conversation_id, sender_id, created_at`,
+    'objects',
+  );
+  const row = rows[0];
+  if (row === undefined) {
+    return { delivered: false };
+  }
+  await moveLast(tx, {
+    conversationId: row.conversation_id,
+    messageId,
+    senderId: row.sender_id,
+    createdAt: row.created_at,
+    preview: null,
+  });
+  return { delivered: true };
+}
+
+/** Worker: a processing photo becomes blocked (R-004). Stores no scores; media stays null. */
+export async function markMessageBlocked(tx: Tx, messageId: string): Promise<{ changed: boolean }> {
+  const rows = await tx.execute<{ one: number }>(
+    sql`update messages set status = 'blocked'
+        where id = ${messageId}::uuid and status = 'processing'
+        returning 1 as one`,
+    'objects',
+  );
+  return { changed: rows.length > 0 };
+}
+
+/** E-MSG-06 and the admin removal: sets deleted_at; clears last_preview when it is the conversation's last message. */
+export async function removeMessage(tx: Tx, messageId: string): Promise<{ changed: boolean }> {
+  const rows = await tx.execute<{ conversation_id: string }>(
+    sql`update messages set deleted_at = now()
+        where id = ${messageId}::uuid and deleted_at is null
+        returning conversation_id`,
+    'objects',
+  );
+  const row = rows[0];
+  if (row === undefined) {
+    return { changed: false };
+  }
+  await tx.execute(
+    sql`update conversations set last_preview = null
+        where id = ${row.conversation_id}::uuid and last_message_id = ${messageId}::uuid`,
+  );
+  return { changed: true };
+}
+
+/** The admin restore: clears deleted_at while body or media is still stored; recomputes last_preview when it is the conversation's last message. False when the content was already purged. */
+export async function restoreMessage(tx: Tx, messageId: string): Promise<{ changed: boolean }> {
+  const rows = await tx.execute<{
+    conversation_id: string;
+    status: StoredMessageStatus;
+    body: string | null;
+    media_key: string | null;
+    shared_type: string | null;
+  }>(
+    sql`update messages set deleted_at = null
+        where id = ${messageId}::uuid and deleted_at is not null
+          and (body is not null or media_key is not null or media is not null)
+        returning conversation_id, status, body, media_key, shared_type`,
+    'objects',
+  );
+  const row = rows[0];
+  if (row === undefined) {
+    return { changed: false };
+  }
+  const preview = lastPreviewOf({
+    status: row.status,
+    body: row.body,
+    mediaKey: row.media_key,
+    sharedType: row.shared_type,
+  });
+  await tx.execute(
+    sql`update conversations set last_preview = ${preview}::text
+        where id = ${row.conversation_id}::uuid and last_message_id = ${messageId}::uuid`,
+  );
+  return { changed: true };
+}
+
+/** E-MSG-04: one page of the viewer's visible messages, newest first; bodies of removed rows are null. */
+export async function selectThreadPage(
+  db: Db,
+  args: {
+    conversationId: string;
+    viewerId: string;
+    clearedAt: Date | null;
+    beforeId: string | null;
+    limit: number;
+  },
+): Promise<MessageRow[]> {
+  // index: messages_thread
+  const rows = await db.execute<MaskedDbRow>(
+    sql`select ${MASKED_COLUMNS}
+        from messages m
+        where m.conversation_id = ${args.conversationId}::uuid
+          and m.created_at > coalesce(${instantParam(args.clearedAt)}, '-infinity'::timestamptz)
+          and (m.status in ('sent', 'hidden')
+               or (m.sender_id = ${args.viewerId}::uuid and m.status in ('processing', 'blocked')))
+          and (${args.beforeId}::uuid is null or m.id < ${args.beforeId}::uuid)
+        order by m.id desc
+        limit ${args.limit}`,
+    'objects',
+  );
+  return rows.map(messageRowOf);
+}
+
+/** Rows by id, with the same masking; used to build responses after a send. */
+export async function selectMessagesByIds(db: Db, ids: readonly string[]): Promise<MessageRow[]> {
+  if (ids.length === 0) {
+    return [];
+  }
+  // index: messages_pkey
+  const rows = await db.execute<MaskedDbRow>(
+    sql`select ${MASKED_COLUMNS}
+        from messages m
+        where m.id = any(${idArray(ids)})
+        order by m.id desc`,
+    'objects',
+  );
+  return rows.map(messageRowOf);
+}
+
+/** E-MSG-01, E-MSG-03: last_preview per conversation id. */
+export async function selectLastPreviews(
+  db: Db,
+  conversationIds: readonly string[],
+): Promise<Map<string, string | null>> {
+  const previews = new Map<string, string | null>();
+  if (conversationIds.length === 0) {
+    return previews;
+  }
+  // index: conversations_pkey
+  const rows = await db.execute<{ id: string; last_preview: string | null }>(
+    sql`select id, last_preview from conversations where id = any(${idArray(conversationIds)})`,
+    'objects',
+  );
+  for (const row of rows) {
+    previews.set(row.id, row.last_preview);
+  }
+  return previews;
+}
+
+/** J-notify.push: the push text of a delivered, unremoved message, or null when it may not be shown. */
+export async function selectPushPreview(
+  db: Db,
+  messageId: string,
+): Promise<{ text: string | null } | null> {
+  const rows = await db.execute<{
+    status: StoredMessageStatus;
+    deleted_at: PgInstant | null;
+    body: string | null;
+  }>(sql`select status, deleted_at, body from messages where id = ${messageId}::uuid`, 'objects');
+  const row = rows[0];
+  if (row === undefined || row.status !== 'sent' || row.deleted_at !== null) {
+    return null;
+  }
+  return {
+    text: row.body === null ? null : previewText(row.body, PUSH_PREVIEW_CODE_POINTS, 'each'),
+  };
+}
+
+type ContextDbRow = {
+  id: string;
+  sender_id: string;
+  body: string | null;
+  media_key: string | null;
+  status: 'sent' | 'hidden';
+  deleted_at: PgInstant | null;
+  created_at: PgInstant;
+};
+
+/** L-report-context: writes reports.context for a message or conversation report already inserted in this transaction. The anchor must be a sent or hidden message created after the reporter's cleared_at; otherwise it throws. */
+export async function attachReportContext(
+  tx: Tx,
+  args: {
+    reportId: string;
+    reporterId: string;
+    conversationId: string;
+    anchorMessageId: string;
+    kind: 'message' | 'conversation';
+  },
+): Promise<void> {
+  const members = await tx.execute<{ cleared_at: PgInstant | null }>(
+    sql`select cleared_at from conversation_members
+        where conversation_id = ${args.conversationId}::uuid and user_id = ${args.reporterId}::uuid`,
+    'objects',
+  );
+  const member = members[0];
+  if (member === undefined) {
+    throw new Error('reporter is not a member');
+  }
+  // Removed messages keep their stored body here (reports keep removed bodies).
+  const eligible = sql`m.conversation_id = ${args.conversationId}::uuid
+    and m.created_at > coalesce(${instantParam(member.cleared_at)}, '-infinity'::timestamptz)
+    and m.status in ('sent', 'hidden')`;
+  const columns = sql`m.id, m.sender_id, m.body, m.media_key, m.status, m.deleted_at, m.created_at`;
+
+  // index: messages_thread
+  const anchors = await tx.execute<ContextDbRow>(
+    sql`select ${columns} from messages m where ${eligible} and m.id = ${args.anchorMessageId}::uuid`,
+    'objects',
+  );
+  const anchor = anchors[0];
+  if (anchor === undefined) {
+    throw new Error('report anchor is not eligible');
+  }
+  const beforeLimit = args.kind === 'message' ? REPORT_CONTEXT_BEFORE : CONVERSATION_REPORT_CONTEXT;
+  // index: messages_thread
+  const before = await tx.execute<ContextDbRow>(
+    sql`select ${columns} from messages m
+        where ${eligible} and m.id < ${args.anchorMessageId}::uuid
+        order by m.id desc
+        limit ${beforeLimit}`,
+    'objects',
+  );
+  let after: ContextDbRow[] = [];
+  if (args.kind === 'message') {
+    // index: messages_thread
+    after = await tx.execute<ContextDbRow>(
+      sql`select ${columns} from messages m
+          where ${eligible} and m.id > ${args.anchorMessageId}::uuid
+          order by m.id asc
+          limit ${REPORT_CONTEXT_AFTER}`,
+      'objects',
+    );
+  }
+  const ordered = [...before.reverse(), anchor, ...after];
+  const context: ReportContext = ReportContextSchema.parse({
+    messages: ordered.map((row) => ({
+      id: row.id,
+      sender_id: row.sender_id,
+      body: row.body,
+      media_key: row.media_key,
+      status: row.status,
+      deleted_at: row.deleted_at === null ? null : toDate(row.deleted_at).toISOString(),
+      created_at: toDate(row.created_at).toISOString(),
+    })),
+    reported_message_id: args.anchorMessageId,
+  });
+  const written = await tx.execute<{ one: number }>(
+    sql`update reports set context = ${JSON.stringify(context)}::jsonb
+        where id = ${args.reportId}::uuid and context is null
+        returning 1 as one`,
+    'objects',
+  );
+  if (written.length === 0) {
+    throw new Error('report row not ready for context');
+  }
+}
+
+/** The captured messages of one report, or null when cleared. */
+export async function readReportContext(
+  db: Db | Tx,
+  reportId: string,
+): Promise<ReportContext | null> {
+  const rows = await db.execute<{ context: unknown }>(
+    sql`select context from reports where id = ${reportId}::uuid`,
+    'objects',
+  );
+  const row = rows[0];
+  if (row === undefined || row.context === null) {
+    return null;
+  }
+  return ReportContextSchema.parse(row.context);
+}
+
+/** J-account.export: every message the user can still see, grouped by conversation. */
+export async function selectExportMessages(
+  db: Db,
+  userId: string,
+): Promise<
+  Array<{
+    conversationId: string;
+    otherHandle: string | null;
+    messages: Array<{
+      id: string;
+      fromUser: boolean;
+      body: string | null;
+      hasPhoto: boolean;
+      sharedType: MessageRow['sharedType'];
+      sharedId: string | null;
+      createdAt: string;
+    }>;
+  }>
+> {
+  // index: conversation_members_user, messages_thread
+  const rows = await db.execute<{
+    conversation_id: string;
+    other_handle: string | null;
+    id: string;
+    from_user: boolean;
+    body: string | null;
+    has_photo: boolean;
+    shared_type: SharedTypeValue | null;
+    shared_id: string | null;
+    created_at: PgInstant;
+  }>(
+    sql`select cm.conversation_id, ou.handle as other_handle, m.id,
+          m.sender_id = ${userId}::uuid as from_user,
+          case when m.deleted_at is null then m.body end as body,
+          m.media_key is not null as has_photo,
+          m.shared_type, m.shared_id, m.created_at
+        from conversation_members cm
+        join conversations c on c.id = cm.conversation_id
+        join users ou on ou.id = case when c.user_a = ${userId}::uuid then c.user_b else c.user_a end
+        join messages m on m.conversation_id = cm.conversation_id
+        where cm.user_id = ${userId}::uuid
+          and m.deleted_at is null
+          and m.created_at > coalesce(cm.cleared_at, '-infinity'::timestamptz)
+          and (m.status in ('sent', 'hidden')
+               or (m.sender_id = ${userId}::uuid and m.status in ('processing', 'blocked')))
+        order by cm.conversation_id, m.id`,
+    'objects',
+  );
+  const out: Awaited<ReturnType<typeof selectExportMessages>> = [];
+  for (const row of rows) {
+    let group = out.at(-1);
+    if (group?.conversationId !== row.conversation_id) {
+      group = { conversationId: row.conversation_id, otherHandle: row.other_handle, messages: [] };
+      out.push(group);
+    }
+    group.messages.push({
+      id: row.id,
+      fromUser: row.from_user,
+      body: row.body,
+      hasPhoto: row.has_photo,
+      sharedType: row.shared_type,
+      sharedId: row.shared_id,
+      createdAt: toDate(row.created_at).toISOString(),
+    });
+  }
+  return out;
+}
+
+/** J-cleanup.retention (R-141): removed messages whose content may now be cleared, with their object keys. */
+export async function selectPurgeableRemovedMessages(
+  db: Db,
+  args: { removedBefore: Date; limit: number },
+): Promise<Array<{ id: string; objectKeys: string[] }>> {
+  // The predicate leaves out `media is not null`: it must imply the index predicate, and media is
+  // never set without media_key.
+  // index: messages_purge
+  const rows = await db.execute<{ id: string; media_key: string | null; thumb_key: string | null }>(
+    sql`select m.id, m.media_key, m.media->>'thumb_key' as thumb_key
+        from messages m
+        where m.deleted_at is not null
+          and m.deleted_at < ${instantParam(args.removedBefore)}
+          and (m.body is not null or m.media_key is not null)
+          and not exists (
+            select 1 from messages rm
+            join reports r on r.target_type in ('message', 'conversation') and r.target_id = rm.id
+            where rm.conversation_id = m.conversation_id
+              and (r.status = 'open'
+                   or r.decided_at > now() - make_interval(days => ${REPORTED_OBJECT_KEEP_DAYS})))
+        order by m.deleted_at
+        limit ${args.limit}`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    objectKeys: [row.media_key, row.thumb_key].filter((key): key is string => key !== null),
+  }));
+}
+
+/** Then, after the objects are deleted: body, media_key and media set to null. */
+export async function clearRemovedMessageContent(tx: Tx, ids: readonly string[]): Promise<number> {
+  if (ids.length === 0) {
+    return 0;
+  }
+  return countOf(
+    tx,
+    sql`update messages set body = null, media_key = null, media = null
+        where id = any(${idArray(ids)}) and deleted_at is not null
+        returning 1`,
+  );
+}
+
+/** J-cleanup.retention rule H8 (R-004): after the objects of blocked photos are deleted, media_key and media set to null on those rows. */
+export async function clearBlockedMessageMedia(tx: Tx, ids: readonly string[]): Promise<number> {
+  if (ids.length === 0) {
+    return 0;
+  }
+  return countOf(
+    tx,
+    sql`update messages set media_key = null, media = null
+        where id = any(${idArray(ids)}) and status = 'blocked'
+        returning 1`,
+  );
+}
+
+/** J-account.delete: messages that share the deleted user's card get shared_type and shared_id null and deleted_at set; last_preview is cleared where one of them is a conversation's last message. */
+export async function clearSharedUserMessages(tx: Tx, userId: string): Promise<number> {
+  // index: messages_shared_user
+  const changed = await tx.execute<{ id: string; conversation_id: string }>(
+    sql`update messages
+        set shared_type = null, shared_id = null, deleted_at = coalesce(deleted_at, now())
+        where shared_type = 'user' and shared_id = ${userId}::uuid
+        returning id, conversation_id`,
+    'objects',
+  );
+  if (changed.length > 0) {
+    const conversationIds = changed.map((row) => row.conversation_id);
+    const messageIds = changed.map((row) => row.id);
+    await tx.execute(
+      sql`update conversations set last_preview = null
+          where (id, last_message_id) in (
+            select * from unnest(${idArray(conversationIds)}, ${idArray(messageIds)}))`,
+    );
+  }
+  return changed.length;
+}
+
+/** J-cleanup.retention (R-108): reports.context set null, context_cleared_at set, 90 days after decided_at. */
+export async function clearReportContexts(tx: Tx, args: { decidedBefore: Date }): Promise<number> {
+  // At most 10,000 rows per call; the job calls it until it returns 0.
+  // index: reports_decided
+  return countOf(
+    tx,
+    sql`update reports set context = null, context_cleared_at = now()
+        where id in (
+          select id from reports
+          where decided_at is not null
+            and decided_at < ${instantParam(args.decidedBefore)}
+            and context_cleared_at is null
+          limit 10000)
+        returning 1`,
+  );
+}
