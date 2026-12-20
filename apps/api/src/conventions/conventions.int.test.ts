@@ -7,6 +7,7 @@ import { createApp } from '../app.ts';
 import { RATE_LIMIT_POLICIES } from '../config/rate-limits.ts';
 import { encodeCursor } from '../lib/cursor.ts';
 import { createRouteMetaIndex } from '../middleware/route-meta.ts';
+import { WS_ROUTE_META } from '../realtime/ws-route.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestAppOverrides } from '../testing/app.ts';
 import { createTestClient } from '../testing/request.ts';
@@ -407,5 +408,18 @@ describe('TEST-api-conventions', () => {
     }
     expect(undocumented).toEqual([]);
     expect(v1Routes).toBeGreaterThanOrEqual(5);
+    // The exempt path is registered, without createRoute, and still declares its level and policy.
+    const exempt = conventions.app.routes.filter((route) =>
+      REGISTRATION_EXEMPT_PATHS.includes(route.path),
+    );
+    expect(new Set(exempt.map((route) => route.method))).toEqual(new Set(['GET']));
+    expect(operations.has('GET /v1/ws')).toBe(false);
+    expect(WS_ROUTE_META).toEqual({
+      auth: 'user',
+      rateLimit: 'ws.upgrade',
+      clientHeader: 'exempt',
+      originCheck: 'exempt',
+    });
+    expect(Object.keys(RATE_LIMIT_POLICIES)).toContain(WS_ROUTE_META.rateLimit);
   });
 });

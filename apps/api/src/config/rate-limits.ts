@@ -152,6 +152,7 @@ export const RATE_LIMIT_POLICIES = {
   'messages.unread': [{ subject: 'user', action: 'msgc', limit: 60, window: '1m', store: 'db' }], // E-MSG-12
   'messages.send': [{ subject: 'user', action: 'msg', limit: 60, window: '1m', store: 'db' }], // E-MSG-02, E-MSG-05
   'messages.write': [{ subject: 'user', action: 'msgw', limit: 120, window: '1m', store: 'db' }], // E-MSG-06, E-MSG-07, E-MSG-08, E-MSG-09, E-MSG-10, E-MSG-11
+  'ws.upgrade': [{ subject: 'user', action: 'ws', limit: 30, window: '1m', store: 'db' }], // E-WS-01, after authentication
   // D-854: a /v1 request that no route's metadata matches
   'v1.unmatched': [
     { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },

@@ -4,6 +4,7 @@ import { PUBLIC_ROUTES } from '../config/public-routes.ts';
 import { RATE_LIMIT_POLICIES } from '../config/rate-limits.ts';
 import type { RateLimitRule } from '../config/rate-limits.ts';
 import { buildOpenApiDocument } from '../openapi.ts';
+import { WS_ROUTE_META } from '../realtime/ws-route.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import type { TestRequestOptions, TestResponse } from '../testing/request.ts';
@@ -24,6 +25,8 @@ type Operation = {
 };
 
 const IOS = 'ios/1.4.0';
+// The socket upgrade (E-WS-01), registered without createRoute.
+const WS_PATH = '/v1/ws';
 const WEB = 'web/1.4.0';
 const FOREIGN_ORIGIN = 'https://evil.example.test';
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -302,8 +305,11 @@ describe('the access matrix', () => {
   it('every other route refuses a logged-out request', async () => {
     const testApp = await createTestApp();
     const listed: ReadonlySet<string> = new Set(PUBLIC_ROUTES);
+    // GET /v1/ws is skipped by path: createTestApp has no hub, so the route answers 503 here, and
+    // realtime.int.test.ts holds its logged-out case. It is no operation of the document either.
     const guarded = documentOperations()
       .filter(isV1)
+      .filter((operation) => operation.path !== WS_PATH)
       .filter((operation) => !listed.has(routeKey(operation)));
     expect(guarded.length).toBeGreaterThan(0);
     const answered: string[] = [];
@@ -330,10 +336,13 @@ describe('the access matrix', () => {
   });
 
   it('exempt routes are exactly three kinds', async () => {
-    // The provider routes verified by signature. The socket upgrade arrives later and checks Origin itself.
+    // The provider routes verified by signature, and the socket upgrade, which checks Origin itself
+    // and is no operation of the document (00 section 6.7, CTL-10).
     expect(idsWhere((operation) => operation.route['originCheck'] === 'exempt')).toEqual(
       ORIGIN_EXEMPT,
     );
+    expect(WS_ROUTE_META.originCheck).toBe('exempt');
+    expect(documentOperations().some((operation) => operation.path === WS_PATH)).toBe(false);
 
     // The pre-session sign-in calls pass the check by its third row: a phone with no Origin and no
     // cookie is allowed, a browser from another site is refused.

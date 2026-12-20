@@ -67,6 +67,7 @@ export function createUnitDeps(
     modelCache: noService(),
     rng: seededRandom(UNIT_RNG_SEED),
     fontDir: noService(),
+    realtime: null,
     logs,
   };
 }
