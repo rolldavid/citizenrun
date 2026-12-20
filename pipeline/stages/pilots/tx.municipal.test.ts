@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
+import { txRules } from '@citizenrun/rules/states/tx';
 import {
   TX_MUNI_CHARTER_NOVEMBER,
   TX_MUNI_LOCAL_DATE,
@@ -18,7 +19,8 @@ import {
 } from '@citizenrun/rules/states/tx/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -323,6 +325,209 @@ describe('Texas municipal family', () => {
     }
     for (const office of officesOf(run, QUINTANA)) {
       expect(electionsOf(run, office.slug), office.title).toEqual([]);
+    }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, for the entries the wave added (R7 of
+// the pass: milestone 2's Dallas, Austin and El Paso entries are not changed). Every expected row
+// is written by hand from the cited sections: Local Gov't Code §§ 102.007(a), 211.003(a)(5),
+// 214.212(c) and 214.902(a), Tax Code §§ 26.05(a) and 312.204(a), Health and Safety Code
+// § 121.031, Utilities Code § 33.001(a), Transportation Code § 311.001(a), and the San Antonio
+// City Charter art. I, § 3 and art. II, § 9.
+const MERGED = join(repoRoot(), 'data', 'templates', 'tx');
+const CODES = 'https://tcss.legis.texas.gov/resources/';
+
+type PowerRow = readonly [power: string, relevance: number];
+
+/** The keys the wave added to the city type, in the fragment's order. */
+const WAVE_KEYS = [
+  'houston-mayor',
+  'houston-controller',
+  'houston-council-district',
+  ...[1, 2, 3, 4, 5].map((n) => `houston-council-at-large-position-${String(n)}`),
+  'san-antonio-mayor',
+  'san-antonio-council-district',
+  'city-governing-body',
+];
+
+/** A council the voters elect under Texas law, as the statutes grant it its powers. */
+const COUNCIL: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 3],
+  ['tax-abatements', 3],
+  ['police-jail-budget', 2],
+  ['public-health-programs', 2],
+  ['utility-rates', 2],
+  ['rent-tenant-rules', 2],
+  ['building-energy-codes', 2],
+];
+/** A home-rule council also controls its streets (Transp. Code § 311.001(a)). */
+const HOME_RULE_COUNCIL: readonly PowerRow[] = [...COUNCIL, ['local-transport-funding', 2]];
+/** San Antonio's mayor holds the council's last place: each power as one member of the body. */
+const SA_MAYOR: readonly PowerRow[] = HOME_RULE_COUNCIL.map(([power]): PowerRow => [power, 2]);
+
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+describe('Texas statute pass, municipal', () => {
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: txRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    template = merged.template.template;
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = template.government_types.flatMap((t) => t.offices).filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [one] = found;
+    if (one === undefined) throw new Error(key);
+    return one;
+  }
+
+  /** An office's power rows, as the expansion writes them. */
+  function powerRows(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const slug = found[0]?.slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  /** The rows an entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const found: Record<string, PowerRow[]> = {};
+    for (const key of WAVE_KEYS) {
+      const powers = entry(key).powers;
+      if (powers.length === 0) continue;
+      found[key] = powers.map((p): PowerRow => [p.power, p.relevance]);
+      for (const p of powers) {
+        expect(p.quote.trim(), `${key} ${p.power}`).not.toBe('');
+        expect(p.citation.trim(), `${key} ${p.power}`).not.toBe('');
+        expect(p.source_url.startsWith(CODES), p.source_url).toBe(true);
+      }
+    }
+    expect(found).toEqual({
+      'houston-council-district': COUNCIL,
+      ...Object.fromEntries(
+        [1, 2, 3, 4, 5].map((n) => [`houston-council-at-large-position-${String(n)}`, COUNCIL]),
+      ),
+      'san-antonio-mayor': SA_MAYOR,
+      'san-antonio-council-district': HOME_RULE_COUNCIL,
+    });
+
+    // The offices carry their entries' quoted rows in place of the national defaults.
+    for (const [unit, title, key] of [
+      [HOUSTON, 'Houston City Council Member, District A', 'houston-council-district'],
+      [
+        HOUSTON,
+        'Houston City Council Member, At-Large Position 3',
+        'houston-council-at-large-position-3',
+      ],
+      [SAN_ANTONIO, 'San Antonio City Council Member, District 4', 'san-antonio-council-district'],
+      [SAN_ANTONIO, 'Mayor of San Antonio', 'san-antonio-mayor'],
+    ] as const) {
+      expect(powerRows(unit, title), title).toEqual(entryRows(key));
+    }
+    expect(
+      powerRows(HOUSTON, 'Houston City Council Member, District K').find(
+        ([power]) => power === 'utility-rates',
+      ),
+    ).toEqual([
+      'utility-rates',
+      2,
+      'To provide fair, just, and reasonable rates and adequate and efficient services, the governing body of a municipality has exclusive original jurisdiction over the rates, operations, and services of an electric utility in areas in the municipality, subject to the limitations imposed by this title.',
+      `${CODES}UT/htm/UT.33.htm`,
+    ]);
+    // Rent control needs the governor's approval: the council shares the power (relevance 2).
+    expect(
+      powerRows(SAN_ANTONIO, 'Mayor of San Antonio').find(
+        ([power]) => power === 'rent-tenant-rules',
+      ),
+    ).toEqual([
+      'rent-tenant-rules',
+      2,
+      '(a) The governing body of a municipality may, by ordinance, establish rent control if: (1) the governing body finds that a housing emergency exists due to a disaster as defined by Section 418.004, Government Code; and (2) the governor approves the ordinance.',
+      `${CODES}LG/htm/LG.214.htm`,
+    ]);
+    expect(
+      powerRows(SAN_ANTONIO, 'San Antonio City Council Member, District 1').find(
+        ([power]) => power === 'local-transport-funding',
+      ),
+    ).toEqual([
+      'local-transport-funding',
+      2,
+      '(a) A home-rule municipality has exclusive control over and under the public highways, streets, and alleys of the municipality.',
+      `${CODES}TN/htm/TN.311.htm`,
+    ]);
+    // Labor Code § 62.0515(a) supersedes a local minimum wage: no entry carries the power.
+    expect(
+      WAVE_KEYS.some((key) =>
+        entry(key).powers.some((p) => p.power === 'local-wage-labor-standards'),
+      ),
+    ).toBe(false);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // Houston's charter (its mayor's and controller's powers) is on no official host the pass
+    // read, so both keep their types' national defaults, with no quote; the placeholder's office
+    // gets no power rows (PIPE-expand step 2).
+    expect([entry('houston-mayor').powers, entry('houston-controller').powers]).toEqual([[], []]);
+    expect(powerRows(HOUSTON, 'Mayor of Houston')).toEqual([
+      ['public-employee-bargaining', 2, null, null],
+      ['rent-tenant-rules', 3, null, null],
+      ['zoning-land-use', 3, null, null],
+    ]);
+    expect(powerRows(HOUSTON, 'Houston City Controller')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+    expect(entry('city-governing-body').powers).toEqual([]);
+    expect(powerRows(QUINTANA, 'Quintana town Governing Body')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Houston's council page: "with each term beginning on January 2" after the November election.
+    for (const key of [
+      'houston-council-district',
+      ...[1, 2, 3, 4, 5].map((n) => `houston-council-at-large-position-${String(n)}`),
+    ]) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.source_url], key).toEqual([
+        { month: 1, day: 2, nth_weekday: null, year_offset: 1 },
+        'https://www.houstontx.gov/council/',
+      ]);
+    }
+    const houston = entry('houston-council-district').term_start?.value;
+    expect(houston === undefined ? null : termStartDate(houston, 2027)).toBe('2028-01-02');
+    // The council page states the start for council members only; San Antonio's charter § 5 as
+    // printed in 2021 ("beginning on the first day of June") no longer fits its November cycle, and
+    // the general-law and charter cities of the placeholder each set their own: no rule.
+    for (const key of [
+      'houston-mayor',
+      'houston-controller',
+      'san-antonio-mayor',
+      'san-antonio-council-district',
+      'city-governing-body',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
     }
   });
 });
