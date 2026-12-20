@@ -1,0 +1,208 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-24 17:06:04.261616+00",
+      "2024-11-19 16:50:35.165665+00",
+      "{}",
+      "ocd-vote/944822fc-50b1-4864-affd-7ef55fd499e0",
+      "",
+      "Third Reading",
+      "{passage}",
+      "2024-04-24",
+      "pass",
+      "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+      null,
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0",
+      "http://webserver1.lsb.state.ok.us/cf/2023-24%20SUPPORT%20DOCUMENTS/votes/House/SB358_VOTES.HTM#1667"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "00c7630f-ea35-452a-a057-a179f1ac606b",
+        "yes",
+        "67",
+        "ocd-vote/944822fc-50b1-4864-affd-7ef55fd499e0"
+      ],
+      [
+        "0d7653f4-ef69-4469-82df-8af374fdf3c2",
+        "no",
+        "22",
+        "ocd-vote/944822fc-50b1-4864-affd-7ef55fd499e0"
+      ],
+      [
+        "fd926995-6484-4e77-98a7-b6848ec2968a",
+        "excused",
+        "12",
+        "ocd-vote/944822fc-50b1-4864-affd-7ef55fd499e0"
+      ],
+      [
+        "3625d418-670d-4781-8042-94796213e7c6",
+        "other",
+        "0",
+        "ocd-vote/944822fc-50b1-4864-affd-7ef55fd499e0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-05 04:42:37.491731+00",
+      "2024-05-24 04:55:27.085266+00",
+      "{}",
+      "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+      "SB 358",
+      "Lindsey Nicole Henry Scholarships for Students with Disabilities Program; removing requirement for prior school year attendance.",
+      "{bill}",
+      "{}",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "2023-02-06",
+      "2024-05-23",
+      "Approved by Governor 05/23/2024",
+      "2024-05-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3a36a429-a85d-4080-8e3b-431483ad734d",
+        "Introduced",
+        "",
+        "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+        "{}",
+        ""
+      ],
+      [
+        "4bc38dab-acea-4a43-8c9c-1336f5f4fd83",
+        "Floor (House)",
+        "",
+        "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+        "{}",
+        ""
+      ],
+      [
+        "9a70cab7-5598-4007-b292-f69ec9b4375c",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+        "{}",
+        ""
+      ],
+      [
+        "1a89d3cd-9b35-4a33-a5cf-8653e4873509",
+        "Engrossed",
+        "",
+        "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+        "{}",
+        ""
+      ],
+      [
+        "bb02ae9f-89b3-48f0-afd1-315aa7ce01b4",
+        "Amended And Engrossed",
+        "",
+        "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+        "{}",
+        ""
+      ],
+      [
+        "57de495a-036c-4a02-a1af-ad58b9be94d6",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+        "{}",
+        ""
+      ],
+      [
+        "f4612672-5fc0-4a4e-9c1b-f8be443b312a",
+        "SB358 (3-08-23) (GREEN) FA1.PDF",
+        "",
+        "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+        "{}",
+        ""
+      ],
+      [
+        "cc74aae1-d5ce-48f6-aab9-8a4e3843eab4",
+        "SB358 (3-09-23) (DANIELS) RT FA2.PDF",
+        "",
+        "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+        "{}",
+        ""
+      ],
+      [
+        "2ebbf737-ae60-4716-9df0-cbf61ef0c4c7",
+        "SB358 (3-08-23) (GREEN) WDFA1.PDF",
+        "",
+        "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+        "{}",
+        ""
+      ],
+      [
+        "c9e6a775-bde4-4b4c-bb76-16c59fdea091",
+        "1 Floor Amendment by ECHOLS (UNTIMELY FILED)",
+        "",
+        "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+        "{}",
+        ""
+      ],
+      [
+        "556e4d55-af69-4658-ac8e-4381425dd142",
+        "Committee Amendment 1",
+        "",
+        "ocd-bill/1cbbf5b5-4ca0-4959-93c1-c58754778cf2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-28 02:56:37.660549+00",
+      "2026-10-26 11:05:37.104429+00",
+      "{}",
+      "ocd-vote/53b61b8c-af87-4b71-a07a-55a36e842ef6",
+      "",
+      "Jcr",
+      "{passage}",
+      "2026-04-27",
+      "pass",
+      "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/Senate/HB4028_VOTES.HTM#515"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8c39afce-6829-4925-96c1-76678219bdff",
+        "yes",
+        "27",
+        "ocd-vote/53b61b8c-af87-4b71-a07a-55a36e842ef6"
+      ],
+      [
+        "1566c4d7-846f-48c5-ba70-7c2ce718752b",
+        "no",
+        "20",
+        "ocd-vote/53b61b8c-af87-4b71-a07a-55a36e842ef6"
+      ],
+      [
+        "ce938bb9-7bfd-46cb-ad97-19002a8d2ab4",
+        "excused",
+        "1",
+        "ocd-vote/53b61b8c-af87-4b71-a07a-55a36e842ef6"
+      ],
+      [
+        "cdcc1940-71e2-4c65-a6b3-35e59cdffb70",
+        "not voting",
+        "0",
+        "ocd-vote/53b61b8c-af87-4b71-a07a-55a36e842ef6"
+      ],
+      [
+        "3fd7ea4b-595e-46af-8ad4-007a40a3ab50",
+        "other",
+        "0",
+        "ocd-vote/53b61b8c-af87-4b71-a07a-55a36e842ef6"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-16 12:20:31.875472+00",
+      "2026-07-09 07:23:10.847508+00",
+      "{}",
+      "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+      "HB 4028",
+      "Revenue and taxation; certain income tax deduction; taxable years for which deductible allowable; effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2026-02-02",
+      "2026-05-04",
+      "Becomes law without Governor's signature 05/03/2026",
+      "2026-04-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fb0b3e2b-385f-41e9-83e1-5a8dbaa52bf5",
+        "Introduced",
+        "",
+        "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+        "{}",
+        ""
+      ],
+      [
+        "8e6048f2-772d-42e4-b227-285cee7f1b7e",
+        "House Committee Substitute",
+        "",
+        "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+        "{}",
+        ""
+      ],
+      [
+        "703e6d9c-448f-4f7e-8345-7a9048f26f17",
+        "Floor (House)",
+        "",
+        "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+        "{}",
+        ""
+      ],
+      [
+        "fcfd9a56-1766-4e40-a7a7-67fcdd01a9e0",
+        "Engrossed",
+        "",
+        "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+        "{}",
+        ""
+      ],
+      [
+        "eb75b8cf-1c7a-4cd3-8320-4a1e6287372a",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+        "{}",
+        ""
+      ],
+      [
+        "9809a434-2151-4c10-9b69-b4aa6088f98f",
+        "Proposed Committee Substitute (full committee) 1",
+        "",
+        "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

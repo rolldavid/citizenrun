@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-04 18:59:56.168304+00",
+      "2024-11-18 18:50:12.367571+00",
+      "{}",
+      "ocd-vote/916fac9b-a0a3-4e63-a60d-0cfcebf87dac",
+      "",
+      "Previous Question",
+      "{passage}",
+      "2023-03-08",
+      "pass",
+      "ocd-bill/3ea55657-fbf3-4885-9ff2-4261448a5e1d",
+      null,
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0",
+      "http://webserver1.lsb.state.ok.us/cf/2023-24%20SUPPORT%20DOCUMENTS/votes/House/HB1570_VOTES.HTM#142"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9d9df2dd-d696-4f49-90d6-681f08082dd1",
+        "yes",
+        "55",
+        "ocd-vote/916fac9b-a0a3-4e63-a60d-0cfcebf87dac"
+      ],
+      [
+        "6507cc00-4ab2-46bb-8d7b-ebbaed52b374",
+        "no",
+        "14",
+        "ocd-vote/916fac9b-a0a3-4e63-a60d-0cfcebf87dac"
+      ],
+      [
+        "67ff13aa-7b9e-4adc-b25c-bea99e47593f",
+        "excused",
+        "32",
+        "ocd-vote/916fac9b-a0a3-4e63-a60d-0cfcebf87dac"
+      ],
+      [
+        "78260126-5bd3-4b37-84c0-9ffd9286b7ad",
+        "other",
+        "0",
+        "ocd-vote/916fac9b-a0a3-4e63-a60d-0cfcebf87dac"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-05 14:32:33.831206+00",
+      "2024-10-07 19:19:21.339557+00",
+      "{}",
+      "ocd-bill/3ea55657-fbf3-4885-9ff2-4261448a5e1d",
+      "HB 1570",
+      "Service animals; making certain acts unlawful; effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "2023-02-06",
+      "2023-03-29",
+      "Second Reading referred to Public Safety",
+      "2023-03-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "375dfb18-03dd-4c88-b0f0-462cd40e1bba",
+        "Introduced",
+        "",
+        "ocd-bill/3ea55657-fbf3-4885-9ff2-4261448a5e1d",
+        "{}",
+        ""
+      ],
+      [
+        "29eaf565-71a3-43da-a10d-e8d2cd96d60a",
+        "Floor (House)",
+        "",
+        "ocd-bill/3ea55657-fbf3-4885-9ff2-4261448a5e1d",
+        "{}",
+        ""
+      ],
+      [
+        "92251534-b3c9-4222-b08f-67ff0ab1ef59",
+        "Engrossed",
+        "",
+        "ocd-bill/3ea55657-fbf3-4885-9ff2-4261448a5e1d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

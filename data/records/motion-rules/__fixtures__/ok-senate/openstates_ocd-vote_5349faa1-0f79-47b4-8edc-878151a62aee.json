@@ -1,0 +1,214 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-24 23:08:43.960421+00",
+      "2024-11-18 20:34:51.863702+00",
+      "{}",
+      "ocd-vote/5349faa1-0f79-47b4-8edc-878151a62aee",
+      "",
+      "Suspend Rule",
+      "{passage}",
+      "2024-04-24",
+      "fail",
+      "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+      null,
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "http://webserver1.lsb.state.ok.us/cf/2023-24%20SUPPORT%20DOCUMENTS/votes/Senate/HB3959_VOTES.HTM#495"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ef922aff-ffb3-40a2-9635-be1f0409ce49",
+        "yes",
+        "7",
+        "ocd-vote/5349faa1-0f79-47b4-8edc-878151a62aee"
+      ],
+      [
+        "008811c2-f805-4710-994a-7daf102c1ab5",
+        "no",
+        "37",
+        "ocd-vote/5349faa1-0f79-47b4-8edc-878151a62aee"
+      ],
+      [
+        "de822c47-975a-47ec-87c0-17221e09a026",
+        "excused",
+        "4",
+        "ocd-vote/5349faa1-0f79-47b4-8edc-878151a62aee"
+      ],
+      [
+        "4311694c-12a0-4c73-8c35-adba315b7f75",
+        "not voting",
+        "0",
+        "ocd-vote/5349faa1-0f79-47b4-8edc-878151a62aee"
+      ],
+      [
+        "91ffa6a2-9cf5-422c-a499-bb37e3c9d102",
+        "other",
+        "0",
+        "ocd-vote/5349faa1-0f79-47b4-8edc-878151a62aee"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-19 01:29:03.352809+00",
+      "2024-10-07 20:51:03.290851+00",
+      "{}",
+      "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+      "HB 3959",
+      "Rebate payments; creating the Oklahoma Five Major Sports Leagues Rebate Program Act; providing rebate payments for certain establishments; prescribing requirements for qualification of payments; providing transfer of certain monies to the Oklahoma Quick Action Closing Fund; prescribing procedures; effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "2024-02-05",
+      "2024-05-13",
+      "Approved by Governor 05/13/2024",
+      "2024-05-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5ee141a2-e9c3-4369-91c9-c0a47ff079bc",
+        "Introduced",
+        "",
+        "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+        "{}",
+        ""
+      ],
+      [
+        "b4af4383-10a3-4f78-b779-5bc23884ffa3",
+        "House Committee Substitute",
+        "",
+        "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+        "{}",
+        ""
+      ],
+      [
+        "2bfdedb7-2228-4c1f-af64-8cc5a68f959a",
+        "Senate Committee Substitute for House Bill",
+        "",
+        "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+        "{}",
+        ""
+      ],
+      [
+        "e5299e55-7c34-4160-a5cf-b394623bb3e1",
+        "Floor (House)",
+        "",
+        "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+        "{}",
+        ""
+      ],
+      [
+        "d9c7ecc0-8bb7-42c7-b2f0-31b6546a8f7b",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+        "{}",
+        ""
+      ],
+      [
+        "021743dd-2207-48d4-87c0-9d311615a485",
+        "Engrossed",
+        "",
+        "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+        "{}",
+        ""
+      ],
+      [
+        "089a0e7d-afb7-4758-843c-7068c9a0b361",
+        "Amended And Engrossed",
+        "",
+        "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+        "{}",
+        ""
+      ],
+      [
+        "79462db2-c3cd-462a-b8a1-301e7564c3a4",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+        "{}",
+        ""
+      ],
+      [
+        "ed4a2c6d-996a-4436-b085-c96f00f95ba4",
+        "HB3959 (4-24-24) (BOREN) FA1.PDF",
+        "",
+        "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+        "{}",
+        ""
+      ],
+      [
+        "76242d11-707e-4d93-8aa1-20432019b596",
+        "Committee Amendment",
+        "",
+        "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+        "{}",
+        ""
+      ],
+      [
+        "c80bf26a-fafb-4db1-99b0-dcf787416733",
+        "HB3959 FULLPCS1 JON ECHOLS-MAH.PDF",
+        "",
+        "ocd-bill/5c3977fe-4bf2-496c-9412-fbbdfb4b1e81",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

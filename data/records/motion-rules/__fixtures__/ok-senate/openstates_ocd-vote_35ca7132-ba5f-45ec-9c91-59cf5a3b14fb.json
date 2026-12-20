@@ -1,0 +1,214 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-30 17:22:12.496734+00",
+      "2024-11-19 04:45:38.551042+00",
+      "{}",
+      "ocd-vote/35ca7132-ba5f-45ec-9c91-59cf5a3b14fb",
+      "",
+      "Veto Override No Emergency",
+      "{passage}",
+      "2024-05-29",
+      "pass",
+      "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+      null,
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "http://webserver1.lsb.state.ok.us/cf/2023-24%20SUPPORT%20DOCUMENTS/votes/Senate/SB102_VOTES.HTM#687"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "45834e57-6b14-4503-8370-e0ca50219a7a",
+        "yes",
+        "35",
+        "ocd-vote/35ca7132-ba5f-45ec-9c91-59cf5a3b14fb"
+      ],
+      [
+        "ca0d07f6-1ffb-4adb-b140-10080cca5d68",
+        "no",
+        "9",
+        "ocd-vote/35ca7132-ba5f-45ec-9c91-59cf5a3b14fb"
+      ],
+      [
+        "a78b2754-0240-405f-8586-17fd04712c6f",
+        "excused",
+        "4",
+        "ocd-vote/35ca7132-ba5f-45ec-9c91-59cf5a3b14fb"
+      ],
+      [
+        "7f8a2d5e-2a15-400d-b7a3-1a37c25405b3",
+        "not voting",
+        "0",
+        "ocd-vote/35ca7132-ba5f-45ec-9c91-59cf5a3b14fb"
+      ],
+      [
+        "171503ba-1e33-49d0-a86d-4db81bd0b71c",
+        "other",
+        "0",
+        "ocd-vote/35ca7132-ba5f-45ec-9c91-59cf5a3b14fb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-05 04:21:05.963727+00",
+      "2024-05-30 00:43:13.766927+00",
+      "{}",
+      "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+      "SB 102",
+      "Police Pension and Retirement System; increasing minimum employee contribution for certain members; increasing computation of certain monthly benefits; increasing employer contribution; updating statutory language. Effective dates.",
+      "{bill}",
+      "{}",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "2023-02-06",
+      "2024-05-29",
+      "Filed with Secretary of State",
+      "2024-05-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7e58036d-1403-4172-b3f2-3bf5b8cb83a3",
+        "Introduced",
+        "",
+        "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+        "{}",
+        ""
+      ],
+      [
+        "7f54868b-9543-455d-98b3-4a5e2e8350ea",
+        "House Committee Substitute for Senate Bill",
+        "",
+        "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+        "{}",
+        ""
+      ],
+      [
+        "814f1ece-5605-4f2f-93c8-0d51d2f65483",
+        "Committee Substitute",
+        "",
+        "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+        "{}",
+        ""
+      ],
+      [
+        "0b9ef99a-7a97-4849-8d74-6f9cae0981ac",
+        "Floor (House)",
+        "",
+        "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+        "{}",
+        ""
+      ],
+      [
+        "844726f3-1beb-4f20-bda2-9573fc83fc45",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+        "{}",
+        ""
+      ],
+      [
+        "8f26a536-49bd-4964-9da2-2d1b5c1b7549",
+        "Engrossed",
+        "",
+        "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+        "{}",
+        ""
+      ],
+      [
+        "0e7264d4-46e6-4312-b440-dd4a066c4f42",
+        "Amended And Engrossed",
+        "",
+        "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+        "{}",
+        ""
+      ],
+      [
+        "619853b2-767c-4554-9d0c-0a7f9d3034d2",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+        "{}",
+        ""
+      ],
+      [
+        "b7d8e805-ae8c-4090-b2ca-33d82f2a360c",
+        "Committee Amendment",
+        "",
+        "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+        "{}",
+        ""
+      ],
+      [
+        "7a9049db-4300-4104-a398-e26ea9621af5",
+        "Committee Amendment 2",
+        "",
+        "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+        "{}",
+        ""
+      ],
+      [
+        "d417e9bd-a6b6-467d-a836-c627aef44f5c",
+        "SB102 FULLPCS1 CHRIS KANNADY-CMA.PDF",
+        "",
+        "ocd-bill/b7dbcba6-6056-4b09-9aad-14ba310704df",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
