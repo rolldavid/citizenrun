@@ -22,7 +22,7 @@ import type { PartiesFile, RecordsBodyEntry } from '../lib/data-files.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { StageOutputMismatchError } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
-import { readZipSequential } from '../lib/zip-stream.ts';
+import { readStoredZip } from '../lib/zip-stream.ts';
 import { DatasetUnavailableError, datasetEntry } from '../sources/dataset.ts';
 import type { DatasetUse } from '../sources/dataset.ts';
 import {
@@ -1566,7 +1566,7 @@ async function loadWindowStatuses(
       if (stored === null) throw new DatasetUnavailableError(BILLSTATUS_DATASET, 'not_stored');
       const found = new Set<number>();
       const parseCounts = emptyBillStatusCounts();
-      await readZipSequential(stored.body, async (name, open) => {
+      await readStoredZip(stored.body, async (name, open) => {
         const match = STATUS_ENTRY.exec(name.split('/').pop() ?? name);
         if (match === null || Number(match[1]) !== congress || match[2] !== type) return 'skip';
         const number = Number(match[3]);

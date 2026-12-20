@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { parseXml } from '../lib/xml.ts';
-import { ZipStreamError, readZipSequential } from '../lib/zip-stream.ts';
+import { ZipStreamError, readStoredZip } from '../lib/zip-stream.ts';
 import { editionOf } from '../money/bulk.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from './dataset.ts';
 import { appendAll } from '../lib/arrays.ts';
@@ -624,7 +624,7 @@ async function eachXml(
     return 'file_missing';
   }
   try {
-    await readZipSequential(found.body, async (name, open) => {
+    await readStoredZip(found.body, async (name, open) => {
       const match = /^(?:.*\/)?([A-Za-z0-9-]{1,64})\.xml$/i.exec(name);
       if (match === null) {
         return 'skip';
@@ -633,7 +633,6 @@ async function eachXml(
       return 'consume';
     });
   } catch (error) {
-    found.body.destroy();
     if (error instanceof ZipStreamError) {
       return error.code;
     }

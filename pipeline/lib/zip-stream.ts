@@ -319,3 +319,20 @@ export async function readZipSequential(
     }
   }
 }
+
+/**
+ * Owns a bucket object's response for exactly one ZIP read. A successful
+ * sequential scan ends at the first central directory header, often megabytes
+ * before EOF. Leaving that response open exhausts the storage client's socket
+ * pool on long runs. Live downloads and tee readers manage their own streams.
+ */
+export async function readStoredZip(
+  source: Readable,
+  onEntry: (name: string, open: () => Readable) => Promise<ZipEntryAction>,
+): Promise<{ entries: number; stopped: boolean }> {
+  try {
+    return await readZipSequential(source, onEntry);
+  } finally {
+    source.destroy();
+  }
+}

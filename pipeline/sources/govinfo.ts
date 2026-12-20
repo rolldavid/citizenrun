@@ -9,7 +9,7 @@ import { load } from 'cheerio';
 import type { RunContext } from '../lib/runner.ts';
 import { parseXml } from '../lib/xml.ts';
 import { ZipEntryMissingError, openZipEntry } from '../lib/zip.ts';
-import { readZipSequential } from '../lib/zip-stream.ts';
+import { readStoredZip } from '../lib/zip-stream.ts';
 import { DatasetUnavailableError, datasetTempFile, ensureDatasetFile } from './dataset.ts';
 import { ensureNewestEdition } from './voteview-edition.ts';
 
@@ -497,7 +497,7 @@ export async function loadBillStatusGroup(
   }
   const out = new Map<string, BillStatus>();
   const found = new Set<number>();
-  await readZipSequential(stored.body, async (name, open) => {
+  await readStoredZip(stored.body, async (name, open) => {
     const number = wanted.get(name.split('/').pop() ?? name);
     if (number === undefined) {
       return 'skip';
@@ -805,7 +805,7 @@ export async function loadBillPresidentActions(
     throw new DatasetUnavailableError(dataset, 'not_stored');
   }
   const bills: BillPresidentActions[] = [];
-  await readZipSequential(stored.body, async (name, open) => {
+  await readStoredZip(stored.body, async (name, open) => {
     const match = STATUS_ENTRY.exec(name.split('/').pop() ?? name);
     if (match === null || Number(match[1]) !== congress || match[2] !== type) {
       return 'skip';
