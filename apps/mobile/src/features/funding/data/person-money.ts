@@ -10,6 +10,7 @@ import { line, parseFundingNoneKey } from '@citizenrun/shared/record';
 import { replaceEqualDeep, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   InfiniteData,
+  Query,
   QueryClient,
   QueryFilters,
   QueryKey,
@@ -213,13 +214,7 @@ function cachedAnswer(
 
 /** An explicitly opened default can outlive the inactive unscoped entry. */
 function cachedDefault(client: QueryClient, personId: string) {
-  const queryKey = getGetPersonMoneyQueryKey(personId);
-  let latest: CachedMoney = null;
-  for (const [, money] of client.getQueriesData<CachedMoney>({ queryKey })) {
-    if (money?.personId !== personId) continue;
-    if (!latest || (applied.get(money) ?? 0) > (applied.get(latest) ?? 0)) latest = money;
-  }
-  const scope = latest?.scopes[0];
+  const scope = newestList(client, personId, null)?.scopes[0];
   return scope === undefined ? null : cachedAnswer(client, personId, scope, { scope });
 }
 
@@ -253,6 +248,8 @@ type MoneyRead = {
 let nextRead = 0;
 const inFlight = new WeakMap<QueryKey, Set<string>>();
 const applied = new WeakMap<PersonMoney, number>();
+// The request order of the answer that supplied `scopes`, when newer than the periods'.
+const listed = new WeakMap<PersonMoney, number>();
 // Null has no object identity. Keep its scope and order only as long as the query lives.
 const withdrawn = new WeakMap<QueryKey, { scope: string; order: number }>();
 
@@ -265,9 +262,74 @@ function lastAnswer(key: QueryKey, id: string, data: CachedMoney | undefined) {
   return { scope: data.scope, order: applied.get(data) ?? 0, data };
 }
 
+type ScopeList = { order: number; scopes: readonly string[] };
+
+function listOrder(money: PersonMoney): number {
+  return listed.get(money) ?? applied.get(money) ?? 0;
+}
+
+/**
+ * The person's scopes as the newest answer of any key and scope lists them (E-FND-01).
+ * An answer kept for its periods can be older than the list of choices.
+ */
+function newestList(
+  client: QueryClient,
+  personId: string,
+  own: ScopeList | null,
+  skip?: Query,
+): ScopeList | null {
+  let list = own;
+  const answers = { queryKey: getGetPersonMoneyQueryKey(personId) };
+  for (const query of client.getQueryCache().findAll(answers)) {
+    const money = query.state.data as CachedMoney | undefined;
+    if (query === skip || !money || money.personId !== personId) continue;
+    const order = listOrder(money);
+    if (!list || order > list.order) list = { order, scopes: money.scopes };
+  }
+  return list;
+}
+
+/** The same answer with the newer list of choices; its periods keep their request order. */
+function withList(money: PersonMoney, list: ScopeList): PersonMoney {
+  const same =
+    money.scopes.length === list.scopes.length &&
+    money.scopes.every((scope, index) => scope === list.scopes[index]);
+  if (same || listOrder(money) >= list.order) return money;
+  const copy = { ...money, scopes: [...list.scopes] };
+  applied.set(copy, applied.get(money) ?? 0);
+  listed.set(copy, list.order);
+  return copy;
+}
+
+/** Write a cached answer in place: its age, status and any read in flight stay. */
+function rewrite(client: QueryClient, query: Query, money: PersonMoney) {
+  if (query.state.fetchStatus === 'idle') {
+    query.setState({ data: money });
+    return;
+  }
+  const stored = client.setQueryData<PersonMoney>(query.queryKey, money, {
+    updatedAt: query.state.dataUpdatedAt,
+  });
+  if (stored && stored !== money) {
+    applied.set(stored, applied.get(money) ?? 0);
+    listed.set(stored, listOrder(money));
+  }
+}
+
+/** Every other kept answer of the person offers the newest list of choices. */
+function syncLists(client: QueryClient, personId: string, list: ScopeList, skip?: Query) {
+  const answers = { queryKey: getGetPersonMoneyQueryKey(personId) };
+  for (const query of client.getQueryCache().findAll(answers)) {
+    const money = query.state.data as CachedMoney | undefined;
+    if (query === skip || !money || money.personId !== personId) continue;
+    const next = withList(money, list);
+    if (next !== money) rewrite(client, query, next);
+  }
+}
+
 // A new default can displace the only copy of another scope's periods.
-// Keep their age and holds under the explicit key, with the new list of choices.
-function retainFormerDefault(client: QueryClient, money: PersonMoney) {
+// Keep the newer periods, their age and holds under the explicit key, with the new list.
+function retainFormerDefault(client: QueryClient, money: PersonMoney, skip?: Query) {
   const previous = client.getQueryState<CachedMoney>(getGetPersonMoneyQueryKey(money.personId));
   if (!previous?.data) return;
   const former = previous.data;
@@ -279,17 +341,22 @@ function retainFormerDefault(client: QueryClient, money: PersonMoney) {
     return;
   }
   const key = getGetPersonMoneyQueryKey(money.personId, { scope: former.scope });
-  const explicit = client.getQueryState<CachedMoney>(key);
+  const query = client.getQueryCache().find<CachedMoney>({ queryKey: key, exact: true });
+  if (skip !== undefined && query === skip) return;
+  const explicit = query?.state;
   if (explicit?.data === null) return;
-  const data = explicit?.data ?? former;
-  const order = applied.get(data) ?? 0;
-  if (order > (applied.get(money) ?? 0)) return;
-  const copy = client.setQueryData<PersonMoney>(
-    key,
-    { ...data, scopes: money.scopes },
-    { updatedAt: explicit?.data ? explicit.dataUpdatedAt : previous.dataUpdatedAt },
-  );
-  if (copy) applied.set(copy, order);
+  const kept =
+    explicit?.data && (applied.get(explicit.data) ?? 0) >= (applied.get(former) ?? 0)
+      ? { data: explicit.data, updatedAt: explicit.dataUpdatedAt }
+      : { data: former, updatedAt: previous.dataUpdatedAt };
+  const list = { order: listOrder(money), scopes: money.scopes };
+  const data = withList(kept.data, list);
+  if (data === explicit?.data) return;
+  const copy = client.setQueryData<PersonMoney>(key, data, { updatedAt: kept.updatedAt });
+  if (copy) {
+    applied.set(copy, applied.get(kept.data) ?? 0);
+    listed.set(copy, Math.max(list.order, listOrder(kept.data)));
+  }
 }
 
 // E-FND-01 names its default first. A cached 404 must stay hidden.
@@ -299,10 +366,45 @@ function seedDefault(client: QueryClient, money: PersonMoney) {
   const previous = client.getQueryData<CachedMoney>(key);
   const order = applied.get(money) ?? 0;
   if (previous === null) return;
-  if (previous && (applied.get(previous) ?? 0) >= order) return;
+  // Newer periods of the same scope stay. A former default gives way to the newest list.
+  if (previous && previous.scope === money.scope && (applied.get(previous) ?? 0) >= order) return;
   retainFormerDefault(client, money);
   const copy = client.setQueryData<PersonMoney>(key, money);
-  if (copy) applied.set(copy, order);
+  if (copy) {
+    applied.set(copy, order);
+    listed.set(copy, listOrder(money));
+  }
+}
+
+/**
+ * When the newest list names another default, the default entry takes that scope's
+ * kept periods, so reopening shows it even offline. Without them it keeps its answer.
+ */
+function resolveDefault(client: QueryClient, personId: string, skip?: Query) {
+  const list = newestList(client, personId, null, skip);
+  const scope = list?.scopes[0];
+  const query = client
+    .getQueryCache()
+    .find<CachedMoney>({ queryKey: getGetPersonMoneyQueryKey(personId), exact: true });
+  const former = query?.state.data;
+  if (!list || scope === undefined || !query || (skip !== undefined && query === skip)) return;
+  if (!former || former.personId !== personId || former.scope === scope) return;
+  const params = { scope };
+  const source = client
+    .getQueryCache()
+    .find({ queryKey: getGetPersonMoneyQueryKey(personId, params) });
+  const explicit =
+    skip !== undefined && source === skip ? null : cachedAnswer(client, personId, scope, params);
+  if (!explicit) return;
+  const money = withList(explicit.data, list);
+  retainFormerDefault(client, money, skip);
+  const copy = client.setQueryData<PersonMoney>(query.queryKey, money, {
+    updatedAt: explicit.updatedAt,
+  });
+  if (copy) {
+    applied.set(copy, applied.get(explicit.data) ?? 0);
+    listed.set(copy, listOrder(money));
+  }
 }
 
 function acceptAnswer(
@@ -367,18 +469,36 @@ function acceptAnswer(
     }
     return null;
   }
+  // The newest list of choices wins, whichever key, scope or period data it came with.
+  const self = client.getQueryCache().find({ queryKey, exact: true });
+  const source = newer?.data ?? answer;
+  const own = { order: newer ? listOrder(newer.data) : order, scopes: source.scopes };
+  const list = newestList(client, id, own, self) ?? own;
   const data = replaceEqualDeep(
     previous,
-    newer ? redactSummary(newer.data, held) : redactSummary(answer, holds),
+    withList(newer ? redactSummary(newer.data, held) : redactSummary(answer, holds), list),
   );
   const acceptedOrder = newer?.order ?? order;
   applied.set(data, acceptedOrder);
-  if (params === undefined) retainFormerDefault(client, data);
+  listed.set(data, Math.max(list.order, acceptedOrder));
+  if (params === undefined) retainFormerDefault(client, data, self);
   if (other && sameScope) {
     const copy = client.setQueryData<PersonMoney>(other.queryKey, data);
-    if (copy) applied.set(copy, acceptedOrder);
+    if (copy) {
+      applied.set(copy, acceptedOrder);
+      listed.set(copy, listOrder(data));
+    }
   } else if (params !== undefined) {
     seedDefault(client, data);
+  }
+  syncLists(client, id, { order: listOrder(data), scopes: data.scopes }, self);
+  if (params !== undefined) {
+    resolveDefault(client, id, self);
+  } else if (data.scope !== data.scopes[0]) {
+    // An older default answer: once it is stored, move the entry to the newest default.
+    queueMicrotask(() => {
+      resolveDefault(client, id);
+    });
   }
   // The other spelling of the default may have started later but read the
   // server first. Redact its pending snapshot even if it wins by request order.

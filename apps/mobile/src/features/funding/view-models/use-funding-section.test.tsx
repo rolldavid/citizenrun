@@ -724,13 +724,208 @@ describe('useFundingSection', () => {
       });
       hook.unmount();
       setOnline(false);
+      // Washington's periods, with the choices of the newest answer: Federal is gone.
       expect(render().result.current).toMatchObject({
         status: 'ready',
         stale: true,
         refreshing: false,
-        data: { money: STATE, selectedCycle: STATE.defaultCycle },
+        data: {
+          money: { ...STATE, scopes: ['WA'] },
+          selectedCycle: STATE.defaultCycle,
+          scope: null,
+        },
       });
     });
+
+    function lostCoverage(money: PersonMoney, available: readonly string[]): PersonMoney {
+      return {
+        ...money,
+        scopes: [...available],
+        coverage: 'not_covered',
+        periods: [],
+        defaultCycle: null,
+        stateSummary: null,
+      };
+    }
+
+    const LOUISIANA = personMoney({
+      scope: 'LA',
+      scopes: ['LA', 'WA'],
+      asFiled: true,
+      periods: [moneyPeriod({ groups: [moneyGroup('others', []), moneyGroup('state', [])] })],
+    });
+
+    it('reopens the new default offline when the reader leaves before its fallback answers', async () => {
+      const before = ['LA', 'federal', 'WA'];
+      const after = ['federal', 'LA'];
+      let lost = false;
+      stub.use([
+        {
+          method: 'GET',
+          path: MONEY_PATH,
+          reply: ({ query }) => {
+            if (query.scope === 'WA') return json(200, lostCoverage(STATE, after));
+            if (query.scope === 'federal') {
+              return lost ? { kind: 'hang' } : json(200, { ...MONEY, scopes: before });
+            }
+            return json(200, { ...LOUISIANA, scopes: before });
+          },
+        },
+      ]);
+      const hook = render();
+      await atScope(hook, 'LA');
+      select(hook, 'federal');
+      expect((await atScope(hook, 'federal')).money.periods).toEqual(MONEY.periods);
+      lost = true;
+      select(hook, 'WA');
+      await waitFor(() => {
+        expect(requests(MONEY_PATH).map(({ query }) => query.scope)).toEqual([
+          undefined,
+          'federal',
+          'WA',
+          'federal',
+        ]);
+      });
+      hook.unmount();
+      setOnline(false);
+
+      const reopened = render();
+      const current = () => readyOf(reopened.result.current);
+      expect(current().money).toMatchObject({ scope: 'federal', periods: MONEY.periods });
+      expect(current().scope).toMatchObject({ value: 'federal', options: after });
+      expect(current().selectedCycle).toBe(MONEY.defaultCycle);
+      select(reopened, 'LA');
+      expect(current().scope).toMatchObject({ value: 'LA', options: after });
+      expect(current().money.periods).toEqual(LOUISIANA.periods);
+      expect(requests(MONEY_PATH)).toHaveLength(4);
+    });
+
+    it('reopens the new default offline after a Washington refresh names it', async () => {
+      const before = ['WA', 'federal'];
+      const after = ['federal', 'WA'];
+      let renamed = false;
+      stub.use([
+        {
+          method: 'GET',
+          path: MONEY_PATH,
+          reply: ({ query }) => {
+            if (query.scope === 'federal') return json(200, { ...MONEY, scopes: before });
+            return json(200, {
+              ...STATE,
+              scopes: renamed && query.scope === 'WA' ? after : before,
+            });
+          },
+        },
+      ]);
+      const hook = render();
+      await atScope(hook, 'WA');
+      await returnToFederal(hook);
+      select(hook, 'WA');
+      await atScope(hook, 'WA');
+      renamed = true;
+      await act(async () => {
+        await hook.client.refetchQueries({
+          queryKey: getGetPersonMoneyQueryKey(ID, { scope: 'WA' }),
+        });
+      });
+      await waitFor(() => {
+        expect(readyOf(hook.result.current)).toMatchObject({
+          money: { scope: 'WA', scopes: after },
+          scope: { value: 'WA', options: after },
+        });
+      });
+      hook.unmount();
+      setOnline(false);
+
+      const reopened = render();
+      const current = () => readyOf(reopened.result.current);
+      expect(current().money).toMatchObject({ scope: 'federal', periods: MONEY.periods });
+      expect(current().scope).toMatchObject({ value: 'federal', options: after });
+      select(reopened, 'WA');
+      expect(current().money).toMatchObject({ scope: 'WA', periods: STATE.periods });
+      expect(requests(MONEY_PATH).map(({ query }) => query.scope)).toEqual([
+        undefined,
+        'federal',
+        'WA',
+        'WA',
+      ]);
+    });
+
+    it.each(['selected', 'linked'])(
+      'keeps Federal among the choices on the Funding page after a scope loss (%s)',
+      async (scenario) => {
+        const after = ['federal', 'WA'];
+        let lost = false;
+        stub.use([
+          {
+            method: 'GET',
+            path: MONEY_PATH,
+            reply: ({ query }) => {
+              if (query.scope === 'WA') {
+                return json(200, { ...STATE, scopes: lost ? after : LOUISIANA.scopes });
+              }
+              if (query.scope === 'federal') return json(200, { ...MONEY, scopes: after });
+              if (!lost) return json(200, LOUISIANA);
+              return json(200, query.scope === 'LA' ? lostCoverage(LOUISIANA, after) : MONEY);
+            },
+          },
+        ]);
+        const hook = render();
+        await atScope(hook, 'LA');
+        select(hook, 'WA');
+        await atScope(hook, 'WA');
+        lost = true;
+        select(hook, 'LA');
+        expect((await atScope(hook, 'federal')).scope).toMatchObject({ options: after });
+        await waitFor(() => {
+          expect(hook.client.isFetching()).toBe(0);
+        });
+        const asked = requests(MONEY_PATH).length;
+        hook.unmount();
+
+        setOnline(false);
+        hook.client.setQueryData(getGetPersonQueryKey(person.slug), person);
+        const page = renderWithProviders(
+          <QueryClientProvider client={hook.client}>
+            <PersonFundingScreen
+              slug={person.slug}
+              focus={scenario === 'linked' ? focus : null}
+              cycle={null}
+              committees={null}
+            />
+          </QueryClientProvider>,
+        );
+        const washington = await page.findByTestId('funding.scope-WA');
+        if (scenario === 'selected') {
+          expect(page.getByTestId('funding.scope-federal').getAttribute('aria-checked')).toBe(
+            'true',
+          );
+          fireEvent.click(washington);
+        }
+        await waitFor(() => {
+          expect(page.getByTestId('funding.scope-WA').getAttribute('aria-checked')).toBe('true');
+        });
+        expect(page.getByTestId('funding.group-state').textContent).toContain(
+          target.committee.name,
+        );
+        expect(page.queryByTestId('funding.scope-LA')).toBeNull();
+        fireEvent.click(page.getByTestId('funding.scope-federal'));
+        await waitFor(() => {
+          expect(page.getByTestId('funding.scope-federal').getAttribute('aria-checked')).toBe(
+            'true',
+          );
+        });
+        expect(page.queryByTestId('funding.group-state')).toBeNull();
+        expect(page.getByTestId('funding.group-campaign')).toBeTruthy();
+        fireEvent.click(page.getByTestId('funding.scope-WA'));
+        await waitFor(() => {
+          expect(page.getByTestId('funding.scope-WA').getAttribute('aria-checked')).toBe('true');
+        });
+        expect(page.getByTestId('funding.scope-federal')).toBeTruthy();
+        expect(requests(MONEY_PATH)).toHaveLength(asked);
+        page.unmount();
+      },
+    );
 
     it('choosing a scope resets the period and show all', async () => {
       scopes(json(200, { ...STATE, periods: [...STATE.periods, moneyPeriod({ cycle: 2024 })] }));
