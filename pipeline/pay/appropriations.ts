@@ -1,3 +1,5 @@
+import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
+
 // Fla. ch. 2026-232 § 8(1) and S.C. Act 259 of 2026, Part IA §§ 91A and 91B
 // apply for one fiscal year. Conn. Gen. Stat. § 2-9c adjusts salaries every
 // two years on the Wednesday following the first Monday of January.
@@ -13,6 +15,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.maine.gov/statutes/2/title2sec1.html',
     { from: '2027-01-06', through: null, series: 'me-governor' },
   ],
+  [OHIO_JUDICIAL_CHART, { from: '2026-01-01', through: '2029-12-31' }],
   // Texas 2026–27 General Appropriations Act, IV-36, Strategy A.1.1.
   [
     'https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf',
@@ -59,6 +62,18 @@ export function payInForce(source: string | null | undefined, today: string): bo
     period === undefined ||
     (period.from <= today && (period.through === null || today <= period.through))
   );
+}
+
+/** A reused stage may still have last year's amount from a multi-year chart. */
+export function cachedPayInForce(
+  meta: { source_url: string | null; quote: string | null } | undefined,
+  today: string,
+  annual: number | null,
+): boolean {
+  if (meta?.source_url === OHIO_JUDICIAL_CHART) {
+    return annual !== null && annual === ohioJudicialSalary(meta.quote, today);
+  }
+  return payInForce(meta?.source_url, today);
 }
 
 /**

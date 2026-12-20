@@ -12,6 +12,7 @@ import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { payInForce } from '../../pay/appropriations.ts';
+import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
 import type { StatutePayEntry, StatutePayFile } from '../../pay/data-files.ts';
 import { PAY_FILES, PayRegisterRowSchema, StatutePayRowSchema } from '../../pay/schema.ts';
@@ -638,13 +639,29 @@ export function officePay(input: OfficePayInput): OfficePay {
           !payInForce(row.pay.source_url, now.toISOString().slice(0, 10)))
       )
         continue;
+      let proof = row.pay;
+      let cents = row.pay.amount_cents;
+      if (row.pay.source_url === OHIO_JUDICIAL_CHART) {
+        if (
+          row.state !== 'OH' ||
+          row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'salary' ||
+          row.pay.period !== 'year' ||
+          ohioJudicialSalary(row.pay.quote, '2026-01-01', row.key) !== cents
+        )
+          continue;
+        const active = ohioJudicialSalary(row.pay.quote, now.toISOString(), row.key);
+        if (active === null) continue;
+        cents = active;
+        proof = { ...row.pay, citation: row.pay.citation + ', ' + String(now.getUTCFullYear()) };
+      }
       const stated: StatedPay = {
         kind: row.pay.kind,
-        amount_cents: row.pay.amount_cents,
+        amount_cents: cents,
         period: row.pay.period,
       };
       payItems.push({
-        evidence: markEvidence(row.grounded.pay, stated, row.pay, now),
+        evidence: markEvidence(row.grounded.pay, stated, proof, now),
         stated,
         source: 'statute_file',
       });
@@ -691,8 +708,23 @@ export function officePay(input: OfficePayInput): OfficePay {
       columns.pay_amount_cents = resolved.stated.amount_cents;
       columns.pay_period = resolved.stated.period;
       columns.pay_annual_cents = annualCents(resolved.stated.amount_cents, resolved.stated.period);
-      for (const field of PAY_FIELDS) payMeta[field] = resolved.meta;
-      payProof = resolved.meta;
+      // The general resolver cites computed rules only. Keep the schedule's
+      // own office and period citation when it supplied this exact proof.
+      const schedules = resolved.members.filter(
+        (item) =>
+          item.source === 'statute_file' &&
+          item.evidence.kind === 'statute' &&
+          item.stated.kind === 'salary' &&
+          item.evidence.source_url === resolved.meta.source_url &&
+          item.evidence.quote === resolved.meta.quote,
+      );
+      const citation = schedules.length === 1 ? schedules[0]?.evidence.rule_citation : null;
+      const meta =
+        citation && resolved.meta.rule_citation === undefined
+          ? { ...resolved.meta, rule_citation: citation }
+          : resolved.meta;
+      for (const field of PAY_FIELDS) payMeta[field] = meta;
+      payProof = meta;
       const sources = new Set(resolved.members.map((item) => item.source));
       if (sources.has('register')) counts['pay_from_register'] = 1;
       if (sources.has('statute_file')) counts['pay_from_statute_file'] = 1;

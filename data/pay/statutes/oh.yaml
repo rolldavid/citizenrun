@@ -65,3 +65,108 @@ entries:
     full_time: null
     hours_per_week: null
     note: "The exception is a supervisor named to represent the district on a joint board or at another agency's request, paid from public money other than the district's own fund."
+  - key: oh-chief-justice
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^chief-justice-of-the-supreme-court$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21375400
+      period: year
+      source_url: https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447'
+      citation: 'R.C. 141.04(A)(1)(d), Supreme Court of Ohio Judicial Salary Chart, Chief Justice'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The 2026 amount checks the column position. Use the calendar year of the published chart through 2029.'
+  - key: oh-justice
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^justice-of-the-supreme-court$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20064700
+      period: year
+      source_url: https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274'
+      citation: 'R.C. 141.04(A)(2)(d), Supreme Court of Ohio Judicial Salary Chart, Justice'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The 2026 amount checks the column position. Use the calendar year of the published chart through 2029.'
+  - key: oh-appeals
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)-district-court-of-appeals-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18701300
+      period: year
+      source_url: https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491'
+      citation: 'R.C. 141.04(A)(3)(d), Supreme Court of Ohio Judicial Salary Chart, Court of Appeals'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The 2026 amount checks the column position. Use the calendar year of the published chart through 2029.'
+  - key: oh-common-pleas
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^(?:common-pleas-(?:[a-z]+-)*judge-[a-z0-9]+|probate-judge(?:-cuyahoga)?)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17198200
+      period: year
+      source_url: https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091'
+      citation: 'R.C. 141.04(A)(4)(d), Supreme Court of Ohio Judicial Salary Chart, Common Pleas Judges'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The 2026 amount checks the column position. Use the calendar year of the published chart through 2029.'
+  - key: oh-county-court
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:highland|jefferson|muskingum|tuscarawas)-county-court-judge|county-court-judge-(?:a|belmont))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 9309900
+      period: year
+      source_url: https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221 Part-time Municipal Court and County Court Judges2 | $82,721 | $84,169 | $85,642 | $87,141 | $88,666 | $93,099 | $97,754 | $102,642 | $107,774'
+      citation: 'R.C. 141.04(A)(6)(d), Supreme Court of Ohio Judicial Salary Chart, County Court Judges'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The 2026 amount checks the column position. Use the calendar year of the published chart through 2029.'

@@ -34,7 +34,7 @@ import {
   checkTerm,
   checkTrackDates,
 } from '../lib/plausibility.ts';
-import { payInForce } from '../pay/appropriations.ts';
+import { cachedPayInForce } from '../pay/appropriations.ts';
 import { certifiedElectionKeys, historyElections } from '../stages/history/elections.ts';
 import { metaToEvidence } from '../stages/shared/evidence.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
@@ -235,7 +235,9 @@ export function mergeFacts(
   const currentOffices = rows.offices.map((office) => {
     const expired = (
       ['pay_kind', 'pay_period', 'pay_amount_cents', 'pay_annual_cents'] as const
-    ).filter((field) => !payInForce(office.field_meta[field]?.source_url, today));
+    ).filter(
+      (field) => !cachedPayInForce(office.field_meta[field], today, office.pay_annual_cents),
+    );
     if (expired.length === 0) return office;
     const current = { ...office, field_meta: withoutMeta(office.field_meta, expired) };
     for (const field of expired) current[field] = null;

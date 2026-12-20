@@ -2,8 +2,11 @@
 // each entry holds the office types, amounts and periods its statute states, and each applies only to
 // the units its statute names.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { statuteApplies } from '../stages/expand/pay.ts';
+import { officePay, statuteApplies } from '../stages/expand/pay.ts';
 import type { DraftOfficeForPay } from '../stages/expand/pay.ts';
+import { StatutePayRowSchema } from './schema.ts';
+import { ohioJudicialSalary } from './ohio-judicial.ts';
+import { cachedPayInForce, payForRules } from './appropriations.ts';
 import { loadStatutePayFiles } from './data-files.ts';
 import type { StatutePayEntry, StatutePayFile } from './data-files.ts';
 
@@ -196,10 +199,83 @@ const COLORADO: readonly [string, number, number, readonly string[]][] = [
 describe('the statute pay files of FL, CA, OH and CO', () => {
   it('each file parses with its state and the entry count the record lists', () => {
     expect(file('FL').entries).toHaveLength(7);
-    expect(file('OH').entries).toHaveLength(3);
+    expect(file('OH').entries).toHaveLength(8);
     expect(file('CO').entries).toHaveLength(34);
     // Every California page is behind a challenge: nothing is written until a saved copy arrives.
     expect(file('CA').entries).toEqual([]);
+  });
+
+  it.each([
+    ['oh-chief-justice', 'chief-justice-of-the-supreme-court', [213754, 224442, 235664, 247447]],
+    ['oh-justice', 'justice-of-the-supreme-court', [200647, 210679, 221213, 232274]],
+    ['oh-appeals', 'twelfth-district-court-of-appeals-judge', [187013, 196364, 206182, 216491]],
+    ['oh-common-pleas', 'common-pleas-judge-1a', [171982, 180581, 189610, 199091]],
+    ['oh-common-pleas', 'probate-judge', [171982, 180581, 189610, 199091]],
+    ['oh-county-court', 'county-court-judge-a', [93099, 97754, 102642, 107774]],
+  ] as const)('uses the published Ohio chart column for %s on %s', (key, template, amounts) => {
+    const item = entry('OH', key);
+    const state = item.applies_to.jurisdiction_kind === 'state';
+    const office = {
+      source_key: 'fixture',
+      jurisdiction_key: state ? 'state:OH' : 'census:000001',
+      jurisdiction_kind: state ? 'state' : 'county',
+      template_key: template,
+      special_district_function: null,
+      unit_name: 'Fixture',
+      population: null,
+      office_type_id: state ? 'state-appellate-judge' : 'trial-judge',
+      title: 'Judge',
+      placeholder: false,
+    };
+    for (const [index, dollars] of amounts.entries()) {
+      const year = 2026 + index;
+      const date = String(year) + '-01-01';
+      const now = new Date(date);
+      const schedule = StatutePayRowSchema.parse({
+        ...item,
+        state: 'OH',
+        grounded: { pay: { grounded: true, checked_at: now.toISOString(), reason: 'grounded' } },
+      });
+      const joined = officePay({
+        office,
+        template: [],
+        county: null,
+        inputs: { register: [], statute: [schedule] },
+        now,
+      });
+      const annual = joined.columns.pay_annual_cents;
+      const source = joined.meta['pay_annual_cents'];
+      expect(annual).toBe(dollars * 100);
+      expect(source?.rule_citation).toContain(String(year));
+      expect(cachedPayInForce(source, date, annual)).toBe(true);
+      expect(cachedPayInForce(source, String(year + 1) + '-01-01', annual)).toBe(false);
+      expect(payForRules(annual, source?.source_url)).toBeNull();
+    }
+  });
+
+  it('excludes unrelated judges, mismatched headings and dates beyond the published columns', () => {
+    const office: DraftOfficeForPay = {
+      source_key: 'fixture',
+      jurisdiction_key: 'census:000001',
+      jurisdiction_kind: 'county',
+      template_key: 'municipal-court-judge-dayton',
+      special_district_function: null,
+      unit_name: 'Fixture',
+      population: null,
+      office_type_id: 'trial-judge',
+      title: 'Judge',
+      placeholder: false,
+    };
+    for (const rule of file('OH').entries.filter((e) => e.pay?.kind === 'salary')) {
+      expect(statuteApplies(rule.applies_to, office)).toBe(false);
+    }
+    const quote = entry('OH', 'oh-justice').pay?.quote ?? '';
+    expect(ohioJudicialSalary(quote, '2027-01-01', 'oh-chief-justice')).toBeNull();
+    expect(
+      ohioJudicialSalary(quote.replace('2026 | 2027', '2027 | 2026'), '2027-01-01'),
+    ).toBeNull();
+    expect(ohioJudicialSalary(quote.replace('$210,679', ''), '2027-01-01')).toBeNull();
+    expect(ohioJudicialSalary(quote, '2030-01-01')).toBeNull();
   });
 
   it.each(MAXIMUMS)('%s %s is a maximum and never pay', (state, key, types, max) => {
