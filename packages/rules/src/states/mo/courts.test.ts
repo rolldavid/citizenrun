@@ -150,7 +150,11 @@ describe('Missouri courts part', () => {
     const tracks: (TrackKind | null)[] = ['party_primary', 'independent', 'write_in', null];
     for (const track of tracks) {
       const plan = rules.runPlan('trial-judge', track, '2026-01-01');
-      if (track === 'independent') {
+      if (track === 'party_primary') {
+        expect(plan?.steps.find((s) => s.id === 'pay_filing_fee')?.note?.ruleCitation).toContain(
+          'RSMo 115.357.3',
+        );
+      } else if (track === 'independent') {
         expect(plan?.steps.find((s) => s.id === 'file_paperwork')?.note?.ruleCitation).toBe(
           'RSMo 115.321.4',
         );
@@ -273,9 +277,28 @@ describe('Missouri courts part', () => {
       { kind: 'fixed', cents: 10_000 },
       'the county election authority',
     ]);
-    // RSMo 115.357 names a petition with the declaration of inability to pay but no signature
-    // count: no petition alternative is written.
-    expect(county?.alternatives).toEqual([]);
+    const [circuit] = rules.filingTracks({
+      office: office(CIRCUIT_36_JUDGE, 'circuit'),
+      contest: primary('2026-08-04', 'democratic'),
+    });
+    expect(circuit?.fee?.value).toEqual({ kind: 'fixed', cents: 30_000 });
+    for (const track of [county, circuit]) {
+      expect(track?.signatures).toBeNull();
+      expect(track?.alternatives).toMatchObject([
+        {
+          kind: 'petition_in_lieu_of_fee',
+          signatures: {
+            value: { kind: 'percent_of_votes', percent: 1, base: 'last_same_office' },
+            citation: {
+              citation: 'RSMo 115.357.3',
+              quote: expect.stringContaining(
+                'votes cast for the office at the last election in which a candidate ran for the office',
+              ),
+            },
+          },
+        },
+      ]);
+    }
     const tracks = rules.filingTracks({
       office: office(CIRCUIT_36_JUDGE, 'circuit'),
       contest: general('2026-11-03'),

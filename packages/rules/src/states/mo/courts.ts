@@ -15,6 +15,7 @@
 // Const. art. V, secs. 19 and 27.4(c)); the positions the circuit sections add stand in the years
 // those sections name. Every other seat, and every retention question, is elected in a year its
 // result-derived cycle gives (D-942), and else in no year (D-923).
+import { OTHER_WAIVER, waiverNotice } from './fee-waiver.ts';
 import { DISTRICT_SIGNATURES, independentPlan } from './independent.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
@@ -570,7 +571,7 @@ function declarationTrack(office: OfficeRef, contestDate: IsoDate): TrackOut {
       ? computed({ kind: 'fixed', cents: FEE_COUNTY_CENTS }, COUNTY_FEE)
       : computed({ kind: 'fixed', cents: FEE_CIRCUIT_CENTS }, CIRCUIT_FEE),
     signatures: null,
-    alternatives: [],
+    alternatives: [OTHER_WAIVER],
     whereToFile: associate
       ? computed('the county election authority', WHERE_ASSOCIATE)
       : computed('the Secretary of State', WHERE_CIRCUIT),
@@ -720,6 +721,19 @@ export const MO_COURT_RUN_PLAN: RunPlanTemplate = {
   campaignFundsChildcare: null,
 };
 
+const waiver = waiverNotice('other');
+const PRIMARY_PLAN: RunPlanTemplate = {
+  ...MO_COURT_RUN_PLAN,
+  steps: MO_COURT_RUN_PLAN.steps.map((step) =>
+    step.id === 'pay_filing_fee'
+      ? {
+          ...step,
+          note: { quote: waiver.quote, sourceUrl: waiver.sourceUrl, ruleCitation: waiver.citation },
+        }
+      : step,
+  ),
+};
+
 function runPlan(
   officeTypeId: string,
   kind: TrackKind | null,
@@ -732,6 +746,7 @@ function runPlan(
   ) {
     return null;
   }
+  if (kind === 'party_primary') return PRIMARY_PLAN;
   return kind === 'independent'
     ? independentPlan(MO_COURT_RUN_PLAN, DISTRICT_SIGNATURES)
     : MO_COURT_RUN_PLAN;
