@@ -3,6 +3,7 @@ import type { TFunction } from '@citizenrun/shared';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { it, expect, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { FontsProvider } from '@/ui/fonts';
 import { pressOrder } from '@/ui/components/__fixtures__/following-link';
 import { homeFeed, homeNoLocation } from '../view-models/home.fixtures';
 import { FeedItemView, useFeedCanvases } from './feed-items';
@@ -56,6 +57,27 @@ function Item({
     />
   );
 }
+it('keeps the office link and its alt text while the canvas waits for fonts', () => {
+  const row = data.items.find((item) => item.kind === 'office');
+  if (!row) throw new Error('missing office');
+  const draw = (ready: boolean) => (
+    <FontsProvider ready={ready}>
+      <Item row={row} />
+    </FontsProvider>
+  );
+  const view = renderWithProviders(draw(false));
+  const box = screen.getByTestId('feed.item-box');
+  const alt = box.getAttribute('aria-label');
+  expect(alt).toContain(row.office.office.title);
+  expect(box.getAttribute('href')).toBe(row.boxHref);
+  expect(screen.queryByTestId('feed.canvas-live')).toBeNull();
+  expect(view.container.querySelector('[role="progressbar"]')).toBeTruthy();
+  view.rerender(draw(true));
+  expect(view.container.querySelector('[role="progressbar"]')).toBeNull();
+  expect(screen.getByTestId('feed.canvas-live').querySelector('svg')).toBeTruthy();
+  expect(screen.getByTestId('feed.item-box').getAttribute('aria-label')).toBe(alt);
+});
+
 it('opens comments once with the feed item before following the post link', () => {
   const row = data.items.find((item) => item.kind === 'post');
   if (!row) throw new Error('missing post');

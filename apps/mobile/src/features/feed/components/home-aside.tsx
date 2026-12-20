@@ -1,4 +1,4 @@
-import { daysUntil, formatDate } from '@citizenrun/shared';
+import { formatDate } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -9,6 +9,7 @@ import { RightColumn } from '@/ui/shells/right-column';
 import { space } from '@/ui/tokens';
 import type { HomeData } from '../view-models/home.types';
 import { Suggestions } from './feed-items';
+import { feedFilingWindow } from './present-home';
 
 function Waiting({ title }: { title: string }): JSX.Element {
   return (
@@ -37,11 +38,15 @@ export function HomeAside({
       : deadlines
           .flatMap(({ office, href }) => {
             const due = office.filingDeadline;
-            if (!due) return [];
+            if (!due || office.filingStatus === 'closed' || office.filingStatus === 'no_election') {
+              return [];
+            }
+            const filing = feedFilingWindow(office, due, now);
+            if (filing.state !== 'open') return [];
             return [
               {
                 id: office.id,
-                daysLeft: daysUntil(due.date, due.timezone, now),
+                daysLeft: filing.daysLeft,
                 office: office.title,
                 line: t('feed:aside.deadlineLine', {
                   place: office.jurisdiction.name,

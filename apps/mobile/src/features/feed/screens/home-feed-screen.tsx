@@ -115,19 +115,27 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
       showToast(presentHomeToast(toast, t));
     }
   }, [toast, t]);
+  const canLoad = focused && !vm.stale && !vm.refreshing;
   useEffect(() => {
     if (
-      focused &&
+      canLoad &&
       newSnapshotAction(staleSnapshot, atTop, requested.current === snapshot) === 'loadNow'
     ) {
       requested.current = snapshot;
       onLoadNewer();
     }
-  }, [atTop, focused, staleSnapshot, snapshot, onLoadNewer]);
+  }, [atTop, canLoad, staleSnapshot, snapshot, onLoadNewer]);
   const rows = useMemo<readonly Row[]>(
     () => (data.ownNewPost ? [{ kind: 'own', post: data.ownNewPost }, ...data.items] : data.items),
     [data.items, data.ownNewPost],
   );
+  // Filtering or hiding the last item can leave a cursor but no list to fire onEndReached.
+  const { listStatus, endOfFeed, onEndReached } = data;
+  const canPage = canLoad && listStatus === 'ready' && !endOfFeed && !staleSnapshot;
+  useEffect(() => {
+    if (canPage && rows.length === 0) onEndReached();
+  }, [canPage, rows, onEndReached]);
+  const upload = <UploadRow upload={data.upload} />;
   const anchors = useMemo(
     () => new Map(rows.map((row) => [rowKey(row), createRef<ViewInstance>()])),
     [rows],
@@ -213,9 +221,10 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
           }}
           separator="dotted"
           loadingShape="card"
-          status={data.listStatus}
-          header={<UploadRow upload={data.upload} />}
-          onEndReached={data.onEndReached}
+          status={listStatus}
+          header={upload}
+          empty={upload}
+          onEndReached={onEndReached}
           onRetryMore={data.onRetryMore}
           onRefresh={data.onRefresh}
           refreshing={vm.refreshing}
@@ -230,9 +239,10 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
           label={t('feed:newPosts')}
           visible={data.staleSnapshot && !atTop}
           onPress={() => {
-            requested.current = snapshot;
             setScrollRequest((value) => value + 1);
-            onLoadNewer();
+            // If a reload cannot start yet, let the effect at the top request it once ready.
+            requested.current = canLoad ? snapshot : null;
+            if (canLoad) onLoadNewer();
           }}
           testID="feed.new-posts"
         />

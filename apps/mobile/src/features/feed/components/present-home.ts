@@ -1,7 +1,60 @@
-import type { FeedReasonView, TFunction } from '@citizenrun/shared';
-import type { SuggestionEntry } from '@/lib/view-models/common.types';
+import type { CardContext } from '@citizenrun/cards';
+import { filingWindowState } from '@citizenrun/shared';
+import type {
+  FeedItem,
+  FeedReasonView,
+  LocalDeadline,
+  OfficeSummary,
+  TFunction,
+} from '@citizenrun/shared';
+import type { OfficeEntry, SuggestionEntry } from '@/lib/view-models/common.types';
+import { runStateFor } from '@/lib/view-models/run-state';
 import type { SuggestedFollowsProps } from '@/ui/components/suggested-follows';
+import { deadlineDate } from '@/ui/present/present-deadline-block';
 import type { HomeToast } from '../view-models/home.types';
+
+// A cached page can outlast the filing window in the office's time zone.
+export function feedFilingWindow(office: OfficeSummary, due: LocalDeadline, now: Date) {
+  return filingWindowState(
+    {
+      opensOn: null,
+      closesOn: due.date,
+      closesTime: due.time,
+      zone: due.timezone ?? office.jurisdiction.timezone,
+    },
+    now,
+  );
+}
+
+export function currentOfficeEntry(entry: OfficeEntry, now: Date): OfficeEntry {
+  const due = entry.office.filingDeadline;
+  if (
+    entry.actions.runState !== 'idle' ||
+    due === null ||
+    feedFilingWindow(entry.office, due, now).state !== 'closed'
+  ) {
+    return entry;
+  }
+  const office = { ...entry.office, filingStatus: 'closed' as const };
+  return { ...entry, office, actions: { ...entry.actions, ...runStateFor(office, true) } };
+}
+
+export function presentItemReason(item: FeedItem, t: TFunction, ctx: CardContext): string {
+  if (item.type === 'deadline' && item.reason.labelKey === 'feed:why.deadline') {
+    // The reminder names this election, even if the office has since moved to another one.
+    const due = item.election.filingDeadline;
+    if (due === null) return t('common:ui.closing.unknown');
+    if (
+      item.election.filingStatus === 'closed' ||
+      feedFilingWindow(item.office, due, ctx.now).state === 'closed'
+    ) {
+      return t('common:ui.closing.closed', {
+        date: deadlineDate(due.date, due.timezone ?? item.office.jurisdiction.timezone, ctx),
+      });
+    }
+  }
+  return presentReasonLabel(item.reason, t);
+}
 
 export function presentReasonLabel({ labelKey, params }: FeedReasonView, t: TFunction): string {
   const { name, office, place, state, issue } = params;
