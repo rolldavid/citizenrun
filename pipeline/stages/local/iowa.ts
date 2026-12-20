@@ -61,14 +61,20 @@ export function iowaSeats(input: {
       row.unit_kind !== (source.kind === 'city' ? 'city' : 'school_district') ||
       !row.name ||
       !row.term_end ||
-      row.seat !== null ||
+      (row.seat !== null && (row.seat !== 'At Large' || target.seats !== 5)) ||
       row.term_start !== null ||
       !iowaTerm(row.term_end, input.today) ||
       !iowaTerm(row.term_end, row.read_on) ||
       row.read_on > input.today ||
       !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000) ||
       row.quote !==
-        [row.unit_name, row.office_title, row.name, 'Term Ends: ' + row.term_end].join(' … ')
+        [
+          row.unit_name,
+          row.office_title,
+          row.name,
+          ...(row.seat ? [row.seat] : []),
+          'Term Ends: ' + row.term_end,
+        ].join(' … ')
     )
       continue;
     const expected =
@@ -103,7 +109,13 @@ export function iowaSeats(input: {
   }
   for (const [slug, group] of groups) {
     const names = new Set(group.rows.map((r) => nameKey(r.first, r.last)));
-    if (group.rows.length !== group.size || names.has(null) || names.size !== group.size) continue;
+    if (
+      new Set(group.rows.map((r) => r.seat)).size !== 1 ||
+      group.rows.length !== group.size ||
+      names.has(null) ||
+      names.size !== group.size
+    )
+      continue;
     for (const row of group.rows) placements.set(row, { unit: group.unit, slug });
   }
   return placements;
