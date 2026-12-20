@@ -63,7 +63,13 @@ import { loadPublishedPeopleKeys } from './inputs.ts';
 import { readDailyBills, reconcileMemberVotes, writeApiCursor } from './openstates-daily.ts';
 import type { MemberVoteConflict } from './openstates-daily.ts';
 import type { ReaderScope } from './dump-reader.ts';
-import { isReaderScope, needsReaderReplay, recordReaderRevision } from './dump-reader.ts';
+import {
+  ALIAS_CHECK,
+  aliasDigest,
+  isReaderScope,
+  needsReaderReplay,
+  recordReaderRevision,
+} from './dump-reader.ts';
 import { writeIngestReport, writeRecordsRows, writeRecordsState } from './io.ts';
 import {
   ARTEFACT_VOTER_NAMES,
@@ -217,6 +223,7 @@ function loadBodies(): readonly RecordsBodyEntry[] {
 type Check = { name: string; passed: boolean; detail: string };
 
 type CommitState = {
+  readonly aliasDigest?: string;
   readonly bodies: readonly string[];
   readonly versionMaps: ReadonlyMap<string, readonly VersionMapRow[]>;
   readonly selections: ReadonlyMap<string, readonly SelectionRow[]>;
@@ -246,6 +253,7 @@ type StateOutcome =
   | {
       readonly kind: 'built';
       readonly built: BuiltState;
+      readonly aliasDigest: string | undefined;
       readonly transport: DumpTransport;
       readonly month: string;
     };
@@ -1290,7 +1298,7 @@ async function prepareRun(
           same &&
           repairScope === state &&
           requested.length === 1 &&
-          (await needsReaderReplay(ctx, repairScope, entry));
+          (await needsReaderReplay(ctx, repairScope, entry, aliases.get(state)));
         if (same && !replay) {
           outcomes.set(state, { kind: 'skipped' });
           ctx.log.info('records.openstates_not_modified', { state, month: located.month });
@@ -1411,7 +1419,13 @@ async function prepareRun(
         today: ctx.today,
         cursor,
       });
-      outcomes.set(state, { kind: 'built', built, transport, month: cursor.month });
+      outcomes.set(state, {
+        kind: 'built',
+        built,
+        transport,
+        month: cursor.month,
+        aliasDigest: aliasDigest(state, aliases.get(state)),
+      });
     } catch (error) {
       outcomes.set(state, { kind: 'error', error });
     }
@@ -1556,7 +1570,8 @@ export function createRecordsOpenstatesStage(
       if (linkRate !== undefined && linkRate < LOW_LINK_RATE) {
         ctx.log.warn('records.link_rate_low', { state, linkRate });
       }
-      commits.set(state, built.commit);
+      const digest = outcome.aliasDigest;
+      commits.set(state, digest ? { ...built.commit, aliasDigest: digest } : built.commit);
       return {
         files: [
           ...RECORDS_INGEST_FILE_ORDER.map((name, i) => ({
@@ -1565,7 +1580,7 @@ export function createRecordsOpenstatesStage(
             sha256: files[i]?.sha256 ?? '',
           })),
         ],
-        checks: [],
+        checks: digest ? [{ name: ALIAS_CHECK, passed: true, detail: digest }] : [],
         datasets: {
           [DATASET]: { edition: month, downloaded_on: ctx.today, source_url: dumpUrl(month) },
         },
@@ -1604,11 +1619,12 @@ export function createRecordsOpenstatesStage(
       ) {
         // Reader-only changes have their own per-state completion receipt.
         // Concurrent shards must not rewrite the shared publisher cursor.
-        await recordReaderRevision(ctx, options.repairScope, published);
+        await recordReaderRevision(ctx, options.repairScope, published, commit.aliasDigest);
       } else {
         const next: DumpCursor = { states: { ...cursor.states, [state]: entry } };
         await writeRecordsState(ctx, recordsStateKey('dump-cursor.json'), [next], DumpCursorSchema);
-        if (isReaderScope(state) && !options.restore) await recordReaderRevision(ctx, state, entry);
+        if (isReaderScope(state) && !options.restore)
+          await recordReaderRevision(ctx, state, entry, commit.aliasDigest);
       }
       commits.delete(state);
     },
