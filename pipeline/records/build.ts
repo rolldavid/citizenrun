@@ -83,7 +83,12 @@ import { executiveMeasures, readScopeExecutive } from './build-executive.ts';
 import type { CheckLine, ScopeReports, ScopeRows } from './bundle-rows.ts';
 import { buildVoteClaims, fairnessSigned } from './claims.ts';
 import type { ClaimRows } from './claims.ts';
-import { buildBodyMembers, completeShare, serviceFromVotes } from './claims-members.ts';
+import {
+  buildBodyMembers,
+  completeShare,
+  latestMemberRoll,
+  serviceFromVotes,
+} from './claims-members.ts';
 import type { MembersInput } from './claims-members.ts';
 import { createRecordsMethod } from './ingest.ts';
 import {
@@ -298,6 +303,7 @@ type BodyWork = {
   readonly keptVotes: readonly BMemberVote[];
   readonly peopleMissing: number;
   readonly members: readonly BRecordBodyMember[];
+  readonly share: ReturnType<typeof completeShare>;
   readonly auditFile: RecordsAuditsFile | null;
 };
 
@@ -582,6 +588,16 @@ export async function runRecordsBuild(
       current,
       priorOffice: applied.windows,
     });
+    // State service rows in the ingest are linked-voters only. Count a missing current holder
+    // against completeness only when the full bundle confirms service by a floor roll.
+    const latest = entry.tier === 'state' ? latestMemberRoll(rollCalls, ctx.today) : null;
+    const serving = new Set<string>();
+    if (latest !== null) {
+      for (const { bodyKey, personKey, since } of earlier.current) {
+        if (bodyKey !== entry.key || since === null || since > latest) continue;
+        if (people.known.has(personKey)) serving.add(personKey);
+      }
+    }
     // The former memberships the earlier-office queue proposes from, any key, known or not.
     appendAll(
       former,
@@ -603,6 +619,7 @@ export async function runRecordsBuild(
       keptVotes,
       peopleMissing: applied.votes.length - keptVotes.length,
       members,
+      share: completeShare(members, serving),
       auditFile: inputs.audits.get(entry.key) ?? null,
     });
   }
@@ -693,7 +710,7 @@ export async function runRecordsBuild(
       const converted = row === undefined ? null : bundleMeasure(row);
       return converted === null ? [] : [converted];
     });
-    const share = completeShare(work.members);
+    const share = work.share;
     const auditFile = work.auditFile;
     const checksOfBody: BodyChecks = {
       coverage: bodyCoverage(
@@ -837,6 +854,8 @@ export async function runRecordsBuild(
       screen_pending: work.labelWork?.counts.screen_pending ?? 0,
       recall_pool: work.labelWork?.recallPool.length ?? 0,
       members: work.members.length,
+      completeness_total: share.of,
+      completeness_passed: share.complete,
       complete_members: work.members.filter((m) => m.complete).length,
       people_missing: work.peopleMissing,
       claims: claims.length,

@@ -226,6 +226,7 @@ import { minutesResolver } from './records/minutes-queue.ts';
 import { searchVoteSets } from './sources/socrata-catalog.ts';
 import type { VoteSetCandidate } from './sources/socrata-catalog.ts';
 import { ClientSlugSchema } from './records/rows.ts';
+import { isReaderScope } from './records/dump-reader.ts';
 import { runOpenstatesDaily } from './records/openstates.ts';
 import {
   RECORDS_INTAKE_FIXTURES_USAGE,
@@ -3312,7 +3313,7 @@ const LOCAL_STATE_VALUE = /^(all|[A-Z]{2}(,[A-Z]{2})*)$/;
 const TODAY = 'today';
 const DAILY = 'daily';
 const RECORDS_OPENSTATES_USAGE =
-  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run], or records-openstates --scope CA [--dry-run]';
+  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run], or records-openstates --scope <CA|IA> [--dry-run]';
 const RECORDS_OPENSTATES = 'records-openstates';
 const FROM_RESTORE = 'from-restore';
 const MONTH = 'month';
@@ -3430,11 +3431,14 @@ function openstatesStates(
   log: Logger,
 ): readonly string[] | 2 {
   const scope = args.flags.get('scope');
-  if (scope !== undefined && (scope !== 'CA' || args.states !== null || args.flags.size !== 1)) {
+  if (
+    scope !== undefined &&
+    (!isReaderScope(scope) || args.states !== null || args.flags.size !== 1)
+  ) {
     console.error(`usage: pnpm run pipeline ${RECORDS_OPENSTATES_USAGE}`);
     return 2;
   }
-  const states = scope === 'CA' ? [scope] : args.states;
+  const states = isReaderScope(scope) ? [scope] : args.states;
   if (states === null) {
     console.error(`usage: pnpm run pipeline ${RECORDS_OPENSTATES_USAGE}`);
     return 2;
@@ -3524,10 +3528,11 @@ function recordsOpenstatesCommand(deps: CliDeps): Command {
       const dir = args.flags.get(FROM_RESTORE);
       const month = args.flags.get(MONTH);
       const restore = dir === undefined || month === undefined ? null : { dir, month };
+      const repairScope = args.flags.get('scope');
       const stages = (deps.recordsStages ?? defaultRecordsStages)({
         states,
         restore,
-        ...(args.flags.get('scope') === 'CA' ? { repairScope: 'CA' } : {}),
+        ...(isReaderScope(repairScope) ? { repairScope } : {}),
       });
       const { exitCode, summaries } = await runStage(stages.openstates, ctx, states, {
         dryRun: args.dryRun,

@@ -4,7 +4,7 @@
 // so every figure is the one the stage would act on; nothing here is written to the bucket.
 import { createLogger } from '@citizenrun/shared';
 import type { BRecordBodyMember } from '@citizenrun/shared/kinds';
-import { ROLL_CALL_KINDS, parseMeasureKey } from '@citizenrun/shared/record';
+import { ROLL_CALL_KINDS, parseBodyMemberKey, parseMeasureKey } from '@citizenrun/shared/record';
 import type { RollCallKind } from '@citizenrun/shared/record';
 import type {
   RecordsAliasesFile,
@@ -23,7 +23,7 @@ import type {
   ProposedAliasesFile,
 } from './intake-schemas.ts';
 import type { IntakeTables } from './intake-source.ts';
-import { buildBodyMembers, completeShare } from './claims-members.ts';
+import { buildBodyMembers, completeShare, latestMemberRoll } from './claims-members.ts';
 import {
   billAbstract,
   datedVersions,
@@ -262,11 +262,12 @@ function members(
   });
 }
 
-function memberFigures(rows: readonly BRecordBodyMember[]) {
-  const share = completeShare(rows);
+function memberFigures(rows: readonly BRecordBodyMember[], serving: ReadonlySet<string>) {
+  // The census has no reviewed former-office links, so its member pool is all current.
+  const share = completeShare(rows, serving);
   return {
-    count: rows.length,
-    serving: rows.filter((row) => row.is_current).length,
+    count: share.of,
+    serving: share.of,
     complete_serving: share.complete,
     more_than_half: share.moreThanHalf,
   };
@@ -606,6 +607,8 @@ export async function censusState(input: {
 
     // 6. Members.
     const current = new Map<string, string>();
+    const serving = new Set<string>();
+    const latest = latestMemberRoll(floor, input.checkedAt.slice(0, 10));
     if (newest !== null) {
       for (const row of tables.opencivicdata_membership) {
         if (!orgs.has(text(row, 'organization_id'))) continue;
@@ -614,8 +617,22 @@ export async function censusState(input: {
           start: row['start_date'] ?? null,
           end: row['end_date'] ?? null,
         };
-        if (membershipContains(m, newest))
-          current.set(`${OPENSTATES}${text(row, 'person_id')}`, key);
+        if (!membershipContains(m, newest)) continue;
+        const person = `${OPENSTATES}${text(row, 'person_id')}`;
+        current.set(person, key);
+        // Without a linked vote, require a known person and an explicitly dated membership
+        // covering both the latest member-level floor vote and the census reference date.
+        if (
+          latest !== null &&
+          personName.has(person) &&
+          parseBodyMemberKey(`${key}|${person}`) !== null &&
+          m.start !== null &&
+          fullDate(m.start) === m.start &&
+          m.start <= latest &&
+          (!m.end?.trim() || fullDate(m.end) === m.end)
+        ) {
+          serving.add(person);
+        }
       }
     }
     const firstMembers = members(first, key, windowFrom, current);
@@ -662,8 +679,8 @@ export async function censusState(input: {
         artefacts_by_word: { ...(tally?.artefactsByWord ?? {}) },
       },
       members: {
-        ...memberFigures(firstMembers),
-        with_aliases: secondMembers === null ? null : memberFigures(secondMembers),
+        ...memberFigures(firstMembers, serving),
+        with_aliases: secondMembers === null ? null : memberFigures(secondMembers, serving),
       },
       bills: {
         with_contested_floor_vote: contestedBills.size,
@@ -682,7 +699,9 @@ export async function censusState(input: {
     );
     const firstBy = new Map(firstMembers.map((row) => [row.person_key, row]));
     const secondBy = new Map((secondMembers ?? []).map((row) => [row.person_key, row]));
-    const people = [...new Set([...firstBy.keys(), ...secondBy.keys()])].sort(byteOrder);
+    const people = [...new Set([...firstBy.keys(), ...secondBy.keys(), ...serving])].sort(
+      byteOrder,
+    );
     const countsOf = (row: BRecordBodyMember | undefined): MemberCounts | null =>
       row === undefined
         ? null
@@ -701,7 +720,7 @@ export async function censusState(input: {
           name: personName.get(person) ?? null,
           firstDay: one?.first_day ?? two?.first_day ?? null,
           lastDay: one?.last_day ?? two?.last_day ?? null,
-          basis: basis.get(person) ?? null,
+          basis: basis.get(person) ?? (serving.has(person) ? 'chamber_membership' : null),
           counts: countsOf(one),
           serving: current.has(person),
           withAliases: second === null ? null : countsOf(two),

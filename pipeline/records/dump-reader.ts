@@ -9,8 +9,14 @@ import { writeRecordsState } from './io.ts';
 import { DumpCursorSchema } from './rows.ts';
 import type { DumpCursor } from './rows.ts';
 
-const CA_READER_REVISION = 1; // Accept the verified California Legislature bill links.
-const CA_RECEIPT = `${RECORDS_PREFIXES.state}dump-reader/ca.json`;
+const readerRevisions = { CA: 1, IA: 1 } as const;
+export type ReaderScope = keyof typeof readerRevisions;
+export function isReaderScope(scope: string | undefined): scope is ReaderScope {
+  return scope !== undefined && Object.hasOwn(readerRevisions, scope);
+}
+function receiptPath(state: ReaderScope): string {
+  return `${RECORDS_PREFIXES.state}dump-reader/${state.toLowerCase()}.json`;
+}
 const Receipt = DumpCursorSchema.shape.states.valueType.extend({
   reader_revision: z.int().positive(),
   run_id: z.string().regex(/^[A-Za-z0-9-]{1,64}$/),
@@ -18,21 +24,25 @@ const Receipt = DumpCursorSchema.shape.states.valueType.extend({
 type Entry = DumpCursor['states'][string];
 
 /** Only called for an explicit single-state repair of an otherwise unchanged remote dump. */
-export async function needsReaderReplay(ctx: RunContext, entry: Entry): Promise<boolean> {
-  const receipt = await ctx.bucket.getJson(CA_RECEIPT, Receipt);
+export async function needsReaderReplay(
+  ctx: RunContext,
+  state: ReaderScope,
+  entry: Entry,
+): Promise<boolean> {
+  const receipt = await ctx.bucket.getJson(receiptPath(state), Receipt);
   if (
     receipt === null ||
-    receipt.reader_revision < CA_READER_REVISION ||
+    receipt.reader_revision < readerRevisions[state] ||
     receipt.dump_month !== entry.dump_month ||
     receipt.last_modified !== entry.last_modified ||
     receipt.finished_at !== entry.finished_at
   ) {
     return true;
   }
-  const meta = await readStageMeta(ctx.bucket, 's13-records-openstates', 'CA');
+  const meta = await readStageMeta(ctx.bucket, 's13-records-openstates', state);
   return (
     meta?.stage !== 's13-records-openstates' ||
-    meta.state !== 'CA' ||
+    meta.state !== state ||
     meta.run_id !== receipt.run_id ||
     meta.datasets['openstates-dump']?.edition !== entry.dump_month ||
     meta.datasets['openstates-dump'].source_url !== dumpUrl(entry.dump_month)
@@ -40,11 +50,15 @@ export async function needsReaderReplay(ctx: RunContext, entry: Entry): Promise<
 }
 
 /** Record a successful remote read only after the stage, maps and real cursor have committed. */
-export async function recordReaderRevision(ctx: RunContext, entry: Entry): Promise<void> {
+export async function recordReaderRevision(
+  ctx: RunContext,
+  state: ReaderScope,
+  entry: Entry,
+): Promise<void> {
   await writeRecordsState(
     ctx,
-    CA_RECEIPT,
-    [{ ...entry, reader_revision: CA_READER_REVISION, run_id: ctx.runId }],
+    receiptPath(state),
+    [{ ...entry, reader_revision: readerRevisions[state], run_id: ctx.runId }],
     Receipt,
   );
 }

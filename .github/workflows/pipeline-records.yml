@@ -219,7 +219,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # The targeted CA repair checks the reader revision. Scheduled and multi-state runs
+      # A targeted CA or IA repair checks the reader revision. Scheduled and multi-state runs
       # keep the usual month and Last-Modified check.
       - env:
           STATE: ${{ matrix.state }}
@@ -227,8 +227,8 @@ jobs:
         run: |
           pattern='^[A-Z]{2}$'
           if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
-          if [ "$SCOPE" = CA ] && [ "$STATE" = CA ]; then
-            pnpm run pipeline records-openstates --scope CA
+          if [[ "$SCOPE" == "$STATE" && "$STATE" =~ ^(CA|IA)$ ]]; then
+            pnpm run pipeline records-openstates --scope "$STATE"
           else
             pnpm run pipeline records-openstates --state "$STATE"
           fi

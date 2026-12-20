@@ -62,7 +62,8 @@ import {
 import { loadPublishedPeopleKeys } from './inputs.ts';
 import { readDailyBills, reconcileMemberVotes, writeApiCursor } from './openstates-daily.ts';
 import type { MemberVoteConflict } from './openstates-daily.ts';
-import { needsReaderReplay, recordReaderRevision } from './dump-reader.ts';
+import type { ReaderScope } from './dump-reader.ts';
+import { isReaderScope, needsReaderReplay, recordReaderRevision } from './dump-reader.ts';
 import { writeIngestReport, writeRecordsRows, writeRecordsState } from './io.ts';
 import {
   ARTEFACT_VOTER_NAMES,
@@ -185,8 +186,8 @@ export class TextUnitHashError extends Error {
 export type OpenstatesStageOptions = {
   /** The states one run reads the dump for together; absent: every state of `states()`. */
   readonly states?: readonly string[];
-  /** The manual --scope CA repair also checks the committed reader revision. */
-  readonly repairScope?: 'CA';
+  /** The manual single-state repair also checks the committed reader revision. */
+  readonly repairScope?: ReaderScope;
   /** `--from-restore <dir> --month <YYYY-MM>` (OI-local-fetches). */
   readonly restore?: { readonly dir: string; readonly month: string } | null;
   /** The alias files by state code; absent: `data/records/aliases/` (DATA-records-aliases). */
@@ -1289,7 +1290,7 @@ async function prepareRun(
           same &&
           repairScope === state &&
           requested.length === 1 &&
-          (await needsReaderReplay(ctx, entry));
+          (await needsReaderReplay(ctx, repairScope, entry));
         if (same && !replay) {
           outcomes.set(state, { kind: 'skipped' });
           ctx.log.info('records.openstates_not_modified', { state, month: located.month });
@@ -1595,7 +1596,7 @@ export function createRecordsOpenstatesStage(
       };
       const next: DumpCursor = { states: { ...cursor.states, [state]: entry } };
       await writeRecordsState(ctx, recordsStateKey('dump-cursor.json'), [next], DumpCursorSchema);
-      if (state === 'CA' && !options.restore) await recordReaderRevision(ctx, entry);
+      if (isReaderScope(state) && !options.restore) await recordReaderRevision(ctx, state, entry);
       commits.delete(state);
     },
   };

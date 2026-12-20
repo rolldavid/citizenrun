@@ -269,9 +269,41 @@ export function billSourceUrl(
   return https.find((url) => hostMatches(new URL(url).hostname, officialHosts)) ?? https[0] ?? null;
 }
 
+type MeasureIdentity = { state: string; session: string | undefined; identifier: string };
+
+const IA_LEGISLATURE = 'www.legis.iowa.gov';
+const IA_ASSEMBLIES = new Map([
+  ['2023-2024', '90'],
+  ['2025-2026', '91'],
+]);
+
+/**
+ * Iowa's bill history links in the dump contain one raw space in billName.
+ * Encode only that space, only on the supplied HTTPS link for this bill and
+ * General Assembly. Never construct a source when the dump omitted it.
+ */
+export function iowaBillSourceUrl(
+  urls: readonly string[],
+  officialHosts: readonly string[],
+  bill: MeasureIdentity,
+): string | null {
+  if (bill.state !== 'IA' || !officialHosts.includes(IA_LEGISLATURE)) return null;
+  const ga = IA_ASSEMBLIES.get(bill.session ?? '');
+  if (!ga || !/^[HS](?:F|R|JR|CR) [1-9][0-9]{0,3}$/.test(bill.identifier)) return null;
+  const raw = urls.find(
+    (url) =>
+      url ===
+      `https://${IA_LEGISLATURE}/legislation/billTracking/billHistory?billName=${bill.identifier}&ga=${ga}`,
+  );
+  if (raw === undefined) return null;
+  const encoded = raw.replace(' ', '%20');
+  return isSafe(encoded) ? encoded : null;
+}
+
 const CA_LEGISLATURE = 'leginfo.legislature.ca.gov';
 
 /**
+ * Prefer existing valid sources. Iowa's exact raw-space case is handled above.
  * California's regular-session AB and SB pages have the same bill_id over HTTPS
  * (e.g. 202320240AB37 and 202520260SB237). Only change the scheme of a supplied
  * source matching the session and bill exactly. Keep the original dump rows intact.
@@ -279,11 +311,21 @@ const CA_LEGISLATURE = 'leginfo.legislature.ca.gov';
 export function measureSourceUrl(
   urls: readonly string[],
   officialHosts: readonly string[],
-  bill: { state: string; session: string | undefined; identifier: string },
+  bill: MeasureIdentity,
   counts: Counts,
 ): string | null {
-  const existing = billSourceUrl(urls, officialHosts);
+  // URL parsing can silently remove a tab or newline. In Iowa, send any raw
+  // whitespace through the exact source check instead.
+  const existing = billSourceUrl(
+    bill.state === 'IA' ? urls.filter((url) => !/\s/u.test(url)) : urls,
+    officialHosts,
+  );
   if (existing !== null) return existing;
+  if (bill.state === 'IA') {
+    const encoded = iowaBillSourceUrl(urls, officialHosts, bill);
+    if (encoded !== null) bump(counts, 'bill_source_url_encoded');
+    return encoded;
+  }
   if (bill.state !== 'CA' || !officialHosts.includes(CA_LEGISLATURE)) return null;
   const session = bill.session;
   if (session === undefined || !/^20[0-9][13579]20[0-9]{2}$/.test(session)) return null;

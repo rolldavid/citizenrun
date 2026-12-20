@@ -8,7 +8,7 @@ import { repoRoot } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { DumpNotFound, locateDump } from '../sources/openstates-dump/locate.ts';
 import type { LocatedDump } from '../sources/openstates-dump/locate.ts';
-import { needsReaderReplay } from './dump-reader.ts';
+import { isReaderScope, needsReaderReplay } from './dump-reader.ts';
 import { DumpCursorSchema } from './rows.ts';
 
 export type DumpCheckOptions = {
@@ -70,9 +70,12 @@ export async function runDumpCheck(
       entry.last_modified !== located.lastModified
     );
   });
-  const ca = cursor.states['CA'];
+  const entry = isReaderScope(opts.scope) ? cursor.states[opts.scope] : undefined;
   const replay =
-    !changed && opts.scope === 'CA' && ca !== undefined && (await needsReaderReplay(ctx, ca));
+    !changed &&
+    isReaderScope(opts.scope) &&
+    entry !== undefined &&
+    (await needsReaderReplay(ctx, opts.scope, entry));
   const isNew = changed || replay;
   ctx.log.info('records.dump_checked', { isNew, states: states.length, replay });
   return { isNew, states };
