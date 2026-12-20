@@ -376,13 +376,20 @@ export function parseLocalPastHolders(json: unknown): readonly LocalPositionHold
 /**
  * The current holders of the state's local mayor and county executive positions, then their past
  * holders since 2017 (two requests). Throws WikidataStateFipsError on a bad state code and
- * WikidataQueryError when either query fails.
+ * WikidataQueryError on a failed query unless the caller handles a missing history separately.
  */
 export async function wikidataLocalHolders(
   ctx: RunContext,
   stateFips: string,
+  onPastFailure?: (error: WikidataQueryError) => void,
 ): Promise<readonly LocalPositionHolder[]> {
   const current = parseLocalHolders(await sparqlAnswer(ctx, localHoldersQuery(stateFips)));
-  const past = parseLocalPastHolders(await sparqlAnswer(ctx, localPastHoldersQuery(stateFips)));
-  return [...current, ...past];
+  try {
+    const past = parseLocalPastHolders(await sparqlAnswer(ctx, localPastHoldersQuery(stateFips)));
+    return [...current, ...past];
+  } catch (error) {
+    if (!(error instanceof WikidataQueryError) || !onPastFailure) throw error;
+    onPastFailure(error);
+    return current;
+  }
 }
