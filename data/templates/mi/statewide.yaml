@@ -325,7 +325,13 @@ legislature:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-534'
       quote: 'at which time the qualified and registered voters of each political party may vote for party candidates for the office of governor, United States Senator, Representative in Congress, state senator, representative in the legislature'
       citation: 'MCL 168.534'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7168500
+      period: 'year'
+      source_url: 'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf'
+      quote: 'The annual salary for legislators for the 2025-2026 legislative session is $71,685, with an expense allowance of $10,800.'
+      citation: 'Michigan Manual 2025–2026, Legislative Branch, annual salary excluding the expense allowance and leadership supplements'
     schedule: 'mi_gubernatorial'
     track_set: 'mi_partisan'
     powers: []
@@ -370,7 +376,13 @@ legislature:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-534'
       quote: 'at which time the qualified and registered voters of each political party may vote for party candidates for the office of governor, United States Senator, Representative in Congress, state senator, representative in the legislature'
       citation: 'MCL 168.534'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7168500
+      period: 'year'
+      source_url: 'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf'
+      quote: 'The annual salary for legislators for the 2025-2026 legislative session is $71,685, with an expense allowance of $10,800.'
+      citation: 'Michigan Manual 2025–2026, Legislative Branch, annual salary excluding the expense allowance and leadership supplements'
     schedule: 'mi_august_primary'
     track_set: 'mi_partisan'
     powers: []

@@ -31,6 +31,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.idaho.gov/resources/citizenlegislature/',
     { from: '2026-12-01', through: '2027-11-30' },
   ],
+  // The Michigan Manual states a rate for the 2025–2026 session only.
+  [
+    'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf',
+    { from: '2025-01-01', through: '2026-12-31' },
+  ],
   // Missouri Register, December 1, 2026, Appendices D and E, FY27.
   [
     'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf',

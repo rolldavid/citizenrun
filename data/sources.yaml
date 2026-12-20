@@ -27460,6 +27460,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: mi-manual-legislative-salary
+  kind: crawl_host
+  name: 'Michigan Manual 2025–2026, Legislative Branch'
+  publisher: 'Michigan Legislative Service Bureau'
+  url: https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf
+  terms_url: https://www.legislature.mi.gov/Home/AutomatedDataCollectionPolicy
+  terms_read_on: 2026-12-20
+  basis: 'The Legislature permits automated collection subject to a maximum of one request per second and preserving site availability.'
+  licence_spdx: null
+  attribution: 'Michigan Legislative Service Bureau, Michigan Manual 2025–2026'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The salary statement on the second page names the 2025–2026 session. The separate expense allowance and leadership supplements are excluded.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: mi-manual-county-winners-2024
   kind: crawl_host
   name: 'Michigan Manual 2025–2026, County Officers Elected in November 2024'
