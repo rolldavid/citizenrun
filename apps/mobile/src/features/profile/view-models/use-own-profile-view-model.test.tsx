@@ -250,6 +250,67 @@ describe('useOwnProfileViewModel', () => {
     });
   });
 
+  it('keeps Settings and private tabs available while a suspended viewer is hidden', async () => {
+    stub.use([
+      { method: 'GET', path: DECLARATIONS, reply: json(200, NO_RUNNING) },
+      { method: 'GET', path: BOOKMARKS, reply: json(200, BOOKMARK_PAGE) },
+      { method: 'GET', path: PROFILE, reply: apiError(404, 'not_found') },
+      { method: 'GET', path: POSTS, reply: apiError(404, 'not_found') },
+    ]);
+    const hook = await mount(
+      fixtureMe({
+        status: 'suspended',
+        suspension: { reason: 'spam', since: '2027-01-09T12:00:00Z' },
+      }),
+    );
+    expect(hook.result.current).toMatchObject({
+      status: 'ready',
+      data: {
+        settingsHref: '/settings',
+        profile: null,
+        tabs: ['running', 'bookmarks'],
+        tab: 'running',
+        posts: null,
+      },
+    });
+    act(() => {
+      dataOf(hook.result.current).onTabChange('bookmarks');
+    });
+    expect(dataOf(hook.result.current).bookmarks.items[0]?.office).toEqual(SAVED);
+    await focus(false);
+    await focus(true);
+    expect(dataOf(hook.result.current).tab).toBe('bookmarks');
+    expect(stub.requests.filter(({ path }) => path.startsWith('/v1/users/'))).toEqual([]);
+  });
+
+  it('hides cached posts and counts when suspension starts on the Posts tab', async () => {
+    answer(json(200, RUNNING_PAGE), json(200, BOOKMARK_PAGE));
+    const hook = await mount();
+    act(() => {
+      dataOf(hook.result.current).onTabChange('posts');
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).posts?.items).toHaveLength(1);
+    });
+    act(() => {
+      writeMeToCache(
+        queryClient.get(),
+        fixtureMe({
+          status: 'suspended',
+          suspension: { reason: 'spam', since: '2027-01-09T12:00:00Z' },
+        }),
+      );
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current)).toMatchObject({
+        tab: 'running',
+        profile: null,
+        posts: null,
+        settingsHref: '/settings',
+      });
+    });
+  });
+
   it('waits for the public profile', async () => {
     stub.use([
       { method: 'GET', path: DECLARATIONS, reply: json(200, RUNNING_PAGE) },

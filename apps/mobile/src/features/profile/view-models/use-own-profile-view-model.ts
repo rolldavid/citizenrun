@@ -17,10 +17,15 @@ import { postCells } from './user-profile.build';
 
 type ReadyData = Extract<OwnProfileViewModel, { status: 'ready' }>['data'];
 
+const PRIVATE_TABS: readonly OwnProfileTab[] = ['running', 'bookmarks'];
+
 // SCR-profile
 export function useOwnProfileViewModel(): OwnProfileViewModel {
   const me = useMe();
-  const handle = me.me?.handle ?? '';
+  // E-USR-01 and E-USR-02 hide suspended users even from themselves. Settings and
+  // the viewer's private lists remain available through the session.
+  const suspended = me.me?.status === 'suspended';
+  const handle = suspended ? '' : (me.me?.handle ?? '');
   const running = useMyDeclarationPages();
   const bookmarks = useMyBookmarkPages();
   const profile = useUserProfileQuery(handle);
@@ -42,10 +47,15 @@ export function useOwnProfileViewModel(): OwnProfileViewModel {
 
   // The person's pick lasts while the tab is mounted; tabs never unmount.
   const [chosen, setChosen] = useState<OwnProfileTab | null>(null);
-  const tab = chosen ?? defaultTab(OWN_PROFILE_TABS, runningItems.length > 0);
-  const onTabChange = useCallback((next: OwnProfileTab) => {
-    if (OWN_PROFILE_TABS.includes(next)) setChosen(next);
-  }, []);
+  const tabs = suspended ? PRIVATE_TABS : OWN_PROFILE_TABS;
+  const tab =
+    chosen !== null && tabs.includes(chosen) ? chosen : defaultTab(tabs, runningItems.length > 0);
+  const onTabChange = useCallback(
+    (next: OwnProfileTab) => {
+      if (tabs.includes(next)) setChosen(next);
+    },
+    [tabs],
+  );
 
   // The grid is read only while its tab is open, and only once Running has told which tab opens.
   const postsOpen = tab === 'posts' && running.data !== undefined;
@@ -60,7 +70,7 @@ export function useOwnProfileViewModel(): OwnProfileViewModel {
   const meRefetch = me.source.refetch;
   const { refetch: runningRefetch } = running;
   const { refetch: bookmarksRefetch } = bookmarks;
-  const profileRefetch = profile.refetch;
+  const profileRefetch = handle === '' ? null : profile.refetch;
   const postsRefetch = posts.source.refetch;
   const latest = useRef({
     loaded: false,
@@ -90,7 +100,7 @@ export function useOwnProfileViewModel(): OwnProfileViewModel {
     if (hadFocus.current && now.loaded) {
       void now.runningRefetch();
       void now.bookmarksRefetch();
-      void now.profileRefetch();
+      void now.profileRefetch?.();
       if (now.postsOpen) void now.postsRefetch();
     }
     hadFocus.current = true;
@@ -100,16 +110,16 @@ export function useOwnProfileViewModel(): OwnProfileViewModel {
     void meRefetch();
     void runningRefetch();
     void bookmarksRefetch();
-    void profileRefetch();
+    void profileRefetch?.();
     // A refetch asks even while its query is off: the grid is asked only while its tab is open.
     if (latest.current.postsOpen) void postsRefetch();
   }, [meRefetch, runningRefetch, bookmarksRefetch, profileRefetch, postsRefetch]);
 
   const viewer = me.me;
-  const own = profile.data;
+  const own = suspended ? null : profile.data;
   const { onOpenFollowers, onOpenFollowing } = lists;
   const view = viewStateOf<ReadyData | null>(
-    [me.source, querySource(running), profile],
+    suspended ? [me.source, querySource(running)] : [me.source, querySource(running), profile],
     () =>
       // A session that has just ended leaves no Me, and no list, to show.
       viewer === null || own === undefined || onOpenFollowers === null || onOpenFollowing === null
@@ -117,7 +127,7 @@ export function useOwnProfileViewModel(): OwnProfileViewModel {
         : {
             me: viewer,
             profile: own,
-            tabs: OWN_PROFILE_TABS,
+            tabs,
             tab,
             posts:
               tab === 'posts'
@@ -130,7 +140,7 @@ export function useOwnProfileViewModel(): OwnProfileViewModel {
                 : null,
             running: { items: runningItems, ...runningControls },
             bookmarks: { items: bookmarkItems, ...bookmarkControls },
-            followList: lists.followList,
+            followList: suspended ? null : lists.followList,
             editHref: '/settings/profile',
             settingsHref: '/settings',
             exploreHref: '/explore',
