@@ -34,8 +34,8 @@ let launchTaken = false;
 /** The identifiers of the last responses already delivered, oldest first. */
 const handledIds: string[] = [];
 
-// The one foreground filter; PM-push-open-thread replaces it.
-const showInForeground = (_data: Readonly<Record<string, unknown>>): boolean => true;
+// PM-push-open-thread: read when each notification arrives, so a filter set after initialize applies to the next one.
+let foregroundFilter: (data: Readonly<Record<string, unknown>>) => boolean = () => true;
 
 const NOT_CONFIGURED: PushRegistration = { kind: 'failed', code: 'push.not_configured' };
 const TOKEN_FAILED: PushRegistration = { kind: 'failed', code: 'push.token_failed' };
@@ -172,7 +172,13 @@ export const push: Push = {
     initPromise ??= (async () => {
       Notifications.setNotificationHandler({
         handleNotification: (n) => {
-          const show = showInForeground(n.request.content.data ?? {});
+          const data = n.request.content.data ?? {};
+          let show: boolean;
+          try {
+            show = foregroundFilter(data);
+          } catch {
+            show = true; // a failing filter never hides a notification
+          }
           return Promise.resolve({
             shouldShowBanner: show,
             shouldShowList: show,
@@ -257,6 +263,10 @@ export const push: Push = {
     } catch {
       return Promise.resolve(null);
     }
+  },
+
+  setForegroundFilter: (filter) => {
+    foregroundFilter = filter;
   },
 };
 

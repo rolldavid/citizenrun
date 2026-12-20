@@ -28,6 +28,8 @@ export const push: Push = {
   deviceTimezone: () => intlZone() ?? FALLBACK_ZONE,
   onOpen: () => () => undefined,
   takeLaunchData: () => Promise.resolve(null),
+  // PM-push-open-thread: nothing arrives in the foreground on the web
+  setForegroundFilter: () => undefined,
 };
 
 export type * from './types';
