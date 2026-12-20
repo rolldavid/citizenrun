@@ -1,0 +1,47 @@
+# The Secretary of State issues declarations on request. The filing instructions
+# also cover primary petitions and the accompanying assent to candidacy.
+- id: nh-declaration-of-candidacy
+  kind: declaration
+  title: Declaration of Candidacy and Primary Petitions
+  office_types: &state_election
+    - governor
+    - us-senate
+    - us-house
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - county-commission
+    - sheriff
+    - district-attorney
+    - county-treasurer
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.nh.gov/elections/running-office
+  field_map: null
+# The election page lists the three nomination papers together.
+- id: nh-nomination-papers
+  kind: petition
+  title: Nomination Papers (Individual, Multi Candidates, Political Organization)
+  office_types: *state_election
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.nh.gov/2026-election-details
+  field_map: null
+- id: nh-political-committee-registration
+  kind: finance_registration
+  title: Political Committee Registration
+  office_types:
+    - governor
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - county-commission
+    - sheriff
+    - district-attorney
+    - county-treasurer
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.nh.gov/elections/campaign-finance
+  field_map: null
