@@ -3661,7 +3661,7 @@ describe('the records workflow', () => {
       '--scope',
       'IA',
     ]);
-    for (const state of ['MD', 'OK', 'VT']) {
+    for (const state of ['MD', 'MS', 'NM', 'OK', 'VT']) {
       expect(ingest(state, state)[0]).toEqual([
         'run',
         'pipeline',
@@ -3669,7 +3669,7 @@ describe('the records workflow', () => {
         '--scope',
         state,
       ]);
-      expect(ingest(state, 'MD,OK,VT')[0]).toEqual([...normal, state]);
+      expect(ingest(state, 'MD,MS,NM,OK,VT')[0]).toEqual([...normal, state]);
     }
     expect(ingest('IA', 'CA,IA')[0]).toEqual([...normal, 'IA']);
     expect(ingest('IA', 'CA')[0]).toEqual([...normal, 'IA']);
