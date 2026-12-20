@@ -10,6 +10,8 @@ import { checkTrackDates } from '../../lib/plausibility.ts';
 import { computedEvidence } from '../shared/evidence.ts';
 import { toRulesOfficeRef } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
+import { ohioMunicipalReview, reviewedMunicipalTrack } from './ohio-municipal.ts';
+import type { MunicipalReview } from './ohio-municipal.ts';
 
 export type ImplausibleRule =
   | 'closes_after_election'
@@ -27,6 +29,7 @@ export type TrackInput = {
 };
 
 export type TrackResult = {
+  readonly municipalReview?: MunicipalReview;
   readonly kept: readonly BFilingTrack[];
   readonly implausible: readonly { readonly sourceKey: string; readonly rule: ImplausibleRule }[];
 };
@@ -90,7 +93,10 @@ export function tracksFor(input: TrackInput): TrackResult {
   });
   const kept: BFilingTrack[] = [];
   const implausible: { sourceKey: string; rule: ImplausibleRule }[] = [];
-  for (const out of outs) {
+  const review = state === 'OH' ? ohioMunicipalReview(ref, election) : null;
+  for (const proposed of outs) {
+    const out = review === null ? proposed : reviewedMunicipalTrack(review, proposed);
+    if (out === null) continue;
     const sourceKey = `${election.source_key}|${out.track}`;
     const dates = {
       opens_on: out.opensOn?.value ?? null,
@@ -177,5 +183,5 @@ export function tracksFor(input: TrackInput): TrackResult {
       }),
     );
   }
-  return { kept, implausible };
+  return review === null ? { kept, implausible } : { kept, implausible, municipalReview: review };
 }
