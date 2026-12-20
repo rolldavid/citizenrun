@@ -61,6 +61,26 @@ const MILESTONE_2_KEYS = [
   'sheriff',
   'tax-assessor-collector',
 ];
+/**
+ * The row offices written after the treasurer, once the merged county type had room for them: the
+ * criminal district attorneys (Gov't Code § 44.001), the county attorneys (Const. art. V, § 21) and
+ * the county surveyor (Const. art. XVI, § 44(a)).
+ */
+const ROW_OFFICE_KEYS = [
+  'criminal-district-attorney-1',
+  'criminal-district-attorney-2',
+  'criminal-district-attorney-3',
+  'county-attorney-1',
+  'county-attorney-2',
+  'county-attorney-3',
+  'county-attorney-4',
+  'county-attorney-5',
+  'county-attorney-6',
+  'county-attorney-7',
+  'county-attorney-8',
+  'county-attorney-civil',
+  'county-surveyor',
+];
 
 /**
  * The sections fragmentTemplateForTest takes from the fixture template name ids that neither the
@@ -206,11 +226,12 @@ describe('Texas counties fragment', () => {
     expect(txCountiesPart.countyPay).toBeUndefined();
   });
 
-  it('the milestone 2 county offices are kept and the treasurer is added', () => {
+  it('the milestone 2 county offices are kept and the treasurer and row offices are added', () => {
     const fragmentCounty = fragment.government_types.find((t) => t.key === 'county');
     expect(fragmentCounty?.offices.map((o) => o.key)).toEqual([
       ...MILESTONE_2_KEYS,
       'county-treasurer',
+      ...ROW_OFFICE_KEYS,
     ]);
     const treasurer = fragmentCounty?.offices.find((o) => o.key === 'county-treasurer');
     // Tex. Const. art. XVI, § 44(a): a treasurer in each county for four years; § 44(d): none in
@@ -290,14 +311,22 @@ describe('Texas counties fragment', () => {
     ];
     const titles = (name: string, extra: string[]) =>
       [...fixed, ...extra].map((t) => `${name} ${t}`).sort();
+    // Galveston elects a criminal district attorney (Gov't Code § 44.001), so no county attorney
+    // (art. V, § 21); every county elects a surveyor (art. XVI, § 44(a)).
     expect(titlesFor('Galveston County', 367_407)).toEqual(
-      titles('Galveston County', ['Tax Assessor-Collector']),
+      titles('Galveston County', [
+        'Criminal District Attorney',
+        'Surveyor',
+        'Tax Assessor-Collector',
+      ]),
     );
     expect(titlesFor('Hopkins County', 38_784)).toEqual(
-      titles('Hopkins County', ['Tax Assessor-Collector', 'Treasurer']),
+      titles('Hopkins County', ['Attorney', 'Surveyor', 'Tax Assessor-Collector', 'Treasurer']),
     );
     // Under 10,000 the sheriff is the assessor-collector (art. VIII, § 14(b)).
-    expect(titlesFor('Delta County', 5_647)).toEqual(titles('Delta County', ['Treasurer']));
+    expect(titlesFor('Delta County', 5_647)).toEqual(
+      titles('Delta County', ['Attorney', 'Surveyor', 'Treasurer']),
+    );
   });
 
   it('each saved unit expands to its offices', () => {
@@ -311,9 +340,11 @@ describe('Texas counties fragment', () => {
       ['Galveston County Commissioner, Precinct 2', 'county-commission', 1, precinct(2), false],
       ['Galveston County Commissioner, Precinct 3', 'county-commission', 1, precinct(3), false],
       ['Galveston County Commissioner, Precinct 4', 'county-commission', 1, precinct(4), false],
+      ['Galveston County Criminal District Attorney', 'district-attorney', 1, galveston, false],
       ['Galveston County District Clerk', 'county-row-other', 1, galveston, false],
       ['Galveston County Judge', 'county-executive', 1, galveston, false],
       ['Galveston County Sheriff', 'sheriff', 1, galveston, false],
+      ['Galveston County Surveyor', 'county-row-other', 1, galveston, false],
       ['Galveston County Tax Assessor-Collector', 'county-assessor', 1, galveston, false],
     ]);
     expect(
@@ -452,6 +483,83 @@ describe('Texas statute pass, county', () => {
     expect(powerRows(eighth.slug)).toEqual(
       (eighthEntry?.powers ?? []).map((p) => [p.power, p.relevance, p.quote, p.source_url]),
     );
+    // Code Crim. Proc. art. 2A.103(a): the county attorney represents the state in the criminal
+    // cases of the county's courts below the district courts. Each saved county elects one.
+    const general = ROW_OFFICE_KEYS.filter((key) => /^county-attorney-\d+$/.test(key));
+    for (const key of general) {
+      expect(
+        countyEntry(key).powers.map((p) => [p.power, p.relevance, p.citation, p.source_url]),
+        key,
+      ).toEqual([
+        [
+          'charging-decisions',
+          3,
+          'Tex. Code Crim. Proc. art. 2A.103(a)',
+          `${STATUTES}CR/htm/CR.2A.htm`,
+        ],
+      ]);
+    }
+    for (const [unit, title] of [
+      [HOPKINS, 'Hopkins County Attorney'],
+      [DELTA, 'Delta County Attorney'],
+      [FRANKLIN, 'Franklin County Attorney'],
+    ] as const) {
+      const entry = general
+        .map((key) => countyEntry(key))
+        .find((e) =>
+          patternMatches(e.applies_to?.name_pattern ?? '', title.replace(' Attorney', '')),
+        );
+      expect(entry, title).toBeDefined();
+      expect(powerRows(mergedOffice(unit, title).slug), title).toEqual(
+        (entry?.powers ?? []).map((p) => [p.power, p.relevance, p.quote, p.source_url]),
+      );
+    }
+  });
+
+  it('county attorneys and criminal district attorneys stand where the law elects them', () => {
+    const names = (key: string) =>
+      (/^\^\((.*)\) County\$$/.exec(countyEntry(key).applies_to?.name_pattern ?? '')?.[1] ?? '')
+        .split('|')
+        .filter((name) => name !== '');
+    const criminal = ROW_OFFICE_KEYS.filter((key) => key.startsWith('criminal-')).flatMap(names);
+    const county = ROW_OFFICE_KEYS.filter((key) => key.startsWith('county-attorney-')).flatMap(
+      names,
+    );
+    // Gov't Code § 44.001 names 50 counties; art. V, § 21 elects a county attorney in every other
+    // county, each county in one entry only.
+    expect(criminal).toHaveLength(50);
+    expect(county).toHaveLength(254 - 50);
+    expect(new Set([...criminal, ...county]).size).toBe(254);
+    // Gov't Code §§ 45.168, 45.171, 45.179, 45.193, 45.201, 45.261, 45.270, 45.340 and 45.341 give
+    // these county attorneys civil matters: art. 2A.103(a) is not quoted for them, and their entry
+    // writes no power.
+    expect(names('county-attorney-civil')).toEqual([
+      'Ector',
+      'El Paso',
+      'Fort Bend',
+      'Grimes',
+      'Harris',
+      'Matagorda',
+      'Montgomery',
+      'Webb',
+      'Wharton',
+    ]);
+    expect(countyEntry('county-attorney-civil').powers).toEqual([]);
+    for (const key of ROW_OFFICE_KEYS.filter((k) => k !== 'county-surveyor')) {
+      const entry = countyEntry(key);
+      expect([entry.office_type, entry.schedule, entry.track_set], key).toEqual([
+        'district-attorney',
+        'tx_no_public_election',
+        'tx_partisan',
+      ]);
+    }
+    // Art. XVI, § 44(a): a surveyor in each county, elected with the treasurer.
+    const surveyor = countyEntry('county-surveyor');
+    expect([surveyor.office_type, surveyor.applies_to, surveyor.schedule]).toEqual([
+      'county-row-other',
+      null,
+      'tx_county_general',
+    ]);
   });
 
   it('defaults are replaced only where the statute speaks', () => {
@@ -471,6 +579,13 @@ describe('Texas statute pass, county', () => {
         title,
       ).toBe(true);
     }
+    // No one section grants the power to every criminal district attorney of an entry (each county's
+    // section of Gov't Code ch. 44 speaks for its own office, some of qualifications only), so the
+    // entry writes none and the type's default stands without a quote.
+    expect(countyEntry('criminal-district-attorney-1').powers).toEqual([]);
+    expect(
+      powerRows(mergedOffice(GALVESTON, 'Galveston County Criminal District Attorney').slug),
+    ).toEqual([...(defaults.get('district-attorney') ?? [])].map(([p, r]) => [p, r, null, null]));
     // The district clerk's type has no default and its entry no power: it has no rows.
     expect(defaults.get('county-row-other')).toBeUndefined();
     expect(countyEntry('district-clerk').powers).toEqual([]);
@@ -485,6 +600,9 @@ describe('Texas statute pass, county', () => {
       expect(start?.source_url, key).toBe(`${STATUTES}GV/htm/GV.601.htm`);
     };
     rule('county-treasurer', countyEntry('county-treasurer').term_start);
+    for (const key of ROW_OFFICE_KEYS) {
+      rule(key, countyEntry(key).term_start);
+    }
     for (const da of districtAttorneys()) {
       rule(da.key, da.term_start);
     }
