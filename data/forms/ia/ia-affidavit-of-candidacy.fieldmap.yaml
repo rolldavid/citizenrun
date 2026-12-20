@@ -1,0 +1,53 @@
+form_id: 'ia-affidavit-of-candidacy'
+sha256: '20fb247f75a04af06ef615ad341478a2d799c582d0abf16019094d7d767fa757'
+flatten: true
+rows_per_sheet: null
+never_fill:
+  [
+    'Vacancy  Is the candidate running to fill a vacancy due to the death resignation',
+    'Primary on',
+    'CitySchool on',
+    'General on',
+    'Special on',
+    'Democratic',
+    'Republican',
+    'Not affiliated with any organization',
+    'Name of NonParty Political Organization',
+    'No more than 5 words and exactly as it should appear on the ballot',
+    'Street no PO boxes',
+    'City',
+    'State',
+    'Zip',
+    'County',
+    'Street',
+    'City_2',
+    'State_2',
+    'Zip_2',
+    'County_2',
+    'Candidates Phone',
+    'Email',
+    'Month',
+    'Day',
+    'Year',
+    'Candidates Name',
+    'phonetic spelling',
+  ]
+fields:
+  [
+    {
+      'pdf_name': 'Office Sought',
+      'type': 'text',
+      'source': 'office',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Office sought.',
+    },
+    {
+      'pdf_name': 'District or Ward if any',
+      'type': 'text',
+      'source': 'district',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. District or ward, when applicable.',
+    },
+  ]

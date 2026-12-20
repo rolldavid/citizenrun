@@ -1,0 +1,43 @@
+form_id: 'ia-nomination-petition-primary'
+sha256: '00393c07b9c4dc7aa71c5c094e47b69c1b542d86fe22fcae1e33565d71d4e6ef'
+flatten: true
+rows_per_sheet: 20
+never_fill:
+  [
+    'Text2',
+    'Text5',
+    'Text6',
+    'Text7',
+    'Text8',
+    'Check Box9',
+    'Check Box10',
+    'Check Box11',
+    'Check Box12',
+  ]
+fields:
+  [
+    {
+      'pdf_name': 'Text1',
+      'type': 'text',
+      'source': 'name',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Candidate name.',
+    },
+    {
+      'pdf_name': 'Text3',
+      'type': 'text',
+      'source': 'office',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Office sought.',
+    },
+    {
+      'pdf_name': 'Text4',
+      'type': 'text',
+      'source': 'district',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. District or ward, when applicable.',
+    },
+  ]

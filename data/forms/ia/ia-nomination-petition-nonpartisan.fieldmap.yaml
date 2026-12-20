@@ -1,0 +1,45 @@
+form_id: 'ia-nomination-petition-nonpartisan'
+sha256: '319f18ee184fc1b1abd3c5f29642cbbdfdd26494b05f7452183c3967bdbaadda'
+flatten: true
+rows_per_sheet: 15
+never_fill:
+  [
+    'Candidates City of Residence',
+    'Special on',
+    'undefined',
+    'undefined_2',
+    'CitySchool on',
+    'undefined_4',
+    'undefined_5',
+    'Is the candidate running to fill a vacancy due to the death resignation removal or temporary appointment of an office holder',
+    'School District',
+    'School Director District if any',
+    'Office Ward if any',
+    'Office District if any',
+    "Candidate's County of Residence",
+    'General Election Date - Month',
+    'General Election Date - Day',
+    'General Election Date - Year',
+    'General Election Check Box',
+    'Special Election Check Box',
+    'City/School Election Check Box',
+  ]
+fields:
+  [
+    {
+      'pdf_name': 'Name of Candidate',
+      'type': 'text',
+      'source': 'name',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Candidate name.',
+    },
+    {
+      'pdf_name': 'Office Sought',
+      'type': 'text',
+      'source': 'office',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Office sought.',
+    },
+  ]
