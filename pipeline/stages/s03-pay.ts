@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
-import { storeText } from '../crawlers/text-store.ts';
+import { storeText, textSha256 } from '../crawlers/text-store.ts';
 import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { isReadSource, loadSources } from '../lib/data-files.ts';
@@ -24,7 +24,7 @@ import {
 } from '../pay/data-files.ts';
 import type { SocrataPayrollFile, StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
 import { ARIZONA_COLUMNS, ARIZONA_PAY } from '../pay/arizona-salary.ts';
-import { MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropriations.ts';
+import { KY_CLERKS_FY27, MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropriations.ts';
 import { IA_ISAC_REGISTER, IA_ISAC_FY27, IA_ISAC_URL } from '../pay/county-period.ts';
 import { iowaProof } from '../sources/pay/ia-isac.ts';
 import { savedSalaryText } from '../pay/saved-salary.ts';
@@ -450,6 +450,14 @@ export async function groundStatutes(
       if (keys === null) {
         const source = text ?? (await cachedText(ctx, before?.text_sha256 ?? null));
         if (source === null) return null;
+        // The annual-rate quote alone cannot prove the county's group. This
+        // digest covers the reviewed FY2027 rate table AND all 120 assigned
+        // counties on the three extracted pages. Recheck both on any change.
+        if (
+          url === KY_CLERKS_FY27 &&
+          textSha256(source) !== 'b0792baaf6cb5152368a38cd9d8d5fd29951a95e2454089d20593227c3605bb6'
+        )
+          return false;
         keys = textKeys(source);
       }
       if (url === ARIZONA_PAY && !isQuoteGrounded(ARIZONA_COLUMNS, keys)) return false;

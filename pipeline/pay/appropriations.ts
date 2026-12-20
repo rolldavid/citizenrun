@@ -25,6 +25,9 @@ export const NC_SALARY_ISSUE =
 // apply for one fiscal year. Conn. Gen. Stat. § 2-9c adjusts salaries every
 // two years on the Wednesday following the first Monday of January.
 type PayPeriod = { from: string; through: string | null; series?: string };
+export const KY_CLERKS_FY27 =
+  'https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf';
+
 const SCHEDULES = new Map<string, PayPeriod>([
   // JLBC reports the January rates, not fiscal-year averages. The series
   // flag also requires current quote proof for the two legislative chambers.
@@ -75,6 +78,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx',
     { from: '2026-07-01', through: '2027-06-30' },
   ],
+  [KY_CLERKS_FY27, { from: '2026-07-01', through: '2027-06-30' }],
   // Michigan House Fiscal Agency, November 2026 Fiscal Snapshot.
   [MI_SALARY_ISSUE, { from: '2026-10-01', through: '2027-09-30' }],
   // The Michigan Manual states a rate for the 2025–2026 session only.
