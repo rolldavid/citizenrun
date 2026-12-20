@@ -8,6 +8,7 @@ import type { Observation } from './feedback.ts';
 import { readHolderInputs } from './holder-inputs.ts';
 import { flag, signals, signalSource } from './holder-signals.ts';
 import type { HolderSignals, Signal } from './holder-signals.ts';
+import { BodyEvidenceSchema, voteSummary } from './vote-feedback.ts';
 
 export const holderKey = 'reports/collection/v1/holders/latest.json';
 const count = z.int().nonnegative();
@@ -28,6 +29,8 @@ const mask = z
   .min(0)
   .max(2 ** signals.length - 1);
 const pair = z.strictObject({
+  // Older editions had only the published-call counts.
+  votes: z.array(BodyEvidenceSchema).optional(),
   office: SlugSchema,
   id: z.string().regex(/^[a-f0-9]{64}$/u),
   state,
@@ -74,6 +77,9 @@ export const HolderLedgerSchema = z
     for (const row of book.rows) {
       if (
         ids.has(row.id) ||
+        (row.votes &&
+          (new Set(row.votes.map((v) => v.body)).size !== row.votes.length ||
+            !(row.known & flag('memberLink')))) ||
         row.linked > row.expected ||
         row.hits & ~row.known ||
         row.gained & ~row.hits ||
@@ -184,8 +190,10 @@ export function assignmentLedger(
     addCounts(g.gains, gained);
     addCounts(g.losses, lost);
     addCounts(g.compared, compared);
+    const { votes, ...base } = raw;
     rows.push({
-      ...raw,
+      ...base,
+      ...(votes && g.known & flag('memberLink') ? { votes } : {}),
       hits,
       known: g.known,
       compared,
@@ -293,6 +301,7 @@ export function assignmentSummary(book: HolderLedger) {
         amount(sum((g) => g.withCalls)) +
         ' assignments with a known start date and eligible calls. Missing chambers, missing sessions and earlier service require separate review.',
     );
+  lines.push(...voteSummary(book.rows));
   return lines.join('\n');
 }
 

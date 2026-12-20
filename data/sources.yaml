@@ -13880,6 +13880,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: mo-dor-candidate-affidavit
+  kind: crawl_host
+  name: 'Missouri Department of Revenue candidate affidavit'
+  publisher: 'Missouri Department of Revenue'
+  url: https://dor.mo.gov/forms/5120.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records, official blank Form 5120 for candidates under RSMo 115.306.2(2), linked to the publisher.'
+  licence_spdx: null
+  attribution: 'Missouri Department of Revenue'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Public blank only. The direct PDF returned 200 without a redirect on 2026-12-20. The candidate information page challenged a separate request. No field map, candidate submission, account or electronic filing portal. Terms page not read.'
+  hosts: [dor.mo.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: mo-mec-forms
   kind: crawl_host
   name: 'Missouri Ethics Commission forms'
@@ -28253,6 +28270,40 @@
   hosts: [municodemeetings.com, meetings.municode.com]
   forbidden: true
 
+- id: ca-cssa-sheriffs
+  kind: crawl_host
+  name: 'California Sheriffs Directory'
+  publisher: 'California State Sheriffs’ Association'
+  url: https://www.calsheriffs.org/sheriffs-directory/
+  terms_url: https://www.calsheriffs.org/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the statewide association. No restriction on reading these facts found on the directory or in its privacy policy.'
+  licence_spdx: null
+  attribution: 'California State Sheriffs’ Association'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CA
+  notes: 'The county map and visible cards are one source. Use exact ID and name agreement on the dated page. No office address, contact information, photo, or term inference. Hold counties with unresolved transitions.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-boe-assessors
+  kind: crawl_host
+  name: 'County Contacts, Assessors'
+  publisher: 'California State Board of Equalization'
+  url: https://www.boe.ca.gov/proptaxes/countycontacts.htm
+  terms_url: https://www.boe.ca.gov/info/conditofuse.htm
+  terms_read_on: 2026-12-20
+  basis: 'The Board describes its website information as generally public domain. Only current office and name facts from the Board’s county table.'
+  licence_spdx: null
+  attribution: 'California State Board of Equalization'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CA
+  notes: 'Observe only the dated Assessor column. Exclude combined titles marked by footnotes. Do not retain contacts or infer term dates. Stop before the January 2027 transition.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ca-roster
   kind: crawl_host
   name: 'California Roster'
@@ -28354,6 +28405,40 @@
   ci_status: unknown
   state: PA
   notes: 'On 2026-12-20 the visible statewide report link offered a same-origin WebForms download (ReportToPdf.aspx?report=LocalOfficial_Excel&type=excel). The browser submits the displayed action and reads the XLS in memory only. A job without a browser defers this read. DCED reports nightly updates of annual filings. Keep only dated second-class township and borough office evidence. Withhold tax collectors in Indiana County and Lycoming County and Lycoming supervisor and auditor groups pending review of county report conflicts. No contact or sex fields are retained (D-084). A county-only review can still request the CSV.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-vsa-sheriffs
+  kind: crawl_host
+  name: 'Virginia Sheriffs’ Directory'
+  publisher: 'Virginia Sheriffs’ Association'
+  url: https://vasheriff.org/va-sheriffs-directory/
+  terms_url: https://vasheriff.org/about-vsa/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the statewide association. Its directory and privacy statement contain no restriction on reading these facts.'
+  licence_spdx: null
+  attribution: 'Virginia Sheriffs’ Association'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VA
+  notes: 'Require agreement between the current public directory and its dated PDF, counted as one source. Only exact localities, with the party marker printed beside a serving sheriff. Took office is retained as evidence only and does not establish the present term. No contacts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-circuit-directory
+  kind: crawl_host
+  name: 'Circuit Courts Directory'
+  publisher: 'Virginia Judicial System, Office of the Executive Secretary'
+  url: https://www.vacourts.gov/static/directories/circ.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Current public office facts in the official court directory. No terms link found on the directory or homepage.'
+  licence_spdx: null
+  attribution: 'Virginia Judicial System, Office of the Executive Secretary'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VA
+  notes: 'Read the explicit clerk only in the same row as a separately established circuit court. Exclude shared and ambiguous jurisdictions under Virginia Code sections 17.1-500 and 24.2-217. Preserve the report date across pages. Omit contacts and never infer a term.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -29279,6 +29364,22 @@
   ci_status: unknown
   state: OR
   notes: 'Serves the copy of the County, City, and District Candidate Manual (Rev. 11/2025) a special-district fixture cites. robots.txt of www.staytonoregon.gov answered 404 on 2026-12-14. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-lbb-judiciary
+  kind: crawl_host
+  name: 'Financing the Judiciary in Texas'
+  publisher: 'Texas Legislative Budget Board'
+  url: https://www.lbb.texas.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records, short extracts of official state compensation schedules with a link to the source.'
+  licence_spdx: null
+  attribution: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, September 2026'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Figure 34 of the September 2026 primer (ID 9394) lists the 2026–27 prosecutor salary tiers. The official publication index links the PDF. No terms link found there on 2026-12-20. Robots allowed the report path.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 

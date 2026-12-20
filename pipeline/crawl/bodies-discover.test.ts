@@ -479,6 +479,177 @@ describe('NCES district sites', () => {
     const row = BodyUnitRowSchema.parse(result.units[0]);
     return { row, requests: urls(), result };
   }
+
+  it('accepts full district owner aliases only when the independent expansion agrees', () => {
+    for (const [census, ccd, title] of [
+      ['Fixture Community Unit School District 42', 'Fixture CUSD 42', 'Fixture CUSD 42'],
+      [
+        'Fixture Community Unit School District 42',
+        'Fixture CUSD 42',
+        'Fixture Community Unit School District No. 42',
+      ],
+      [
+        'Fixture Township High School District 2',
+        'Fixture Twp HSD 2',
+        'Fixture Township High School District 2',
+      ],
+      ['Fixture Area School District', 'Fixture Area SD', 'Home | Fixture Area School District'],
+      ['Fixture Local School District', 'Fixture Local', 'Fixture Local Schools'],
+      [
+        'Fixture Community School District',
+        'Fixture Comm School District',
+        'Fixture Community Schools',
+      ],
+      [
+        'Fixture Community School District',
+        'Fixture Comm School District',
+        'Fixture Community School District',
+      ],
+      ['Fixture R-III School District', 'Fixture R-III', 'Fixture R-III Schools'],
+    ] as const) {
+      expect(
+        namesUnit(
+          '<title>' + title + '</title>',
+          { kind: 'school_district', name: census },
+          ccd,
+          true,
+        ),
+      ).toBe(true);
+    }
+    const owner = {
+      kind: 'school_district' as const,
+      name: 'Fixture Community Unit School District 42',
+    };
+    for (const title of [
+      'Fixture CUSD 43',
+      'Fixture CUSD 42B',
+      'Fixture SD 42',
+      'Fixture CUSD',
+      'Fixture Elementary School',
+      'Foundation for Fixture CUSD 42',
+      'Fixture CUSD 42 High School',
+    ]) {
+      expect(
+        namesUnit(
+          '<title>' + title + '</title><h2>Fixture CUSD 42</h2>',
+          owner,
+          'Fixture CUSD 42',
+          true,
+        ),
+      ).toBe(false);
+    }
+    expect(
+      namesUnit(
+        '<title>Fixture CUSD 42</title><h1>Fixture District 43</h1>',
+        owner,
+        'Fixture CUSD 42',
+        true,
+      ),
+    ).toBe(false);
+    expect(namesUnit('<title>Fixture CUSD 42</title>', owner, 'Fixture CCSD 42', true)).toBe(false);
+    expect(namesUnit('<title>Fixture CUSD 42</title>', owner, 'Fixture CUSD 43', true)).toBe(false);
+    expect(namesUnit('<title>Fixture CUSD 42</title>', owner, undefined, true)).toBe(false);
+  });
+
+  const namedUnit: BodyUnit = {
+    ...plan({ website: null }),
+    name: 'Fixture Area School District',
+    school: { name: 'Fixture Area SD', host: 'fixtureschools.example.org', url: S + '/' },
+  };
+  const missed = { found_via: 'nces', url: S + '/', result: 'not_unit' } as const;
+  const priorName = { ...recent, tried: [...recent.tried, missed] };
+  const matched = {
+    ...SCHOOL_SITE,
+    [S + '/']: page(namedUnit.name, '<a href="/board-of-education">Board of Education</a>'),
+  };
+  it('tries a changed identity check once on just the rejected district host', async () => {
+    const { row, requests, result } = await supplement(priorName, matched, { unit: namedUnit });
+    expect(requests[0]).toBe(S + '/');
+    expect(requests).not.toContain(PARKED);
+    expect(row.tried).toEqual([...priorName.tried, { ...missed, result: 'kept' }]);
+    expect(result.bodies[0]?.unit_key).toBe(school.source_key);
+    const fail = await supplement(
+      priorName,
+      { [S + '/']: page('Other Area School District') },
+      { unit: namedUnit },
+    );
+    expect(fail.requests).toEqual([S + '/']);
+    expect(fail.row.tried.at(-1)?.school_names).toBe('district-v1');
+    expect((await supplement(fail.row, matched, { unit: namedUnit })).requests).toEqual([]);
+    // A first visit with this code already considered the expansion.
+    const fresh = await supplement(
+      recent,
+      { [S + '/']: page('Other Area School District') },
+      { unit: namedUnit },
+    );
+    expect(fresh.row.tried).toHaveLength(2);
+    expect((await supplement(fresh.row, matched, { unit: namedUnit })).requests).toEqual([]);
+    const blocked = await supplement(priorName, matched, {
+      unit: namedUnit,
+      registers: {
+        ...REGISTERS,
+        termsDecisions: new Map([['fixtureschools.example.org', 'refuse']]),
+      },
+    });
+    expect(blocked.requests).toEqual([]);
+    expect(blocked.row.tried.at(-1)?.result).toBe('terms_refused');
+    expect((await supplement(priorName, matched, { unit: namedUnit, budget: 0 })).row).toEqual(
+      priorName,
+    );
+  });
+  it('keeps ambiguous and refused site attempts out of the identity retry', async () => {
+    for (const result of [
+      'blocked',
+      'challenged',
+      'unreachable',
+      'not_html',
+      'deferred',
+      'terms_unread',
+      'terms_held',
+      'terms_refused',
+      'excluded',
+      'forbidden_platform',
+      'kept',
+    ] as const) {
+      expect(
+        (
+          await supplement({ ...recent, tried: [{ ...missed, result }] }, matched, {
+            unit: namedUnit,
+          })
+        ).requests,
+      ).toEqual([]);
+    }
+    for (const tried of [
+      [missed, missed],
+      [{ ...missed, url: S + '/other' }],
+      [{ ...missed, found_via: 'unit_website' as const }, missed],
+      [
+        {
+          ...missed,
+          found_via: 'census_listing' as const,
+          result: 'challenged' as const,
+          url: PARKED,
+        },
+        missed,
+      ],
+    ])
+      expect(
+        (await supplement({ ...recent, tried }, matched, { unit: namedUnit })).requests,
+      ).toEqual([]);
+    expect(
+      (await supplement(priorName, matched, { unit: { ...namedUnit, name: 'Other District' } }))
+        .requests,
+    ).toEqual([]);
+    expect(
+      (
+        await supplement(priorName, matched, {
+          unit: namedUnit,
+          other: { ...priorName, unit_key: 'census:000108' },
+        })
+      ).requests,
+    ).toEqual([]);
+  });
+
   it('tries only the new verified address during the refresh window and preserves the original history', async () => {
     const { row, requests, result } = await supplement(recent, SCHOOL_SITE);
     expect(requests.length).toBeGreaterThan(1);

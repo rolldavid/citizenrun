@@ -12,6 +12,7 @@
 // nonpartisan March primary. Its Board of Election Commissioners publishes the filing days for
 // those offices (100 and 60 days before the primary) without naming a section; the track is written
 // from that page and left undeclared (D-997 item 6).
+import { localDeclarationPlan, LOCAL_FILING_FROM, localWriteInPlan } from './local-filing.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   FRIDAY,
@@ -491,7 +492,8 @@ function runPlan(
   ) {
     return null;
   }
-  return RUN_PLAN;
+  if (kind === 'write_in') return on >= LOCAL_FILING_FROM ? localWriteInPlan(WRITE_IN) : RUN_PLAN;
+  return localDeclarationPlan(RUN_PLAN, on);
 }
 
 /** Missouri's municipal family: cities, towns, villages and townships. */

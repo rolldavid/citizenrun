@@ -190,8 +190,13 @@ import {
   readGaSheriffs,
   gaCurrent,
 } from '../sources/state-local-rosters/ga-sheriffs.ts';
-import { GA_CLERKS, readGaClerks, gaClerkParty } from '../sources/state-local-rosters/ga-clerks.ts';
-import { georgiaSeats } from './local/georgia.ts';
+import { GA_CLERKS, readGaClerks } from '../sources/state-local-rosters/ga-clerks.ts';
+import { singleCountySeats, singleCountySource, singleCountyParty } from './local/single-county.ts';
+import {
+  caCountySources,
+  readCaCounty,
+  caCountyPeriod,
+} from '../sources/state-local-rosters/ca-county.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
 import { mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
@@ -294,6 +299,16 @@ import {
   texasChairUnit,
   texasChairOfficeTitle,
 } from '../sources/state-local-rosters/tx-party.ts';
+import {
+  VA_CIRCUIT,
+  vaCircuitPeriod,
+  readVaCircuit,
+} from '../sources/state-local-rosters/va-circuit.ts';
+import {
+  VA_SHERIFFS,
+  readVaSheriffs,
+  vaSheriffPeriod,
+} from '../sources/state-local-rosters/va-sheriffs.ts';
 import { VA_ELECT_SCHEDULES, readVirginiaSchedules } from '../sources/state-local-rosters/va.ts';
 import {
   CLARK_PCOS,
@@ -344,6 +359,7 @@ import {
   placeMember,
   readBodyPages,
 } from './local/bodies.ts';
+import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
 import type { BodyMemberRow, BodyOffice, StoredBodyPage } from './local/bodies.ts';
 import {
   LOCAL_HOLDER_COUNTS,
@@ -1378,10 +1394,8 @@ export function placeDirectoryRows(input: {
   const kentucky = input.rows.some((r) => r.directory.startsWith('ky-'))
     ? kentuckySeats(input)
     : null;
-  const georgia = input.rows.some(
-    (row) => row.directory === GA_SHERIFFS.key || row.directory === GA_CLERKS.key,
-  )
-    ? georgiaSeats(input)
+  const singleCounty = input.rows.some((row) => singleCountySource(row.directory))
+    ? singleCountySeats(input)
     : null;
   const arkansas = input.rows.some((row) => row.directory.startsWith('ar-'))
     ? arkansasSeats(input)
@@ -1424,8 +1438,7 @@ export function placeDirectoryRows(input: {
         isMta(row.directory) ||
         isTxTax(row.directory) ||
         row.directory === NJ_DCA ||
-        row.directory === GA_SHERIFFS.key ||
-        row.directory === GA_CLERKS.key ||
+        singleCountySource(row.directory) ||
         row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('nd-') ||
         row.directory.startsWith('ky-')) &&
@@ -1463,7 +1476,7 @@ export function placeDirectoryRows(input: {
     const countySeat =
       divisions?.get(row) ??
       kentucky?.get(row) ??
-      georgia?.get(row) ??
+      singleCounty?.get(row) ??
       arkansas?.get(row) ??
       oklahoma?.get(row) ??
       iowa?.get(row) ??
@@ -1485,8 +1498,7 @@ export function placeDirectoryRows(input: {
         row.directory === TX_DISTRICT ||
         row.directory === TX_COURTS ||
         row.directory.startsWith('mi-mta-') ||
-        row.directory === GA_SHERIFFS.key ||
-        row.directory === GA_CLERKS.key ||
+        singleCountySource(row.directory) ||
         row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('nd-') ||
         isTxTax(row.directory) ||
@@ -1640,7 +1652,7 @@ export function placeDirectoryRows(input: {
     const exact =
       titleFor !== undefined ||
       kentucky?.has(row) === true ||
-      georgia?.has(row) === true ||
+      singleCounty?.has(row) === true ||
       arkansas?.has(row) === true ||
       njMayors?.has(row) === true ||
       directSites?.has(row) === true ||
@@ -1790,8 +1802,8 @@ export function placeDirectoryRows(input: {
     // The Louisiana register states a separate affiliation on the holder's row.
     const parishParty = louisiana?.get(row)?.party;
     if (status === 'ok' && parishParty) rosterParty = parishParty;
-    const clerkParty = georgia?.get(row)?.party;
-    if (status === 'ok' && clerkParty) rosterParty = clerkParty;
+    const countyParty = singleCounty?.get(row)?.party;
+    if (status === 'ok' && countyParty) rosterParty = countyParty;
     if (row.directory === MD_MANUAL.key || row.directory === PA_DCED_OFFICIALS.key) {
       const office = input.records?.get(placement.slug);
       const key = holderNameKey(row.first, row.last, row.name);
@@ -1851,9 +1863,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
   const party =
     row.directory === NYC_COUNCIL.key || row.directory === PHILADELPHIA_COMMITTEE.key
       ? row.party
-      : row.directory === GA_CLERKS.key
-        ? gaClerkParty(row.party)
-        : officialPartyLabel(row);
+      : (singleCountyParty(row) ?? officialPartyLabel(row));
   const parsed = DirectoryHolderSchema.safeParse({
     ...(party !== null ? { roster_party: party } : {}),
     directory: row.directory,
@@ -2581,6 +2591,10 @@ async function runRosters(
     if (refBySlug.has(ref.slug)) duplicateKeys.add(ref.slug);
     else refBySlug.set(ref.slug, ref);
   }
+  const schoolUnits = new Map<string, BJurisdiction | undefined>();
+  for (const u of units)
+    if (u.kind === 'school_district')
+      schoolUnits.set(u.source_key, schoolUnits.has(u.source_key) ? undefined : u);
   const bodyOffices: BodyOffice[] = [...refBySlug.values()].map((ref) => {
     const row = titles.get(ref.slug);
     const title = row?.title ?? null;
@@ -2589,6 +2603,10 @@ async function runRosters(
       : undefined;
     return {
       ...(districtBoard ? { districtBoard } : {}),
+      ...(!duplicateKeys.has(ref.slug) &&
+      schoolBoardOffice(state, ref, row, schoolUnits.get(ref.jurisdiction_key))
+        ? { schoolBoard: true as const }
+        : {}),
       slug: ref.slug,
       jurisdictionKey: ref.jurisdiction_key,
       officeTypeId: ref.office_type_id,
@@ -2775,6 +2793,16 @@ async function runRosters(
         (state === 'ND' &&
           ndPeriod(ctx.today) &&
           ndTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'VA' &&
+          vaSheriffPeriod(ctx.today) &&
+          stored?.payload.outcomes[VA_SHERIFFS.key] === undefined) ||
+        (state === 'VA' &&
+          vaCircuitPeriod(ctx.today) &&
+          stored?.payload.outcomes[VA_CIRCUIT.key] === undefined) ||
+        (state === 'CA' &&
+          caCountySources.some(
+            (s) => caCountyPeriod(s, ctx.today) && stored?.payload.outcomes[s.key] === undefined,
+          )) ||
         (state === 'GA' &&
           gaCurrent(ctx.today) &&
           (stored?.payload.outcomes[GA_SHERIFFS.key] === undefined ||
@@ -3082,6 +3110,7 @@ async function runRosters(
   }
 
   // The governing bodies' own pages (stored by the daily crawl; no request here).
+  const schoolMembers: BodyMemberRow[] = [];
   const bodies = await deps.bodies(ctx, state);
   if (bodies.bodies.length > 0) {
     const read = bodyFacts({
@@ -3093,7 +3122,14 @@ async function runRosters(
     add('body_', read.counts);
     appendAll(facts, read.facts);
     for (const fact of read.facts) observeLink(linkAttempts, fact, 'body-page');
-    appendAll(holdings, bodyMemberHoldings(read.members));
+    appendAll(
+      schoolMembers,
+      read.members.filter((m) => m.family === 'school_board'),
+    );
+    appendAll(
+      holdings,
+      bodyMemberHoldings(read.members.filter((m) => m.family !== 'school_board')),
+    );
     for (const member of read.listed) {
       listed.push({
         source: 'body_page',
@@ -3147,6 +3183,18 @@ async function runRosters(
       counts['il_comptroller_unconfirmed'] = payload.leads.filter((l) => !l.evidence).length;
       record('il-comptroller-local-officers', register.read, IL_UNITS);
     }
+  }
+
+  if (schoolMembers.length) {
+    const supplemental = unoccupiedSchoolBoards(
+      schoolMembers,
+      seats,
+      officeholders,
+      input.vacancies,
+      holdings,
+    );
+    counts['body_school_board_supplemental'] = supplemental.length;
+    appendAll(holdings, bodyMemberHoldings(supplemental));
   }
 
   // Results-derived holders, as second sources only.
@@ -3298,7 +3346,10 @@ type DirectoryReader = readonly [
 
 /** The directory readers of each state. */
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
-  CA: [[CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)]],
+  CA: [
+    [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
+    ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
+  ],
   DC: [[DC_ANC.key, readAncDirectory]],
   GA: [
     [GA_SHERIFFS.key, readGaSheriffs],
@@ -3369,7 +3420,11 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_DISTRICT, readTexasDistrictJudges],
     [TX_STATUTORY, readTexasStatutoryJudges],
   ],
-  VA: [[VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)]],
+  VA: [
+    [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)],
+    [VA_CIRCUIT.key, readVaCircuit],
+    [VA_SHERIFFS.key, readVaSheriffs],
+  ],
   WA: [
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
     [WA_MRSC_PROFILES.key, () => Promise.resolve(readWashingtonMrsc())],

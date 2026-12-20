@@ -6,6 +6,7 @@ import { extractHtmlText } from '../../text-html.ts';
 import { groundFinding, textKeys } from '../../../extract/grounding.ts';
 import type { CanonicalValue } from '../../../extract/canonical.ts';
 import type { GoverningBodyRole } from '../../../crawl/registry-schema.ts';
+import { schoolList } from './school.ts';
 import { readMembers } from './members.ts';
 import type { BodyMember, MemberFamily } from './members.ts';
 import { readSentences } from './sentences.ts';
@@ -53,6 +54,7 @@ export function readBodyPage(page: {
   readonly html: string;
   readonly role: GoverningBodyRole;
   readonly today: string;
+  readonly schoolBoard?: { readonly seats: number; readonly districtNumber: boolean };
   readonly districtBoard?: { readonly district: string; readonly recent: boolean };
 }): BodyPageRead {
   const text = extractHtmlText(page.html);
@@ -69,6 +71,31 @@ export function readBodyPage(page: {
       ? { ...page.districtBoard, today: page.today }
       : undefined,
   );
+  // A generic table may already have the same members but fail placement:
+  // a number in the school district name looked like an individual seat.
+  // Preserve every successful generic reading and all named seat evidence.
+  const numberedTable = page.schoolBoard?.districtNumber && list.family === 'table';
+  const candidates =
+    page.schoolBoard &&
+    !list.tooMany &&
+    (!list.members.length || numberedTable) &&
+    (page.role === 'members' || page.role === 'home')
+      ? schoolList(text, keys, page.schoolBoard.seats, page.today, page.html)
+      : [];
+  const school =
+    !list.members.length ||
+    (list.members.length === candidates.length &&
+      list.members.every(
+        (m, i) =>
+          m.role === 'member' &&
+          m.seat === null &&
+          m.memberPage === null &&
+          m.termStart === null &&
+          m.name.full === candidates[i]?.name.full &&
+          m.termEnd === candidates[i].termEnd,
+      ))
+      ? candidates
+      : [];
   for (const [reason, n] of Object.entries(list.skipped)) bump(`member_${reason}`, n);
   if (list.tooMany) bump('member_list_too_long');
   const sentences = readSentences(text, {
@@ -96,8 +123,8 @@ export function readBodyPage(page: {
   return {
     url: page.url,
     role: page.role,
-    family: list.family,
-    members: list.members,
+    family: school.length ? 'school_board' : list.family,
+    members: school.length ? school : list.members,
     findings: kept.filter((f) => f.group === null || !failedGroups.has(f.group)),
     counts,
   };
