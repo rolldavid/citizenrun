@@ -242,6 +242,34 @@ describe('buildDeadlineModel', () => {
       'State law, Nov 9. High confidence.',
     );
   });
+
+  it('keeps the publisher recognizable beside a checked date from an earlier year', () => {
+    const lastYear = '2025-11-09T15:00:00Z';
+    const sourceUrl = 'https://www.examplecounty.example/elections';
+    const lines = (['high', 'medium', 'low'] as const).map(
+      (confidence) =>
+        buildDeadlineModel(
+          withTrack({ confidence, sourceUrl, checkedAt: lastYear }),
+          t,
+          FIXTURE_CTX,
+        )?.sources[0],
+    );
+    // The full wording leaves "exam…" at most; the shorter one keeps the date and the confidence.
+    expect(lines).toEqual([
+      'examplecounty…, Nov 9, 2025. High conf.',
+      'examplecoun…, Nov 9, 2025. Medium conf.',
+      'examplecounty.…, Nov 9, 2025. Low conf.',
+    ]);
+    for (const line of lines) expect(Array.from(line ?? '').length).toBeLessThanOrEqual(39);
+    // A short publisher is whole in the shorter wording; this year's date keeps the full one.
+    expect(
+      buildDeadlineModel(withTrack({ confidence: 'medium', checkedAt: lastYear }), t, FIXTURE_CTX)
+        ?.sources[0],
+    ).toBe('sos.example, Nov 9, 2025. Medium conf.');
+    expect(
+      buildDeadlineModel(withTrack({ confidence: 'medium' }), t, FIXTURE_CTX)?.sources[0],
+    ).toBe('sos.example, Nov 9. Medium confidence.');
+  });
 });
 
 describe('deadline alt text', () => {

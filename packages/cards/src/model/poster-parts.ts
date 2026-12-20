@@ -90,15 +90,24 @@ function payLabel(period: 'year' | 'month' | 'meeting' | 'none', t: TFunction): 
 /** The most characters of a source line. */
 const SOURCE_LINE_MAX = 39;
 
+/** What a shortened publisher ends with. */
+const CUT = '…';
+
 /**
  * A source line that names the publisher of `sourceUrl`, shortened so the rest of the line is never
- * cut; null when the link gives no publisher. `line` writes the line around a publisher.
+ * cut; null when the link gives no publisher. `line` writes the line around a publisher. Where
+ * `line` would have to cut the publisher's name, `compact` (the same facts in fewer words) is used
+ * instead, so the publisher stays recognizable.
  */
 export function publisherSourceLine(
   sourceUrl: string | null,
   line: (publisher: string) => string,
+  compact?: (publisher: string) => string,
 ): string | null {
   const room = SOURCE_LINE_MAX - Array.from(line('')).length;
   const publisher = publisherOf(sourceUrl, room);
-  return publisher === null ? null : line(publisher);
+  if (publisher === null) return null;
+  if (compact === undefined || !publisher.endsWith(CUT)) return line(publisher);
+  const shorter = publisherOf(sourceUrl, SOURCE_LINE_MAX - Array.from(compact('')).length);
+  return shorter === null ? line(publisher) : compact(shorter);
 }

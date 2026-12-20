@@ -122,10 +122,23 @@ function confidenceLine(track: FilingTrack, t: TFunction, ctx: CardContext): str
         return assertNever(track.confidence);
     }
   };
+  // The shorter wording when the full one leaves too little room for the publisher's name.
+  const compact = (publisher: string): string => {
+    switch (track.confidence) {
+      case 'high':
+        return t('cards:source.deadlineHighShort', { publisher, date });
+      case 'medium':
+        return t('cards:source.deadlineMediumShort', { publisher, date });
+      case 'low':
+        return t('cards:source.deadlineLowShort', { publisher, date });
+      default:
+        return assertNever(track.confidence);
+    }
+  };
   // The date was computed from statute when there is no link; a link with no publisher names no one.
   return track.sourceUrl === null
     ? line(t('cards:source.law'))
-    : publisherSourceLine(track.sourceUrl, line);
+    : publisherSourceLine(track.sourceUrl, line, compact);
 }
 
 function sourcesOf(track: FilingTrack | null, t: TFunction, ctx: CardContext): SourceLines {
