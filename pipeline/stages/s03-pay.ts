@@ -23,6 +23,7 @@ import {
   payDir,
 } from '../pay/data-files.ts';
 import type { SocrataPayrollFile, StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
+import { ARIZONA_COLUMNS, ARIZONA_PAY } from '../pay/arizona-salary.ts';
 import { MI_SALARY_ISSUE } from '../pay/appropriations.ts';
 import { savedSalaryText } from '../pay/saved-salary.ts';
 import { groupRegister, payGroupKey } from '../pay/group.ts';
@@ -441,6 +442,7 @@ export async function groundStatutes(
         if (source === null) return null;
         keys = textKeys(source);
       }
+      if (url === ARIZONA_PAY && !isQuoteGrounded(ARIZONA_COLUMNS, keys)) return false;
       return isQuoteGrounded(quote, keys);
     };
     let regrounded = false;

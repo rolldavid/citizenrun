@@ -1,3 +1,4 @@
+import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
 import { countyCacheInForce, floridaFiscalPay } from './county-period.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
@@ -17,6 +18,9 @@ export const MI_SALARY_ISSUE =
 // two years on the Wednesday following the first Monday of January.
 type PayPeriod = { from: string; through: string | null; series?: string };
 const SCHEDULES = new Map<string, PayPeriod>([
+  // JLBC reports the January rates, not fiscal-year averages. The series
+  // flag also requires current quote proof for the two legislative chambers.
+  [ARIZONA_PAY, { from: '2026-01-01', through: '2027-12-31', series: 'az-jlbc' }],
   // Georgia HB 974 § 53. The January district attorney adjustment uses
   // the same page as the judicial rates. Require the office below.
   [GA_FY27, { from: '2026-07-01', through: '2027-06-30' }],
@@ -216,6 +220,9 @@ export function cachedPayInForce(
       today <= '2029-12-31' &&
       meta.rule_citation?.startsWith('Ohio county base ' + today.slice(0, 4) + ',') === true
     );
+  }
+  if (meta?.source_url === ARIZONA_PAY) {
+    return annual !== null && annual === arizonaSalary(meta.quote, today, officeType);
   }
   if (meta?.source_url === OHIO_JUDICIAL_CHART) {
     return annual !== null && annual === ohioJudicialSalary(meta.quote, today);
