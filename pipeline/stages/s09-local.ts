@@ -147,6 +147,12 @@ import {
   taxDay,
   type TaxTarget,
 } from '../sources/state-local-rosters/tx-tax.ts';
+import { ndSeats } from './local/north-dakota.ts';
+import {
+  ndTownships,
+  readNdTownships,
+  ndPeriod,
+} from '../sources/state-local-rosters/nd-townships.ts';
 import { texasCourtSeats } from './local/texas-courts.ts';
 import {
   TX_COURTS,
@@ -1319,6 +1325,9 @@ export function placeDirectoryRows(input: {
     ? texasDistrictSeats(input)
     : null;
   const texasTax = input.rows.some((row) => isTxTax(row.directory)) ? txTaxSeats(input) : null;
+  const northDakota = input.rows.some((row) => row.directory.startsWith('nd-'))
+    ? ndSeats(input)
+    : null;
   const texasCourts = input.rows.some((row) => row.directory === TX_COURTS)
     ? texasCourtSeats(input)
     : null;
@@ -1373,6 +1382,7 @@ export function placeDirectoryRows(input: {
       ((isSiteKey(row.directory) ||
         isTxTax(row.directory) ||
         row.directory === NJ_DCA ||
+        row.directory.startsWith('nd-') ||
         row.directory.startsWith('ky-')) &&
         (checkedAt.slice(0, 10) !== row.read_on ||
           status === 'refused' ||
@@ -1419,11 +1429,13 @@ export function placeDirectoryRows(input: {
       ms?.get(row) ??
       texasDistricts?.get(row) ??
       texasTax?.get(row) ??
+      northDakota?.get(row) ??
       texasCourts?.get(row);
     if (
       (row.directory === TX_STATUTORY ||
         row.directory === TX_DISTRICT ||
         row.directory === TX_COURTS ||
+        row.directory.startsWith('nd-') ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
         row.directory === PHILADELPHIA_COMMITTEE.key ||
@@ -1585,6 +1597,7 @@ export function placeDirectoryRows(input: {
       ms?.has(row) === true ||
       texasDistricts?.has(row) === true ||
       texasTax?.has(row) === true ||
+      northDakota?.has(row) === true ||
       texasCourts?.has(row) === true;
     // The Maryland Manual, among others, lists school boards on the county's
     // own page. A district number there must never become a county commission
@@ -2690,6 +2703,9 @@ async function runRosters(
         (state === 'MN' &&
           townshipYear(ctx.today) &&
           mnTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'ND' &&
+          ndPeriod(ctx.today) &&
+          ndTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'AR' &&
           arPeriod(ctx.today) &&
           arCounties.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -3196,6 +3212,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   MO: [[MO_MANUAL.key, readMissouriManual]],
   MS: [[MS_DIRECTORY.key, readMississippi]],
+  ND: ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
   NC: [[NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)]],
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],

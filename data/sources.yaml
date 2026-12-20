@@ -28445,6 +28445,40 @@
   schedule: { none: 'Historical review only. No scheduled stage reads these results.' }
   publication: { name: 'Biennial Michigan Manual', every_days: 730 }
 
+- id: nd-38049-townships
+  kind: crawl_host
+  name: 'McHenry County 2026–2027 township officers'
+  publisher: 'McHenry County, North Dakota'
+  url: https://www.mchenrycountynd.gov/boards/township-boards/
+  terms_url: https://www.mchenrycountynd.gov/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public township office facts from the county register. No restriction on reading public office facts found in the privacy policy.'
+  licence_spdx: null
+  attribution: 'McHenry County, North Dakota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: ND
+  notes: 'Read in memory. Retain the named chairman and separate clerk and treasurer roles. Exclude contacts, merged titles, unlabeled names and assessors. Stop before the March 2027 township meeting.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-38093-townships
+  kind: crawl_host
+  name: 'Stutsman County 2026–2027 township officers'
+  publisher: 'Stutsman County, North Dakota'
+  url: https://www.stutsmancounty.gov/files/township-officers.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public township office facts from the county register. No terms link found on review December 20, 2026.'
+  licence_spdx: null
+  attribution: 'Stutsman County, North Dakota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: ND
+  notes: 'Read in memory. Retain current township names, officer names, roles and stated years. Exclude contacts, merged titles, oversized boards and assessors. Stop before the March 2027 township meeting.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: mn-27097-townships
   kind: crawl_host
   name: 'Morrison County 2026 township officers'
