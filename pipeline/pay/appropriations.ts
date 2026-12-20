@@ -35,6 +35,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.idaho.gov/resources/citizenlegislature/',
     { from: '2026-12-01', through: '2027-11-30' },
   ],
+  // Kentucky Acts 2026, ch. 183, Part I, and the Court of Justice FY2027 column.
+  [
+    'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
   // Michigan House Fiscal Agency, November 2026 Fiscal Snapshot.
   [MI_SALARY_ISSUE, { from: '2026-10-01', through: '2027-09-30' }],
   // The Michigan Manual states a rate for the 2025–2026 session only.
