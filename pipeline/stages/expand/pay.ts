@@ -11,6 +11,7 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { MO_BOARD_SERVICE, ordinaryBoardTitle } from '../../pay/mo-school.ts';
 import { registerPayInForce } from '../../pay/county-period.ts';
 import { payInForce } from '../../pay/appropriations.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
@@ -641,6 +642,21 @@ export function officePay(input: OfficePayInput): OfficePay {
           !payInForce(row.pay.source_url, now.toISOString().slice(0, 10)))
       )
         continue;
+      // Membership alone cannot displace a specific district or office rate.
+      if (
+        row.pay.source_url === MO_BOARD_SERVICE &&
+        (row.state !== 'MO' ||
+          row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'none' ||
+          row.pay.amount_cents !== 0 ||
+          row.pay.period !== 'year' ||
+          now.toISOString().slice(0, 10) < '1977-08-28' ||
+          !ordinaryBoardTitle(office.title) ||
+          payItems.some((item) => item.stated.amount_cents > 0) ||
+          register.some((item) => (item.pay?.amount_cents ?? 0) > 0) ||
+          statute.some((item) => (item.pay?.amount_cents ?? 0) > 0))
+      )
+        continue;
       let proof = row.pay;
       let cents = row.pay.amount_cents;
       if (row.pay.source_url === OHIO_JUDICIAL_CHART) {
@@ -716,7 +732,7 @@ export function officePay(input: OfficePayInput): OfficePay {
         (item) =>
           item.source === 'statute_file' &&
           item.evidence.kind === 'statute' &&
-          item.stated.kind === 'salary' &&
+          (item.stated.kind === 'salary' || item.evidence.source_url === MO_BOARD_SERVICE) &&
           item.evidence.source_url === resolved.meta.source_url &&
           item.evidence.quote === resolved.meta.quote,
       );

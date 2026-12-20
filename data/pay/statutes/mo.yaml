@@ -1,4 +1,4 @@
-# Missouri Register, FY27, Appendix D. Only positions identified by the schedule.
+# Judicial entries from the Missouri Register, FY27, Appendix D. Only positions identified by the schedule.
 schema_version: 1
 state: MO
 entries:
@@ -149,3 +149,27 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  # General school law acknowledges the unpaid membership rule in the
+  # insurance provision. RSMo 162.511 extends ordinary restrictions to urban
+  # districts. Leave St. Louis's own 162.581 proof and special boards alone.
+  - key: ordinary-school-board-membership
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: school_district
+      template_key_pattern: '^board-of-education(?:-kansas-city-(?:at-large|subdistrict)|-independence|-st-charles-county)?$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=162.013
+      quote: 'Notwithstanding other sections of the school laws which provide that members of school boards shall serve without compensation, the school board of any school district in the state'
+      citation: 'RSMo 162.013, ordinary board membership only. Excludes separately compensated secretary or treasurer duties (162.301, 162.391, 162.521 and 162.551).'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Section 162.013, effective August 28, 1977, permits indemnity insurance. No benefit or reimbursement is inferred. See also the Missouri School Boards’ Association, https://www.mosba.org/page/school-board-recognition-month/.'
