@@ -49,7 +49,7 @@ import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/
 import { assignSlugs, loadSlugRegistry, officeIdentity } from '../lib/slug.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import type { SlugRegistry } from '../lib/slug.ts';
-import { payForRules, payInForce } from '../pay/appropriations.ts';
+import { hasSalarySeries, payForRules, payInForce } from '../pay/appropriations.ts';
 import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
 import {
@@ -319,7 +319,10 @@ function payColumns(
   // A new term needs independent proof. An unpaid chamber also requires an
   // explicit, verified statement: missing salary evidence cannot establish zero.
   const meta = citedMeta(out, path, pay);
-  if ((next !== undefined || pay.kind === 'none') && out.grounded[path]?.grounded !== true) {
+  if (
+    (next !== undefined || hasSalarySeries(pay.source_url) || pay.kind === 'none') &&
+    out.grounded[path]?.grounded !== true
+  ) {
     return { columns: NO_PAY, fieldMeta: {} };
   }
   const annual =

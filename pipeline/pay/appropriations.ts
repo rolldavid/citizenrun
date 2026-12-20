@@ -15,6 +15,16 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.maine.gov/statutes/2/title2sec1.html',
     { from: '2027-01-06', through: null, series: 'me-governor' },
   ],
+  // Colorado Legislative Council Staff, table 1. Both Senate cohorts
+  // share the 2027 rate only. Inflation adjustments start in January 2028.
+  [
+    'https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county',
+    { from: '2026-01-01', through: '2026-12-31', series: 'co-elected' },
+  ],
+  [
+    'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf',
+    { from: '2027-01-01', through: '2027-12-31', series: 'co-elected' },
+  ],
   // Idaho Const. art. III, sec. 23. Recheck before the second year of
   // the two-year compensation period, which can carry a different rate.
   [
@@ -85,6 +95,12 @@ export function followsPaySchedule(current: string, next: string): boolean {
     a.through !== null &&
     a.through < b.from
   );
+}
+
+// A transition can be the first single rate applicable across a chamber.
+// It needs proof even when there was no uniform amount to put in pay before it.
+export function hasSalarySeries(source: string): boolean {
+  return SCHEDULES.get(source)?.series !== undefined;
 }
 
 /** A daily recheck of a salary schedule cannot extend the period it covers. */
