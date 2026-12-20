@@ -9,7 +9,7 @@
 // by PIPE-confidence, and adds the facts the directories, body pages, charters and pension reports
 // state. A roster source is read again when it is due; its stored read is re-matched every day.
 import { wikidataReceipts } from './local/wikidata-retention.ts';
-import { retryDirectoryBatch } from './local/directory-access.ts';
+import { directorySchedule } from './local/directory-access.ts';
 import {
   BJurisdictionSchema,
   BOfficeSchema,
@@ -908,7 +908,11 @@ export type ElectionInputs = {
 export type LocalRosterDeps = {
   readonly illinois?: typeof checkIllinois;
   readonly judges: (ctx: RunContext, state: string) => Promise<StoredJudges>;
-  readonly directories: (ctx: RunContext, state: string) => Promise<readonly DirectoryRead[]>;
+  readonly directories: (
+    ctx: RunContext,
+    state: string,
+    skip?: ReadonlySet<string>,
+  ) => Promise<readonly DirectoryRead[]>;
   readonly specialDistricts: (ctx: RunContext, state: string) => Promise<StateDistricts | null>;
   readonly bodies: (ctx: RunContext, state: string) => Promise<StateBodies>;
   readonly charters: (
@@ -1153,6 +1157,7 @@ export function placeDirectoryRows(input: {
   readonly refs?: readonly OfficeRefRow[];
   readonly outcomes?: Readonly<Record<string, string>>;
   readonly retainedChecks?: Readonly<Record<string, string>>;
+  readonly attemptedAt?: Readonly<Record<string, string>>;
   readonly records?: ReadonlyMap<
     string,
     Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key' | 'partisan'>>
@@ -1184,6 +1189,7 @@ export function placeDirectoryRows(input: {
     const key = `${office}|${field}|${JSON.stringify(value)}`;
     if (factSeen.has(key)) return;
     factSeen.add(key);
+    const checked = input.attemptedAt?.[row.directory] ?? input.checkedAt;
     const fact = FactSchema.parse({
       table: 'offices',
       key: office,
@@ -1195,7 +1201,7 @@ export function placeDirectoryRows(input: {
         source_url: row.source_url,
         quote: row.quote,
         rule_citation: null,
-        checked_at: input.checkedAt,
+        checked_at: checked,
       },
       origin: 's09-local',
     });
@@ -1204,8 +1210,8 @@ export function placeDirectoryRows(input: {
     const status = input.outcomes?.[row.directory];
     if (
       (status === 'ok' || status === 'ok_partly_refused') &&
-      row.read_on === input.checkedAt.slice(0, 10) &&
-      (!row.saved_at || row.saved_at === input.checkedAt)
+      row.read_on === checked.slice(0, 10) &&
+      (!row.saved_at || row.saved_at === checked)
     )
       observeLink(attempts, fact, 'state-directory');
     bump(`fact_${field}`);
@@ -1223,17 +1229,19 @@ export function placeDirectoryRows(input: {
     const status = input.outcomes?.[row.directory];
     const carried = status !== undefined && interrupted.has(status);
     const original = input.retainedChecks?.[row.directory];
-    const checkedAt = carried ? (row.saved_at ?? original) : input.checkedAt;
+    const attemptedAt = input.attemptedAt?.[row.directory] ?? input.checkedAt;
+    const checkedAt = carried ? (row.saved_at ?? original) : attemptedAt;
     // Legacy failed batches have no trustworthy original check time. Withhold those as well as
     // old rows, even on subsequent days that only re-match a cache without fetching.
     if (
       checkedAt === undefined ||
+      Date.parse(attemptedAt) > Date.parse(input.checkedAt) ||
       (carried &&
         (!original ||
           checkedAt.slice(0, 10) !== row.read_on ||
           !(
             Date.parse(checkedAt) <= Date.parse(original) &&
-            Date.parse(original) <= Date.parse(input.checkedAt)
+            Date.parse(original) <= Date.parse(attemptedAt)
           ) ||
           row.read_on > input.today ||
           (row.as_of !== undefined && row.as_of > row.read_on) ||
@@ -1303,7 +1311,7 @@ export function placeDirectoryRows(input: {
         row.read_on > input.today ||
         (row.saved_at !== undefined &&
           (row.saved_at.slice(0, 10) !== row.read_on ||
-            Date.parse(row.saved_at) > Date.parse(input.checkedAt))) ||
+            Date.parse(row.saved_at) > Date.parse(attemptedAt))) ||
         !row.source_url.startsWith(MO_MANUAL.url + '#page='))
     ) {
       bump('manual_out_of_scope');
@@ -2424,44 +2432,52 @@ async function runRosters(
     }
   }
 
-  // The state directories and the registers' rosters.
+  // The state directories and the registers' rosters. A new reviewed owner
+  // save can reopen the Missouri reader without refreshing other sources.
+  let manualAvailable = false;
   const directories = await refreshed(
     ctx,
     state,
     'directories',
     StoredDirectoriesSchema,
-    async (stored) =>
-      weekly(stored) ||
-      (stored !== null &&
-        rosterDue(stored.read_on, ctx.today, 1) &&
-        retryDirectoryBatch(stored.payload.outcomes)) ||
-      (state === 'DC' &&
-        inAncPeriod(ctx.today) &&
-        stored?.payload.outcomes[DC_ANC.key] === undefined) ||
-      (state === 'MO' && (await missouriManualDue(ctx, stored?.payload.outcomes[MO_MANUAL.key]))) ||
-      (state === 'WI' &&
-        inWisconsinCircuitPeriod(ctx.today) &&
-        stored?.payload.outcomes[WI_CIRCUIT_CLERKS.key] === undefined) ||
-      (state === 'MN' &&
-        townshipYear(ctx.today) &&
-        mnTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
-      (state === 'IA' &&
-        iowaDirectories.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
-      (state === 'IL' &&
-        (stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined ||
-          stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined)) ||
-      (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
-      (state === 'OH' &&
-        ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
-      (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
-      (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
-      (state === 'SD' &&
-        inSouthDakotaManualPeriod(ctx.today) &&
-        stored?.payload.outcomes[SD_MANUAL.key] === undefined) ||
-      (state === 'TN' &&
-        [TN_COMPTROLLER, TN_SHERIFFS].some((s) => stored?.payload.outcomes[s.key] === undefined)),
     async (stored) => {
-      const reads = await deps.directories(ctx, state);
+      manualAvailable =
+        state === 'MO' && (await missouriManualDue(ctx, stored?.payload.outcomes[MO_MANUAL.key]));
+      return (
+        directorySchedule(stored, ctx.now, days).due ||
+        manualAvailable ||
+        (state === 'DC' &&
+          inAncPeriod(ctx.today) &&
+          stored?.payload.outcomes[DC_ANC.key] === undefined) ||
+        (state === 'WI' &&
+          inWisconsinCircuitPeriod(ctx.today) &&
+          stored?.payload.outcomes[WI_CIRCUIT_CLERKS.key] === undefined) ||
+        (state === 'MN' &&
+          townshipYear(ctx.today) &&
+          mnTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'IA' &&
+          iowaDirectories.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'IL' &&
+          (stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined ||
+            stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined)) ||
+        (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
+        (state === 'OH' &&
+          ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
+        (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
+        (state === 'SD' &&
+          inSouthDakotaManualPeriod(ctx.today) &&
+          stored?.payload.outcomes[SD_MANUAL.key] === undefined) ||
+        (state === 'TN' &&
+          [TN_COMPTROLLER, TN_SHERIFFS].some((s) => stored?.payload.outcomes[s.key] === undefined))
+      );
+    },
+    async (stored) => {
+      const { skip, retry } = directorySchedule(stored, ctx.now, days);
+      if (manualAvailable) skip.delete(MO_MANUAL.key);
+      const reads = await deps.directories(ctx, state, skip);
+      const attemptedAt: Record<string, string> = {};
+      const retriedOn: Record<string, string> = {};
       const rows: DirectoryHolder[] = [];
       const outcomes: Record<string, string> = {};
       const retainedChecks: Record<string, string> = {};
@@ -2471,16 +2487,31 @@ async function runRosters(
         list.push(row);
         prior.set(row.directory, list);
       }
+      if (stored) {
+        for (const key of skip) {
+          const status = stored.payload.outcomes[key];
+          if (status === undefined) continue;
+          outcomes[key] = status;
+          attemptedAt[key] = stored.payload.attempted_at?.[key] ?? stored.read_at;
+          const previous = stored.payload.retained_checks?.[key];
+          if (previous) retainedChecks[key] = previous;
+          if (stored.payload.retried_on?.[key] === ctx.today) retriedOn[key] = ctx.today;
+          appendAll(rows, prior.get(key) ?? []);
+        }
+      }
       let dropped = 0;
       for (const read of reads) {
         const key = read.directory;
+        if (skip.has(key)) continue;
+        if (retry.has(key)) retriedOn[key] = ctx.today;
+        attemptedAt[key] = ctx.now.toISOString();
         outcomes[key] = outcomeOf(read);
         const previous = prior.get(key) ?? [];
         if (read.kind !== 'ok') {
           const status = stored?.payload.outcomes[key];
           const at =
             status === 'ok' || status === 'ok_partly_refused'
-              ? stored?.read_at
+              ? (stored?.payload.attempted_at?.[key] ?? stored?.read_at)
               : stored?.payload.retained_checks?.[key];
           const keep = interrupted.has(read.kind) && at !== undefined && previous.length > 0;
           if (keep) {
@@ -2532,9 +2563,13 @@ async function runRosters(
           });
       }
       counts['directory_rows_unkept'] = dropped;
+      counts['directory_retries'] = retry.size;
+      counts['directory_reused'] = skip.size;
       return {
         rows,
         outcomes,
+        ...(skip.size ? { attempted_at: attemptedAt } : {}),
+        ...(Object.keys(retriedOn).length ? { retried_on: retriedOn } : {}),
         ...(Object.keys(retainedChecks).length ? { retained_checks: retainedChecks } : {}),
       };
     },
@@ -2557,6 +2592,7 @@ async function runRosters(
       rows: directories.read.payload.rows,
       outcomes: directories.read.payload.outcomes,
       retainedChecks: directories.read.payload.retained_checks ?? {},
+      attemptedAt: directories.read.payload.attempted_at ?? {},
       units: directoryUnits,
       offices: bodyOffices,
       checkedAt: directories.read.read_at,
@@ -2609,7 +2645,8 @@ async function runRosters(
     for (const [key, outcome] of Object.entries(directories.read.payload.outcomes)) {
       const row = directories.read.payload.rows.find((item) => item.directory === key);
       if (outcome.startsWith('ok') && row !== undefined) {
-        const read = key === MO_MANUAL.key && row.saved_at ? row : directories.read;
+        const viewed = directories.read.payload.attempted_at?.[key] ?? directories.read.read_at;
+        const read = key === MO_MANUAL.key && row.saved_at ? row : { read_on: viewed.slice(0, 10) };
         record(key, read, row.source_url);
       }
     }
@@ -2964,10 +3001,11 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     Object.assign(counts, combined.counts);
     return StoredJudgesSchema.parse({ entries: combined.entries, counts, edition });
   },
-  async directories(ctx, state) {
+  async directories(ctx, state, skip = new Set<string>()) {
     const browser = browsers.get(ctx) ?? null;
     const reads: DirectoryRead[] = [];
     for (const [directory, read] of DIRECTORY_READERS[state] ?? []) {
+      if (skip.has(directory)) continue;
       try {
         reads.push(await read(ctx, browser));
       } catch (error) {
@@ -2980,7 +3018,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
         reads.push({ kind: 'failed', directory });
       }
     }
-    const registered = await readRegistryRosters(ctx, { states: [state] });
+    const registered = await readRegistryRosters(ctx, { states: [state], skip });
     appendAll(reads, registered.reads);
     return reads;
   },
