@@ -449,6 +449,24 @@ export function List<T>({
           },
         };
 
+  // What onVisibleChange was last told, and at which indices. FlashList compares viewable indices
+  // only, so a card replaced at a visible index (a refresh, a hide) is reported from the new data.
+  const visible = useRef<{ indices: readonly number[]; keys: readonly string[] }>({
+    indices: [],
+    keys: [],
+  });
+  useEffect(() => {
+    if (onVisibleChange === undefined) return;
+    const { indices, keys } = visible.current;
+    const next = indices.flatMap((index) => {
+      const item = items[index];
+      return item === undefined ? [] : [keyOf(item)];
+    });
+    if (next.length === keys.length && next.every((key, at) => key === keys[at])) return;
+    visible.current = { indices, keys: next };
+    onVisibleChange(next);
+  }, [items, keyOf, onVisibleChange]);
+
   const wasAtTop = useRef<boolean | null>(null);
   const lastRequest = useRef(scrollToTopRequest);
   useEffect(() => {
@@ -546,7 +564,14 @@ export function List<T>({
         onVisibleChange === undefined
           ? null
           : ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
-              onVisibleChange(viewableItems.map((token) => keyOf(token.item)));
+              const keys = viewableItems.map((token) => keyOf(token.item));
+              visible.current = {
+                indices: viewableItems.flatMap((token) =>
+                  token.index === null ? [] : [token.index],
+                ),
+                keys,
+              };
+              onVisibleChange(keys);
             }
       }
       {...(activation.pairs === null ? {} : { viewabilityConfigCallbackPairs: activation.pairs })}
