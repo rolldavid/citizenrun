@@ -150,6 +150,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
     { from: '2026-07-01', through: '2027-06-30' },
   ],
   [OHIO_JUDICIAL_CHART, { from: '2026-01-01', through: '2029-12-31' }],
+  // Texas LBB, Financing the Judiciary in Texas, figure 34, first tier.
+  [
+    'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf',
+    { from: '2025-09-01', through: '2027-08-31' },
+  ],
   // Texas 2026–27 General Appropriations Act, IV-36, Strategy A.1.1.
   [
     'https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf',

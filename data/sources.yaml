@@ -29282,6 +29282,22 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: tx-lbb-judiciary
+  kind: crawl_host
+  name: 'Financing the Judiciary in Texas'
+  publisher: 'Texas Legislative Budget Board'
+  url: https://www.lbb.texas.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records, short extracts of official state compensation schedules with a link to the source.'
+  licence_spdx: null
+  attribution: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, September 2026'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Figure 34 of the September 2026 primer (ID 9394) lists the 2026–27 prosecutor salary tiers. The official publication index links the PDF. No terms link found there on 2026-12-20. Robots allowed the report path.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: tx-txcourts
   kind: crawl_host
   name: 'Texas Judicial Branch court pages'
