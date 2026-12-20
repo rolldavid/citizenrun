@@ -781,6 +781,13 @@ export function officePay(input: OfficePayInput): OfficePay {
   // The maximum (D-942 O-C): statute only, never pay.
   const maxItems: Item<StatedMax>[] = statute.flatMap((row) => {
     if (row.pay_max === null) return [];
+    // Like a template-specific rate, a scoped ceiling requires a checked quote.
+    // An unverified ceiling must not suppress actual pay in the comparison below.
+    if (
+      row.applies_to.template_key_pattern !== undefined &&
+      row.grounded.pay_max?.grounded !== true
+    )
+      return [];
     const stated: StatedMax = {
       amount_cents: row.pay_max.amount_cents,
       period: row.pay_max.period,
