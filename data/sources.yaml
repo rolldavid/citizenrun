@@ -13828,6 +13828,24 @@
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
+- id: nc-sl2026-41-salaries
+  kind: crawl_host
+  name: 'North Carolina Session Law 2026-41, FY2027 judicial and clerk salary schedules'
+  publisher: 'North Carolina General Assembly'
+  url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf
+  terms_url: https://www.ncleg.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public session law, sections 41.6 and 41.7, quoted with a link to the General Assembly.'
+  licence_spdx: null
+  attribution: 'North Carolina General Assembly'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NC
+  owner_item: nc-sl2026-41-salaries
+  notes: 'The automated run had a network error without an HTTP status on December 20, 2026. The local fetcher received HTTP 200 for the same PDF and verified the three salary quotes against its text layer. Only this exact indexed edition is eligible.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: mo-register-elected-salaries
   owner_item: mo-register-elected-salaries
   kind: crawl_host

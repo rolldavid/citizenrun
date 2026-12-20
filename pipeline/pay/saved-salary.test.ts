@@ -10,6 +10,7 @@ import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-f
 import type { FakeAnswer } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { groundCited } from '../templates/ground.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { NC_SALARY_ISSUE } from './appropriations.ts';
 import { loadStatutePayFile } from './data-files.ts';
 import * as salary from './saved-salary.ts';
 
@@ -160,5 +161,80 @@ describe('Missouri FY27 pay schedules', () => {
       expect(result.rows.some((r) => r.grounded.pay?.grounded)).toBe(false);
     }
     expect(read).not.toHaveBeenCalled();
+  });
+});
+
+describe('North Carolina session law, FY2027 court schedules', () => {
+  const item = 'nc-sl2026-41-salaries';
+  const sha256 = '4780ef2624788c234a79af78ae19900e8fb14ca0d9ca10d79dbdb1d2bba33034';
+  const ncSave = {
+    folder: 'nc',
+    name: 'sl2026-41.pdf',
+    item_id: item,
+    sha256,
+    save_id: saveIdOf(sha256),
+    bytes: 4_383_182,
+  };
+  it('pins the full edition and refuses newer checks, mismatched files and expired use', async () => {
+    expect(matchSave('nc', ncSave.name, await loadOwnerSaves())).toMatchObject({
+      id: item,
+      state: 'NC',
+      url: NC_SALARY_ISSUE,
+      seed: { kind: 'none' },
+      consumer: { workflow: 'pipeline-base.yml', job: 'pay' },
+    });
+    expect((await loadSources()).find((s) => s.id === item)).toMatchObject({
+      owner_item: item,
+      url: NC_SALARY_ISSUE,
+    });
+    const ctx = await indexed(ncSave);
+    const head = vi.spyOn(ctx.bucket, 'head');
+    expect(await salary.savedSalaryText(ctx, 'NC', NC_SALARY_ISSUE, now.toISOString())).toBeNull();
+    expect(await salary.savedSalaryText(ctx, 'MI', NC_SALARY_ISSUE, null)).toBeNull();
+    expect(
+      await salary.savedSalaryText({ ...ctx, today: '2027-07-01' }, 'NC', NC_SALARY_ISSUE, null),
+    ).toBeNull();
+    expect(head).not.toHaveBeenCalled();
+    const object = bucketKeys.ownerSave('nc', ncSave.save_id, 'pdf');
+    await ctx.bucket.putBytes(object, new Uint8Array(ncSave.bytes), 'application/pdf');
+    expect(await salary.savedSalaryText(ctx, 'NC', NC_SALARY_ISSUE, null)).toBeNull();
+    expect(head).toHaveBeenCalledWith(object);
+  });
+  it('uses the original check time and grounds each quote only after a missing network response', async () => {
+    const entries = ((await loadStatutePayFile('NC'))?.entries ?? []).filter(
+      (r) => r.pay?.source_url === NC_SALARY_ISSUE,
+    );
+    expect(entries).toHaveLength(3);
+    const read = vi.spyOn(salary, 'savedSalaryText').mockResolvedValue({
+      text: entries
+        .slice(0, 2)
+        .map((r) => r.pay?.quote)
+        .join(' '),
+      savedAt,
+    });
+    for (const answer of [
+      { body: 'Changed schedule.', contentType: 'text/plain' },
+      { kind: 'error', reason: 'http_status', status: 403 },
+      { kind: 'error', reason: 'network', status: 503 },
+      { kind: 'disallowed', reason: 'blocked_host' },
+      { kind: 'challenge', status: 403 },
+      { kind: 'error', reason: 'network', status: null },
+    ] as const) {
+      const bucket = createMemoryBucket();
+      const fetcher = fakeFetcher(bucket, { [NC_SALARY_ISSUE]: answer });
+      const ctx = fixtureContext({ bucket, fetcher, now });
+      const result = await groundStatutes(ctx, 'NC', entries, { rows: [], pages: [] });
+      if (
+        'kind' in answer &&
+        answer.kind === 'error' &&
+        answer.reason === 'network' &&
+        answer.status === null
+      ) {
+        expect(read).toHaveBeenCalledWith(ctx, 'NC', NC_SALARY_ISSUE, null);
+        expect(result.counts).toMatchObject({ statute_saved: 1, statute_quote_ungrounded: 1 });
+        expect(result.rows.filter((r) => r.grounded.pay?.grounded)).toHaveLength(2);
+        expect(result.rows.every((r) => r.grounded.pay?.checked_at === savedAt)).toBe(true);
+      } else expect(read).not.toHaveBeenCalled();
+    }
   });
 });

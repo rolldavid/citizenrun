@@ -6,7 +6,7 @@ import { bucketKeys } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { readOwnerSavesIndex } from '../owner-saves/index-file.ts';
 import { saveIdOf } from '../owner-saves/match.ts';
-import { MI_SALARY_ISSUE } from './appropriations.ts';
+import { MI_SALARY_ISSUE, NC_SALARY_ISSUE } from './appropriations.ts';
 
 export const MO_SALARY_ISSUE =
   'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf';
@@ -36,6 +36,19 @@ const ISSUES = new Map([
       through: '2027-09-30',
       size: 249_917,
       digest: '5f9c3b0965d0269784e83c2180384931a2c71f413c48f9ff47897d96480224fa',
+    },
+  ],
+  [
+    NC_SALARY_ISSUE,
+    {
+      state: 'NC',
+      item: 'nc-sl2026-41-salaries',
+      folder: 'nc',
+      file: 'sl2026-41.pdf',
+      from: '2026-12-20',
+      through: '2027-06-30',
+      size: 4_383_182,
+      digest: '4780ef2624788c234a79af78ae19900e8fb14ca0d9ca10d79dbdb1d2bba33034',
     },
   ],
 ]);

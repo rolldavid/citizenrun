@@ -13,6 +13,9 @@ const GA_FY27 = 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974
 export const MI_SALARY_ISSUE =
   'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf';
 
+export const NC_SALARY_ISSUE =
+  'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf';
+
 // Fla. ch. 2026-232 § 8(1) and S.C. Act 259 of 2026, Part IA §§ 91A and 91B
 // apply for one fiscal year. Conn. Gen. Stat. § 2-9c adjusts salaries every
 // two years on the Wednesday following the first Monday of January.
@@ -97,10 +100,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // NC S.L. 2026-41 §§ 41.6–41.7. Recheck at the next fiscal year.
   // The executive schedule in § 41.4 uses the HTML edition separately.
-  [
-    'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf',
-    { from: '2026-07-01', through: '2027-06-30' },
-  ],
+  [NC_SALARY_ISSUE, { from: '2026-07-01', through: '2027-06-30' }],
   // N.H. Const. pt. II, art. 15. The two-year term begins on Organization Day.
   // Require the salary clause, and recheck before the next general election.
   [
