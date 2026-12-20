@@ -190,8 +190,8 @@ import {
   readGaSheriffs,
   gaCurrent,
 } from '../sources/state-local-rosters/ga-sheriffs.ts';
-import { GA_CLERKS, readGaClerks, gaClerkParty } from '../sources/state-local-rosters/ga-clerks.ts';
-import { singleCountySeats, singleCountySource } from './local/single-county.ts';
+import { GA_CLERKS, readGaClerks } from '../sources/state-local-rosters/ga-clerks.ts';
+import { singleCountySeats, singleCountySource, singleCountyParty } from './local/single-county.ts';
 import {
   caCountySources,
   readCaCounty,
@@ -304,6 +304,11 @@ import {
   vaCircuitPeriod,
   readVaCircuit,
 } from '../sources/state-local-rosters/va-circuit.ts';
+import {
+  VA_SHERIFFS,
+  readVaSheriffs,
+  vaSheriffPeriod,
+} from '../sources/state-local-rosters/va-sheriffs.ts';
 import { VA_ELECT_SCHEDULES, readVirginiaSchedules } from '../sources/state-local-rosters/va.ts';
 import {
   CLARK_PCOS,
@@ -1797,8 +1802,8 @@ export function placeDirectoryRows(input: {
     // The Louisiana register states a separate affiliation on the holder's row.
     const parishParty = louisiana?.get(row)?.party;
     if (status === 'ok' && parishParty) rosterParty = parishParty;
-    const clerkParty = singleCounty?.get(row)?.party;
-    if (status === 'ok' && clerkParty) rosterParty = clerkParty;
+    const countyParty = singleCounty?.get(row)?.party;
+    if (status === 'ok' && countyParty) rosterParty = countyParty;
     if (row.directory === MD_MANUAL.key || row.directory === PA_DCED_OFFICIALS.key) {
       const office = input.records?.get(placement.slug);
       const key = holderNameKey(row.first, row.last, row.name);
@@ -1858,9 +1863,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
   const party =
     row.directory === NYC_COUNCIL.key || row.directory === PHILADELPHIA_COMMITTEE.key
       ? row.party
-      : row.directory === GA_CLERKS.key
-        ? gaClerkParty(row.party)
-        : officialPartyLabel(row);
+      : (singleCountyParty(row) ?? officialPartyLabel(row));
   const parsed = DirectoryHolderSchema.safeParse({
     ...(party !== null ? { roster_party: party } : {}),
     directory: row.directory,
@@ -2791,6 +2794,9 @@ async function runRosters(
           ndPeriod(ctx.today) &&
           ndTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'VA' &&
+          vaSheriffPeriod(ctx.today) &&
+          stored?.payload.outcomes[VA_SHERIFFS.key] === undefined) ||
+        (state === 'VA' &&
           vaCircuitPeriod(ctx.today) &&
           stored?.payload.outcomes[VA_CIRCUIT.key] === undefined) ||
         (state === 'CA' &&
@@ -3417,6 +3423,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   VA: [
     [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)],
     [VA_CIRCUIT.key, readVaCircuit],
+    [VA_SHERIFFS.key, readVaSheriffs],
   ],
   WA: [
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],

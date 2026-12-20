@@ -15,11 +15,17 @@ import {
   vaCircuitFact,
   vaCircuitPeriod,
 } from '../../sources/state-local-rosters/va-circuit.ts';
+import {
+  VA_SHERIFFS,
+  vaSheriffFact,
+  vaSheriffPeriod,
+} from '../../sources/state-local-rosters/va-sheriffs.ts';
+import type { DirectoryRow } from '../../sources/state-local-rosters/types.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
 // Single-seat county offices where the public directory states the current
-// holder but gives no personal service dates. Rebuild each observation from
+// holder but does not establish individual term dates. Rebuild each observation from
 // its source-specific quote before joining on county name, GEOID and office.
 const rules = [
   {
@@ -43,6 +49,13 @@ const rules = [
     period: vaCircuitPeriod,
     fact: vaCircuitFact,
   },
+  {
+    key: VA_SHERIFFS.key,
+    template: 'county-sheriff',
+    type: 'sheriff',
+    period: vaSheriffPeriod,
+    fact: vaSheriffFact,
+  },
   ...caCountySources.map((s) => ({
     ...s,
     period: (day: string) => caCountyPeriod(s, day),
@@ -51,6 +64,13 @@ const rules = [
 ];
 const known = new Map(rules.map((s) => [s.key, s]));
 export const singleCountySource = (key: string) => known.has(key);
+
+export function singleCountyParty(row: DirectoryRow): 'democratic' | 'republican' | null {
+  if (row.directory === GA_CLERKS.key) return gaClerkParty(row.party);
+  if (row.directory === VA_SHERIFFS.key)
+    return row.party === 'D' ? 'democratic' : row.party === 'R' ? 'republican' : null;
+  return null;
+}
 
 export function singleCountySeats(input: {
   readonly today: string;
@@ -99,6 +119,8 @@ export function singleCountySeats(input: {
       row.unit_kind !== fact.row.unit.kind ||
       (row.directory === VA_CIRCUIT.key &&
         (!row.as_of || Date.parse(input.today) - Date.parse(row.as_of) > 7 * 86400000)) ||
+      (row.directory === VA_SHERIFFS.key &&
+        (!row.as_of || Date.parse(input.today) - Date.parse(row.as_of) > 60 * 86400000)) ||
       row.unit_name !== fact.row.unit.name ||
       row.office_title !== fact.row.officeTitle ||
       row.source_url !== fact.row.sourceUrl ||
@@ -108,7 +130,7 @@ export function singleCountySeats(input: {
       row.body_page !== null ||
       row.term_years !== null ||
       row.council_term !== undefined ||
-      row.roster_party !== (gaClerkParty(fact.row.party) ?? undefined) ||
+      row.roster_party !== (singleCountyParty(fact.row) ?? undefined) ||
       row.as_of !== (fact.row.asOf ?? undefined) ||
       row.role !== null ||
       row.body_name !== null ||
@@ -130,14 +152,18 @@ export function singleCountySeats(input: {
       h.suffix !== row.suffix
     )
       continue;
-    // Only the Virginia circuit directory also identifies independent
+    // Only the Virginia directories also identify independent
     // cities by both county-equivalent code and place boundary.
     const place = 'place' in fact && typeof fact.place === 'string' ? fact.place : undefined;
     const kind = place ? 'city' : 'county';
-    if (row.unit_kind !== kind || (place && row.directory !== VA_CIRCUIT.key)) continue;
+    if (
+      row.unit_kind !== kind ||
+      (place && row.directory !== VA_CIRCUIT.key && row.directory !== VA_SHERIFFS.key)
+    )
+      continue;
     const unit = units.get(fact.row.unit.state + '|' + kind + '|' + fact.row.unit.name);
     if (!unit) continue;
-    const template = place ? 'city-clerk-of-circuit-court' : rule.template;
+    const template = place ? rule.template.replace(/^county-/u, 'city-') : rule.template;
     const ref = refs.get(unit + '|' + template);
     const boundary = place ? 'tiger:place:' + place : 'tiger:county:' + fact.fips;
     if (
@@ -157,8 +183,7 @@ export function singleCountySeats(input: {
       office.title === fact.row.unit.name + ' ' + row.office_title &&
       office.district_key === boundary
     ) {
-      const party =
-        office.partisan === true && row.directory === GA_CLERKS.key ? row.roster_party : null;
+      const party = office.partisan === true ? row.roster_party : null;
       result.set(row, { unit, slug: ref.slug, ...(party ? { party } : {}) });
     }
   }

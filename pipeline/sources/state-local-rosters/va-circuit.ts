@@ -21,7 +21,7 @@ export const VA_CIRCUIT = {
 // courts, skip combined or shared jurisdictions and ambiguous city names.
 // Official heading, jurisdiction, county-equivalent GEOID, independent
 // city's place GEOID. No address or courthouse-location matching.
-const courts: readonly (readonly [string, string, string, string?])[] = [
+export const vaCircuitUnits: readonly (readonly [string, string, string, string?])[] = [
   ['Accomack', 'Accomack County', '51001'],
   ['Albemarle', 'Albemarle County', '51003'],
   ['Amelia', 'Amelia County', '51007'],
@@ -129,7 +129,10 @@ const courts: readonly (readonly [string, string, string, string?])[] = [
   ['Winchester', 'Winchester city', '51840', '5186720'],
 ];
 const byName = new Map(
-  courts.map(([court, name, fips, place]) => [court + ' Circuit Court', { name, fips, place }]),
+  vaCircuitUnits.map(([court, name, fips, place]) => [
+    court + ' Circuit Court',
+    { name, fips, place },
+  ]),
 );
 export const vaCircuitPeriod = (day: string) => day >= '2026-12-20' && day < '2027-12-01';
 const title = 'Circuit Courts Directory';

@@ -28408,6 +28408,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: va-vsa-sheriffs
+  kind: crawl_host
+  name: 'Virginia Sheriffs’ Directory'
+  publisher: 'Virginia Sheriffs’ Association'
+  url: https://vasheriff.org/va-sheriffs-directory/
+  terms_url: https://vasheriff.org/about-vsa/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the statewide association. Its directory and privacy statement contain no restriction on reading these facts.'
+  licence_spdx: null
+  attribution: 'Virginia Sheriffs’ Association'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VA
+  notes: 'Require agreement between the current public directory and its dated PDF, counted as one source. Only exact localities, with the party marker printed beside a serving sheriff. Took office is retained as evidence only and does not establish the present term. No contacts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: va-circuit-directory
   kind: crawl_host
   name: 'Circuit Courts Directory'
