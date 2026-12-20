@@ -6,16 +6,9 @@
 // `term_years`) come from the newest published full bundle; nothing reads a database or makes a
 // request, and nothing reads a money row.
 import { createHash } from 'node:crypto';
-import { posix } from 'node:path';
 import { Readable } from 'node:stream';
-import {
-  BMemberAttendanceSchema,
-  BundleManifestSchema,
-  BundlePointerSchema,
-  IsoDateSchema,
-  SourceKeySchema,
-} from '@citizenrun/shared';
-import type { BMemberAttendance, BundleManifest } from '@citizenrun/shared';
+import { BMemberAttendanceSchema } from '@citizenrun/shared';
+import type { BMemberAttendance } from '@citizenrun/shared';
 import type { BMemberVote, BRecordBodyMember } from '@citizenrun/shared/kinds';
 import type { MemberVoteOption } from '@citizenrun/shared/record';
 import { z } from 'zod';
@@ -44,7 +37,8 @@ import {
   SEATS_FILE,
   UNLINKED_FILE,
 } from './committees.ts';
-import { FullBundleInvalidError, FullBundleMissingError } from './own-words-people.ts';
+import { readPeopleRows } from './own-words-people.ts';
+import type { OfficeFactsRow, OfficeholderFactsRow } from './own-words-people.ts';
 import type { PeopleFacts } from './own-words-people.ts';
 
 // ---- copyCommittees ----------------------------------------------------------------------------
@@ -156,22 +150,15 @@ export async function copiedServiceScope(
 /** A current officeholder's term, by `<person key>|<office key>`. */
 export type TermFacts = ReadonlyMap<string, AttendanceTerm>;
 
-const OfficeholderTermRowSchema = z.looseObject({
-  person_key: SourceKeySchema,
-  office_key: z.string().min(1),
-  since: IsoDateSchema.nullable().optional(),
-  until: IsoDateSchema.nullable().optional(),
-  term_end: IsoDateSchema.nullable().optional(),
-});
-const OfficeTermRowSchema = z.looseObject({
-  source_key: z.string().min(1),
-  term_years: z.number().positive().nullable().optional(),
-});
+type HolderTerm = Pick<OfficeholderFactsRow, 'person_key' | 'office_key' | 'since' | 'term_end'> & {
+  readonly until?: string | null;
+};
+type OfficeTerm = Pick<OfficeFactsRow, 'source_key' | 'term_years'>;
 
 /** The terms of the current holders (no `until`) of the given rows (pure). */
 export function termFacts(
-  officeholders: readonly z.infer<typeof OfficeholderTermRowSchema>[],
-  offices: readonly z.infer<typeof OfficeTermRowSchema>[],
+  officeholders: readonly HolderTerm[],
+  offices: readonly OfficeTerm[],
 ): TermFacts {
   const years = new Map<string, number | null>();
   for (const office of offices) {
@@ -191,47 +178,10 @@ export function termFacts(
   return out;
 }
 
-function bundleKey(version: string, path: string): string {
-  const key = posix.normalize(posix.join(`bundles/${version}`, path));
-  if (!key.startsWith('bundles/') || key.split('/').includes('..')) {
-    throw new FullBundleInvalidError('a manifest path leaves bundles/');
-  }
-  return key;
-}
-
-async function manifestRows<T>(
-  ctx: RunContext,
-  manifest: BundleManifest,
-  name: 'officeholders' | 'offices',
-  schema: z.ZodType<T>,
-): Promise<T[]> {
-  const rows: T[] = [];
-  for (const entry of manifest.files.filter((file) => file.name === name)) {
-    const bytes = await ctx.bucket.getBytes(bundleKey(manifest.version, entry.path));
-    if (bytes === null) throw new FullBundleInvalidError(`the ${name} file is absent`);
-    if (
-      bytes.byteLength !== entry.bytes ||
-      createHash('sha256').update(bytes).digest('hex') !== entry.sha256
-    ) {
-      throw new FullBundleInvalidError(`the ${name} file differs from its manifest entry`);
-    }
-    for await (const row of readNdjsonGz(Readable.from([Buffer.from(bytes)]), schema)) {
-      rows.push(row);
-    }
-  }
-  return rows;
-}
-
-/** The current holders' terms of the full bundle `bundles/index/full.json` names. */
+/** Resolve service from the same verified rows as the people matcher. */
 export async function readTermFacts(ctx: RunContext): Promise<TermFacts> {
-  const pointer = await ctx.bucket.readIndexFile(bucketKeys.pointer('full'), BundlePointerSchema);
-  if (pointer === null) throw new FullBundleMissingError();
-  const manifest = await ctx.bucket.getJson(pointer.manifest, BundleManifestSchema);
-  if (manifest === null) throw new FullBundleInvalidError('the manifest is absent');
-  return termFacts(
-    await manifestRows(ctx, manifest, 'officeholders', OfficeholderTermRowSchema),
-    await manifestRows(ctx, manifest, 'offices', OfficeTermRowSchema),
-  );
+  const { officeholders, offices } = await readPeopleRows(ctx);
+  return termFacts(officeholders, offices);
 }
 
 // ---- buildAttendance ---------------------------------------------------------------------------
@@ -450,9 +400,9 @@ export function attendanceForBodies(i: AttendanceBuildInput): AttendanceBuild {
 export async function buildAttendance(
   ctx: RunContext,
   scope: string,
-  i: Omit<AttendanceBuildInput, 'terms'>,
+  i: Omit<AttendanceBuildInput, 'terms'> & { readonly terms?: TermFacts },
 ): Promise<AttendanceBuild> {
-  const built = attendanceForBodies({ ...i, terms: await readTermFacts(ctx) });
+  const built = attendanceForBodies({ ...i, terms: i.terms ?? (await readTermFacts(ctx)) });
   ctx.log.info('records.attendance', {
     scope,
     rows: built.rows.length,

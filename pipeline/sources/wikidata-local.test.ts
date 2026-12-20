@@ -206,7 +206,16 @@ const WA_HOLDERS: readonly LocalPositionHolder[] = [
 describe('wikidataLocalHolders', () => {
   it('the saved answer parses to hand-counted holders', async () => {
     const sample = await readSavedSample(join(FIXTURES, 'wa.json'));
-    expect(sample.meta.url).toBe(localHoldersUrl('53'));
+    // The captured request predates the FIPS prefilter and earlier P39 join.
+    // Every other byte of the saved query, including the full FIPS checks, must agree.
+    const joinClauses = '  ?st ps:P39 ?position .\n  ?person p:P39 ?st .\n';
+    const captured = localHoldersQuery('53')
+      .replaceAll(' FILTER(STRSTARTS(?raw, "53"))', '')
+      .replace(joinClauses, '')
+      .replace('  ?st wikibase:rank', joinClauses + '  ?st wikibase:rank');
+    expect(sample.meta.url).toBe(
+      'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(captured),
+    );
     const bucket = createMemoryBucket();
     const fetcher = scriptFetcher(bucket, () => ({
       body: sample.bytes,
@@ -553,6 +562,14 @@ describe('wikidataLocalHolders', () => {
         photoFile: null,
       },
     ]);
+  });
+
+  it('filters the state and joins actual holdings before expanding position classes', () => {
+    for (const query of [localHoldersQuery('39'), localPastHoldersQuery('39')]) {
+      expect(query.match(/FILTER\(STRSTARTS\(\?raw, "39"\)\)/g)).toHaveLength(2);
+      expect(query).toContain('?st ps:P39 ?position .\n  ?person p:P39 ?st .');
+      expect(query.indexOf('ps:P39')).toBeLessThan(query.indexOf('wdt:P279*'));
+    }
   });
 
   it("the query names the state's FIPS prefix and no other", async () => {

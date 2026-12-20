@@ -8,6 +8,7 @@
 // bodies' members and stage 6's roster holders, merges them with the Legistar and Wikidata holders
 // by PIPE-confidence, and adds the facts the directories, body pages, charters and pension reports
 // state. A roster source is read again when it is due; its stored read is re-matched every day.
+import { wikidataReceipts } from './local/wikidata-retention.ts';
 import { retryDirectoryBatch } from './local/directory-access.ts';
 import {
   BJurisdictionSchema,
@@ -106,6 +107,8 @@ import {
 } from '../sources/sd-rosters.ts';
 import type { SdDistrict, SdHolderRow, SdLink, SdOffice } from '../sources/sd-rosters.ts';
 import { CA_ROSTER, readCaliforniaRoster } from '../sources/state-local-rosters/ca.ts';
+import { iowaDirectories, readIowaOfficials } from '../sources/state-local-rosters/ia.ts';
+import { iowaSeats } from './local/iowa.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
 import { MI_SOS, readMichiganSos } from '../sources/state-local-rosters/mi.ts';
@@ -138,6 +141,13 @@ import {
   ohioCommitteeUnit,
   readOhioCommittee,
 } from '../sources/state-local-rosters/oh-committee.ts';
+import {
+  SANGAMON_COMMITTEE,
+  readSangamon,
+  sangamonTitle,
+  sangamonUnit,
+} from '../sources/state-local-rosters/il-committee.ts';
+import { savedOhioReports } from '../sources/state-local-rosters/oh-committee-save.ts';
 import { nycLegistarToken } from '../env.ts';
 import {
   nycCouncilTermsUrl,
@@ -220,6 +230,7 @@ import {
 } from './local/match.ts';
 import type { LocalOffice } from './local/match.ts';
 import { meetingClasses, meetingTimes } from './local/meetings.ts';
+import { partyInventory, waSchedule } from './local/party-inventory.ts';
 import { localAssetRows, localPhotos, localPhotosDetail } from './local/photos.ts';
 import type { LocalPhotoRequest } from './local/photos.ts';
 import {
@@ -1084,6 +1095,7 @@ const exactTitles = new Map<
   [SD_MANUAL.key, southDakotaOfficeTitle],
   [WI_CIRCUIT_CLERKS.key, wisconsinCircuitClerkTitle],
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
+  [SANGAMON_COMMITTEE.key, sangamonTitle],
   [TX_DEMOCRATIC_CHAIRS.key, texasChairOfficeTitle],
   [SC_DEMOCRATIC_CHAIRS.key, southCarolinaChairOfficeTitle],
 ]);
@@ -1112,6 +1124,7 @@ const interrupted = new Set(['failed', 'fetch_error', 'deferred', 'refused']);
  * is on the unit's own validated host). A unit's site and body page become discovery candidates.
  */
 export function placeDirectoryRows(input: {
+  readonly refs?: readonly OfficeRefRow[];
   readonly outcomes?: Readonly<Record<string, string>>;
   readonly retainedChecks?: Readonly<Record<string, string>>;
   readonly records?: ReadonlyMap<
@@ -1171,6 +1184,7 @@ export function placeDirectoryRows(input: {
       observeLink(attempts, fact, 'state-directory');
     bump(`fact_${field}`);
   };
+  const iowa = input.rows.some((row) => row.directory.startsWith('ia-')) ? iowaSeats(input) : null;
   const districtCounts = new Map<string, number>();
   for (const row of input.rows)
     if (row.directory === NYC_COUNCIL.key && row.seat)
@@ -1210,11 +1224,22 @@ export function placeDirectoryRows(input: {
     const carolina = row.directory === SC_DEMOCRATIC_CHAIRS.key;
     const partyChair = texas || carolina;
     const committee = ohioCommitteeSource(row.directory);
-    const unitKey = committee
-      ? ohioCommitteeUnit(committee, row, input.units, input.today)
-      : partyChair
-        ? (texas ? texasChairUnit : southCarolinaChairUnit)(row, input.units, input.today)
-        : directoryUnit(row, input.units);
+    const sangamon = row.directory === SANGAMON_COMMITTEE.key;
+    const precinctCounty = sangamon ? '17167' : committee?.fips;
+    const ia = iowa?.get(row);
+    if (row.directory.startsWith('ia-') && !ia) {
+      bump('directory_out_of_scope');
+      continue;
+    }
+    const unitKey = ia
+      ? ia.unit
+      : sangamon
+        ? sangamonUnit(row, input.units, input.today)
+        : committee
+          ? ohioCommitteeUnit(committee, row, input.units, input.today)
+          : partyChair
+            ? (texas ? texasChairUnit : southCarolinaChairUnit)(row, input.units, input.today)
+            : directoryUnit(row, input.units);
     if (unitKey === null) {
       bump('unit_unmatched');
       if (row.name !== null) {
@@ -1394,8 +1419,9 @@ export function placeDirectoryRows(input: {
       bump('not_current');
       continue;
     }
-    const placement =
-      role === null
+    const placement = ia
+      ? { slug: ia.slug, seat: null }
+      : role === null
         ? exactDirectorySeat(
             row.office_title === null || !titleFor
               ? null
@@ -1407,13 +1433,13 @@ export function placeDirectoryRows(input: {
                     input.records?.get(o.slug)?.district_key ===
                       'ward:3651000:district-' + (district ?? ''),
                 )
-              : committee
+              : precinctCounty
                 ? unitOffices.filter(
                     (o) =>
                       o.officeTypeId === 'party-precinct-committee' &&
                       input.records
                         ?.get(o.slug)
-                        ?.district_key?.startsWith('tiger:vtd:' + committee.fips),
+                        ?.district_key?.startsWith('tiger:vtd:' + precinctCounty),
                   )
                 : partyChair
                   ? unitOffices.filter((o) => o.officeTypeId === 'party-committee')
@@ -1465,7 +1491,7 @@ export function placeDirectoryRows(input: {
       last: row.last,
       suffix: row.suffix,
       ...(nyc && row.roster_party ? { rosterParty: row.roster_party } : {}),
-      seatLabel: nyc || anc || committee ? row.seat : (placement.seat ?? row.seat),
+      seatLabel: nyc || anc || precinctCounty ? row.seat : (placement.seat ?? row.seat),
       since,
       termEnd,
       proof,
@@ -2143,6 +2169,12 @@ async function runRosters(
   const units = (await rowsOf(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)).filter(
     (unit) => unit.state === state,
   );
+  const inventory = partyInventory(input.officeRows);
+  if (Object.values(inventory).some((n) => n > 0)) add('party_', inventory);
+  if (state === 'WA' && inventory.precinct_vtd > 0) {
+    const parties = await rowsOf(ctx, 's04-expand', state, 'jurisdictions', BJurisdictionSchema);
+    add('party_schedule_', await waSchedule(ctx.bucket, ctx.now, input.officeRows, parties));
+  }
   const duplicateKeys = new Set<string>();
   const titles = new Map<string, BOffice>();
   for (const row of input.officeRows) {
@@ -2328,7 +2360,11 @@ async function runRosters(
       (state === 'WI' &&
         inWisconsinCircuitPeriod(ctx.today) &&
         stored?.payload.outcomes[WI_CIRCUIT_CLERKS.key] === undefined) ||
-      (state === 'IL' && stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined) ||
+      (state === 'IA' &&
+        iowaDirectories.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+      (state === 'IL' &&
+        (stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined ||
+          stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined)) ||
       (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
       (state === 'OH' &&
         ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -2422,7 +2458,7 @@ async function runRosters(
   if (directories.read !== null) {
     // Party jurisdictions belong to expansion. Keep them out of government discovery.
     const directoryUnits =
-      state === 'TX' || state === 'SC' || state === 'OH'
+      state === 'TX' || state === 'SC' || state === 'OH' || state === 'IL'
         ? [
             ...units,
             ...(
@@ -2431,6 +2467,7 @@ async function runRosters(
           ]
         : units;
     const placed = placeDirectoryRows({
+      refs: input.refs,
       records: titles,
       rows: directories.read.payload.rows,
       outcomes: directories.read.payload.outcomes,
@@ -2440,6 +2477,37 @@ async function runRosters(
       checkedAt: directories.read.read_at,
       today: ctx.today,
     });
+    // An owner-prepared report can fill an empty, refused board. Never replace a
+    // live, carried or changed report, or reset the original check timestamp.
+    if (state === 'OH') {
+      const refused = new Set(
+        ohioCommitteeSources
+          .filter(
+            (s) =>
+              directories.read?.payload.outcomes[s.key] === 'refused' &&
+              !directories.read.payload.rows.some((r) => r.directory === s.key),
+          )
+          .map((s) => s.key),
+      );
+      const saved = await savedOhioReports(ctx, refused);
+      for (const report of saved) {
+        const rows = report.rows.map(directoryHolderOf).filter((r) => r !== null);
+        const first = rows[0];
+        if (!first || rows.length !== report.rows.length) continue;
+        const fromSave = placeDirectoryRows({
+          records: titles,
+          rows,
+          units: directoryUnits,
+          offices: bodyOffices,
+          checkedAt: report.checkedAt,
+          today: ctx.today,
+        });
+        add('committee_saved_', fromSave.counts);
+        appendAll(holdings, fromSave.holdings);
+        appendAll(listed, fromSave.listed);
+        record(report.key, first, first.source_url);
+      }
+    }
     add('directory_', placed.counts);
     appendAll(holdings, placed.holdings);
     appendAll(facts, placed.facts);
@@ -2665,6 +2733,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   CA: [[CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)]],
   DC: [[DC_ANC.key, readAncDirectory]],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
+  IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
   MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],
   MN: [[MN_SOS.key, () => Promise.resolve(readMinnesotaSos())]],
@@ -2690,7 +2759,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
           : readPennsylvaniaOfficials(ctx, { session: browser }),
     ],
   ],
-  IL: [[IL_CIRCUIT_CLERKS.key, readIllinoisCircuitClerks]],
+  IL: [
+    [IL_CIRCUIT_CLERKS.key, readIllinoisCircuitClerks],
+    [SANGAMON_COMMITTEE.key, readSangamon],
+  ],
   SC: [[SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs]],
   SD: [[SD_MANUAL.key, readSouthDakotaManual]],
   TN: [
@@ -3013,6 +3085,8 @@ async function runState(
     offices.some((office) => roleTypes.has(office.officeTypeId)),
   );
   const wikidataAt = ctx.now.toISOString();
+  let checkedEdition: string | undefined;
+  let interruptedCurrent = false;
   if (wanted) {
     const edition = await listingEdition(ctx, state);
     let fips: ReadonlyMap<string, UnitFips> | null = null;
@@ -3030,7 +3104,11 @@ async function runState(
       checks.push({ name: 'wikidata', passed: false, detail: 'listing_missing' });
     } else {
       try {
-        const holders = await wikidataLocalHolders(ctx, stateByCode(state).fips);
+        const holders = await wikidataLocalHolders(ctx, stateByCode(state).fips, (error) => {
+          checks.push({ name: 'wikidata_history', passed: false, detail: error.reason });
+          ctx.log.warn('local.wikidata_history_failed', { state, reason: error.reason });
+        });
+        checkedEdition = edition;
         const placed = placeWikidataHolders(holders, officesByJurisdiction, fips);
         for (const [jurisdiction, list] of placed.placed) {
           wikidataByJurisdiction.set(jurisdiction, list);
@@ -3051,6 +3129,10 @@ async function runState(
           throw error;
         }
         ctx.log.warn('local.wikidata_failed', { state, reason: error.reason });
+        if (error.reason === 'timeout' || error.reason === 'network') {
+          checkedEdition = edition;
+          interruptedCurrent = true;
+        }
         checks.push({ name: 'wikidata', passed: false, detail: error.reason });
       }
     }
@@ -3191,6 +3273,73 @@ async function runState(
     Object.assign(datasets, rosters.datasets);
   }
 
+  // A transient failure can reuse only a previously placed, still unopposed pair.
+  // Never offer it as a second source to the roster merge or advance its check time.
+  const receipts: { digest: string }[] = [];
+  if (checkedEdition !== undefined) {
+    const excluded = new Set(vacancies.map((row) => row.office_key));
+    for (const row of rosters?.listed ?? []) if (row.office_key) excluded.add(row.office_key);
+    const context = {
+      state,
+      now: ctx.now,
+      edition: checkedEdition,
+      refs,
+      offices: officeRows,
+      excluded,
+    };
+    if (interruptedCurrent) {
+      const previous = await rowsOf(
+        ctx,
+        's09-local',
+        state,
+        'wikidata_receipts',
+        z.strictObject({ digest: z.string().regex(/^[a-f0-9]{64}$/) }),
+      );
+      if (previous.length > 0) {
+        const old = await rowsOf(
+          ctx,
+          's09-local',
+          state,
+          S09_LOCAL_FILES.officeholders,
+          BOfficeholderSchema,
+        );
+        for (const row of officeholders.values()) excluded.add(row.office_key);
+        const valid = wikidataReceipts({ ...context, holders: old, people: previousPeople });
+        const retained = new Set<string>();
+        for (const { digest } of previous) {
+          const pair = valid.get(digest);
+          if (!pair || excluded.has(pair.holder.office_key)) continue;
+          const { holder, person } = pair;
+          excluded.add(holder.office_key);
+          officeholders.set(holder.source_key, holder);
+          if (!people.has(person.source_key)) people.set(person.source_key, person);
+          retained.add(person.source_key);
+          receipts.push({ digest });
+        }
+        if (retained.size > 0) {
+          for (const alias of await rowsOf(
+            ctx,
+            's09-local',
+            state,
+            S09_LOCAL_FILES.personAliases,
+            BPersonAliasSchema,
+          )) {
+            if (retained.has(alias.person_key) && !aliases.has(alias.source_key))
+              aliases.set(alias.source_key, alias);
+          }
+        }
+      }
+      counts['wikidata_retained'] = receipts.length;
+    } else if (counts['holders_wikidata']) {
+      const current = wikidataReceipts({
+        ...context,
+        holders: [...officeholders.values()],
+        people: [...people.values()],
+      });
+      for (const digest of current.keys()) receipts.push({ digest });
+    }
+  }
+
   // Photos (D-942): only for people found through Wikidata or matched to their item.
   const previousPhotos = new Map<string, PhotoRecord>();
   for (const person of previousPeople) {
@@ -3246,6 +3395,7 @@ async function runState(
     await opts.out.writeRows(S09_LOCAL_FILES.vacancies, vacancies),
     await opts.out.writeRows(S09_LOCAL_FILES.assets, assets),
   ];
+  if (receipts.length) files.push(await opts.out.writeRows('wikidata_receipts', receipts));
   if (rosters !== null) {
     const used = new Set([...officeholders.values()].map((row) => row.person_key));
     files.push(

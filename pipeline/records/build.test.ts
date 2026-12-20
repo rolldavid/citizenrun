@@ -1,10 +1,18 @@
 // The records build's cases on the memory bucket (the same cases run against the store in
 // build.int.test.ts), then the 30-day member-vote rule (D-945) and the merge of a state's daily rows.
 import { describe, expect, it } from 'vitest';
+import { BundlePointerSchema } from '@citizenrun/shared';
+import { bucketKeys } from '../lib/bucket.ts';
 import { recordsAsOf } from '../bundle/coverage.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
-import { RECENT_VOTE_DAYS, recentFrom, runRecordsBuild } from './build.ts';
+import {
+  RECENT_VOTE_DAYS,
+  recentFrom,
+  runRecordsBatch,
+  runRecordsBuild,
+  RecordsScopeError,
+} from './build.ts';
 import { recordsBuildCases } from './build-cases.ts';
 import {
   buildContext,
@@ -13,6 +21,7 @@ import {
   writeFixtureHome,
   writeIngest,
 } from './build-testing.ts';
+import { readLabelQueue } from './label-queue.ts';
 import { readScopeOutput } from './bundle-rows.ts';
 import type { ScopeRows } from './bundle-rows.ts';
 import { combineDaily, mergeDailyAdditions, writeDailyAdditions } from './openstates.ts';
@@ -30,6 +39,66 @@ import {
 // Each case runs the build several times; a slow runner gets room beyond the default.
 describe('records-build on the memory bucket', { timeout: 20_000 }, () => {
   recordsBuildCases(() => Promise.resolve(createMemoryBucket()));
+});
+
+describe('records batches', { timeout: 30000 }, () => {
+  it('pins one full edition and matches successive single builds, including label writes and restarts', async () => {
+    const serial = createMemoryBucket();
+    const batched = createMemoryBucket();
+    const inputs = await fixtureInputs();
+    await writeFixtureHome(serial, inputs);
+    await writeFixtureHome(batched, inputs);
+    const reads = new Set<string>();
+    const ctx = buildContext({
+      ...batched,
+      async getBytes(key) {
+        if (key.startsWith('bundles/') && key.endsWith('.ndjson.gz')) {
+          if (reads.has(key)) throw new Error('full bundle read twice');
+          reads.add(key);
+          if (reads.size === 1) {
+            // A new publication midway through the read must not split people from terms.
+            await batched.putJson(
+              bucketKeys.pointer('full'),
+              {
+                kind: 'full',
+                version: '20261202T020000Z-full',
+                manifest: 'bundles/20261202T020000Z-full/manifest.json',
+                published_at: '2026-12-02T02:00:00.000Z',
+              },
+              BundlePointerSchema,
+            );
+          }
+        }
+        return batched.getBytes(key);
+      },
+    });
+    const scopes = ['US', 'WA'];
+    const expected = [];
+    for (const scope of scopes)
+      expected.push(await runRecordsBuild(buildContext(serial), scope, { inputs }));
+    expect(await runRecordsBatch(ctx, scopes, { inputs })).toEqual(expected);
+    expect(reads.size).toBe(3);
+    expect(await readLabelQueue(batched)).toEqual(await readLabelQueue(serial));
+    for (const scope of scopes) {
+      expect((await readScopeOutput(ctx, scope))?.rows).toEqual(
+        (await readScopeOutput(buildContext(serial), scope))?.rows,
+      );
+    }
+    await publishFullBundle(batched);
+    const before = await readLabelQueue(batched);
+    await runRecordsBatch(buildContext(batched), scopes, { inputs });
+    expect(await readLabelQueue(batched)).toEqual(before);
+  });
+  it('rejects invalid scope lists before accessing the full edition or writing any state', async () => {
+    const inputs = await fixtureInputs();
+    const bucket = createMemoryBucket();
+    for (const scopes of [[], ['WA', 'US', 'WA'], ['WA', 'ZZ']]) {
+      await expect(
+        runRecordsBatch(buildContext(bucket), scopes, { inputs }),
+      ).rejects.toBeInstanceOf(RecordsScopeError);
+    }
+    expect(bucket.keys()).toEqual([]);
+  });
 });
 
 async function usRowsAt(now: string): Promise<ScopeRows> {

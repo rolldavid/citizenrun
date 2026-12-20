@@ -479,6 +479,18 @@
     kind: none
   consumer: null
   closed: true
+- id: oh-committee-reports
+  state: OH
+  title: 'Ohio county boards of elections, only contact-free JSON from the local committee preparer'
+  url: https://www.ohiosos.gov/directories/county-boards-of-elections/
+  folder: oh-committee
+  save_as: clark-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^(athens|clark|columbiana|delaware|fairfield|huron|knox|licking|miami|pickaway|scioto)-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: null
+  closed: false
 - id: oh-sos-candidate-lists
   state: OH
   title: 'Ohio Secretary of State: the certified candidate lists'

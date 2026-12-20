@@ -136,7 +136,15 @@ function completePair(
   return counts.get(row.precinct) === 2 && !!peer && normalized(row.name) !== normalized(peer.name);
 }
 
-export function parseCommittee(html: string, day: string, fips = '') {
+// An optional projection receives only validated, accepted card text. The two
+// intervening contact fields and all WebForms values stay on the original page.
+export type CommitteeProof = { title: string; term: string; member: string; dates: string };
+export function parseCommittee(
+  html: string,
+  day: string,
+  fips = '',
+  project?: (card: CommitteeProof) => void,
+) {
   const $ = load(html);
   const cards = $('.officeWrap');
   const counts = {
@@ -169,6 +177,7 @@ export function parseCommittee(html: string, day: string, fips = '') {
   // Reject all entries for a repeated office, even if one appears vacant or is undated.
   const seen = new Set<string>();
   const accepted = new Map<string, CommitteeRow>();
+  const cardsOf = project ? new Map<CommitteeRow, CommitteeProof>() : null;
   const pairs = fips === '39041' ? new Map<string, number>() : null;
   for (const card of cards.toArray()) {
     const heading = $(card).find('.officeHeader h2');
@@ -244,18 +253,29 @@ export function parseCommittee(html: string, day: string, fips = '') {
       counts.invalid++;
       continue;
     }
-    accepted.set(id, {
+    const row: CommitteeRow = {
       ...key,
       name,
       termStart,
       termEnd,
       appointed: !!member[3],
       quote: [title, line, dates[1]].join(' … '),
+    };
+    accepted.set(id, row);
+    cardsOf?.set(row, {
+      title,
+      term: header.slice(title.length).trim(),
+      member: line,
+      dates: dates[0],
     });
   }
   for (const row of accepted.values()) {
     if (pairs && !completePair(row, pairs, accepted)) counts.invalid++;
-    else rows.push(row);
+    else {
+      rows.push(row);
+      const proof = cardsOf?.get(row);
+      if (proof) project?.(proof);
+    }
   }
   counts.accepted = rows.length;
   return { rows, asOf, counts };

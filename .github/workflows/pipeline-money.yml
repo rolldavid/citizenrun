@@ -54,12 +54,12 @@ on:
 permissions:
   contents: read
 
-# One run at a time: the chain's phases, the weekly and daily jobs all fetch from the FEC's hosts and
-# write the money outputs. A scheduled run that queues while a chain phase waits replaces it; the
-# chain then resumes by a dispatch with command chain and that phase as `from`.
+# Keep the chain's next phase when daily or weekly work arrives while it is waiting.
+# A single writer still owns the funding stage and the private filing cache.
 concurrency:
   group: pipeline-money
   cancel-in-progress: false
+  queue: max
 
 # The staging jobs read the staging Environment's data bucket and run once staging exists; the
 # production jobs run once production exists (D-561). Logs print counts only, and no step uploads
