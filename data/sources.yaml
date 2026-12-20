@@ -28462,6 +28462,40 @@
   schedule: { none: 'Historical review only. No scheduled stage reads these results.' }
   publication: { name: 'Biennial Michigan Manual', every_days: 730 }
 
+- id: la-sos-dpec
+  kind: crawl_host
+  name: 'Louisiana Democratic parish executive committee members at large'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=054_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the Elected Officials register. The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: LA
+  notes: 'Elected Officials, Office tab, Export to CSV. Read in memory. Retain only named members with explicit at-large description, party, parish and regular term expiration. Exclude district and division seats, exceptional parish rules, contacts and demographics.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-rpec
+  kind: crawl_host
+  name: 'Louisiana Republican parish executive committee members at large'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=064_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the Elected Officials register. The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: LA
+  notes: 'Elected Officials, Office tab, Export to CSV. Read in memory. Retain only named members with explicit at-large description, party, parish and regular term expiration. Exclude district and division seats, exceptional parish rules, contacts and demographics.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: la-sos-sheriff
   kind: crawl_host
   name: 'Louisiana parish sheriffs'

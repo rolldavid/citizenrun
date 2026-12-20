@@ -50,7 +50,33 @@ export const laOffices = [
     expiry: '03/26/2028',
   },
 ] as const;
-type Source = (typeof laOffices)[number];
+// The district registers (056_0, 066_0) cover a different set of seats.
+export const laCommittees = [
+  {
+    key: 'la-sos-dpec',
+    url: base + '054_0',
+    title: 'DPEC Member',
+    marker: 'Democrat',
+    party: 'democratic',
+    label: 'Democratic',
+    template: 'parish-executive-committee-at-large',
+    type: 'party-committee',
+    expiry: '04/03/2028',
+  },
+  {
+    key: 'la-sos-rpec',
+    url: base + '064_0',
+    title: 'RPEC Member',
+    marker: 'Republican',
+    party: 'republican',
+    label: 'Republican',
+    template: 'parish-executive-committee-at-large',
+    type: 'party-committee',
+    expiry: '04/03/2028',
+  },
+] as const;
+export const laSources = [...laOffices, ...laCommittees] as const;
+type Source = (typeof laSources)[number];
 // FIPS order, including consolidated governments for file-integrity checks.
 // The office templates cover only the regular parishes here.
 export const laParishes =
@@ -76,7 +102,12 @@ export function laPeriod(s: Source, today: string) {
 }
 // Validate the expiry actually printed on this row against the reviewed
 // regular cycle. No start dates or missing expirations are inferred.
-export function laOfficer(s: Source, parts: readonly string[], day: string) {
+export function laOfficer(s: Source, evidence: readonly string[], day: string) {
+  const committee = 'party' in s;
+  if (committee && (evidence[1] !== 'at Large' || evidence.at(-3) !== s.marker)) return null;
+  const parts = committee
+    ? evidence.filter((_, i) => i !== 1 && i !== evidence.length - 3)
+    : evidence;
   const [title, first, last] = parts;
   const suffix = parts.length === 6 ? parts[3] : '';
   const expiry = parts.at(-2),
@@ -93,12 +124,20 @@ export function laOfficer(s: Source, parts: readonly string[], day: string) {
   )
     return null;
   const parish = parishOf(area);
-  if (!parish || outside.has(parish.fips)) return null;
+  if (!parish) return null;
+  // R.S. 18:444(G)(2) sets different membership rules in these parishes.
+  if (
+    committee
+      ? ['22051', '22055', '22071'].includes(parish.fips) ||
+        (parish.fips === '22017' && s.party === 'democratic')
+      : outside.has(parish.fips)
+  )
+    return null;
   const full = [first, last, suffix].filter(Boolean).join(' ');
   if (
     !/^(?:|Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(suffix) ||
     !/^\p{Lu}[\p{L}'’.-]+$/u.test(last) ||
-    /\b(?:acting|deputy|former|elect|interim|vacant|vacancy|retired|resigned|assistant|temporary|appointed|unknown|pending|sheriff|clerk|assessor|coroner|honorable|office|parish|tbd)\b/iu.test(
+    /\b(?:acting|deputy|former|elect|interim|vacant|vacancy|retired|resigned|assistant|temporary|appointed|unknown|pending|sheriff|clerk|assessor|coroner|honorable|office|parish|member|committee|vacancies|tbd)\b/iu.test(
       full,
     )
   )
@@ -120,11 +159,17 @@ export function laOfficer(s: Source, parts: readonly string[], day: string) {
     directory: s.key,
     sourceUrl: s.url,
     readOn: day,
-    unit: { kind: 'county', state: 'LA', name: parish.name, county: null },
+    unit: {
+      kind: committee ? null : 'county',
+      state: 'LA',
+      name: committee ? parish.name + ' Parish ' + s.label + ' Party' : parish.name,
+      county: null,
+    },
+    party: committee ? s.marker : null,
     officeTitle: s.title,
     holder,
     termEnd: termEnd(s),
-    quote: parts.filter(Boolean).join(' … '),
+    quote: evidence.filter(Boolean).join(' … '),
   });
   return rowCarriesContact(row) ? null : { row, holder, parish };
 }
@@ -148,25 +193,30 @@ export function parseLaOfficials(s: Source, csv: string, day: string): Directory
     !labels ||
     labels.length !== header.length ||
     header.some((v, i) => v !== labels[i]) ||
-    data.length < 63 ||
-    data.length > 64
+    ('party' in s ? data.length < 100 || data.length > 400 : data.length < 63 || data.length > 64)
   )
     return bad;
-  const seen = new Set<string>();
-  const facts = [];
+  const grouped = new Map<string, string[][]>();
   for (const cells of data) {
-    const [title, description, first, last, suffix] = cells;
-    const expiry = cells[13],
-      area = cells[14];
-    const parish = parishOf(words(area ?? ''));
-    if (!parish || seen.has(parish.fips) || title !== s.title || description !== '') return bad;
-    seen.add(parish.fips);
-    const fact = laOfficer(
-      s,
-      [title, first ?? '', last ?? '', suffix ?? '', expiry ?? '', area ?? ''].map(words),
-      day,
-    );
-    if (fact) facts.push(fact);
+    const parish = parishOf(words(cells[14] ?? ''));
+    if (!parish) return bad;
+    const group = grouped.get(parish.fips) ?? [];
+    group.push(cells);
+    grouped.set(parish.fips, group);
+  }
+  if ('party' in s && grouped.size < 40) return bad;
+  const facts = [];
+  for (const group of grouped.values()) {
+    // Count every raw entry before filtering vacancies or ambiguous people.
+    if ('party' in s) {
+      if (group.length > 5 || group.some((r) => r[0] !== s.title || r[1] !== 'at Large')) continue;
+    } else if (group.length !== 1 || group[0]?.[0] !== s.title || group[0][1] !== '') return bad;
+    for (const cells of group) {
+      const indices = 'party' in s ? [0, 1, 2, 3, 4, 10, 13, 14] : [0, 2, 3, 4, 13, 14];
+      const parts = indices.map((i) => words(cells[i] ?? ''));
+      const fact = laOfficer(s, parts, day);
+      if (fact) facts.push(fact);
+    }
   }
   const names = facts.map(({ holder: h }) => nameKey(h.first, h.last));
   const rows: DirectoryRow[] = facts
@@ -185,7 +235,7 @@ export function parseLaOfficials(s: Source, csv: string, day: string): Directory
 }
 export async function readLaOfficials(ctx: RunContext, s: Source): Promise<DirectoryRead> {
   const { key: directory, url } = s;
-  if (!laOffices.includes(s) || !laPeriod(s, ctx.today))
+  if (!laSources.includes(s) || !laPeriod(s, ctx.today))
     return { kind: 'not_found', directory, url };
   const chunks: Uint8Array[] = [];
   const response = await ctx.fetcher.stream(

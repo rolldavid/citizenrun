@@ -7,7 +7,14 @@ import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { laOffices, laParishes, parseLaOfficials, readLaOfficials } from './la-parishes.ts';
+import {
+  laSources,
+  laCommittees,
+  laOffices,
+  laParishes,
+  parseLaOfficials,
+  readLaOfficials,
+} from './la-parishes.ts';
 const today = '2026-12-20',
   checkedAt = today + 'T03:00:00.000Z';
 const [sheriff] = laOffices;
@@ -193,7 +200,7 @@ describe('Louisiana Office exports', () => {
   });
   it('limits retrieval to reviewed pages, declines redirects and stops after expiration', async () => {
     const sources = await loadSources();
-    for (const source of laOffices)
+    for (const source of laSources)
       expect(sources.find((e) => e.id === source.key)).toMatchObject({
         state: 'LA',
         url: source.url,
@@ -235,5 +242,133 @@ describe('Louisiana Office exports', () => {
       'not_found',
     );
     expect(calls).toEqual([sheriff.url, sheriff.url]);
+  });
+});
+
+type Committee = (typeof laCommittees)[number];
+const [dem, rep] = laCommittees;
+function pecCsv(s: Committee, place = 'ACADIA', given = ['Taylor', 'Jordan']) {
+  const lines = laParishes.flatMap((name) => {
+    const parish = name.toUpperCase();
+    return (parish === place ? given : ['Vacant', 'Vacant']).map((g) =>
+      [
+        s.title,
+        'at Large',
+        g,
+        'Example',
+        '',
+        'Private',
+        'Private',
+        'LA',
+        '00000',
+        'omit@example.org',
+        s.marker,
+        'Private',
+        'Private',
+        s.expiry,
+        parish,
+      ].join(','),
+    );
+  });
+  return [header, ...lines].join('\n');
+}
+function committeeFixture(s: Committee = dem) {
+  const d = parseLaOfficials(s, pecCsv(s), today);
+  if (d.kind !== 'ok') throw Error('Committee fixture failed');
+  const rows = d.rows.map(directoryHolderOf).filter((r) => r !== null);
+  const u = jurisdiction('party:LA:22001:' + s.party, {
+    state: 'LA',
+    kind: 'party',
+    name: 'Acadia Parish ' + s.label + ' Party',
+  });
+  const o = office('la-party-' + s.party, {
+    title: u.name + ' Executive Committee, Member at Large',
+    jurisdiction_key: u.source_key,
+    district_key: 'county_approx:' + u.source_key,
+    office_type_id: 'party-committee',
+    seats: 5,
+    partisan: true,
+  });
+  const ref = officeRef(o.slug, {
+    county_geoid: '22001',
+    jurisdiction_key: u.source_key,
+    jurisdiction_kind: 'party',
+    office_type_id: 'party-committee',
+    template_key: s.template,
+    district_key: o.district_key,
+    seats: 5,
+  });
+  const input = {
+    today,
+    checkedAt,
+    rows,
+    records: new Map([[o.slug, o]]),
+    offices: [bodyOfficeOf(o)],
+    refs: [ref],
+    units: [u],
+    outcomes: { [s.key]: 'ok' },
+  };
+  return { input, u, o, ref };
+}
+describe('Louisiana at-large parish committee seats', () => {
+  it.each(laCommittees)(
+    'requires a separately stated affiliation and regular end date for $title',
+    (s) => {
+      const { input, o } = committeeFixture(s);
+      const held = placeDirectoryRows(input).holdings;
+      expect(held).toHaveLength(2);
+      expect(held[0]).toMatchObject({
+        officeKey: o.slug,
+        rosterParty: s.party,
+        termEnd: '2028-04-03',
+        since: null,
+        proof: {
+          quote: [s.title, 'at Large', 'Taylor', 'Example', s.marker, s.expiry, 'ACADIA'].join(
+            ' … ',
+          ),
+        },
+      });
+      expect(JSON.stringify(held)).not.toMatch(/Private|@example/);
+      expect(
+        placeDirectoryRows({ ...input, outcomes: {} }).holdings[0]?.rosterParty,
+      ).toBeUndefined();
+    },
+  );
+  it('withholds all unusual parish rules, over-capacity groups, mismatched titles and district or division seats', () => {
+    for (const s of laCommittees) {
+      const f = pecCsv(s);
+      for (const bad of [
+        f.replace('at Large', 'District 1'),
+        f.replace('at Large', 'Division A'),
+        f.replace(s.title, 'Member'),
+        f.replaceAll(s.marker, 'No Party'),
+        f.replaceAll(s.expiry, '04/02/2028'),
+        pecCsv(s, 'ACADIA', ['Taylor', 'Taylor']),
+        pecCsv(s, 'ACADIA', ['Taylor', 'Jordan', 'Vacant', 'Vacant', 'Vacant', 'Vacant']),
+        ...['LAFAYETTE', 'JEFFERSON', 'ORLEANS'].map((n) => pecCsv(s, n)),
+      ])
+        expect(parseLaOfficials(s, bad, today).kind).toBe('format');
+    }
+    expect(parseLaOfficials(dem, pecCsv(dem, 'CADDO'), today).kind).toBe('format');
+    expect(parseLaOfficials(rep, pecCsv(rep, 'CADDO'), today).kind).toBe('ok');
+  });
+  it('rejects conflicting identities, changed proof, stale data and the wrong party unit or office', () => {
+    const { input, u, ref, o } = committeeFixture();
+    const other = committeeFixture(rep).input;
+    for (const change of [
+      { rows: [...input.rows, ...input.rows] },
+      { rows: [...input.rows, ...other.rows] },
+      { rows: input.rows.map((r) => ({ ...r, quote: r.quote.replace('Democrat', 'Republican') })) },
+      { rows: input.rows.map((r) => ({ ...r, quote: r.quote.replace('at Large', 'District 2') })) },
+      { units: [{ ...u, source_key: 'party:LA:22001:republican' }] },
+      { units: [{ ...u, kind: 'county' as const, census_active: true }] },
+      { today: '2026-12-28' },
+      { today: '2028-04-04' },
+      { refs: [{ ...ref, seats: 6 }] },
+      { refs: [{ ...ref, county_geoid: '22003' }] },
+      { records: new Map([[o.slug, { ...o, partisan: false }]]) },
+      { outcomes: { [dem.key]: 'refused' } },
+    ])
+      expect(placeDirectoryRows({ ...input, ...change }).holdings).toEqual([]);
   });
 });

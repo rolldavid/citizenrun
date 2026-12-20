@@ -149,7 +149,7 @@ import {
 } from '../sources/state-local-rosters/tx-tax.ts';
 import { louisianaSeats } from './local/louisiana.ts';
 import {
-  laOffices,
+  laSources,
   readLaOfficials,
   laPeriod,
 } from '../sources/state-local-rosters/la-parishes.ts';
@@ -1750,6 +1750,9 @@ export function placeDirectoryRows(input: {
         : null;
     const termEnd = verifiedTerm?.termEnd ?? fullDate(row.term_end);
     let rosterParty = nyc || divisions?.has(row) ? row.roster_party : null;
+    // The Louisiana register states a separate affiliation on the holder's row.
+    const parishParty = louisiana?.get(row)?.party;
+    if (status === 'ok' && parishParty) rosterParty = parishParty;
     if (row.directory === MD_MANUAL.key || row.directory === PA_DCED_OFFICIALS.key) {
       const office = input.records?.get(placement.slug);
       const key = holderNameKey(row.first, row.last, row.name);
@@ -2725,7 +2728,7 @@ async function runRosters(
           townshipYear(ctx.today) &&
           mnTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'LA' &&
-          laOffices.some(
+          laSources.some(
             (s) => laPeriod(s, ctx.today) && stored?.payload.outcomes[s.key] === undefined,
           )) ||
         (state === 'ND' &&
@@ -2928,6 +2931,7 @@ async function runRosters(
       state === 'SC' ||
       state === 'OH' ||
       state === 'IL' ||
+      state === 'LA' ||
       state === 'WA'
         ? [
             ...units,
@@ -3238,7 +3242,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   DC: [[DC_ANC.key, readAncDirectory]],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
   IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
-  LA: laOffices.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
+  LA: laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
   MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],
   MN: [

@@ -1,9 +1,9 @@
-import type { BJurisdiction, BOffice } from '@citizenrun/shared';
-import { laOfficer, laOffices, laPeriod } from '../../sources/state-local-rosters/la-parishes.ts';
+import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { laOfficer, laSources, laPeriod } from '../../sources/state-local-rosters/la-parishes.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
-const sources = new Map<string, (typeof laOffices)[number]>(laOffices.map((s) => [s.key, s]));
+const sources = new Map<string, (typeof laSources)[number]>(laSources.map((s) => [s.key, s]));
 export function louisianaSeats(input: {
   readonly today: string;
   readonly rows: readonly DirectoryHolder[];
@@ -11,38 +11,60 @@ export function louisianaSeats(input: {
   readonly refs?: readonly OfficeRefRow[];
   readonly records?: ReadonlyMap<
     string,
-    Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key'>>
+    Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key' | 'partisan'>>
   >;
 }) {
-  const result = new Map<DirectoryHolder, { unit: string; slug: string }>();
+  const result = new Map<
+    DirectoryHolder,
+    { unit: string; slug: string; party?: 'republican' | 'democratic' }
+  >();
   if (!input.refs || !input.records) return result;
   const units = new Map<string, string | null>();
   for (const unit of input.units) {
-    if (unit.state === 'LA' && unit.kind === 'county' && unit.census_active === true)
-      units.set(unit.name, units.has(unit.name) ? null : unit.source_key);
+    if (
+      unit.state === 'LA' &&
+      ((unit.kind === 'county' && unit.census_active === true) || unit.kind === 'party')
+    ) {
+      const key = unit.kind + '|' + unit.name;
+      units.set(key, units.has(key) ? null : unit.source_key);
+    }
   }
   const refs = new Map<string, OfficeRefRow | null>();
   for (const ref of input.refs) {
-    if (!ref.template_key || ref.jurisdiction_kind !== 'county') continue;
+    if (
+      !ref.template_key ||
+      (ref.jurisdiction_kind !== 'county' && ref.jurisdiction_kind !== 'party')
+    )
+      continue;
     const id = ref.jurisdiction_key + '|' + ref.template_key;
     refs.set(id, refs.has(id) ? null : ref);
   }
-  const unique = new Map<string, DirectoryHolder | null>();
+  const counts = new Map<string, number>();
+  const names = new Map<string, number>();
   for (const r of input.rows) {
-    if (!sources.has(r.directory)) continue;
+    const source = sources.get(r.directory);
+    if (!source) continue;
     const id = r.directory + '|' + r.unit_name;
-    unique.set(id, unique.has(id) ? null : r);
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+    if ('party' in source) {
+      const identity = nameKey(r.first, r.last);
+      if (identity) names.set(identity, (names.get(identity) ?? 0) + 1);
+    }
   }
-  for (const row of unique.values()) {
-    if (!row?.name || !row.office_title) continue;
+  for (const row of input.rows) {
+    if (!row.name || !row.office_title) continue;
     const source = sources.get(row.directory);
     if (!source) continue;
+    const committee = 'party' in source;
+    const count = counts.get(row.directory + '|' + row.unit_name) ?? 0;
+    if (committee ? count > 5 || names.get(nameKey(row.first, row.last) ?? '') !== 1 : count !== 1)
+      continue;
     const fact = laOfficer(source, row.quote.split(' … '), row.read_on);
     if (
       !fact ||
       row.quote !== fact.row.quote ||
-      row.unit_kind !== 'county' ||
-      row.unit_name !== fact.parish.name ||
+      row.unit_kind !== fact.row.unit.kind ||
+      row.unit_name !== fact.row.unit.name ||
       row.office_title !== source.title ||
       row.as_of !== undefined ||
       row.roster_party !== undefined ||
@@ -74,27 +96,33 @@ export function louisianaSeats(input: {
     )
       continue;
     const county = fact.parish.name + ' Parish';
-    const unit = units.get(county);
+    const unit = units.get(committee ? 'party|' + row.unit_name : 'county|' + county);
     if (!unit) continue;
     const ref = refs.get(unit + '|' + source.template);
-    const boundary = 'tiger:county:' + fact.parish.fips;
+    if (committee && unit !== 'party:LA:' + fact.parish.fips + ':' + source.party) continue;
+    const boundary = committee ? 'county_approx:' + unit : 'tiger:county:' + fact.parish.fips;
     if (
       !ref ||
       ref.origin !== 's04-expand' ||
       ref.office_type_id !== source.type ||
       ref.county_geoid !== fact.parish.fips ||
       ref.district_key !== boundary ||
-      ref.seats !== 1
+      ref.jurisdiction_kind !== (committee ? 'party' : 'county') ||
+      ref.seats !== (committee ? 5 : 1)
     )
       continue;
     const office = input.records.get(ref.slug);
     if (
       office &&
       !office.placeholder &&
-      office.title === county + ' ' + source.title &&
+      office.title ===
+        (committee
+          ? row.unit_name + ' Executive Committee, Member at Large'
+          : county + ' ' + source.title) &&
+      (!committee || office.partisan === true) &&
       office.district_key === boundary
     )
-      result.set(row, { unit, slug: ref.slug });
+      result.set(row, { unit, slug: ref.slug, ...(committee ? { party: source.party } : {}) });
   }
   return result;
 }
