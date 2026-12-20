@@ -1334,7 +1334,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     expect(fillOf('gallery.motion-reduced')).not.toBe('');
   });
 
-  it('the gallery sends nothing', () => {
+  // Three full gallery rerenders under the shared DOM runner can exceed its default timeout.
+  it('the gallery sends nothing', { timeout: 60_000 }, () => {
     const fetched = vi.spyOn(globalThis, 'fetch');
     draw();
     press('gallery.theme-dark');

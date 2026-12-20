@@ -38,6 +38,7 @@ function group(from: number, count: number, size = count) {
 }
 
 function billAnswer(ayeSize = 40) {
+  const billId = { basePrintNo: 'S1234', session: 2025, printNo: 'S1234A', version: 'A' };
   return {
     success: true,
     message: 'Data for bill S1234-2025',
@@ -48,8 +49,14 @@ function billAnswer(ayeSize = 40) {
       printNo: 'S1234A',
       actions: {
         items: [
-          { date: '2026-03-10', chamber: 'SENATE', sequenceNo: 5, text: 'PASSED SENATE' },
-          { date: '2026-03-10', chamber: 'SENATE', sequenceNo: 6, text: 'DELIVERED TO ASSEMBLY' },
+          { billId, date: '2026-03-10', chamber: 'SENATE', sequenceNo: 5, text: 'PASSED SENATE' },
+          {
+            billId,
+            date: '2026-03-10',
+            chamber: 'SENATE',
+            sequenceNo: 6,
+            text: 'DELIVERED TO ASSEMBLY',
+          },
         ],
         size: 2,
       },
@@ -157,6 +164,172 @@ describe('ny-openleg floor votes', () => {
     expect(billPageUrl(2025, 'S1234')).toBe(
       'https://www.nysenate.gov/legislation/bills/2025/S1234',
     );
+  });
+
+  type Answer = ReturnType<typeof billAnswer>;
+  const floor = (answer: Answer) => {
+    const vote = answer.result.votes.items.find((item) => item.voteType === 'FLOOR');
+    if (!vote) throw new Error('Missing fixture floor vote');
+    return vote;
+  };
+  const passage = (answer: Answer) => {
+    const action = answer.result.actions.items[0];
+    if (!action) throw new Error('Missing fixture action');
+    return action;
+  };
+  const document = (answer: Answer) => ({
+    url: URL,
+    body: JSON.stringify(answer),
+  });
+
+  it('requires an explicit Senate disposition even when the yeas outnumber the nays', () => {
+    for (const text of [
+      '',
+      'NOT PASSED SENATE',
+      'PASSED ASSEMBLY',
+      'AMENDMENT ADOPTED',
+      'PASSED SENATE AFTER RECONSIDERATION',
+    ]) {
+      const answer = billAnswer();
+      Object.assign(passage(answer), { text });
+      expect(parseRollCalls([document(answer)], context()).rollCalls).toHaveLength(0);
+    }
+    const missing = billAnswer();
+    missing.result.actions.items = [];
+    expect(parseRollCalls([document(missing)], context()).rows.opencivicdata_voteevent).toEqual([]);
+    const failed = billAnswer();
+    passage(failed).text = 'FAILED IN SENATE';
+    expect(
+      parseRollCalls([document(failed)], context()).rows.opencivicdata_voteevent[0]?.['result'],
+    ).toBe('fail');
+  });
+
+  it('checks the vote’s own bill identity when supplied', () => {
+    const answer = billAnswer();
+    Object.assign(floor(answer), { billId: { ...passage(answer).billId } });
+    expect(parseRollCalls([document(answer)], context()).rollCalls).toHaveLength(1);
+    for (const change of [
+      { basePrintNo: 'S1235' },
+      { version: '' },
+      { printNo: 'S1234B' },
+      { session: 2023 },
+      { version: undefined },
+    ]) {
+      Object.assign(floor(answer), { billId: { ...passage(answer).billId, ...change } });
+      expect(() => parseRollCalls([document(answer)], context())).toThrow(OwnSiteFormatError);
+    }
+  });
+
+  it('rejects unrelated bills, versions, dates, chambers and non-floor evidence', () => {
+    for (const change of [
+      { session: 2023 },
+      { basePrintNo: 'S1235' },
+      { version: 'B' },
+      { version: undefined },
+      { printNo: 'S1234C' },
+    ]) {
+      const answer = billAnswer();
+      Object.assign(passage(answer).billId, change);
+      expect(parseRollCalls([document(answer)], context()).rollCalls).toHaveLength(0);
+    }
+    for (const change of [{ chamber: 'ASSEMBLY' }, { date: '2026-03-09' }, { billId: undefined }]) {
+      const answer = billAnswer();
+      Object.assign(passage(answer), change);
+      expect(parseRollCalls([document(answer)], context()).rollCalls).toHaveLength(0);
+    }
+    for (const change of [
+      { chamber: 'ASSEMBLY' },
+      { committee: { chamber: 'SENATE' } },
+      { memberVotes: { items: {} } },
+    ]) {
+      const answer = billAnswer();
+      Object.assign(floor(answer), change);
+      expect(parseRollCalls([document(answer)], context()).rollCalls).toHaveLength(0);
+    }
+    expect(() =>
+      parseRollCalls(
+        [{ url: billApiUrl(2025, 'S1235'), body: JSON.stringify(billAnswer()) }],
+        context(),
+      ),
+    ).toThrow(OwnSiteFormatError);
+  });
+
+  it('withholds a member list that expressly identifies another session or chamber', () => {
+    for (const change of [{ sessionYear: 2023 }, { chamber: 'ASSEMBLY' }]) {
+      const answer = billAnswer();
+      const member = floor(answer).memberVotes.items.AYE.items[0];
+      if (!member) throw new Error('Missing fixture member');
+      Object.assign(member, change);
+      expect(() => parseRollCalls([document(answer)], context())).toThrow(OwnSiteFormatError);
+    }
+  });
+
+  it('never chooses the first of two votes for the same source or linked member', () => {
+    for (const change of [{ memberId: 43 }, { fullName: memberName(43) }]) {
+      const answer = billAnswer();
+      const member = floor(answer).memberVotes.items.AYE.items[0];
+      if (!member) throw new Error('Missing fixture member');
+      Object.assign(member, change);
+      expect(() => parseRollCalls([document(answer)], context())).toThrow(OwnSiteFormatError);
+    }
+  });
+
+  it('matches an explicitly unamended vote, independent of the bill’s later print number', () => {
+    const answer = billAnswer();
+    floor(answer).version = '';
+    Object.assign(passage(answer).billId, { version: '', printNo: 'S1234' });
+    expect(parseRollCalls([document(answer)], context()).rollCalls).toHaveLength(1);
+    Object.assign(floor(answer), { version: undefined });
+    expect(() => parseRollCalls([document(answer)], context())).toThrow(OwnSiteFormatError);
+  });
+
+  it('declines conflicting outcomes or different votes that would share one action', () => {
+    const actions = billAnswer();
+    actions.result.actions.items.push({
+      ...passage(actions),
+      sequenceNo: 7,
+      text: 'FAILED IN SENATE',
+    });
+    expect(parseRollCalls([document(actions)], context()).rollCalls).toHaveLength(0);
+    const votes = billAnswer();
+    votes.result.votes.items.push(floor(billAnswer(41)));
+    expect(parseRollCalls([document(votes)], context()).rollCalls).toHaveLength(0);
+    for (const docs of [
+      [...DOCS, document(actions)],
+      [document(actions), ...DOCS],
+    ]) {
+      expect(parseRollCalls(docs, context()).rollCalls).toHaveLength(0);
+    }
+  });
+
+  it('replays identical evidence once, with stable ids and member rows', () => {
+    const answer = billAnswer();
+    answer.result.actions.items.push(passage(answer));
+    answer.result.votes.items.push(floor(answer));
+    const docs = [document(answer), document(answer)];
+    expect(parseRollCalls(docs, context()).rows).toEqual(parseRollCalls(DOCS, context()).rows);
+  });
+
+  it('rejects invalid dates and never falls back to an out-of-range or special session', () => {
+    for (const voteDate of ['2026-02-30', '2026-03-10extra']) {
+      const answer = billAnswer();
+      floor(answer).voteDate = voteDate;
+      expect(() => parseRollCalls([document(answer)], context())).toThrow(OwnSiteFormatError);
+    }
+    for (const change of [
+      { end: '2026-03-09' },
+      { start: '2026-03-11' },
+      { identifier: '2025E1' },
+    ]) {
+      const session = {
+        id: SESSION,
+        identifier: '2025-2026',
+        start: '2025-01-08',
+        end: null,
+        ...change,
+      };
+      expect(parseRollCalls(DOCS, context({ session })).rollCalls).toHaveLength(0);
+    }
   });
 
   it('reports a group whose size differs from the members it lists', () => {

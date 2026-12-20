@@ -12,7 +12,7 @@ describe('ok-sos-results', () => {
       status: 'robots',
       resolver: 'inventory',
       certifiedLabel: null,
-      parserVersion: 1,
+      parserVersion: 2,
     });
   });
 
@@ -27,10 +27,36 @@ describe('ok-sos-results', () => {
     expect(fetcher.requests).toEqual([]);
   });
 
-  it('every export is refused until a layout is known', async () => {
-    // zz: a made-up header row; no layout of the host's files is known.
+  it('rejects an unrelated or empty file', async () => {
     const raw = new TextEncoder().encode('Office,Candidate,Votes\nMayor,A,1\n');
     await expect(SOURCE.parse(raw, '2024-11-05')).rejects.toThrow(ResultsFormatError);
     await expect(SOURCE.parse(new Uint8Array(), '2024-11-05')).rejects.toThrow(ResultsFormatError);
+  });
+
+  const header =
+    'elec_date,entity_description,race_number,race_description,race_party,tot_race_prec,race_prec_reporting,cand_number,cand_name,cand_party,cand_absmail_votes,cand_early_votes,cand_elecday_votes,cand_tot_votes,race_county_owner';
+  const row = '11/3/2026,"CITY OF SAMPLE",10,"FOR MAYOR",,3,3,1,"EXAMPLE, A",,1,2,3,6,,';
+  const read = (lines: string[], date = '2026-11-03') =>
+    SOURCE.parse(new TextEncoder().encode([header, ...lines].join('\r\n')), date);
+  it('counts each race once, keeps jurisdictions apart and excludes questions', async () => {
+    const result = await read([
+      row,
+      row.replace('SAMPLE', 'OTHER').replace(',10,', ',11,'),
+      row.replace('FOR MAYOR', 'PROPOSITION').replace(',10,', ',12,'),
+    ]);
+    expect(result).toHaveLength(2);
+    expect(result.map((r) => r.jurisdictionText)).toEqual(['CITY OF OTHER', 'CITY OF SAMPLE']);
+    expect(result[0]?.candidates).toMatchObject([{ name: 'EXAMPLE, A', votes: 6 }]);
+  });
+  it('refuses mismatched dates, repeated rows, incomplete returns and inconsistent vote totals', async () => {
+    await expect(read([row], '2024-11-05')).rejects.toThrow(ResultsFormatError);
+    for (const lines of [
+      [row, row],
+      [row.replace('3,3', '3,2')],
+      [row.replace('6,,', '7,,')],
+      [row + 'extra'],
+    ]) {
+      await expect(read(lines)).rejects.toThrow(ResultsFormatError);
+    }
   });
 });

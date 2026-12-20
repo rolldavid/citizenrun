@@ -169,15 +169,16 @@ function context() {
 }
 
 describe('readPennsylvaniaOfficials', () => {
-  it('exports each county with the page own controls and lists a challenged county', async () => {
+  it('uses the report controls and stops before replacing a full directory with a partial read', async () => {
     const csv = new TextEncoder().encode(await savedCsv());
-    const session = fakeSession(OPTIONS, (county) =>
+    const session = fakeSession([...OPTIONS, { value: '31', label: 'HUNTINGDON' }], (county) =>
       county === '29'
         ? Promise.resolve(csv)
         : Promise.reject(new BrowserExportError('challenge', 'robots_challenge')),
     );
     const read = await readPennsylvaniaOfficials(context(), {
       session: () => Promise.resolve(session),
+      counties: ['29', '30', '31'],
     });
     expect(session.calls).toEqual(
       ['29', '30'].map((county) => ({
@@ -188,30 +189,111 @@ describe('readPennsylvaniaOfficials', () => {
         buttonText: PA_CSV_EXPORT,
       })),
     );
-    expect(read.kind).toBe('ok');
-    if (read.kind !== 'ok') return;
-    expect(read.refused).toEqual([`${PA_REPORT_PAGE}#county=30`]);
-    expect(read.failed).toEqual([]);
-    expect(read.counts).toEqual({
-      documents: 1,
-      rows: 73,
-      holders: 73,
-      droppedContact: 0,
-      unread: read.unreadLines.length,
-    });
-    expect(read.unreadLines.length).toBeGreaterThan(5);
+    expect(read.kind).toBe('refused');
+    expect(read).not.toHaveProperty('rows');
   });
-
-  it('reads only the counties asked for, and lists an export that is not the report as failed', async () => {
-    const session = fakeSession(OPTIONS, () =>
-      Promise.resolve(new TextEncoder().encode('<p>error</p>')),
-    );
-    const read = await readPennsylvaniaOfficials(context(), {
-      session: () => Promise.resolve(session),
-      counties: ['30'],
+  it('requires the complete statewide selector before reading the first report', async () => {
+    for (const options of [OPTIONS, [...OPTIONS, ...OPTIONS]]) {
+      const session = fakeSession(options, () => Promise.reject(new Error('not used')));
+      expect(
+        (await readPennsylvaniaOfficials(context(), { session: () => Promise.resolve(session) }))
+          .kind,
+      ).toBe('failed');
+      expect(session.calls).toEqual([]);
+    }
+  });
+  it('accepts a verified county export and rejects missing, incomplete or mismatched data', async () => {
+    const csv = await savedCsv();
+    const read = async (counties: string[], answer: string) => {
+      const session = fakeSession(OPTIONS, (county) =>
+        Promise.resolve(new TextEncoder().encode(county === '29' ? csv : answer)),
+      );
+      return readPennsylvaniaOfficials(context(), {
+        session: () => Promise.resolve(session),
+        counties,
+      });
+    };
+    expect(await read(['29'], '')).toMatchObject({
+      kind: 'ok',
+      counts: { documents: 1, rows: 73 },
     });
-    expect(session.calls.map((call) => call.choices[0]?.value)).toEqual(['30']);
-    expect(read).toMatchObject({ kind: 'ok', failed: [`${PA_REPORT_PAGE}#county=30`], rows: [] });
+    for (const invalid of [
+      '<p>error</p>',
+      csv,
+      csv.split('\n')[0] ?? '',
+      csv.replaceAll('FULTON', 'GREENE') + '\ntruncated',
+    ]) {
+      for (const selection of [['30'], ['29', '30']]) {
+        const result = await read(selection, invalid);
+        expect(result.kind).toBe('failed');
+        expect(result).not.toHaveProperty('rows');
+      }
+    }
+  });
+  it('stops on a broken viewer or exhausted browser and identifies the failed step safely', async () => {
+    for (const [result, reason, kind] of [
+      ['error', 'load', 'fetch_error'],
+      ['error', 'control', 'fetch_error'],
+      ['error', 'no_download', 'fetch_error'],
+      ['error', 'private response value', 'fetch_error'],
+      ['disallowed', 'refused_path', 'refused'],
+      ['disallowed', 'host_cap', 'deferred'],
+    ] as const) {
+      const session = fakeSession(OPTIONS, () =>
+        Promise.reject(new BrowserExportError(result, reason)),
+      );
+      const ctx = context();
+      const warnings: unknown[] = [];
+      const read = await readPennsylvaniaOfficials(
+        {
+          ...ctx,
+          log: {
+            ...ctx.log,
+            warn: (_event, fields) => {
+              warnings.push(fields);
+            },
+          },
+        },
+        { session: () => Promise.resolve(session), counties: ['29', '30'] },
+      );
+      expect(read.kind).toBe(kind);
+      expect(session.calls).toHaveLength(1);
+      expect(warnings).toEqual([
+        {
+          directory: PA_DCED_OFFICIALS.key,
+          step: 'export',
+          reason: reason.includes('private') ? 'other' : reason,
+        },
+      ]);
+    }
+  });
+  it('distinguishes an unavailable county selector from a broken export', async () => {
+    const ctx = context();
+    const warnings: unknown[] = [];
+    const session = fakeSession(OPTIONS, () => Promise.reject(new Error('not used')));
+    const read = await readPennsylvaniaOfficials(
+      {
+        ...ctx,
+        log: {
+          ...ctx.log,
+          warn: (_event, fields) => {
+            warnings.push(fields);
+          },
+        },
+      },
+      {
+        session: () =>
+          Promise.resolve({
+            ...session,
+            readSelectOptions: () => Promise.reject(new BrowserExportError('error', 'load')),
+          }),
+      },
+    );
+    expect(read.kind).toBe('fetch_error');
+    expect(session.calls).toEqual([]);
+    expect(warnings).toEqual([
+      { directory: PA_DCED_OFFICIALS.key, step: 'county_list', reason: 'load' },
+    ]);
   });
 
   it('reports a challenge on the first page as refused and a spent day as deferred', async () => {
@@ -232,13 +314,16 @@ describe('readPennsylvaniaOfficials', () => {
       Promise.reject(new BrowserExportError('disallowed', 'daily_cap')),
     );
     expect(
-      await readPennsylvaniaOfficials(context(), { session: () => Promise.resolve(spent) }),
+      await readPennsylvaniaOfficials(context(), {
+        session: () => Promise.resolve(spent),
+        counties: ['29'],
+      }),
     ).toEqual({ kind: 'deferred', directory: PA_DCED_OFFICIALS.key });
     const empty = fakeSession([{ value: '-1', label: '[Select a Value]' }], () =>
       Promise.reject(new Error('not used')),
     );
     expect(
       await readPennsylvaniaOfficials(context(), { session: () => Promise.resolve(empty) }),
-    ).toEqual({ kind: 'not_found', directory: PA_DCED_OFFICIALS.key, url: PA_REPORT_PAGE });
+    ).toEqual({ kind: 'failed', directory: PA_DCED_OFFICIALS.key });
   });
 });

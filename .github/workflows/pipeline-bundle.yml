@@ -11,7 +11,7 @@ on:
         options: [full, geometry]
         default: full
       states:
-        description: States whose stages 3 to 5 run again (comma list, or all); the bundle holds every state
+        description: States to rebuild (comma list, or all); stale calendars are included automatically
         type: string
         default: all
 
@@ -24,7 +24,7 @@ concurrency:
 
 # A full bundle's stages 3 to 5 and PIPE-derived fan out over a matrix (D-1006): the plan groups the
 # states whose templates name a common host into one job, so each host keeps its two-second spacing
-# in one process. The bundle job then reruns no stage: it publishes only when every state's stage
+# in one process. The bundle job then reruns no stage: it publishes only when every planned state's stage
 # outputs were written by this run (--stages-ran), and a failed state's job stops it as before.
 jobs:
   plan:
@@ -42,6 +42,7 @@ jobs:
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       groups: ${{ steps.plan.outputs.groups }}
+      states: ${{ steps.plan.outputs.states }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -50,7 +51,15 @@ jobs:
           STATES: ${{ inputs.states || 'all' }}
         run: |
           pnpm run pipeline bundle --kind full --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"
-          echo "groups=$(jq -c .groups "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+          jq -r '"groups=\(.groups | tojson)", "states=\(.groups | join(","))"' "$RUNNER_TEMP/plan.json" >> "$GITHUB_OUTPUT"
+          jq -r '
+            "### Office calendars before rebuild",
+            "States with a base: \(.coverage.base) · Known offices: \(.coverage.known) · Expanded: \(.coverage.expanded) · Deadlines: \(.coverage.deadlines)",
+            "",
+            "Stale dependencies: \(if .stale == [] then "none" else .stale | join("; ") end)",
+            "",
+            "Planned states: \(if .groups == [] then "none" else .groups | join(", ") end)"
+          ' "$RUNNER_TEMP/plan.json" >> "$GITHUB_STEP_SUMMARY"
 
   stages:
     needs: plan
@@ -113,10 +122,10 @@ jobs:
       - uses: ./.github/actions/setup
       # A failing rules fixture stops the run before any bundle is written.
       - run: pnpm --filter @citizenrun/rules test
-      # A full bundle reruns no stage: the stage jobs of this run wrote every state's outputs.
+      # A full bundle reruns no stage: the stage jobs of this run wrote every planned state's outputs.
       - env:
           KIND: ${{ inputs.kind || 'full' }}
-          STATES: ${{ inputs.states || 'all' }}
+          STATES: ${{ needs.plan.outputs.states || inputs.states || 'all' }}
           STAGES_RAN: ${{ (inputs.kind || 'full') == 'full' && format('--stages-ran {0}', github.run_id) || '' }}
         run: pnpm run pipeline bundle --kind "$KIND" --state "$STATES" $STAGES_RAN
 

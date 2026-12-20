@@ -38,6 +38,7 @@ import type { IngestOutput } from './build-inputs.ts';
 import type { RecordsRollCallRow } from './rows.ts';
 import {
   COMMITTEES_FILE,
+  COMMITTEES_SOURCE_CHECK,
   COMMITTEES_STAGE,
   CONFLICTS_FILE,
   SEATS_FILE,
@@ -65,9 +66,19 @@ const COPIES: readonly (readonly [from: string, to: string])[] = [
 export async function copyCommittees(
   ctx: RunContext,
   scope: string,
+  newerThan?: string,
 ): Promise<CommitteesCopy | null> {
   const meta = await readStageMeta(ctx.bucket, COMMITTEES_STAGE, scope);
   if (meta === null) return null;
+  if (
+    newerThan !== undefined &&
+    (meta.stage !== COMMITTEES_STAGE ||
+      meta.state !== scope ||
+      !(Date.parse(meta.finished_at) > Date.parse(newerThan)) ||
+      !meta.checks.some((check) => check.name === COMMITTEES_SOURCE_CHECK && check.passed) ||
+      meta.checks.some((check) => !check.passed))
+  )
+    return null;
   if (!(await verifyStageOutput(ctx.bucket, COMMITTEES_STAGE, scope))) return null;
   const files: CopiedFile[] = [];
   const fileSha: Record<string, string> = {};
@@ -77,7 +88,9 @@ export async function copyCommittees(
     const bytes = await ctx.bucket.getBytes(
       bucketKeys.stageOut(COMMITTEES_STAGE, scope, stageFileObjectName(from)),
     );
-    if (bytes === null) return null;
+    // A concurrent stage commit may have changed a file since verifyStageOutput.
+    if (bytes === null || createHash('sha256').update(bytes).digest('hex') !== entry.sha256)
+      return null;
     const json = from.endsWith('.json');
     files.push({
       name: to,

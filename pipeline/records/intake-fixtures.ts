@@ -1,8 +1,8 @@
 // Saves motion-rule fixtures from a restore-layout folder (DATA-records-motion-rules "Fixtures";
 // D-584 item 8): each vote event becomes one Open States case in the layout the fixture runner
 // parses (its vote event, vote counts, bill and bill versions, every column of each table's copy
-// statement, each field as the line holds it), with a sidecar naming the original. No line of a
-// person table is ever read or written, and `expected.yaml` is never touched.
+// statement, each field as the line holds it), with a sidecar naming the original. Only aggregate
+// counts may be saved from member votes and `expected.yaml` is never touched.
 import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -13,6 +13,8 @@ import { writeSavedSample } from '../testing/saved-sample.ts';
 import { IntakeError } from './intake-schemas.ts';
 import type { ExtractMeta } from './intake-schemas.ts';
 import { restoreColumns, scanRestoreTable } from './intake-source.ts';
+import { isArtefactRow, resolveMemberVotes } from './openstates-build.ts';
+import type { RawVote } from './openstates-build.ts';
 import { stateJurisdictionId } from './openstates-extract.ts';
 
 export type SavedFixture = {
@@ -65,6 +67,38 @@ function countOf(table: Table, lines: readonly Line[], option: string): number |
   const rows = lines.filter((line) => valueOf(table, line, 'option') === option);
   if (rows.length === 0) return null;
   return rows.reduce((sum, line) => sum + Number(valueOf(table, line, 'value') ?? '0'), 0);
+}
+
+/** Read the selected events in one pass, retaining only totals outside this function. */
+async function memberTallies(dir: string, ids: ReadonlySet<string>, counts: Table) {
+  const needed = new Set(ids);
+  for (const row of counts.lines) {
+    const option = valueOf(counts, row, 'option');
+    if (option === 'yes' || option === 'no')
+      needed.delete(valueOf(counts, row, 'vote_event_id') ?? '');
+  }
+  const totals = new Map<string, { yes: number; no: number }>();
+  if (needed.size === 0) return totals;
+  const votes = new Map<string, RawVote[]>();
+  await scanRestoreTable(dir, 'opencivicdata_personvote', (line, columns) => {
+    const fields = line.split('\t');
+    const read = (column: string) => decodeCopyField(fields[columns.indexOf(column)] ?? '');
+    const id = read('vote_event_id');
+    if (!id || !needed.has(id)) return;
+    const voterId = read('voter_id') || null;
+    const list = votes.get(id) ?? [];
+    list.push({
+      voterId,
+      option: read('option') ?? '',
+      artefact: voterId === null && isArtefactRow(voterId, read('voter_name')),
+    });
+    votes.set(id, list);
+  });
+  for (const [id, list] of votes) {
+    const { yes, no } = resolveMemberVotes(list).fallback;
+    totals.set(id, { yes, no });
+  }
+  return totals;
 }
 
 /**
@@ -122,6 +156,7 @@ export async function saveMotionRuleFixtures(input: {
   const counts = await linesOf(dir, 'opencivicdata_votecount', (v) =>
     ids.has(v('vote_event_id') ?? ''),
   );
+  const tallies = await memberTallies(dir, ids, counts);
   const bills = await linesOf(dir, 'opencivicdata_bill', (v) => billIds.has(v('id') ?? ''));
   const versions = await linesOf(dir, 'opencivicdata_billversion', (v) =>
     billIds.has(v('bill_id') ?? ''),
@@ -153,11 +188,13 @@ export async function saveMotionRuleFixtures(input: {
     const ownVersions = versions.lines.filter(
       (line) => valueOf(versions, line, 'bill_id') === billId,
     );
+    const tally = tallies.get(voteId);
     const doc = {
       voteevent: { columns: events.columns, row: event.values },
       votecount: { columns: counts.columns, rows: ownCounts.map((line) => line.values) },
       bill: { columns: bills.columns, row: bill.values },
       billversion: { columns: versions.columns, rows: ownVersions.map((line) => line.values) },
+      ...(tally ? { member_tally: tally } : {}),
     };
     const bytes = new TextEncoder().encode(`${JSON.stringify(doc, null, 2)}\n`);
     const transformations: string[] = [];
@@ -172,6 +209,13 @@ export async function saveMotionRuleFixtures(input: {
       if (original === undefined) throw new IntakeError('intake.original_unknown');
       transformations.push(
         `kept the ${String(n)} lines of ${table} for vote event ${voteId} (original ${original})`,
+      );
+    }
+    if (tally) {
+      const original = input.meta.tables['opencivicdata_personvote']?.original_sha256;
+      if (original === undefined) throw new IntakeError('intake.original_unknown');
+      transformations.push(
+        `derived aggregate yes/no counts from opencivicdata_personvote (original ${original})`,
       );
     }
     const file = fixtureFileName(voteId);
@@ -193,8 +237,8 @@ export async function saveMotionRuleFixtures(input: {
         voteId,
         date: (valueOf(events, event, 'start_date') ?? '').slice(0, 10),
         motionText: valueOf(events, event, 'motion_text') ?? '',
-        yes: countOf(counts, ownCounts, 'yes'),
-        no: countOf(counts, ownCounts, 'no'),
+        yes: countOf(counts, ownCounts, 'yes') ?? tally?.yes ?? null,
+        no: countOf(counts, ownCounts, 'no') ?? tally?.no ?? null,
         bill: valueOf(bills, bill, 'identifier'),
       },
     });

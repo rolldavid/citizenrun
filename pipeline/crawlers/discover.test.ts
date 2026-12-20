@@ -106,6 +106,29 @@ describe('discovery', () => {
     }
   });
 
+  it.each([0, 1, 2, 3])(
+    'defers a partial walk when the budget expires after %i requests',
+    async (limit) => {
+      const h = harness(
+        {
+          [SITE]: html(
+            htmlPage('Home', [
+              ['/clerk', 'Clerk'],
+              ['/about', 'About'],
+            ]),
+          ),
+          [at('/clerk')]: html(htmlPage('Clerk', [['/salary', 'Salary']])),
+          [at('/salary')]: html(htmlPage('Salaries', [])),
+          [at('/about')]: html(htmlPage('About', [])),
+        },
+        CRAWL_NOW,
+      );
+      const found = await discoverSite(h.ctx, site, new Map(), () => h.urls().length >= limit);
+      expect(h.urls()).toEqual([SITE, at('/clerk'), at('/salary'), at('/about')].slice(0, limit));
+      expect(found).toEqual({ stopped: 'over_budget', requests: limit, pages: [] });
+    },
+  );
+
   it('a PDF is fetched only when its URL or anchor matches', async () => {
     const h = harness(
       {

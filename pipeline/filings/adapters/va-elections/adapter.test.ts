@@ -241,6 +241,43 @@ describe('the Virginia adapter', () => {
     ]);
   });
 
+  it('keeps a local vacancy separate from a regular contest on the same list and date', () => {
+    const officeSlug = 'va-richmond-city-council-member-district-3';
+    const election = {
+      key: 'fixture-regular',
+      officeSlug,
+      date: '2026-11-03',
+      kind: 'general',
+      party: null,
+    } as const;
+    const special = { ...election, key: 'fixture-special', kind: 'special' } as const;
+    const fields: Record<string, string> = {
+      PartUrl: LOCAL_URL,
+      PartLabel: 'November 3, 2026 General Election',
+      Locality: 'RICHMOND CITY',
+      'Office Title': 'Member City Council - Special',
+      District: 'District 3',
+      'Number of Seats': '1',
+      'Office Term': '2 Years',
+      'Candidate Name': 'Fixture Person',
+      Incumbent: 'No',
+    };
+    const bytes = body([HEADER.map((column) => fields[column] ?? '')]);
+    const parse = (elections: typeof vaParseContext.elections) =>
+      vaElections.parse(bytes, { ...vaParseContext, elections }).rows[0];
+    expect(parse([election])).toMatchObject({
+      officeHint: null,
+      electionKind: 'special',
+      facts: [],
+    });
+    expect(parse([election, special])).toMatchObject({
+      officeHint: officeSlug,
+      electionKind: 'special',
+      facts: [],
+    });
+    expect(parse([special, { ...special, key: 'other' }])?.officeHint).toBeNull();
+  });
+
   it('the election comes from the part label', () => {
     const primary = '2027 June Democratic Primary Candidate List';
     const records = fixtureRecords().map((record) =>

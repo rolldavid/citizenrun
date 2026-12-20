@@ -30,6 +30,8 @@ import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult, StateCode } from '../lib/runner.ts';
+import { readDiscovery } from '../ops/collection/discovery.ts';
+import { prioritizeBodies } from '../ops/office-priority.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import { DatasetFileMissingError } from '../sources/dataset.ts';
 import { listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
@@ -1152,8 +1154,8 @@ function ageDays(today: string, day: string): number {
 /**
  * The state's bodies and unit rows. A unit with a verified entry is not read. A unit read within
  * `refreshDays` with a lasting outcome keeps its previous rows; the others are read, those never
- * read first, then by population, largest first. A unit the time budget leaves unread, or whose
- * read was put off, keeps its previous rows when it has them.
+ * read first. Each tier alternates evidence gaps with population order. Deferred units and units
+ * left unread by the time budget keep their previous rows when available.
  */
 export async function discoverBodies(
   ctx: RunContext,
@@ -1211,6 +1213,9 @@ export async function discoverBodies(
       before.outcome !== 'deferred' &&
       before.outcome !== 'not_reached' &&
       before.outcome !== 'registry' &&
+      // The last pass had no address to check. Run the normal source and terms checks as
+      // soon as a candidate arrives. Keep every actual attempt on its usual refresh cycle.
+      !(before.outcome === 'no_site' && before.tried.length === 0 && unit.candidates.length > 0) &&
       ageDays(ctx.today, before.read_on) <= opts.refreshDays;
     if (lasting) {
       keep(unit, 'not_reached');
@@ -1225,19 +1230,37 @@ export async function discoverBodies(
       byString(a.key, b.key),
   );
   const stopAt = opts.budgetMinutes === null ? null : started + opts.budgetMinutes * 60_000;
+  const ranks =
+    due.length > 1 ? await readDiscovery(ctx.bucket, state, ctx.today) : new Map<string, number>();
+  const scheduled = !ranks.size
+    ? due
+    : [false, true].flatMap((seen) => {
+        const tier = due
+          .filter((u) => previousUnit.has(u.key) === seen)
+          .map((unit) => ({ unit_key: unit.key, unit }));
+        return prioritizeBodies(tier, ranks).map((row) => row.unit);
+      });
   let read = 0;
-  await pool(due, opts.unitsInFlight, async (unit) => {
+  let priorityRead = 0;
+  await pool(scheduled, opts.unitsInFlight, async (unit) => {
     if (stopAt !== null && opts.clock() >= stopAt) {
       keep(unit, 'not_reached');
       return;
     }
     read += 1;
+    if (ranks.has(unit.key)) priorityRead++;
     const result = await discoverUnit(ctx, state, unit, opts.registers);
     if (result.unit.outcome === 'deferred' && previousUnit.has(unit.key)) {
       keep(unit, 'deferred');
       return;
     }
     results.set(unit.key, result);
+  });
+  ctx.log.info('bodies.priority', {
+    state,
+    requested: ranks.size,
+    due: due.filter((unit) => ranks.has(unit.key)).length,
+    started: priorityRead,
   });
   const ordered = [...results.entries()].sort(([a], [b]) => byString(a, b));
   const bodies = ordered.flatMap(([, r]) => (r.body === null ? [] : [r.body]));

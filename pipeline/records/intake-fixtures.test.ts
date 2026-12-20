@@ -145,6 +145,71 @@ describe('saveMotionRuleFixtures', () => {
     ]);
   });
 
+  it('saves only derived totals for an event missing its counts and replays its contest', async () => {
+    const path = join(restore, 'opencivicdata_votecount.copy');
+    writeFileSync(
+      path,
+      readFileSync(path, 'utf8')
+        .split('\n')
+        .filter((line) => !line.includes(H01))
+        .join('\n'),
+    );
+    const members = join(restore, 'opencivicdata_personvote.copy');
+    const rows = readFileSync(members, 'utf8').split('\n');
+    const first = rows.find((line) => line.startsWith(H01));
+    if (!first) throw new Error('missing fixture member');
+    rows.splice(
+      rows.indexOf(first),
+      0,
+      first,
+      first.replace('\tyes\t', '\tno\t'),
+      [H01, '\\N', 'no', 'unlinked', 'Private marker', ''].join('\t'),
+      [H01, '\\N', 'yes', 'artefact', 'Aye', ''].join('\t'),
+    );
+    writeFileSync(members, rows.join('\n'));
+    const [saved] = await save([H01]);
+    expect(saved).toMatchObject({ yes: 4, no: 1 });
+    const file = join(target(), fixtureFileName(H01));
+    const text = readFileSync(file, 'utf8');
+    expect(JSON.parse(text)).toMatchObject({
+      votecount: { rows: [] },
+      member_tally: { yes: 4, no: 1 },
+    });
+    const sidecar = SidecarSchema.parse(JSON.parse(readFileSync(file + '.meta.json', 'utf8')));
+    expect(sidecar.transformations?.at(-1)).toContain('opencivicdata_personvote');
+    expect(text + JSON.stringify(sidecar)).not.toMatch(/ocd-person|Private marker|zz-pv-/u);
+    writeFileSync(
+      join(target(), 'expected.yaml'),
+      fixtureFileName(H01) +
+        ':\n  kind: passage\n  yes_relation: for_measure\n  not_counted_reason: null\n',
+    );
+    const fileRules = loadMotionRulesSync(join(root, 'data')).get('zz-house');
+    if (!fileRules) throw new Error('no rules');
+    const [result] = await runBodyFixtures(root, 'zz-house', fileRules);
+    expect(result).toMatchObject({
+      pass: true,
+      decided: { yes_count: 4, no_count: 1, contest: 'contested' },
+    });
+  });
+
+  it('keeps a single explicit zero without scanning for fallback rows', async () => {
+    const path = join(restore, 'opencivicdata_votecount.copy');
+    writeFileSync(
+      path,
+      readFileSync(path, 'utf8')
+        .split('\n')
+        .filter((line) => !line.includes(H01) || !line.includes('\tyes\t'))
+        .join('\n')
+        .replace('\t10\t' + H01, '\t0\t' + H01),
+    );
+    rmSync(join(restore, 'opencivicdata_personvote.copy'));
+    const [saved] = await save([H01]);
+    expect(saved).toMatchObject({ yes: null, no: 0 });
+    expect(
+      JSON.parse(readFileSync(join(target(), fixtureFileName(H01)), 'utf8')),
+    ).not.toHaveProperty('member_tally');
+  });
+
   it("keeps each line's fields as the copy line holds them", async () => {
     await save([H01]);
     const doc = JSON.parse(readFileSync(join(target(), fixtureFileName(H01)), 'utf8')) as {

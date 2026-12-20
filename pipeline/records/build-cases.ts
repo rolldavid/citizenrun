@@ -177,7 +177,7 @@ export function recordsBuildCases(make: MakeBucket): void {
     }
   });
 
-  it('roll calls only on labelled measures, never committee or nomination votes', async () => {
+  it('keeps state passage votes through recess without creating claims or including committee or nomination votes', async () => {
     const { bucket, inputs } = await home();
     await runRecordsBuild(buildContext(bucket), 'US', { inputs });
     await runRecordsBuild(buildContext(bucket), 'WA', { inputs });
@@ -185,7 +185,10 @@ export function recordsBuildCases(make: MakeBucket): void {
     expect(keys(us.roll_calls)).toEqual([RC.passage4001, RC.recommit4001, RC.senatePassage4001]);
     expect(us.roll_calls.map((row) => row.kind)).toEqual(['passage', 'procedure', 'passage']);
     const wa = await scopeRows(bucket, 'WA');
-    expect(keys(wa.roll_calls)).toEqual([WA_VOTES.passageA]);
+    expect(keys(wa.roll_calls)).toEqual([WA_VOTES.passageA, WA_VOTES.passageB, WA_VOTES.passageC]);
+    expect(wa.member_votes.filter((v) => v.roll_call_key === WA_VOTES.passageB)).toHaveLength(4);
+    expect(wa.measure_labels.some((l) => l.measure_key === WA_BILLS.b)).toBe(false);
+    expect(JSON.stringify(wa.position_claims)).not.toContain(WA_VOTES.passageB);
   });
 
   it('member votes of those roll calls only', async () => {

@@ -98,13 +98,45 @@ const CASES: readonly {
     counties: 'BERKELEY',
     slug: 'sc-berkeley-county-school-district-board-of-education-at-large',
   },
+  {
+    rule: 'soil-water-district',
+    office: 'Soil and Water District Commission',
+    counties: 'HORRY',
+    slug: 'sc-horry-conservation-fixture',
+  },
 ];
 
-/** The fixture context with a test-made at-large council seat in Horry County (fixture only). */
+const unit = {
+  key: 'census:999999',
+  kind: 'special_district',
+  name: 'Horry County Soil and Water Conservation District',
+  parentKey: null,
+};
+const conservation = {
+  slug: 'sc-horry-conservation-fixture',
+  title: `${unit.name} Commissioners`,
+  jurisdictionKey: unit.key,
+  districtKey: 'county_approx:census:999999',
+  officeTypeId: 'soil-water-conservation-board',
+  seats: 3,
+  placeholder: false,
+};
+const ballot = {
+  key: 'fixture-ballot',
+  officeSlug: conservation.slug,
+  date: '2026-11-03',
+  kind: 'general',
+  party: null,
+} as const;
+
+/** The fixture context with test-made conservation and at-large council seats in Horry County (fixture only). */
 const withAtLarge: ParseContext = {
   ...scParseContext,
+  jurisdictions: [...scParseContext.jurisdictions, unit],
+  elections: [...scParseContext.elections, ballot],
   offices: [
     ...scParseContext.offices,
+    conservation,
     {
       slug: 'sc-horry-county-council-at-large-fixture',
       title: 'Horry County Council, At Large',
@@ -127,6 +159,65 @@ describe('the South Carolina contest map', () => {
       expect(resolveOffice(row(c.office, c.counties, c.date), withAtLarge)).toBe(c.slug);
     });
   }
+
+  it.each(['Soil and Water', 'Soil and', 'Soil'])(
+    'places the %s Conservation District by county',
+    (soil) => {
+      const name = `Horry County ${soil} Conservation District`;
+      expect(
+        resolveOffice(row('Soil and Water District Commission', 'HORRY'), {
+          ...withAtLarge,
+          jurisdictions: [...scParseContext.jurisdictions, { ...unit, name }],
+          offices: [{ ...conservation, title: `${name} Commissioners` }],
+        }),
+      ).toBe(conservation.slug);
+    },
+  );
+
+  it('requires one county, one conservation district and its exact commission office', () => {
+    const label = 'Soil and Water District Commission';
+    const filing = row(label, 'HORRY');
+    for (const other of [
+      row(label),
+      row(label, 'HORRY, BERKELEY'),
+      row(label, 'BERKELEY'),
+      row('Watershed Conservation District, Buck Creek', 'HORRY'),
+      { ...filing, district_text: 'District 3' },
+      { ...filing, party: 'democratic' },
+      { ...filing, office_text: label },
+    ]) {
+      expect(resolveOffice(other, withAtLarge)).toBeNull();
+    }
+    const fails = (change: Partial<ParseContext>) => {
+      expect(resolveOffice(filing, { ...withAtLarge, ...change })).toBeNull();
+    };
+    fails({ state: 'VA' });
+    fails({ jurisdictions: [unit] });
+    fails({ jurisdictions: [...withAtLarge.jurisdictions, { ...unit, key: 'census:999998' }] });
+    fails({ offices: [conservation, { ...conservation, slug: 'another-office' }] });
+    fails({ offices: [conservation, { ...conservation, jurisdictionKey: 'census:999998' }] });
+    for (const change of [
+      { placeholder: true },
+      { districtKey: 'tiger:county:45051' },
+      { title: 'Commissioners' },
+      { jurisdictionKey: 'census:134414' },
+      { officeTypeId: 'county-commission' },
+    ]) {
+      fails({ offices: [{ ...conservation, ...change }] });
+    }
+  });
+
+  it('requires one nonpartisan general election on the commission filing date', () => {
+    const filing = row('Soil and Water District Commission', 'HORRY');
+    const reject = (elections: ParseContext['elections']) => {
+      expect(resolveOffice(filing, { ...withAtLarge, elections })).toBeNull();
+    };
+    reject([]);
+    reject([ballot, { ...ballot, key: 'other-ballot' }]);
+    reject([{ ...ballot, date: '2028-11-07' }]);
+    reject([{ ...ballot, party: 'democratic' }]);
+    reject([{ ...ballot, kind: 'primary' }]);
+  });
 
   it('two offices match gives null', () => {
     // Two Senate seats, neither elected on the special primary's date.
@@ -183,7 +274,7 @@ describe('the South Carolina contest map', () => {
     expect(slug('Sheriff', 'AIKEN, BARNWELL')).toBeNull();
     // A county the context holds that has no school district of its own name.
     expect(slug('School Board, District 4', 'ALLENDALE')).toBeNull();
-    // Special districts stay with the matcher.
+    // The base context lacks the special districts.
     expect(slug('Soil and Water District Commission', 'HORRY')).toBeNull();
     expect(slug('Watershed Conservation District, Buck Creek', 'HORRY')).toBeNull();
     // A district the context lacks.

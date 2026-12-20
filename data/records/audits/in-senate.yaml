@@ -1,0 +1,60 @@
+body: in-senate
+runs:
+  - run_id: 01a286f0-697a-737e-ab82-e6196c2f6a2f
+    drawn_on: 2026-12-18
+    rubric_version: '2026.2'
+    recall_by: agent
+    labels: []
+    lines: []
+    recall:
+      - { measure: 'openstates:ocd-bill/58fdb1e4-2994-4c32-a718-4ac1f0da06e1', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/d697c097-4407-4b86-b232-5250b62bcafd',
+          belongs_under: schools,
+        }
+      - {
+          measure: 'openstates:ocd-bill/15258f17-d5db-48c7-844f-edb5710a07e8',
+          belongs_under: policing-justice,
+        }
+      - { measure: 'openstates:ocd-bill/5a509e4d-ac5c-48a3-b556-66647e98579d', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/5ee56bbe-7e19-41dc-9066-5a20cb22ecf7', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/6f55bb5c-08a3-4d7b-afa7-fcfeed9e76f2', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/2b898fec-1af4-49a4-a9e8-6f4d76fb14d3', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/d1115375-d073-43d6-9350-ad66dbf7a64f', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/070e6939-9c2f-4518-8f51-1e79c30fc98e',
+          belongs_under: schools,
+        }
+      - { measure: 'openstates:ocd-bill/752b50e7-2b25-4d9b-af4e-b2399200045d', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/0718b985-3cff-49ed-af3b-d154b98097ac', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/1769ab3f-af42-479d-b01f-16ad49aa9204', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/b7fe6b7b-2b9a-413e-bced-9164837216fe', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/b017f200-8e7f-4daf-ae15-467c806177e3', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/48486dc8-8273-4e89-bd5b-7b2a2649c788',
+          belongs_under: wages-workers,
+        }
+      - { measure: 'openstates:ocd-bill/0ea72e2a-fe10-4793-9284-8f70826084c8', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/babb36bb-5bef-4ed5-9dce-5b6060705d97', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/f24b6314-e69f-4088-801f-34e4d89ab93f', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/abff570f-1ed5-4ae9-bb41-ea55447fb291', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/9928f7ae-e51b-4da6-b8d0-ae4aec124dac',
+          belongs_under: climate,
+        }
+      - { measure: 'openstates:ocd-bill/b7793164-d441-4cb3-a058-96c50885d65e', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/0cbffa41-b6bc-451d-a5c0-3bbe6559e7e8', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/cd974c8d-b761-4ea2-9eb4-de1860280d77', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/c2db1324-7fa4-40ff-ac4f-1b5b557ebfc1', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/ed4e4a39-e849-4bfc-91d1-976cc53ee562', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/35f67cfb-1052-47ad-95fb-3eb8a3031e27', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/aa65f005-57b0-4bdf-a6b8-6247bc21c699', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/d7b71a2e-3bc0-4bc6-a041-cee1d8135273', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/8f5a7e62-6885-4dd5-b0ef-50444e08df55',
+          belongs_under: schools,
+        }
+      - { measure: 'openstates:ocd-bill/09f4b29a-237a-4dff-9733-bb6a14d43c8e', belongs_under: null }
+    composition_signed_on: null
+    result: in_progress
+    monthly: []

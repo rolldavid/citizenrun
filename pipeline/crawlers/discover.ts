@@ -318,20 +318,25 @@ function byRank(a: Candidate, b: Candidate): number {
  * those pages; then the other depth-1 links, shortest URL first (their `<title>` may match). A PDF
  * is fetched only as a matching link. A refused home page, a block, a challenge or the host's daily
  * cap ends the jurisdiction (`stopped`); any other refusal of an inner page is recorded and the walk
- * goes on.
+ * goes on. If the budget expires mid-walk, keep the jurisdiction's previous selection intact:
+ * a partial walk cannot establish the top pages.
  */
 export async function discoverSite(
   ctx: RunContext,
   site: { readonly jurisdictionKey: string; readonly website: string; readonly state: string },
   previous: ReadonlyMap<string, PageIndexRow>,
+  overBudget?: () => boolean,
 ): Promise<{
   readonly pages: readonly FetchedPage[];
   readonly requests: number;
-  readonly stopped: StopReason | null;
+  readonly stopped: StopReason | 'over_budget' | null;
 }> {
   const pages: FetchedPage[] = [];
   let requests = 0;
   const visit = async (link: Link, depth: 0 | 1 | 2) => {
+    if (overBudget?.()) {
+      return { stop: 'over_budget' as const, html: null, finalUrl: link.url };
+    }
     requests += 1;
     const fetched = await fetchPage(
       ctx,

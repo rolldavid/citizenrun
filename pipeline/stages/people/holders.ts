@@ -20,10 +20,12 @@ import type {
   BCommitteeMembership,
   BJurisdiction,
   BLegislativeCommittee,
+  BOffice,
   BOfficeholder,
   BPerson,
   BPersonAlias,
 } from '@citizenrun/shared';
+import { z } from 'zod';
 import type { HolderRow } from '../../extract/stage6-files.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import type { PartiesFile, PhotoTermsEntry } from '../../lib/data-files.ts';
@@ -62,7 +64,7 @@ import type { HolderDateRule, HolderDateSource, HolderDates } from '../s02-known
 import { contestsInWindow } from '../shared/contests.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { PersonSourceRow } from '../shared/person-source.ts';
-import { executivePartyEvidence } from './party.ts';
+import { executivePartyEvidence, municipalPartyEvidence } from './party.ts';
 import type { PartyEvidence } from './party.ts';
 import type { PhotoCandidate } from './photos.ts';
 import { rosterHolders } from './roster.ts';
@@ -85,6 +87,11 @@ export type PeopleInput = {
   readonly rules?: StateRules | null;
   /** Open States municipal holders (`data/<st>/municipalities/*.yml`) for the state. */
   readonly municipalities?: readonly MunicipalityPerson[];
+  /** Stage 4 offices supply the placeholder flag absent from the office refs. */
+  readonly municipalOffices?: readonly Pick<
+    BOffice,
+    'slug' | 'office_type_id' | 'jurisdiction_key' | 'placeholder'
+  >[];
   /** Stage 1 jurisdictions for matching municipal holders to city mayor offices. */
   readonly jurisdictions?: readonly BJurisdiction[];
   /** Open States legislative committees (`data/<st>/committees/*.yml`) for the state. */
@@ -121,7 +128,7 @@ export type HoldersOutput = {
   readonly counts: Record<string, number>;
   /** The statewide term ends whose two sources disagree (`reports/conflicts/s09-people/<ST>`). */
   readonly conflicts: readonly ConflictRow[];
-  /** The party evidence of the people this step reads a party for (the executives), by person key (D-944). */
+  /** The party evidence of the people this step reads a party for (executives and mayors), by person key (D-944). */
   readonly partyEvidence: ReadonlyMap<string, readonly PartyEvidence[]>;
 };
 
@@ -361,6 +368,30 @@ function normalizePlaceName(raw: string): string {
     .replace(PLACE_SUFFIX, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+const municipalDate = z.iso.date();
+
+/** A single real mayor office and a single corresponding city ref, never a last-row choice. */
+function mayorRefs(input: PeopleInput): Map<string, OfficeRefRow | null> {
+  const byCity = new Map<string, string | null>();
+  for (const office of input.municipalOffices ?? []) {
+    if (office.office_type_id !== 'mayor' || office.placeholder) continue;
+    const key = office.jurisdiction_key;
+    byCity.set(key, byCity.has(key) ? null : office.slug);
+  }
+  const refs = new Map<string, OfficeRefRow | null>();
+  for (const ref of input.officeRefs) {
+    if (
+      ref.origin !== 's04-expand' ||
+      ref.jurisdiction_kind !== 'city' ||
+      ref.office_type_id !== 'mayor'
+    )
+      continue;
+    const key = ref.jurisdiction_key;
+    refs.set(key, !refs.has(key) && byCity.get(key) === ref.slug ? ref : null);
+  }
+  return refs;
 }
 
 function wikidataPerson(holder: WikidataHolder): BPerson {
@@ -822,16 +853,8 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
       if (norm === '') continue;
       cityByNorm.set(norm, cityByNorm.has(norm) ? null : j.source_key);
     }
-    const mayorRefByJurisdiction = new Map<string, OfficeRefRow>();
-    for (const ref of input.officeRefs) {
-      if (
-        ref.origin === 's04-expand' &&
-        ref.jurisdiction_kind === 'city' &&
-        ref.office_type_id === 'mayor'
-      ) {
-        mayorRefByJurisdiction.set(ref.jurisdiction_key, ref);
-      }
-    }
+    const mayorRefByJurisdiction = mayorRefs(input);
+    const ambiguousCities = new Set<string>();
     const holdersByOffice = new Map<
       string,
       {
@@ -843,26 +866,56 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     >();
     for (const person of municipalities) {
       if (person.state !== input.state) continue;
-      for (const role of person.roles) {
-        if (role.type !== 'mayor' || !isCurrentRole(role, input.today)) continue;
-        const candidateName = role.placeName ?? role.placeSlug;
-        if (candidateName === null) continue;
-        const norm = normalizePlaceName(candidateName);
+      const current = person.roles.filter((role) => isCurrentRole(role, input.today));
+      const first = current[0];
+      if (first === undefined) continue;
+      // Only identical copies of a single current assignment can share the proof.
+      const ambiguous =
+        current.some(
+          (other) =>
+            other.type !== first.type ||
+            other.jurisdictionId !== first.jurisdictionId ||
+            other.startDate !== first.startDate ||
+            other.endDate !== first.endDate,
+        ) ||
+        person.roles.some(
+          ({ startDate, endDate }) =>
+            (startDate !== null && !municipalDate.safeParse(startDate).success) ||
+            (endDate !== null && !municipalDate.safeParse(endDate).success) ||
+            (startDate !== null && endDate !== null && startDate > endDate),
+        );
+      for (const role of current) {
+        if (role.type !== 'mayor' || role.placeSlug === null) continue;
+        const norm = normalizePlaceName(role.placeName ?? role.placeSlug);
         const jKey = cityByNorm.get(norm);
         if (jKey === undefined || jKey === null) continue;
         const ref = mayorRefByJurisdiction.get(jKey);
         if (ref === undefined) continue;
+        if (
+          ref === null ||
+          ambiguous ||
+          role.jurisdictionId.toLowerCase() !==
+            `ocd-jurisdiction/country:us/state:${input.state.toLowerCase()}/place:${role.placeSlug}/government` ||
+          normalizePlaceName(role.placeSlug) !== norm
+        ) {
+          ambiguousCities.add(jKey);
+          continue;
+        }
         const list = holdersByOffice.get(ref.slug) ?? [];
-        if (!list.some((item) => item.person.id === person.id)) {
+        const previous = list.find((item) => item.person.id === person.id);
+        if (previous === undefined) {
           list.push({ ref, person, startDate: role.startDate, endDate: role.endDate });
           holdersByOffice.set(ref.slug, list);
+        } else if (previous.person !== person) {
+          ambiguousCities.add(jKey);
         }
       }
     }
+    counts.municipal_ambiguous += ambiguousCities.size;
     const muniSourceUrl = `${OPENSTATES_PEOPLE_TREE}/${input.state.toLowerCase()}/municipalities`;
     for (const items of holdersByOffice.values()) {
       const ref = items[0]?.ref;
-      if (ref === undefined) continue;
+      if (ref === undefined || ambiguousCities.has(ref.jurisdiction_key)) continue;
       if (items.length > ref.seats) {
         counts.municipal_ambiguous += 1;
         continue;
@@ -892,6 +945,15 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
         const row = officeholder(ref, personRow.source_key, dates);
         if (!officeholders.has(row.source_key)) {
           officeholders.set(row.source_key, row);
+          const evidence = municipalPartyEvidence(item.person, {
+            state: input.state,
+            checkedAt: input.now.toISOString(),
+            parties: input.parties,
+          });
+          if (evidence !== null) {
+            const prior = partyEvidence.get(personRow.source_key) ?? [];
+            partyEvidence.set(personRow.source_key, [...prior, evidence]);
+          }
           counts.municipal_mayors += 1;
         }
       }

@@ -1,3 +1,4 @@
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { describe, expect, it } from 'vitest';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
 import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
@@ -18,6 +19,8 @@ import {
   classifyIndexLinks,
   crawlUnit,
   discoverMinutesBodies,
+  minutesBodyIdentity,
+  MinutesBodySchema,
   newIndexRow,
   pageLinks,
   readMinutesBodies,
@@ -57,6 +60,21 @@ const BODY: MinutesBody = {
 };
 
 describe('minutes discovery', () => {
+  it('keeps a refusal local and does not swallow unexpected failures', async () => {
+    const denied = harness(() => {
+      throw new ForbiddenHostError('refused.example.test');
+    });
+    expect(await crawlUnit(denied.ctx, UNIT, 'ZZ')).toEqual({
+      index: null,
+      pages: 1,
+      forbiddenPlatform: 1,
+      refused: true,
+    });
+    const broken = harness(() => {
+      throw new Error('unexpected fixture failure');
+    });
+    await expect(crawlUnit(broken.ctx, UNIT, 'ZZ')).rejects.toThrow('unexpected fixture failure');
+  });
   it('a deny host is never fetched', async () => {
     const h = harness((url) => {
       if (url.pathname === '/') return { body: homeHtml(), contentType: HTML };
@@ -136,6 +154,51 @@ describe('minutes discovery', () => {
     expect(file?.bodies.find((body) => body.key === BODY.key)?.official_hosts).toEqual([
       'www.fixture-city.example',
     ]);
+  });
+
+  it('keeps long, similarly named jurisdictions distinct through discovery and a second pass', async () => {
+    const h = harness((url) => {
+      if (url.pathname === '/') return { body: homeHtml(), contentType: HTML };
+      if (url.pathname === '/government/council-minutes') {
+        return { body: indexHtml(), contentType: HTML };
+      }
+      return undefined;
+    });
+    const units = ['North', 'South'].map((direction) => ({
+      ...UNIT,
+      key: `census:${direction}-1234567890`,
+      name: `Regional River Valley Fire Protection and Emergency Services ${direction}`,
+      officeTypeIds: ['fire-district-board'],
+    }));
+    const first = await discoverMinutesBodies(h.ctx, 'ZZ', 2, units);
+    expect(first.completed).toBe(true);
+    expect(first.file.bodies).toHaveLength(2);
+    const keys = new Set(first.file.bodies.map((body) => body.key));
+    expect(keys.size).toBe(2);
+    for (const unit of units) {
+      const body = first.file.bodies.find((item) => item.jurisdiction_key === unit.key);
+      expect(body?.key).toBe(minutesBodyIdentity(unit, 'ZZ', new Set()).key);
+      expect(body?.key).toMatch(/^legistar:minutes-.+-zz-[a-f0-9]{12}-board-of-directors$/);
+      expect(body?.key.length).toBeLessThanOrEqual(80);
+      expect(body?.name).toBe(`${unit.name} Board of Directors`);
+    }
+    const next = await discoverMinutesBodies(h.ctx, 'ZZ', 2, units.reverse());
+    expect(next.file.bodies).toEqual(first.file.bodies);
+  });
+
+  it('accepts an exact-fit key and handles collisions without overstepping the schema', () => {
+    const unit = { ...UNIT, name: 'a'.repeat(80 - 'legistar:minutes--zz-city-council'.length) };
+    const taken = new Set<string>();
+    const plain = minutesBodyIdentity(unit, 'ZZ', taken);
+    expect(plain.key).toBe(`legistar:minutes-${unit.name}-zz-city-council`);
+    expect(plain.key.length).toBe(80);
+    taken.add(plain.key);
+    for (let i = 0; i < 2; i += 1) {
+      const identity = minutesBodyIdentity(unit, 'ZZ', taken);
+      expect(MinutesBodySchema.parse({ ...BODY, ...identity }).key).toBe(identity.key);
+      expect(taken.has(identity.key)).toBe(false);
+      taken.add(identity.key);
+    }
   });
 
   it('the deny list holds the hosts of the forbidden platform rows', async () => {

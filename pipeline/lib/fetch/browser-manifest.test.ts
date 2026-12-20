@@ -49,6 +49,37 @@ describe('the browser manifest (PIPE-browser)', () => {
     ]);
   });
 
+  it('keeps parallel shards under the plan id, orders numerically and isolates retries', async () => {
+    const bucket = createMemoryBucket();
+    const write = async (shard: number, source: string, run = 'run-1') => {
+      const writer = createManifestWriter(bucket, run, shard);
+      writer.add({ ...ROW, source_id: source, run_id: run });
+      await writer.flush();
+    };
+    await Promise.all([
+      write(10, 'ten'),
+      write(2, 'old'),
+      write(0, 'zero'),
+      write(0, 'other', 'run-10'),
+    ]);
+    await write(2, 'two');
+    expect(await bucket.head(bucketKeys.browserManifest('run-1'))).toBeNull();
+    expect(bucketKeys.browserManifestPart('run-1', 0)).toBe(
+      'pipeline-state/browser/manifests/run-1/0.ndjson.gz',
+    );
+    const rows = await readManifest(bucket, 'run-1');
+    expect(rows.map((r) => r.source_id)).toEqual(['zero', 'two', 'ten']);
+    expect(rows.every((r) => r.run_id === 'run-1')).toBe(true);
+    expect((await readManifest(bucket, 'run-10')).map((r) => r.source_id)).toEqual(['other']);
+  });
+
+  it('rejects invalid shard keys and unsafe plan ids', () => {
+    const bucket = createMemoryBucket();
+    for (const n of [-1, 0.5, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1])
+      expect(() => createManifestWriter(bucket, 'run-1', n)).toThrow();
+    expect(() => createManifestWriter(bucket, '../other', 0)).toThrow();
+  });
+
   it('a run with no row writes nothing', async () => {
     const bucket = createMemoryBucket();
     await createManifestWriter(bucket, 'run-2').flush();

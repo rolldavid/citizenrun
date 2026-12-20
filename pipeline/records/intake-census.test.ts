@@ -2,7 +2,11 @@ import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadRecordsFiles, loadRubricFilesSync } from '../lib/data-files-records.ts';
+import {
+  MotionRulesFileSchema,
+  loadRecordsFiles,
+  loadRubricFilesSync,
+} from '../lib/data-files-records.ts';
 import type { LoadedRecordsFiles, RubricFile } from '../lib/data-files-records.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { censusState, mergeAliases } from './intake-census.ts';
@@ -53,10 +57,11 @@ function restoreCopy(into: string): string {
 async function census(
   files: LoadedRecordsFiles,
   proposed: { source_name: string; person: string; evidence: string }[] | null = null,
+  source: IntakeTables = tables,
 ): Promise<IntakeStateResult> {
   return censusState({
     state: 'ZZ',
-    tables,
+    tables: source,
     bodies: [],
     files,
     method: createRecordsMethod(files, rubric),
@@ -172,6 +177,28 @@ describe('censusState', () => {
     ]);
   });
 
+  it('keeps distinct rulings on the same motion visible in the report', async () => {
+    const file = withRules.motionRules.get('zz-house');
+    if (!file) throw new Error('no rules');
+    const qualified = MotionRulesFileSchema.parse({
+      ...file,
+      rules: [
+        {
+          id: 'zz-qualified',
+          kind: 'procedure',
+          match: { question: 'Third reading', measure_title_pattern: 'on roads$' },
+        },
+        ...file.rules,
+      ],
+    });
+    const out = await census({ ...withRules, motionRules: new Map([['zz-house', qualified]]) });
+    const groups = out.motions.get('zz-house')?.filter((g) => g.motionText === 'Third reading');
+    expect(groups?.map((g) => [g.ruleId, g.kind, g.events])).toEqual([
+      ['zz-passage', 'passage', 3],
+      ['zz-qualified', 'procedure', 1],
+    ]);
+  });
+
   it('counts the member-vote rows, links and artefacts the stage would', async () => {
     const c = house(await census(noRules));
     expect(c.member_votes).toEqual({
@@ -192,6 +219,46 @@ describe('censusState', () => {
       more_than_half: false,
       with_aliases: null,
     });
+  });
+
+  it('counts independently dated current senators even when every vote lacks a voter ID', async () => {
+    const senate = tables.opencivicdata_membership.find(
+      (r) => r['person_id'] === P(6).slice('openstates:'.length),
+    );
+    if (!senate) throw new Error('missing fixture membership');
+    const source = {
+      ...tables,
+      opencivicdata_personvote: tables.opencivicdata_personvote.map((r) => ({
+        ...r,
+        voter_id: null,
+      })),
+      opencivicdata_membership: [
+        ...tables.opencivicdata_membership,
+        senate,
+        { ...senate, person_id: P(1).slice('openstates:'.length), start_date: '' },
+        { ...senate, person_id: P(2).slice('openstates:'.length), start_date: '2025-01-01' },
+        { ...senate, person_id: P(3).slice('openstates:'.length), end_date: '2022-12-31' },
+        { ...senate, person_id: P(4).slice('openstates:'.length), start_date: 'bad date' },
+        { ...senate, person_id: P(85).slice('openstates:'.length) },
+      ],
+    };
+    const result = await census(
+      noRules,
+      [{ source_name: 'Fixture Member Six', person: P(6), evidence: 'Journal entry.' }],
+      source,
+    );
+    const chamber = result.report.chambers.find((c) => c.body === 'zz-senate');
+    expect(chamber?.members).toEqual({
+      count: 2,
+      serving: 2,
+      complete_serving: 0,
+      more_than_half: false,
+      with_aliases: { count: 2, serving: 2, complete_serving: 1, more_than_half: false },
+    });
+    expect(result.members.get('zz-senate')?.map((r) => [r.person, r.counts])).toEqual([
+      [P(6), null],
+      [P(7), null],
+    ]);
   });
 
   it('lists the unlinked names with their outcomes', async () => {

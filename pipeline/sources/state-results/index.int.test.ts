@@ -310,6 +310,10 @@ describe('runStateResults', () => {
       unmapped: 949,
       skipped: { too_many_candidates: 0, tie: 0 },
     });
+    const reasons = (
+      JSON.parse(outcome.checks?.[0]?.detail ?? '{}') as { reasons: Record<string, number> }
+    ).reasons;
+    expect(Object.values(reasons).reduce((n, v) => n + v, 0)).toBe(949);
     expect(Object.keys(JSON.parse(outcome.check.detail) as object)).toEqual([
       'source',
       'status',

@@ -353,6 +353,76 @@ describe('CT statewide family', () => {
     expect(refs.every((r) => r.schedule === 'ct_legislature')).toBe(true);
   });
 
+  it('uses the separately verified annual salary of the term on all 187 districts', async () => {
+    const districts = (await readFile(LEGISLATIVE_DISTRICTS, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => BDistrictSchema.parse(JSON.parse(line)));
+    const input = await knownInput({
+      state: 'CT',
+      stateFips: '09',
+      stateName: 'Connecticut',
+      districts,
+    });
+    const current = 'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf';
+    const future = 'https://www.cga.ct.gov/hr/legislators/salary.asp';
+    const verified = {
+      grounded: true,
+      checked_at: NOW.toISOString(),
+      text_sha256: '0'.repeat(64),
+      reason: 'grounded',
+    } as const;
+    for (const [today, mark, cents, url] of [
+      ['2026-12-18', 'pay', 4_360_000, current],
+      ['2027-01-05', 'pay', 4_360_000, current],
+      ['2027-01-06', 'next_pay', 4_660_800, future],
+      ['2029-01-02', 'next_pay', 4_660_800, future],
+      ['2029-01-03', 'next_pay', null, undefined],
+      ['2027-01-06', 'pay', null, undefined],
+      ['2027-01-05', 'next_pay', null, undefined],
+    ] as const) {
+      const grounded = {
+        ...run.template.grounded,
+        ['legislature.0.' + mark]: verified,
+        ['legislature.1.' + mark]: verified,
+      };
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      const offices = known.offices.filter((o) => o.office_type_id.startsWith('state-'));
+      expect(offices).toHaveLength(187);
+      for (const office of offices) {
+        expect(office.pay_annual_cents, today).toBe(cents);
+        expect(office.field_meta['pay_annual_cents']?.source_url, today).toBe(url);
+      }
+      expect(
+        known.officeRefs
+          .filter((r) => r.office_type_id.startsWith('state-'))
+          .every((r) => r.pay_annual_cents === null),
+      ).toBe(true);
+    }
+  });
+
+  it('rejects a future salary using the same period as the current salary', async () => {
+    const text = fragment.text.replaceAll(
+      'https://www.cga.ct.gov/hr/legislators/salary.asp',
+      'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf',
+    );
+    const result = validateTemplateText(text, {
+      state: 'CT',
+      ...(await loadReferenceIds(repoRoot())),
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => e.path)).toEqual([
+      'legislature.0.next_pay',
+      'legislature.1.next_pay',
+    ]);
+  });
+
   it('no computed date in a rules fixture', async () => {
     // The first 2028 window date of data/wave-dates.yaml is computed from Conn. Gen. Stat.
     // § 9-453b.

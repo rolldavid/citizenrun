@@ -11,7 +11,7 @@ import {
   LocalTimeSchema,
 } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, DeadlineConflict, FieldMetaRow } from '@citizenrun/shared';
-import { parseContestRefKey } from '../crawlers/refs.ts';
+import { contestRefKey, parseContestRefKey } from '../crawlers/refs.ts';
 import { resolve } from '../lib/confidence.ts';
 import type { Evidence } from '../lib/confidence.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
@@ -355,6 +355,62 @@ function settleColumn(work: TrackWork, column: Column, electionKey: string, s: S
 }
 
 /**
+ * A local notice can be extracted twice against the two contest refs. When both quoted dates
+ * reproduce the computed nonpartisan window, they need explicit write-in evidence to override a
+ * different statutory write-in deadline. An independent source still goes through normal settlement.
+ */
+function dropRepeatedWindow(writeIn: TrackWork, ordinary: TrackWork, s: Settler): void {
+  const regular = ordinary.original;
+  if (
+    regular.basis !== 'computed' ||
+    writeIn.original.basis !== 'computed' ||
+    regular.opens_on === null ||
+    regular.closes_on === null ||
+    writeIn.original.opens_on !== null ||
+    writeIn.original.closes_on === null ||
+    regular.closes_on === writeIn.original.closes_on
+  ) {
+    return;
+  }
+
+  const repeated = new Set<NoticeRow>();
+  for (const close of writeIn.notices.closes_on) {
+    if (close.ref_kind !== 'contest' || close.value !== regular.closes_on) continue;
+    const key = parseContestRefKey(close.ref_key);
+    if (key?.kind !== 'general' || key.scope.kind !== 'jurisdiction') continue;
+    const regularKey = contestRefKey(key.date, key.kind, 'nonpartisan', key.scope);
+    const sameUnit = (n: NoticeRow) => n.unit_sha256 === close.unit_sha256 && n.url === close.url;
+    const matches = (n: NoticeRow, column: Column) =>
+      ordinary.notices[column].some(
+        (other) =>
+          other.ref_key === regularKey &&
+          sameUnit(other) &&
+          other.value === n.value &&
+          other.quote === n.quote,
+      );
+    const open = writeIn.notices.opens_on.find(
+      (n) => n.ref_key === close.ref_key && sameUnit(n) && n.value === regular.opens_on,
+    );
+    if (!open || !matches(open, 'opens_on') || !matches(close, 'closes_on')) continue;
+    const unit = [
+      open,
+      close,
+      ...writeIn.notices.closes_time.filter((n) => n.ref_key === close.ref_key && sameUnit(n)),
+    ];
+    if (unit.some((n) => /\bwrite[\s‐‑–—-]*ins?\b/i.test(n.quote))) continue;
+    for (const notice of unit) {
+      if (notice.field !== 'filing_closes_time' || matches(notice, 'closes_time')) {
+        repeated.add(notice);
+      }
+    }
+    bump(s.counts, 'notice_repeated_write_in_window');
+  }
+  for (const field of ['opens_on', 'closes_on', 'closes_time'] as const) {
+    writeIn.notices[field] = writeIn.notices[field].filter((n) => !repeated.has(n));
+  }
+}
+
+/**
  * A closing time applies only with its own closing date: the same unit and ref gave a
  * `filing_closes` notice whose date is the track's settled closing date (LR-2).
  */
@@ -644,6 +700,10 @@ export function settleDeadlineNotices(input: NoticeSettleInput): NoticeSettleRes
   const electionByKey = new Map(input.elections.map((election) => [election.source_key, election]));
   const settled = new Map<string, BFilingTrack | null>();
   for (const [key, entry] of [...work.entries()].sort(([a], [b]) => byteOrder(a, b))) {
+    if (entry.original.track === 'write_in') {
+      const ordinary = work.get(`${entry.original.election_key}|nonpartisan`);
+      if (ordinary !== undefined) dropRepeatedWindow(entry, ordinary, s);
+    }
     settleTrack(entry, entry.original.election_key, s);
     const election = electionByKey.get(entry.original.election_key);
     if (election !== undefined && implausible(entry.track, election.election_date)) {

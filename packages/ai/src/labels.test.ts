@@ -299,6 +299,7 @@ describe('the label parsers', () => {
     };
     expect(parseLabelA(text(JSON.stringify(answer)), VOCABULARY)).toEqual({
       kind: 'labels',
+      rawLabelCount: 5,
       labels: [
         {
           issue: 'defund-israel',

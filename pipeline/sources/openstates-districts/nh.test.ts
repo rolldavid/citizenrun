@@ -6,6 +6,7 @@ import { parseYaml } from '../../lib/yaml.ts';
 import { defaultTemplatesDir, readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
+import { mapperFor } from './index.ts';
 import { NH_LOWER, NH_UPPER, toGeoid } from './nh.ts';
 
 type Label = { current_chamber: 'upper' | 'lower'; current_district: string };
@@ -52,7 +53,7 @@ describe('New Hampshire legislative districts', () => {
       expect(rows).toHaveLength(count);
       const keys = new Set<string | null>();
       for (const { current_district: label } of rows) {
-        const id = toGeoid(chamber, label);
+        const id = mapperFor('NH', '33')(chamber, label);
         const base = tiger.find((d) => d.layer === layer && labelOf(d.NAMELSAD) === label);
         if (base) expect(id).toBe(base.GEOID);
         else {

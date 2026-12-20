@@ -19,6 +19,7 @@ import { rangeHandler } from '../sources/openstates-dump/testing-dump.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import { runDumpCheck } from './build-dump-check.ts';
 import { readPreviousReport, readRecordsRows } from './io.ts';
 import {
   createRecordsOpenstatesStage,
@@ -27,7 +28,7 @@ import {
   normaliseVoterName,
   readStateDumpRows,
 } from './openstates.ts';
-import { sha256Of } from './openstates-build.ts';
+import { billSourceUrl, measureSourceUrl, sha256Of } from './openstates-build.ts';
 import { textToLabel } from './versions.ts';
 import {
   FIXTURE_BODIES,
@@ -691,6 +692,77 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
     expect((await report((await plain()).ctx, 'NC')).counts['source_url_upgraded']).toBeUndefined();
   });
 
+  it.each(['CA', 'IA', 'MD', 'OK'] as const)(
+    'replays an unchanged %s dump once and only marks a committed stage',
+    async (state) => {
+      const lower = state.toLowerCase();
+      const excerpts = clone(await readExcerpts());
+      const bodies = FIXTURE_BODIES.filter((b) => b.state === 'NC').map((b) => ({
+        ...b,
+        state: state,
+        scope: state,
+        key: b.key.replace('nc-', lower + '-'),
+      }));
+      holder.bodies = bodies;
+      for (const table of excerpts.values()) {
+        table.lines.forEach((line, i) => {
+          table.lines[i] = line.replaceAll('state:nc/', 'state:' + lower + '/');
+        });
+      }
+      const dump = excerptDump(excerpts);
+      const { bucket, fetcher } = await makeFetcher({
+        handler: rangeHandler({ [dumpUrl('2026-11')]: dump }),
+      });
+      const { log } = captureLogger();
+      const ctx = fixtureContext({ bucket, fetcher, now: NOW, log });
+      const cursor = recordsStateKey('dump-cursor.json');
+      const old = {
+        dump_month: '2026-11',
+        last_modified: 'Sun, 01 Nov 2026 01:37:31 GMT',
+        finished_at: '2026-12-01T00:00:00.000Z',
+      };
+      await bucket.putJson(cursor, { states: { [state]: old, NC: old } }, DumpCursorSchema);
+      const check = () => runDumpCheck(ctx, { bodies, scope: state });
+      const read = async (runId: string, repair: boolean, dryRun = false) => {
+        const stage = createRecordsOpenstatesStage(stubRecordsMethod(), {
+          states: [state],
+          ...(repair ? { repairScope: state } : {}),
+        });
+        const result = await runStage(stage, { ...ctx, runId }, [state], { dryRun });
+        return result.summaries[0]?.status;
+      };
+      expect((await check()).isNew).toBe(true);
+      expect(await read('weekly', false)).toBe('skipped');
+      const invalid = new Uint8Array(dump);
+      invalid[6] = 16; // unsupported dump format
+      const bad = await makeFetcher({
+        bucket,
+        handler: rangeHandler({ [dumpUrl('2026-11')]: invalid }),
+      });
+      const failed = await runStage(
+        createRecordsOpenstatesStage(stubRecordsMethod(), { states: [state], repairScope: state }),
+        { ...ctx, runId: 'failed', fetcher: bad.fetcher },
+        [state],
+        { dryRun: false },
+      );
+      expect(failed.summaries[0]?.failedChecks).toEqual(['dump_format_changed']);
+      expect((await check()).isNew).toBe(true);
+      expect(await read('trial', true, true)).toBe('done');
+      expect((await check()).isNew).toBe(true);
+      expect((await bucket.getJson(cursor, DumpCursorSchema))?.states[state]).toEqual(old);
+      expect(await read('repair', true)).toBe('done');
+      expect((await rollCallsOf(ctx, state)).length).toBeGreaterThan(0);
+      expect((await bucket.getJson(cursor, DumpCursorSchema))?.states).toEqual({
+        [state]: { ...old, finished_at: NOW.toISOString() },
+        NC: old,
+      });
+      expect((await check()).isNew).toBe(false);
+      expect(await read('repeat', true)).toBe('skipped');
+      await bucket.delete([bucketKeys.stageMeta(STAGE, state)]);
+      expect((await check()).isNew).toBe(true);
+    },
+  );
+
   it('bill source by official host', async () => {
     const { ctx } = await mixed();
     const measures = await rows(ctx, 'NC', 'measures', RecordsMeasureRowSchema);
@@ -705,6 +777,78 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
       'capitol.texas.gov',
     ]);
     expect((await report(ctx, 'NC')).counts['measures_no_source']).toBeUndefined();
+  });
+
+  it('upgrades only verified California regular-session bill links and preserves the raw sources', () => {
+    const host = 'leginfo.legislature.ca.gov';
+    const counts = {};
+    for (const [session, identifier, id] of [
+      ['20232024', 'AB 37', '202320240AB37'],
+      ['20252026', 'SB 237', '202520260SB237'],
+    ] as const) {
+      const suffix = host + '/faces/billNavClient.xhtml?bill_id=' + id;
+      const raw = 'http://' + suffix;
+      const sources = Object.freeze(['http://example.test/bill', raw]);
+      expect(measureSourceUrl(sources, [host], { state: 'CA', session, identifier }, counts)).toBe(
+        'https://' + suffix,
+      );
+      expect(sources[1]).toBe(raw);
+      expect(billSourceUrl(sources, [host])).toBeNull();
+    }
+    expect(counts).toEqual({ bill_source_url_upgraded: 2 });
+  });
+
+  it('keeps HTTPS precedence and rejects unverified bill hosts, sessions, identities and paths', () => {
+    const host = 'leginfo.legislature.ca.gov';
+    const raw = 'http://' + host + '/faces/billNavClient.xhtml?bill_id=202320240AB37';
+    const bill = { state: 'CA', session: '20232024', identifier: 'AB 37' };
+    const counts = {};
+    const other = 'https://example.test/bill';
+    const secure = raw.replace('http:', 'https:');
+    expect(measureSourceUrl([raw, other], [host], bill, counts)).toBe(other);
+    expect(measureSourceUrl([other, raw, secure], [host], bill, counts)).toBe(secure);
+    for (const hosts of [[], ['*.ca.gov'], ['assembly.ca.gov']]) {
+      expect(measureSourceUrl([raw], hosts, bill, counts)).toBeNull();
+    }
+    for (const source of [
+      raw.replace(host, host + '.example.test'),
+      raw.replace(host, 'sub.' + host),
+      raw.replace(host, 'user@' + host),
+      raw.replace(host, host + ':80'),
+      raw.replace('billNavClient', 'billVotesClient'),
+      raw.replace('AB37', 'SB37'),
+      raw.replace('AB37', 'AB38'),
+      raw.replace('202320240', '202520260'),
+      raw + '&redirect=example.test',
+      raw + '#section',
+    ]) {
+      expect(measureSourceUrl([source], [host], bill, counts)).toBeNull();
+    }
+    for (const change of [
+      { state: 'NC' },
+      { identifier: 'SB 37' },
+      { session: undefined },
+      { session: '20232024 Special Session 1' },
+    ]) {
+      expect(measureSourceUrl([raw], [host], { ...bill, ...change }, counts)).toBeNull();
+    }
+    for (const [session, identifier] of [
+      ['20232028', 'AB 37'],
+      ['20242025', 'AB 37'],
+      ['20232024', 'ACR 37'],
+      ['20232024', 'AB 0'],
+    ] as const) {
+      const id = session + '0' + identifier.replace(' ', '');
+      expect(
+        measureSourceUrl(
+          [raw.replace('202320240AB37', id)],
+          [host],
+          { state: 'CA', session, identifier },
+          counts,
+        ),
+      ).toBeNull();
+    }
+    expect(counts).toEqual({});
   });
 
   it('text only for selected bills', async () => {

@@ -4,9 +4,11 @@ import { BElectionSchema, SlugSchema } from '@citizenrun/shared';
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import { z } from 'zod';
+import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { CERTIFICATION_FILE } from './deadlines/certification.ts';
 import { RULES_PLAUSIBLE, deadlinesState, placeholderSlugs } from './deadlines/deadlines-state.ts';
+import { calendarInput } from './shared/calendar-input.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import { repoRoot } from './shared/repo.ts';
 import { rulesFixtureInfo } from './shared/rules-fixtures.ts';
@@ -71,6 +73,7 @@ export function makeS05Deadlines(deps: S05Deps): StageModule {
       }
       const expandRefs =
         (await loadStageRows(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? [];
+      const known = await readStageMeta(ctx.bucket, 's02-known', state);
       const knownRefs =
         (await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? [];
       const placeholders = placeholderSlugs([
@@ -93,7 +96,11 @@ export function makeS05Deadlines(deps: S05Deps): StageModule {
         await opts.out.writeRows(S05_FILES.facts, output.facts),
         await opts.out.writeRows(S05_FILES.certification, output.certification),
       ];
-      return { files, checks: output.checks, datasets: {} };
+      return {
+        files,
+        checks: [...output.checks, calendarInput(known, 's05-deadlines')],
+        datasets: {},
+      };
     },
   };
 }

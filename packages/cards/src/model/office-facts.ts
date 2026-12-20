@@ -1,4 +1,10 @@
-import { assertNever, daysUntil, formatDate, formatNumber, isAbout } from '@citizenrun/shared';
+import {
+  assertNever,
+  filingWindowState,
+  formatDate,
+  formatNumber,
+  isAbout,
+} from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 import {
@@ -74,8 +80,20 @@ export function filingCount(office: OfficeSummary, ctx: CardContext): FilingCoun
   }
   const deadline = office.filingDeadline;
   if (deadline !== null) {
-    const days = daysUntil(deadline.date, deadline.timezone, ctx.now);
-    return days >= 0 ? { kind: 'countable', days, date: deadline.date } : { kind: 'closed' };
+    const window = filingWindowState(
+      {
+        opensOn: null,
+        closesOn: deadline.date,
+        closesTime: deadline.time,
+        zone: deadline.timezone,
+      },
+      ctx.now,
+    );
+    if (window.state === 'closed' || window.state === 'unknown') {
+      return { kind: window.state };
+    }
+    const days = window.state === 'open' ? window.daysLeft : window.closesInDays;
+    return { kind: 'countable', days, date: deadline.date };
   }
   return office.filingStatus === 'no_election' ? { kind: 'noElection' } : { kind: 'unknown' };
 }

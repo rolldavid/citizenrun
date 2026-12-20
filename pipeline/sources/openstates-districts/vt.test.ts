@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { parse } from 'csv-parse/sync';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readSavedSample } from '../../testing/saved-sample.ts';
+import { mapperFor } from './index.ts';
 import { VT_LOWER, VT_UPPER, toGeoid } from './vt.ts';
 
 type District = { layer: string; GEOID: string; NAMELSAD: string };
@@ -39,7 +40,7 @@ describe('Vermont district mapper', () => {
         .map((l) => l.current_district);
       expect(new Set(names).size).toBe(count);
       for (const label of names) {
-        const geoid = toGeoid(chamber, label);
+        const geoid = mapperFor('VT', '50')(chamber, label);
         expect(geoid, label).not.toBeNull();
         const district = districts.find((d) => d.layer === layer && d.GEOID === geoid);
         expect(districtName(district?.NAMELSAD ?? ''), label).toBe(label);
