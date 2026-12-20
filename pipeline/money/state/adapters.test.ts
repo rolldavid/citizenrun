@@ -21,13 +21,20 @@ import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { BUILD_ENV } from '../build-testing.ts';
-import { fakeRepo } from './__fixtures__/fake/zz-fake-adapter.ts';
-import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
+import { fakeAdapterData, fakeRepo, makeFakeEntry } from './__fixtures__/fake/zz-fake-adapter.ts';
+import {
+  BadStateAdapterIdError,
+  DuplicateStateAdapterError,
+  STATE_ADAPTERS,
+  assertAdapterRegistry,
+  stateAdapterFor,
+} from './adapters.ts';
 import { runMoneyStateDraft } from './draft.ts';
 import type { StatePerson } from './inputs.ts';
 import { runMoneyState } from './run.ts';
 import { buildStatePersonCycles, stateScopeRow } from './scope.ts';
-import type { StateScopeEntry, StateWindowRule } from './types.ts';
+import { STATE_ADAPTER_ID_PATTERN } from './types.ts';
+import type { StateAdapterEntry, StateScopeEntry, StateWindowRule } from './types.ts';
 
 // The registered states with no entry in data/funding/scopes.yaml, ascending; [] when none.
 const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = ['LA'];
@@ -136,6 +143,38 @@ describe('the state funding registry', () => {
     }
     expect(stateAdapterFor('ZZ')).toBeNull();
     expect(stateAdapterFor('CA')).toBeNull();
+  });
+
+  it('an adapter id that does not match its state fails at load', () => {
+    const withId = (state: string, id: string): StateAdapterEntry => ({
+      ...makeFakeEntry(state, fakeAdapterData('ZZ')),
+      id,
+    });
+    // The registry the module asserted at load holds only well-formed ids of their own states.
+    for (const entry of STATE_ADAPTERS) {
+      expect(STATE_ADAPTER_ID_PATTERN.test(entry.id), entry.id).toBe(true);
+      expect(entry.id.slice(0, 2), entry.id).toBe(entry.state.toLowerCase());
+    }
+    expect(() => {
+      assertAdapterRegistry([...STATE_ADAPTERS, withId('CA', 'ca-sos')]);
+    }).not.toThrow();
+    for (const [state, id] of [
+      ['CA', 'ny-boe'],
+      ['CA', 'ca'],
+      ['CA', 'CA-SOS'],
+      ['CA', 'ca_sos'],
+      ['CA', 'ca-sos-'],
+      ['MN', 'mn--cfb'],
+    ] as const) {
+      const run = () => {
+        assertAdapterRegistry([...STATE_ADAPTERS, withId(state, id)]);
+      };
+      expect(run, id).toThrow(BadStateAdapterIdError);
+      expect(run, id).toThrow(/^bad_adapter_id: /);
+    }
+    expect(() => {
+      assertAdapterRegistry([...STATE_ADAPTERS, withId('WA', 'wa-second')]);
+    }).toThrow(DuplicateStateAdapterError);
   });
 
   it("each profile's datasets have a data/sources.yaml entry, none link_only; an entry without `forbidden` has terms_url, terms_read_on and attribution; an entry with `forbidden: true` is accepted only when its notes begin `refused on `", async () => {
@@ -271,6 +310,7 @@ describe('the state funding registry', () => {
         organisationCents: 60_000,
         partyCaucusCents: 0,
         individualCents: 40_000,
+        unclassifiedCents: 0,
         firstDate: '2023-02-01',
         lastDate: '2023-06-01',
         rows: 3,

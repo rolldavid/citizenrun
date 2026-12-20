@@ -28,9 +28,12 @@ import {
   makeFakeEntry,
 } from './__fixtures__/fake/zz-fake-adapter.ts';
 import { writeFakeNicknames, writeFakeStageInputs } from './__fixtures__/fake/zz-fake-stage.ts';
+import { readStateInputs, stateReportPaths } from '../bundle-state.ts';
 import {
+  AGREEMENT_QUEUE_FILE,
   STATE_TOPIC_MATCH_FILE,
   STATE_TOPIC_QUEUE_FILE,
+  StateAgreementQueueFileSchema,
   StateLinkQueueFileSchema,
   StateRunReportSchema,
   moneyStateCommand,
@@ -39,7 +42,7 @@ import {
 import type { MoneyStateDeps } from './run.ts';
 import { StateTopicMatchReportSchema } from './topics-match.ts';
 import { StateTopicQueuesSchema } from './topics.ts';
-import type { StateAdapterEntry } from './types.ts';
+import type { StateAdapterEntry, StateSummaryRow } from './types.ts';
 
 const NOW = '2026-06-01T12:00:00.000Z';
 const STAGE = 's07-money-state';
@@ -195,6 +198,7 @@ describe('money-state', { timeout: 60_000 }, () => {
       'entity_topic_links',
       'label_changes',
       'queue-state-links.json',
+      'queue-state-agreement.json',
       'report-state.json',
       'queue-state-topics.json',
       'report-topic-match.json',
@@ -704,5 +708,145 @@ describe('the state run: donor categories (D-946)', () => {
       withheld_no_count: 1,
       below_zero: 0,
     });
+  });
+});
+
+describe('the state run: the totals check (D-944)', () => {
+  /** ZZ's fixture with its summaries replaced by `summaries` (null: an adapter without them). */
+  function zzSummaries(summaries: StateSummaryRow[] | null): StateAdapterEntry[] {
+    return zzWith({}, { ...fakeAdapterData('ZZ'), summaries });
+  }
+
+  /** ZZ's summaries with report R100-2's contributions raised so Andrew's sum is 1% above his rows. */
+  function onePercentHigher(): StateSummaryRow[] {
+    return (fakeAdapterData('ZZ').summaries ?? []).map((row) =>
+      row.reportId === 'R100-2'
+        ? { ...row, contributionsCents: row.contributionsCents + 6_350 }
+        : row,
+    );
+  }
+
+  const checkOf = (c: BMoneyPersonCycle) => [
+    c.source_key,
+    c.totals_agreement,
+    c.total_receipts_cents,
+    c.second_source_cents,
+    c.second_source_url,
+  ];
+
+  it('a state with summaries stores agrees for matching totals', async () => {
+    const { ctx } = context();
+    await loadInputs(ctx, ['ZZ']);
+    expect((await runMoneyState(ctx, 'ZZ', deps())).outcome).toBe('written');
+    const cycles = await rows('ZZ', 'money_person_cycles', BMoneyPersonCycleSchema);
+    expect(cycles.map(checkOf)).toEqual([
+      [`${ZZ_DANA}|ZZ|2026`, 'no_second_source', null, null, null],
+      [`${ZZ_EVAN}|ZZ|2026`, 'agrees', 5_000, 5_000, 'https://fixture.example/report/R400-1'],
+      // R100-1's unitemised line is subtracted, and R100-2's earlier filing gives way to its last.
+      [`${ZZ_ANDREW}|ZZ|2026`, 'agrees', 634_999, 634_999, 'https://fixture.example/report/R100-3'],
+      [`${ZZ_BETH}|ZZ|2024`, 'agrees', 190_000, 190_000, 'https://fixture.example/report/R200-1'],
+      [`${ZZ_CARL}|ZZ|2026`, 'no_second_source', null, null, null],
+    ]);
+    expect(await json('ZZ', AGREEMENT_QUEUE_FILE, StateAgreementQueueFileSchema)).toEqual([]);
+    const report = await json('ZZ', 'report-state.json', StateRunReportSchema);
+    expect(report.totals_agreement).toEqual({ agrees: 3, conflict: 0, no_second_source: 2 });
+    // R300-1's filer is in no window: read, counted and dropped.
+    expect(report.summary_rows).toEqual({ read: 7, kept: 5, outside_filers: 1 });
+  });
+
+  it('a summary 1% above the rows stores conflict, queues it and changes no figure', async () => {
+    const agreeing = context();
+    await loadInputs(agreeing.ctx, ['ZZ']);
+    expect((await runMoneyState(agreeing.ctx, 'ZZ', deps())).outcome).toBe('written');
+    const before = await rows('ZZ', 'money_person_cycles', BMoneyPersonCycleSchema);
+    const receiptsBefore = await rows('ZZ', 'money_receipts', BMoneyReceiptSchema);
+
+    const { ctx } = context();
+    expect((await runMoneyState(ctx, 'ZZ', deps(zzSummaries(onePercentHigher())))).outcome).toBe(
+      'written',
+    );
+    const after = await rows('ZZ', 'money_person_cycles', BMoneyPersonCycleSchema);
+    const andrew = after.find((c) => c.person_key === ZZ_ANDREW);
+    expect(andrew).toMatchObject({
+      totals_agreement: 'conflict',
+      total_receipts_cents: 634_999,
+      second_source_cents: 641_349,
+      second_source_url: 'https://fixture.example/report/R100-3',
+      coverage: 'covered',
+    });
+    // Neither figure nor any other field is adjusted, and no row is dropped.
+    const figures = (c: BMoneyPersonCycle) => ({
+      ...c,
+      second_source_cents: null,
+      second_source_url: null,
+      totals_agreement: null,
+    });
+    expect(after.map(figures)).toEqual(before.map(figures));
+    expect(await rows('ZZ', 'money_receipts', BMoneyReceiptSchema)).toEqual(receiptsBefore);
+    expect(after.filter((c) => c.totals_agreement === 'conflict')).toHaveLength(1);
+    expect(await json('ZZ', AGREEMENT_QUEUE_FILE, StateAgreementQueueFileSchema)).toEqual([
+      {
+        personKey: ZZ_ANDREW,
+        cycle: 2026,
+        totalReceiptsCents: 634_999,
+        secondSourceCents: 641_349,
+        reportIds: ['R100-1', 'R100-2', 'R100-3'],
+      },
+    ]);
+    const report = await json('ZZ', 'report-state.json', StateRunReportSchema);
+    expect(report.totals_agreement).toEqual({ agrees: 2, conflict: 1, no_second_source: 2 });
+    // The bundle carries the queue as the run wrote it, to queues/state-ZZ-agreement.json.
+    // Only ZZ has run in this bucket, so it is the one state the bundle reads.
+    const [carried, ...others] = await readStateInputs(ctx, fakeRepo());
+    expect(others).toEqual([]);
+    expect(carried?.state).toBe('ZZ');
+    const written = await bucket.getBytes(bucketKeys.stageOut(STAGE, 'ZZ', AGREEMENT_QUEUE_FILE));
+    expect(carried?.agreement).not.toBeNull();
+    expect(Buffer.from(carried?.agreement ?? []).equals(Buffer.from(written ?? [1]))).toBe(true);
+    expect(stateReportPaths('ZZ').agreement).toBe('queues/state-ZZ-agreement.json');
+  });
+
+  it('an adapter without summaries stores no_second_source', async () => {
+    const { ctx } = context();
+    await loadInputs(ctx, ['ZZ']);
+    expect((await runMoneyState(ctx, 'ZZ', deps(zzSummaries(null)))).outcome).toBe('written');
+    const cycles = await rows('ZZ', 'money_person_cycles', BMoneyPersonCycleSchema);
+    expect(cycles.length).toBe(5);
+    for (const c of cycles) {
+      expect(
+        [c.totals_agreement, c.second_source_cents, c.second_source_url],
+        c.source_key,
+      ).toEqual(['no_second_source', null, null]);
+    }
+    expect(
+      cycles.filter((c) => c.coverage === 'covered').map((c) => c.total_receipts_cents),
+    ).toEqual([5_000, 634_999, 190_000]);
+    const report = await json('ZZ', 'report-state.json', StateRunReportSchema);
+    expect(report.totals_agreement).toEqual({ agrees: 0, conflict: 0, no_second_source: 5 });
+    expect(report.summary_rows).toEqual({ read: 0, kept: 0, outside_filers: 0 });
+    expect(await json('ZZ', AGREEMENT_QUEUE_FILE, StateAgreementQueueFileSchema)).toEqual([]);
+  });
+
+  it('the agreement queue holds no name', async () => {
+    const { ctx } = context();
+    await loadInputs(ctx, ['ZZ']);
+    expect((await runMoneyState(ctx, 'ZZ', deps(zzSummaries(onePercentHigher())))).outcome).toBe(
+      'written',
+    );
+    const queue = await json('ZZ', AGREEMENT_QUEUE_FILE, StateAgreementQueueFileSchema);
+    expect(queue).toHaveLength(1);
+    for (const item of queue) {
+      expect(Object.keys(item).sort()).toEqual([
+        'cycle',
+        'personKey',
+        'reportIds',
+        'secondSourceCents',
+        'totalReceiptsCents',
+      ]);
+    }
+    const text = JSON.stringify(queue);
+    for (const name of ['FIXTURE', 'Fixture ', 'Andrew', 'Beth', 'BUILDERS', 'UNION']) {
+      expect(text).not.toContain(name);
+    }
   });
 });

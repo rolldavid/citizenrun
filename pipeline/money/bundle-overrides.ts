@@ -189,6 +189,10 @@ function afterStateLinkWithdrawn(rows: MoneyRows, link: BFinanceFilerLink): BMon
         committee_money_cents: null,
         type_breakdown: null,
         individual_itemised_cents: null,
+        // With no totals the totals check has nothing to compare (D-944, money_gate_03).
+        second_source_cents: null,
+        second_source_url: null,
+        totals_agreement: 'no_second_source',
         coverage: 'race_pending',
         through: null,
       };

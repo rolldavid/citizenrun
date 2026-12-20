@@ -1,0 +1,8 @@
+# DATA-funding-state-report-dates (fixture)
+state: ZX
+source_url: https://fixture.example/zx-calendar
+checked_on: 2026-05-01
+dates:
+  - date: 2026-06-01
+    report: Fixture ZX report
+    quote: The fixture ZX report is due June 1.

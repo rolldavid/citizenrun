@@ -160,5 +160,63 @@
       "reportId": "S-3",
       "date": null
     }
+  ],
+  "summaries": [
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-1",
+      "periodFrom": "2025-01-01",
+      "periodTo": "2025-06-30",
+      "contributionsCents": 199999,
+      "unitemisedCents": 10000
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-2",
+      "periodFrom": "2025-07-01",
+      "periodTo": "2025-09-30",
+      "contributionsCents": 439999,
+      "unitemisedCents": null
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-2",
+      "periodFrom": "2025-07-01",
+      "periodTo": "2025-09-30",
+      "contributionsCents": 440000,
+      "unitemisedCents": null
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-3",
+      "periodFrom": "2025-10-01",
+      "periodTo": "2025-12-31",
+      "contributionsCents": 5000,
+      "unitemisedCents": 0
+    },
+    {
+      "filerId": "ZZ-F-200",
+      "reportId": "R200-1",
+      "periodFrom": "2024-01-01",
+      "periodTo": "2024-03-31",
+      "contributionsCents": 190000,
+      "unitemisedCents": null
+    },
+    {
+      "filerId": "ZZ-F-300",
+      "reportId": "R300-1",
+      "periodFrom": "2026-01-01",
+      "periodTo": "2026-03-31",
+      "contributionsCents": 500000,
+      "unitemisedCents": null
+    },
+    {
+      "filerId": "ZZ-F-400",
+      "reportId": "R400-1",
+      "periodFrom": "2026-01-01",
+      "periodTo": "2026-03-31",
+      "contributionsCents": 5000,
+      "unitemisedCents": null
+    }
   ]
 }

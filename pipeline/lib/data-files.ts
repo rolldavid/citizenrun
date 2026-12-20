@@ -1081,6 +1081,65 @@ export async function loadFinanceCalendars(
   return rows;
 }
 
+// --- data/funding/states/<ST>/report-dates.yaml (DATA-funding-state-report-dates, D-945) ---
+
+/** The most calendar years a report-dates file spans: the current and the next two-year cycle. */
+const REPORT_DATES_YEARS = 4;
+
+const StateReportDateSchema = z.strictObject({
+  date: CalendarDateSchema,
+  /** The report's name as the calendar prints it. */
+  report: text(300),
+  /** The calendar's words for that date. */
+  quote: text(2000),
+});
+
+/**
+ * A state's published report due dates for its legislators' campaigns, each with the agency
+ * calendar's words, read from `source_url` on `checked_on`. Dates ascending (two reports may fall
+ * due on one day, never one report twice on a day), at most the current and next cycle's.
+ * `money-state-due` reads it for the deadline runs.
+ */
+export const StateReportDatesSchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    source_url: SafeUrlSchema,
+    checked_on: CalendarDateSchema,
+    dates: z.array(StateReportDateSchema).min(1).max(200),
+  })
+  .superRefine((file, ctx) => {
+    const seen = new Set<string>();
+    file.dates.forEach((entry, i) => {
+      const previous = file.dates[i - 1];
+      if (previous !== undefined && previous.date > entry.date) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['dates', i, 'date'],
+          message: 'dates are ascending',
+        });
+      }
+      const key = `${entry.date} ${entry.report}`;
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['dates', i, 'report'],
+          message: 'a report is due once on a date',
+        });
+      }
+      seen.add(key);
+    });
+    const first = Number(file.dates[0]?.date.slice(0, 4));
+    const last = Number(file.dates[file.dates.length - 1]?.date.slice(0, 4));
+    if (last - first >= REPORT_DATES_YEARS) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['dates'],
+        message: 'the dates span more than the current and next cycle',
+      });
+    }
+  });
+export type StateReportDates = z.infer<typeof StateReportDatesSchema>;
+
 // --- data/training.yaml: the training referrals at the end of a run plan (D-479) ---
 
 export const TrainingLinkSchema = z.strictObject({

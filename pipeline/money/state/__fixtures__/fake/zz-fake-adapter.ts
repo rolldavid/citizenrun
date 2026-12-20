@@ -1,6 +1,7 @@
-// The fake state funding adapter the run's tests use: fixture filers and rows of states ZZ, LA and
-// ZX, every person and organisation named `Fixture`, every host `fixture.example`. It reads no
-// bucket and makes no request. Its id is `wa-pdc` only because the entry's id type needs one.
+// The fake state funding adapter the run's tests use: fixture filers, rows and report summaries of
+// states ZZ, LA and ZX, every person and organisation named `Fixture`, every host
+// `fixture.example`. It reads no bucket and makes no request. Its id stays `wa-pdc`, which the run
+// reports name; only the registry checks an id against its state.
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
@@ -14,6 +15,7 @@ import type {
   StateFiler,
   StateMoneyAdapter,
   StateSpendingRow,
+  StateSummaryRow,
   StateWindow,
 } from '../../types.ts';
 
@@ -68,6 +70,12 @@ export type FakeAdapterData = {
   filers: StateFiler[];
   contributions: FakeContributionRow[];
   spending: StateSpendingRow[] | null;
+  /**
+   * The reports' own summaries, in the order the adapter yields them; absent or null: the adapter
+   * has no `summaries`. ZZ's agree with its rows (one report filed twice, the later row the one
+   * kept; one filer outside every window's filers); ZX's are 1% above its rows.
+   */
+  summaries?: StateSummaryRow[] | null;
 };
 
 /** Fixture rows with the classifier's two fields filled where left out: none, and no count. */
@@ -135,7 +143,9 @@ function inWindow(
 /**
  * A fake adapter entry over fixture data: `contributions` yields the rows of the window's filers
  * dated in the window, or, for `latest_campaign`, the rows of the window's filers whose election
- * year is the window's cycle; `spending` the same over the spending rows, absent when null.
+ * year is the window's cycle; `spending` the same over the spending rows, absent when null;
+ * `summaries` every summary row whose `periodTo` lies in the window's dates, whatever its filer
+ * (so the run's own filer check is exercised), absent when the data has none.
  */
 export function makeFakeEntry(
   state: string,
@@ -182,6 +192,17 @@ export function makeFakeEntry(
           categoryCents: { ...categoryCents },
         }),
       };
+      const summaries = data.summaries ?? null;
+      if (summaries !== null) {
+        adapter.summaries = async function* (_ctx: RunContext, window: StateWindow) {
+          await Promise.resolve();
+          for (const row of summaries) {
+            if (row.periodTo >= window.from && row.periodTo <= window.to) {
+              yield row;
+            }
+          }
+        };
+      }
       const spending = data.spending;
       if (spending !== null) {
         adapter.spending = async function* (_ctx: RunContext, window: StateWindow) {

@@ -3,7 +3,9 @@
 // `reviewed_on` (PC12B-32), its output was built from the table as it stands, and its scope file
 // holds one row; any other state is left out and logged with its reason. The six B- files are read
 // as objects and checked by the pipeline-side gates (gate 08 is the strict parse), as the federal
-// files are. Logs carry state codes and reasons only.
+// files are; money_gate_03 gains the state totals-check clause here (D-944). Logs carry state codes
+// and reasons only.
+import { moneyAgreement } from '@citizenrun/shared/funding';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import {
@@ -19,6 +21,7 @@ import { appendAll } from '../lib/arrays.ts';
 import { loadStateDonorTable } from './state/inputs.ts';
 import type { StateDonorTable } from './state/inputs.ts';
 import type { MoneyRows } from './bundle-rows.ts';
+import type { GateResult } from './gates.ts';
 
 export const STATE_STAGE = 's07-money-state' as const;
 
@@ -38,6 +41,8 @@ export const STATE_BREAKDOWNS_FILE = 'money_category_breakdowns';
 
 export const STATE_QUEUE_FILE = 'queue-state-links.json';
 export const STATE_REPORT_FILE = 'report-state.json';
+/** The state run's totals-check conflicts (D-944); an output written before the check has none. */
+export const STATE_AGREEMENT_FILE = 'queue-state-agreement.json';
 
 export type StateRows = Pick<MoneyRows, StateFileName>;
 
@@ -55,6 +60,8 @@ export type StateInput = {
   /** `queue-state-links.json` and `report-state.json` as the run wrote them. */
   readonly queue: Uint8Array;
   readonly report: Uint8Array;
+  /** `queue-state-agreement.json` as the run wrote it; null for an output that lists none. */
+  readonly agreement: Uint8Array | null;
 };
 
 const LooseRowSchema = z.record(z.string(), z.unknown());
@@ -124,6 +131,7 @@ async function judge(ctx: RunContext, repoRoot: string, state: string): Promise<
   let breakdowns: Record<string, unknown>[] = [];
   let queue: Uint8Array | null;
   let report: Uint8Array | null;
+  let agreement: Uint8Array | null = null;
   try {
     for (const file of STATE_FILES) {
       rows[file] = await looseRows(ctx, state, file);
@@ -137,6 +145,14 @@ async function judge(ctx: RunContext, repoRoot: string, state: string): Promise<
     report = await ctx.bucket.getBytes(
       bucketKeys.stageOut(STATE_STAGE, state, stageFileObjectName(STATE_REPORT_FILE)),
     );
+    if (listed.has(STATE_AGREEMENT_FILE)) {
+      agreement = await ctx.bucket.getBytes(
+        bucketKeys.stageOut(STATE_STAGE, state, stageFileObjectName(STATE_AGREEMENT_FILE)),
+      );
+      if (agreement === null) {
+        return { kind: 'left', reason: 'state_output_incomplete' };
+      }
+    }
   } catch (error) {
     if (error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError) {
       return { kind: 'left', reason: 'state_output_incomplete' };
@@ -152,7 +168,16 @@ async function judge(ctx: RunContext, repoRoot: string, state: string): Promise<
   }
   return {
     kind: 'carried',
-    input: { state, meta, table, rows: rows as unknown as StateRows, breakdowns, queue, report },
+    input: {
+      state,
+      meta,
+      table,
+      rows: rows as unknown as StateRows,
+      breakdowns,
+      queue,
+      report,
+      agreement,
+    },
   };
 }
 
@@ -207,7 +232,77 @@ export function stateDonorDecisions(
   );
 }
 
-/** The report paths a carried state's queue and run report are copied to under `reports/funding/<version>/`. */
-export function stateReportPaths(state: string): { queue: string; report: string } {
-  return { queue: `queues/state-links-${state}.json`, report: `state-${state}.json` };
+/**
+ * The report paths a carried state's queues and run report are copied to under
+ * `reports/funding/<version>/`.
+ */
+export function stateReportPaths(state: string): {
+  queue: string;
+  report: string;
+  agreement: string;
+} {
+  return {
+    queue: `queues/state-links-${state}.json`,
+    report: `state-${state}.json`,
+    agreement: `queues/state-${state}-agreement.json`,
+  };
+}
+
+/** The failing keys the totals-check clause names. */
+const TOTALS_CLAUSE_KEYS = 20;
+const TOTALS_DETAIL_MAX = 2000;
+
+/**
+ * money_gate_03's state clause (D-944): a staged state person cycle whose `totals_agreement` is not
+ * what L-money-agreement gives for its `total_receipts_cents` and `second_source_cents`
+ * (`no_second_source` when either is null) fails the gate, named by its source key and never by
+ * an amount. Returns the checks with money_gate_03 carrying the clause when the bundle holds a
+ * state person cycle; the other checks unchanged.
+ */
+export function withStateTotalsCheck(
+  checks: readonly GateResult[],
+  personCycles: readonly MoneyRows['money_person_cycles'][number][],
+): GateResult[] {
+  let checked = 0;
+  const failing: string[] = [];
+  for (const row of personCycles) {
+    if (row.scope === 'federal') {
+      continue;
+    }
+    checked += 1;
+    const stored = (row as { totals_agreement?: unknown }).totals_agreement ?? null;
+    const second = (row as { second_source_cents?: unknown }).second_source_cents ?? null;
+    const rowsCents = row.total_receipts_cents;
+    const expected =
+      (rowsCents === null || Number.isSafeInteger(rowsCents)) &&
+      (second === null || (typeof second === 'number' && Number.isSafeInteger(second)))
+        ? moneyAgreement(rowsCents, second)
+        : null;
+    if (stored === null || stored !== expected) {
+      failing.push(row.source_key);
+    }
+  }
+  if (checked === 0) {
+    return [...checks];
+  }
+  const clause =
+    failing.length === 0
+      ? `totals check: checked ${String(checked)} state person cycles`
+      : `totals check: ${String(failing.length)} failing of ${String(checked)}: ${failing
+          .slice(0, TOTALS_CLAUSE_KEYS)
+          .join(', ')}`;
+  return checks.map((check) => {
+    if (check.name !== 'money_gate_03') {
+      return check;
+    }
+    const detail = `${check.detail}; ${clause}`;
+    return {
+      name: check.name,
+      passed: check.passed && failing.length === 0,
+      detail:
+        detail.length <= TOTALS_DETAIL_MAX
+          ? detail
+          : `${detail.slice(0, TOTALS_DETAIL_MAX - 3)}...`,
+    };
+  });
 }

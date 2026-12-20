@@ -303,6 +303,7 @@ describe('the command line', () => {
         'money-bundle',
         'money-lobbying',
         'money-window',
+        'money-state-due',
         'money-exports pull',
         'money-state',
         'money-categories',

@@ -1,0 +1,14 @@
+# DATA-funding-state-report-dates (fixture)
+state: ZZ
+source_url: https://fixture.example/calendar
+checked_on: 2026-05-01
+dates:
+  - date: 2026-04-15
+    report: Fixture first quarter report
+    quote: The fixture first quarter report is due April 15.
+  - date: 2026-05-30
+    report: Fixture pre-primary report
+    quote: The fixture pre-primary report is due May 30.
+  - date: 2026-10-15
+    report: Fixture third quarter report
+    quote: The fixture third quarter report is due October 15.
