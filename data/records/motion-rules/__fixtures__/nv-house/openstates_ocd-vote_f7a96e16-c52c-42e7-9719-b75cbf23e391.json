@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-23 02:31:43.601947+00",
+      "2026-11-19 08:03:22.748419+00",
+      "{}",
+      "ocd-vote/f7a96e16-c52c-42e7-9719-b75cbf23e391",
+      "",
+      "Assembly (1st Reprint)",
+      "{passage}",
+      "2025-04-22T07:00:00+00:00",
+      "pass",
+      "ocd-bill/9630cbfe-1147-47e2-ae43-335d914cefbf",
+      null,
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4fb94e6e-ae57-451c-84cf-78eca48254b3",
+        "yes",
+        "26",
+        "ocd-vote/f7a96e16-c52c-42e7-9719-b75cbf23e391"
+      ],
+      [
+        "d75946ba-6003-4c0c-a2ba-eebaba4166ef",
+        "no",
+        "16",
+        "ocd-vote/f7a96e16-c52c-42e7-9719-b75cbf23e391"
+      ],
+      [
+        "353d8c9c-8c04-4150-9901-0634a1a2fbd2",
+        "excused",
+        "0",
+        "ocd-vote/f7a96e16-c52c-42e7-9719-b75cbf23e391"
+      ],
+      [
+        "6fce3a81-75d0-418a-b9ea-c0089b58a36c",
+        "not voting",
+        "0",
+        "ocd-vote/f7a96e16-c52c-42e7-9719-b75cbf23e391"
+      ],
+      [
+        "68f37fc9-53a6-41d9-9483-31cff7d1fc5f",
+        "absent",
+        "0",
+        "ocd-vote/f7a96e16-c52c-42e7-9719-b75cbf23e391"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-23 00:18:35.791766+00",
+      "2026-11-19 07:43:44.91027+00",
+      "{\"BDR\": \"BDR C-185\"}",
+      "ocd-bill/9630cbfe-1147-47e2-ae43-335d914cefbf",
+      "AJR 1",
+      "Proposes to amend the Nevada Constitution to revise certain provisions relating to property taxes. (BDR C-185)",
+      "{bill}",
+      "{}",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "2025-01-22T08:00:00+00:00",
+      "2025-05-24T07:00:00+00:00",
+      "(Pursuant to Joint Standing Rule No. 14.3.4, no further action allowed.)",
+      "2025-04-22T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "df1dc0d4-79e1-45e3-aa76-ea74efed7c27",
+        "As Introduced",
+        "",
+        "ocd-bill/9630cbfe-1147-47e2-ae43-335d914cefbf",
+        "{}",
+        ""
+      ],
+      [
+        "a6d07c12-beda-4060-a5c8-c8d411bf84bb",
+        "Amendment 371",
+        "",
+        "ocd-bill/9630cbfe-1147-47e2-ae43-335d914cefbf",
+        "{}",
+        "amendment"
+      ],
+      [
+        "e0de42d2-5504-44a1-a9a5-0c8f6cddbf5a",
+        "Reprint 1",
+        "",
+        "ocd-bill/9630cbfe-1147-47e2-ae43-335d914cefbf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

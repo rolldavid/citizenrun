@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-03 02:31:44.003081+00",
+      "2026-11-19 08:00:53.905775+00",
+      "{}",
+      "ocd-vote/bf17b0fd-060d-406a-925f-040b850682e5",
+      "",
+      "Senate (As Introduced)",
+      "{passage}",
+      "2025-05-02T07:00:00+00:00",
+      "fail",
+      "ocd-bill/992094cb-29bc-4b2c-b698-e651813c9c81",
+      null,
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6f2374f1-1f29-4524-bb14-5cd206443986",
+        "yes",
+        "0",
+        "ocd-vote/bf17b0fd-060d-406a-925f-040b850682e5"
+      ],
+      [
+        "99549b50-6566-4d9d-8bcc-73eddf531a6a",
+        "no",
+        "0",
+        "ocd-vote/bf17b0fd-060d-406a-925f-040b850682e5"
+      ],
+      [
+        "0493fa7b-6e08-4c79-bdd4-9ffae149c6e2",
+        "excused",
+        "0",
+        "ocd-vote/bf17b0fd-060d-406a-925f-040b850682e5"
+      ],
+      [
+        "18d7e2d5-ae6c-41c1-8a71-ed03bf985dbf",
+        "not voting",
+        "0",
+        "ocd-vote/bf17b0fd-060d-406a-925f-040b850682e5"
+      ],
+      [
+        "8966839d-c3d0-4565-ba3f-d4b8bfceaaf2",
+        "absent",
+        "21",
+        "ocd-vote/bf17b0fd-060d-406a-925f-040b850682e5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-11-06 11:33:59.123741+00",
+      "2026-11-19 07:31:34.109526+00",
+      "{\"BDR\": \"BDR 23-417\"}",
+      "ocd-bill/992094cb-29bc-4b2c-b698-e651813c9c81",
+      "SB 2",
+      "Revises provisions relating to collective bargaining. (BDR 23-417)",
+      "{bill}",
+      "{}",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "2024-09-26T07:00:00+00:00",
+      "2025-04-12T07:00:00+00:00",
+      "(Pursuant to Joint Standing Rule No. 14.3.1, no further action allowed.)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "883247ac-d0cf-4c18-8f15-dfb33ba61061",
+        "As Introduced",
+        "",
+        "ocd-bill/992094cb-29bc-4b2c-b698-e651813c9c81",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
