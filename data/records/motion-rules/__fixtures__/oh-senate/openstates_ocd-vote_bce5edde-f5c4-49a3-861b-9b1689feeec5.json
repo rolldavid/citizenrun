@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-12-19 10:48:29.407857+00",
+      "2024-12-19 10:48:29.407881+00",
+      "{}",
+      "ocd-vote/bce5edde-f5c4-49a3-861b-9b1689feeec5",
+      "",
+      "Concurred in Senate amendments",
+      "{passage}",
+      "2024-12-18",
+      "pass",
+      "ocd-bill/d9bb6ef3-4912-4fce-91a3-c0c3cb82aa40",
+      null,
+      "62f7aff3-c56d-44d0-a4d3-61a3b34a2940",
+      "ocd-organization/401c065d-0f85-4c93-b87b-1675a7ef6c1a",
+      "0",
+      "SB58:1371827"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a219064f-a8d1-47d7-871b-2adaa799c3e9",
+        "yes",
+        "25",
+        "ocd-vote/bce5edde-f5c4-49a3-861b-9b1689feeec5"
+      ],
+      [
+        "8021a42b-e97c-4eb4-98bf-ceeb94083195",
+        "no",
+        "6",
+        "ocd-vote/bce5edde-f5c4-49a3-861b-9b1689feeec5"
+      ],
+      [
+        "e94f3310-f0a5-43cb-ac84-6a164833a5e5",
+        "absent",
+        "0",
+        "ocd-vote/bce5edde-f5c4-49a3-861b-9b1689feeec5"
+      ],
+      [
+        "77a66e41-cbd5-41f0-b9db-287a73f9f35d",
+        "excused",
+        "0",
+        "ocd-vote/bce5edde-f5c4-49a3-861b-9b1689feeec5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-14 20:41:08.240164+00",
+      "2024-12-20 18:49:56.83722+00",
+      "{}",
+      "ocd-bill/d9bb6ef3-4912-4fce-91a3-c0c3cb82aa40",
+      "SB 58",
+      "Prohibit requiring firearms liability insurance or certain fees",
+      "{bill}",
+      "{\"Crimes, Corrections, and Law Enforcement\",Firearms,\"Local Government\",\"State and Local Government\"}",
+      "ocd-organization/401c065d-0f85-4c93-b87b-1675a7ef6c1a",
+      "62f7aff3-c56d-44d0-a4d3-61a3b34a2940",
+      "2023-02-14",
+      "2024-12-18",
+      "Concurred in House amendments",
+      "2024-12-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e71672e4-952f-46a8-8c6f-ef7c5014cdd3",
+        "As Enrolled",
+        "",
+        "ocd-bill/d9bb6ef3-4912-4fce-91a3-c0c3cb82aa40",
+        "{}",
+        ""
+      ],
+      [
+        "b28a7639-9a05-45d1-a54c-44bba6390284",
+        "As Passed by the House",
+        "",
+        "ocd-bill/d9bb6ef3-4912-4fce-91a3-c0c3cb82aa40",
+        "{}",
+        ""
+      ],
+      [
+        "0597fd36-b27a-4173-af0f-3c5705811232",
+        "As Reported by the House Insurance Committee",
+        "",
+        "ocd-bill/d9bb6ef3-4912-4fce-91a3-c0c3cb82aa40",
+        "{}",
+        ""
+      ],
+      [
+        "55361478-373b-40dd-a50e-3a955fc7f528",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/d9bb6ef3-4912-4fce-91a3-c0c3cb82aa40",
+        "{}",
+        ""
+      ],
+      [
+        "10084e3e-deed-496e-9329-2d438c77c734",
+        "As Introduced",
+        "",
+        "ocd-bill/d9bb6ef3-4912-4fce-91a3-c0c3cb82aa40",
+        "{}",
+        ""
+      ],
+      [
+        "4143f10d-6cb0-444c-a9b5-11b0646fabb6",
+        "As Reported by the Senate Veterans and Public Safety Committee",
+        "",
+        "ocd-bill/d9bb6ef3-4912-4fce-91a3-c0c3cb82aa40",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

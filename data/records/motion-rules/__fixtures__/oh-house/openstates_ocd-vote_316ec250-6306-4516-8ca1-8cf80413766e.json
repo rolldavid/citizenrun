@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-03 02:58:17.777262+00",
+      "2024-11-21 19:02:37.835527+00",
+      "{}",
+      "ocd-vote/316ec250-6306-4516-8ca1-8cf80413766e",
+      "",
+      "Amended",
+      "{passage}",
+      "2024-06-12",
+      "pass",
+      "ocd-bill/ab053b14-81d0-4b6c-b793-224cf39303e6",
+      null,
+      "62f7aff3-c56d-44d0-a4d3-61a3b34a2940",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "0",
+      "HB178:1094420"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "40d72095-a8df-4ab3-8854-c80e2d82f08e",
+        "yes",
+        "61",
+        "ocd-vote/316ec250-6306-4516-8ca1-8cf80413766e"
+      ],
+      [
+        "6d61edb0-a5ba-4607-9928-c088e2808b52",
+        "no",
+        "28",
+        "ocd-vote/316ec250-6306-4516-8ca1-8cf80413766e"
+      ],
+      [
+        "64f2c074-bd37-4f73-b39a-4c8e49344b32",
+        "absent",
+        "0",
+        "ocd-vote/316ec250-6306-4516-8ca1-8cf80413766e"
+      ],
+      [
+        "08186b2f-f829-4520-8996-f84ed6557fb2",
+        "excused",
+        "0",
+        "ocd-vote/316ec250-6306-4516-8ca1-8cf80413766e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-05-23 04:50:09.570057+00",
+      "2024-12-13 21:15:02.321204+00",
+      "{}",
+      "ocd-bill/ab053b14-81d0-4b6c-b793-224cf39303e6",
+      "HB 178",
+      "Enact Creating a Respectful and Open World for Natural Hair Act",
+      "{bill}",
+      "{\"Civil Law\",Commerce,\"Consumer Finance\",\"Courts and Civil Law\",Education,Education,Employment,\"Housing and Real Property\",\"Primary and Secondary Education\",\"State and Local Government\"}",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "62f7aff3-c56d-44d0-a4d3-61a3b34a2940",
+      "2023-05-22",
+      "2024-06-25",
+      "Refer to Committee",
+      "2024-06-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "10d354ef-f32d-42c5-b821-740831835887",
+        "As Passed by the House",
+        "",
+        "ocd-bill/ab053b14-81d0-4b6c-b793-224cf39303e6",
+        "{}",
+        ""
+      ],
+      [
+        "3b29ef10-57c4-4847-89fa-3fe4d283c89a",
+        "As Reported by the House Civil Justice Committee",
+        "",
+        "ocd-bill/ab053b14-81d0-4b6c-b793-224cf39303e6",
+        "{}",
+        ""
+      ],
+      [
+        "af2698e0-b218-4d30-9c50-c115036edc28",
+        "As Introduced",
+        "",
+        "ocd-bill/ab053b14-81d0-4b6c-b793-224cf39303e6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

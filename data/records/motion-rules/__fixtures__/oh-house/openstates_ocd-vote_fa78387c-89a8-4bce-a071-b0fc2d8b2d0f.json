@@ -1,0 +1,124 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-11-14 02:35:29.038169+00",
+      "2026-10-19 19:28:21.316197+00",
+      "{}",
+      "ocd-vote/fa78387c-89a8-4bce-a071-b0fc2d8b2d0f",
+      "",
+      "Resolution Adopted",
+      "{passage}",
+      "2025-01-23T02:01:43+00:00",
+      "pass",
+      "ocd-bill/c1682d84-eea9-4815-89e6-bdb5d56a3022",
+      null,
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "0",
+      "vote-revno-28452"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2ad61024-1a19-4204-a95d-bf8ece532cba",
+        "yes",
+        "61",
+        "ocd-vote/fa78387c-89a8-4bce-a071-b0fc2d8b2d0f"
+      ],
+      [
+        "41de15c4-a83e-47e7-923f-e5e0953f318d",
+        "no",
+        "34",
+        "ocd-vote/fa78387c-89a8-4bce-a071-b0fc2d8b2d0f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-22 22:48:53.27141+00",
+      "2026-03-17 22:27:41.4066+00",
+      "{}",
+      "ocd-bill/c1682d84-eea9-4815-89e6-bdb5d56a3022",
+      "HR 9",
+      "To adopt the Rules of the House of Representatives for the 136th General Assembly.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "2025-01-22T05:00:00+00:00",
+      "2025-01-22T05:00:00+00:00",
+      "Resolution Adopted",
+      "2025-01-22T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "faf443d3-1955-4eb8-80a1-1d66fa7bac17",
+        "As Offered",
+        "",
+        "ocd-bill/c1682d84-eea9-4815-89e6-bdb5d56a3022",
+        "{}",
+        ""
+      ],
+      [
+        "ffd31e99-95ec-4f8c-ba40-c2842f4c92e5",
+        "As Adopted by the House",
+        "",
+        "ocd-bill/c1682d84-eea9-4815-89e6-bdb5d56a3022",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

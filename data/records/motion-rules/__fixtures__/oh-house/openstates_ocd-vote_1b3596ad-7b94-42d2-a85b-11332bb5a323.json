@@ -1,0 +1,132 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-10 07:15:36.620022+00",
+      "2026-10-19 19:28:18.945642+00",
+      "{}",
+      "ocd-vote/1b3596ad-7b94-42d2-a85b-11332bb5a323",
+      "",
+      "Adopted",
+      "{passage}",
+      "2026-06-10T04:26:06+00:00",
+      "pass",
+      "ocd-bill/fa4aee29-4685-481b-bc1e-7e89915bd58b",
+      null,
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "0",
+      "vote-revno-1264120"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c9c65a7e-e87c-4860-aa8c-b581597a55a4",
+        "yes",
+        "63",
+        "ocd-vote/1b3596ad-7b94-42d2-a85b-11332bb5a323"
+      ],
+      [
+        "c58f4202-ca18-4d9a-83c8-835a15b9f610",
+        "no",
+        "32",
+        "ocd-vote/1b3596ad-7b94-42d2-a85b-11332bb5a323"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-18 22:44:01.969693+00",
+      "2026-11-26 03:43:40.705395+00",
+      "{}",
+      "ocd-bill/fa4aee29-4685-481b-bc1e-7e89915bd58b",
+      "HCR 35",
+      "Urge Congress accelerate deployment of new energy infrastructure",
+      "{resolution}",
+      "{\"Electric Utilities\",\"Environment and Natural Resources\",Utilities}",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "2026-02-18T05:00:00+00:00",
+      "2026-09-30T04:00:00+00:00",
+      "Referred to committee",
+      "2026-06-09T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5c92f653-1661-427c-b4fc-25a7535dfc23",
+        "As Introduced",
+        "",
+        "ocd-bill/fa4aee29-4685-481b-bc1e-7e89915bd58b",
+        "{}",
+        ""
+      ],
+      [
+        "63d8ebd5-d386-4582-b332-e49252b2865d",
+        "As Reported by the House Energy Committee",
+        "",
+        "ocd-bill/fa4aee29-4685-481b-bc1e-7e89915bd58b",
+        "{}",
+        ""
+      ],
+      [
+        "f8a6fdb9-1acb-4c5f-9b81-059a8cdff284",
+        "As Adopted by the House",
+        "",
+        "ocd-bill/fa4aee29-4685-481b-bc1e-7e89915bd58b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
