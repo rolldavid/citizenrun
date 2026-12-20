@@ -1,7 +1,15 @@
 // The pipeline's command line: pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 // [--plan-out <path>]. The only file of the package that writes to the console.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAiClient } from '@citizenrun/ai';
@@ -26,7 +34,7 @@ import { bodiesDiscoverStage } from './crawl/bodies-discover.ts';
 import { CRAWL_CATEGORIES, loadCrawlRegistries } from './crawl/registry-schema.ts';
 import type { CrawlCategory } from './crawl/registry-schema.ts';
 import { SHARD_BUDGET_MINUTES, gatherSizingInput, sizeCrawl } from './crawl/sizing.ts';
-import { groupByHost, stagesNotRun, templateHosts } from './bundle/stage-plan.ts';
+import { calendarPlan, stagesNotRun } from './bundle/stage-plan.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleDeps, BundleRunResult } from './bundle/writer.ts';
 import {
@@ -68,7 +76,7 @@ import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/see
 import type { FilingAdapter } from './filings/types.ts';
 import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './forms/collect.ts';
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
-import { EnvError, loadEnv } from './env.ts';
+import { CORPUS_LAW_MONTHLY_CAP_DEFAULT, EnvError, loadEnv, nycLegistarToken } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
 import { forecastReport, runForecast } from './extract/forecast.ts';
@@ -101,6 +109,7 @@ import type {
   SourceEntry,
 } from './lib/data-files.ts';
 import { openBrowserSession, refusePathFromRows } from './lib/fetch/browser.ts';
+import { createManifestWriter } from './lib/fetch/browser-manifest.ts';
 import { openBrowserPath } from './lib/fetch/browser-path.ts';
 import type { BrowserSession, FormBrowserSession } from './lib/fetch/browser.ts';
 import { systemClock } from './lib/fetch/clock.ts';
@@ -109,6 +118,7 @@ import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import { fetchStateDir } from './lib/fetch/host-lock.ts';
 import { readHostModes as readRecordedHostModes } from './lib/fetch/host-modes.ts';
 import { NO_MODE_RULES, effectiveMode } from './lib/fetch/modes.ts';
+import { nycLegistarTransport } from './lib/fetch/nyc-legistar.ts';
 import { nodeTransport } from './lib/fetch/transport.ts';
 import { userAgent } from './lib/fetch/user-agent.ts';
 import { HOME_COPY_SOURCE, HomeCopyError, assertRemoteTarget, homeCopy } from './lib/home-copy.ts';
@@ -216,6 +226,7 @@ import { minutesResolver } from './records/minutes-queue.ts';
 import { searchVoteSets } from './sources/socrata-catalog.ts';
 import type { VoteSetCandidate } from './sources/socrata-catalog.ts';
 import { ClientSlugSchema } from './records/rows.ts';
+import { isReaderScope } from './records/dump-reader.ts';
 import { runOpenstatesDaily } from './records/openstates.ts';
 import {
   RECORDS_INTAKE_FIXTURES_USAGE,
@@ -228,6 +239,7 @@ import {
 } from './records/intake.ts';
 import { writeRecordsState } from './records/io.ts';
 import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
+import { emptyLabelReview } from './records/empty-label-review.ts';
 import {
   fetchExecutiveDocumentTexts,
   labelsPlan,
@@ -302,6 +314,10 @@ import { listLines, loadLine, runOwnerSavesLoad } from './owner-saves/load.ts';
 import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
+import { deliverySummary } from './ops/delivery.ts';
+import { corpusUnavailable } from './lib/fetch/recipes/corpus-ledger.ts';
+import { orderFor } from './ops/collection/work-order.ts';
+import { publishPriorities } from './ops/office-scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
 import {
@@ -1182,23 +1198,23 @@ function bundleCommand(deps: CliDeps): Command {
       }
       const wanted = args.states ?? 'all';
       // D-1006: the states of stages 3 to 5, grouped so that no two groups name a common host.
-      const templateFiles = async () => {
-        const files = await listTemplateFiles(defaultTemplatesDir());
-        return wanted === 'all' ? files : files.filter((file) => wanted.includes(file.state));
-      };
       if (planOut !== undefined) {
-        const groups = groupByHost(await templateHosts(await templateFiles()));
+        const plan = await calendarPlan(
+          ctx.bucket,
+          await listTemplateFiles(defaultTemplatesDir()),
+          wanted,
+        );
         const path = isAbsolute(planOut) ? planOut : resolve(repoRoot(), planOut);
         mkdirSync(dirname(path), { recursive: true });
-        writeFileSync(path, `${JSON.stringify({ groups: groups.map((g) => g.join(',')) })}\n`);
-        console.log(
-          `groups=${String(groups.length)} states=${String(groups.reduce((n, g) => n + g.length, 0))}`,
-        );
+        writeFileSync(path, `${JSON.stringify(plan)}\n`);
+        console.log(`groups=${String(plan.groups.length)} stale=${String(plan.stale.length)}`);
         return 0;
       }
       // With --stages-ran, the matrix of that workflow run ran stages 3 to 5; the bundle reruns none.
       if (stagesRan !== undefined) {
-        const states = (await templateFiles()).map((file) => file.state);
+        const states = (await listTemplateFiles(defaultTemplatesDir()))
+          .map((file) => file.state)
+          .filter((state) => wanted === 'all' || wanted.includes(state));
         const missing = await stagesNotRun(ctx.bucket, states, stagesRan);
         if (missing.length > 0) {
           ctx.log.error('bundle.stages_not_run', { missing, missingCount: missing.length });
@@ -1361,7 +1377,7 @@ function sampleCommand(deps: CliDeps): Command {
 }
 
 const CRAWL_USAGE =
-  'crawl [--state <ST,ST|all>] [--due] [--budget-minutes <1-330>] [--dry-run] [--plan-out <path>]';
+  'crawl [--state <ST,ST|all>] [--due] [--crawl-scope <full|registered>] [--budget-minutes <1-330>] [--dry-run] [--plan-out <path>]';
 const DUE = 'due';
 const BUDGET_MINUTES = 'budget-minutes';
 /** The value main gives the `due` flag for the `--due` switch; parseArgs never gives an empty value. */
@@ -1377,7 +1393,8 @@ function crawlCommand(): Command {
     usage: CRAWL_USAGE,
     needsFetcher: (args) => !args.flags.has(PLAN_OUT),
     async run(ctx, args) {
-      const allowed = new Set([PLAN_OUT, DUE, BUDGET_MINUTES]);
+      const allowed = new Set([PLAN_OUT, DUE, BUDGET_MINUTES, 'crawl-scope']);
+      const scope = args.flags.get('crawl-scope') ?? 'full';
       const due = args.flags.get(DUE);
       const minutesText = args.flags.get(BUDGET_MINUTES) ?? String(DEFAULT_CRAWL_BUDGET_MINUTES);
       const minutes = /^\d{1,3}$/.test(minutesText) ? Number(minutesText) : Number.NaN;
@@ -1385,6 +1402,7 @@ function crawlCommand(): Command {
       if (
         [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
         (due !== undefined && due !== SWITCH_ON) ||
+        (scope !== 'full' && scope !== 'registered') ||
         !(minutes >= 1 && minutes <= DEFAULT_CRAWL_BUDGET_MINUTES) ||
         (states !== null && states !== 'all' && states.includes('US'))
       ) {
@@ -1398,10 +1416,13 @@ function crawlCommand(): Command {
         due === undefined ? chosen : dueStates(chosen, await openWindowStates(ctx), ctx.now);
       const planOut = args.flags.get(PLAN_OUT);
       if (planOut !== undefined) {
-        writeFileSync(planOut, `${JSON.stringify({ states: selection })}\n`);
+        const ordered =
+          states === null || states === 'all' ? await orderFor(ctx, 'crawl', selection) : selection;
+        writeFileSync(planOut, `${JSON.stringify({ states: ordered })}\n`);
         return 0;
       }
       const module = makeS06Crawl({
+        registeredOnly: scope === 'registered',
         budgetMs: minutes * 60_000,
         clock: systemClock,
         dryRun: args.dryRun,
@@ -2992,7 +3013,23 @@ function localBodiesCommand(module: StageModule): Command {
         const wanted = args.states;
         const states =
           wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
-        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        const ordered =
+          wanted === null || wanted === 'all' ? await orderFor(ctx, 'local', states) : states;
+        // No key in the planner. A missing or unreadable hint keeps normal scheduling.
+        let paused = false;
+        try {
+          paused = await corpusUnavailable(
+            ctx.bucket,
+            ctx.now,
+            ctx.env.CORPUS_LAW_MONTHLY_CAP ?? CORPUS_LAW_MONTHLY_CAP_DEFAULT,
+          );
+        } catch {
+          ctx.log.warn('local.pause_read_failed', {});
+        }
+        writeFileSync(
+          planOut,
+          `${JSON.stringify({ states: ordered, ...(paused ? { corpusPaused: true } : {}) })}\n`,
+        );
         return 0;
       }
       presetLocalBudget(ctx, legistarBudget(args) ?? LOCAL_REQUEST_BUDGET);
@@ -3187,6 +3224,32 @@ const opsSnapshotCommand: Command = {
   },
   async run(ctx, args) {
     const result = await runOpsSnapshot(ctx, { repoRoot: repoRoot() });
+    const summaryPath = ctx.env.GITHUB_STEP_SUMMARY;
+    if (!args.dryRun && summaryPath && ctx.env.GITHUB_JOB === 'ops') {
+      const report = await deliverySummary(ctx.bucket, result.snapshot);
+      appendFileSync(summaryPath, report.markdown);
+      for (const warning of report.warnings)
+        console.log('::warning title=Data delivery::' + warning);
+      // This runs in the scheduled operations job and on an explicit operations refresh.
+      const coverage = result.snapshot.coverage;
+      if (coverage) {
+        try {
+          const priorities = await publishPriorities(ctx, coverage.version, ctx.today);
+          appendFileSync(summaryPath, '\n' + priorities.markdown);
+          if (priorities.missing.length)
+            console.log('::warning title=Office inventory::Missing state inventory');
+        } catch {
+          console.error(
+            '::error title=Office inventory::Could not verify the publication or save the next crawl priorities',
+          );
+          return 1;
+        }
+      } else {
+        console.log(
+          '::warning title=Office inventory::No publication available for crawl priorities',
+        );
+      }
+    }
     for (const line of snapshotLines(result)) {
       console.log(args.dryRun ? `dry run ${line}` : line);
     }
@@ -3250,11 +3313,12 @@ const LOCAL_STATE_VALUE = /^(all|[A-Z]{2}(,[A-Z]{2})*)$/;
 const TODAY = 'today';
 const DAILY = 'daily';
 const RECORDS_OPENSTATES_USAGE =
-  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run]';
+  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run], or records-openstates --scope <CA|IA|MD|OK> [--dry-run]';
 const RECORDS_OPENSTATES = 'records-openstates';
 const FROM_RESTORE = 'from-restore';
 const MONTH = 'month';
 const RECORDS_OPENSTATES_FLAGS: ReadonlySet<string> = new Set([
+  'scope',
   FROM_RESTORE,
   MONTH,
   PLAN_OUT,
@@ -3366,12 +3430,21 @@ function openstatesStates(
   bodies: readonly RecordsBodyEntry[],
   log: Logger,
 ): readonly string[] | 2 {
-  if (args.states === null) {
+  const scope = args.flags.get('scope');
+  if (
+    scope !== undefined &&
+    (!isReaderScope(scope) || args.states !== null || args.flags.size !== 1)
+  ) {
+    console.error(`usage: pnpm run pipeline ${RECORDS_OPENSTATES_USAGE}`);
+    return 2;
+  }
+  const states = isReaderScope(scope) ? [scope] : args.states;
+  if (states === null) {
     console.error(`usage: pnpm run pipeline ${RECORDS_OPENSTATES_USAGE}`);
     return 2;
   }
   try {
-    return parseStateArg(args.states === 'all' ? 'all' : args.states.join(','), bodies);
+    return parseStateArg(states === 'all' ? 'all' : states.join(','), bodies);
   } catch (error) {
     if (error instanceof BadStateError) {
       log.error('cli.bad_state', {});
@@ -3455,7 +3528,12 @@ function recordsOpenstatesCommand(deps: CliDeps): Command {
       const dir = args.flags.get(FROM_RESTORE);
       const month = args.flags.get(MONTH);
       const restore = dir === undefined || month === undefined ? null : { dir, month };
-      const stages = (deps.recordsStages ?? defaultRecordsStages)({ states, restore });
+      const repairScope = args.flags.get('scope');
+      const stages = (deps.recordsStages ?? defaultRecordsStages)({
+        states,
+        restore,
+        ...(isReaderScope(repairScope) ? { repairScope } : {}),
+      });
       const { exitCode, summaries } = await runStage(stages.openstates, ctx, states, {
         dryRun: args.dryRun,
       });
@@ -3628,7 +3706,7 @@ async function recordsOpenstatesDaily(ctx: RunContext, args: ParsedArgs): Promis
   return 0;
 }
 
-/** `records-daily-plan` (PIPE-wf-records, D-945): prints `states=<JSON array>`; no request, nothing written. */
+/** `records-daily-plan` (PIPE-wf-records, D-945): prints separate state retrieval and rebuild lists. */
 function recordsDailyPlanCommand(deps: CliDeps): Command {
   return {
     name: 'records-daily-plan',
@@ -3648,6 +3726,7 @@ function recordsDailyPlanCommand(deps: CliDeps): Command {
       if (files === null) return 1;
       const plan = await runDailyPlan(ctx, loadDailyFiles(repoRoot()), files.bodies ?? []);
       console.log(plan.line);
+      console.log(`build=${JSON.stringify(plan.build)}`);
       return 0;
     },
   };
@@ -3936,8 +4015,10 @@ function recordsLocalCommand(deps: CliDeps): Command {
 // --- the records build, bundle, audit, own words, notice lists and dump check (PIPE-records) ---
 
 const RECORDS_AUDIT = 'records-audit';
-const RECORDS_BUILD_USAGE = 'records-build --scope <US|ST> [--dry-run] [--labels-plan]';
+const RECORDS_BUILD_USAGE =
+  'records-build --scope <US|ST> [--dry-run] [--labels-plan | --label-review empty]';
 const LABELS_PLAN = 'labels-plan';
+const LABEL_REVIEW = 'label-review';
 const RECORDS_BUNDLE_USAGE = 'records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]';
 const OWN_WORDS_USAGE = 'own-words [--state <ST>]';
 const RECORDS_NOTICE_LIST_USAGE = 'records-notice-list --body <key>';
@@ -4309,13 +4390,16 @@ function recordsCommands(deps: CliDeps): Command[] {
       name: 'records-build',
       usage: RECORDS_BUILD_USAGE,
       description:
-        'run the records method for one scope from its ingest output; fetches nothing. With --labels-plan, print the labels queue by kind and tier with what it would reserve, and write nothing',
+        'run the records method for one scope from its ingest output; fetches nothing. With --labels-plan, print the labels queue by kind and tier with what it would reserve, and write nothing. With --dry-run --label-review empty, summarize independent review candidates for one state',
       needsFetcher: () => false,
       beforeEnv(args) {
         const scope = args.flags.get('scope');
         const plan = args.flags.get(LABELS_PLAN);
+        const review = args.flags.get(LABEL_REVIEW);
         if (
-          !onlyFlags(args, ['scope', LABELS_PLAN]) ||
+          !onlyFlags(args, ['scope', LABELS_PLAN, LABEL_REVIEW]) ||
+          (review !== undefined &&
+            (review !== 'empty' || scope === 'US' || !args.dryRun || plan !== undefined)) ||
           scope === undefined ||
           !SCOPE_CODE.test(scope) ||
           (plan !== undefined && plan !== SWITCH_ON)
@@ -4333,6 +4417,19 @@ function recordsCommands(deps: CliDeps): Command[] {
       },
       async run(ctx, args) {
         const scope = args.flags.get('scope') ?? '';
+        if (args.flags.has(LABEL_REVIEW)) {
+          try {
+            const plan = await emptyLabelReview(ctx, scope);
+            if (plan) {
+              console.log(JSON.stringify(plan.summary));
+              return 0;
+            }
+          } catch {
+            // A schema error can include archived answer content. Report only the scope.
+          }
+          ctx.log.error('records.label_review.unavailable', { scope });
+          return 1;
+        }
         if (args.flags.get(LABELS_PLAN) === SWITCH_ON) {
           // The plan reads the one labels queue every scope shares; it reserves and writes nothing.
           const plan = await labelsPlan(ctx, await repositoryPlanInputs());
@@ -5088,6 +5185,10 @@ function collectCommand(deps: CliDeps): Command {
       const live = requireFetcher(fetcher);
       const selected = entriesForIds(shards.flat(), inputs);
       const result = await runCollect(ctx, selected, {
+        // Keep the common run id for the stored plan and every provenance row.
+        ...(parsed.mode === 'shard'
+          ? { manifest: createManifestWriter(ctx.bucket, ctx.runId, parsed.shard) }
+          : {}),
         fetcher: live,
         rows,
         recipes: inputs.recipes,
@@ -6550,7 +6651,7 @@ export function defaultCliDeps(): CliDeps {
       const register = await loadTimezoneRegister();
       const hostRules = sourceHostRules(sources);
       return createFetcher({
-        transport: nodeTransport,
+        transport: nycLegistarTransport(nodeTransport, nycLegistarToken(env)),
         clock: systemClock,
         bucket,
         log,

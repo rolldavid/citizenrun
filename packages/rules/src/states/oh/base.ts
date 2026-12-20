@@ -141,6 +141,20 @@ const DECLARATION_SIGNERS = versions(
   'shall be signed by not less than fifty qualified electors',
   R3513_05_SPANS,
 );
+const WARD_SIGNERS = versions(
+  'R.C. 3513.05 (municipal legislative authority elected by ward)',
+  'section-3513.05',
+  'municipal corporation elected by ward, the petition shall be signed by not less than twenty-five qualified electors',
+  R3513_05_SPANS,
+);
+// The guide gives the whole number for the half-minimum on this cycle's ward petition.
+const MINOR_WARD_SIGNERS_2027 = cite(
+  'Ohio Secretary of State, 2027 Candidate Requirement Guide, p. 18, minor party (R.C. 3513.05)',
+  'https://www.ohiosos.gov/assets/candidate-requirement-guide-2027.pdf',
+  'For Ward Representative: 13 valid signatures',
+  '2027-01-01',
+  '2027-12-31',
+);
 const STATEWIDE_SIGNERS: Citation = cite(
   'R.C. 3513.05',
   `${ORC}/section-3513.05`,
@@ -670,12 +684,52 @@ function filesWithCounty(office: OfficeRef): boolean {
   return office.jurisdictionKind !== 'state';
 }
 
+// Ohio's statutory ward entries in municipal.yaml. Charter councils use a separate track set.
+// A council title, population or fallback district alone cannot establish the filing rule.
+const STATUTORY_WARDS = new Set([
+  'city-council-4-wards',
+  'city-council-6-wards',
+  'city-council-7-wards',
+  'city-council-8-wards',
+  'city-council-9-wards',
+  'city-council-10-wards',
+  'city-council-11-wards',
+  'city-council-12-wards',
+  'city-council-13-wards',
+  'city-council-14-wards',
+]);
+
 /** The signers a party candidate's petition needs (R.C. 3513.05); a minor party's need half. */
 function primarySigners(
   office: OfficeRef,
   primary: IsoDate,
-  minor: boolean,
+  party: string | null,
 ): Computed<SignatureRule> | null {
+  const minor = isMinorParty(party);
+  if (office.officeTypeId === 'city-council') {
+    if (
+      office.state !== STATE ||
+      office.jurisdictionKind !== 'city' ||
+      office.schedule !== 'oh_municipal_primary' ||
+      office.trackSet !== 'oh_partisan' ||
+      office.partisan === false ||
+      party === null
+    )
+      return null;
+    if (STATUTORY_WARDS.has(office.templateKey)) {
+      if (!minor)
+        return { value: { kind: 'fixed', count: 25 }, citation: inForce(WARD_SIGNERS, primary) };
+      return yearOf(primary) === 2027
+        ? { value: { kind: 'fixed', count: 13 }, citation: MINOR_WARD_SIGNERS_2027 }
+        : null;
+    }
+    // An unknown or charter template cannot inherit the at-large minimum.
+    if (
+      office.templateKey !== 'city-council-at-large' &&
+      office.templateKey !== 'larger-village-council'
+    )
+      return null;
+  }
   if (isStatewide(office)) {
     if (primary < STATEWIDE_SIGNERS.validFrom) {
       return null;
@@ -701,7 +755,7 @@ function partyPrimaryTrack(
   // A committee candidate of a minor party needs as many signers as a major party's (R.C. 3513.05).
   const signers: Computed<SignatureRule> | null = committee
     ? { value: { kind: 'fixed', count: 5 }, citation: COMMITTEE_SIGNERS }
-    : primarySigners(office, primary, isMinorParty(contestRef.party));
+    : primarySigners(office, primary, contestRef.party);
   return {
     ...emptyTrack('party_primary', due),
     closesTime: { value: SIXTEEN, citation },

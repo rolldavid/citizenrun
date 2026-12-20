@@ -1534,7 +1534,7 @@
     - subcommittees[].name
     - subcommittees[].thomas_id
   credit: false
-  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '17 10 * * *' }
 
 - id: congress-committee-membership
   kind: dataset
@@ -1558,7 +1558,7 @@
     - <thomas id>[].rank
     - <thomas id>[].title
   credit: false
-  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '17 10 * * *' }
 
 - id: house-clerk-members
   kind: dataset
@@ -1585,7 +1585,7 @@
     - MemberData/members/member/committee-assignments/subcommittee/@rank
     - MemberData/members/member/committee-assignments/subcommittee/@leadership
   credit: false
-  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '17 10 * * *' }
 
 - id: senate-committee-membership
   kind: dataset
@@ -1613,7 +1613,7 @@
     - committee_membership/committees/subcommittee/members/member/state
     - committee_membership/committees/subcommittee/members/member/name/last
   credit: false
-  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '17 10 * * *' }
 
 - id: congress-legislators-terms
   kind: dataset
@@ -12361,14 +12361,14 @@
   name: 'Office of Advisory Neighborhood Commissions'
   publisher: 'Office of Advisory Neighborhood Commissions'
   url: https://oanc.dc.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
-  licence_spdx: null
-  attribution: 'Office of Advisory Neighborhood Commissions'
-  robots_checked_on: 2026-12-07
+  terms_url: https://dc.gov/page/terms-and-conditions-use
+  terms_read_on: 2026-12-18
+  basis: 'Official commission profiles and public notices. Retain only the district code and named commissioner from each roster.'
+  licence_spdx: CC-BY-3.0-US
+  attribution: 'Office of Advisory Neighborhood Commissions, https://oanc.dc.gov/landing-page/ancs-ward. District and commissioner fields extracted and whitespace normalized under https://creativecommons.org/licenses/by/3.0/us/.'
+  robots_checked_on: 2026-12-18
   ci_status: unknown
-  notes: "Serves the commission profile pages (anc-profile/anc-<id>) whose single member district ids the District of Columbia template cites for each commission's district count. robots.txt of oanc.dc.gov (200) disallows administrative and system paths only. Terms page not read."
+  notes: 'The municipal template cites 46 commission profiles. Check their district codes and omit contact information. Review the new term before reusing the roster in 2027.'
   hosts: [oanc.dc.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -26345,6 +26345,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: wi-courts-circuit-clerks
+  kind: crawl_host
+  name: 'Circuit court clerk contact information'
+  publisher: 'Wisconsin Court System'
+  url: https://www.wicourts.gov/courts/circuit/clerkcontact.htm
+  terms_url: https://www.wicourts.gov/disclaimer.htm
+  terms_read_on: 2026-12-18
+  basis: 'The court publishes county circuit clerks as public information. Its disclaimer covers accuracy and liability. Read only the office and holder, with a link to the court.'
+  licence_spdx: null
+  attribution: 'Wisconsin Court System'
+  robots_checked_on: 2026-12-18
+  ci_status: unknown
+  state: WI
+  notes: 'County and clerk columns checked against https://www.wicourts.gov/contact/docs/clerks.pdf dated November 16, 2026. Omit contact details and unresolved discrepancies. Stop before new terms on January 4, 2027.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wi-wec-clerks
   kind: crawl_host
   name: 'Directory of Wisconsin Clerks'
@@ -26396,6 +26413,76 @@
   notes: 'Terms: "No material from this site ... may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only". No request is made.'
   cadence: weekly
   schedule: { none: 'Not read: the terms forbid republishing (D-331 rule 6).' }
+
+- id: mo-sos-county-officials
+  kind: crawl_host
+  name: 'Official Manual of the State of Missouri, 2025–2026, county officials'
+  publisher: 'Missouri Secretary of State'
+  url: https://www.sos.mo.gov/cmsimages/bluebook/2025-2026/8_Counties.pdf
+  terms_url: https://www.sos.mo.gov/ipolicy
+  terms_read_on: 2026-12-17
+  basis: 'County officials reported by local governments in the state manual. The state privacy policy was reviewed for this public document.'
+  licence_spdx: null
+  attribution: 'Missouri Secretary of State'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: MO
+  notes: 'Read county headings, unambiguous office titles and names only. Omit contact details, appointed posts and unplaced seats. The reader checks the file digest and stops after the edition expires.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-comptroller-assessors-trustees
+  kind: crawl_host
+  name: 'Assessors And Trustees'
+  publisher: 'Tennessee Comptroller of the Treasury'
+  url: https://comptroller.tn.gov/office-functions/pa/tax-resources/assessment-information-for-each-county/assessors-and-trustees.html
+  terms_url: https://comptroller.tn.gov/disclaimer.html
+  terms_read_on: 2026-12-17
+  basis: 'The Comptroller publishes county officials in its public property assessment tables. The disclaimer addresses accuracy and reliance.'
+  licence_spdx: null
+  attribution: 'Tennessee Comptroller of the Treasury'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: TN
+  notes: 'Read current tax-year county and name cells from the shared public table data. Omit contacts, consolidated governments and unresolved listings.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-sheriffs-directory
+  kind: crawl_host
+  name: 'Sheriff Directory'
+  publisher: 'Tennessee Sheriffs’ Association'
+  url: https://tnsheriffs.com/sheriff-directory/
+  terms_url: https://tnsheriffs.com/terms-conditions/
+  terms_read_on: 2026-12-17
+  basis: 'Public roster of county sheriffs. No restriction on automated collection or reuse of public office facts found in the association terms.'
+  licence_spdx: null
+  attribution: 'Tennessee Sheriffs’ Association'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: TN
+  notes: 'Read only sheriff and county headings within the same listing. Omit contacts, consolidated governments and unresolved listings.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-manual-county-winners-2024
+  kind: crawl_host
+  name: 'Michigan Manual 2025–2026, County Officers Elected in November 2024'
+  publisher: 'Michigan Legislative Service Bureau'
+  url: https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0598-P0614.pdf
+  terms_url: https://www.legislature.mi.gov/Home/AutomatedDataCollectionPolicy
+  terms_read_on: 2026-12-17
+  basis: 'The Legislature permits automated collection subject to a maximum of one request per second and preserving site availability.'
+  licence_spdx: null
+  attribution: 'Michigan Legislative Service Bureau, Michigan Manual 2025–2026, pp. 598–614'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: MI
+  notes: 'Dated election evidence only. Check county results before linking a win, especially prosecutors and possible combined clerk and register offices. The reader verifies the file digest and omits board members, road commissioners and contact details.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { none: 'Historical review only. No scheduled stage reads these results.' }
+  publication: { name: 'Biennial Michigan Manual', every_days: 730 }
 
 - id: mn-sos-county-governments
   kind: crawl_host
@@ -28072,3 +28159,90 @@
     ]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ct-cga
+  kind: crawl_host
+  name: Connecticut General Assembly legislative salaries and statutes
+  publisher: Connecticut General Assembly
+  url: https://www.cga.ct.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public legislative records. The salary schedule and annual base rate are cited with links to the original pages.'
+  licence_spdx: null
+  attribution: Connecticut General Assembly
+  robots_checked_on: 2026-12-18
+  ci_status: unknown
+  state: CT
+  notes: 'The legislative research report 2025-R-0151, table 1 and the legislative HR annual salary schedule give the base rates adjusted under Conn. Gen. Stat. §§ 2-8 and 2-9c. The statutes, term dates and both rates were read with the pipeline fetcher on 2026-12-18. The public robots file allows the paths cited. No separate terms page found.'
+  hosts: [www.cga.ct.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+  fetch_class: crawl
+
+- id: sd-sos-county-officials
+  kind: crawl_host
+  name: '2025 South Dakota Legislative Manual, County Officials'
+  publisher: 'South Dakota Secretary of State'
+  url: https://sdsos.gov/general-information/assets/bluebook-docs/2025BlueBook.pdf
+  terms_url: https://sdsos.gov/general-information/blue-book-legislative-manual.aspx
+  terms_read_on: 2026-12-17
+  basis: 'The biennial state manual lists county officers under SDCL 2-7-3. No collection restriction found on the publication page.'
+  licence_spdx: null
+  attribution: 'South Dakota Secretary of State'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: SD
+  notes: 'Read only county headings and labeled officer lines. Exclude contracted counties, ambiguous combinations, unresolved conflicts and unnumbered boards. Verify the file digest and stop before 2027 turnover.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-democratic-county-chairs
+  kind: crawl_host
+  name: 'County Parties'
+  publisher: 'Texas Democratic Party'
+  url: https://www.texasdemocrats.org/county-parties
+  terms_url: https://www.texasdemocrats.org/privacy-policy
+  terms_read_on: 2026-12-17
+  basis: 'The state party publishes a directory of its county chairs. No restriction on collecting these public office facts found in its privacy policy.'
+  licence_spdx: null
+  attribution: 'Texas Democratic Party'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: TX
+  notes: 'County chair roster, including replacements. Keep only the county and name. Omit contacts and disputed listings. The directory gives no election result or term dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-courts-circuit-clerks
+  kind: crawl_host
+  name: 'Circuit Court Clerks'
+  publisher: 'Illinois Judicial Branch'
+  url: https://www.illinoiscourts.gov/circuit-court-clerks/
+  terms_url: null
+  terms_read_on: 2026-12-17
+  basis: 'Public statewide directory maintained by the Illinois Judicial Branch. No terms restricting automated access to this directory were found.'
+  licence_spdx: null
+  attribution: 'Illinois Judicial Branch'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: IL
+  notes: 'Read only the county heading and the circuit court clerk name immediately below it. Omit addresses, phone numbers and other contact lines. The county clerk is a separate office.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-democratic-county-chairs
+  kind: crawl_host
+  name: 'County Parties'
+  publisher: 'South Carolina Democratic Party'
+  url: https://scdp.org/our-party/county-parties/
+  terms_url: https://scdp.org/privacy-policy/
+  terms_read_on: 2026-12-17
+  basis: 'The state party publishes its county chair directory. No restriction on collecting these public office facts found in its privacy policy.'
+  licence_spdx: null
+  attribution: 'South Carolina Democratic Party'
+  robots_checked_on: 2026-12-17
+  ci_status: unknown
+  state: SC
+  notes: 'County chairs only. Check each public heading against its popup. Omit contacts and disputed listings. No election or term dates inferred. Review again before the 2027 cycle.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

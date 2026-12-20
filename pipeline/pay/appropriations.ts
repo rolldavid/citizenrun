@@ -1,0 +1,46 @@
+// Fla. ch. 2026-232 § 8(1) and S.C. Act 259 of 2026, Part IA §§ 91A and 91B
+// apply for one fiscal year. Conn. Gen. Stat. § 2-9c adjusts salaries every
+// two years on the Wednesday following the first Monday of January.
+const SCHEDULES = new Map([
+  [
+    'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
+  [
+    'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
+  [
+    'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf',
+    { from: '2025-01-08', through: '2027-01-05' },
+  ],
+  [
+    'https://www.cga.ct.gov/hr/legislators/salary.asp',
+    { from: '2027-01-06', through: '2029-01-02' },
+  ],
+]);
+
+/** A future salary needs a separately dated source that starts after the first ends. */
+export function followsPaySchedule(current: string, next: string): boolean {
+  const a = SCHEDULES.get(current);
+  const b = SCHEDULES.get(next);
+  return a !== undefined && b !== undefined && a.through < b.from;
+}
+
+/** A daily recheck of a salary schedule cannot extend the period it covers. */
+export function payInForce(source: string | null | undefined, today: string): boolean {
+  const period = source ? SCHEDULES.get(source) : undefined;
+  return period === undefined || (period.from <= today && today <= period.through);
+}
+
+/**
+ * A single office reference serves multiple election years. A dated rate cannot
+ * establish the salary on the July 1 before qualifying (Fla. Stat. §§ 99.092, 105.031)
+ * or for a full legislative term (S.C. Code § 7-11-15(B)).
+ */
+export function payForRules(
+  cents: number | null,
+  source: string | null | undefined,
+): number | null {
+  return source && SCHEDULES.has(source) ? null : cents;
+}

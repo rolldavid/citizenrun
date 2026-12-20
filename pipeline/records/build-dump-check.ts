@@ -8,6 +8,7 @@ import { repoRoot } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { DumpNotFound, locateDump } from '../sources/openstates-dump/locate.ts';
 import type { LocatedDump } from '../sources/openstates-dump/locate.ts';
+import { isReaderScope, needsReaderReplay } from './dump-reader.ts';
 import { DumpCursorSchema } from './rows.ts';
 
 export type DumpCheckOptions = {
@@ -36,8 +37,7 @@ export function openstatesStates(bodies: readonly RecordsBodyEntry[], scope?: st
 
 /**
  * `isNew` when the cursor entry of at least one listed state is missing or differs from the
- * located dump in `dump_month` or `last_modified`. With no dump found this month or last, nothing
- * is new.
+ * located dump in `dump_month` or `last_modified`, or an explicit CA repair needs the new reader.
  */
 export async function runDumpCheck(
   ctx: RunContext,
@@ -62,7 +62,7 @@ export async function runDumpCheck(
   )) ?? {
     states: {},
   };
-  const isNew = states.some((state) => {
+  const changed = states.some((state) => {
     const entry = cursor.states[state];
     return (
       entry === undefined ||
@@ -70,7 +70,14 @@ export async function runDumpCheck(
       entry.last_modified !== located.lastModified
     );
   });
-  ctx.log.info('records.dump_checked', { isNew, states: states.length });
+  const entry = isReaderScope(opts.scope) ? cursor.states[opts.scope] : undefined;
+  const replay =
+    !changed &&
+    isReaderScope(opts.scope) &&
+    entry !== undefined &&
+    (await needsReaderReplay(ctx, opts.scope, entry));
+  const isNew = changed || replay;
+  ctx.log.info('records.dump_checked', { isNew, states: states.length, replay });
   return { isNew, states };
 }
 

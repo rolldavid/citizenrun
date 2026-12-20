@@ -105,6 +105,8 @@ export type DirectoryRow = {
   readonly quote: string;
   /** The date the source was read, `YYYY-MM-DD`. */
   readonly readOn: string;
+  /** Original save time of a verified hand save, retained across later replays. */
+  readonly savedAt?: string;
   /** The date the directory states its contents are as of, when older than the read. */
   readonly asOf: string | null;
 };
@@ -239,7 +241,7 @@ export type DirectoryTerms = {
 /** The DirectoryRow fields a directory states, for the sources register. */
 export type DirectoryField = Exclude<
   keyof DirectoryRow,
-  'directory' | 'unit' | 'sourceUrl' | 'quote' | 'readOn'
+  'directory' | 'unit' | 'sourceUrl' | 'quote' | 'readOn' | 'savedAt'
 >;
 
 /** What the sources register records for one directory. */

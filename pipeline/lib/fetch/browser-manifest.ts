@@ -1,5 +1,5 @@
 // The browser path's provenance rows (PIPE-browser, D-1005): one per rendered page, download or
-// mirror read, written to `pipeline-state/browser/manifests/<run id>.ndjson.gz`. A row never holds
+// mirror read. Parallel collect jobs write per-shard files under the same run. A row never holds
 // a body, a cookie or a header value: its schema has no field for one.
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { IsoInstantSchema } from '@citizenrun/shared';
@@ -42,8 +42,15 @@ export type RunManifestWriter = ManifestWriter & {
  * added so far to the run's key (each flush writes the whole file again), and a run with no row
  * writes nothing.
  */
-export function createManifestWriter(bucket: DataBucket, runId: string): RunManifestWriter {
-  const key = bucketKeys.browserManifest(runId);
+export function createManifestWriter(
+  bucket: DataBucket,
+  runId: string,
+  shard?: number,
+): RunManifestWriter {
+  const key =
+    shard === undefined
+      ? bucketKeys.browserManifest(runId)
+      : bucketKeys.browserManifestPart(runId, shard);
   const rows: BrowserManifestRow[] = [];
   let written = 0;
   return {
@@ -70,12 +77,27 @@ export function createManifestWriter(bucket: DataBucket, runId: string): RunMani
   };
 }
 
-/** The rows of a run's manifest, in the order they were added; none when there is no manifest. */
+/** Keep the original single-file layout readable. Collect jobs finish in arbitrary order. */
 export async function readManifest(
   bucket: DataBucket,
   runId: string,
 ): Promise<BrowserManifestRow[]> {
-  const bytes = await bucket.getBytes(bucketKeys.browserManifest(runId));
+  const rows = await readFileRows(bucket, bucketKeys.browserManifest(runId));
+  const prefix = bucketKeys.browserManifestParts(runId);
+  const shards: number[] = [];
+  for await (const info of bucket.list(prefix)) {
+    const match = /^(0|[1-9]\d*)\.ndjson\.gz$/.exec(info.key.slice(prefix.length));
+    if (match) shards.push(Number(match[1]));
+  }
+  for (const shard of shards.sort((a, b) => a - b)) {
+    const part = await readFileRows(bucket, bucketKeys.browserManifestPart(runId, shard));
+    for (const row of part) rows.push(row);
+  }
+  return rows;
+}
+
+async function readFileRows(bucket: DataBucket, key: string): Promise<BrowserManifestRow[]> {
+  const bytes = await bucket.getBytes(key);
   if (bytes === null) {
     return [];
   }

@@ -5,6 +5,7 @@
 import {
   BJurisdictionSchema,
   BOfficeholderSchema,
+  BOfficeSchema,
   BPersonSchema,
   BResultSchema,
   looksPersonal,
@@ -823,6 +824,14 @@ async function runState(
   }
 
   const parties = await loadParties();
+  // Office refs do not carry placeholder status. Limit the extra read to states
+  // with municipal records, and keep the actual mayor rows for identity checks.
+  const municipalOffices =
+    municipalities.length === 0
+      ? []
+      : ((await loadStageRows(ctx, 's04-expand', state, 'offices', BOfficeSchema)) ?? []).filter(
+          (office) => office.office_type_id === 'mayor',
+        );
   const merged = buildHolders({
     state,
     today: ctx.today,
@@ -834,6 +843,7 @@ async function runState(
     officeRefs,
     executives,
     municipalities,
+    municipalOffices,
     jurisdictions,
     committees,
     wikidata,

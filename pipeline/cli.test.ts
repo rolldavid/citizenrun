@@ -1225,6 +1225,7 @@ describe('crawl', () => {
 
   it('--budget-minutes 400 is refused', async () => {
     const { deps } = fixtureDeps();
+    expect(await main(['crawl', '--state', 'NC', '--crawl-scope', 'invalid'], deps)).toBe(2);
     expect(await main(['crawl', '--state', 'NC', '--budget-minutes', '400'], deps)).toBe(2);
     expect(await main(['crawl', '--state', 'NC', '--budget-minutes', '0'], deps)).toBe(2);
     expect(await main(['crawl', '--state', 'US', '--plan-out', join(dir, 'p.json')], deps)).toBe(2);
@@ -1239,7 +1240,19 @@ describe('crawl', () => {
     const recording = recordingFetcher();
     const { deps, lines } = fixtureDeps({ makeFetcher: () => Promise.resolve(recording.fetcher) });
     expect(
-      await main(['crawl', '--state', 'NC', '--dry-run', '--budget-minutes', '30'], deps),
+      await main(
+        [
+          'crawl',
+          '--state',
+          'NC',
+          '--dry-run',
+          '--crawl-scope',
+          'registered',
+          '--budget-minutes',
+          '30',
+        ],
+        deps,
+      ),
     ).toBe(0);
     expect(recording.requests).toEqual([]);
     expect(events(lines, 'crawl.dry_run')).toEqual([
@@ -2523,6 +2536,26 @@ describe('the records ingest commands', () => {
     expect(stubs.made.at(-1)).toEqual({ states: ['NC'], restore: { dir, month: '2026-11' } });
   });
 
+  it('keeps the CA reader repair separate from normal, daily and restored reads', async () => {
+    bucketCalls.memory = true;
+    const stubs = recordsStubs();
+    const { deps } = fixtureDeps({ recordsStages: stubs.recordsStages });
+    const repair = ['records-openstates', '--scope', 'CA'];
+    expect(await main([...repair, '--dry-run'], deps)).toBe(0);
+    expect(stubs.made).toEqual([{ states: ['CA'], restore: null, repairScope: 'CA' }]);
+    for (const args of [
+      ['records-openstates', '--scope', 'NC'],
+      ['records-openstates', '--scope', 'CA,NC'],
+      [...repair, '--state', 'CA'],
+      [...repair, '--daily', '--state', 'CA'],
+      [...repair, '--from-restore', dir, '--month', '2026-11'],
+    ])
+      expect(await main(args, deps)).toBe(2);
+    expect(await main(['records-openstates', '--scope', 'IA', '--dry-run'], deps)).toBe(0);
+    expect(stubs.made[1]).toEqual({ states: ['IA'], restore: null, repairScope: 'IA' });
+    expect(stubs.ran).toEqual(['s13-records-openstates:CA', 's13-records-openstates:IA']);
+  });
+
   it('records-congress runs scope US and refuses --state', async () => {
     bucketCalls.memory = true;
     const stubs = recordsStubs();
@@ -2564,7 +2597,9 @@ describe('the records commands', { timeout: 30_000 }, () => {
     const { deps } = fixtureDeps();
     expect(await main(['--help'], deps)).toBe(0);
     const help = printed.join('\n');
-    expect(help).toContain('  records-build --scope <US|ST> [--dry-run] [--labels-plan]\n      ');
+    expect(help).toContain(
+      '  records-build --scope <US|ST> [--dry-run] [--labels-plan | --label-review empty]\n      ',
+    );
     expect(help).toContain('  records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]\n      ');
     expect(help).toContain('  own-words [--state <ST>]\n      ');
     expect(help).toContain('  records-notice-list --body <key>\n      ');
@@ -2618,19 +2653,22 @@ describe('the records commands', { timeout: 30_000 }, () => {
     expect(bucketCalls.calls).toEqual([]);
   });
 
-  it('the other records commands refuse a bad argument before any bucket access', async () => {
+  // Each CLI invocation reads the entire data registry. Keep the timeout per invocation.
+  it.each([
+    { argv: ['records-notice-list', '--body', 'NC-HOUSE'] },
+    { argv: ['records-notice-list'] },
+    { argv: ['own-words', '--state', 'nc'] },
+    { argv: ['own-words', '--state', 'NC,WA'] },
+    { argv: ['own-words', '--state', 'all'] },
+    { argv: ['money-notice-list', '--body', 'us-house'] },
+    { argv: ['records-dump-check', '--state', 'NC'] },
+    { argv: ['records-bundle', '--kind', 'records'] },
+    ...['US', 'ZZ', 'AK,ZZ', 'AK,AK', 'ak', 'AK,', 'all'].map((scope) => ({
+      argv: ['records-dump-check', '--scope', scope],
+    })),
+  ])('refuses $argv before any bucket access', async ({ argv }) => {
     const { deps } = noEnvDeps();
-    expect(await main(['records-notice-list', '--body', 'NC-HOUSE'], deps)).toBe(2);
-    expect(await main(['records-notice-list'], deps)).toBe(2);
-    expect(await main(['own-words', '--state', 'nc'], deps)).toBe(2);
-    expect(await main(['own-words', '--state', 'NC,WA'], deps)).toBe(2);
-    expect(await main(['own-words', '--state', 'all'], deps)).toBe(2);
-    expect(await main(['money-notice-list', '--body', 'us-house'], deps)).toBe(2);
-    expect(await main(['records-dump-check', '--state', 'NC'], deps)).toBe(2);
-    for (const scope of ['US', 'ZZ', 'AK,ZZ', 'AK,AK', 'ak', 'AK,', 'all']) {
-      expect(await main(['records-dump-check', '--scope', scope], deps)).toBe(2);
-    }
-    expect(await main(['records-bundle', '--kind', 'records'], deps)).toBe(2);
+    expect(await main(argv, deps)).toBe(2);
     expect(bucketCalls.calls).toEqual([]);
   });
 
@@ -2701,6 +2739,28 @@ describe('the records commands', { timeout: 30_000 }, () => {
         }),
     });
     expect(await main(['records-bundle'], deps)).toBe(1);
+  });
+
+  it('records-build --label-review requires a state, dry run and exclusive mode before the environment', async () => {
+    const { deps } = noEnvDeps();
+    const state = ['records-build', '--scope', 'WA', '--label-review'];
+    expect(await main([...state, 'empty'], deps)).toBe(2);
+    expect(await main([...state, 'other', '--dry-run'], deps)).toBe(2);
+    expect(await main([...state, 'empty', '--dry-run', '--labels-plan'], deps)).toBe(2);
+    expect(
+      await main(['records-build', '--scope', 'US', '--label-review', 'empty', '--dry-run'], deps),
+    ).toBe(2);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('records-build --label-review fails closed without staged input and never writes', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = fixtureDeps();
+    expect(
+      await main(['records-build', '--scope', 'WA', '--dry-run', '--label-review', 'empty'], deps),
+    ).toBe(1);
+    expect(events(lines, 'records.label_review.unavailable')).toHaveLength(1);
+    expect(bucketCalls.calls.filter((call) => /^(put|delete|copy)/.test(call))).toEqual([]);
   });
 
   it('records-build --labels-plan takes no value and refuses one before the environment', async () => {

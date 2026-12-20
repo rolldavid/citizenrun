@@ -35,7 +35,7 @@ import { SOURCE as akDoeResults } from './ak.ts';
 import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
-import { tallyToResult } from './aggregate.ts';
+import { resultSourceKey, tallyToResult } from './aggregate.ts';
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
@@ -438,7 +438,22 @@ export function dueUntilCertified(input: {
   return [...out].sort();
 }
 
-type Counts = { contests: number; mapped: number; unmapped: number; tooMany: number; tie: number };
+type Unplaced = {
+  empty: number;
+  writeInOnly: number;
+  unresolved: number;
+  magnitude: number;
+  turnout: number;
+  sharedKey: number;
+};
+type Counts = {
+  unplaced: Unplaced;
+  contests: number;
+  mapped: number;
+  unmapped: number;
+  tooMany: number;
+  tie: number;
+};
 
 /** One year's counts of a state's results exports (A1, history mode). */
 export type YearCounts = {
@@ -489,6 +504,26 @@ function certifiedOf(input: {
   return ruled !== null && today > ruled;
 }
 
+// Count the resolved contests before ties, unknown magnitudes and turnout checks.
+// Otherwise one half of a split return could be published as a complete result.
+export function repeatedResults(date: string, rows: readonly { contest: ResolvedResultContest }[]) {
+  const seen = new Set<string>(),
+    repeated = new Set<string>();
+  const key = (r: ResolvedResultContest) =>
+    resultSourceKey(
+      r.officeSlug,
+      date,
+      r.kind,
+      r.kind === 'primary' || r.kind === 'primary_runoff' ? r.party : null,
+    );
+  for (const { contest } of rows) {
+    const k = key(contest);
+    if (seen.has(k)) repeated.add(k);
+    seen.add(k);
+  }
+  return (contest: ResolvedResultContest) => repeated.has(key(contest));
+}
+
 /** Rows of one election date's exports (one per county site of a several-per-date source). */
 function rowsOfDate(input: {
   readonly ctx: RunContext;
@@ -527,6 +562,9 @@ function rowsOfDate(input: {
         input.inventory,
       );
       if (contest === null) {
+        if (!tally.candidates.length && !tally.writeInTotal) counts.unplaced.empty++;
+        else if (tally.candidates.every((c) => c.writeIn)) counts.unplaced.writeInOnly++;
+        else counts.unplaced.unresolved++;
         counts.unmapped += 1;
         continue;
       }
@@ -536,7 +574,13 @@ function rowsOfDate(input: {
   }
   const top = concurrentTopOffice(seen);
   const rows: BResult[] = [];
+  const repeated = repeatedResults(date, resolved);
   for (const { item, tally, contest } of resolved) {
+    if (repeated(contest)) {
+      counts.unplaced.sharedKey++;
+      counts.unmapped++;
+      continue;
+    }
     const office = input.offices.get(contest.officeSlug);
     const magnitude =
       tally.magnitude ?? input.facts.seatsUpNext.get(contest.officeSlug) ?? office?.seats ?? null;
@@ -556,6 +600,8 @@ function rowsOfDate(input: {
       }
     }
     if (magnitude === null || magnitude < 1 || turnoutClass === null) {
+      if (magnitude === null || magnitude < 1) counts.unplaced.magnitude++;
+      else counts.unplaced.turnout++;
       counts.unmapped += 1;
       continue;
     }
@@ -611,6 +657,7 @@ function dropSharedKeys(rows: readonly BResult[], counts: Counts): BResult[] {
     if (list.length === 1 && only !== undefined) {
       kept.push(only);
     } else {
+      counts.unplaced.sharedKey += list.length;
       counts.mapped -= list.length;
       counts.unmapped += list.length;
     }
@@ -682,7 +729,14 @@ async function runSource(
   },
 ): Promise<SourceRun> {
   const started = Date.now();
-  const counts: Counts = { contests: 0, mapped: 0, unmapped: 0, tooMany: 0, tie: 0 };
+  const counts: Counts = {
+    unplaced: { empty: 0, writeInOnly: 0, unresolved: 0, magnitude: 0, turnout: 0, sharedKey: 0 },
+    contests: 0,
+    mapped: 0,
+    unmapped: 0,
+    tooMany: 0,
+    tie: 0,
+  };
   const years = new Map<string, YearTally>();
   const done = (
     status: SourceRun['status'],
@@ -930,7 +984,11 @@ async function runSource(
 }
 
 /** The check detail of one source, or of several summed (their ids joined by `,`). */
-function checkOf(name: string, runs: readonly SourceRun[]): { check: Check; coverage: Coverage } {
+function checkOf(
+  name: string,
+  runs: readonly SourceRun[],
+  reasons?: Unplaced,
+): { check: Check; coverage: Coverage } {
   const sum = (pick: (run: SourceRun) => number): number =>
     runs.reduce((total, run) => total + pick(run), 0);
   // A host refused by its robots file or its terms made no request: the coverage report's `robots`.
@@ -957,6 +1015,7 @@ function checkOf(name: string, runs: readonly SourceRun[]): { check: Check; cove
         mapped,
         unmapped,
         skipped: { too_many_candidates: tooMany, tie },
+        ...(reasons ? { reasons } : {}),
       }),
     },
     coverage: { status, dates, contests, mapped, unmapped, skipped: tooMany + tie },
@@ -1048,7 +1107,10 @@ export async function runStateResults(
     rows: sorted,
     datasets,
     check: total.check,
-    checks: runs.map((run) => checkOf(`results_export:${state}:${run.source.id}`, [run]).check),
+    checks: runs.map(
+      (run) =>
+        checkOf(`results_export:${state}:${run.source.id}`, [run], run.counts.unplaced).check,
+    ),
     yearChecks: [...years].map(([year, counts]) => ({
       name: `results_export:${state}:${year}`,
       passed: true,

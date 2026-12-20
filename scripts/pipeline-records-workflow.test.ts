@@ -100,7 +100,7 @@ describe('pipeline-records workflow', () => {
       '47 16 * * *',
       '17 6 * * *',
       '29 9 * * *',
-      '43 6 * * *',
+      '17 10 * * *',
       '17 16 * * *',
       '41 9 3 * *',
     ]);
@@ -379,6 +379,18 @@ describe('pipeline-records workflow', () => {
     expect(script).not.toContain('money-notice-list');
   });
 
+  it('reserves the full bundle heap on every records publisher, including manual dispatch', () => {
+    for (const file of [RECORDS, DAILY]) {
+      for (const [id, value] of Object.entries(jobs(file))) {
+        const publishes = steps(value).some((step) => runOf(step).includes('records-bundle'));
+        const env = asMap(value.env, `${id} env`);
+        expect(env.NODE_OPTIONS, `${file} ${id}`).toBe(
+          publishes ? '--max-old-space-size=12288' : undefined,
+        );
+      }
+    }
+  });
+
   it('the records workflow names no AI key', () => {
     const source = text(RECORDS);
     expect(source).not.toContain('ANTHROPIC_API_KEY');
@@ -396,6 +408,9 @@ describe('pipeline-records workflow', () => {
         'PIPELINE_HOST_DAILY_CAP',
         'PIPELINE_RUN_ID',
         ...(browserJobs.has(id) ? ['PIPELINE_BROWSER'] : []),
+        ...(steps(value).some((step) => runOf(step).includes('records-bundle'))
+          ? ['NODE_OPTIONS']
+          : []),
       ].sort();
       expect(Object.keys(env).sort(), id).toEqual(expected);
       expect(env.PIPELINE_RUN_ID).toBe('${{ github.run_id }}-${{ github.run_attempt }}');
@@ -808,6 +823,7 @@ describe('pipeline-records workflow', () => {
       'DATA_ENDPOINT',
       'DATA_REGION',
       'DATA_SECRET_ACCESS_KEY',
+      'NODE_OPTIONS',
       'PIPELINE_HOST_DAILY_CAP',
       'PIPELINE_RUN_ID',
     ]);
@@ -938,7 +954,7 @@ describe('pipeline-records workflow', () => {
     const dispatched =
       "(github.event_name == 'workflow_dispatch' && inputs.command == 'records-committees')";
     expect(condition(committees)).toBe(
-      `\${{ ${STAGING_READY} && (github.event.schedule == '43 6 * * *' || ${dispatched}) }}`,
+      `\${{ ${STAGING_READY} && (github.event.schedule == '17 10 * * *' || ${dispatched}) }}`,
     );
     expect(committees.environment).toBe('staging');
     expect(committees['timeout-minutes']).toBe(60);
@@ -956,7 +972,7 @@ describe('pipeline-records workflow', () => {
     for (const [id, value] of Object.entries(jobs(RECORDS))) {
       if (id === 'committees') continue;
       expect(JSON.stringify(steps(value)), id).not.toContain('records-committees');
-      expect(condition(value), id).not.toContain('43 6 * * *');
+      expect(condition(value), id).not.toContain('17 10 * * *');
       if (id === 'dispatch') {
         expect(condition(value), id).toContain("inputs.command != 'records-committees'");
       } else {
@@ -985,10 +1001,18 @@ describe('pipeline-records workflow', () => {
     expect(words).toHaveLength(1);
     const [congressWords] = words;
     if (congressWords === undefined) throw new Error('no own-words step');
-    expect(condition(congressWords)).toBe('${{ !cancelled() }}');
-    expect(runOf(congressWords)).toContain('date -u +%H');
-    expect(runOf(congressWords)).toContain('"$GITHUB_EVENT_NAME" = \'schedule\'');
-    expect(runOf(congressWords)).toMatch(/pnpm run pipeline own-words\n?$/);
+    // Selecting by trigger avoids a late 23:23 run starting the next day's work or a
+    // queued 01:23 run skipping it. All twelve Congress slots still run the main refresh.
+    expect(crons(DAILY)).toEqual(['23 1 * * *', '23 3-23/2 * * *', '41 11 * * *']);
+    const refresh = job(DAILY, 'congress');
+    expect(condition(refresh)).toBe(
+      `\${{ ${STAGING_READY} && (github.event.schedule == '23 1 * * *' || github.event.schedule == '23 3-23/2 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'congress')) }}`,
+    );
+    expect(refresh['timeout-minutes']).toBe(115);
+    expect(condition(congressWords)).toBe(
+      "${{ !cancelled() && (github.event.schedule == '23 1 * * *' || github.event_name == 'workflow_dispatch') }}",
+    );
+    expect(runOf(congressWords)).toBe('pnpm run pipeline own-words');
     const bundleAt = congress.findIndex((step) => runOf(step).includes('records-bundle'));
     expect(congress.indexOf(congressWords)).toBeGreaterThan(bundleAt);
     // The daily state job: each state of the plan, after its ingest whatever its outcome; the

@@ -23,7 +23,8 @@ import { FINANCE_REGISTRATION_IDS } from '../filings/adapters/index.ts';
 import { loadTableAdapterConfigs } from '../filings/adapters/table/config.ts';
 import { FILINGS_STAGE, SourceFailureSchema } from '../filings/state-files.ts';
 import type { SourceFailure } from '../filings/state-files.ts';
-import { openWindows } from '../filings/windows.ts';
+import { loadTimezoneRegister, zoneForState } from '../lib/timezones.ts';
+import { openAmong, openWindows, windowsFromTracks } from '../filings/windows.ts';
 import type { OpenWindows } from '../filings/windows.ts';
 import { readConflicts } from '../lib/conflicts.ts';
 import { loadSnapshotSources, loadSources, sourceHosts } from '../lib/data-files.ts';
@@ -277,9 +278,12 @@ export async function conflictCounts(
   ctx: Pick<RunContext, 'bucket'>,
   states: readonly string[],
 ): Promise<ReadonlyMap<string, number>> {
+  // A single listing avoids hundreds of requests for absent stage/state pairs.
+  const keys = new Set<string>();
+  for await (const item of ctx.bucket.list('reports/conflicts/')) keys.add(item.key);
   const out = new Map<string, number>();
   for (const state of states) {
-    out.set(state, (await readConflicts(ctx, state)).length);
+    out.set(state, (await readConflicts(ctx, state, keys)).length);
   }
   return out;
 }
@@ -484,10 +488,49 @@ const RESULTS_EXPORT_STATES: ReadonlySet<string> = new Set(['NC', 'WA', 'LA', 'V
 
 const FAILURE_FILE = /^_failed-[A-Za-z0-9-]{1,64}\.json$/;
 
+/** Use the same offices, elections and tracks being published. Reading live stage files
+ * again could mix calendar generations and would download every state a second time. */
+export async function bundleWindows(
+  scopes: readonly {
+    state: string;
+    rows: Pick<AssembledRows, 'elections' | 'offices' | 'filing_tracks'>;
+  }[],
+  now: Date,
+): Promise<OpenWindows> {
+  const zones = await loadTimezoneRegister();
+  const open: OpenWindows = { states: new Set(), jurisdictions: new Set() };
+  for (const { state, rows } of scopes) {
+    if (state === NATIONAL || !rows.filing_tracks.length) continue;
+    const elections = new Map(rows.elections.map((e) => [e.source_key, e]));
+    const windows = windowsFromTracks(
+      state,
+      rows.filing_tracks.flatMap((track) => {
+        const election = elections.get(track.election_key);
+        return election
+          ? [
+              {
+                officeSlug: election.office_key,
+                electionDate: election.election_date,
+                opensOn: track.opens_on,
+                closesOn: track.closes_on,
+              },
+            ]
+          : [];
+      }),
+      rows.offices.map((o) => ({ slug: o.slug, jurisdictionKey: o.jurisdiction_key })),
+    );
+    const current = openAmong(windows, now, (code) => zoneForState(zones, code));
+    for (const unit of current.jurisdictions) open.jurisdictions.add(unit);
+    for (const code of current.states) open.states.add(code);
+  }
+  return open;
+}
+
 /** Reads the registers and records the filing coverage needs. */
 export async function loadFilingCoverageInputs(
   ctx: RunContext,
   adapters: readonly { readonly id: string; readonly state: string }[],
+  open?: OpenWindows,
 ): Promise<FilingCoverageInputs> {
   const registry = new HostRegistry(ctx.bucket);
   await registry.load();
@@ -526,7 +569,7 @@ export async function loadFilingCoverageInputs(
     nationalFailures,
     tableIds: new Set(tables.map((config) => config.source)),
     jurisdictions,
-    open: await openWindows(ctx, ctx.now),
+    open: open ?? (await openWindows(ctx, ctx.now)),
   };
 }
 
@@ -994,6 +1037,7 @@ function stateStats(
   for (const [name, value] of Object.entries(counts)) keep(reported, name, value);
   // The bundle's own party counters replace any stage count of the same name.
   Object.assign(reported, partyCounts(rows));
+  if (ctx.conflicts?.has(input.state)) reported['conflicts_measured'] = 1;
   const precinct = precinctOffices(rows, input.base.coverage);
   if (precinct !== null) reported[PRECINCT_OFFICES] = precinct;
 

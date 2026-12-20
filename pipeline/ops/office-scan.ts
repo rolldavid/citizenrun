@@ -1,0 +1,656 @@
+// Single pass per file. The scheduled ops job reads a pinned publication, never the live database.
+// Only compact keys, dates and flags survive each iteration. People and raw pages stay out of CI.
+import {
+  BUNDLE_SCHEMA_REVISION,
+  BundleManifestSchema,
+  BundlePointerSchema,
+  IsoDateSchema,
+  RefIdSchema,
+  SourceKeySchema,
+  SlugSchema,
+} from '@citizenrun/shared';
+import type { BundleFileName } from '@citizenrun/shared';
+import { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import type { RunContext } from '../lib/runner.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
+import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage/report/reader.ts';
+import { publishLedger } from './collection/office-ledger.ts';
+import { reportResults } from './collection/contest-feedback.ts';
+import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
+import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
+import { bit, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
+import type { Observation } from './collection/feedback.ts';
+import { ORDER_KEY, OrderSchema, workload } from './collection/work-order.ts';
+import type { Work } from './collection/work-order.ts';
+import { reachReport } from './office-reach.ts';
+import { PrioritySchema, priorityKey } from './office-priority.ts';
+
+const placeSchema = z.object({
+  source_key: SourceKeySchema,
+  kind: z.string(),
+  census_id: z
+    .string()
+    .regex(/^\d{6}$/)
+    .nullable(),
+  state: z.string().regex(/^[A-Z]{2}$/),
+});
+const linkProof = z
+  .object({
+    source_url: z.string().nullish(),
+    checked_at: z.string().nullish(),
+    derived: z.unknown().optional(),
+  })
+  .nullish();
+const officeSchema = z.object({
+  field_meta: z
+    .object({ body_page_url: linkProof, contact_url: linkProof, pay_kind: linkProof })
+    .nullish(),
+  slug: SlugSchema,
+  jurisdiction_key: SourceKeySchema,
+  office_type_id: RefIdSchema,
+  district_key: SourceKeySchema.nullish(),
+  contact_url: z.string().nullish(),
+  hours_per_week: z.number().nullish(),
+  full_time: z.boolean().nullish(),
+  term_years: z.number().nullish(),
+  partisan: z.boolean().nullish(),
+  electorate: z.number().nullish(),
+  meeting_times: z.array(z.string()).nullish(),
+  placeholder: z.boolean(),
+  seats: z.int().positive(),
+  body_page_url: z.string().nullable().optional(),
+  pay_kind: z.string().nullable(),
+  pay_annual_cents: z.number().nullable(),
+  pay_amount_cents: z.number().nullable(),
+  pay_period: z.string().nullable(),
+  eligibility: z.array(z.unknown()).nullable(),
+});
+const officeKey = z.object({ office_key: SlugSchema });
+const powerSchema = officeKey.extend({
+  source_url: z.string().nullish(),
+  quote: z.string().nullish(),
+});
+const electionSchema = officeKey.extend({
+  source_key: SourceKeySchema,
+  election_date: IsoDateSchema,
+});
+const trackSchema = z.object({
+  election_key: SourceKeySchema,
+  opens_on: IsoDateSchema.nullable(),
+  closes_on: IsoDateSchema.nullable(),
+  closes_time: z.string().nullish(),
+  fee_cents: z.number().nullable(),
+  signatures: z.number().nullable(),
+  where_to_file: z.string().nullable(),
+  source_url: z.string().nullable(),
+  rule_citation: z.string().nullable(),
+});
+const holderSchema = officeKey.extend({
+  person_key: SourceKeySchema,
+  term_end: IsoDateSchema.nullish(),
+  since: IsoDateSchema.nullable(),
+  until: IsoDateSchema.nullable(),
+  field_meta: z
+    .object({
+      person: z
+        .object({
+          source_url: z.string().nullish(),
+          checked_at: z.string().nullish(),
+          derived: z.object({ rule: z.string() }).nullish(),
+        })
+        .optional(),
+    })
+    .optional(),
+});
+const resultSchema = officeKey.extend({
+  election_date: IsoDateSchema,
+  certified: z.boolean(),
+  kind: z.string(),
+  margin_votes: z.number().nullable(),
+});
+
+type Office = {
+  district: string | null;
+  attributes: number;
+  type: string;
+  unit: string;
+  placeholder: boolean;
+  seats: number;
+  page: boolean;
+  paid: boolean;
+  eligibility: boolean;
+  next: boolean;
+  closing: string | null;
+  basics: boolean;
+  threshold: boolean;
+};
+type Gap = { unit: string; closing: string | null; missing: number; page: boolean };
+function totals() {
+  return {
+    offices: 0,
+    placeholder: 0,
+    holders: 0,
+    onlyResult: 0,
+    withPay: 0,
+    powers: 0,
+    margin: 0,
+    upcoming: 0,
+    closing: 0,
+    needsRoster: 0,
+    needsBasics: 0,
+    needsThreshold: 0,
+    knownPage: 0,
+    partialRoster: 0,
+    overCapacity: 0,
+    sourcedRoster: 0,
+  };
+}
+type Counts = ReturnType<typeof totals>;
+export function rankUnits(
+  rows: readonly Gap[],
+  scores: ReadonlyMap<string, number> = new Map(),
+  linkLosses: ReadonlyMap<string, string | null> = new Map(),
+): string[] {
+  // Merge before sorting and capping. Do not change the underlying roster gap counts.
+  const candidates = new Map(rows.map((row) => [row.unit, row]));
+  for (const [unit, closing] of linkLosses) {
+    const row = candidates.get(unit);
+    if (!row) candidates.set(unit, { unit, closing, missing: 0, page: false });
+    else if (closing && (!row.closing || closing < row.closing))
+      candidates.set(unit, { ...row, closing });
+  }
+  return [...candidates.values()]
+    .sort(
+      (a, b) =>
+        (a.closing ?? '9999-12-31').localeCompare(b.closing ?? '9999-12-31') ||
+        Number(linkLosses.has(b.unit)) - Number(linkLosses.has(a.unit)) ||
+        Number(b.page) - Number(a.page) ||
+        (scores.get(b.unit) ?? 0) - (scores.get(a.unit) ?? 0) ||
+        b.missing - a.missing ||
+        a.unit.localeCompare(b.unit),
+    )
+    .slice(0, 2000)
+    .map((r) => r.unit);
+}
+export async function scanOffices(bucket: DataBucket, version: string, day: string) {
+  const today = IsoDateSchema.parse(day);
+  const through = new Date(Date.parse(today) + 60 * 86400000).toISOString().slice(0, 10);
+  const pin = await readManifest(bucket, version, BundleManifestSchema, 'full:manifest');
+  if (pin.manifest.kind !== 'full' || pin.manifest.schema_revision > BUNDLE_SCHEMA_REVISION)
+    throw new Error('Unsupported full edition');
+  async function* rows<T>(name: BundleFileName, schema: z.ZodType<T>) {
+    const files = pin.manifest.files.filter((f) => f.name === name);
+    if (!files.length) throw new Error('Missing office scan input');
+    for (const file of files) {
+      let count = 0;
+      for await (const row of verifiedRows(
+        bucket,
+        pin.key,
+        { ...file, part: file.state ?? '' },
+        schema,
+        name,
+      )) {
+        count++;
+        yield row;
+      }
+      if (count !== file.rows) throw new Error('Office scan input count changed');
+    }
+  }
+  const places = new Map<string, z.infer<typeof placeSchema>>(),
+    offices = new Map<string, Office>();
+  for await (const row of rows('jurisdictions', placeSchema)) {
+    if (places.has(row.source_key)) throw new Error('Duplicate jurisdiction');
+    places.set(row.source_key, row);
+  }
+  const proofs = new Set<string>();
+  for await (const o of rows('offices', officeSchema)) {
+    if (!o.placeholder) {
+      for (const [column, field] of [
+        ['body_page_url', 'bodyPage'],
+        ['contact_url', 'contact'],
+      ] as const) {
+        const value = o[column],
+          source = o.field_meta?.[column];
+        if (
+          value &&
+          !source?.derived &&
+          source?.checked_at &&
+          source.source_url?.startsWith('https://')
+        )
+          proofs.add(fieldDigest(o.slug, field, value, source.source_url, source.checked_at));
+      }
+    }
+    if (!places.has(o.jurisdiction_key) || offices.has(o.slug))
+      throw new Error('Unresolved office');
+    offices.set(o.slug, {
+      unit: o.jurisdiction_key,
+      type: o.office_type_id,
+      district: o.district_key ?? null,
+      attributes:
+        (o.hours_per_week != null ? bit('hours') : 0) |
+        (o.full_time != null ? bit('schedule') : 0) |
+        ((o.pay_kind === 'none' || (o.pay_amount_cents !== null && o.pay_period !== null)) &&
+        /^https?:[/][/]/u.test(o.field_meta?.pay_kind?.source_url ?? '')
+          ? bit('citedPay')
+          : 0) |
+        (o.contact_url ? bit('contact') : 0) |
+        (o.term_years != null ? bit('termLength') : 0) |
+        (o.partisan != null ? bit('partisan') : 0) |
+        (o.electorate != null ? bit('electorate') : 0) |
+        (o.meeting_times?.length ? bit('meetings') : 0),
+      placeholder: o.placeholder,
+      seats: o.seats,
+      page: Boolean(o.body_page_url),
+      paid:
+        o.pay_kind === 'none' ||
+        o.pay_annual_cents !== null ||
+        (o.pay_amount_cents !== null && o.pay_period !== null),
+      eligibility: Boolean(o.eligibility?.length),
+      next: false,
+      closing: null,
+      basics: false,
+      threshold: false,
+    });
+  }
+  if (!offices.size) throw new Error('No published offices');
+  // Retain only distinct person keys and an evidence bit. Feed overlap is a reason to
+  // check the office again. It cannot justify dropping a holder or increasing capacity.
+  const certified = new Set<string>();
+  const observations = new Map<string, Map<string, Observation>>();
+  const holders = new Map<string, Map<string, boolean>>(),
+    independent = new Set<string>(),
+    powers = new Set<string>(),
+    margins = new Set<string>();
+  for await (const h of rows('officeholders', holderSchema)) {
+    if ((h.since !== null && h.since > today) || (h.until !== null && h.until < today)) continue;
+    if (!offices.has(h.office_key)) throw new Error('Unresolved holding');
+    const roster = holders.get(h.office_key) ?? new Map<string, boolean>();
+    holders.set(h.office_key, roster);
+    const person = h.field_meta?.person;
+    const sourced =
+      Boolean(person?.source_url?.trim()) &&
+      !person?.derived &&
+      !h.person_key.startsWith('irs990:') &&
+      (h.term_end == null || h.term_end >= today);
+    if (sourced && person?.source_url?.startsWith('https://') && person.checked_at) {
+      proofs.add(evidenceDigest(h.office_key, h.person_key, person.source_url, person.checked_at));
+    }
+    roster.set(h.person_key, sourced || roster.get(h.person_key) === true);
+    if (h.field_meta?.person?.derived?.rule !== 'result_winner') independent.add(h.office_key);
+  }
+  for await (const p of rows('office_powers', powerSchema)) {
+    powers.add(p.office_key);
+    const office = offices.get(p.office_key);
+    if (office && /^https?:[/][/]/u.test(p.source_url ?? '') && p.quote?.trim())
+      office.attributes |= bit('citedAuthority');
+  }
+  for await (const r of rows('results', resultSchema)) {
+    if (
+      r.certified &&
+      r.election_date <= today &&
+      ['general', 'general_runoff', 'special'].includes(r.kind)
+    )
+      certified.add(r.office_key);
+    if (
+      r.certified &&
+      r.election_date <= today &&
+      r.margin_votes !== null &&
+      ['general', 'general_runoff', 'special'].includes(r.kind)
+    )
+      margins.add(r.office_key);
+  }
+  const elections = new Map<string, { office: Office; date: string }>();
+  for await (const e of rows('elections', electionSchema)) {
+    const office = offices.get(e.office_key);
+    if (!office || elections.has(e.source_key)) throw new Error('Unresolved election');
+    elections.set(e.source_key, { office, date: e.election_date });
+    if (e.election_date >= today) office.next = true;
+  }
+  for await (const t of rows('filing_tracks', trackSchema)) {
+    const election = elections.get(t.election_key);
+    if (!election) throw new Error('Unresolved filing track');
+    const { office, date } = election;
+    const close = t.closes_on;
+    if (date < today) continue;
+    office.attributes |= bit('track');
+    if (!close || close < today || close > date) continue;
+    // Never join fees, deadlines, or destinations across alternative filing paths.
+    const timelyCited =
+      t.opens_on && t.opens_on <= close && (t.source_url?.trim() || t.rule_citation?.trim());
+    const destination = timelyCited && t.where_to_file?.trim();
+    const basics = Boolean(destination && !office.placeholder && office.eligibility);
+    const threshold = t.fee_cents !== null || t.signatures !== null;
+    if (timelyCited && t.closes_time?.trim()) office.attributes |= bit('cutoffTime');
+    if (destination) office.attributes |= bit('filingDestination');
+    if (basics) {
+      office.attributes |= bit('filingBasics');
+      if (threshold) office.attributes |= bit('filingThreshold');
+    }
+    if (close > through) continue;
+    if (office.closing === null || close < office.closing) {
+      office.closing = close;
+      office.basics = false;
+      office.threshold = false;
+    }
+    if (close === office.closing && basics) {
+      office.basics = true;
+      office.threshold ||= threshold;
+    }
+  }
+  const types = new Map<string, Counts>(),
+    states = new Map<string, Counts>(),
+    gaps = new Map<string, Map<string, Gap>>();
+  for (const [slug, o] of offices) {
+    const state = places.get(o.unit)?.state;
+    if (!state) throw new Error('Unresolved jurisdiction');
+    const c = states.get(state) ?? totals();
+    states.set(state, c);
+    const byType = types.get(o.type) ?? totals();
+    types.set(o.type, byType);
+    const people = holders.get(slug);
+    const headcount = people?.size ?? 0;
+    const supported =
+      !o.placeholder &&
+      people !== undefined &&
+      headcount === o.seats &&
+      [...people.values()].every(Boolean);
+    const roster = !supported;
+    const groups = observations.get(state) ?? new Map<string, Observation>();
+    observations.set(state, groups);
+    const hits = o.placeholder
+      ? 0
+      : o.attributes |
+        bit('nonPlaceholder') |
+        bit('sized') |
+        (headcount > 0 ? bit('withHolder') : 0) |
+        (independent.has(slug) ? bit('nonResultHolder') : 0) |
+        (headcount === o.seats ? bit('headcountAgrees') : 0) |
+        (headcount > 0 && o.paid ? bit('holderAndPay') : 0) |
+        (o.closing && headcount > 0 ? bit('nearHolder') : 0) |
+        (supported ? bit('sourcedRoster') : 0) |
+        (o.paid ? bit('paySignal') : 0) |
+        (o.next ? bit('upcoming') : 0) |
+        (o.eligibility ? bit('eligibility') : 0) |
+        (o.page ? bit('bodyPage') : 0) |
+        (powers.has(slug) ? bit('powers') : 0) |
+        (certified.has(slug) ? bit('certifiedOutcome') : 0) |
+        (o.basics ? bit('nearBasics') : 0) |
+        (o.threshold ? bit('nearThreshold') : 0);
+    groups.set(slug, {
+      unit: o.unit,
+      district: o.district,
+      type: o.type,
+      due: o.closing,
+      seats: o.seats,
+      hits,
+      page: o.page,
+    });
+    for (const counts of [c, byType]) {
+      counts.offices++;
+      counts.placeholder += Number(o.placeholder);
+      counts.withPay += Number(o.paid);
+      counts.powers += Number(powers.has(slug));
+      counts.margin += Number(margins.has(slug));
+      counts.upcoming += Number(o.next);
+      counts.holders += Number(holders.has(slug));
+      counts.onlyResult += Number(holders.has(slug) && !independent.has(slug));
+      counts.knownPage += Number(o.page && !holders.has(slug));
+      counts.partialRoster += Number(!o.placeholder && headcount > 0 && headcount < o.seats);
+      counts.overCapacity += Number(!o.placeholder && headcount > o.seats);
+      counts.sourcedRoster += Number(supported);
+      if (o.closing) {
+        counts.closing++;
+        counts.needsRoster += Number(roster);
+        counts.needsBasics += Number(!o.basics);
+        counts.needsThreshold += Number(!o.threshold);
+      }
+    }
+    if (o.closing) {
+      if (!roster && o.paid && o.threshold && powers.has(slug)) continue;
+    } else if (!o.page || !roster) continue;
+    const units = gaps.get(state) ?? new Map<string, Gap>();
+    gaps.set(state, units);
+    const g = units.get(o.unit) ?? { unit: o.unit, closing: o.closing, missing: 0, page: false };
+    if (o.closing && (!g.closing || o.closing < g.closing)) g.closing = o.closing;
+    g.page ||= o.page && roster;
+    g.missing +=
+      Number(roster) +
+      Number(!o.paid) +
+      Number(o.closing !== null && !o.threshold) +
+      Number(!powers.has(slug));
+    units.set(o.unit, g);
+  }
+  if ((await manifestDigestNow(bucket, pin.key)) !== pin.sha256)
+    throw new Error('Office scan edition changed');
+  return { version, asOf: today, states, types, gaps, places, proofs, observations };
+}
+
+// Integer ceiling keeps small populations in scope. A missing cohort has no target.
+export function toNinetyFive(total: number, observed: number): number | null {
+  if (
+    !Number.isSafeInteger(total) ||
+    !Number.isSafeInteger(observed) ||
+    observed < 0 ||
+    observed > total
+  ) {
+    throw new Error('Invalid office coverage count');
+  }
+  return total === 0 ? null : Math.max(0, total - Math.floor(total / 20) - observed);
+}
+
+function shortfalls(name: string, c: Counts) {
+  const all = (n: number) => toNinetyFive(c.offices, n);
+  const near = (missing: number) => toNinetyFive(c.closing, c.closing - missing);
+  const cells = [
+    all(c.offices - c.placeholder),
+    all(c.sourcedRoster),
+    all(c.withPay),
+    all(c.powers),
+    all(c.upcoming),
+    near(c.needsRoster),
+    near(c.needsBasics),
+    near(c.needsThreshold),
+  ];
+  return '| ' + [name, ...cells.map((n) => n ?? '—')].join(' | ') + ' |';
+}
+
+// Separate party elections from other offices without dropping them from the workload.
+export function typeBreakdown(types: ReadonlyMap<string, Counts>): string {
+  const party = totals(),
+    other = totals();
+  for (const [type, c] of types) {
+    const group = type === 'party-precinct-committee' || type === 'party-committee' ? party : other;
+    for (const key of Object.keys(group) as (keyof Counts)[]) group[key] += c[key];
+  }
+  const line = (name: string, counts: Counts) =>
+    '| ' + [name, ...Object.values(counts)].join(' | ') + ' |';
+  const ranked = [...types].sort(
+    ([a, x], [b, y]) =>
+      y.needsRoster - x.needsRoster || y.knownPage - x.knownPage || a.localeCompare(b),
+  );
+  return [
+    '### Office types',
+    '',
+    'First two rows are subtotals. The remaining rows cover the same offices by type, ordered by near-term roster gaps and then by known pages without holders. Counts describe office records. One record can represent several seats.',
+    '',
+    '| Type | Offices | Placeholders | Holder | Result only | Pay | Powers | Margin | Future election | Closing | Roster gaps | Filing gaps | Threshold gaps | Page without holder | Partial | Over capacity | Sourced roster |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
+    line('Other offices', other),
+    line('Party committees', party),
+    ...ranked.map(([name, c]) => line(name, c)),
+    '',
+    '### Additional records to reach 95% in the published inventory',
+    '',
+    'Each column measures one signal independently. First five use all listed offices including placeholders. Last three use offices closing within 60 days. A sourced roster requires a non-placeholder record, the modeled headcount and a source URL for every person. Annual tax lists, derived links and terms ended before today do not qualify. A dash means no cohort. Zero means the signal met its target. Applicability, source quality, missing offices, seat counts and app loading require separate checks. Do not add columns or combine subtotals with types.',
+    '',
+    '| Type | Non-placeholder | Sourced roster | Pay | Powers | Upcoming | Near roster | Near filing | Near threshold |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+    shortfalls('Other offices', other),
+    shortfalls('Party committees', party),
+    ...ranked.map(([name, c]) => shortfalls(name, c)),
+  ].join('\n');
+}
+
+export async function publishPriorities(ctx: RunContext, version: string, day: string) {
+  const { bucket } = ctx;
+  const { states, types, gaps, places, proofs, observations } = await scanOffices(
+    bucket,
+    version,
+    day,
+  );
+  const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
+  if (pointer?.version !== version) throw new Error('Publication changed while scanning');
+  const lines = [
+    '### Upcoming office evidence',
+    '',
+    'Full publication ' +
+      version +
+      ' on ' +
+      day +
+      '. Office counts, including placeholders. A roster gap requires a new check for missing evidence or a headcount mismatch. Partial and over-capacity counts exclude placeholders. Basics cover at least one track at the earliest closing date through day 60. Threshold gaps lack a basic track with a fee or signature count at that same close. Margin means any past certified general, general runoff or special with a margin. These counts precede app loading and identity checks.',
+    '',
+    '| Scope | Offices | Placeholders | Holder | Result only | Pay | Powers | Margin | Future election | Closing | Roster gaps | Filing gaps | Threshold gaps | Page without holder | Partial | Over capacity | Sourced roster | Priority units |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
+  ];
+  const order: Work[] = [];
+  const reports: string[] = [];
+  let planned = 0,
+    paths = 0,
+    recovering = 0;
+  const disputes: string[] = [];
+  const withoutWikidata: string[] = [];
+  const incomplete: string[] = [];
+  const unavailable: string[] = [];
+  const missing: string[] = [];
+  for (const { code } of [...PIPELINE_STATES, { code: 'US' }]) {
+    const counts = states.get(code);
+    if (!counts) {
+      missing.push(code);
+      continue;
+    }
+    let scores: ReadonlyMap<string, number> = new Map();
+    let linkLosses: ReadonlyMap<string, string | null> = new Map();
+    const offices = observations.get(code);
+    if (offices) {
+      try {
+        const feedback = await statePlan(ctx, code, version, day, offices, proofs);
+        await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
+        if (feedback.disputed) disputes.push(code + ' (' + String(feedback.disputed) + ')');
+        if (feedback.withoutWikidata) withoutWikidata.push(code);
+        scores = feedback.scores;
+        try {
+          const ledger = await publishLedger(bucket, feedback.plan, offices);
+          planned += ledger.offices;
+          paths = ledger.paths;
+          recovering += ledger.losses;
+          linkLosses = ledger.linkLosses;
+          const ranked = new Map(feedback.scores);
+          for (const [unit, score] of ledger.scores)
+            ranked.set(unit, Math.max(score, ranked.get(unit) ?? 0));
+          scores = ranked;
+        } catch {
+          incomplete.push(code);
+          ctx.log.warn('collection.office_ledger_unavailable', { state: code });
+        }
+        order.push(...workload(feedback.plan));
+        reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
+      } catch {
+        // A missing or damaged method ledger cannot block evidence collection or erase its history.
+        unavailable.push(code);
+        ctx.log.warn('collection.plan_unavailable', { state: code });
+      }
+    }
+    if (code === 'US') continue;
+    if (offices) {
+      try {
+        await publishDiscovery(bucket, code, version, day, discoveryUnits(offices, scores));
+      } catch {
+        ctx.log.warn('collection.discovery_unavailable', { state: code });
+      }
+    }
+    const units = rankUnits([...(gaps.get(code)?.values() ?? [])], scores, linkLosses);
+    await bucket.putJson(
+      priorityKey(code),
+      { version, asOf: day, state: code, units },
+      PrioritySchema,
+    );
+    lines.push('| ' + [code, ...Object.values(counts), units.length].join(' | ') + ' |');
+  }
+  if (!unavailable.length && order.length) {
+    try {
+      const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
+      if (active?.version === version)
+        await bucket.putJson(ORDER_KEY, { version, day, rows: order }, OrderSchema);
+    } catch {
+      ctx.log.warn('collection.order_unavailable');
+      lines.push('', 'Workflow order unavailable. Existing jobs keep their default order.');
+    }
+  }
+  const federal = states.get('US');
+  if (federal) lines.push('| ' + ['US', ...Object.values(federal), 0].join(' | ') + ' |');
+  if (missing.length) lines.push('', 'No inventory measured for ' + missing.join(', ') + '.');
+  lines.push('', typeBreakdown(types));
+  lines.push(
+    '',
+    '### Office-level collection',
+    '',
+    String(planned) +
+      ' modeled offices have instructions for ' +
+      String(paths) +
+      ' checks apiece. The publication measures 15 signals. Other checks need separate evidence and applicability review. ' +
+      String(recovering) +
+      ' offices have a previously observed signal to recover. Schedules suggest when to review a source. They do not send messages, authorize spending or confirm a fetch.',
+  );
+  if (incomplete.length || unavailable.length)
+    lines.push(
+      '',
+      'Office plans unavailable for ' + [...incomplete, ...unavailable].join(', ') + '.',
+    );
+  lines.push('', await reachReport(ctx, gaps, places));
+  lines.push(
+    '',
+    '### Collection decisions',
+    '',
+    'Each plan contains up to 2,000 office and field examples. Credits count distinct roster placements and office page or contact observations matched to proof in a full publication over 90 days. Rejections are capacity conflicts. Pending means a matching supported publication is still needed. These are collection signals before loading. The crawl, discovery and local plans can reprioritize eligible work. No requests are added. Owner and search counts request review only.',
+    '',
+    '| Scope | Examples | Credits | Rejected | Pending | Regressions | Flat fields for two editions | Access review | Search review |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+    ...reports,
+  );
+  try {
+    const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
+    if (pointer?.version === version)
+      lines.push(
+        ...(await reportResults(
+          bucket,
+          version,
+          PIPELINE_STATES.map((s) => s.code),
+        )),
+      );
+  } catch {
+    ctx.log.warn('collection.results_unavailable');
+    lines.push('', 'Result placement measurements unavailable. Check the source stage metadata.');
+  }
+  if (disputes.length)
+    lines.push(
+      '',
+      'Conflicting published and rejected placements excluded from source ranking in ' +
+        disputes.join(', ') +
+        '. Review capacity and source dates before rematching.',
+    );
+  if (withoutWikidata.length)
+    lines.push(
+      '',
+      'Wikidata listing unavailable for ' +
+        withoutWikidata.join(', ') +
+        '. Independent roster readers passed. No Wikidata attribution was credited.',
+    );
+  if (unavailable.length)
+    lines.push(
+      '',
+      'Collection feedback unavailable for ' + unavailable.join(', ') + '. Default order used.',
+    );
+  return { markdown: lines.join('\n') + '\n', missing, unavailable };
+}

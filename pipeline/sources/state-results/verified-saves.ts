@@ -1,6 +1,7 @@
 // Read-only attachments to the results store. A hand save's sidecar proves neither origin nor
 // completeness. These are the hashes of the original exports, never the shortened test samples.
 // Each reviewed entry binds the whole file to its source URL, date and ballot. No requests.
+import { REVIEWED_RETURNS } from './reviewed-returns.ts';
 import { createHash } from 'node:crypto';
 import type { OwnerSaveEntry } from '@citizenrun/shared';
 import { bucketKeys } from '../../lib/bucket.ts';
@@ -10,6 +11,9 @@ import { extOf } from '../../owner-saves/match.ts';
 import type { ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
 
 const ITEMS = {
+  AK: 'ak-doe-results-precinct',
+  MI: 'mi-sos-results-files',
+  OK: 'ok-sos-results-exports',
   LA: 'la-sos-results-workbooks',
   HI: 'hi-election-results-media',
   MD: 'md-sbe-results-files',
@@ -26,7 +30,7 @@ type Reviewed = {
 };
 
 /** Original captures. Check each entry against the saved sample metadata and the state's reader. */
-export const REVIEWED_EXPORTS: readonly Reviewed[] = [
+export const SAMPLED_EXPORTS: readonly Reviewed[] = [
   {
     state: 'LA',
     source: 'la-results',
@@ -92,11 +96,16 @@ export const REVIEWED_EXPORTS: readonly Reviewed[] = [
   },
 ];
 
+export const REVIEWED_EXPORTS: readonly Reviewed[] = [...SAMPLED_EXPORTS, ...REVIEWED_RETURNS];
+
 /** Permission to read stored results never grants permission to fetch. */
 export function canReadStored(source: StateResultsSource): boolean {
   return (
     source.status === 'export' ||
-    (source.status === 'terms' && source.state === 'HI' && source.id === 'hi-oe-results')
+    (source.status === 'terms' && source.state === 'HI' && source.id === 'hi-oe-results') ||
+    (source.status === 'robots' &&
+      ((source.state === 'OK' && source.id === 'ok-sos-results') ||
+        (source.state === 'MI' && source.id === 'mi-sos-results')))
   );
 }
 
@@ -143,13 +152,21 @@ export async function withVerifiedSaves(
   maxBytes: number,
 ): Promise<readonly StoredExport[]> {
   const { state, id } = source;
-  if (state !== 'LA' && state !== 'HI' && state !== 'MD') return native;
+  if (
+    state !== 'LA' &&
+    state !== 'HI' &&
+    state !== 'MD' &&
+    state !== 'MI' &&
+    state !== 'OK' &&
+    state !== 'AK'
+  )
+    return native;
   if (!REVIEWED_EXPORTS.some((e) => e.source === id && e.state === state)) return native;
   const index = await readOwnerSavesIndex(ctx);
-  // A terms-only reader may consume only the reviewed hand saves.
-  const exports = source.status === 'terms' ? [] : [...native];
+  // Hosts closed to automated collection may consume only reviewed hand saves.
+  const exports = source.status !== 'export' ? [] : [...native];
   if (index === null) return exports;
-  const occupied = new Set(native.map((e) => e.date));
+  const occupied = new Set(exports.map((e) => e.date));
   let held = 0;
   let added = 0;
   let covered = 0;

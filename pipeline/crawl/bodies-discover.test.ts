@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EMAIL, PHONE } from '@citizenrun/shared';
+import { BundlePointerSchema, EMAIL, PHONE } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { harness, html, htmlPage } from '../crawlers/discover.fixtures.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { publishDiscovery } from '../ops/collection/discovery.ts';
 import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { runStage } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
@@ -656,6 +658,93 @@ describe('the stage', () => {
     ]);
   });
 
+  it('tries a newly available source after an empty discovery, but honors cached refusals', async () => {
+    const unit: BodyUnitRow = {
+      unit_key: 'census:000101',
+      kind: 'county',
+      outcome: 'no_site',
+      platform: null,
+      tried: [],
+      read_on: '2026-12-01',
+    };
+    const check = async (before: BodyUnitRow, available: boolean) => {
+      const { ctx, urls } = harness(COUNTY_SITE, NOW);
+      const result = await discoverBodies(
+        ctx,
+        'ZZ',
+        unitsOf([available ? COUNTY : { ...COUNTY, website: null }]),
+        {
+          registers: REGISTERS,
+          previous: { bodies: [], units: [before] },
+          budgetMinutes: null,
+          unitsInFlight: 1,
+          refreshDays: 30,
+          clock: () => NOW.getTime(),
+        },
+      );
+      return { urls: urls(), count: result.bodies.length };
+    };
+    expect((await check(unit, true)).count).toBe(1);
+    expect((await check(unit, false)).urls).toEqual([]);
+    expect((await check({ ...unit, outcome: 'terms_held' }, true)).urls).toEqual([]);
+    expect(
+      (
+        await check(
+          { ...unit, tried: [{ found_via: 'unit_website', url: C + '/', result: 'excluded' }] },
+          true,
+        )
+      ).urls,
+    ).toEqual([]);
+  });
+
+  it('pairs due priorities with population order within each tier and respects the budget', async () => {
+    const key = (n: number) => 'census:21000' + String(n);
+    const url = (n: number) => 'https://fixture-' + String(n) + '.example.gov/';
+    const ids = [1, 2, 3, 4, 5, 6, 7, 8];
+    const units = unitsOf(
+      ids.map((n) => ({ ...COUNTY, source_key: key(n), website: url(n), population: 100 - n })),
+    );
+    const { ctx, bucket, urls } = harness(
+      Object.fromEntries(ids.map((n) => [url(n), page('Unrelated site')])),
+      NOW,
+    );
+    const version = '20261214T050000Z-full';
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: 'bundles/' + version + '/manifest.json',
+        published_at: '2026-12-14T05:00:00.000Z',
+      },
+      BundlePointerSchema,
+    );
+    await publishDiscovery(bucket, 'KY', version, TODAY, [7, 8, 6, 4, 3].map(key));
+    const before = [5, 6, 7].map((n): BodyUnitRow => ({
+      unit_key: key(n),
+      kind: 'county',
+      outcome: 'terms_held',
+      platform: null,
+      tried: [],
+      read_on: n === 7 ? TODAY : '2026-10-01',
+    }));
+    let tick = 0;
+    const found = await discoverBodies(ctx, 'KY', units, {
+      registers: { ...REGISTERS, verifiedUnits: new Set([key(8)]) },
+      previous: { bodies: [], units: before },
+      unitsInFlight: 1,
+      refreshDays: 30,
+      budgetMinutes: 1,
+      clock: () => tick++ * 10000,
+    });
+    expect(urls()).toEqual([4, 1, 3, 2, 6].map(url));
+    expect(found.counts.read).toBe(5);
+    expect(found.units.filter((u) => u.unit_key === key(5) || u.unit_key === key(7))).toEqual([
+      before[0],
+      before[2],
+    ]);
+  });
+
   it('keeps a recent result without a request, leaves a verified unit alone, and stops at the budget', async () => {
     const previousBody: GoverningBodyRow = {
       unit_key: 'census:000101',
@@ -695,6 +784,18 @@ describe('the stage', () => {
     ]);
     expect(urls().every((url) => url.startsWith(`${S}/`))).toBe(true);
     expect(found.counts.read).toBe(1);
+
+    // A cached body whose last page was retired must be rediscovered inside the refresh window.
+    const retried = await discoverBodies(harness(COUNTY_SITE, NOW).ctx, 'ZZ', unitsOf([COUNTY]), {
+      registers: REGISTERS,
+      previous: { bodies: [], units: [previousUnit] },
+      budgetMinutes: null,
+      unitsInFlight: 1,
+      refreshDays: 30,
+      clock: () => NOW.getTime(),
+    });
+    expect(retried.counts.read).toBe(1);
+    expect(retried.bodies.map((b) => b.unit_key)).toEqual([previousUnit.unit_key]);
 
     const stopped = await discoverBodies(harness({}, NOW).ctx, 'ZZ', units, {
       registers: REGISTERS,

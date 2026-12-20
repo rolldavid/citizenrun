@@ -6,6 +6,7 @@ import {
   buildBodyMembers,
   buildBodyMembersCounted,
   completeShare,
+  latestMemberRoll,
   serviceFromVotes,
   type MembersInput,
 } from './claims-members.ts';
@@ -403,6 +404,34 @@ describe('completeShare', () => {
       of: 4,
       moreThanHalf: false,
     });
+  });
+
+  it('does not give a partial set of linked members a majority over the whole chamber', () => {
+    const linked = Array.from({ length: 9 }, (_, i) => row(i + 1, true, i < 8));
+    const serving = Array.from({ length: 40 }, (_, i) => row(i + 1, true, false).person_key);
+    expect(completeShare(linked, [...serving, ...serving])).toEqual({
+      complete: 8,
+      of: 40,
+      moreThanHalf: false,
+    });
+    expect(completeShare([row(41, false, true)], serving)).toEqual({
+      complete: 0,
+      of: 40,
+      moreThanHalf: false,
+    });
+  });
+
+  it('only a non-future member-level floor roll can establish service for the check', () => {
+    const vote = { kind: 'passage', vote_date: '2025-05-01', tally_only: false };
+    const excluded = [
+      { ...vote, kind: 'committee' },
+      { ...vote, tally_only: true },
+      { ...vote, vote_date: '2025-05-02' },
+    ];
+    expect(latestMemberRoll(excluded, vote.vote_date)).toBeNull();
+    expect(
+      latestMemberRoll([...excluded, vote, { ...vote, vote_date: '2025-04-20' }], vote.vote_date),
+    ).toBe(vote.vote_date);
   });
 
   it('with no current member the share is over all members', () => {

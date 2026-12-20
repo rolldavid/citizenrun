@@ -11,6 +11,7 @@ import {
   GoverningBodiesFileSchema,
   GoverningBodyEntrySchema,
   GoverningBodyRowSchema,
+  StoredGoverningBodySchema,
   REGISTRY_FILES,
   TermsDecisionSchema,
   TermsDecisionsFileSchema,
@@ -301,6 +302,42 @@ describe('GoverningBodyRowSchema', () => {
     expect(
       GoverningBodyRowSchema.safeParse(body({ members: [{ name: 'Fixture Person' }] })).success,
     ).toBe(false);
+  });
+
+  it('removes legacy meeting links only from stored discoveries', () => {
+    const clean = GoverningBodyRowSchema.parse(body());
+    const meetings = { role: 'meetings', page_kind: 'site' };
+    const old = [
+      { ...meetings, url: 'https://fixture.municodemeetings.com/agenda' },
+      { ...meetings, url: 'https://meetings.municode.com/fixture' },
+    ];
+    const saved = { ...clean, pages: [old[0], ...clean.pages, old[1]] };
+    expect(StoredGoverningBodySchema.parse(saved)).toEqual(clean);
+    expect(GoverningBodyRowSchema.safeParse(saved).success).toBe(false);
+    expect(GoverningBodyEntrySchema.safeParse({ ...saved, state: 'CA' }).success).toBe(false);
+    expect(StoredGoverningBodySchema.parse({ ...clean, pages: old })).toBeNull();
+    expect(StoredGoverningBodySchema.safeParse({ ...saved, site: old[0]?.url }).success).toBe(
+      false,
+    );
+  });
+
+  it('still checks other exclusions, duplicate URLs and malformed legacy pages', () => {
+    const clean = GoverningBodyRowSchema.parse(body());
+    const link = {
+      url: 'https://meetings.municode.com/fixture',
+      role: 'meetings',
+      page_kind: 'site',
+    };
+    for (const extra of [
+      [link, link],
+      [{ ...link, page_kind: 'roster' }],
+      [{ ...link, url: 'https://go.boarddocs.com/fixture' }],
+      [{ ...link, url: 'http://meetings.municode.com/fixture' }],
+      [{ ...link, unknown: true }],
+    ]) {
+      const saved = { ...clean, pages: [...clean.pages, ...extra] };
+      expect(StoredGoverningBodySchema.safeParse(saved).success).toBe(false);
+    }
   });
 
   it('refuses a page or site on a platform that is not crawled, and an http page', () => {

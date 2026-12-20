@@ -100,7 +100,10 @@ function bySeat(offices: readonly ContestOffice[], row: AllowedFilingRow): Conte
   if (words === '') {
     return [...offices];
   }
-  return offices.filter((office) => seatWords(office.title).endsWith(words));
+  return offices.filter((office) => {
+    const title = seatWords(office.title);
+    return title === words || title.endsWith(` ${words}`);
+  });
 }
 
 /** The constitutional officers of a county or independent city, by their office type. */
@@ -135,9 +138,14 @@ function placeUnits(
   row: AllowedFilingRow,
 ): ContestJurisdiction[] {
   if (town !== null) {
-    return parse.jurisdictions.filter(
+    const district = normaliseOfficeText(row.district_text ?? '');
+    if (district.startsWith('town of ') && district !== `town of ${town}`) {
+      return [];
+    }
+    const places = parse.jurisdictions.filter(
       (unit) => unit.kind === 'city' && normaliseOfficeText(unit.name) === `${town} town`,
     );
+    return places.length === 1 ? places : [];
   }
   return localityUnits(parse, row).filter((unit) => unit.kind === 'city');
 }
@@ -336,13 +344,33 @@ function ruleText(row: AllowedFilingRow): string {
   return normaliseOfficeText(`${row.office_text}${district}`);
 }
 
+/** A local special can share the general list and date with a regular contest for the same body. */
+export function isLocalSpecial(office: string): boolean {
+  return /^member,? (?:city council|town council|school board|board of supervisors)\b.*[-,] *special(?: - |$)/u.test(
+    normaliseOfficeText(office),
+  );
+}
+
 /** The slug of the one office the first matching rule places; null when no rule matches or a rule finds none or several. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
   const text = ruleText(row);
   for (const contestRule of VA_CONTEST_RULES) {
     const m = contestRule.test.exec(text);
     if (m !== null) {
-      return contestRule.resolve(m, row, parse);
+      const slug = contestRule.resolve(m, row, parse);
+      if (slug === null || !isLocalSpecial(row.office_text)) {
+        return slug;
+      }
+      const specials = parse.elections.filter(
+        (e) =>
+          e.officeSlug === slug &&
+          e.date === row.election_date &&
+          e.kind === 'special' &&
+          e.party === null,
+      );
+      return specials.length === 1 && parse.offices.some((o) => o.slug === slug && !o.placeholder)
+        ? slug
+        : null;
     }
   }
   return null;

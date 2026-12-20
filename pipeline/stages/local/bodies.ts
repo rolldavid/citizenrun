@@ -7,6 +7,7 @@
 // of the body's offices, or on an at-large body's one office; any other member is listed, never
 // placed by guess. No contact detail reaches a row (D-084). The readers are pure; the two loaders
 // read the bucket.
+import { buffer } from 'node:stream/consumers';
 import { load } from 'cheerio';
 import {
   IsoInstantSchema,
@@ -19,18 +20,12 @@ import {
 } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { z } from 'zod';
-import {
-  BODIES_FILE,
-  BODIES_STAGE,
-  GoverningBodyRowSchema,
-  loadGoverningBodies,
-} from '../../crawl/registry-schema.ts';
+import { GoverningBodyRowSchema, loadGoverningBodies } from '../../crawl/registry-schema.ts';
 import type {
   GoverningBodyEntry,
   GoverningBodyRole,
   GoverningBodyRow,
 } from '../../crawl/registry-schema.ts';
-import { rawBodyKey } from '../../crawlers/discover.ts';
 import { readPageIndex } from '../../crawlers/page-index.ts';
 import {
   AT_LARGE_LABEL,
@@ -43,12 +38,13 @@ import {
 import type { BodyFinding, BodyMember, BodyPageRead } from '../../crawlers/parsers/bodies/index.ts';
 import { decodeHtml } from '../../crawlers/text-decode.ts';
 import { OFFICE_COLUMN } from '../../extract/canonical.ts';
+import { bucketKeys } from '../../lib/bucket.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import { canonicalJson } from '../../lib/confidence.ts';
 import type { Fact } from '../../lib/facts.ts';
 import { checkHours, checkPay } from '../../lib/plausibility.ts';
 import type { RunContext, StageId } from '../../lib/runner.ts';
-import { loadStageRows } from '../shared/stage-io.ts';
+import { loadStoredBodies } from '../../crawl/stored-bodies.ts';
 import { officeLabel } from './match.ts';
 
 /** The stage the facts are written by unless the caller names another. */
@@ -165,6 +161,27 @@ export type Placement =
   | { readonly slug: string; readonly seat: string | null }
   | { readonly listed: Exclude<ListedReason, 'over_seats'> };
 
+// The Maryland Manual prints "Dist. 2". In a seat's district key the same
+// label can be "district-2". These additional forms must match both the
+// kind and the number. Keep the written label on the holding.
+function placementKey(label: string): { id: string; kind: string; alternate: boolean } | null {
+  const original = seatKey(label);
+  if (original !== null)
+    return {
+      id: original,
+      kind: /^[a-z]+/i.exec(label.trim())?.[0]?.toLowerCase() ?? '',
+      alternate: false,
+    };
+  const match = /^(dist\.\s+|[a-z]+-)([1-9]\d{0,2}[a-z]?)$/i.exec(label.trim());
+  if (!match) return null;
+  const kind = match[1]?.toLowerCase().startsWith('dist.')
+    ? 'district'
+    : match[1]?.slice(0, -1).toLowerCase();
+  if (!kind || !match[2]) return null;
+  const id = seatKey(kind + ' ' + match[2]);
+  return id === null ? null : { id, kind, alternate: true };
+}
+
 /**
  * The office a member holds (B4): the mayor or county executive the one office of that type in the
  * unit; a member with a seat label the one body office whose label is that seat (`At Large` the
@@ -190,16 +207,18 @@ export function placeMember(
       ? { slug: first.slug, seat: null }
       : { listed: 'seat_unknown' };
   }
-  const wanted = seatKey(member.seat);
+  const wanted = placementKey(member.seat);
   if (wanted === null) return { listed: 'seat_unknown' };
   const found =
-    wanted === 'at-large'
+    wanted.id === 'at-large'
       ? bodyOffices.filter((o) => o.label === null || seatKey(o.label) === 'at-large')
-      : bodyOffices.filter((o) => o.label !== null && seatKey(o.label) === wanted);
+      : bodyOffices.filter((o) => o.label !== null && placementKey(o.label)?.id === wanted.id);
   const [match] = found;
-  return found.length === 1 && match !== undefined
-    ? { slug: match.slug, seat: member.seat === AT_LARGE_LABEL ? AT_LARGE_LABEL : member.seat }
-    : { listed: 'seat_unknown' };
+  if (found.length !== 1 || !match) return { listed: 'seat_unknown' };
+  const target = match.label === null ? null : placementKey(match.label);
+  if ((wanted.alternate || target?.alternate) && target?.kind !== wanted.kind)
+    return { listed: 'seat_unknown' };
+  return { slug: match.slug, seat: member.seat === AT_LARGE_LABEL ? AT_LARGE_LABEL : member.seat };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -662,8 +681,7 @@ export async function loadStateBodies(
   state: string,
   entries?: readonly GoverningBodyEntry[],
 ): Promise<readonly GoverningBodyRow[]> {
-  const discovered =
-    (await loadStageRows(ctx, BODIES_STAGE, state, BODIES_FILE, GoverningBodyRowSchema)) ?? [];
+  const discovered = (await loadStoredBodies(ctx, state)) ?? [];
   const byUnit = new Map(discovered.map((body) => [body.unit_key, body]));
   for (const entry of entries ?? (await loadGoverningBodies())) {
     if (entry.state !== state) continue;
@@ -693,8 +711,7 @@ export async function readBodyPages(
     urls.add(body.site);
     for (const page of body.pages) urls.add(page.url);
   }
-  const out = new Map<string, StoredBodyPage>();
-  for (const url of [...urls].sort(byString)) {
+  const pages = [...urls].sort(byString).flatMap((url) => {
     const row = index.get(url);
     if (
       row === undefined ||
@@ -702,13 +719,37 @@ export async function readBodyPages(
       row.raw_sha256 === null ||
       row.checked_at === null
     ) {
-      continue;
+      return [];
     }
-    const key = await rawBodyKey(ctx.bucket, row.raw_sha256, 'html');
-    const bytes = key === null ? null : await ctx.bucket.getBytes(key);
-    if (key === null || bytes === null) continue;
-    const contentType = (await ctx.bucket.head(key))?.contentType ?? null;
-    out.set(url, { url, html: decodeHtml(bytes, contentType), checkedAt: row.checked_at });
+    return [{ url, sha: row.raw_sha256, checkedAt: row.checked_at }];
+  });
+
+  // One GET supplies both the bytes and their charset. As in rawBodyKey, try .html before .bin.
+  // Bound the live streams and decode each digest once, even for a shared site.
+  const htmlBySha = new Map<string, string>();
+  const hashes = [...new Set(pages.map((page) => page.sha))];
+  const width = 8;
+  for (let i = 0; i < hashes.length; i += width) {
+    const batch = await Promise.allSettled(
+      hashes.slice(i, i + width).map(async (sha) => {
+        const found =
+          (await ctx.bucket.getStream(bucketKeys.rawCache(sha, 'html'))) ??
+          (await ctx.bucket.getStream(bucketKeys.rawCache(sha, 'bin')));
+        if (found !== null) {
+          htmlBySha.set(sha, decodeHtml(await buffer(found.body), found.contentType));
+        }
+      }),
+    );
+    // Drain the batch and propagate the first read error in URL order.
+    for (const result of batch) {
+      if (result.status === 'rejected') throw result.reason;
+    }
+  }
+
+  const out = new Map<string, StoredBodyPage>();
+  for (const { url, sha, checkedAt } of pages) {
+    const html = htmlBySha.get(sha);
+    if (html !== undefined) out.set(url, { url, html, checkedAt });
   }
   return out;
 }

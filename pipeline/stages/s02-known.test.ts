@@ -450,6 +450,17 @@ describe('buildKnownBodies', () => {
     expect(office?.seats).toBe(1);
     expect(out.officeholders.filter((h) => h.office_key === office?.slug)).toHaveLength(2);
     expect(out.counts.holders_exceed_seats).toBe(1);
+    expect(out.officeholders.every((h) => !h.field_meta['person'])).toBe(true);
+  });
+
+  it('withholds proof for a duplicated source ID even if one claim is mappable', async () => {
+    const input = await knownInput({
+      districts: zzDistricts(),
+      openStates: [fixtureLegislator('a', 'upper', '1'), fixtureLegislator('a', 'upper', '2')],
+    });
+    const out = buildKnownBodies(input);
+    expect(out.officeholders).toHaveLength(1);
+    expect(out.officeholders[0]?.field_meta['person']).toBeUndefined();
   });
 
   it('a together chamber gets one office with the cited seat count and every holder', async () => {
@@ -1153,6 +1164,12 @@ describe('holder since and term end', () => {
     const holder = holderOf(out, 'openstates:ocd-person/s1');
     expect(holder).toMatchObject({ since: '2019-01-01', term_end: '2027-01-01' });
     expect(holder?.field_meta).toEqual({
+      person: {
+        source_url: 'https://data.openstates.org/people/current/zz.csv',
+        quote: 'Fixture Legislator s1',
+        checked_at: CHECKED,
+        confidence: 'medium',
+      },
       since: {
         source_url: OPENSTATES_ZZ,
         quote: 'ocd-person/s1, start_date 2019-01-01',

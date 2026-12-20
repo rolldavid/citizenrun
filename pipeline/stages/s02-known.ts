@@ -49,6 +49,7 @@ import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/
 import { assignSlugs, loadSlugRegistry, officeIdentity } from '../lib/slug.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import type { SlugRegistry } from '../lib/slug.ts';
+import { payForRules, payInForce } from '../pay/appropriations.ts';
 import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
 import {
@@ -82,6 +83,8 @@ import {
   wikipediaUrls,
 } from '../sources/openstates.ts';
 import type { OpenStatesPerson } from '../sources/openstates.ts';
+import { matchWaHouse, readWaHouse } from '../sources/wa-house.ts';
+import type { WaHouseSeat } from '../sources/wa-house.ts';
 import type { CitedNode } from '../templates/cited.ts';
 import type { GroundedMark } from '../templates/ground.ts';
 import { citedConfidence, citedMeta, readTemplateOutput } from '../templates/output.ts';
@@ -89,7 +92,6 @@ import type { TemplateOutput } from '../templates/output.ts';
 import type {
   ChamberEntry,
   FederalEntry,
-  PayEntry,
   StaggerGroup,
   TermStartRule,
 } from '../templates/schema.ts';
@@ -126,6 +128,8 @@ import {
   successorElectionYear,
 } from './federal.ts';
 import type { CongressPay, FederalMarks, FederalOffice } from './federal.ts';
+import { legislativeProofs } from './legislative-proofs.ts';
+import { housePositions } from './house-positions.ts';
 import { NATION_STATE, buildNational } from './national.ts';
 import type { NationalInput } from './national.ts';
 import { groundPresidency } from './presidency.ts';
@@ -143,6 +147,8 @@ export type KnownInput = {
   readonly template: TemplateOutput | null; // stage 3's output, or null
   readonly rules: StateRules | null; // rulesFor(state)
   readonly openStates: readonly OpenStatesPerson[];
+  /** Current WA House roster matched by district, full name and party, keyed by Open States ID. */
+  readonly waHouse?: ReadonlyMap<string, WaHouseSeat>;
   readonly legislators: readonly Legislator[]; // already filtered to the state
   readonly federalMarks: FederalMarks;
   readonly relevanceDefaults: RelevanceDefaults;
@@ -237,6 +243,7 @@ type OfficeDraft = {
   readonly templateSeats: number | null;
   readonly population: number | null;
   readonly holders: readonly string[]; // person keys
+  readonly positionProof?: FieldMetaRow;
   /** The cited term-start rule of the office's chamber, with its grounding mark (O-D). */
   readonly termStart: TermStartNode | null;
 };
@@ -297,10 +304,21 @@ function districtLabel(geoid: string): string {
 
 /** Pay columns from a template pay entry (T-offices); none for a county pay rule or a local value. */
 function payColumns(
-  pay: PayEntry | null,
-  meta: FieldMetaRow | null,
+  today: string,
+  out: TemplateOutput,
+  base: string,
+  chamber: ChamberEntry,
 ): { columns: PayColumns; fieldMeta: FieldMetaMap } {
-  if (pay === null || !('kind' in pay) || meta === null) {
+  const next = chamber.next_pay;
+  const useNext = next !== undefined && payInForce(next.source_url, today);
+  const pay = useNext ? next : chamber.pay;
+  const path = base + (useNext ? '.next_pay' : '.pay');
+  if (pay === null || !('kind' in pay) || !payInForce(pay.source_url, today)) {
+    return { columns: NO_PAY, fieldMeta: {} };
+  }
+  // A later term must have its own grounded quote, even if its predecessor was verified.
+  const meta = citedMeta(out, path, pay);
+  if (next !== undefined && out.grounded[path]?.grounded !== true) {
     return { columns: NO_PAY, fieldMeta: {} };
   }
   const annual =
@@ -961,6 +979,8 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
 
   // The legislative offices.
   const drafts: OfficeDraft[] = [];
+  const positions = housePositions(input);
+  const proofs = legislativeProofs(input);
   for (const [districtKey, { layer, district }] of sortBy(
     [...legislative.entries()],
     ([key]) => key,
@@ -1001,11 +1021,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     const partisan = citedValue(template, `${base}.partisan`, entry.partisan);
     const termYears = citedValue(template, `${base}.term_years`, entry.term_years);
     const termLimit = citedValue(template, `${base}.term_limit_terms`, entry.term_limit_terms);
-    const payNode = entry.pay !== null && 'kind' in entry.pay ? entry.pay : null;
-    const pay = payColumns(
-      entry.pay,
-      payNode === null ? null : citedMeta(template, `${base}.pay`, payNode),
-    );
+    const pay = payColumns(input.today, template, base, entry);
     const fieldMeta: FieldMetaMap = { ...pay.fieldMeta };
     if (partisan.meta !== null) fieldMeta['partisan'] = partisan.meta;
     if (termYears.meta !== null) fieldMeta['term_years'] = termYears.meta;
@@ -1063,20 +1079,30 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     } else if (arrangement === 'together') {
       drafts.push(office(typeId, count, fillTitle(entry.title, { label }), holders));
     } else {
-      // The file names no position, so a legislator of a positions chamber is placed in none.
-      counts.holder_position_unknown += holders.length;
+      let placed = 0;
+      const pattern = perDistrict?.position_label_pattern ?? null;
+      const supported =
+        typeId === 'state-house' &&
+        count === 2 &&
+        entry.title.includes('{position}') &&
+        ((state === 'ID' && pattern === 'Position {letter}') ||
+          (state === 'WA' && pattern === 'Position {n}'));
       for (let n = 1; n <= count; n += 1) {
-        const pattern = perDistrict?.position_label_pattern ?? null;
         const position = pattern === null ? String(n) : fillLabel(pattern, n);
-        drafts.push(
-          office(
+        const claim = supported ? positions.get(`${districtKey}|${position}`) : null;
+        const matched = claim && holders.includes(claim.person) ? claim : null;
+        if (matched) placed++;
+        drafts.push({
+          ...office(
             `${typeId}:position-${String(n)}`,
             1,
             fillTitle(entry.title, { label, position }),
-            [],
+            matched ? [matched.person] : [],
           ),
-        );
+          ...(matched ? { positionProof: matched.proof } : {}),
+        });
       }
+      counts.holder_position_unknown += holders.length - placed;
     }
   }
 
@@ -1089,11 +1115,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     const partisan = citedValue(template, `${base}.partisan`, house.partisan);
     const termYears = citedValue(template, `${base}.term_years`, house.term_years);
     const termLimit = citedValue(template, `${base}.term_limit_terms`, house.term_limit_terms);
-    const payNode = house.pay !== null && 'kind' in house.pay ? house.pay : null;
-    const pay = payColumns(
-      house.pay,
-      payNode === null ? null : citedMeta(template, `${base}.pay`, payNode),
-    );
+    const pay = payColumns(input.today, template, base, house);
     const powers = chamberPowers(template, base, house, input.relevanceDefaults);
     for (const { key, item, index, components } of floterials) {
       const countPath = `${base}.floterial_districts.${String(index)}.count`;
@@ -1335,7 +1357,10 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       seats: draft.seats,
       body_size: null,
       term_years: draft.termYears,
-      pay_annual_cents: draft.pay.pay_annual_cents,
+      pay_annual_cents: payForRules(
+        draft.pay.pay_annual_cents,
+        draft.fieldMeta['pay_annual_cents']?.source_url,
+      ),
       pay_range: null,
       template_seats: draft.templateSeats,
       population: draft.population,
@@ -1413,11 +1438,21 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     }
     if (draft.holders.length > draft.seats) {
       counts.holders_exceed_seats += 1;
+      // Newly mapped named districts can have several representatives. A disputed
+      // capacity cannot resolve which people hold the modeled seats.
+      if (
+        (state === 'VT' || state === 'NH') &&
+        (draft.typeId === 'state-house' || draft.typeId === 'state-senate')
+      )
+        continue;
     }
     for (const personKey of draft.holders) {
       if (!personSlugs.has(personKey)) {
         continue;
       }
+      const rosterProof =
+        draft.positionProof ??
+        (draft.holders.length <= draft.seats ? proofs.get(personKey) : undefined);
       // The officeholder key keeps its empty third part when `since` is known (02 1.3).
       const sourceKey = `${slug}|${personKey}|`;
       const dates = holderDates(
@@ -1448,7 +1483,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           cash_on_hand_cents: null,
           cash_as_of: null,
           cash_source_url: null,
-          field_meta: dates.field_meta,
+          field_meta: rosterProof ? { ...dates.field_meta, person: rosterProof } : dates.field_meta,
         } satisfies BOfficeholder),
       );
     }
@@ -1789,6 +1824,17 @@ export function makeS02Known(deps: {
       // The holders' own files (O-D): a file that cannot be had leaves the dates null, never the
       // state failed.
       const holderFiles = await loadHolderFiles(ctx);
+      // Position evidence is optional and cannot block another state's known bodies.
+      const waRows = state === 'WA' && stateFips === '53' ? await readWaHouse(ctx) : null;
+      const waHouse =
+        waRows &&
+        matchWaHouse(
+          waRows,
+          openStates.rows,
+          holderFiles.legislature
+            ? { roles: holderFiles.legislature.people, today: ctx.today }
+            : undefined,
+        );
       const federalMarks = await groundFederalTerms(ctx);
       const { relevance, parties } = await loadReference();
       const failures: string[] = [];
@@ -1810,6 +1856,7 @@ export function makeS02Known(deps: {
         template,
         rules: deps.rulesFor(state),
         openStates: openStates.rows,
+        ...(waHouse ? { waHouse } : {}),
         legislators: legislators.rows.filter((member) => member.state === state),
         federalMarks,
         relevanceDefaults: relevance,
@@ -1893,6 +1940,12 @@ export function makeS02Known(deps: {
             detail: countsDetail({
               ...output.counts,
               openstates_rows_dropped: openStates.dropped,
+              ...(state === 'WA'
+                ? {
+                    wa_positions_read: waRows?.length ?? 0,
+                    wa_positions_matched: waHouse?.size ?? 0,
+                  }
+                : {}),
               congress_rows_dropped: legislators.dropped,
               congress_terms_invalid: holderFiles.congress?.invalid ?? 0,
               legislature_files_invalid: holderFiles.legislature?.invalid ?? 0,

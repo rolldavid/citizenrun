@@ -163,6 +163,7 @@ const MatchSchema = z
   .strictObject({
     question: z.string().min(1).max(300).optional(),
     question_pattern: PatternSchema.optional(),
+    measure_title_pattern: PatternSchema.optional(),
     procedure: PatternSchema.optional(),
     measure_types: z.array(z.enum(MEASURE_TYPES)).min(1).optional(),
     statute: z.enum(FAST_TRACK_STATUTES).optional(),
@@ -170,6 +171,13 @@ const MatchSchema = z
   .refine(
     (match) => Object.values(match).some((value) => value !== undefined),
     'a match holds at least one key',
+  )
+  .refine(
+    (match) =>
+      match.measure_title_pattern === undefined ||
+      match.question !== undefined ||
+      match.question_pattern !== undefined,
+    'a title pattern must qualify a question',
   );
 
 const MotionRuleSchema = z

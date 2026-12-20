@@ -62,6 +62,7 @@ import type { BlockSumInput } from './expand/population.ts';
 import { referencedCountySets } from './expand/statewide.ts';
 import { planUnits } from './expand/units.ts';
 import type { ExpandUnit } from './expand/units.ts';
+import { calendarInput } from './shared/calendar-input.ts';
 import { fallbackRow, unionRow } from './shared/geometry-rows.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
@@ -632,6 +633,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         fallbacks,
         listing,
       );
+      const known = await readStageMeta(ctx.bucket, 's02-known', state);
       const knownRefs =
         (await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? [];
       const registry = await loadSlugRegistry(ctx.bucket, 'offices');
@@ -765,6 +767,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
             return check;
           }),
           ...inventory.checks,
+          calendarInput(known, 's04-expand'),
           {
             name: INVENTORY_CHECK,
             passed: true,

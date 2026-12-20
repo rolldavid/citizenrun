@@ -5,6 +5,7 @@ import { setStrictGlyphs } from '../layout-text.ts';
 import { deadlineOn, officeWith, t } from '../regions/testing/support.ts';
 import { daysToFileFact, factMoneyText, officeFigures, officePay } from './office-facts.ts';
 import type { BigNumberModel, FactModel } from './region-models.ts';
+import { deadlineAltSentence } from './run-against.ts';
 
 beforeAll(() => {
   setStrictGlyphs(true);
@@ -247,6 +248,27 @@ describe('officeFigures', () => {
       value: '1',
       label: 'Day to file',
     });
+  });
+
+  it('closes the filing fact and alt text at the local cutoff even when cached as open', () => {
+    const deadline = deadlineOn('2026-11-15');
+    const office = officeWith({
+      filingDeadline: { ...deadline, time: '09:00' },
+      filingStatus: 'open',
+    });
+    const before = { ...FIXTURE_CTX, now: new Date('2026-11-15T16:59:59Z') };
+    const late = { ...FIXTURE_CTX, now: new Date('2026-11-16T07:59:59Z') };
+
+    expect(daysToFileFact(office, t, before)).toMatchObject({ value: '0', flag: true });
+    expect(deadlineAltSentence(office, t, before)).toBe('Filing closes today.');
+    for (const ctx of [FIXTURE_CTX, late]) {
+      expect(daysToFileFact(office, t, ctx)).toMatchObject({ phrase: 'closed', dateLine: null });
+      expect(deadlineAltSentence(office, t, ctx)).toBe('Filing is closed.');
+    }
+
+    const untimed = officeWith({ filingDeadline: deadline });
+    expect(daysToFileFact(untimed, t, late)).toMatchObject({ value: '0', flag: true });
+    expect(deadlineAltSentence(untimed, t, late)).toBe('Filing closes today.');
   });
 
   it('the about word follows L-about', () => {

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BOfficeholderSchema, BPersonAliasSchema, BPersonSchema } from '@citizenrun/shared';
@@ -8,6 +9,12 @@ import type { FetchRequest } from '../lib/fetch/types.ts';
 import { FactSchema } from '../lib/facts.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import {
+  ATTEMPTS_FILE,
+  AttemptSchema,
+  evidenceDigest,
+  fieldDigest,
+} from '../ops/collection/attempts.ts';
 import { LISTING_DATASET } from '../sources/census-gus.ts';
 import { parseLocalHolders } from '../sources/wikidata-local.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -64,9 +71,14 @@ import type { HoldersOutput } from './people/holders.ts';
 
 const DAY_1 = '2026-11-26T03:17:00.000Z'; // a Thursday
 
-async function rows<T>(bucket: DataBucket, file: string, schema: z.ZodType<T>) {
+async function rows<T>(
+  bucket: DataBucket,
+  file: string,
+  schema: z.ZodType<T>,
+  state: string = STATE,
+) {
   const out: T[] = [];
-  for await (const row of readStageRows(bucket, 's09-local', STATE, file, schema)) {
+  for await (const row of readStageRows(bucket, 's09-local', state, file, schema)) {
     out.push(row);
   }
   return out;
@@ -687,6 +699,254 @@ function rosterDeps(directoryReads: { count: number }): LocalRosterDeps {
 }
 
 describe('s09-local roster sources (B4)', () => {
+  it('holds unresolved district directors with proof, keeps site discovery and rechecks the inventory on cached reads', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    const unit = 'census:990007';
+    const slug = 'tx-fixture-district';
+    const district = {
+      source: 'tx-spdpid',
+      state: 'TX',
+      district_id: '3007',
+      name: 'Fixture District',
+      kind: null,
+      county_geoids: ['48001', '48003'],
+      website: R_SITE,
+      website_quote: 'Fixture District ' + R_SITE,
+      report_year: 2026,
+      source_url: 'https://fixture.example.gov/districts.csv',
+    } as const;
+    const proofUrl = 'https://fixture.example.gov/board.csv';
+    const holder = {
+      source: district.source,
+      state: district.state,
+      district_id: district.district_id,
+      district_name: district.name,
+      first_name: 'Avery',
+      middle_name: null,
+      last_name: 'Quill',
+      full_name: 'Avery Quill',
+      suffix: null,
+      title: 'Director',
+      seat: null,
+      term_start: null,
+      term_end: null,
+      selection: null,
+      report_year: 2026,
+      read_on: DAY_1.slice(0, 10),
+      quote: 'Fixture District, 2026, BrdMem, Avery Quill',
+      source_url: proofUrl,
+    };
+    await writeStageOutput(bucket, 's01-base', 'TX', {
+      jurisdictions: [
+        rowJurisdiction(unit, { state: 'TX', name: district.name, kind: 'special_district' }),
+      ],
+    });
+    let reads = 0;
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        directories: () => Promise.resolve([]),
+        specialDistricts: () => {
+          reads++;
+          return Promise.resolve({
+            districts: [{ ...district, county_geoids: [...district.county_geoids] }],
+            holders: [holder],
+          });
+        },
+      },
+    });
+    const fields = {
+      jurisdiction_key: unit,
+      district_key: 'county_approx:' + unit,
+      office_type_id: 'special-district-other',
+    };
+    for (const [day, county, placeholder, seats, reason] of [
+      ['26', '48001', true, 1, 'verify_election_and_seats'],
+      ['27', '48005', true, 1, 'verify_geography'],
+      ['28', '48005', false, 1, 'verify_geography'],
+      ['29', '48003', false, 2, 'verify_inventory'],
+      ['30', '48003', false, 1, 'verify_inventory'],
+      ['01', '48003', false, 1, null],
+    ] as const) {
+      await writeStageOutput(bucket, 's04-expand', 'TX', {
+        [OFFICE_REFS_FILE]: [
+          officeRef(slug, {
+            ...fields,
+            jurisdiction_kind: 'special_district',
+            county_geoid: county,
+          }),
+        ],
+        offices: [
+          ...(day === '30' ? [rowOffice(slug, { ...fields, placeholder: true })] : []),
+          rowOffice(slug, { ...fields, placeholder, seats }),
+        ],
+      });
+      const run = (
+        await setup((day === '01' ? '2026-12-' : '2026-11-') + day + 'T03:17:00.000Z', bucket)
+      ).ctx;
+      expect((await runStage(stage, run, ['TX'], { dryRun: false })).exitCode).toBe(0);
+      const listed = await rows(bucket, 'listed_holders', ListedHolderRowSchema, 'TX');
+      const placed = await rows(bucket, 'officeholders', BOfficeholderSchema, 'TX');
+      const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema, 'TX');
+      expect((await discoveryCandidates(ctx, 'TX')).get(unit)).toEqual([
+        { url: R_SITE, found_via: 'state_directory' },
+      ]);
+      if (reason) {
+        expect(placed).toEqual([]);
+        expect(listed).toMatchObject([
+          {
+            reason,
+            unit_key: unit,
+            office_key: slug,
+            source: 'special_district',
+            source_url: proofUrl,
+          },
+        ]);
+        expect(attempts).toEqual([]);
+      } else {
+        expect(listed).toEqual([]);
+        expect(placed).toMatchObject([
+          { office_key: slug, field_meta: { person: { source_url: proofUrl, checked_at: DAY_1 } } },
+        ]);
+        expect(attempts).toMatchObject([
+          { office: slug, method: 'district-roster', checked: DAY_1, rejected: false },
+        ]);
+      }
+    }
+    expect(reads).toBe(1);
+  });
+
+  it.each(['keyless', 'refused'])(
+    'a %s replay does not postpone the next charter pass by a week',
+    async (reason) => {
+      const { bucket, ctx } = await setup(DAY_1);
+      await seedRosterInputs(bucket);
+      const rosters = rosterDeps({ count: 0 });
+      let calls = 0;
+      const stage = makeS09Local({
+        loadDiscovery: () => Promise.resolve(discovery([])),
+        budget: LOCAL_REQUEST_BUDGET,
+        rosters: {
+          ...rosters,
+          charters: async (...args) => {
+            calls++;
+            const pass = await rosters.charters(...args);
+            return reason === 'keyless'
+              ? pass
+              : { ...pass, stopped: null, counts: { ...pass.counts, due: 1, skipped_failed: 1 } };
+          },
+        },
+      });
+      expect((await runStage(stage, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      const next = await setup('2026-11-27T03:17:00.000Z', bucket);
+      expect((await runStage(stage, next.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      expect(calls).toBe(2);
+    },
+  );
+
+  it('hashes the accepted link and its proving page with the original checked time', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const home = R_SITE + 'council';
+    const contact = R_SITE + 'contact';
+    const checkedAt = '2026-11-25T06:10:04.027Z';
+    const body: GoverningBodyRow = {
+      ...BODY,
+      pages: [
+        { url: home, role: 'home', page_kind: 'site' },
+        { url: contact, role: 'contact', page_kind: 'site' },
+      ],
+    };
+    const html = '<a href="/council">Council</a><a href="/contact">Contact the Council</a>';
+    const module = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: () => Promise.resolve([]),
+        bodies: () =>
+          Promise.resolve({
+            bodies: [body],
+            pages: new Map([[R_SITE, { url: R_SITE, html, checkedAt }]]),
+          }),
+      },
+    });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema);
+    expect(attempts).toHaveLength(8);
+    expect(JSON.stringify(attempts)).not.toContain('https:');
+    const facts = await rows(bucket, 'facts', FactSchema);
+    for (const [field, column, value] of [
+      ['bodyPage', 'body_page_url', home],
+      ['contact', 'contact_url', contact],
+    ] as const) {
+      for (const office of [1, 2, 3, 4].map(R_COUNCIL)) {
+        expect(facts.find((f) => f.key === office && f.field === column)).toMatchObject({
+          value,
+          evidence: { source_url: R_SITE, checked_at: checkedAt, value },
+        });
+        const digest = createHash('sha256')
+          .update(JSON.stringify([office, field, value, R_SITE, checkedAt]))
+          .digest('hex');
+        expect(attempts).toContainEqual({
+          field,
+          office,
+          digest,
+          method: 'body-page',
+          checked: checkedAt,
+          rejected: false,
+        });
+      }
+    }
+  });
+
+  it('observes accepted directory links once, excluding foreign hosts and failed refreshes', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const home = R_SITE + 'council';
+    const row = directoryRow({ bodyPage: home, quote: 'Fixture | City Council | ' + home });
+    const module = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: (context) =>
+          Promise.resolve(
+            context.today === DAY_1.slice(0, 10)
+              ? [
+                  {
+                    ...DIRECTORY,
+                    rows: [row, row, { ...row, bodyPage: 'https://other.example.gov/council' }],
+                  },
+                ]
+              : [{ kind: 'failed', directory: 'wa-fixture-directory' } as const],
+          ),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      },
+    });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema);
+    expect(attempts).toEqual(
+      [1, 2, 3, 4].map(R_COUNCIL).map((office) => ({
+        office,
+        field: 'bodyPage',
+        method: 'state-directory',
+        checked: R_READ_AT,
+        rejected: false,
+        digest: fieldDigest(office, 'bodyPage', home, R_DIRECTORY, R_READ_AT),
+      })),
+    );
+    const next = await setup('2026-11-27T03:17:00.000Z', bucket);
+    expect((await runStage(module, next.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(await rows(bucket, ATTEMPTS_FILE, AttemptSchema)).toEqual(attempts);
+    const later = await setup('2026-12-03T03:17:00.000Z', bucket);
+    expect((await runStage(module, later.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(await rows(bucket, ATTEMPTS_FILE, AttemptSchema)).toEqual([]);
+  });
+
   it('a directory holder and a body-page holder of the same seat give one high holder', async () => {
     const { bucket, fetcher, ctx } = await setup(DAY_1);
     await seedRosterInputs(bucket);
@@ -719,6 +979,23 @@ describe('s09-local roster sources (B4)', () => {
       source_url: BODY_FIXTURES.legistar.url,
       confidence: 'medium',
     });
+
+    // Only the introducing directory gets an attempt, even after a second source agrees.
+    const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema);
+    expect(attempts.filter((r) => r.office === R_COUNCIL(1) && !r.field)).toEqual([
+      {
+        office: R_COUNCIL(1),
+        method: 'state-directory',
+        checked: R_READ_AT,
+        rejected: false,
+        digest: evidenceDigest(
+          R_COUNCIL(1),
+          `roster:${R_COUNCIL(1)}:avery quill`,
+          R_DIRECTORY,
+          R_READ_AT,
+        ),
+      },
+    ]);
 
     // A holder only one source names stays medium.
     const vale = holders.find((row) => row.office_key === R_COUNCIL(4));
@@ -775,6 +1052,56 @@ describe('s09-local roster sources (B4)', () => {
     ).toBe('high');
   });
 
+  it('preserves abbreviated seat proof and separates school boards listed on the same unit page', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const quote = 'Avery Quill, Dist. 2';
+    const directoryRows = [
+      directoryRow({
+        officeTitle: 'City Council',
+        seat: 'Dist. 2',
+        holder: holderName('Avery Quill', 'Avery', 'Quill'),
+        quote,
+      }),
+      directoryRow({
+        bodyName: 'BOARD OF EDUCATION',
+        seat: 'Dist. 2',
+        holder: holderName('Rowan Vale', 'Rowan', 'Vale'),
+        quote: 'Rowan Vale, Dist. 2',
+      }),
+      directoryRow({
+        officeTitle: 'School Board',
+        seat: 'District 1',
+        holder: holderName('Sam Other', 'Sam', 'Other'),
+        quote: 'Sam Other, District 1',
+      }),
+      directoryRow({
+        officeTitle: 'City Council',
+        seat: 'Dist. 3',
+        holder: holderName('Blake Marrow', 'Blake', 'Marrow'),
+        quote: 'Blake Marrow, Dist. 3',
+        termEnd: '2025',
+      }),
+    ];
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: () => Promise.resolve([{ ...DIRECTORY, rows: directoryRows }]),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      },
+    });
+    expect((await runStage(stage, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(holders).toHaveLength(1);
+    expect(holders[0]).toMatchObject({
+      office_key: R_COUNCIL(2),
+      seat_label: 'Dist. 2',
+      field_meta: { person: { quote, source_url: R_DIRECTORY, checked_at: R_READ_AT } },
+    });
+  });
+
   it('two sources naming different people for one seat place neither', async () => {
     const { bucket, ctx } = await setup(DAY_1);
     await seedRosterInputs(bucket);
@@ -802,6 +1129,16 @@ describe('s09-local roster sources (B4)', () => {
     });
     expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
     const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema);
+    expect(
+      attempts
+        .filter((r) => r.rejected)
+        .map((r) => [r.office, r.method])
+        .sort(),
+    ).toEqual([
+      [R_COUNCIL(2), 'body-page'],
+      [R_COUNCIL(2), 'state-directory'],
+    ]);
     // District 2 has one seat and two sources name different people for it: neither is placed
     // by guess, both are listed, and the other seats keep their holders.
     expect(holders.filter((row) => row.office_key === R_COUNCIL(2))).toEqual([]);
@@ -816,6 +1153,119 @@ describe('s09-local roster sources (B4)', () => {
       [R_COUNCIL(2), 'Blake Marrow', 'body_page'],
       [R_COUNCIL(2), 'Sam Other', 'directory'],
     ]);
+  });
+  it('retries a transient directory batch on the next day, then restores normal freshness', async () => {
+    const bucket = createMemoryBucket();
+    await seedRosterInputs(bucket);
+    let attempts = 0;
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: () => {
+          attempts++;
+          return Promise.resolve<DirectoryRead[]>(
+            attempts === 1
+              ? [{ kind: 'fetch_error', directory: DIRECTORY.directory, url: R_DIRECTORY }]
+              : [DIRECTORY],
+          );
+        },
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      },
+    });
+    for (const [day, expected] of [
+      ['2026-11-26', 1],
+      ['2026-11-26', 1],
+      ['2026-11-27', 2],
+      ['2026-11-28', 2],
+    ] as const) {
+      const { ctx } = await setup(day + 'T03:17:00.000Z', bucket);
+      expect((await runStage(stage, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      expect(attempts).toBe(expected);
+    }
+  });
+  it('keeps only recent proof through repeated access interruptions and never renews it', async () => {
+    const bucket = createMemoryBucket();
+    await seedRosterInputs(bucket);
+    const directory = DIRECTORY.directory;
+    async function refresh(day: string, read: DirectoryRead) {
+      const { ctx } = await setup(day + 'T03:17:00.000Z', bucket);
+      const stage = makeS09Local({
+        loadDiscovery: () => Promise.resolve(discovery([])),
+        budget: LOCAL_REQUEST_BUDGET,
+        rosters: {
+          ...rosterDeps({ count: 0 }),
+          refreshDays: 1,
+          directories: () => Promise.resolve([read]),
+          bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        },
+      });
+      expect((await runStage(stage, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      return rows(bucket, 'officeholders', BOfficeholderSchema);
+    }
+    expect(
+      await refresh('2026-11-26', {
+        ...DIRECTORY,
+        rows: [
+          ...DIRECTORY.rows.map((r) =>
+            r.seat === 'District 1' ? { ...r, termEnd: '2026-11-26' } : r,
+          ),
+          directoryRow({
+            officeTitle: 'City Council',
+            seat: 'District 3',
+            holder: holderName('Cy North', 'Cy', 'North'),
+            asOf: '2026-11-19',
+            quote: 'District 3 Cy North',
+          }),
+        ],
+      }),
+    ).toHaveLength(3);
+    for (const [day, read] of [
+      ['2026-11-27', { kind: 'refused', directory, status: 403, url: R_DIRECTORY }],
+      ['2026-11-28', { kind: 'deferred', directory }],
+      ['2026-12-03', { kind: 'fetch_error', directory, url: R_DIRECTORY }],
+    ] as const) {
+      const held = await refresh(day, read);
+      expect(held).toHaveLength(1);
+      expect(held[0]).toMatchObject({
+        office_key: R_COUNCIL(4),
+        field_meta: { person: { source_url: R_DIRECTORY, checked_at: R_READ_AT } },
+      });
+      expect(await rows(bucket, ATTEMPTS_FILE, AttemptSchema)).toEqual([]);
+      expect(await rows(bucket, 'facts', FactSchema)).toEqual([]);
+    }
+    expect(await refresh('2026-12-04', { kind: 'failed', directory })).toEqual([]);
+  });
+  it('respects source changes and never backfills a fresh empty or partly read roster', async () => {
+    const directory = DIRECTORY.directory;
+    for (const result of [
+      { kind: 'terms_refused', directory, sentence: 'Fixture policy' },
+      { kind: 'format', directory, url: R_DIRECTORY },
+      { kind: 'not_found', directory, url: R_DIRECTORY },
+      { ...DIRECTORY, rows: [] },
+      { ...DIRECTORY, rows: DIRECTORY.rows.slice(0, 1), refused: [R_DIRECTORY] },
+    ] as const) {
+      const { ctx, bucket } = await setup(DAY_1);
+      await seedRosterInputs(bucket);
+      const stage = makeS09Local({
+        loadDiscovery: () => Promise.resolve(discovery([])),
+        budget: LOCAL_REQUEST_BUDGET,
+        rosters: {
+          ...rosterDeps({ count: 0 }),
+          refreshDays: 1,
+          directories: (c) => Promise.resolve([c.today === '2026-11-26' ? DIRECTORY : result]),
+          bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        },
+      });
+      expect((await runStage(stage, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      const next = await setup('2026-11-27T03:17:00.000Z', bucket);
+      expect((await runStage(stage, next.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      const held = await rows(bucket, 'officeholders', BOfficeholderSchema);
+      expect(held.map((r) => r.office_key)).toEqual(
+        result.kind === 'ok' && result.rows.length ? [R_COUNCIL(1)] : [],
+      );
+    }
   });
   it('a directory whose reader failed keeps its stored rows until it reads again', async () => {
     const { bucket, ctx } = await setup(DAY_1);
@@ -1067,6 +1517,32 @@ describe('contact values in roster holdings (D-084)', () => {
       ...extra,
     }) satisfies RosterHolding;
 
+  it('a vacancy and a current replacement both supersede carried directory evidence', () => {
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map(),
+      derived: [],
+      vacancies: [
+        {
+          office_key: R_COUNCIL(1),
+          start: null,
+          end: null,
+          seat_label: null,
+          source_url: page,
+          checked_at: R_READ_AT,
+        },
+      ],
+      holdings: [
+        holding(R_COUNCIL(1), 'Avery Quill', { kind: 'directory', carried: true }),
+        holding(R_COUNCIL(2), 'Avery Quill', { kind: 'directory', carried: true }),
+        holding(R_COUNCIL(2), 'Sam Other', { name: 'Sam Other', first: 'Sam', last: 'Other' }),
+      ],
+    });
+    expect(merged.counts['roster_retained_superseded']).toBe(2);
+    expect(merged.officeholders.map((r) => r.office_key)).toEqual([R_COUNCIL(2)]);
+    expect(merged.people.map((p) => p.name)).toEqual(['Sam Other']);
+  });
   it('keeps a holding with no contact value as it is', () => {
     const clean = holding(R_COUNCIL(1), 'Town Clerk Avery Quill');
     expect(withoutContactData(clean)).toBe(clean);

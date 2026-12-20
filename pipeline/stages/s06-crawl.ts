@@ -8,8 +8,9 @@ import { CONTEST_FIELDS, EXTRACTION_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
 import { BFilingTrackSchema } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
+import { recentFailures, registeredRotation, saveFailures } from '../crawlers/body-rotation.ts';
 import { discoverSite, fetchPage, refusalOf, refusalReason } from '../crawlers/discover.ts';
-import type { FetchedPage, StopReason } from '../crawlers/discover.ts';
+import type { FetchedPage } from '../crawlers/discover.ts';
 import { readCrawlInputs } from '../crawlers/inputs.ts';
 import type { CrawlInputs } from '../crawlers/inputs.ts';
 import { indexRow, writePageIndex } from '../crawlers/page-index.ts';
@@ -35,6 +36,7 @@ import type { PageIndexRow, UnitRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
+import { prioritizeBodies, readPriorities } from '../ops/office-priority.ts';
 import { loadStateBodies } from './local/bodies.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 
@@ -44,6 +46,8 @@ export const CRAWL_CHECK = 'crawl';
 
 export type S06CrawlDeps = {
   readonly budgetMs: number;
+  /** A catch-up pass skips general discovery and rebuilds its previous selections. */
+  readonly registeredOnly?: boolean;
   readonly clock: { now(): number };
   readonly dryRun: boolean;
   /** The code parsers by host; the registered (empty) map unless a test gives one. */
@@ -125,6 +129,9 @@ type Counts = {
   body_refused: number;
   body_no_offices: number;
   over_budget_bodies: number;
+  body_recent: number;
+  body_cooling: number;
+  body_unseen: number;
 };
 
 const ALL_FIELDS: readonly ExtractionField[] = EXTRACTION_FIELDS;
@@ -150,6 +157,7 @@ class CrawlRun {
   readonly units: UnitRow[] = [];
   readonly entries = new Map<string, QueueEntry>();
   readonly built = new Set<string>();
+  readonly refused = new Set<string>();
   readonly counts: Counts;
   readonly stateKey: string;
   readonly ctx: RunContext;
@@ -194,6 +202,9 @@ class CrawlRun {
       body_refused: 0,
       body_no_offices: 0,
       over_budget_bodies: 0,
+      body_recent: 0,
+      body_cooling: 0,
+      body_unseen: 0,
     };
   }
 
@@ -378,6 +389,8 @@ class CrawlRun {
     }
     const selected = new Map(selectPages(pages).map((entry) => [entry.page.url, entry]));
     for (const page of pages) {
+      const prior = this.inputs.previousIndex.get(page.url);
+      if (prior && isBodyReason(prior.reason) && refusalOf(page.result) !== null) continue;
       const chosen = selected.get(page.url);
       if (chosen !== undefined) {
         await this.keep(page, { url: page.url, ...this.siteKept(key, chosen.kind) }, chosen.reason);
@@ -455,7 +468,9 @@ class CrawlRun {
     );
     this.counts.pages_fetched += 1;
     this.counts.body_pages += 1;
+    if (prior === undefined) this.counts.body_unseen++;
     const page = fetched.page;
+    if (page === null || refusalOf(page.result) !== null) this.refused.add(url);
     if (page === null) {
       return;
     }
@@ -621,27 +636,78 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
       const urgency = new Map(
         crawlable.map((j) => [j.source_key, urgencyDays([j.source_key], inputs, ctx.now)]),
       );
-      const ordered = [...crawlable].sort((a, b) => {
-        const ua = urgency.get(a.source_key) ?? null;
-        const ub = urgency.get(b.source_key) ?? null;
-        if (ua !== ub) {
-          if (ua === null) return 1;
-          if (ub === null) return -1;
-          return ua - ub;
-        }
-        if (a.population !== b.population) {
-          if (a.population === null) return 1;
-          if (b.population === null) return -1;
-          return b.population - a.population;
-        }
-        return byString(a.source_key, b.source_key);
-      });
+      const ordered = deps.registeredOnly
+        ? []
+        : [...crawlable].sort((a, b) => {
+            const ua = urgency.get(a.source_key) ?? null;
+            const ub = urgency.get(b.source_key) ?? null;
+            if (ua !== ub) {
+              if (ua === null) return 1;
+              if (ub === null) return -1;
+              return ua - ub;
+            }
+            if (a.population !== b.population) {
+              if (a.population === null) return 1;
+              if (b.population === null) return -1;
+              return b.population - a.population;
+            }
+            return byString(a.source_key, b.source_key);
+          });
 
-      for (const jurisdiction of ordered) {
-        if (deps.clock.now() >= started + deps.budgetMs) {
-          run.counts.over_budget += 1;
+      // Long site walks can otherwise consume every run before the first registered
+      // roster. Reserve at most a fifth for actionable pages, one per body. Prefer
+      // unseen pages, then those at least a week old. A refusal is not an unseen URL.
+      const listedUrls = new Set([
+        ...(template?.calendar_pages ?? []).map((page) => page.url),
+        ...rosterUrls,
+      ]);
+      const refs = new Map(inputs.officeRefs.map((ref) => [ref.slug, ref]));
+      const types = new Set<string>();
+      for (const office of inputs.offices) {
+        const ref = refs.get(office.slug);
+        if (
+          office.placeholder ||
+          !ref ||
+          ref.origin === 's02-coops' ||
+          ref.jurisdiction_key !== office.jurisdiction_key ||
+          ref.office_type_id !== office.office_type_id
+        )
           continue;
-        }
+        types.add(office.jurisdiction_key + '|' + office.office_type_id);
+      }
+      const eligible = new Set(
+        bodies.filter((body) =>
+          body.office_type_ids.some((type) => types.has(body.unit_key + '|' + type)),
+        ),
+      );
+      const first = new Map<GoverningBodyRow, { url: string; role: number; checked: string }>();
+      const priority = ['members', 'compensation', 'home', 'meetings'];
+      const rank = (role: number, checked: string) => role + (checked ? priority.length : 0);
+      for (const [url, entry] of run.bodyPages) {
+        const role = priority.indexOf(entry.role);
+        const body = entry.body;
+        if (role < 0 || listedUrls.has(url) || !eligible.has(body)) continue;
+        const prior = inputs.previousIndex.get(url);
+        if (
+          prior &&
+          (!prior.checked_at || ctx.now.getTime() - Date.parse(prior.checked_at) < 7 * 86400000)
+        )
+          continue;
+        const checked = prior?.checked_at ?? '';
+        const earlier = first.get(body);
+        if (
+          !earlier ||
+          rank(role, checked) < rank(earlier.role, earlier.checked) ||
+          (role === earlier.role && checked < earlier.checked)
+        )
+          first.set(body, { url, role, checked });
+      }
+      const reserveMs = Math.min(Math.floor(deps.budgetMs / 5), first.size * 15000);
+      const refused = run.refused;
+      const siteBudgetExpired = () => deps.clock.now() >= started + deps.budgetMs - reserveMs;
+      // A single browser walk can outlast the entire margin for writing the state's output.
+      const overBudget = () => deps.clock.now() >= started + deps.budgetMs;
+      for (const [index, jurisdiction] of ordered.entries()) {
         const website = jurisdiction.website;
         if (website === null) {
           continue;
@@ -650,9 +716,16 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
           ctx,
           { jurisdictionKey: jurisdiction.source_key, website, state },
           inputs.previousIndex,
+          siteBudgetExpired,
         );
+        for (const page of found.pages)
+          if (run.bodyPages.has(page.url) && refusalOf(page.result) !== null) refused.add(page.url);
         run.counts.pages_fetched += found.requests;
-        const stopped: StopReason | null = found.stopped;
+        const stopped = found.stopped;
+        if (stopped === 'over_budget') {
+          run.counts.over_budget += ordered.length - index;
+          break;
+        }
         const selectedBefore = run.counts.selected;
         if (stopped === null) {
           run.counts.crawled += 1;
@@ -683,14 +756,22 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
       for (const url of rosterUrls) {
         await run.listed(url, run.rosterKept(url), 'roster_url');
       }
-      const listedUrls = new Set([...calendarUrls, ...rosterUrls]);
       for (const row of [...run.rows.values()]) {
         if (STATE_LIST_REASONS.has(row.reason) && !listedUrls.has(row.url)) {
           run.rows.set(row.url, { ...row, selected: false, reason: 'not_selected' });
         }
       }
 
-      // D-1017 B1: every registered body page, the largest units first, within the time budget.
+      // Keep every existing host and budget restriction. Alternate urgent evidence gaps
+      // with the population-ordered queue, retaining that order if the report is unavailable.
+      let ranks = new Map<string, number>();
+      if (bodies.length) {
+        try {
+          ranks = await readPriorities(ctx.bucket, state, ctx.today);
+        } catch {
+          ctx.log.warn('crawl.priority_unavailable', { state });
+        }
+      }
       const bodyOrder = [...bodies].sort((a, b) => {
         const pa = run.jurisdictionPopulation(a.unit_key);
         const pb = run.jurisdictionPopulation(b.unit_key);
@@ -701,17 +782,79 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
         }
         return byString(a.unit_key, b.unit_key);
       });
-      for (const body of bodyOrder) {
-        if (deps.clock.now() >= started + deps.budgetMs) {
-          run.counts.over_budget_bodies += 1;
-          continue;
-        }
-        for (const page of body.pages) {
-          const entry = run.bodyPages.get(page.url);
-          if (entry?.body !== body || listedUrls.has(page.url) || run.built.has(page.url)) {
-            continue;
+      const scheduled = prioritizeBodies(bodyOrder, ranks);
+      ctx.log.info('crawl.priority', {
+        state,
+        requested: ranks.size,
+        available: scheduled.filter((b) => ranks.has(b.unit_key)).length,
+      });
+      const attempted = new Set<string>();
+      const failures = bodies.length ? await recentFailures(ctx, state) : new Map<string, string>();
+      if (deps.registeredOnly) {
+        const { due, fresh, cooling } = registeredRotation({
+          scheduled,
+          owners: run.bodyPages,
+          listed: listedUrls,
+          eligible,
+          index: inputs.previousIndex,
+          failures,
+          now: ctx.now.getTime(),
+        });
+        run.counts.body_recent = fresh;
+        run.counts.body_cooling = cooling;
+        for (const [i, page] of due.entries()) {
+          if (overBudget()) {
+            run.counts.over_budget_bodies = new Set(due.slice(i).map((p) => p.body.unit_key)).size;
+            break;
           }
+          const entry = run.bodyPages.get(page.url);
+          if (!entry || run.built.has(page.url) || attempted.has(page.url)) continue;
+          attempted.add(page.url);
           await run.bodyPage(page.url, entry);
+        }
+      } else {
+        if (run.counts.over_budget > 0 && reserveMs > 0) {
+          // Stable ties preserve the same urgency / population interleave. Never
+          // attempt a reserved URL again in this run, even on a failed response.
+          const due = scheduled
+            .flatMap((body) => first.get(body) ?? [])
+            .sort(
+              (a, b) =>
+                rank(a.role, a.checked) - rank(b.role, b.checked) || byString(a.checked, b.checked),
+            );
+          for (const page of due) {
+            if (overBudget()) break;
+            const entry = run.bodyPages.get(page.url);
+            if (
+              !entry ||
+              refused.has(page.url) ||
+              run.built.has(page.url) ||
+              attempted.has(page.url)
+            )
+              continue;
+            attempted.add(page.url);
+            await run.bodyPage(page.url, entry);
+          }
+          ctx.log.info('crawl.body_reserve', {
+            state,
+            reserveMs,
+            due: due.length,
+            attempted: attempted.size,
+          });
+        }
+        for (const body of scheduled) {
+          for (const page of body.pages) {
+            if (attempted.has(page.url) || refused.has(page.url)) continue;
+            const entry = run.bodyPages.get(page.url);
+            if (entry?.body !== body || listedUrls.has(page.url) || run.built.has(page.url)) {
+              continue;
+            }
+            if (overBudget()) {
+              run.counts.over_budget_bodies += 1;
+              break;
+            }
+            await run.bodyPage(page.url, entry);
+          }
         }
       }
       for (const row of [...run.rows.values()]) {
@@ -729,6 +872,7 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
 
       await writePageIndex(ctx.bucket, state, [...run.rows.values()]);
       await writeIncoming(ctx.bucket, state, ctx.runId, entries);
+      await saveFailures(ctx, state, failures, run.bodyPages.keys(), refused);
       const unitsFile = await opts.out.writeRows(S06_CRAWL_FILES.units, unitRows);
       return {
         files: [unitsFile],

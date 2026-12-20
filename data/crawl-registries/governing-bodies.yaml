@@ -6,4 +6,22 @@
 # it was found, the day it was read and the site's terms as read that day. No entry holds a
 # person's name, an email address, a phone number or a street address.
 # Validated by GoverningBodiesFileSchema (pipeline/crawl/registry-schema.ts).
-[]
+- state: MO
+  unit_key: census:117201
+  office_type_ids: [school-board]
+  name: Board of Education
+  site: https://www.concordia.k12.mo.us/
+  platform: other
+  pages:
+    - url: https://www.concordia.k12.mo.us/vnews/display.v/SEC/District%7CBoard%20of%20Education%3E%3EBoard%20Members
+      page_kind: roster
+      role: members
+    - url: https://www.concordia.k12.mo.us/vnews/display.v/SEC/District%7CBoard%20of%20Education%3E%3EBoard%20Agendas
+      page_kind: site
+      role: meetings
+  found_via: registry
+  read_on: '2026-12-17'
+  terms:
+    url: https://www.filamentservices.org/privacypolicy/
+    read_on: '2026-12-17'
+    decision: allow

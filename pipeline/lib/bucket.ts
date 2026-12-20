@@ -319,6 +319,7 @@ export const bucketKeys = Object.freeze({
   hosts: () => 'pipeline-state/hosts.json',
   fetchQueue: (h: string) => `pipeline-state/fetch-queue/${host(h)}.json`,
   pages: (st: string) => `pipeline-state/pages/${state(st)}.ndjson.gz`,
+  bodyFailures: (st: string) => `pipeline-state/body-failures/${state(st)}.json`,
   slugs: (kind: 'offices' | 'people') => `pipeline-state/slugs/${kind}.json.gz`,
   aiQueue: () => 'pipeline-state/ai/queue.ndjson.gz',
   fieldReportsProcessed: () => 'pipeline-state/field-reports/processed.json',
@@ -443,6 +444,14 @@ export const bucketKeys = Object.freeze({
   browserProbe: (d: string) => `pipeline-state/browser/probe/${date(d)}.json`,
   /** One run's provenance rows of rendered pages and downloads (PIPE-browser). */
   browserManifest: (run: string) => `pipeline-state/browser/manifests/${runId(run)}.ndjson.gz`,
+  /** Parallel collectors share a plan id. Each writes only its own zero-based shard. */
+  browserManifestParts: (run: string) => `pipeline-state/browser/manifests/${runId(run)}/`,
+  browserManifestPart: (run: string, shard: number) => {
+    if (!Number.isSafeInteger(shard) || shard < 0) {
+      throw new BucketKeyError('not a valid browser shard');
+    }
+    return `${bucketKeys.browserManifestParts(run)}${String(shard)}.ndjson.gz`;
+  },
   /** A collected copy for an authoring stage or a dataset reader; the stamp is `YYYYMMDDTHHMMSSZ`. */
   collected: (sourceId: string, stamp: string, extension: string) =>
     `collected/${slug(sourceId)}/${opsStamp(stamp)}.${ext(extension)}`,
@@ -454,6 +463,7 @@ export const bucketKeys = Object.freeze({
     `fixtures-capture/${runId(run)}/${sha(sha256)}.${ext(extension)}`,
   /** The Corpus Law calls of one month (D-1005). */
   corpusLawLedger: (m: string) => `pipeline-state/corpus-law/${month(m)}.json`,
+  corpusLawPause: (m: string) => `pipeline-state/corpus-law/paused/${month(m)}.json`,
   /** The coverage difference between two bundle versions. */
   coverageDiff: (before: string, after: string) =>
     `reports/coverage-diff/${check(before, VERSION, 'bundle version')}..${check(after, VERSION, 'bundle version')}.json`,

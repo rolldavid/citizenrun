@@ -452,6 +452,19 @@ function checkBody(
 export const GoverningBodyRowSchema = z.strictObject(governingBodyFields).superRefine(checkBody);
 export type GoverningBodyRow = z.infer<typeof GoverningBodyRowSchema>;
 
+// Older discoveries could include Municode meeting pages alongside the unit's own pages.
+// Validate the original shape (including duplicates and role checks) before dropping only
+// those links. A blocked site still fails. A unit with no pages left needs rediscovery.
+const StoredBodyPageSchema = GoverningBodyPageSchema.safeExtend({ url: RegistryUrlSchema });
+export const StoredGoverningBodySchema = GoverningBodyRowSchema.safeExtend({
+  pages: z.array(StoredBodyPageSchema).min(1).max(REGISTRY_PAGES_MAX),
+})
+  .transform((row) => {
+    const pages = row.pages.filter((page) => forbiddenPlatformOfUrl(page.url) !== 'municode');
+    return pages.length === 0 ? null : { ...row, pages };
+  })
+  .pipe(GoverningBodyRowSchema.nullable());
+
 /** One entry of `governing-bodies.yaml`: a verified body that adds to or corrects a discovered one. */
 export const GoverningBodyEntrySchema = z
   .strictObject({

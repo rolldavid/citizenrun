@@ -7,7 +7,8 @@ name: pipeline-records
 
 on:
   schedule:
-    - cron: '23 1-23/2 * * *' # every two hours: Congress the same day
+    - cron: '23 1 * * *' # first Congress run of the UTC day, including own words
+    - cron: '23 3-23/2 * * *' # remaining two-hour Congress slots
     - cron: '41 11 * * *' # daily, after the daily crawl: the states, then the local bodies
   workflow_dispatch:
     inputs:
@@ -29,12 +30,15 @@ concurrency:
 # promotion runs once production exists (D-561). Logs print counts only, and no artifact holds a
 # file from raw/, funding-private/ or notices-private/ (D-116). The Open States key reaches only
 # the step of the states matrix that reads the API, in a header (OI-openstates-key).
+# As for full bundles, records publishers read every jurisdiction and the previous bundle.
+# Allow 12 GiB of old space on the 16 GiB hosted runner, including manual bundle dispatches.
 jobs:
   congress:
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 1-23/2 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'congress')) }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 1 * * *' || github.event.schedule == '23 3-23/2 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'congress')) }}
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 60
+    # Leave room for own words after publication within the two-hour slot.
+    timeout-minutes: 115
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -42,6 +46,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -76,15 +81,9 @@ jobs:
       # Own words once a day, in the first run of the UTC day (D-945): the people due, a new holder
       # the day after the seat appears and each page every 30 days. A page that needs the browser
       # waits for the weekly run, which has one (D-1005); the next bundle carries the quotes.
-      - if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          hour=$((10#$(date -u +%H)))
-          if [ "$GITHUB_EVENT_NAME" = 'schedule' ] && [ "$hour" -ge 3 ]; then
-            echo "not the first run of the UTC day: no own words"
-            exit 0
-          fi
-          pnpm run pipeline own-words
+      # A delayed run can cross midnight. Select the scheduled slot, never the runner clock.
+      - if: ${{ !cancelled() && (github.event.schedule == '23 1 * * *' || github.event_name == 'workflow_dispatch') }}
+        run: pnpm run pipeline own-words
 
   states-plan:
     if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 11 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'states')) }}
@@ -101,13 +100,14 @@ jobs:
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       states: ${{ steps.plan.outputs.states }}
+      build: ${{ steps.plan.outputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # Standard output also carries the logger's lines; only the states= line reaches the output.
+      # Only fetch states on the source schedule. Rebuild late findings from storage.
       - id: plan
         shell: bash
-        run: pnpm -s run pipeline records-daily-plan | grep -E '^states=\[.*\]$' >> "$GITHUB_OUTPUT"
+        run: pnpm -s run pipeline records-daily-plan | grep -E '^(states|build)=\[.*\]$' >> "$GITHUB_OUTPUT"
 
   states:
     needs: states-plan
@@ -152,7 +152,7 @@ jobs:
   states-build:
     needs: [states-plan, states]
     # A failed matrix job must not skip this job: a state's build reads its last good outputs.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.states-plan.result == 'success' && needs.states-plan.outputs.states != '[]' && needs.states-plan.outputs.states != '' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.states-plan.result == 'success' && needs.states-plan.outputs.build != '[]' && needs.states-plan.outputs.build != '' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
@@ -163,6 +163,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -170,7 +171,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - env:
-          STATES: ${{ needs.states-plan.outputs.states }}
+          STATES: ${{ needs.states-plan.outputs.build }}
         run: |
           pattern='^[A-Z]{2}$'
           list="$(jq -r '.[]' <<< "$STATES")"
@@ -213,6 +214,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BUNDLE_SCHEMA_VERSION, IsoInstantSchema } from './common.ts';
+import { BUNDLE_SCHEMA_VERSION, IsoInstantSchema, StateCodeSchema } from './common.ts';
 
 const PublishedVersion = z.string().regex(/^\d{8}T\d{6}Z-(full|filings|geometry)$/); // never a sample- version (D-458)
 
@@ -63,3 +63,50 @@ export const AiSummariesTotalSchema = z.strictObject({
   updated_at: IsoInstantSchema,
 });
 export type AiSummariesTotal = z.infer<typeof AiSummariesTotalSchema>;
+
+/** Counts from one committed match pass. No source rows, identities or contact fields. */
+const MatchCount = z.int().nonnegative();
+// A pre-pass snapshot of still-open placement failures. Counts only, by state.
+export const FilingRecheckSchema = z
+  .array(
+    z
+      .strictObject({
+        state: StateCodeSchema,
+        checked: MatchCount,
+        offices: MatchCount,
+        contests: MatchCount,
+      })
+      .refine(
+        (row) => row.checked > 0 && row.checked >= row.offices && row.offices >= row.contests,
+      ),
+  )
+  .max(64)
+  .refine((rows) => new Set(rows.map((row) => row.state)).size === rows.length);
+export const FilingMatchReceiptSchema = z.strictObject({
+  version: z.string().regex(/^\d{8}T\d{6}Z-(full|filings)$/),
+  checked_at: IsoInstantSchema,
+  status: z.enum(['held', 'matched']),
+  outcome: z.strictObject({
+    known: MatchCount,
+    matched: MatchCount,
+    created: MatchCount,
+    queued: MatchCount,
+    gone: MatchCount,
+    results_closed: MatchCount,
+  }),
+  recheck: FilingRecheckSchema.optional(),
+  inventory: z.strictObject({
+    active: MatchCount,
+    pending: MatchCount,
+    no_jurisdiction: MatchCount,
+    no_office: MatchCount,
+    no_election: MatchCount,
+    ambiguous_office: MatchCount,
+    review: MatchCount,
+    unresolved_results: MatchCount,
+  }),
+});
+export type FilingMatchReceipt = z.infer<typeof FilingMatchReceiptSchema>;
+export function filingMatchReceiptKey(version: string): string {
+  return `reports/filing-matches/${FilingMatchReceiptSchema.shape.version.parse(version)}.json`;
+}

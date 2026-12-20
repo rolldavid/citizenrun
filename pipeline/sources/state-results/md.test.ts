@@ -23,7 +23,7 @@ import { dataDir } from '../../lib/paths.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
 import { fixtureFilingRow } from '../../testing/filings.ts';
 import { MD_RESULTS_RULES, mdResultDistrictText, resolveOffice } from './contest-maps/md.ts';
-import { contestRow } from './contest.ts';
+import { contestRow, resolveResultContest } from './contest.ts';
 import { decodeText } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource } from './types.ts';
@@ -508,6 +508,49 @@ const CASES: readonly { rule: string; texts: [string, string, string | null]; sl
 ];
 
 describe('the Maryland results contest map', () => {
+  it('keeps the published ballot outside the calendar window and refuses a different or ambiguous election', () => {
+    const tally: ContestTally = {
+      contestName: 'Governor / Lt. Governor',
+      jurisdictionText: null,
+      districtText: null,
+      partyText: null,
+      electionLabel: null,
+      magnitude: null,
+      candidates: [{ name: 'Example Candidate', partyText: null, votes: 5, writeIn: false }],
+      writeInTotal: 0,
+    };
+    const ctx = { ...mdContext(), elections: [] };
+    const inventory = { rules: [], units: [], offices: [] };
+    const officeSlug = 'md-governor-of-maryland';
+    expect(
+      resolveResultContest('MD', tally, '2022-11-08', MAP_URL, ctx, GENERAL, inventory),
+    ).toEqual({
+      officeSlug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    const primary = { ...tally, partyText: 'Democratic' };
+    const read = (context: ParseContext) =>
+      resolveResultContest('MD', primary, '2022-07-19', MAP_URL, context, MD_SOURCES[1], inventory);
+    expect(read(ctx)).toEqual({
+      officeSlug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+    const race = {
+      officeSlug,
+      kind: 'primary' as const,
+      party: 'democratic',
+      date: '2022-07-19',
+      key: 'first',
+    };
+    expect(read({ ...ctx, elections: [{ ...race, party: 'republican' }] })).toBeNull();
+    expect(read({ ...ctx, elections: [race, { ...race, key: 'second' }] })).toBeNull();
+    expect(read({ ...ctx, elections: [race] })?.electionKey).toBe('first');
+  });
+
   it('contest names map to offices', () => {
     const ctx = mdContext();
     expect(CASES.map((c) => c.rule)).toEqual(MD_RESULTS_RULES.map((rule) => rule.id));
