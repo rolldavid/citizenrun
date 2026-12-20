@@ -9,6 +9,7 @@ import type {
   BGeometry,
   BJurisdiction,
   BOffice,
+  BOfficePayYear,
   BOfficePower,
 } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
@@ -25,7 +26,7 @@ import { unitOffices } from './offices.ts';
 import type { FallbackPlan, OfficeContext } from './offices.ts';
 import { partyCommittees } from './party.ts';
 import type { PartyDraft, PrecinctInput } from './party.ts';
-import { PAY_COUNTS } from './pay.ts';
+import { PAY_COUNTS, officePayYearRows } from './pay.ts';
 import type { PayInputs } from './pay.ts';
 import type { BlockSumInput } from './population.ts';
 import { countyUnionDistricts, statewideOffices } from './statewide.ts';
@@ -111,6 +112,7 @@ export type ExpandCheck = {
 
 export type ExpandOutput = {
   readonly offices: readonly BOffice[];
+  readonly officePayYears: readonly BOfficePayYear[];
   readonly officePowers: readonly BOfficePower[];
   readonly elections: readonly BElection[];
   readonly jurisdictions: readonly BJurisdiction[];
@@ -184,6 +186,7 @@ function zeroCounts(): Record<string, number> {
 
 const NO_OUTPUT = {
   offices: [],
+  officePayYears: [],
   officePowers: [],
   elections: [],
   jurisdictions: [],
@@ -347,10 +350,12 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
   });
 
   const offices: BOffice[] = [];
+  const payYears: BOfficePayYear[] = [];
   const powers: BOfficePower[] = [];
   const conflicts: ConflictRow[] = [];
   for (const { draft, slug } of kept) {
     // The pay join named the office by its identity: its rows now take the slug.
+    if (draft.payYears?.length) payYears.push(...officePayYearRows(slug, draft.payYears));
     for (const row of draft.payConflicts ?? []) {
       conflicts.push({ ...row, row_key: slug });
     }
@@ -386,6 +391,7 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
 
   return {
     offices: bySourceKey(offices),
+    officePayYears: bySourceKey(payYears),
     officePowers: bySourceKey(powers),
     elections: bySourceKey([...elections]),
     jurisdictions: bySourceKey([...party.jurisdictions]),

@@ -31,6 +31,7 @@ import {
   geometry,
   jurisdiction,
   office,
+  payYear,
   officeRef,
   proof,
   track,
@@ -654,11 +655,13 @@ describe('applyPlausibility', () => {
     const key = `${SLUG}|2027-11-02|general|`;
     const rows = rowsWith({
       offices: [office(SLUG, { seats: 0 }), office('zz-kept')],
+      office_pay_years: [payYear(SLUG), payYear('zz-kept')],
       elections: [election(SLUG, '2027-11-02'), election('zz-kept', '2027-11-02')],
       filing_tracks: [track(key), track('zz-kept|2027-11-02|general|')],
     });
     const out = applyPlausibility(rows, new Map(), TODAY);
     expect(out.rows.offices.map((o) => o.source_key)).toEqual(['zz-kept']);
+    expect(out.rows.office_pay_years).toEqual([payYear('zz-kept')]);
     expect(out.rows.elections.map((e) => e.office_key)).toEqual(['zz-kept']);
     expect(out.rows.filing_tracks.map((t) => t.election_key)).toEqual([
       'zz-kept|2027-11-02|general|',

@@ -7,6 +7,7 @@ import {
   BElectionSchema,
   BGeometrySchema,
   BJurisdictionSchema,
+  BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BResultSchema,
@@ -178,7 +179,7 @@ beforeEach(async () => {
 });
 
 describe('stage 4', () => {
-  it('writes its eight files from the stage outputs in the bucket', async () => {
+  it('omits the history file when no pay register output exists', async () => {
     const { bucket } = await getTestBucket('data');
     await seed(bucket);
     expect(await expand.states(context(bucket))).toEqual(['ZZ']);
@@ -186,7 +187,11 @@ describe('stage 4', () => {
     expect(result.exitCode).toBe(0);
 
     const meta = await readStageMeta(bucket, 's04-expand', 'ZZ');
-    expect(meta?.files.map((f) => f.name).sort()).toEqual(Object.values(S04_FILES).sort());
+    expect(meta?.files.map((f) => f.name).sort()).toEqual(
+      Object.values(S04_FILES)
+        .filter((file) => file !== S04_FILES.officePayYears)
+        .sort(),
+    );
     expect(meta?.datasets).toEqual({ pl94171: { edition: '2020', ...DATASET_ENTRY } });
 
     const offices = await rows(bucket, S04_FILES.offices, BOfficeSchema);
@@ -379,14 +384,43 @@ describe('stage 4', () => {
       quote: 'Sheriff, 2025: $90,000 reported',
       checked_at: '2026-11-15T00:00:00.000Z',
     });
-    await runStage(writer('s03-pay', { register_pay: [register], statute_pay: [] }), ctx, ['ZZ'], {
-      dryRun: false,
-    });
+    const earlier = {
+      ...register,
+      year: 2024,
+      pay: { kind: 'salary', amount_cents: 700_000, period: 'month' },
+      source_url: 'https://example.test/zz/register/2024.csv',
+      quote: 'Sheriff, 2024: rate $7,000 per month',
+    };
+    await runStage(
+      writer('s03-pay', { register_pay: [register, earlier], statute_pay: [] }),
+      ctx,
+      ['ZZ'],
+      {
+        dryRun: false,
+      },
+    );
     expect((await runStage(expand, context(bucket), ['ZZ'], { dryRun: false })).exitCode).toBe(0);
 
     const sheriff = (await rows(bucket, S04_FILES.offices, BOfficeSchema)).find(
       (office) => office.slug === 'zz-fixture-county-sheriff',
     );
+    expect(await rows(bucket, S04_FILES.officePayYears, BOfficePayYearSchema)).toEqual([
+      {
+        source_key: 'zz-fixture-county-sheriff|2024|month',
+        office_key: sheriff?.slug,
+        year: 2024,
+        period: 'month',
+        amount_cents: 700_000,
+        basis: 'register',
+        source_url: earlier.source_url,
+        quote: earlier.quote,
+        checked_at: earlier.checked_at,
+      },
+      expect.objectContaining({
+        source_key: 'zz-fixture-county-sheriff|2025|year',
+        amount_cents: 9_000_000,
+      }),
+    ]);
     // The register (a dataset, rank 7) keeps its value at Medium; the template's is the conflict.
     expect(sheriff?.pay_amount_cents).toBe(9_000_000);
     expect(sheriff?.field_meta['pay_amount_cents']?.confidence).toBe('medium');
@@ -564,6 +598,13 @@ describe('stage 4', () => {
     const mayor = (await rows(bucket, S04_FILES.offices, BOfficeSchema)).find(
       (office) => office.slug === 'zz-fixture-city-mayor',
     );
+    expect(await rows(bucket, S04_FILES.officePayYears, BOfficePayYearSchema)).toEqual([
+      expect.objectContaining({
+        source_key: 'zz-fixture-city-mayor|2025|year',
+        office_key: mayor?.slug,
+        amount_cents: 1_200_000,
+      }),
+    ]);
     expect([mayor?.pay_kind, mayor?.pay_amount_cents, mayor?.pay_annual_cents]).toEqual([
       'salary',
       1_200_000,

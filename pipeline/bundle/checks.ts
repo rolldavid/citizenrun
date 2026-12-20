@@ -184,6 +184,8 @@ export function integrityCheck(
     need('offices.jurisdiction_key', row.jurisdiction_key, jurisdictions, row.source_key);
     need('offices.district_key', row.district_key, districts, row.source_key);
   }
+  for (const row of rows.office_pay_years)
+    need('office_pay_years.office_key', row.office_key, offices, row.source_key);
   for (const row of rows.office_powers)
     need('office_powers.office_key', row.office_key, offices, row.source_key);
   for (const row of rows.elections)
@@ -224,7 +226,7 @@ export function integrityCheck(
   }
   for (const row of rows.district_registrations ?? [])
     need('district_registrations.district_key', row.district_key, districts, row.source_key);
-  for (const file of [...FULL_FILES, 'district_registrations'] as const) {
+  for (const file of [...FULL_FILES, 'district_registrations', 'office_pay_years'] as const) {
     const seen = new Set<string>();
     for (const row of rows[file] ?? []) {
       if (seen.has(row.source_key)) failures.add(`duplicate.${file}`, row.source_key);

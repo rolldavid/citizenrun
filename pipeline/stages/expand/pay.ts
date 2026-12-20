@@ -96,7 +96,7 @@ export async function readPayInputs(
   state: string,
   statuteFile: (state: string) => Promise<StatutePayFile | null> = (code) =>
     loadStatutePayFile(code),
-): Promise<PayInputs> {
+): Promise<PayInputs & { readonly registerPresent: boolean }> {
   const [register, statute, file] = await Promise.all([
     loadStageRows(ctx, 's03-pay', state, PAY_FILES.register, PayRegisterRowSchema),
     loadStageRows(ctx, 's03-pay', state, PAY_FILES.statute, StatutePayRowSchema),
@@ -109,7 +109,7 @@ export async function readPayInputs(
     statuteRows: current.rows.length,
     unmarkedParts: current.unmarkedParts,
   });
-  return { register: register ?? [], statute: current.rows };
+  return { register: register ?? [], registerPresent: register !== null, statute: current.rows };
 }
 
 /** What the join reads of an office. `source_key` is the key its conflict rows name. */

@@ -9,6 +9,7 @@ import type { BoundarySource, SourceEntry } from '../lib/data-files.ts';
 import { dataDir } from '../lib/paths.ts';
 import { TIMEZONE_DATASET } from '../lib/timezones.ts';
 import { parseYamlWith } from '../lib/yaml.ts';
+import { FL_EDR_DATASET, flEdrUrl } from '../sources/pay/fl-edr.ts';
 import type { AssembledRows } from './assemble.ts';
 
 export type SourcesFile = readonly SourceEntry[];
@@ -104,6 +105,7 @@ export function usedHosts(
   ] as const) {
     for (const row of rows[table]) metas(row.field_meta);
   }
+  for (const year of rows.office_pay_years) add(year.source_url);
   for (const power of rows.office_powers) add(power.source_url);
   for (const track of rows.filing_tracks) add(track.source_url);
   for (const office of rows.offices) {
@@ -123,13 +125,24 @@ export function usedHosts(
 }
 
 /**
- * The datasets of data/sources.yaml the bundle's rows rely on through a register under `data/`
- * rather than a download of the run, so no stage records them in the manifest's `datasets`: the
- * time-zone register's when a jurisdiction carries a zone (PIPE-timezones).
+ * Credit the register datasets used by the published rows even when the run did not
+ * download them. Match exact source pages, including prior Florida fiscal editions.
  */
-export function usedRegisterDatasets(rows: AssembledRows): ReadonlySet<string> {
+export function usedRegisterDatasets(
+  rows: AssembledRows,
+  sources: SourcesFile = [],
+): ReadonlySet<string> {
   const ids = new Set<string>();
   if (rows.jurisdictions.some((row) => row.timezone !== null)) ids.add(TIMEZONE_DATASET);
+  const pages = new Set<string>();
+  for (const year of rows.office_pay_years) {
+    if (year.basis !== 'register') continue;
+    pages.add(year.source_url);
+    if (year.source_url === flEdrUrl(year.year)) ids.add(FL_EDR_DATASET);
+  }
+  for (const source of sources) {
+    if (source.kind === 'dataset' && usable(source) && pages.has(source.url)) ids.add(source.id);
+  }
   return ids;
 }
 

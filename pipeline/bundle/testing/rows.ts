@@ -6,6 +6,7 @@ import type {
   BGeometry,
   BJurisdiction,
   BOffice,
+  BOfficePayYear,
   BOfficePower,
   BOfficeholder,
   BPerson,
@@ -120,6 +121,20 @@ export function office(slug: string, extra: Partial<BOffice> = {}): BOffice {
     contact_url: null,
     field_meta: {},
     ...extra,
+  };
+}
+
+export function payYear(slug: string): BOfficePayYear {
+  return {
+    source_key: `${slug}|2024|month`,
+    office_key: slug,
+    year: 2024,
+    period: 'month',
+    amount_cents: 60_000,
+    basis: 'register',
+    source_url: 'https://pay.example.test/zz/history',
+    quote: 'Fixture pay 2024: $600 per month',
+    checked_at: FIXTURE_CHECKED,
   };
 }
 

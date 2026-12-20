@@ -13,7 +13,7 @@ import {
   BOfficeSchema,
   BResultSchema,
 } from '@citizenrun/shared';
-import type { BDistrict, BGeometry, BOffice } from '@citizenrun/shared';
+import type { BDistrict, BGeometry, BOffice, BOfficePayYear } from '@citizenrun/shared';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
@@ -55,7 +55,7 @@ import type { ExpandCheck, ExpandOutput } from './expand/expand-state.ts';
 import { EligibilityTooLongError } from './expand/eligibility.ts';
 import { inventoryOffices } from './expand/inventory-offices.ts';
 import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
-import { PAY_COUNTS, officePay, readPayInputs } from './expand/pay.ts';
+import { PAY_COUNTS, officePay, officePayYearRows, readPayInputs } from './expand/pay.ts';
 import type { PayInputs } from './expand/pay.ts';
 import { countyBlockSums } from './expand/population.ts';
 import type { BlockSumInput } from './expand/population.ts';
@@ -77,6 +77,7 @@ import { S07_RESULTS_FILES } from './s07-results.ts';
 /** The names given to `writeRows` for each of stage 4's files. */
 export const S04_FILES = {
   offices: 'offices',
+  officePayYears: 'office_pay_years',
   officePowers: 'office_powers',
   elections: 'elections',
   jurisdictions: 'jurisdictions',
@@ -232,12 +233,14 @@ function joinInventoryPay(
 ): {
   readonly offices: readonly BOffice[];
   readonly refs: readonly OfficeRefRow[];
+  readonly payYears: readonly BOfficePayYear[];
   readonly conflicts: readonly ConflictRow[];
   readonly counts: Readonly<Record<string, number>>;
 } {
   const counts: Record<string, number> = Object.fromEntries(PAY_COUNTS.map((name) => [name, 0]));
   const conflicts: ConflictRow[] = [];
   const annual = new Map<string, number | null>();
+  const payYears: BOfficePayYear[] = [];
   const joined = offices.map((office) => {
     const unit = units.get(office.jurisdiction_key);
     if (unit === undefined) {
@@ -265,6 +268,7 @@ function joinInventoryPay(
       counts[name] = (counts[name] ?? 0) + value;
     }
     annual.set(office.slug, result.columns.pay_annual_cents);
+    payYears.push(...officePayYearRows(office.slug, result.years));
     const fieldMeta = { ...office.field_meta, ...result.meta };
     if (result.columns.benefits === null) {
       delete fieldMeta['benefits'];
@@ -273,6 +277,7 @@ function joinInventoryPay(
   });
   return {
     offices: joined,
+    payYears,
     refs: refs.map((ref) => {
       const cents = annual.get(ref.slug);
       return cents === undefined ? ref : { ...ref, pay_annual_cents: cents };
@@ -399,6 +404,10 @@ async function applyInventory(
     output: {
       ...output,
       offices,
+      officePayYears: bySourceKey([
+        ...output.officePayYears.filter((row) => !replaced.has(row.office_key)),
+        ...paid.payYears,
+      ]),
       officePowers: output.officePowers.filter((power) => !replaced.has(power.office_key)),
       elections: output.elections.filter((election) => !replaced.has(election.office_key)),
       conflicts: [
@@ -568,10 +577,15 @@ async function required<T>(state: string, input: string, rows: Promise<T | null>
 async function writeOutput(
   opts: Parameters<StageModule['run']>[2],
   output: ExpandOutput,
+  registerPresent: boolean,
 ): Promise<StageResult['files']> {
   return [
     await opts.out.writeRows(S04_FILES.offices, output.offices),
     await opts.out.writeRows(S04_FILES.officePowers, output.officePowers),
+    // A missing register cannot authorize a deletion of previously published history.
+    ...(registerPresent
+      ? [await opts.out.writeRows(S04_FILES.officePayYears, output.officePayYears)]
+      : []),
     await opts.out.writeRows(S04_FILES.elections, output.elections),
     await opts.out.writeRows(S04_FILES.jurisdictions, output.jurisdictions),
     await opts.out.writeRows(S04_FILES.districts, output.districts),
@@ -733,7 +747,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         election_years_unknown: counts['election_years_unknown'] ?? 0,
       };
       ctx.log.info('expand.cycle_sources', { state, ...sourceCounts });
-      const files = await writeOutput(opts, final);
+      const files = await writeOutput(opts, final, pay.registerPresent);
       const blocked = [...output.checks, ...inventory.checks].some(
         (check) =>
           !check.passed &&

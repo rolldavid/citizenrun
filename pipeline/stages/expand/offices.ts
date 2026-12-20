@@ -22,7 +22,7 @@ import { entryEligibility } from './eligibility.ts';
 import { matchUnit, patternMatches } from './match.ts';
 import { ohioCouncilChoices, ohioCouncilIdentityKey } from './ohio-councils.ts';
 import { NO_PAY_INPUTS, officePay } from './pay.ts';
-import type { PayInputs, StatedPay } from './pay.ts';
+import type { OfficePayYear, PayInputs, StatedPay } from './pay.ts';
 import type { ExpandUnit, ExpandUnitKind } from './units.ts';
 
 /** An office row before its slug is assigned. */
@@ -43,6 +43,7 @@ export type DraftOffice = {
   readonly statewide: boolean;
   /** The pay join's disagreements, keyed by the office's identity until its slug is known. */
   readonly payConflicts?: readonly ConflictRow[];
+  readonly payYears?: readonly OfficePayYear[];
   /** The pay join's counters of this office (PAY_COUNTS). */
   readonly payCounts?: Readonly<Record<string, number>>;
 };
@@ -394,6 +395,7 @@ export function entryOffices(
       seatsUpNext: variant.seatsUpNext,
       statewide: target.statewide,
       payConflicts: joined.conflicts,
+      payYears: joined.years,
       payCounts: joined.counts,
     });
   };

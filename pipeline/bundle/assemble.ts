@@ -18,6 +18,7 @@ import type {
   BJurisdiction,
   BLegislativeCommittee,
   BOffice,
+  BOfficePayYear,
   BOfficePower,
   BOfficeholder,
   BParty,
@@ -48,6 +49,7 @@ export type AssembledRows = {
   district_fallbacks: BDistrictFallback[];
   offices: BOffice[];
   office_powers: BOfficePower[];
+  office_pay_years: BOfficePayYear[];
   elections: BElection[];
   filing_tracks: BFilingTrack[];
   results: BResult[];
@@ -179,6 +181,7 @@ export function emptyRows(): AssembledRows {
     district_fallbacks: [],
     offices: [],
     office_powers: [],
+    office_pay_years: [],
     elections: [],
     filing_tracks: [],
     results: [],
@@ -212,6 +215,9 @@ export function combineRows(
       appendAll(out[file] as unknown[], rows[file]);
     }
   }
+  out.office_pay_years = states
+    .flatMap(({ rows }) => rows.office_pay_years)
+    .sort((a, b) => byteOrder(a.source_key, b.source_key));
   const registrations = states.flatMap(({ rows }) => rows.district_registrations ?? []);
   out.district_registrations = registrations.sort((a, b) => byteOrder(a.source_key, b.source_key));
   out.finance_report_deadlines = uniqueByKey(
@@ -306,6 +312,7 @@ function assembleState(
     ...record(origins, 'offices', coops.offices, 's02-coops', coops.meta),
     ...record(origins, 'offices', expand.offices, 's04-expand', expand.meta),
   ];
+  rows.office_pay_years = [...(expand.office_pay_years ?? [])];
   rows.office_powers = [...known.office_powers, ...coops.office_powers, ...expand.office_powers];
   // The body-level record count of each office whose body has records (D-948); never a member's vote.
   if (activity !== null) {

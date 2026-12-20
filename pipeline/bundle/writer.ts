@@ -17,6 +17,7 @@ import {
   BGivenNameAliasSchema,
   BJurisdictionSchema,
   BLegislativeCommitteeSchema,
+  BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -620,6 +621,19 @@ export async function runBundle(
   // From revision 11 a full bundle carries the registered voters; below it they are left out.
   const withRegistrations =
     opts.kind === 'full' && FILE_FIRST_REVISION.district_registrations <= deps.writerRevision;
+  // A present file replaces each included office's entire history. Withhold the file
+  // during a mixed rollout or when a state expanded without its register input.
+  const missingHistory = inputs.states.filter(
+    (input) => input.expand.office_pay_years === undefined,
+  );
+  const wantsHistory =
+    opts.kind === 'full' && FILE_FIRST_REVISION.office_pay_years <= deps.writerRevision;
+  const withHistory = wantsHistory && missingHistory.length === 0;
+  if (wantsHistory && !withHistory) {
+    ctx.log.warn('bundle.pay_history_incomplete', {
+      states: missingHistory.map((input) => input.state),
+    });
+  }
   const stateInputs = new Map(inputs.states.map((input) => [input.state, input]));
   const withoutOffice = new Map<string, number>();
   const states = assembled.states.map((state) => {
@@ -653,6 +667,7 @@ export async function runBundle(
     const rows = {
       ...plausible.rows,
       results: kept.results,
+      ...(withHistory ? {} : { office_pay_years: [] }),
       ...(withRegistrations ? {} : { district_registrations: [] }),
     };
     return { state: state.state, rows, counts };
@@ -972,6 +987,21 @@ export async function runBundle(
         fileRows[name] = encoded.rows;
       }
     }
+    if (withHistory) {
+      const name = 'office_pay_years';
+      const encoded = await encodeFileAsync(rows.office_pay_years, BOfficePayYearSchema, name);
+      const path = 'office_pay_years.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      files.push({
+        name,
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows[name] = encoded.rows;
+    }
     const rules = new Map<
       string,
       { fixtures: number; passing: boolean; newest_source: string | null } | null
@@ -1094,7 +1124,7 @@ export async function runBundle(
     });
     await write(
       bucketKeys.bundleFile(fullVersion, ATTRIBUTION_FILE),
-      text(renderBundleAttribution(manifest, sources, hosts, usedRegisterDatasets(rows))),
+      text(renderBundleAttribution(manifest, sources, hosts, usedRegisterDatasets(rows, sources))),
       MARKDOWN_TYPE,
     );
     if (!opts.dryRun) {
