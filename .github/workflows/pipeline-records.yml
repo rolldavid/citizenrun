@@ -227,7 +227,7 @@ jobs:
         run: |
           pattern='^[A-Z]{2}$'
           if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
-          if [[ "$SCOPE" == "$STATE" && "$STATE" =~ ^(CA|IA|MD|OK)$ ]]; then
+          if [[ "$SCOPE" == "$STATE" && "$STATE" =~ ^(CA|IA|MD|OK|VT)$ ]]; then
             pnpm run pipeline records-openstates --scope "$STATE"
           else
             pnpm run pipeline records-openstates --state "$STATE"
