@@ -25,6 +25,8 @@ import {
 import type { SocrataPayrollFile, StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
 import { ARIZONA_COLUMNS, ARIZONA_PAY } from '../pay/arizona-salary.ts';
 import { MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropriations.ts';
+import { IA_ISAC_REGISTER, IA_ISAC_FY27, IA_ISAC_URL } from '../pay/county-period.ts';
+import { iowaProof } from '../sources/pay/ia-isac.ts';
 import { savedSalaryText } from '../pay/saved-salary.ts';
 import { groupRegister, payGroupKey } from '../pay/group.ts';
 import type { MatchedRecord, TitleMapRow } from '../pay/group.ts';
@@ -209,6 +211,14 @@ async function registerRows(
     register: id,
     checkedAt: ctx.now.toISOString(),
   });
+  if (id === IA_ISAC_REGISTER) {
+    if (grouped.rows.length !== matched.length || matched.length === 0)
+      throw new Error('Incomplete Iowa salary join');
+    return {
+      rows: grouped.rows.map((row) => iowaProof(row, units)),
+      counts: { ...counts, ...grouped.counts },
+    };
+  }
   const rows = !schoolIds.size
     ? grouped.rows
     : grouped.rows.map((row) => {
@@ -517,6 +527,7 @@ export function defaultS03PayDeps(): S03PayDeps {
 
 /** Stage 3b over `deps`: every state, a state with no register row and no statute file writes empty files. */
 export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule {
+  const fetchRequested = new WeakSet<RunContext>();
   const editions = new Map<string, RegisterEdition>();
   const lastCounts = new Map<string, Record<string, number>>();
   let statuteFiles: Promise<Map<string, StatutePayFile>> | null = null;
@@ -560,8 +571,39 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
         continue;
       }
       const previous = previousRegister.filter((row) => row.register === id);
+      let survey: RegisterEdition | null = null;
       try {
+        // One monthly form export, only on an Iowa run with --fetch. The last
+        // successful stage is the cache. Never refresh its original timestamps.
+        if (id === IA_ISAC_REGISTER) {
+          const checked = previous[0]?.checked_at;
+          const current =
+            checked !== undefined &&
+            checked <= ctx.now.toISOString() &&
+            previous.every(
+              (r) => r.year === 2026 && r.source_url === IA_ISAC_URL && r.checked_at === checked,
+            );
+          if (current)
+            datasets[id] = {
+              edition: 'FY2027',
+              downloaded_on: checked.slice(0, 10),
+              source_url: IA_ISAC_URL,
+            };
+          if (
+            !fetchRequested.has(ctx) ||
+            ctx.today < IA_ISAC_FY27.from ||
+            ctx.today > IA_ISAC_FY27.through ||
+            (current && ctx.now.getTime() - Date.parse(checked) < 30 * 86_400_000)
+          ) {
+            appendAll(registerOut, previous);
+            counts[`register_rows:${id}`] = previous.length;
+            continue;
+          }
+          survey = await entry.register.fetch(ctx);
+          if (!survey) throw new Error('Missing Iowa salary survey');
+        }
         const result = await registerRows(ctx, state, entry, units, previous, deps, socrata);
+        if (survey) datasets[id] = survey;
         appendAll(registerOut, result.rows);
         Object.assign(counts, result.counts);
         counts[`register_failed:${id}`] = 0;
@@ -634,8 +676,10 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
     run,
     async fetchRegisters(ctx) {
       const out: Record<string, RegisterEdition | null> = {};
+      fetchRequested.add(ctx);
       for (const entry of await readableRegisters()) {
         const id = entry.register.id;
+        if (id === IA_ISAC_REGISTER) continue;
         try {
           const edition = await entry.register.fetch(ctx);
           out[id] = edition;
