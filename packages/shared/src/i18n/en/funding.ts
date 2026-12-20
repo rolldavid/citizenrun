@@ -162,6 +162,8 @@ export const funding = {
     link_state_report: 'The report as filed with {{agency}}.',
     platform_total:
       "Donors' contributions passed on through {{platform}}, a payment platform, as the campaign reported them: {{amountCents, money}} in {{cycle, cycle}}.",
+    totals_conflict:
+      "{{name}}'s campaign reports to {{agency}} list {{rowsCents, money}} in itemized contributions from {{from, date}} to {{to, date}}, while the same reports' summary pages state {{secondSourceCents, money}}. Both figures are shown as filed.",
   },
   fecKind: {
     O: 'a super PAC',
