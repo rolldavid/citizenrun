@@ -1594,9 +1594,22 @@ export function createRecordsOpenstatesStage(
         last_modified: commit.cursor.lastModified,
         finished_at: ctx.now.toISOString(),
       };
-      const next: DumpCursor = { states: { ...cursor.states, [state]: entry } };
-      await writeRecordsState(ctx, recordsStateKey('dump-cursor.json'), [next], DumpCursorSchema);
-      if (isReaderScope(state) && !options.restore) await recordReaderRevision(ctx, state, entry);
+      const published = cursor.states[state];
+      if (
+        state === options.repairScope &&
+        !options.restore &&
+        published &&
+        published.dump_month === entry.dump_month &&
+        published.last_modified === entry.last_modified
+      ) {
+        // Reader-only changes have their own per-state completion receipt.
+        // Concurrent shards must not rewrite the shared publisher cursor.
+        await recordReaderRevision(ctx, options.repairScope, published);
+      } else {
+        const next: DumpCursor = { states: { ...cursor.states, [state]: entry } };
+        await writeRecordsState(ctx, recordsStateKey('dump-cursor.json'), [next], DumpCursorSchema);
+        if (isReaderScope(state) && !options.restore) await recordReaderRevision(ctx, state, entry);
+      }
       commits.delete(state);
     },
   };

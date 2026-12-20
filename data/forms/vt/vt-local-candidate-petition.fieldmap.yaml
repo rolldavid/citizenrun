@@ -1,0 +1,22 @@
+form_id: vt-local-candidate-petition
+sha256: a2d83938377a62295d62814d8ccfbc3499adcf82e4cb139b1f5a463a5f2c8480
+flatten: true
+rows_per_sheet: null
+never_fill: []
+fields:
+  - {
+      pdf_name: 'candidate',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'Office',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Town, county, term and the election day, month and year are left for the candidate.',
+    }

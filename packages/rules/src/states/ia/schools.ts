@@ -4,6 +4,7 @@
 // the 71st to the 47th day before it (277.4(1), 260C.15(3)). Nomination is by petition only: no
 // party primary, no filing fee and no write-in filing. The withdrawal rule is given only for the
 // text in force from 1 July 2024 (2024 Acts ch 1146, s 15; 3.7(1)).
+import { localNominationFee } from './local-fee.ts';
 import {
   SUNDAY,
   addDays,
@@ -158,18 +159,18 @@ function lastDay(d: IsoDate): IsoDate {
 }
 
 function filingTrack(filing: Filing, election: IsoDate): TrackOut {
+  const opens = daysBefore(election, FIRST_DAY);
   const unrolled = daysBefore(election, LAST_DAY);
   const closes = lastDay(unrolled);
   const withdrawal = selectVersion(filing.withdrawal, election);
   return {
     track: 'nonpartisan',
-    opensOn: computed(daysBefore(election, FIRST_DAY), filing.window),
+    opensOn: computed(opens, filing.window),
     closesOn: computed(closes, closes === unrolled ? filing.window : COMPUTATION),
     closesTime: computed('17:00', filing.hour),
     petitionOpens: null,
     petitionDue: null,
-    // Neither 277.4 nor 260C.15 sets a filing fee; nomination is by petition only.
-    fee: null,
+    fee: localNominationFee(opens),
     signatures: filing.signatures,
     alternatives: [],
     whereToFile: filing.whereToFile,

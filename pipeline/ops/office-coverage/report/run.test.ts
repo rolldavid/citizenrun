@@ -1,5 +1,5 @@
 import { BundlePointerSchema } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fixtureStats } from '../../../bundle/__fixtures__/coverage-report/zz-stats.fixtures.ts';
 import { CoverageStatsSchema } from '../../../bundle/coverage.ts';
 import { bucketKeys } from '../../../lib/bucket.ts';
@@ -23,6 +23,7 @@ import {
   writeRecords,
 } from './__fixtures__/zz-editions.fixtures.ts';
 import { reportKeys } from './keys.ts';
+import { StateIndex, StateRows } from './partition.ts';
 import { EditionIncompatible, officeCoverageLines, runOfficeCoverageReport } from './run.ts';
 import type { KindRequest, OfficeCoverageOptions } from './run.ts';
 import { ComparisonSchema, StateReportSchema, SummarySchema } from './schema.ts';
@@ -80,6 +81,87 @@ async function bytesOf(bucket: MemoryBucket): Promise<Map<string, string>> {
 }
 
 describe('runOfficeCoverageReport on KY and WA', () => {
+  it('streams each file once and produces the same measures as separate state reads', async () => {
+    const bucket = createMemoryBucket();
+    await writeBothEditions(bucket);
+    const getStream = vi.spyOn(bucket, 'getStream');
+    const both = await runOfficeCoverageReport(context(bucket), options());
+    const keys = getStream.mock.calls.map(([key]) => key);
+    expect(keys).toContain(bucketKeys.bundleFile(BEFORE_VERSION, 'offices.ndjson.gz'));
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const report of both.states) {
+      const single = await runOfficeCoverageReport(
+        context(bucket),
+        options({ scope: { states: [report.state], jurisdictions: null } }),
+      );
+      expect(single.states[0]).toEqual({ ...report, report_id: single.summary.report_id });
+    }
+  });
+
+  it('isolates malformed in-scope content, retaining earlier state failures and unrelated states', async () => {
+    const bucket = createMemoryBucket();
+    await writeBothEditions(bucket);
+    const rows = editionRows('before');
+    await writeBundle(bucket, {
+      version: BEFORE_VERSION,
+      createdAt: BEFORE_AS_OF,
+      rows: {
+        ...rows,
+        forms: [...(rows.forms ?? []), { state: 'KY' }, { state: 'CA' }],
+        campaign_links: [...(rows.campaign_links ?? []), { subject_key: 'unrelated' }],
+      },
+    });
+    const result = await runOfficeCoverageReport(
+      context(bucket),
+      options({ scope: { states: ['KY', 'WA', 'VT'], jurisdictions: null } }),
+    );
+    expect(result.states.map((s) => [s.state, s.incomplete])).toEqual([
+      ['KY', [{ input: 'full:forms', code: 'file_invalid' }]],
+      ['VT', [{ input: 'full:state:VT', code: 'file_unlisted' }]],
+      ['WA', []],
+    ]);
+    expect(result.states[2]?.ledger).not.toBeNull();
+  });
+
+  it('treats an unreadable routing key as a shared file failure', async () => {
+    const bucket = createMemoryBucket();
+    await writeBothEditions(bucket);
+    const rows = editionRows('before');
+    await writeBundle(bucket, {
+      version: BEFORE_VERSION,
+      createdAt: BEFORE_AS_OF,
+      rows: { ...rows, offices: [...(rows.offices ?? []), { jurisdiction_key: null }] },
+    });
+    const result = await runOfficeCoverageReport(context(bucket), options());
+    expect(result.states.map((s) => s.incomplete)).toEqual([
+      [{ input: 'full:offices', code: 'file_invalid' }],
+      [{ input: 'full:offices', code: 'file_invalid' }],
+    ]);
+  });
+
+  it('indexes multiple places per key without duplicating a state and preserves order across blocks', () => {
+    const owners = new StateIndex();
+    owners.add('person', ['KY']);
+    owners.add('person', ['WA', 'KY']);
+    expect(owners.lookup('person')).toEqual(['KY', 'WA']);
+    expect(owners.lookup(null)).toEqual([]);
+    const rows = new StateRows<{ id: number; note: string }>('test');
+    const inputs: Record<string, number> = {};
+    const note = 'Łódź, 東京都 – ❄\n'.repeat(2500);
+    for (let id = 0; id < 25; id++) rows.add({ id, note }, owners.lookup('person'));
+    rows.seal();
+    owners.clear();
+    expect(owners.lookup('person')).toEqual([]);
+    for (const state of ['WA', 'KY']) {
+      const decoded = rows.take(state, inputs);
+      expect(decoded.map((r) => r.id)).toEqual(Array.from({ length: 25 }, (_, id) => id));
+      expect(decoded[8]?.note).toBe(note);
+      expect(inputs.test).toBe(25);
+    }
+    expect(rows.take('NY', inputs)).toEqual([]);
+    expect(inputs.test).toBe(0);
+  });
+
   it('counts each compatible route once, per seat and requirement, with the edition it read', async () => {
     const bucket = createMemoryBucket();
     await writeBothEditions(bucket);

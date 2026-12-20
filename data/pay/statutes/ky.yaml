@@ -1,0 +1,89 @@
+# The table lists FY2026 before FY2027. Use the second salary column.
+# Chief and regional chief rates are separate from the base office rates.
+schema_version: 1
+state: KY
+entries:
+  - key: supreme-court
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-justice-district-[1-7]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17865400
+      period: year
+      source_url: https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx
+      quote: 'Fiscal Year 2026 | Fiscal Year 2027 Justice | $175,151 | $178,654'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Justice'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: court-of-appeals
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-judge-district-[1-7]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17155400
+      period: year
+      source_url: https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx
+      quote: 'Appellate Judge | $168,191 | $171,554'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Appellate Judge'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-court
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^circuit-judge-circuit-(?:[1-9]|[1-4][0-9]|5[0-7])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16448700
+      period: year
+      source_url: https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-court
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-judge-district-(?:[1-9]|[1-5][0-9])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14893500
+      period: year
+      source_url: https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

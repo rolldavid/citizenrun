@@ -1,0 +1,49 @@
+form_id: wy-precinct
+sha256: 25b1b960c3ffccfc4fd2717b258b8679946a054d4d2773806b56bc89cc32bec8
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'day 2'
+  - 'month 2'
+  - 'year 2'
+fields:
+  - {
+      pdf_name: 'name',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name in the sworn statement. Birth date, residence dates, county, gender, election district and precinct are left for the candidate.',
+    }
+  - {
+      pdf_name: 'address',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'The residence address; the city or town and county have their own blanks, left for the candidate.',
+    }
+  - {
+      pdf_name: 'party name',
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The party the candidate is registered with.',
+    }
+  - {
+      pdf_name: 'office sought',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office sought.',
+    }
+  - {
+      pdf_name: 'Print or type your name exactly as you wish it to appear',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The ballot name: professional titles and degrees may not appear (W.S. 22-6-111).',
+    }

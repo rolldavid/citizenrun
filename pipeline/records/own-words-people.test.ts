@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BundleManifestSchema } from '@citizenrun/shared';
 import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
@@ -143,6 +144,25 @@ describe('the people facts', () => {
   it('no full pointer throws FullBundleMissingError', async () => {
     const { ctx } = context();
     await expect(readPeopleFacts(ctx)).rejects.toBeInstanceOf(FullBundleMissingError);
+  });
+
+  it('refuses an edition mix or a wrong row count even when file hashes are valid', async () => {
+    const { bucket, ctx } = context();
+    await publishFixtureFullBundle(bucket);
+    const key = 'bundles/' + FULL_VERSION + '/manifest.json';
+    const manifest = await bucket.getJson(key, BundleManifestSchema);
+    if (!manifest) throw new Error('missing fixture manifest');
+    await bucket.putJson(
+      key,
+      { ...manifest, version: '20261203T024500Z-full' },
+      BundleManifestSchema,
+    );
+    await expect(readPeopleFacts(ctx)).rejects.toThrow(/differs from the full pointer/);
+    const files = manifest.files.map((file) =>
+      file.name === 'offices' ? { ...file, rows: file.rows + 1 } : file,
+    );
+    await bucket.putJson(key, { ...manifest, files }, BundleManifestSchema);
+    await expect(readPeopleFacts(ctx)).rejects.toThrow(/count differs/);
   });
 
   it('a people file that differs from its manifest entry is refused', async () => {

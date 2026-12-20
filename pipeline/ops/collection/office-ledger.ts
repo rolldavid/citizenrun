@@ -10,6 +10,8 @@ import { outcomes } from './feedback.ts';
 import type { Observation } from './feedback.ts';
 import { learner } from './learning.ts';
 import { playbook, strategyFields } from './playbook.ts';
+import { capacityRoute } from './roster-capacity.ts';
+import type { CapacityCheck } from './roster-capacity.ts';
 import { rotateMethods, routeFor } from './schedule.ts';
 import {
   channelsForSource,
@@ -143,6 +145,7 @@ export function buildLedger(
   plan: Plan,
   inventory: ReadonlyMap<string, Observation>,
   previous: Ledger | null,
+  capacity?: ReadonlyMap<string, CapacityCheck>,
 ) {
   const { state, version, day } = plan;
   const base = stateMemory(previous, plan);
@@ -201,7 +204,8 @@ export function buildLedger(
     const program: number[] = [];
     for (const field of book.fields) {
       const query = { ...scope, field };
-      const spec = playbook(query);
+      const priority = capacityRoute(query, capacity?.get(office));
+      const spec = priority ?? playbook(query);
       if (spec.rule === 'unknown-field') throw Error('No office strategy');
       const i = signals.get(field);
       const missing = i !== undefined && tracked(row, field) && !(hits & (1 << i));
@@ -210,11 +214,13 @@ export function buildLedger(
       const eligible =
         history.length > 0 &&
         spec.methods.some((m) => methodsByType.has([type, field, m].join('|')));
-      const methods = eligible
-        ? rank(query, spec.methods)
-        : flat >= 2
-          ? rotateMethods(spec.methods, flat)
-          : spec.methods;
+      const methods = priority
+        ? spec.methods
+        : eligible
+          ? rank(query, spec.methods)
+          : flat >= 2
+            ? rotateMethods(spec.methods, flat)
+            : spec.methods;
       let conflicts = 0,
         rejected = 0;
       if (local.length)
@@ -229,7 +235,13 @@ export function buildLedger(
           if (bad && bad >= ok) conflicts++;
           if (bad > ok && bad <= day) rejected++;
         }
-      const review = conflicts > 1 ? 'search-review' : conflicts ? 'identity' : 'free';
+      const review = priority
+        ? 'identity'
+        : conflicts > 1
+          ? 'search-review'
+          : conflicts
+            ? 'identity'
+            : 'free';
       const days = lost || due ? 1 : spec.refreshDays;
       // A flat metric or a unit-wide receipt cannot establish that this office tried every method.
       const exhausted =
@@ -324,10 +336,11 @@ export async function publishLedger(
   bucket: DataBucket,
   plan: Plan,
   offices: ReadonlyMap<string, Observation>,
+  capacity?: ReadonlyMap<string, CapacityCheck>,
 ) {
   const key = ledgerKey(plan.state);
   const previous = await bucket.getJson(key, LedgerSchema);
-  const { book, scores } = buildLedger(plan, offices, previous);
+  const { book, scores } = buildLedger(plan, offices, previous, capacity);
   await bucket.putJson(key, book, LedgerSchema);
   // Only actual link losses on the same office can re-open a crawl priority.
   // A high score alone may reflect a different field or a neighboring office.

@@ -6,8 +6,10 @@ import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
+import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
-import { payForRules, payInForce } from '../../pay/appropriations.ts';
+import { countyPayOn } from '../../pay/county-period.ts';
+import { HI_EXECUTIVES, payForRules, payInForce } from '../../pay/appropriations.ts';
 import type { CitedNode } from '../../templates/cited.ts';
 import { citedConfidence, citedEvidence, citedMeta } from '../../templates/output.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
@@ -19,8 +21,9 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { RelevanceDefaults } from '../shared/reference.ts';
 import { entryEligibility } from './eligibility.ts';
 import { matchUnit, patternMatches } from './match.ts';
+import { ohioCouncilChoices, ohioCouncilIdentityKey } from './ohio-councils.ts';
 import { NO_PAY_INPUTS, officePay } from './pay.ts';
-import type { PayInputs, StatedPay } from './pay.ts';
+import type { OfficePayYear, PayInputs, StatedPay } from './pay.ts';
 import type { ExpandUnit, ExpandUnitKind } from './units.ts';
 
 /** An office row before its slug is assigned. */
@@ -41,6 +44,7 @@ export type DraftOffice = {
   readonly statewide: boolean;
   /** The pay join's disagreements, keyed by the office's identity until its slug is known. */
   readonly payConflicts?: readonly ConflictRow[];
+  readonly payYears?: readonly OfficePayYear[];
   /** The pay join's counters of this office (PAY_COUNTS). */
   readonly payCounts?: Readonly<Record<string, number>>;
 };
@@ -161,7 +165,9 @@ function entryPayEvidence(
   entry: OfficeEntry,
   path: string,
 ): Evidence | 'county_pay' | null {
-  const pay = entry.pay;
+  const next = entry.next_pay;
+  const useNext = next !== undefined && payInForce(next.source_url, ctx.today);
+  const pay = useNext ? next : entry.pay;
   if (pay === null || 'local' in pay) {
     return null;
   }
@@ -170,7 +176,13 @@ function entryPayEvidence(
   }
   if (!payInForce(pay.source_url, ctx.today)) return null;
   const stated: StatedPay = { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period };
-  return citedEvidence(ctx.out, `${path}.pay`, pay, stated);
+  const payPath = path + (useNext ? '.next_pay' : '.pay');
+  if (
+    (next !== undefined || pay.source_url === HI_EXECUTIVES) &&
+    ctx.out.grounded[payPath]?.grounded !== true
+  )
+    return null;
+  return citedEvidence(ctx.out, payPath, pay, stated);
 }
 
 /** Statutory county pay from the rules (D-317) as computed evidence; null when there is none. */
@@ -187,7 +199,7 @@ function countyPayEvidence(
   }
   // The slug is not part of the rules' office reference.
   const office = toRulesOfficeRef({ ...ref, slug: '' }, ctx.state);
-  const computed = ctx.rules.countyPay({ office, year: Number(ctx.today.slice(0, 4)) });
+  const computed = countyPayOn(ctx.rules, office, ctx.today);
   if (computed === null) {
     return null;
   }
@@ -250,7 +262,7 @@ export function entryOffices(
   path: string,
   target: EntryTarget,
   ctx: OfficeContext,
-  opts: { readonly atLargeOnly?: boolean } = {},
+  opts: { readonly atLargeOnly?: boolean; readonly keepUnitIdentity?: boolean } = {},
 ): EntryOffices {
   const facts: Record<string, FieldMetaRow> = {};
   const cite = (field: string, node: CitedNode | null) => {
@@ -293,7 +305,15 @@ export function entryOffices(
     readonly templateSeats: number | null;
     readonly seatsUpNext: DraftOffice['seatsUpNext'];
   }) => {
-    const identity = officeIdentity(target.jurisdictionKey, entry.key, variant.districtKey);
+    const identity = officeIdentity(
+      target.jurisdictionKey,
+      opts.keepUnitIdentity
+        ? 'placeholder'
+        : ctx.state === 'OH' && target.jurisdictionKind === 'city'
+          ? ohioCouncilIdentityKey(target.jurisdictionKey, target.ownDistrictKey, entry.key)
+          : entry.key,
+      variant.districtKey,
+    );
     const ref: DraftRef = {
       identity,
       origin: 's04-expand',
@@ -325,6 +345,7 @@ export function entryOffices(
     const joined = officePay({
       office: {
         source_key: identity,
+        template_key: entry.key,
         jurisdiction_key: target.jurisdictionKey,
         jurisdiction_kind: target.jurisdictionKind,
         special_district_function: target.specialDistrictFunction ?? null,
@@ -379,6 +400,7 @@ export function entryOffices(
       seatsUpNext: variant.seatsUpNext,
       statewide: target.statewide,
       payConflicts: joined.conflicts,
+      payYears: joined.years,
       payCounts: joined.counts,
     });
   };
@@ -642,9 +664,11 @@ export function unitOffices(
   const drafts: DraftOffice[] = [];
   const fallbacks: FallbackPlan[] = [];
   let staggerUnmapped = 0;
-  const applying = owner.offices
+  const candidates = owner.offices
     .map((entry, j) => ({ entry, path: `${prefix}.${String(j)}` }))
     .filter(({ entry, path }) => appliesTo(entry, path, unit.name, unit.population));
+  const applying =
+    ctx.state === 'OH' && unit.kind === 'city' ? ohioCouncilChoices(unit, candidates) : candidates;
   for (const { entry, path } of applying) {
     if (entry.placeholder === true) {
       // Given only when no other entry of the type for the same body applies to the unit.
@@ -656,7 +680,25 @@ export function unitOffices(
       }
       continue;
     }
-    const made = entryOffices(template, entry, path, target, ctx);
+    // This single, district-wide office takes over the original unit's
+    // placeholder identity and registered slug. Never alias a split board.
+    const board = ctx.state === 'TX' ? texasBoards.find((b) => b.key === entry.key) : undefined;
+    if (
+      board &&
+      (unit.key !== board.pid ||
+        unit.ownDistrictKey !== board.tiger ||
+        unit.countyGeoid !== board.fips ||
+        unit.kind !== 'school_district' ||
+        unit.name !== board.name + ' Independent School District' ||
+        unit.censusActive !== true ||
+        entry.office_type !== 'school-board' ||
+        entry.seats.arrangement !== 'at_large' ||
+        applying.length !== 1)
+    )
+      continue;
+    const made = entryOffices(template, entry, path, target, ctx, {
+      keepUnitIdentity: board !== undefined,
+    });
     drafts.push(...made.drafts);
     fallbacks.push(...made.fallbacks);
     staggerUnmapped += made.staggerUnmapped;

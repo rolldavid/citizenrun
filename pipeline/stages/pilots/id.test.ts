@@ -515,10 +515,14 @@ describe('Idaho statute pass, merged', () => {
       'party:ID:16061:democratic',
       'Lewis County Democratic Party Precinct Committeeman',
     );
-    // The party committee is outside the pass (Q4 item 1): its type's defaults, with no quote.
+    // The committee selects its county chair under § 34-502. No verified
+    // appointment duty is carried forward from the generic precinct type.
     expect(powersOf(run, office.slug)).toEqual([
-      ['party-nominations', 3, null],
-      ['poll-worker-appointments', 2, null],
+      [
+        'party-nominations',
+        3,
+        'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH5/SECT34-502/',
+      ],
     ]);
   });
 });

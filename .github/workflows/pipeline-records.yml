@@ -38,6 +38,10 @@ on:
         type: choice
         options: ['', golive, monthly, recall, fairness]
         default: ''
+      bundle_after_build:
+        description: For records-build, publish a staging bundle only after all requested scopes succeed
+        type: boolean
+        default: false
       check:
         description: Check the body's committed audits file (records-audit)
         type: boolean
@@ -219,15 +223,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # A targeted single-state repair checks the reader revision. Scheduled and multi-state runs
-      # keep the usual month and Last-Modified check.
+      # Reopen an unchanged dump only for an explicit list of reviewed
+      # readers. Each state owns its receipt. One publisher follows all shards.
       - env:
           STATE: ${{ matrix.state }}
           SCOPE: ${{ inputs.scope }}
         run: |
           pattern='^[A-Z]{2}$'
           if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
-          if [[ "$SCOPE" == "$STATE" && "$STATE" =~ ^(CA|IA|MD|OK)$ ]]; then
+          reader='(CA|IA|MD|MS|NM|OK|VT)'
+          reviewed="^${reader}(,${reader})*$"
+          if [[ "$SCOPE" =~ $reviewed && ",$SCOPE," == *",$STATE,"* ]]; then
             pnpm run pipeline records-openstates --scope "$STATE"
           else
             pnpm run pipeline records-openstates --state "$STATE"
@@ -269,8 +275,10 @@ jobs:
           pattern='^[A-Z]{2}$'
           list="$(jq -er '.[]' <<< "$STATES")"
           if [ -z "$list" ]; then echo "missing states"; exit 1; fi
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+            scopes+=("$ST")
           done
           # The governors' actions of the states with no records body, from the same dump, in one run.
           rest=()
@@ -280,9 +288,9 @@ jobs:
           if [ -z "$SCOPE" ] && [ "${#rest[@]}" -gt 0 ]; then
             pnpm run pipeline records-executive --scope "$(IFS=,; echo "${rest[*]}")"
           fi
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
       - id: published
@@ -580,12 +588,14 @@ jobs:
         run: |
           pattern='^(US|[A-Z]{2})$'
           list="$(jq -r '.[]' <<< "$BUILD")"
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a scope code"; exit 1; fi
+            scopes+=("$ST")
           done
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - if: ${{ !cancelled() && steps.checks.outputs.changed == 'true' }}
         run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
@@ -649,12 +659,14 @@ jobs:
         run: |
           pattern='^[A-Z]{2}$'
           list="$(jq -r '.[]' <<< "$STATES")"
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+            scopes+=("$ST")
           done
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
       - id: published
@@ -721,12 +733,14 @@ jobs:
           pattern='^[A-Z]{2}$'
           list="$(jq -r '.[]' <<< "$STATES")"
           if [ -n "$MINUTES_STATES" ]; then list="$(printf '%s\n%s\n' "$list" "$(jq -r '.[]' <<< "$MINUTES_STATES")" | sort -u)"; fi
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+            scopes+=("$ST")
           done
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
       - id: published
@@ -821,7 +835,7 @@ jobs:
         run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/records-artifact"
 
   dispatch:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && inputs.command != 'records-committees' && inputs.command != 'records-local' && inputs.command != 'records-minutes' && inputs.command != 'records-socrata-catalog' && vars.RAILWAY_STAGING_READY == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.command == 'records-audit' || inputs.command == 'own-words' || inputs.command == 'records-build' || inputs.command == 'records-bundle' || inputs.command == 'records-congress') && vars.RAILWAY_STAGING_READY == 'true' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -845,6 +859,7 @@ jobs:
       # The dispatch inputs reach the shell only through these variables, checked below.
       - env:
           COMMAND: ${{ inputs.command }}
+          BUNDLE_AFTER_BUILD: ${{ inputs.bundle_after_build }}
           BODY: ${{ inputs.body }}
           DRAW: ${{ inputs.draw }}
           CHECK: ${{ inputs.check }}
@@ -883,7 +898,8 @@ jobs:
               # One run per scope; no scope is US.
               if [ "${#scopes[@]}" -eq 0 ]; then scopes=(US); fi ;;
             'records-build')
-              if [ "${#scopes[@]}" -eq 0 ]; then echo "records-build needs a scope"; exit 1; fi ;;
+              if [ "${#scopes[@]}" -eq 0 ]; then echo "records-build needs a scope"; exit 1; fi
+              args=(records-build --scope "$SCOPE") ;;
             'records-bundle')
               if [ -n "$SCOPE" ]; then echo "records-bundle takes no scope"; exit 1; fi
               args=(records-bundle) ;;
@@ -895,9 +911,7 @@ jobs:
           esac
           if [ "${#args[@]}" -eq 0 ]; then
             for code in "${scopes[@]}"; do
-              if [ "$COMMAND" = 'records-build' ]; then
-                args=(records-build --scope "$code")
-              elif [ "$code" = 'US' ]; then
+              if [ "$code" = 'US' ]; then
                 args=(own-words)
               else
                 args=(own-words --state "$code")
@@ -905,7 +919,12 @@ jobs:
               pnpm run pipeline "${args[@]}"
             done
           else
-            pnpm run pipeline "${args[@]}"
+            pnpm run pipeline "${args[@]}" || exit "$?"
+            # Keep both steps under the same records writer. A failed or
+            # cancelled build must leave the previous pointer untouched.
+            if [ "$COMMAND" = 'records-build' ] && [ "$BUNDLE_AFTER_BUILD" = 'true' ]; then
+              pnpm run pipeline records-bundle
+            fi
           fi
 
   notice-list:

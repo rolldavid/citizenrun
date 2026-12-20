@@ -70,12 +70,18 @@ export async function runDumpCheck(
       entry.last_modified !== located.lastModified
     );
   });
-  const entry = isReaderScope(opts.scope) ? cursor.states[opts.scope] : undefined;
-  const replay =
-    !changed &&
-    isReaderScope(opts.scope) &&
-    entry !== undefined &&
-    (await needsReaderReplay(ctx, opts.scope, entry));
+  // Only explicit selections comprised entirely of reviewed readers can
+  // reopen the same release. Each shard rechecks its own receipt before I/O.
+  let replay = false;
+  if (!changed && opts.scope !== undefined && states.every(isReaderScope)) {
+    for (const state of states) {
+      const entry = cursor.states[state];
+      if (entry && (await needsReaderReplay(ctx, state, entry))) {
+        replay = true;
+        break;
+      }
+    }
+  }
   const isNew = changed || replay;
   ctx.log.info('records.dump_checked', { isNew, states: states.length, replay });
   return { isNew, states };

@@ -34,7 +34,7 @@ import {
   checkTerm,
   checkTrackDates,
 } from '../lib/plausibility.ts';
-import { payInForce } from '../pay/appropriations.ts';
+import { cachedPayInForce } from '../pay/appropriations.ts';
 import { certifiedElectionKeys, historyElections } from '../stages/history/elections.ts';
 import { metaToEvidence } from '../stages/shared/evidence.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
@@ -235,7 +235,15 @@ export function mergeFacts(
   const currentOffices = rows.offices.map((office) => {
     const expired = (
       ['pay_kind', 'pay_period', 'pay_amount_cents', 'pay_annual_cents'] as const
-    ).filter((field) => !payInForce(office.field_meta[field]?.source_url, today));
+    ).filter(
+      (field) =>
+        !cachedPayInForce(
+          office.field_meta[field],
+          today,
+          office.pay_annual_cents,
+          office.office_type_id,
+        ),
+    );
     if (expired.length === 0) return office;
     const current = { ...office, field_meta: withoutMeta(office.field_meta, expired) };
     for (const field of expired) current[field] = null;
@@ -642,6 +650,7 @@ export function applyPlausibility(
       ...rows,
       districts,
       offices,
+      office_pay_years: rows.office_pay_years.filter((row) => !droppedOffices.has(row.office_key)),
       office_powers: rows.office_powers.filter((power) => !droppedOffices.has(power.office_key)),
       elections,
       filing_tracks: tracks,
@@ -781,6 +790,7 @@ function withoutForm(
       ...rows,
       districts: rows.districts.filter((d) => !districts.has(d.source_key)),
       offices: rows.offices.filter((o) => !offices.has(o.source_key)),
+      office_pay_years: rows.office_pay_years.filter((row) => !offices.has(row.office_key)),
       office_powers: rows.office_powers.filter((p) => !powers.has(p.source_key)),
       elections: rows.elections.filter((e) => !elections.has(e.source_key)),
       filing_tracks: rows.filing_tracks.filter((t) => !tracks.has(t.source_key)),

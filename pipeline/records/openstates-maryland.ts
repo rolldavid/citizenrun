@@ -1,6 +1,7 @@
 import { SafeUrlSchema } from '@citizenrun/shared';
 
 const LEGISLATURE = 'mgaleg.maryland.gov';
+const DETAILS = /^https?:\/\/mgaleg\.maryland\.gov\/mgawebsite\/Legislation\/Details\//i;
 
 /**
  * Maryland publishes the same bill detail path over HTTPS. Only upgrade a
@@ -28,8 +29,11 @@ export function marylandBillSourceUrl(
     '?ys=' +
     bill.session +
     'RS';
-  const raw = urls.find((url) => url === target);
-  if (raw === undefined) return null;
+  // The 2025 regular-session sources include a fixed search flag on the same details page.
+  const matches = (url: string) =>
+    url === target || (bill.session === '2025' && url === target + '&search=True');
+  const raw = urls.find(matches);
+  if (!raw || urls.some((url) => DETAILS.test(url) && !matches(url))) return null;
   const secure = 'https:' + raw.slice('http:'.length);
   return SafeUrlSchema.safeParse(secure).success ? secure : null;
 }

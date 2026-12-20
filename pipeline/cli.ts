@@ -238,7 +238,7 @@ import {
   runRecordsIntake,
 } from './records/intake.ts';
 import { writeRecordsState } from './records/io.ts';
-import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
+import { RecordsScopeError, runRecordsBatch } from './records/build.ts';
 import { emptyLabelReview } from './records/empty-label-review.ts';
 import {
   fetchExecutiveDocumentTexts,
@@ -3362,7 +3362,7 @@ const LOCAL_STATE_VALUE = /^(all|[A-Z]{2}(,[A-Z]{2})*)$/;
 const TODAY = 'today';
 const DAILY = 'daily';
 const RECORDS_OPENSTATES_USAGE =
-  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run], or records-openstates --scope <CA|IA|MD|OK> [--dry-run]';
+  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run], or records-openstates --scope <CA|IA|MD|MS|NM|OK|VT> [--dry-run]';
 const RECORDS_OPENSTATES = 'records-openstates';
 const FROM_RESTORE = 'from-restore';
 const MONTH = 'month';
@@ -4065,7 +4065,7 @@ function recordsLocalCommand(deps: CliDeps): Command {
 
 const RECORDS_AUDIT = 'records-audit';
 const RECORDS_BUILD_USAGE =
-  'records-build --scope <US|ST> [--dry-run] [--labels-plan | --label-review empty]';
+  'records-build --scope <US|ST>[,...] [--dry-run] [--labels-plan | --label-review empty]';
 const LABELS_PLAN = 'labels-plan';
 const LABEL_REVIEW = 'label-review';
 const RECORDS_BUNDLE_USAGE = 'records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]';
@@ -4439,18 +4439,21 @@ function recordsCommands(deps: CliDeps): Command[] {
       name: 'records-build',
       usage: RECORDS_BUILD_USAGE,
       description:
-        'run the records method for one scope from its ingest output; fetches nothing. With --labels-plan, print the labels queue by kind and tier with what it would reserve, and write nothing. With --dry-run --label-review empty, summarize independent review candidates for one state',
+        'build distinct scopes in order against one full edition without fetching from sources. With --labels-plan, print the labels queue by kind and tier with what it would reserve, and write nothing. With --dry-run --label-review empty, summarize independent review candidates for one state',
       needsFetcher: () => false,
       beforeEnv(args) {
         const scope = args.flags.get('scope');
         const plan = args.flags.get(LABELS_PLAN);
         const review = args.flags.get(LABEL_REVIEW);
+        const codes = scope?.split(',') ?? [];
         if (
           !onlyFlags(args, ['scope', LABELS_PLAN, LABEL_REVIEW]) ||
           (review !== undefined &&
             (review !== 'empty' || scope === 'US' || !args.dryRun || plan !== undefined)) ||
-          scope === undefined ||
-          !SCOPE_CODE.test(scope) ||
+          codes.length === 0 ||
+          codes.some((code) => !SCOPE_CODE.test(code)) ||
+          new Set(codes).size !== codes.length ||
+          (codes.length > 1 && (plan !== undefined || review !== undefined)) ||
           (plan !== undefined && plan !== SWITCH_ON)
         ) {
           return usageExit(RECORDS_BUILD_USAGE);
@@ -4458,7 +4461,7 @@ function recordsCommands(deps: CliDeps): Command[] {
         const log = deps.makeLogger('info');
         const scopes = recordScopes(log);
         if (scopes === null) return Promise.resolve(1);
-        if (!scopes.has(scope)) {
+        if (codes.some((code) => !scopes.has(code))) {
           log.error('records.unknown_scope', {});
           return Promise.resolve(2);
         }
@@ -4486,8 +4489,8 @@ function recordsCommands(deps: CliDeps): Command[] {
           return 0;
         }
         try {
-          const result = await runRecordsBuild(ctx, scope);
-          return result.checks.some((check) => !check.passed) ? 1 : 0;
+          const results = await runRecordsBatch(ctx, scope.split(','));
+          return results.some((result) => result.checks.some((check) => !check.passed)) ? 1 : 0;
         } catch (error) {
           if (error instanceof RecordsScopeError) {
             ctx.log.error('records.unknown_scope', {});

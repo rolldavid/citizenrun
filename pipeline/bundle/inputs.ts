@@ -14,6 +14,7 @@ import {
   BGivenNameAliasSchema,
   BJurisdictionSchema,
   BLegislativeCommitteeSchema,
+  BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -41,6 +42,7 @@ import type {
   BJurisdiction,
   BLegislativeCommittee,
   BOffice,
+  BOfficePayYear,
   BOfficePower,
   BOfficeholder,
   BPerson,
@@ -172,6 +174,8 @@ export type StateInputs = {
     readonly meta: StageMeta | null;
     readonly offices: readonly BOffice[];
     readonly office_powers: readonly BOfficePower[];
+    /** Absent before the history writer or without a complete register input. */
+    readonly office_pay_years?: readonly BOfficePayYear[];
     readonly elections: readonly BElection[];
     readonly jurisdictions: readonly BJurisdiction[];
     readonly districts: readonly BDistrict[];
@@ -411,6 +415,12 @@ async function readState(
   const districts = await base.rows('districts', BDistrictSchema);
   const stateDistrict = districts.find((row) => row.source_key.startsWith('tiger:state:'));
   const quotes = await templates.rows(S03_FILES.quotes, QuoteRowSchema);
+  // Keep a missing history distinct from a complete empty file, including during a stage rewrite.
+  const history = expand.meta?.files.find((file) => file.name === 'office_pay_years');
+  const payYears =
+    history === undefined
+      ? null
+      : await loadStageRows(ctx, 's04-expand', state, history.name, BOfficePayYearSchema);
   const hosts = new Set(blocked);
   for (const quote of quotes) {
     const host = quote.reason === 'challenge' ? hostOf(quote.source_url) : null;
@@ -465,6 +475,9 @@ async function readState(
       meta: expand.meta,
       offices: await expand.rows('offices', BOfficeSchema),
       office_powers: await expand.rows('office_powers', BOfficePowerSchema),
+      ...(payYears !== null && payYears.length === history?.rows
+        ? { office_pay_years: payYears }
+        : {}),
       elections: await expand.rows('elections', BElectionSchema),
       jurisdictions: await expand.rows('jurisdictions', BJurisdictionSchema),
       districts: await expand.rows('districts', BDistrictSchema),

@@ -1,0 +1,11 @@
+{
+  "url": "https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_statewide_primary_qualified_candidates.xlsx",
+  "fetchedAt": "2026-11-29T17:44:29.811Z",
+  "sha256": "383c138fe01be24c1bf68afbf93c1378e18597970f83dcbc9a78d65518b0a11d",
+  "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "originalSha256": "19ff52c923430f712cdb9695679fa20f80fcb8277ab7dfbe9c1cecd11c96f76c",
+  "transformations": [
+    "Keep original worksheet row numbers {\"DEMOCRATIC\":[3,4,6,10,11,15,48,184,191,211,222,234],\"PROGRESSIVE\":[4],\"REPUBLICAN\":[11],\"REGISTERED WRITE-IN\":[2,6],\"Last Updated\":[]}",
+    "Rebuild sheets with synthetic names, address and contact placeholders. Remove links, disclosures, metadata and styles. Keep contest, district, party, term and vote limit."
+  ]
+}

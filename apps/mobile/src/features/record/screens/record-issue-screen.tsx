@@ -1,6 +1,6 @@
 import { assertNever, recordPageMeta } from '@citizenrun/shared';
 import type { RecordVoteRow } from '@citizenrun/shared';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import type { HostInstance, ViewInstance, ViewStyle } from 'react-native';
@@ -29,12 +29,14 @@ import { VoteRowDetail } from '@/ui/components/vote-row-detail';
 import type { ReportControl } from '@/ui/present/present-funding';
 import { presentLines } from '@/ui/present/present-line';
 import {
+  familyBodyName,
   presentFamilyLines,
   presentOwnWords,
   presentReplyBlock,
   presentTopicMoneyLine,
   presentVoteRow,
   presentVoteRowDetail,
+  recordBodyNames,
 } from '@/ui/present/present-record';
 import { reportControl } from '@/ui/present/present-report-sheet';
 import { size, space } from '@/ui/tokens';
@@ -43,11 +45,19 @@ import { QuoteHistorySheet } from '../components/quote-history-sheet';
 import { ReplyEditorHost } from '../components/reply-editor-host';
 import { ReportSheetHost, errorSentence, useRecordWords } from '../components/report-sheet-host';
 import type { PublicPageChrome } from '../view-models/public-page.types';
+import {
+  initialBody,
+  initialGroup,
+  recordIssueKey,
+  voteFocusStep,
+} from '../view-models/record-issue.build';
 import type { RecordIssueViewModel } from '../view-models/record-issue.types';
 import type { ItemFocus } from '../view-models/shared.types';
 import { useRecordIssueViewModel } from '../view-models/use-record-issue-view-model';
 
 type ReadyIssue = Extract<RecordIssueViewModel, { status: 'ready' }>;
+type VoteGroup = ReadyIssue['data']['group'];
+type RequestedGroup = VoteGroup | null;
 
 /** The ids of SCR-c-slug-record-issue. */
 const ISSUE_TEST_IDS = {
@@ -75,7 +85,7 @@ const ISSUE_TEST_IDS = {
 const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 /** The body control stays a segmented control up to this many bodies with short names. */
 const SEGMENTED_MAX_BODIES = 4;
-const SEGMENTED_MAX_LABEL = 14;
+const CONTROL_LABEL_MAX = 14; // 06a C-SegmentedControl
 const LOADING_ROWS = 3;
 
 const COLUMN: ViewStyle = {
@@ -244,7 +254,15 @@ function RecordIssueLoading(): JSX.Element {
  * above the votes they count, then the body control (when two or more bodies show), the Votes /
  * Larger bills tabs, the newest-first rows and the fixed footers.
  */
-function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
+function RecordIssuePage({
+  vm,
+  requestedBody,
+  requestedGroup,
+}: {
+  vm: ReadyIssue;
+  requestedBody: string | null;
+  requestedGroup: RequestedGroup;
+}): JSX.Element {
   const { t, record: recordT, report: reportT, ctx } = useRecordWords();
   const { stale, refreshing } = vm;
   const {
@@ -252,9 +270,7 @@ function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
     topic,
     bodies,
     bodyKey,
-    onSelectBody,
     group,
-    onSelectGroup,
     votes,
     footers,
     measureHref,
@@ -264,6 +280,11 @@ function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
     onRefresh,
   } = vm.data;
   usePublicPageReady(publicPage);
+  const { onSelectBody, onSelectGroup, linkedVoteIndex, voteTarget, scrollToVote } = useLinkedVote(
+    vm,
+    requestedBody,
+    requestedGroup,
+  );
 
   const [detail, setDetail] = useState<{ key: string; open: boolean } | null>(null);
   const closeDetail = (): void => {
@@ -274,15 +295,12 @@ function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
   const quoteFrame = useRef<ViewInstance>(null);
   const moneyLineFrame = useRef<ViewInstance>(null);
 
-  const bodyNames = useMemo<ReadonlyMap<string, string> | null>(
-    () => (bodies.length > 1 ? new Map(bodies.map((b) => [b.bodyKey, b.name])) : null),
-    [bodies],
-  );
+  const bodyNames = useMemo(() => recordBodyNames(bodies), [bodies]);
 
   // Present header pieces once so dropped counts reach the list's footers.
   const families = topic.families.map((claim, index) => {
     const presented = presentFamilyLines(claim, recordT, ctx, {
-      bodyName: bodyNames === null ? null : (bodyNames.get(claim.bodyKey) ?? null),
+      bodyName: familyBodyName(claim, bodyNames),
       report: reportControl(section.report, claim.reportTarget, topic.topicName, reportT, stale),
       testID: `${ISSUE_TEST_IDS.family}-${String(index)}`,
     });
@@ -361,7 +379,7 @@ function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
       onOpenReceipt: () => {
         setDetail({ key: row.rollCallKey, open: true });
       },
-      focused: focus?.param === 'vote' && focus.value === row.rollCallKey,
+      focused: index === linkedVoteIndex,
       testID: `${ISSUE_TEST_IDS.vote}-${String(index)}`,
     }),
   );
@@ -383,10 +401,15 @@ function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
   const bodyOptions = bodies.map((b) => ({ value: b.bodyKey, label: b.name }));
   const useSegmented =
     bodies.length <= SEGMENTED_MAX_BODIES &&
-    bodies.every((b) => b.name.length <= SEGMENTED_MAX_LABEL);
+    bodies.every((b) => b.name.length <= CONTROL_LABEL_MAX);
 
   const header = (
     <View style={HEADER}>
+      {scrollToVote ? (
+        <Suspense fallback={null}>
+          <ScrollToVote index={linkedVoteIndex} />
+        </Suspense>
+      ) : null}
       <View style={PERSON_LINK}>
         <Text role="caption" tone="secondary">
           <Link href={person.href} testID={ISSUE_TEST_IDS.person}>
@@ -466,12 +489,12 @@ function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
         </View>
       ) : null}
 
-      {bodies.length >= 2 ? (
+      {bodyNames.several && bodyKey !== null ? (
         <View style={PART}>
           {useSegmented ? (
             <SegmentedControl
               label={t('record:ui.screen.title')}
-              value={bodyKey ?? bodies[0]?.bodyKey ?? ''}
+              value={bodyKey}
               options={bodyOptions}
               onChange={onSelectBody}
               testID={ISSUE_TEST_IDS.body}
@@ -601,7 +624,7 @@ function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
             return props === undefined ? (
               <View />
             ) : (
-              <View style={IN_LIST}>
+              <View style={IN_LIST} {...(props.focused ? voteTarget : {})}>
                 {index === 0 ? null : (
                   <View style={ROW_RULE}>
                     <Rule variant="soft" />
@@ -615,7 +638,8 @@ function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
           typeOf={(row) => row.group}
           header={header}
           separator="soft"
-          status={votes.status}
+          // The topic is already visible. Load rows below it so the control keeps focus.
+          status={votes.status === 'loading' ? 'loadingMore' : votes.status}
           loadingShape="row"
           end={end}
           onEndReached={votes.onEndReached}
@@ -644,7 +668,15 @@ function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
   );
 }
 
-function RecordIssueStates({ vm }: { vm: RecordIssueViewModel }): JSX.Element {
+function RecordIssueStates({
+  vm,
+  requestedBody,
+  requestedGroup,
+}: {
+  vm: RecordIssueViewModel;
+  requestedBody: string | null;
+  requestedGroup: RequestedGroup;
+}): JSX.Element {
   const { t } = useRecordWords();
   const title = t('record:ui.screen.title');
   switch (vm.status) {
@@ -704,30 +736,253 @@ function RecordIssueStates({ vm }: { vm: RecordIssueViewModel }): JSX.Element {
         </Frame>
       );
     case 'ready':
-      return <RecordIssuePage vm={vm} />;
+      return (
+        <RecordIssuePage
+          key={recordIssueKey(
+            vm.data.person.id,
+            vm.data.topic.issueId,
+            requestedBody,
+            requestedGroup,
+            vm.data.focus,
+          )}
+          vm={vm}
+          requestedBody={requestedBody}
+          requestedGroup={requestedGroup}
+        />
+      );
     default:
       return assertNever(vm);
   }
 }
 
+// The header stays mounted even when the linked row lies outside the list's render window.
+// Only load the scroll helper if the row couldn't take focus on its own.
+const ScrollToVote = lazy(async () => {
+  const { useFlashListContext } = await import('@shopify/flash-list');
+  function ScrollToVoteIndex({ index }: { index: number }): null {
+    const list = useFlashListContext<RecordVoteRow>();
+    useEffect(() => {
+      const ref = list?.getRef();
+      if (!ref) return;
+      let frame = 0;
+      const scroll = (): void => {
+        if (ref.getLayout(index) === undefined) {
+          frame = requestAnimationFrame(scroll);
+          return;
+        }
+        void ref.scrollToIndex({ index, animated: false, viewPosition: 0.5 });
+      };
+      scroll();
+      return () => {
+        cancelAnimationFrame(frame);
+      };
+    }, [index, list]);
+    return null;
+  }
+  return { default: ScrollToVoteIndex };
+});
+
+/** A vote URL names no body. Search the groups of each shown body until the row is found. */
+function useLinkedVote(
+  { data, refreshing }: ReadyIssue,
+  requestedBody: string | null,
+  requestedGroup: RequestedGroup,
+): Pick<ReadyIssue['data'], 'onSelectBody' | 'onSelectGroup'> & {
+  linkedVoteIndex: number;
+  voteTarget: {
+    ref: React.RefObject<ViewInstance | null>;
+    onFocus: () => void;
+    onBlur: () => void;
+  };
+  scrollToVote: boolean;
+} {
+  const { focus, bodies, group, topic, votes, onSelectBody, onSelectGroup } = data;
+  const bodyKey = data.bodyKey ?? bodies[0]?.bodyKey;
+  const voteKey = focus?.param === 'vote' ? focus.value : null;
+  const search = useRef<{
+    key: string;
+    tried: Record<VoteGroup, Set<string>>;
+    done: boolean;
+  } | null>(null);
+
+  // Both the roster and the selected page can replace a cached match. A recycled
+  // cell mounting or disappearing says nothing about whether its vote took focus.
+  const [landing, setLanding] = useState<{
+    key: string;
+    phase: 'scroll' | 'focused' | 'dismissed';
+  } | null>(null);
+  const phase = landing?.key === voteKey ? landing.phase : null;
+  const linkedVoteIndex =
+    voteKey === null ||
+    phase === 'dismissed' ||
+    refreshing ||
+    votes.status === 'loading' ||
+    votes.status === 'loadingMore'
+      ? -1
+      : votes.items.findIndex(
+          (row) =>
+            row.rollCallKey === voteKey && (data.bodyKey === null || row.bodyKey === bodyKey),
+        );
+  // Keep the live row focusable. A later refresh or a manual selection must not
+  // move focus back from the reader's new location.
+  if (voteKey !== null && phase === 'focused' && linkedVoteIndex < 0) {
+    setLanding({ key: voteKey, phase: 'dismissed' });
+  }
+  const voteFrame = useRef<ViewInstance>(null);
+  const dismiss = (): void => {
+    if (linkedVoteIndex >= 0 && voteKey !== null) {
+      setLanding({ key: voteKey, phase: 'dismissed' });
+    }
+  };
+  const onVoteFocus = useCallback(() => {
+    const frame = voteFrame.current;
+    if (voteKey === null || frame === null) return;
+    requestAnimationFrame(() => {
+      if (voteFrame.current !== frame || search.current?.key !== voteKey) return;
+      if ('isConnected' in frame && !frame.isConnected) return;
+      search.current.done = true;
+      setLanding({ key: voteKey, phase: 'focused' });
+    });
+  }, [voteKey]);
+
+  useEffect(() => {
+    if (linkedVoteIndex < 0 || voteKey === null || phase !== null) return;
+    const frame = requestAnimationFrame(() => {
+      setLanding((previous) =>
+        previous?.key === voteKey ? previous : { key: voteKey, phase: 'scroll' },
+      );
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [linkedVoteIndex, voteKey, phase]);
+
+  useEffect(() => {
+    if (voteKey === null || bodyKey === undefined) {
+      search.current = null;
+      return;
+    }
+    if (search.current?.key !== voteKey) {
+      search.current = {
+        key: voteKey,
+        tried: { votes: new Set(), larger: new Set() },
+        done: false,
+      };
+    }
+    const current = search.current;
+    if (current.done) return;
+    const step = voteFocusStep({
+      rollCallKey: voteKey,
+      group,
+      groupFromUrl: requestedGroup !== null,
+      largerCount: topic.largerCount,
+      rows: votes.items,
+      status: votes.status,
+      triedLarger: current.tried.larger.has(bodyKey),
+    });
+    if (step === 'found' || step === 'wait' || votes.status === 'moreFailed') return;
+    if (step === 'fetchMore') {
+      votes.onEndReached();
+      return;
+    }
+    // A roster change can leave the new office on the larger tab without
+    // having searched its ordinary votes. Only mark the group that ended.
+    current.tried[group].add(bodyKey);
+    if (step === 'switchToLarger') {
+      onSelectGroup('larger');
+      return;
+    }
+    const startGroup = initialGroup(topic, requestedGroup);
+    const groups: VoteGroup[] =
+      requestedGroup === null && topic.largerCount >= 1 ? ['votes', 'larger'] : [startGroup];
+    for (const body of bodies) {
+      const nextGroup = groups.find((candidate) => !current.tried[candidate].has(body.bodyKey));
+      if (nextGroup === undefined) continue;
+      onSelectGroup(nextGroup);
+      if (body.bodyKey !== bodyKey) onSelectBody(body.bodyKey);
+      return;
+    }
+    if (refreshing) return;
+    current.done = true;
+    // Resolve the original route against the live choices, just as without a vote link.
+    const startBody = initialBody(bodies, requestedBody);
+    if (startGroup !== group) onSelectGroup(startGroup);
+    if (startBody !== null && startBody !== bodyKey) onSelectBody(startBody);
+  }, [
+    voteKey,
+    bodyKey,
+    bodies,
+    group,
+    requestedBody,
+    requestedGroup,
+    topic,
+    votes,
+    refreshing,
+    onSelectBody,
+    onSelectGroup,
+  ]);
+
+  // A manual selection ends automatic navigation. The linked row can still take focus on arrival.
+  return {
+    linkedVoteIndex,
+    voteTarget: {
+      ref: voteFrame,
+      onFocus: onVoteFocus,
+      onBlur: () => {
+        if (phase === 'focused') dismiss();
+      },
+    },
+    scrollToVote: linkedVoteIndex >= 0 && phase === 'scroll',
+    onSelectBody: (key) => {
+      dismiss();
+      if (search.current?.done === false) {
+        search.current.done = true;
+        onSelectGroup(initialGroup(topic, requestedGroup));
+      }
+      onSelectBody(key);
+    },
+    onSelectGroup: (next) => {
+      dismiss();
+      if (search.current !== null) search.current.done = true;
+      onSelectGroup(next);
+    },
+  };
+}
+
 /** SCR-c-slug-record-issue: one topic's counts and recorded votes, all of its states one visit. */
-export function RecordIssueScreenView({ vm }: { vm: RecordIssueViewModel }): JSX.Element {
+export function RecordIssueScreenView({
+  vm,
+  requestedBody = null,
+  requestedGroup = null,
+}: {
+  vm: RecordIssueViewModel;
+  requestedBody?: string | null;
+  requestedGroup?: RequestedGroup;
+}): JSX.Element {
   return (
     <ScreenVisit>
-      <RecordIssueStates vm={vm} />
+      <RecordIssueStates vm={vm} requestedBody={requestedBody} requestedGroup={requestedGroup} />
     </ScreenVisit>
   );
 }
 
-export function RecordIssueScreen(props: {
+type RecordIssueScreenProps = {
   slug: string;
   issueId: string;
   focus: ItemFocus;
   body: string | null;
-  group: 'votes' | 'larger' | null;
-}): JSX.Element {
+  group: RequestedGroup;
+};
+
+export function useRecordIssueScreenModel(props: RecordIssueScreenProps): RecordIssueViewModel {
+  // A temporary 404 can remount the page while the view-model survives.
+  // Keep paging and office selection under one owner for the entire lookup.
+  return useRecordIssueViewModel(props, 'screen');
+}
+
+export function RecordIssueScreen(props: RecordIssueScreenProps): JSX.Element {
   const { t } = useRecordWords();
-  const vm = useRecordIssueViewModel(props);
+  const vm = useRecordIssueScreenModel(props);
   const title =
     vm.status === 'ready'
       ? recordPageMeta({ name: vm.data.person.name, path: vm.data.person.href }, t, '').title
@@ -735,7 +990,7 @@ export function RecordIssueScreen(props: {
   return (
     <>
       <head.Title>{title}</head.Title>
-      <RecordIssueScreenView vm={vm} />
+      <RecordIssueScreenView vm={vm} requestedBody={props.body} requestedGroup={props.group} />
     </>
   );
 }

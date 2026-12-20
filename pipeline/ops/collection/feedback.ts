@@ -7,6 +7,8 @@ import { readStageMeta, readStageRows } from '../../lib/runner.ts';
 import { ATTEMPTS_FILE, AttemptSchema } from './attempts.ts';
 import type { Attempt } from './attempts.ts';
 import type { Outcome } from './learning.ts';
+import { CAPACITY_FILE, CapacitySchema } from './roster-capacity.ts';
+import type { CapacityCheck } from './roster-capacity.ts';
 
 export type Observation = {
   seats?: number;
@@ -42,33 +44,42 @@ export function attemptChecks(checks: readonly { name: string; passed: boolean }
   if (!failed.length && checks.length) return 'complete';
   if (
     failed.length === 1 &&
-    failed[0]?.name === 'wikidata' &&
+    (failed[0]?.name === 'wikidata' ||
+      (failed[0]?.name === 'wikidata_history' &&
+        checks.some((c) => c.name === 'wikidata' && c.passed))) &&
     new Set(checks.map((c) => c.name)).size === checks.length &&
     ['local', 'judges', 'directories', 'rosters', 'photos', 'member_types'].every((name) =>
       checks.some((c) => c.name === name && c.passed),
     )
   )
-    return 'without-wikidata';
+    return failed[0].name === 'wikidata' ? 'without-wikidata' : 'without-history';
   throw Error('Incomplete local checks');
 }
 
 export async function collectAttempts(bucket: DataBucket, state: string) {
   const meta = await readStageMeta(bucket, 's09-local', state);
   const part = meta?.files.find((f) => f.name === ATTEMPTS_FILE);
-  if (!meta || !part) return { rows: [], withoutWikidata: false };
+  const capacity: CapacityCheck[] = [];
+  if (!meta || !part) return { rows: [], withoutWikidata: false, capacity };
   const source = attemptChecks(meta.checks);
   const rows: Attempt[] = [];
   for await (const row of readStageRows(bucket, 's09-local', state, ATTEMPTS_FILE, AttemptSchema))
     rows.push(row);
+  const review = meta.files.find((f) => f.name === CAPACITY_FILE);
+  if (review)
+    for await (const r of readStageRows(bucket, 's09-local', state, CAPACITY_FILE, CapacitySchema))
+      capacity.push(r);
   const next = await readStageMeta(bucket, 's09-local', state);
   if (
     next?.run_id !== meta.run_id ||
     attemptChecks(next.checks) !== source ||
     rows.length !== part.rows ||
+    capacity.length !== (review?.rows ?? 0) ||
+    next.files.find((f) => f.name === CAPACITY_FILE)?.sha256 !== review?.sha256 ||
     next.files.find((f) => f.name === ATTEMPTS_FILE)?.sha256 !== part.sha256
   )
     throw Error('Collection observations changed');
-  return { rows, withoutWikidata: source === 'without-wikidata' };
+  return { rows, withoutWikidata: source === 'without-wikidata', capacity };
 }
 
 // A digest can appear in several exports. Preserve its original scope, including

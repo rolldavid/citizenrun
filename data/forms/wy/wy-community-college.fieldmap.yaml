@@ -1,0 +1,33 @@
+form_id: wy-community-college
+sha256: bf06164746a2d26b82912b15614c000e2fab7a254266740ef0f39fd7785d2251
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'day'
+  - 'month'
+  - 'Year'
+fields:
+  - {
+      pdf_name: 'name',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name to be printed on the ballot in the request. Birth date, residence date, district, residence area and term are left for the candidate.',
+    }
+  - {
+      pdf_name: 'address',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'The residence address; the city or town has its own blank, left for the candidate.',
+    }
+  - {
+      pdf_name: 'Ballot name',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The ballot name: professional titles and degrees may not appear (W.S. 22-6-111).',
+    }

@@ -32,6 +32,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { publishedQualifyingStart } from './qualifying.ts';
 
 export const MS_COUNTY_GENERAL = 'ms_county_general';
 export const MS_COUNTY_PARTISAN = 'ms_county_partisan';
@@ -702,7 +703,9 @@ function countyTracks(
       track(
         {
           track: 'party_primary',
-          opensOn: computed(`${String(year)}-01-01`, rule.party),
+          opensOn:
+            publishedQualifyingStart(office, contest) ??
+            computed(`${String(year)}-01-01`, rule.party),
           closesOn: computed(deadline, rule.party),
           petitionDue: null,
           signatures: null,
@@ -727,7 +730,9 @@ function countyTracks(
     track(
       {
         track: 'independent',
-        opensOn: computed(`${String(year)}-01-01`, rule.independent),
+        opensOn:
+          publishedQualifyingStart(office, contest) ??
+          computed(`${String(year)}-01-01`, rule.independent),
         closesOn: computed(deadline, rule.independent),
         petitionDue: petition === null ? null : computed(deadline, petition.due),
         signatures: signers === null ? null : computed({ kind: 'fixed', count }, signers),

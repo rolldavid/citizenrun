@@ -9,7 +9,7 @@ const ALLOWED = [
   /^@citizenrun\/rules$/,
   /^zod$/,
   /^vitest$/,
-  /^node:(crypto|fs|fs\/promises|path|stream)$/,
+  /^node:(crypto|fs|fs\/promises|path|stream|zlib)$/,
   /^\.\.\/catalog\/index\.ts$/,
   /^\.\.?\/[a-z-]+\.ts$/,
   /^\.\/__fixtures__\/[a-z.-]+\.ts$/,

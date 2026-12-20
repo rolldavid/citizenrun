@@ -4,6 +4,9 @@ import { join, resolve, sep } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { HI_SALARY_REPORT } from '../pay/appropriations.ts';
+import { HI_DATASET, HI_EDITION, isHawaiiReport } from '../pay/hawaii-salaries.ts';
+import { datasetEntry } from '../sources/dataset.ts';
 import { applyTemplateChecks, readTemplateChecks } from '../templates/checked.ts';
 import { citedNodes } from '../templates/cited.ts';
 import type { TemplateError } from '../templates/errors.ts';
@@ -215,7 +218,15 @@ export function makeS03Templates(deps: S03Deps): StageModule {
             detail: `grounded=${String(grounded)} carried=${String(carried)} ungrounded=${String(rows.length - grounded - carried)}`,
           },
         ],
-        datasets: {},
+        datasets:
+          state === 'HI' && rows.some((r) => r.grounded && isHawaiiReport(r.source_url))
+            ? {
+                [HI_DATASET]: {
+                  ...datasetEntry(ctx, HI_DATASET, HI_EDITION),
+                  source_url: HI_SALARY_REPORT,
+                },
+              }
+            : {},
       };
     },
   };

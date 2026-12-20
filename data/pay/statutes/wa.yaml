@@ -152,3 +152,24 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: superior-court-judge
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superior-court-[a-z]+(?:-[a-z]+)*$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24463100
+      period: year
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: RCW 43.03.012(3)(d)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Superior court only. District court pay depends on the authorized fraction of full-time work under subsection (4). Recheck the commission schedule before July 2027.'

@@ -1,0 +1,59 @@
+form_id: wy-statewide-independent
+sha256: da57287a0ddb23e151cbdabfc137aaa2eed90e6ae6a3a4e4e623f678b088e032
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'day of signing'
+  - 'month of signing'
+  - 'year of signing'
+  - 'name of candidate'
+  - 'month of signatures gathered'
+  - 'month_2'
+  - 'day'
+  - 'year through'
+  - 'month_3'
+  - 'year end'
+  - 'Print Name'
+  - 'Residence Address_2'
+  - 'CityStateZip'
+fields:
+  - {
+      pdf_name: 'name of person',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The candidate statement above the signature lines. Birth date, residence date and the governor’s five-year residence list are left for the candidate.',
+    }
+  - {
+      pdf_name: 'and that I am a registered voter residing at',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'The residence on the voter roll: house number, street, city, state and ZIP. The mailing address, telephones, e-mail and website are left for the candidate.',
+    }
+  - {
+      pdf_name: 'office type',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office sought.',
+    }
+  - {
+      pdf_name: 'Print or type your name exactly as you wish it to appear on the ballot',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The ballot name: professional titles and degrees may not appear (W.S. 22-6-111).',
+    }
+  - {
+      pdf_name: 'Residence Address',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'The candidate’s current residence under the signature line.',
+    }

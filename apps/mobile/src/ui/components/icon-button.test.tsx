@@ -238,6 +238,20 @@ describe('IconButton', () => {
     expect(moving.querySelector<HTMLElement>('[style*="transform"]')?.style.transform).toBe(MOVED);
   });
 
+  it('focuses the menu opener before a pointer press opens its overlay', () => {
+    for (const icon of ['more', 'share'] as const) {
+      const focused: (Element | null)[] = [];
+      const { target } = draw({
+        ...STATES.plain,
+        testID: PROBE,
+        icon,
+        onPress: () => focused.push(document.activeElement),
+      });
+      fireEvent.click(target);
+      expect(focused).toEqual([target]);
+    }
+  });
+
   it('a press reaches the caller once, with its haptic', () => {
     const onPress = vi.fn();
     fireEvent.click(draw({ onPress, haptic: 'selection' }).target);

@@ -11,6 +11,9 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { registerPayInForce } from '../../pay/county-period.ts';
+import { payInForce } from '../../pay/appropriations.ts';
+import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
 import type { StatutePayEntry, StatutePayFile } from '../../pay/data-files.ts';
 import { PAY_FILES, PayRegisterRowSchema, StatutePayRowSchema } from '../../pay/schema.ts';
@@ -94,7 +97,7 @@ export async function readPayInputs(
   state: string,
   statuteFile: (state: string) => Promise<StatutePayFile | null> = (code) =>
     loadStatutePayFile(code),
-): Promise<PayInputs> {
+): Promise<PayInputs & { readonly registerPresent: boolean }> {
   const [register, statute, file] = await Promise.all([
     loadStageRows(ctx, 's03-pay', state, PAY_FILES.register, PayRegisterRowSchema),
     loadStageRows(ctx, 's03-pay', state, PAY_FILES.statute, StatutePayRowSchema),
@@ -107,12 +110,13 @@ export async function readPayInputs(
     statuteRows: current.rows.length,
     unmarkedParts: current.unmarkedParts,
   });
-  return { register: register ?? [], statute: current.rows };
+  return { register: register ?? [], registerPresent: register !== null, statute: current.rows };
 }
 
 /** What the join reads of an office. `source_key` is the key its conflict rows name. */
 export type DraftOfficeForPay = {
   readonly source_key: string;
+  readonly template_key?: string;
   readonly jurisdiction_key: string;
   readonly jurisdiction_kind: string;
   readonly special_district_function: string | null;
@@ -274,6 +278,14 @@ export function statuteApplies(
   ) {
     return false;
   }
+  if (appliesTo.template_key_pattern !== undefined) {
+    if (office.template_key === undefined) return false;
+    try {
+      if (!patternMatches(appliesTo.template_key_pattern, office.template_key)) return false;
+    } catch {
+      return false;
+    }
+  }
   if (appliesTo.special_district_functions !== null) {
     const own = office.special_district_function;
     if (
@@ -324,10 +336,11 @@ function matchedRegisterRows(
 
 /** The register rows of the office's unit and type whose title fragment its title holds: each register's newest year. */
 function registerRowsFor(
+  today: string,
   rows: readonly PayRegisterRow[],
   office: DraftOfficeForPay,
 ): PayRegisterRow[] {
-  const matched = matchedRegisterRows(rows, office);
+  const matched = matchedRegisterRows(rows, office).filter((row) => registerPayInForce(row, today));
   const newest = new Map<string, number>();
   for (const row of matched) {
     newest.set(row.register, Math.max(newest.get(row.register) ?? row.year, row.year));
@@ -590,9 +603,12 @@ export function officePay(input: OfficePayInput): OfficePay {
   }
   const statute = inputs.statute.filter(
     (row) =>
-      row.office_types.includes(office.office_type_id) && statuteApplies(row.applies_to, office),
+      row.office_types.includes(office.office_type_id) &&
+      (row.applies_to.jurisdiction_kind !== 'state' ||
+        office.jurisdiction_key === `state:${row.state}`) &&
+      statuteApplies(row.applies_to, office),
   );
-  const register = registerRowsFor(inputs.register, office);
+  const register = registerRowsFor(now.toISOString().slice(0, 10), inputs.register, office);
   const columns: { -readonly [K in keyof PayColumns]: PayColumns[K] } = { ...NO_COLUMNS };
   // The pay columns' proof is kept apart so a dropped pay takes it along, and comes first.
   let payMeta: FieldMetaMap = {};
@@ -618,13 +634,36 @@ export function officePay(input: OfficePayInput): OfficePay {
   ];
   for (const row of statute) {
     if (row.pay !== null) {
+      // A new schedule can reach expansion before its first grounded pay-stage run.
+      if (
+        row.applies_to.template_key_pattern !== undefined &&
+        (row.grounded.pay?.grounded !== true ||
+          !payInForce(row.pay.source_url, now.toISOString().slice(0, 10)))
+      )
+        continue;
+      let proof = row.pay;
+      let cents = row.pay.amount_cents;
+      if (row.pay.source_url === OHIO_JUDICIAL_CHART) {
+        if (
+          row.state !== 'OH' ||
+          row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'salary' ||
+          row.pay.period !== 'year' ||
+          ohioJudicialSalary(row.pay.quote, '2026-01-01', row.key) !== cents
+        )
+          continue;
+        const active = ohioJudicialSalary(row.pay.quote, now.toISOString(), row.key);
+        if (active === null) continue;
+        cents = active;
+        proof = { ...row.pay, citation: row.pay.citation + ', ' + String(now.getUTCFullYear()) };
+      }
       const stated: StatedPay = {
         kind: row.pay.kind,
-        amount_cents: row.pay.amount_cents,
+        amount_cents: cents,
         period: row.pay.period,
       };
       payItems.push({
-        evidence: markEvidence(row.grounded.pay, stated, row.pay, now),
+        evidence: markEvidence(row.grounded.pay, stated, proof, now),
         stated,
         source: 'statute_file',
       });
@@ -671,8 +710,23 @@ export function officePay(input: OfficePayInput): OfficePay {
       columns.pay_amount_cents = resolved.stated.amount_cents;
       columns.pay_period = resolved.stated.period;
       columns.pay_annual_cents = annualCents(resolved.stated.amount_cents, resolved.stated.period);
-      for (const field of PAY_FIELDS) payMeta[field] = resolved.meta;
-      payProof = resolved.meta;
+      // The general resolver cites computed rules only. Keep the schedule's
+      // own office and period citation when it supplied this exact proof.
+      const schedules = resolved.members.filter(
+        (item) =>
+          item.source === 'statute_file' &&
+          item.evidence.kind === 'statute' &&
+          item.stated.kind === 'salary' &&
+          item.evidence.source_url === resolved.meta.source_url &&
+          item.evidence.quote === resolved.meta.quote,
+      );
+      const citation = schedules.length === 1 ? schedules[0]?.evidence.rule_citation : null;
+      const meta =
+        citation && resolved.meta.rule_citation === undefined
+          ? { ...resolved.meta, rule_citation: citation }
+          : resolved.meta;
+      for (const field of PAY_FIELDS) payMeta[field] = meta;
+      payProof = meta;
       const sources = new Set(resolved.members.map((item) => item.source));
       if (sources.has('register')) counts['pay_from_register'] = 1;
       if (sources.has('statute_file')) counts['pay_from_statute_file'] = 1;

@@ -18,6 +18,7 @@ import type {
   BJurisdiction,
   BLegislativeCommittee,
   BOffice,
+  BOfficePayYear,
   BOfficePower,
   BOfficeholder,
   BParty,
@@ -48,6 +49,7 @@ export type AssembledRows = {
   district_fallbacks: BDistrictFallback[];
   offices: BOffice[];
   office_powers: BOfficePower[];
+  office_pay_years: BOfficePayYear[];
   elections: BElection[];
   filing_tracks: BFilingTrack[];
   results: BResult[];
@@ -179,6 +181,7 @@ export function emptyRows(): AssembledRows {
     district_fallbacks: [],
     offices: [],
     office_powers: [],
+    office_pay_years: [],
     elections: [],
     filing_tracks: [],
     results: [],
@@ -212,6 +215,9 @@ export function combineRows(
       appendAll(out[file] as unknown[], rows[file]);
     }
   }
+  out.office_pay_years = states
+    .flatMap(({ rows }) => rows.office_pay_years)
+    .sort((a, b) => byteOrder(a.source_key, b.source_key));
   const registrations = states.flatMap(({ rows }) => rows.district_registrations ?? []);
   out.district_registrations = registrations.sort((a, b) => byteOrder(a.source_key, b.source_key));
   out.finance_report_deadlines = uniqueByKey(
@@ -306,6 +312,7 @@ function assembleState(
     ...record(origins, 'offices', coops.offices, 's02-coops', coops.meta),
     ...record(origins, 'offices', expand.offices, 's04-expand', expand.meta),
   ];
+  rows.office_pay_years = [...(expand.office_pay_years ?? [])];
   rows.office_powers = [...known.office_powers, ...coops.office_powers, ...expand.office_powers];
   // The body-level record count of each office whose body has records (D-948); never a member's vote.
   if (activity !== null) {
@@ -349,10 +356,8 @@ function assembleState(
   const keptHolders = s09.officeholders.filter((holder) => officeKeys.has(holder.office_key));
   counts.holder_office_missing = s09.officeholders.length - keptHolders.length;
   const stage2People = [...known.people, ...coops.people];
-  const members = new Set([
-    ...stage2People.map((person) => person.source_key),
-    ...keptHolders.map((holder) => holder.person_key),
-  ]);
+  const knownPeople = new Set(stage2People.map((person) => person.source_key));
+  const members = new Set([...knownPeople, ...keptHolders.map((holder) => holder.person_key)]);
   const stage9People = new Map(
     s09.people
       .filter((person) => members.has(person.source_key))
@@ -360,9 +365,7 @@ function assembleState(
   );
   rows.people = [
     ...stage2People.map((person) => stage9People.get(person.source_key) ?? person),
-    ...[...stage9People.values()].filter(
-      (person) => !stage2People.some((other) => other.source_key === person.source_key),
-    ),
+    ...[...stage9People.values()].filter((person) => !knownPeople.has(person.source_key)),
   ];
   rows.person_aliases = s09.person_aliases.filter((alias) => members.has(alias.person_key));
   rows.officeholders = [...known.officeholders, ...coops.officeholders, ...keptHolders];

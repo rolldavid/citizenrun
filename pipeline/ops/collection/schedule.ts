@@ -14,7 +14,7 @@ register(
   'body-page roster-page filing-notice candidate-guide election-calendar election-notice fee-schedule petition-form salary-ordinance benefit-policy',
 );
 register('pipeline-crawl-daily', 'meeting-calendar agenda statute');
-register('pipeline-results', 'certified-results canvass-report primary-canvass');
+register('pipeline-results', 'contest-inventory certified-results canvass-report primary-canvass');
 register('pipeline-filings', 'candidate-register');
 register('pipeline-snapshots', 'scheduled-races');
 register('pipeline-records', 'roll-call bill-version member-register minutes');

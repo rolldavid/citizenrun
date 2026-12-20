@@ -1,0 +1,33 @@
+form_id: wy-school-board
+sha256: 51cb2f88af0447f7b1cf5daf19dbd1bbbdfcf3946fbf32cd7cb736922dce27c9
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'signed day'
+  - 'signed month'
+  - 'signed year'
+fields:
+  - {
+      pdf_name: "Candidate's name",
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name to be printed on the ballot in the request. Birth date, residence date, district, residence area and term are left for the candidate.',
+    }
+  - {
+      pdf_name: 'address',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'The residence address; the city or town has its own blank, left for the candidate.',
+    }
+  - {
+      pdf_name: 'Ballot name',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The ballot name: professional titles and degrees may not appear (W.S. 22-6-111).',
+    }

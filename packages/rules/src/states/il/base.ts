@@ -397,6 +397,12 @@ const COMMITTEE_PETITIONS = code(
   '(5) Petitions of candidates for precinct, township or ward committeepersons shall be filed in the office of the county clerk not more than 141 nor less than 134 days prior to the date of the primary.',
   PA_103_586_FROM,
 );
+const PRECINCT_SIGNATURES = cite(
+  '10 ILCS 5/7-10(i)',
+  ilcsUrl(ELECTION_CODE, '7-10'),
+  "the candidate's petition for nomination must contain at least 10 signatures of the primary electors of his or her party for the precinct.",
+  '2022-01-07',
+);
 const MUNICIPAL_PETITIONS_OLD = cite(
   '10 ILCS 5/7-12(3)',
   PA_102_15,
@@ -739,16 +745,38 @@ function establishedPartyTracks(office: OfficeRef, contest: ContestRef): readonl
   return [];
 }
 
-function precinctCommitteeTracks(contest: ContestRef): readonly TrackOut[] {
+function precinctCommitteeTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
   if (contest.kind !== 'primary') {
     return [];
   }
+  const dates = windowDates(COMMITTEE_PRIMARY_WINDOWS, contest.date);
+  const primary = track(
+    'party_primary',
+    dates,
+    computed('the county clerk', FILE_WITH_COUNTY_CLERK),
+  );
+  // Cook's ward and township offices share this filing window but have different signature rules.
+  const year = yearOf(contest.date);
+  const precinct =
+    office.state === STATE &&
+    office.templateKey === 'precinct-committeeperson' &&
+    office.officeTypeId === 'party-precinct-committee' &&
+    office.jurisdictionKind === 'party' &&
+    office.schedule === GENERAL_PRIMARY &&
+    office.partisan === true &&
+    office.countyGeoid?.startsWith('17') &&
+    office.countyGeoid !== '17031' &&
+    dates.opensOn.value >= PRECINCT_SIGNATURES.validFrom &&
+    isEven(year) &&
+    contest.date === generalPrimaryDate(year).date &&
+    PRIMARY_PARTIES.some((party) => contest.party === party);
+  if (!precinct) return [primary, writeInTrack(contest)];
   return [
-    track(
-      'party_primary',
-      windowDates(COMMITTEE_PRIMARY_WINDOWS, contest.date),
-      computed('the county clerk', FILE_WITH_COUNTY_CLERK),
-    ),
+    {
+      ...primary,
+      petitionDue: dates.closesOn,
+      signatures: computed({ kind: 'fixed', count: 10 } as const, PRECINCT_SIGNATURES),
+    },
     writeInTrack(contest),
   ];
 }
@@ -861,7 +889,7 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
     case JUDICIAL:
       return establishedPartyTracks(office, contest);
     case PRECINCT_COMMITTEE:
-      return precinctCommitteeTracks(contest);
+      return precinctCommitteeTracks(office, contest);
     case CONSOLIDATED_PARTISAN:
       return consolidatedPartisanTracks(contest);
     case CONSOLIDATED_NONPARTISAN:

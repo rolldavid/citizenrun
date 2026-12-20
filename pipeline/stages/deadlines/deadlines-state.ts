@@ -96,6 +96,12 @@ export function deadlinesState(input: DeadlinesInput): DeadlinesOutput {
   }
   const tracks: BFilingTrack[] = [];
   const dropped: string[] = [];
+  const municipal = {
+    municipal_review: 0,
+    municipal_conflict: 0,
+    municipal_write_in_only: 0,
+    municipal_confirmed: 0,
+  };
   const certification: CertificationRow[] = [];
   for (const election of input.elections) {
     const ref = refs.get(election.office_key);
@@ -121,6 +127,13 @@ export function deadlinesState(input: DeadlinesInput): DeadlinesOutput {
       now: input.now,
       newestRetrievedOn: input.newestRetrievedOn,
     });
+    if (result.municipalReview !== undefined) {
+      const key = result.municipalReview;
+      if (key === 'review') municipal.municipal_review += 1;
+      else if (key === 'conflict') municipal.municipal_conflict += 1;
+      else if (key === 'write_in_only') municipal.municipal_write_in_only += 1;
+      else municipal.municipal_confirmed += 1;
+    }
     tracks.push(...result.kept);
     dropped.push(...result.implausible.map((item) => item.sourceKey));
     const certified = rules.certificationDate({
@@ -141,6 +154,7 @@ export function deadlinesState(input: DeadlinesInput): DeadlinesOutput {
     input.today,
     input.placeholders,
   );
+  if (Object.values(municipal).some((n) => n > 0)) Object.assign(counts, municipal);
   counts.tracks = tracks.length;
   counts.rule_implausible = dropped.length;
   counts.facts = facts.length;

@@ -21,6 +21,8 @@ export type SelectProps = {
   label: string;
   /** Null until the person chooses: there is never a default they did not pick. */
   value: string | null;
+  /** Allow the selected label to use more than two lines. */
+  wrapValue?: boolean;
   options: readonly { value: string; label: string }[];
   placeholder: string;
   onChange: (value: string) => void;
@@ -37,6 +39,7 @@ type ControlProps = Pick<
 > & {
   status: NonNullable<SelectProps['status']>;
   disabled: boolean;
+  wrapValue: boolean;
 };
 
 /** More options than this and the sheet takes a height of its own, in which its list scrolls. */
@@ -100,6 +103,7 @@ function rowAfterKey(key: string, from: number, labels: readonly string[]): numb
 function Control({
   label,
   value,
+  wrapValue,
   options,
   placeholder,
   onChange,
@@ -204,8 +208,11 @@ function Control({
             }
           >
             <View style={WORDS}>
-              {/* A long label takes a second line and the frame grows: what was chosen is never cut. */}
-              <Text role="body" tone={tone} numberOfLines={2}>
+              <Text
+                role="body"
+                tone={tone}
+                {...(wrapValue && chosen !== undefined ? {} : { numberOfLines: 2 })}
+              >
                 {chosen === undefined ? placeholder : chosen.label}
               </Text>
             </View>
@@ -289,6 +296,7 @@ function Control({
 export function Select({
   label,
   value,
+  wrapValue = false,
   options,
   placeholder,
   onChange,
@@ -309,6 +317,7 @@ export function Select({
       <Control
         label={label}
         value={value}
+        wrapValue={wrapValue}
         options={options}
         placeholder={placeholder}
         onChange={onChange}

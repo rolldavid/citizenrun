@@ -11,6 +11,8 @@ import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { HI_SAVED_AT, isHawaiiReport, readHawaiiSalaryPages } from '../pay/hawaii-salaries.ts';
+import { MO_SALARY_ISSUE, savedSalaryText } from '../pay/saved-salary.ts';
 import type { CitedNode } from './cited.ts';
 
 export type QuoteReason =
@@ -115,6 +117,22 @@ function hostOf(url: string): string {
   }
 }
 
+async function markText(
+  ctx: RunContext,
+  marks: Record<string, GroundedMark>,
+  group: readonly GroundItem[],
+  text: string,
+  checkedAt: string,
+): Promise<void> {
+  const sha = await storeText(ctx.bucket, text);
+  const keys = textKeys(text);
+  for (const { path, node } of group) {
+    marks[path] = isQuoteGrounded(node.quote, keys)
+      ? { grounded: true, checked_at: checkedAt, text_sha256: sha, reason: 'grounded' }
+      : { grounded: false, checked_at: checkedAt, text_sha256: sha, reason: 'not_found' };
+  }
+}
+
 /**
  * One mark per item, keyed by its path. A page that cannot be fetched carries forward an earlier
  * grounding of the same path, URL and quote with its own `checked_at` (reason `carried`), so the
@@ -134,9 +152,24 @@ export async function groundCited(
       list.push(item);
     }
   }
-  const checkedAt = ctx.now.toISOString();
   const marks: Record<string, GroundedMark> = {};
+  const report =
+    opts.state === 'HI' && [...byUrl.keys()].some(isHawaiiReport)
+      ? await readHawaiiSalaryPages(ctx)
+      : null;
   for (const [url, group] of byUrl) {
+    if (isHawaiiReport(url)) {
+      const text = report?.get(url);
+      if (text !== undefined) {
+        await markText(ctx, marks, group, text, HI_SAVED_AT);
+      } else {
+        // A changed or missing manual source must not carry forward a prior match.
+        for (const { path } of group) {
+          marks[path] = { grounded: false, checked_at: null, text_sha256: null, reason: 'refused' };
+        }
+      }
+      continue;
+    }
     let result: FetchResult;
     try {
       result = await ctx.fetcher.fetch({
@@ -154,19 +187,38 @@ export async function groundCited(
       result = { kind: 'disallowed', reason: 'blocked_host' };
     }
     let page: PageText;
+    let checkedAt = ctx.now.toISOString();
     if (result.kind === 'ok') {
       page = await pageText(ctx, result);
     } else {
       page = { kind: 'none', reason: refusalReason(result) };
+      if (
+        result.kind === 'disallowed' &&
+        result.reason === 'local_only' &&
+        url === MO_SALARY_ISSUE
+      ) {
+        const earlier = Object.values(opts.previous ?? {}).filter(
+          (mark) => mark.source_url === url,
+        );
+        const lastRead = earlier
+          .flatMap((mark) => mark.checked_at ?? [])
+          .sort()
+          .at(-1);
+        // A readable response without checkable text cannot be dated by its template mark.
+        const unreadable = earlier.some((mark) =>
+          ['unsupported_type', 'no_text_layer', 'pdf_unreadable'].includes(mark.reason),
+        );
+        const saved = unreadable
+          ? null
+          : await savedSalaryText(ctx, opts.state, url, lastRead ?? null);
+        if (saved) {
+          page = { kind: 'text', text: saved.text };
+          checkedAt = saved.savedAt;
+        }
+      }
     }
     if (page.kind === 'text') {
-      const sha = await storeText(ctx.bucket, page.text);
-      const keys = textKeys(page.text);
-      for (const { path, node } of group) {
-        marks[path] = isQuoteGrounded(node.quote, keys)
-          ? { grounded: true, checked_at: checkedAt, text_sha256: sha, reason: 'grounded' }
-          : { grounded: false, checked_at: checkedAt, text_sha256: sha, reason: 'not_found' };
-      }
+      await markText(ctx, marks, group, page.text, checkedAt);
     } else if (result.kind === 'ok') {
       // The page was read but holds no text to check the quote against.
       for (const { path } of group) {
@@ -175,6 +227,24 @@ export async function groundCited(
     } else {
       for (const { path, node } of group) {
         const earlier = opts.previous?.[path];
+        // Keep a negative check across outages so a second refusal cannot revive an older issue.
+        if (
+          url === MO_SALARY_ISSUE &&
+          earlier?.source_url === url &&
+          earlier.quote === node.quote &&
+          !earlier.grounded &&
+          ['not_found', 'unsupported_type', 'no_text_layer', 'pdf_unreadable'].includes(
+            earlier.reason,
+          )
+        ) {
+          marks[path] = {
+            grounded: false,
+            checked_at: earlier.checked_at,
+            text_sha256: earlier.text_sha256,
+            reason: earlier.reason,
+          };
+          continue;
+        }
         marks[path] =
           earlier !== undefined &&
           earlier.grounded &&
