@@ -907,20 +907,15 @@ describe('Ohio rules beyond the fixtures', () => {
     expect(dollars('county-recorder', 300_000, 2024)).toBe(85_026);
     expect(dollars('county-commissioner', 40_000, 2024)).toBe(57_874);
     expect(dollars('county-commissioner', 1_300_000, 2024)).toBe(120_480);
-    // By hand: 70,660 x 1.0175 = 71,896.55, so $71,897 in 2021; 70,660 x 1.0175^5 x 1.05 =
-    // 80,916.11, so $80,916 in 2026; 70,660 x 1.0175^5 x 1.05^4 = 93,670.52, so $93,671 in 2029.
+    // By hand: 70,660 x 1.0175 = 71,896.55, so $71,897 in 2021.
     expect(dollars('county-auditor', 40_000, 2021)).toBe(71_897);
-    expect(dollars('county-auditor', 40_000, 2026)).toBe(80_916);
-    expect(dollars('county-auditor', 40_000, 2029)).toBe(93_671);
+    // From 2026, a generic population without an Ohio county FIPS is insufficient.
+    expect(dollars('county-auditor', 40_000, 2026)).toBeNull();
+    expect(dollars('county-auditor', 40_000, 2029)).toBeNull();
     expect(pay('county-auditor', 40_000, 2021)?.citation).toMatchObject({
       citation: 'R.C. 325.18(B)',
       validFrom: '2018-12-27',
       validTo: '2025-09-29',
-    });
-    expect(pay('county-auditor', 40_000, 2026)?.citation).toMatchObject({
-      citation: 'R.C. 325.18(B)(2)',
-      validFrom: '2025-09-30',
-      validTo: null,
     });
     // R.C. 325.18 names no year after 2029; no class without a population.
     expect(pay('county-auditor', 40_000, 2030)).toBeNull();

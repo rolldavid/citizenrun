@@ -117,12 +117,26 @@ export function payInForce(source: string | null | undefined, today: string): bo
   );
 }
 
+const OHIO_COUNTY_PAY = new Set([
+  'https://codes.ohio.gov/ohio-revised-code/section-325.18',
+  'https://codes.ohio.gov/ohio-revised-code/section-325.18/12-27-2018',
+]);
+
 /** A reused stage may still have last year's amount from a multi-year chart. */
 export function cachedPayInForce(
-  meta: { source_url: string | null; quote: string | null } | undefined,
+  meta:
+    | { source_url: string | null; quote: string | null; rule_citation?: string | undefined }
+    | undefined,
   today: string,
   annual: number | null,
 ): boolean {
+  // Reject pre-correction rows that had no salary year as well as prior terms.
+  if (meta?.source_url && OHIO_COUNTY_PAY.has(meta.source_url) && today >= '2026-01-01') {
+    return (
+      today <= '2029-12-31' &&
+      meta.rule_citation?.startsWith('Ohio county base ' + today.slice(0, 4) + ',') === true
+    );
+  }
   if (meta?.source_url === OHIO_JUDICIAL_CHART) {
     return annual !== null && annual === ohioJudicialSalary(meta.quote, today);
   }
@@ -138,5 +152,5 @@ export function payForRules(
   cents: number | null,
   source: string | null | undefined,
 ): number | null {
-  return source && SCHEDULES.has(source) ? null : cents;
+  return source && (SCHEDULES.has(source) || OHIO_COUNTY_PAY.has(source)) ? null : cents;
 }

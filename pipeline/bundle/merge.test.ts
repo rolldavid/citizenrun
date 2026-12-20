@@ -131,6 +131,43 @@ describe('mergeFacts', () => {
     },
   );
 
+  it('invalidates undated and previous-year Ohio county rates without touching independent facts', () => {
+    const on = (date: string, citation: string, source: string) => {
+      const rate = proof({ source_url: source, rule_citation: citation });
+      const rows = rowsWith({
+        offices: [
+          office(SLUG, {
+            pay_kind: 'salary',
+            pay_period: 'year',
+            pay_annual_cents: 7_841_200,
+            pay_amount_cents: 7_841_200,
+            field_meta: {
+              pay_kind: rate,
+              pay_annual_cents: rate,
+              pay_amount_cents: rate,
+              pay_period: rate,
+              term_years: proof(),
+            },
+          }),
+        ],
+      });
+      return mergeFacts(rows, [], ORIGINS, new Date(date)).rows.offices[0];
+    };
+    const current = 'https://codes.ohio.gov/ohio-revised-code/section-325.18';
+    const old = current + '/12-27-2018';
+    const annual = 'Ohio county base 2026, regular terms only';
+    expect(on('2026-12-31', annual, old)?.pay_annual_cents).toBe(7_841_200);
+    expect(on('2026-12-31', 'R.C. 325.18(B)(2)', current)?.pay_annual_cents).toBeNull();
+    expect(on('2027-01-01', annual, old)).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      pay_annual_cents: null,
+    });
+    expect(on('2027-01-01', annual, old)?.field_meta).toEqual({ term_years: proof() });
+    expect(on('2027-01-01', annual, FIXTURE_URL)?.pay_annual_cents).toBe(7_841_200);
+  });
+
   it('drops a cached legislative salary on the day the term changes', () => {
     const old = proof({ source_url: 'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf' });
     const rows = rowsWith({

@@ -368,7 +368,8 @@ government_types:
             source_url: 'https://codes.ohio.gov/ohio-revised-code/section-341.01'
             quote: 'The sheriff shall have charge of the county jail and all persons confined therein.'
             citation: 'R.C. 341.01'
-        pay: null
+        pay:
+          rule: 'county_pay'
         pay_range: null
         benefits: null
         eligibility:
@@ -497,7 +498,8 @@ government_types:
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
         powers: []
-        pay: null
+        pay:
+          rule: 'county_pay'
         pay_range: null
         benefits: null
         eligibility: []
