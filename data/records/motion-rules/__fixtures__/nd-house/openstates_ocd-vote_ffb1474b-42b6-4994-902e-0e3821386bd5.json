@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-25 03:59:05.849324+00",
+      "2024-12-04 03:46:45.971626+00",
+      "{}",
+      "ocd-vote/ffb1474b-42b6-4994-902e-0e3821386bd5",
+      "",
+      "Motion for Reconsideration on HB 1202",
+      "{passage}",
+      "2023-02-01T19:33:00+00:00",
+      "pass",
+      "ocd-bill/2253d84c-9709-4cce-8326-74f59f5a2198",
+      null,
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8cda9a09-fde5-4723-a229-0fa432404c65",
+        "yes",
+        "58",
+        "ocd-vote/ffb1474b-42b6-4994-902e-0e3821386bd5"
+      ],
+      [
+        "856e24fb-1126-4dd8-a075-438f229fdb54",
+        "no",
+        "34",
+        "ocd-vote/ffb1474b-42b6-4994-902e-0e3821386bd5"
+      ],
+      [
+        "5ef1d9c7-b3a7-4c99-832e-ef70070a3b8a",
+        "other",
+        "2",
+        "ocd-vote/ffb1474b-42b6-4994-902e-0e3821386bd5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-10 00:26:51.171053+00",
+      "2024-12-03 03:54:33.727415+00",
+      "{}",
+      "ocd-bill/2253d84c-9709-4cce-8326-74f59f5a2198",
+      "HB 1202",
+      "A BILL for an Act to create and enact section 19-24.1-24.1 and a new subsection to section 19-24.1-36 of the North Dakota Century Code, relating to regulating edible medical marijuana products; to amend and reenact section 19-24.1-01 of the North Dakota Century Code, relating to definitions relating to medical marijuana products; and to provide a contingent effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "2023-01-09",
+      "2023-02-01",
+      "Second reading, failed, lacks two-thirds majority yeas 60 nays 33",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6cffbe1e-eee1-476b-96e5-8bfcda33faa8",
+        "INTRODUCED",
+        "",
+        "ocd-bill/2253d84c-9709-4cce-8326-74f59f5a2198",
+        "{}",
+        ""
+      ],
+      [
+        "93348615-3b80-4d79-b910-cf0ce9bfed77",
+        "FIRST ENGROSSMENT",
+        "",
+        "ocd-bill/2253d84c-9709-4cce-8326-74f59f5a2198",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

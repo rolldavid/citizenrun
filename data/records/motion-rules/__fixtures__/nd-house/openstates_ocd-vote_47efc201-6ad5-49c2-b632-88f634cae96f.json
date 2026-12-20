@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-13 03:23:48.428468+00",
+      "2023-04-13 03:23:48.428493+00",
+      "{}",
+      "ocd-vote/47efc201-6ad5-49c2-b632-88f634cae96f",
+      "",
+      "Motion for Final Passage on SCR 4014.",
+      "{passage}",
+      "2023-04-12T12:54:00-05:00",
+      "pass",
+      "ocd-bill/1d353135-f4b4-4fc0-aa38-cf33633d0dc0",
+      null,
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "220798d8-6f0b-45f9-bea4-60f379b4cb0b",
+        "yes",
+        "92",
+        "ocd-vote/47efc201-6ad5-49c2-b632-88f634cae96f"
+      ],
+      [
+        "31f4f896-a12f-4154-b288-fe0dcfcfc5c6",
+        "no",
+        "0",
+        "ocd-vote/47efc201-6ad5-49c2-b632-88f634cae96f"
+      ],
+      [
+        "ef096d52-a768-40aa-ba33-8b76ac327831",
+        "excused",
+        "0",
+        "ocd-vote/47efc201-6ad5-49c2-b632-88f634cae96f"
+      ],
+      [
+        "441007fa-69eb-4db1-8dac-c14d9226c621",
+        "absent",
+        "2",
+        "ocd-vote/47efc201-6ad5-49c2-b632-88f634cae96f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-28 00:24:33.069844+00",
+      "2024-04-27 03:55:10.903227+00",
+      "{}",
+      "ocd-bill/1d353135-f4b4-4fc0-aa38-cf33633d0dc0",
+      "SCR 4014",
+      "A concurrent resolution urging the Secretary of the Interior and the Director of the National Park Service to modify its proposed livestock management plan, to recognize the benefits of livestock grazing, and to continue to allow for interpretative, cultural, and historical purposes a herd of longhorn steers in the North Unit of the Theodore Roosevelt National Park and the presence of a wild horse herd in the South Unit of the Theodore Roosevelt National Park.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/79645ed7-6baa-4842-ac97-09b444c4020b",
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "2023-01-26",
+      "2023-04-17",
+      "Filed with Secretary Of State 04/17",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a35891da-6313-440b-b690-40fa7ccc2ab8",
+        "INTRODUCED",
+        "",
+        "ocd-bill/1d353135-f4b4-4fc0-aa38-cf33633d0dc0",
+        "{}",
+        ""
+      ],
+      [
+        "9a13bc24-b747-4d50-8a00-777d69867f3a",
+        "FIRST ENGROSSMENT",
+        "",
+        "ocd-bill/1d353135-f4b4-4fc0-aa38-cf33633d0dc0",
+        "{}",
+        ""
+      ],
+      [
+        "bc239503-8a1e-4587-945c-29d55cd9813c",
+        "FIRST ENGROSSMENT with House Amendments",
+        "",
+        "ocd-bill/1d353135-f4b4-4fc0-aa38-cf33633d0dc0",
+        "{}",
+        ""
+      ],
+      [
+        "a001aefa-0e9d-4a2c-9d57-eb6faeb3438a",
+        "Enrollment",
+        "",
+        "ocd-bill/1d353135-f4b4-4fc0-aa38-cf33633d0dc0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

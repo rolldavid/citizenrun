@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-25 03:56:40.458522+00",
+      "2024-11-20 03:59:19.738981+00",
+      "{}",
+      "ocd-vote/b96b5d3e-cd4b-4889-a2cd-350be5868cad",
+      "",
+      "Motion for Final Passage on HB 1446",
+      "{passage}",
+      "2023-03-31T18:27:00+00:00",
+      "fail",
+      "ocd-bill/bd164f8b-e3d7-4754-a15c-016a14287825",
+      null,
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "ocd-organization/79645ed7-6baa-4842-ac97-09b444c4020b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b87e2213-66d5-477d-b29a-0c75a5e80f5d",
+        "yes",
+        "21",
+        "ocd-vote/b96b5d3e-cd4b-4889-a2cd-350be5868cad"
+      ],
+      [
+        "0b27ff64-c545-45f8-b67d-64c7c6bdec4f",
+        "no",
+        "23",
+        "ocd-vote/b96b5d3e-cd4b-4889-a2cd-350be5868cad"
+      ],
+      [
+        "4bae6315-3b15-4135-8108-c1138270f220",
+        "other",
+        "3",
+        "ocd-vote/b96b5d3e-cd4b-4889-a2cd-350be5868cad"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 00:20:30.428214+00",
+      "2024-04-27 03:31:16.52985+00",
+      "{}",
+      "ocd-bill/bd164f8b-e3d7-4754-a15c-016a14287825",
+      "HB 1446",
+      "A BILL for an Act to create and enact two new sections to chapter 15-10 of the North Dakota Century Code, relating to a program for tenured faculty review at institutions of higher education; to provide for a legislative management report; and to declare an emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "2023-01-18",
+      "2023-04-03",
+      "Motion to reconsider failed",
+      "2023-02-20",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c08a50a0-652f-403c-b969-f54f69cd0c20",
+        "INTRODUCED",
+        "",
+        "ocd-bill/bd164f8b-e3d7-4754-a15c-016a14287825",
+        "{}",
+        ""
+      ],
+      [
+        "1036024c-fb83-46b8-939a-d6c3f561a41f",
+        "FIRST ENGROSSMENT",
+        "",
+        "ocd-bill/bd164f8b-e3d7-4754-a15c-016a14287825",
+        "{}",
+        ""
+      ],
+      [
+        "cbedf95e-812c-4981-bdac-914a05594f29",
+        "FIRST ENGROSSMENT with Senate Amendments",
+        "",
+        "ocd-bill/bd164f8b-e3d7-4754-a15c-016a14287825",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
