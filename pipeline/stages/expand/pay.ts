@@ -639,7 +639,7 @@ export function officePay(input: OfficePayInput): OfficePay {
       if (
         row.applies_to.template_key_pattern !== undefined &&
         (row.grounded.pay?.grounded !== true ||
-          !payInForce(row.pay.source_url, now.toISOString().slice(0, 10)))
+          !payInForce(row.pay.source_url, now.toISOString().slice(0, 10), office.office_type_id))
       )
         continue;
       // Membership alone cannot displace a specific district or office rate.

@@ -7,6 +7,8 @@ export const HI_EXECUTIVES = HI_SALARY_REPORT + '#page=18';
 export const HI_LEGISLATURE = HI_SALARY_REPORT + '#page=101';
 export const HI_LEGISLATURE_2027 = HI_SALARY_REPORT + '#page=23';
 
+const GA_FY27 = 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download';
+
 export const MI_SALARY_ISSUE =
   'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf';
 
@@ -15,6 +17,9 @@ export const MI_SALARY_ISSUE =
 // two years on the Wednesday following the first Monday of January.
 type PayPeriod = { from: string; through: string | null; series?: string };
 const SCHEDULES = new Map<string, PayPeriod>([
+  // Georgia HB 974 § 53. The January district attorney adjustment uses
+  // the same page as the judicial rates. Require the office below.
+  [GA_FY27, { from: '2026-07-01', through: '2027-06-30' }],
   // Hawaii Commission on Salaries, 2025 report, figures 1 and 3. Legislative
   // adjustments start two years later than the executive schedule.
   [HI_EXECUTIVES, { from: '2026-07-01', through: '2027-06-30' }],
@@ -169,7 +174,16 @@ export function hasSalarySeries(source: string): boolean {
 }
 
 /** A daily recheck of a salary schedule cannot extend the period it covers. */
-export function payInForce(source: string | null | undefined, today: string): boolean {
+export function payInForce(
+  source: string | null | undefined,
+  today: string,
+  officeType?: string,
+): boolean {
+  if (source === GA_FY27) {
+    if (officeType === 'district-attorney') {
+      if (today < '2027-01-01') return false;
+    } else if (officeType !== 'trial-judge' && officeType !== 'state-appellate-judge') return false;
+  }
   const period = source ? SCHEDULES.get(source) : undefined;
   return (
     period === undefined ||
@@ -206,7 +220,7 @@ export function cachedPayInForce(
   if (meta?.source_url === OHIO_JUDICIAL_CHART) {
     return annual !== null && annual === ohioJudicialSalary(meta.quote, today);
   }
-  return payInForce(meta?.source_url, today);
+  return payInForce(meta?.source_url, today, officeType);
 }
 
 /**
