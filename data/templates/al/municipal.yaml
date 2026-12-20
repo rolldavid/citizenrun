@@ -60,7 +60,17 @@ government_types:
           source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
           quote: 'It should be noted that the state legislature, in 1971, abolished primary elections of political parties in cities and towns having less than 300,000 inhabitants.'
           citation: 'Code of Ala. 1975, 11-46-3'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-45-4
+            quote: '(a) Except as provided in subsection (b), if the mayor shall disapprove of any ordinance or resolution transmitted to him or her as provided in Section 11-45-3, within 10 days of the time of its passage by the council, he or she shall return the same to the clerk with his or her objections in writing, and the clerk shall make report thereof to the next regular meeting of the city council. If two thirds of the members elected to the council shall adhere to the ordinance or resolution notwithstanding the objections, the vote being taken by yeas and nays and spread upon the minutes, then the ordinance or resolution, after publication thereof, shall have the force of law, unless by its terms it was to take effect on its approval, in which event it shall take effect upon its passage over the veto.'
+            citation: 'Code of Ala. 1975, 11-45-4(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-43-81
+            quote: 'The mayor shall be the chief executive officer, and shall have general supervision and control of all other officers and the affairs of the city or town, except as otherwise provided in this title.'
+            citation: 'Code of Ala. 1975, 11-43-81'
         pay:
           local: true
         pay_range: null
@@ -122,7 +132,52 @@ government_types:
           source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
           quote: 'It is further provided that the election of members of municipal governing bodies in cities and towns of less than 300,000 inhabitants shall be by and on a nonpartisan ballot.'
           citation: 'Code of Ala. 1975, 11-46-3'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-52-76
+            quote: 'The legislative body of such municipality shall provide for the manner in which such regulations and restrictions and the boundaries of such districts shall be determined, established, and enforced and from time to time amended, supplemented, or changed and may adopt such ordinances as may be necessary to carry into effect and make effective the provisions of this article.'
+            citation: 'Code of Ala. 1975, 11-52-76'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+            quote: 'On and after October 1, 1979, any county, municipality or other taxing authority may at any time increase the rate at which any ad valorem tax is levied above the limit otherwise provided in this Constitution; provided, that the proposed increase to be made pursuant to this subsection shall have been (1) proposed by the governing body of the taxing authority after a public hearing on such proposal, (2) thereafter approved by an act of the legislature, and (3) subsequently approved by a majority vote of the qualified electors residing in the taxing authority who vote on the proposal at a special election called and held in accordance with the law governing special elections.'
+            citation: 'Ala. Const. § 217(f)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+            quote: '(a) The governing body of any county, and the governing body of any municipality located therein, for which a local constitutional amendment has not been adopted authorizing any of the following, shall have full and continuing power to do any of the following: (1) Use public funds to purchase, lease, or otherwise acquire real property, buildings, plants, factories, facilities, machinery, and equipment of any kind, or to utilize the properties heretofore purchased or otherwise acquired, and improve and develop the properties for use as sites for industry of any kind or as industrial park projects, including, but not limited to, grading and the construction of roads, drainage, sewers, sewage and waste disposal systems, parking areas, and utilities to serve the sites or projects. (2) Lease, sell, grant, exchange, or otherwise convey, on terms approved by the governing body of the county or the municipality, as applicable, all or any part of any real property, buildings, plants, factories, facilities, machinery, and equipment of any kind or industrial park project to any individual, firm, corporation, or other business entity, public or private, including any industrial development board or other public corporation or authority heretofore or hereafter created by the county or the municipality, for the purpose of constructing, developing, equipping, and operating industrial, commercial, research, or service facilities of any kind. (3) Lend its credit to or grant public funds and things of value in aid of or to any individual, firm, corporation, or other business entity, public or private, for the purpose of promoting the economic and industrial development of the county or the municipality.'
+            citation: 'Ala. Const. § 94.01(a)'
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-43-7
+            quote: 'All employees of any city or town whose compensation is not fixed by law shall receive such salary or fees for their services as the council may by ordinance from time to time prescribe.'
+            citation: 'Code of Ala. 1975, 11-43-7'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-43-5
+            quote: 'The council may provide for a tax assessor, tax collector, chief of police, and chief of the fire department and shall specifically prescribe their duties.'
+            citation: 'Code of Ala. 1975, 11-43-5'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-45-8
+            quote: 'Ordinances may adopt by reference thereto, without setting the same out at length in the ordinance, rules, and regulations which have been printed as a code in book or pamphlet form for any of the following: (1) The construction, erection, alteration, or improvement of buildings.'
+            citation: 'Code of Ala. 1975, 11-45-8(c)(1)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
         pay:
           local: true
         pay_range: null
@@ -184,7 +239,52 @@ government_types:
           source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
           quote: 'It is further provided that the election of members of municipal governing bodies in cities and towns of less than 300,000 inhabitants shall be by and on a nonpartisan ballot.'
           citation: 'Code of Ala. 1975, 11-46-3'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-52-76
+            quote: 'The legislative body of such municipality shall provide for the manner in which such regulations and restrictions and the boundaries of such districts shall be determined, established, and enforced and from time to time amended, supplemented, or changed and may adopt such ordinances as may be necessary to carry into effect and make effective the provisions of this article.'
+            citation: 'Code of Ala. 1975, 11-52-76'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+            quote: 'On and after October 1, 1979, any county, municipality or other taxing authority may at any time increase the rate at which any ad valorem tax is levied above the limit otherwise provided in this Constitution; provided, that the proposed increase to be made pursuant to this subsection shall have been (1) proposed by the governing body of the taxing authority after a public hearing on such proposal, (2) thereafter approved by an act of the legislature, and (3) subsequently approved by a majority vote of the qualified electors residing in the taxing authority who vote on the proposal at a special election called and held in accordance with the law governing special elections.'
+            citation: 'Ala. Const. § 217(f)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+            quote: '(a) The governing body of any county, and the governing body of any municipality located therein, for which a local constitutional amendment has not been adopted authorizing any of the following, shall have full and continuing power to do any of the following: (1) Use public funds to purchase, lease, or otherwise acquire real property, buildings, plants, factories, facilities, machinery, and equipment of any kind, or to utilize the properties heretofore purchased or otherwise acquired, and improve and develop the properties for use as sites for industry of any kind or as industrial park projects, including, but not limited to, grading and the construction of roads, drainage, sewers, sewage and waste disposal systems, parking areas, and utilities to serve the sites or projects. (2) Lease, sell, grant, exchange, or otherwise convey, on terms approved by the governing body of the county or the municipality, as applicable, all or any part of any real property, buildings, plants, factories, facilities, machinery, and equipment of any kind or industrial park project to any individual, firm, corporation, or other business entity, public or private, including any industrial development board or other public corporation or authority heretofore or hereafter created by the county or the municipality, for the purpose of constructing, developing, equipping, and operating industrial, commercial, research, or service facilities of any kind. (3) Lend its credit to or grant public funds and things of value in aid of or to any individual, firm, corporation, or other business entity, public or private, for the purpose of promoting the economic and industrial development of the county or the municipality.'
+            citation: 'Ala. Const. § 94.01(a)'
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-43-7
+            quote: 'All employees of any city or town whose compensation is not fixed by law shall receive such salary or fees for their services as the council may by ordinance from time to time prescribe.'
+            citation: 'Code of Ala. 1975, 11-43-7'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-43-5
+            quote: 'The council may provide for a tax assessor, tax collector, chief of police, and chief of the fire department and shall specifically prescribe their duties.'
+            citation: 'Code of Ala. 1975, 11-43-5'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-45-8
+            quote: 'Ordinances may adopt by reference thereto, without setting the same out at length in the ordinance, rules, and regulations which have been printed as a code in book or pamphlet form for any of the following: (1) The construction, erection, alteration, or improvement of buildings.'
+            citation: 'Code of Ala. 1975, 11-45-8(c)(1)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
         pay:
           local: true
         pay_range: null
@@ -246,7 +346,52 @@ government_types:
           source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
           quote: 'It is further provided that the election of members of municipal governing bodies in cities and towns of less than 300,000 inhabitants shall be by and on a nonpartisan ballot.'
           citation: 'Code of Ala. 1975, 11-46-3'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-52-76
+            quote: 'The legislative body of such municipality shall provide for the manner in which such regulations and restrictions and the boundaries of such districts shall be determined, established, and enforced and from time to time amended, supplemented, or changed and may adopt such ordinances as may be necessary to carry into effect and make effective the provisions of this article.'
+            citation: 'Code of Ala. 1975, 11-52-76'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+            quote: 'On and after October 1, 1979, any county, municipality or other taxing authority may at any time increase the rate at which any ad valorem tax is levied above the limit otherwise provided in this Constitution; provided, that the proposed increase to be made pursuant to this subsection shall have been (1) proposed by the governing body of the taxing authority after a public hearing on such proposal, (2) thereafter approved by an act of the legislature, and (3) subsequently approved by a majority vote of the qualified electors residing in the taxing authority who vote on the proposal at a special election called and held in accordance with the law governing special elections.'
+            citation: 'Ala. Const. § 217(f)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+            quote: '(a) The governing body of any county, and the governing body of any municipality located therein, for which a local constitutional amendment has not been adopted authorizing any of the following, shall have full and continuing power to do any of the following: (1) Use public funds to purchase, lease, or otherwise acquire real property, buildings, plants, factories, facilities, machinery, and equipment of any kind, or to utilize the properties heretofore purchased or otherwise acquired, and improve and develop the properties for use as sites for industry of any kind or as industrial park projects, including, but not limited to, grading and the construction of roads, drainage, sewers, sewage and waste disposal systems, parking areas, and utilities to serve the sites or projects. (2) Lease, sell, grant, exchange, or otherwise convey, on terms approved by the governing body of the county or the municipality, as applicable, all or any part of any real property, buildings, plants, factories, facilities, machinery, and equipment of any kind or industrial park project to any individual, firm, corporation, or other business entity, public or private, including any industrial development board or other public corporation or authority heretofore or hereafter created by the county or the municipality, for the purpose of constructing, developing, equipping, and operating industrial, commercial, research, or service facilities of any kind. (3) Lend its credit to or grant public funds and things of value in aid of or to any individual, firm, corporation, or other business entity, public or private, for the purpose of promoting the economic and industrial development of the county or the municipality.'
+            citation: 'Ala. Const. § 94.01(a)'
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-43-7
+            quote: 'All employees of any city or town whose compensation is not fixed by law shall receive such salary or fees for their services as the council may by ordinance from time to time prescribe.'
+            citation: 'Code of Ala. 1975, 11-43-7'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-43-5
+            quote: 'The council may provide for a tax assessor, tax collector, chief of police, and chief of the fire department and shall specifically prescribe their duties.'
+            citation: 'Code of Ala. 1975, 11-43-5'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-45-8
+            quote: 'Ordinances may adopt by reference thereto, without setting the same out at length in the ordinance, rules, and regulations which have been printed as a code in book or pamphlet form for any of the following: (1) The construction, erection, alteration, or improvement of buildings.'
+            citation: 'Code of Ala. 1975, 11-45-8(c)(1)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
         pay:
           local: true
         pay_range: null
@@ -308,7 +453,52 @@ government_types:
           source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
           quote: 'It is further provided that the election of members of municipal governing bodies in cities and towns of less than 300,000 inhabitants shall be by and on a nonpartisan ballot.'
           citation: 'Code of Ala. 1975, 11-46-3'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-52-76
+            quote: 'The legislative body of such municipality shall provide for the manner in which such regulations and restrictions and the boundaries of such districts shall be determined, established, and enforced and from time to time amended, supplemented, or changed and may adopt such ordinances as may be necessary to carry into effect and make effective the provisions of this article.'
+            citation: 'Code of Ala. 1975, 11-52-76'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+            quote: 'On and after October 1, 1979, any county, municipality or other taxing authority may at any time increase the rate at which any ad valorem tax is levied above the limit otherwise provided in this Constitution; provided, that the proposed increase to be made pursuant to this subsection shall have been (1) proposed by the governing body of the taxing authority after a public hearing on such proposal, (2) thereafter approved by an act of the legislature, and (3) subsequently approved by a majority vote of the qualified electors residing in the taxing authority who vote on the proposal at a special election called and held in accordance with the law governing special elections.'
+            citation: 'Ala. Const. § 217(f)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+            quote: '(a) The governing body of any county, and the governing body of any municipality located therein, for which a local constitutional amendment has not been adopted authorizing any of the following, shall have full and continuing power to do any of the following: (1) Use public funds to purchase, lease, or otherwise acquire real property, buildings, plants, factories, facilities, machinery, and equipment of any kind, or to utilize the properties heretofore purchased or otherwise acquired, and improve and develop the properties for use as sites for industry of any kind or as industrial park projects, including, but not limited to, grading and the construction of roads, drainage, sewers, sewage and waste disposal systems, parking areas, and utilities to serve the sites or projects. (2) Lease, sell, grant, exchange, or otherwise convey, on terms approved by the governing body of the county or the municipality, as applicable, all or any part of any real property, buildings, plants, factories, facilities, machinery, and equipment of any kind or industrial park project to any individual, firm, corporation, or other business entity, public or private, including any industrial development board or other public corporation or authority heretofore or hereafter created by the county or the municipality, for the purpose of constructing, developing, equipping, and operating industrial, commercial, research, or service facilities of any kind. (3) Lend its credit to or grant public funds and things of value in aid of or to any individual, firm, corporation, or other business entity, public or private, for the purpose of promoting the economic and industrial development of the county or the municipality.'
+            citation: 'Ala. Const. § 94.01(a)'
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-43-7
+            quote: 'All employees of any city or town whose compensation is not fixed by law shall receive such salary or fees for their services as the council may by ordinance from time to time prescribe.'
+            citation: 'Code of Ala. 1975, 11-43-7'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-43-5
+            quote: 'The council may provide for a tax assessor, tax collector, chief of police, and chief of the fire department and shall specifically prescribe their duties.'
+            citation: 'Code of Ala. 1975, 11-43-5'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-45-8
+            quote: 'Ordinances may adopt by reference thereto, without setting the same out at length in the ordinance, rules, and regulations which have been printed as a code in book or pamphlet form for any of the following: (1) The construction, erection, alteration, or improvement of buildings.'
+            citation: 'Code of Ala. 1975, 11-45-8(c)(1)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
         pay:
           local: true
         pay_range: null
@@ -361,7 +551,52 @@ government_types:
           source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
           quote: 'It is further provided that the election of members of municipal governing bodies in cities and towns of less than 300,000 inhabitants shall be by and on a nonpartisan ballot.'
           citation: 'Code of Ala. 1975, 11-46-3'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-52-76
+            quote: 'The legislative body of such municipality shall provide for the manner in which such regulations and restrictions and the boundaries of such districts shall be determined, established, and enforced and from time to time amended, supplemented, or changed and may adopt such ordinances as may be necessary to carry into effect and make effective the provisions of this article.'
+            citation: 'Code of Ala. 1975, 11-52-76'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+            quote: 'On and after October 1, 1979, any county, municipality or other taxing authority may at any time increase the rate at which any ad valorem tax is levied above the limit otherwise provided in this Constitution; provided, that the proposed increase to be made pursuant to this subsection shall have been (1) proposed by the governing body of the taxing authority after a public hearing on such proposal, (2) thereafter approved by an act of the legislature, and (3) subsequently approved by a majority vote of the qualified electors residing in the taxing authority who vote on the proposal at a special election called and held in accordance with the law governing special elections.'
+            citation: 'Ala. Const. § 217(f)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+            quote: '(a) The governing body of any county, and the governing body of any municipality located therein, for which a local constitutional amendment has not been adopted authorizing any of the following, shall have full and continuing power to do any of the following: (1) Use public funds to purchase, lease, or otherwise acquire real property, buildings, plants, factories, facilities, machinery, and equipment of any kind, or to utilize the properties heretofore purchased or otherwise acquired, and improve and develop the properties for use as sites for industry of any kind or as industrial park projects, including, but not limited to, grading and the construction of roads, drainage, sewers, sewage and waste disposal systems, parking areas, and utilities to serve the sites or projects. (2) Lease, sell, grant, exchange, or otherwise convey, on terms approved by the governing body of the county or the municipality, as applicable, all or any part of any real property, buildings, plants, factories, facilities, machinery, and equipment of any kind or industrial park project to any individual, firm, corporation, or other business entity, public or private, including any industrial development board or other public corporation or authority heretofore or hereafter created by the county or the municipality, for the purpose of constructing, developing, equipping, and operating industrial, commercial, research, or service facilities of any kind. (3) Lend its credit to or grant public funds and things of value in aid of or to any individual, firm, corporation, or other business entity, public or private, for the purpose of promoting the economic and industrial development of the county or the municipality.'
+            citation: 'Ala. Const. § 94.01(a)'
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-43-7
+            quote: 'All employees of any city or town whose compensation is not fixed by law shall receive such salary or fees for their services as the council may by ordinance from time to time prescribe.'
+            citation: 'Code of Ala. 1975, 11-43-7'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-43-5
+            quote: 'The council may provide for a tax assessor, tax collector, chief of police, and chief of the fire department and shall specifically prescribe their duties.'
+            citation: 'Code of Ala. 1975, 11-43-5'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-45-8
+            quote: 'Ordinances may adopt by reference thereto, without setting the same out at length in the ordinance, rules, and regulations which have been printed as a code in book or pamphlet form for any of the following: (1) The construction, erection, alteration, or improvement of buildings.'
+            citation: 'Code of Ala. 1975, 11-45-8(c)(1)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-50-1
+            quote: 'Cities and towns shall have the right to establish, purchase, maintain, and operate waterworks or contract for a supply of wholesome water for their inhabitants; to establish, purchase, maintain, and operate a gas or electric light works and to contract for the furnishing of gas or electricity to the city or town and surrounding territory; to regulate the manner and rates for furnishing gas, electricity, and water after expiration of a contract; and to prescribe the quality of gas or electricity furnished to the inhabitants by any person or corporation.'
+            citation: 'Code of Ala. 1975, 11-50-1'
         pay:
           local: true
         pay_range: null
