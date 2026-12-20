@@ -43,11 +43,23 @@ special_districts:
           quote: 'Except as provided by subsection (3) of this section, the term of director is four years.'
           citation: 'ORS 478.210(1)'
         term_limit_terms: null
+        term_start: null
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
+            quote: '(1) To provide funds for defraying expenses for the establishment, equipment and maintenance of the district, the district board may provide for a tax on the assessed value of all taxable property within the district.'
+            citation: 'ORS 478.410(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
+            quote: '(1) The district board shall select a fire chief and assistants and fix their compensation.'
+            citation: 'ORS 478.260(1)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -110,11 +122,28 @@ special_districts:
           quote: 'Except as provided by subsection (2) of this section, each commissioner shall be elected for a term of four years.'
           citation: 'ORS 264.410(1)'
         term_limit_terms: null
+        term_start: null
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors264.html'
+            quote: 'A district shall charge consumers for the water furnished and fix and collect the rates therefor. Rates charged may be fixed and classified according to the type of use and according to the amount of water used.'
+            citation: 'ORS 264.310'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors264.html'
+            quote: '(1) A district may assess, levy and collect taxes in an amount each year not to exceed one-fourth of one percent (0.0025) of the real market value of all taxable property within the limits of the district, computed in accordance with ORS 308.207.'
+            citation: 'ORS 264.300(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors264.html'
+            quote: '(3) The board of commissioners may employ engineers, superintendents, mechanics, clerks or other persons as it may find requisite, necessary or convenient in carrying on any work of the district and at a rate of remuneration as it may consider just.'
+            citation: 'ORS 264.430(3)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -291,11 +320,23 @@ special_districts:
           quote: '(2) Except as provided in ORS 450.795, the term of a board member is four years.'
           citation: 'ORS 450.800(2)'
         term_limit_terms: null
+        term_start: null
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors450.html'
+            quote: '(4) The board shall prepare a budget in the form, manner and time prescribed in the Local Budget Law and in accordance therewith fix the amount of money to be raised by taxation for carrying out its functions and activities and for the payment of the principal and interest of outstanding indebtedness of the authority which will become due during the year.'
+            citation: 'ORS 450.885(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors450.html'
+            quote: '(6) Employ and pay necessary agents, employees and assistants.'
+            citation: 'ORS 450.815(6)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -370,11 +411,23 @@ special_districts:
           quote: '(3) Except as provided in subsection (1) of this section, the term of a director is four years.'
           citation: 'ORS 440.327(3)'
         term_limit_terms: null
+        term_start: null
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors440.html'
+            quote: '(A) Providing clinically related diagnostic, treatment and rehabilitative services on an inpatient or outpatient basis;'
+            citation: 'ORS 440.320(1)(a)(A)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors440.html'
+            quote: '(1) Any health district may assess, levy and collect taxes not to exceed one-fourth of one percent (0.0025) of the real market value of all taxable property within the district, computed in accordance with ORS 308.207.'
+            citation: 'ORS 440.395(1)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -497,11 +550,26 @@ special_districts:
           quote: '(4) The term of a district board member is four years.'
           citation: 'ORS 357.236(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors357.html'
+          quote: '(2) Each district board member elected shall take an oath of office and shall hold office from July 1, next following election.'
+          citation: 'ORS 357.236(2)'
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors357.html'
+            quote: '(4) To assess, levy and collect taxes to pay the cost of acquiring sites for and constructing, reconstructing, altering, operating and maintaining a library or any lawful claims against the district, and the operating expenses of the district.'
+            citation: 'ORS 357.261(4)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -564,11 +632,23 @@ special_districts:
           quote: '(5) Except as provided in subsection (3) of this section, the term of commissioner is four years.'
           citation: 'ORS 777.135(5)'
         term_limit_terms: null
+        term_start: null
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors777.html'
+            quote: '(1) In carrying out the purposes of ORS 777.005 to 777.725 and 777.915 to 777.953, a port may assess, levy and collect taxes upon all taxable real and personal property situated within the port, in an amount each year not to exceed one-fourth of one percent (0.0025) of the real market value of the property, computed in accordance with ORS 308.207.'
+            citation: 'ORS 777.430(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors777.html'
+            quote: 'A port may employ engineers, superintendents, mechanics, clerks or other persons as it may find requisite, necessary or convenient and fix their rates of compensation.'
+            citation: 'ORS 777.150'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -645,11 +725,38 @@ special_districts:
           quote: 'Thereafter, at each general election, a number of directors corresponding to the number whose terms of office expire shall be elected for the term of four years.'
           citation: 'ORS 261.420'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors261.html'
+          quote: 'The terms of directors shall commence on the first Monday in January next following their election.'
+          citation: 'ORS 261.420'
         schedule: 'or_district_general_even'
         track_set: 'or_district_pud'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'public-power-governance'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors261.html'
+            quote: '(1) The board shall supervise and regulate every utility owned, operated or owned and operated by the district, including the fixing and adjusting of rates, rentals, charges and classifications, contracts, practices and schedules, for or in connection with any service, product or commodity owned or controlled by the district.'
+            citation: 'ORS 261.465(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors261.html'
+            quote: '(9) To levy and collect, or cause to be levied and collected, subject to constitutional limitations, taxes for the purpose of carrying on the operations and paying the obligations of the district as provided in this chapter.'
+            citation: 'ORS 261.305(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors261.html'
+            quote: '(3) The board of directors of any utility district may negotiate, sign and maintain collective bargaining agreements concerning employment, rates of pay and working conditions with the representatives of its employees.'
+            citation: 'ORS 261.345(3)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -709,11 +816,28 @@ special_districts:
           quote: '(1) The governing body of a district shall consist of seven members elected from the district at large for four-year terms.'
           citation: 'ORS 267.540(1)'
         term_limit_terms: null
+        term_start: null
         schedule: 'or_district_may_odd'
         track_set: 'or_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'transit-service-fares'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors267.html'
+            quote: '(d) Fix and collect charges for the use of the system.'
+            citation: 'ORS 267.570(1)(d)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors267.html'
+            quote: '(1) A district may levy annually an ad valorem tax on all taxable property within its boundaries not to exceed in any one year one-half percent (0.005) of the real market value of all taxable property within the boundaries of such district, computed in accordance with ORS 308.207.'
+            citation: 'ORS 267.620(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors267.html'
+            quote: '(c) Enter into contracts and employ agents, engineers, attorneys and other persons and fix their compensation.'
+            citation: 'ORS 267.570(1)(c)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
