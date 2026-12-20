@@ -58,10 +58,15 @@ export function ohioMunicipalReview(
   }
   if (ref.schedule !== 'oh_municipal_primary' || ref.track_set !== 'oh_partisan') return null;
   const president =
-    ref.template_key === 'city-council-president' && ref.office_type_id === 'city-officer';
+    (ref.template_key === 'city-council-president' ||
+      ref.template_key === 'reynoldsburg-council-president') &&
+    ref.office_type_id === 'city-officer';
   const council =
     ref.office_type_id === 'city-council' &&
     (ref.template_key === 'city-council-at-large' ||
+      ref.template_key === 'hilliard-council-at-large' ||
+      ref.template_key === 'reynoldsburg-council-at-large' ||
+      ref.template_key === 'reynoldsburg-council-ward' ||
       /^city-council-\d+-wards$/.test(ref.template_key ?? ''));
   if (!president && !council) return ref.partisan === null ? 'review' : null;
   const regular =
@@ -72,7 +77,8 @@ export function ohioMunicipalReview(
   // https://hilliardohio.gov/city-council/ — all members elected at large.
   if (ref.jurisdiction_key === 'census:209051')
     return regular &&
-      ref.template_key === 'city-council-at-large' &&
+      (ref.template_key === 'city-council-at-large' ||
+        ref.template_key === 'hilliard-council-at-large') &&
       ref.district_key === 'tiger:place:3935476'
       ? 'Hilliard'
       : 'conflict';
@@ -80,8 +86,10 @@ export function ohioMunicipalReview(
   if (ref.jurisdiction_key === 'census:172406') {
     const ward =
       council &&
-      /^city-council-[47]-wards$/.test(ref.template_key ?? '') &&
-      /^parent_fallback:census:172406:ward-[1-4]$/.test(ref.district_key);
+      ['city-council-7-wards', 'city-council-4-wards', 'reynoldsburg-council-ward'].includes(
+        ref.template_key ?? '',
+      ) &&
+      /^(?:parent_fallback:census:172406|ward:3966390):ward-[1-4]$/.test(ref.district_key);
     return regular &&
       ref.seats === 1 &&
       ((president && ref.district_key === 'tiger:place:3966390') || ward)

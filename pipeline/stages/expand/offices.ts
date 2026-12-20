@@ -19,6 +19,7 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { RelevanceDefaults } from '../shared/reference.ts';
 import { entryEligibility } from './eligibility.ts';
 import { matchUnit, patternMatches } from './match.ts';
+import { ohioCouncilChoices, ohioCouncilIdentityKey } from './ohio-councils.ts';
 import { NO_PAY_INPUTS, officePay } from './pay.ts';
 import type { PayInputs, StatedPay } from './pay.ts';
 import type { ExpandUnit, ExpandUnitKind } from './units.ts';
@@ -293,7 +294,13 @@ export function entryOffices(
     readonly templateSeats: number | null;
     readonly seatsUpNext: DraftOffice['seatsUpNext'];
   }) => {
-    const identity = officeIdentity(target.jurisdictionKey, entry.key, variant.districtKey);
+    const identity = officeIdentity(
+      target.jurisdictionKey,
+      ctx.state === 'OH' && target.jurisdictionKind === 'city'
+        ? ohioCouncilIdentityKey(target.jurisdictionKey, target.ownDistrictKey, entry.key)
+        : entry.key,
+      variant.districtKey,
+    );
     const ref: DraftRef = {
       identity,
       origin: 's04-expand',
@@ -642,9 +649,11 @@ export function unitOffices(
   const drafts: DraftOffice[] = [];
   const fallbacks: FallbackPlan[] = [];
   let staggerUnmapped = 0;
-  const applying = owner.offices
+  const candidates = owner.offices
     .map((entry, j) => ({ entry, path: `${prefix}.${String(j)}` }))
     .filter(({ entry, path }) => appliesTo(entry, path, unit.name, unit.population));
+  const applying =
+    ctx.state === 'OH' && unit.kind === 'city' ? ohioCouncilChoices(unit, candidates) : candidates;
   for (const { entry, path } of applying) {
     if (entry.placeholder === true) {
       // Given only when no other entry of the type for the same body applies to the unit.

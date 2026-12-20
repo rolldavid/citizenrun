@@ -629,6 +629,15 @@ function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
     case 'oh_committee_gubernatorial':
       return committeeContests(office.schedule, year);
     case 'oh_municipal_primary':
+      // Reynoldsburg Charter §§ 3.01(c)–(d), 3.04(a) and 9.01. The four
+      // ward members and the president alternate with the citywide members.
+      if (
+        office.templateKey === 'reynoldsburg-council-ward' ||
+        office.templateKey === 'reynoldsburg-council-president'
+      )
+        return year % 4 === 3 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
+      if (office.templateKey === 'reynoldsburg-council-at-large')
+        return year % 4 === 1 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
       return even ? [] : partisanCycle(year, MUNICIPAL_GENERAL);
     case 'oh_municipal_general':
     case 'oh_township':
@@ -788,7 +797,10 @@ function primarySigners(
       party === null
     )
       return null;
-    if (STATUTORY_WARDS.has(office.templateKey)) {
+    if (
+      STATUTORY_WARDS.has(office.templateKey) ||
+      (office.partisan === true && office.templateKey === 'reynoldsburg-council-ward')
+    ) {
       if (!minor)
         return { value: { kind: 'fixed', count: 25 }, citation: inForce(WARD_SIGNERS, primary) };
       return yearOf(primary) === 2027
@@ -798,6 +810,11 @@ function primarySigners(
     // An unknown or charter template cannot inherit the at-large minimum.
     if (
       office.templateKey !== 'city-council-at-large' &&
+      !(
+        office.partisan === true &&
+        (office.templateKey === 'hilliard-council-at-large' ||
+          office.templateKey === 'reynoldsburg-council-at-large')
+      ) &&
       office.templateKey !== 'larger-village-council'
     )
       return null;

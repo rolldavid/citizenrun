@@ -8154,6 +8154,38 @@
   owner_item: oh-sos-elections-forms-page
   mirror: wayback
 
+- id: oh-hilliard-council
+  kind: crawl_host
+  name: 'Hilliard City Council and charter'
+  publisher: 'City of Hilliard'
+  url: https://hilliardohio.gov/
+  terms_url: https://hilliardohio.gov/privacy-usage-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public municipal charter and council structure, quoted with links to the city.'
+  licence_spdx: null
+  attribution: 'City of Hilliard'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Seven at-large seats, overlapping terms and council selection of its president. The fetcher read the council page and charter on 2026-12-20. The city publishes a privacy policy.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-reynoldsburg-council
+  kind: crawl_host
+  name: 'Reynoldsburg City Council and charter'
+  publisher: 'City of Reynoldsburg'
+  url: https://www.reynoldsburg.gov/
+  terms_url: https://www.reynoldsburg.gov/privacy
+  terms_read_on: 2026-12-20
+  basis: 'Public municipal charter and council structure, quoted with links to the city.'
+  licence_spdx: null
+  attribution: 'City of Reynoldsburg'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'At-large members, four wards, council president and their election years. The fetcher read the council page and charter on 2026-12-20. The city publishes a privacy policy.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: oh-franklin-boe
   kind: crawl_host
   name: 'Franklin County Board of Elections publications'
