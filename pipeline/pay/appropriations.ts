@@ -15,6 +15,16 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.maine.gov/statutes/2/title2sec1.html',
     { from: '2027-01-06', through: null, series: 'me-governor' },
   ],
+  // Wisconsin Compensation Plan B 2.02(1): a raise applies to both chambers
+  // only at the start of the next Assembly term, including returning senators.
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf',
+    { from: '2025-01-06', through: '2027-01-03', series: 'wi-legislature' },
+  ],
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf',
+    { from: '2027-01-04', through: '2028-12-31', series: 'wi-legislature' },
+  ],
   // RCW 43.03.012(3): the commission's July 2027 column is still a proposal.
   [
     'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012',

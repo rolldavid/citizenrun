@@ -16,6 +16,8 @@ import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { GROUNDED, UNGROUNDED, district, knownInput } from '../s02-known.fixtures.ts';
+import { buildKnownBodies } from '../s02-known.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -175,6 +177,50 @@ describe('WI statewide family', () => {
     const text = await readFile(FRAGMENT, 'utf8');
     const reference = await loadReferenceIds(repoRoot());
     expect(checkFragment(text, 'statewide', reference, { state: 'WI' })).toEqual({ ok: true });
+  });
+
+  it('changes both chambers together on the first day of the Assembly term', async () => {
+    const districts = refs
+      .filter((ref) => ref.district_key.startsWith('tiger:sld'))
+      .map((ref) => district('WI', ref.district_key, ref.slug));
+    const input = await knownInput({
+      state: 'WI',
+      stateFips: '55',
+      stateName: 'Wisconsin',
+      districts,
+    });
+    const current = 'https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf';
+    const next = 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf';
+    for (const [today, mark, amount, source] of [
+      ['2026-12-20', 'pay', 6_092_400, current],
+      ['2027-01-03', 'pay', 6_092_400, current],
+      ['2027-01-04', 'next_pay', 6_402_300, next],
+      ['2028-12-31', 'next_pay', 6_402_300, next],
+      ['2029-01-01', 'next_pay', null, undefined],
+      ['2027-01-03', 'next_pay', null, undefined],
+      ['2027-01-04', 'pay', null, undefined],
+    ] as const) {
+      const grounded = { ...run.template.grounded };
+      for (const chamber of [0, 1]) {
+        for (const field of ['pay', 'next_pay']) {
+          grounded[`legislature.${String(chamber)}.${field}`] =
+            field === mark ? GROUNDED : UNGROUNDED;
+        }
+      }
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      expect(known.offices.filter((o) => o.office_type_id === 'state-house')).toHaveLength(99);
+      expect(known.offices.filter((o) => o.office_type_id === 'state-senate')).toHaveLength(33);
+      for (const office of known.offices) {
+        expect(office.pay_annual_cents, today).toBe(amount);
+        expect(office.field_meta['pay_annual_cents']?.source_url, today).toBe(source);
+      }
+      expect(known.officeRefs.every((r) => r.pay_annual_cents === null)).toBe(true);
+    }
   });
 
   it('the template validates', async () => {

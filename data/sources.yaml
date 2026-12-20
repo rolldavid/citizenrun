@@ -28465,6 +28465,24 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: wi-compensation-plan
+  kind: crawl_host
+  name: 'Wisconsin Compensation Plan, Section B, rates for elected officials'
+  publisher: 'Wisconsin Department of Administration, Division of Personnel Management'
+  url: https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf
+  hosts: [dpm.wi.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public state compensation schedules, quoted with links to the published plans.'
+  licence_spdx: null
+  attribution: 'Wisconsin Division of Personnel Management'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WI
+  notes: 'Section B 2.02 of the 2023–25 and 2025–27 plans sets the legislative rates for the 2025 and 2027 Assembly terms. Both PDFs were read through the fetcher on 2026-12-20. Terms of use not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: wi-state-agency-pages
   kind: crawl_host
   name: 'Wisconsin state agency pages'
