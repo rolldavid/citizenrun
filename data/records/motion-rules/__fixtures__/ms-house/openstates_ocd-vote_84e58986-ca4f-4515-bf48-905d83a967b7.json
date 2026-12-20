@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-20 00:37:45.536296+00",
+      "2023-05-23 06:35:17.685803+00",
+      "{}",
+      "ocd-vote/84e58986-ca4f-4515-bf48-905d83a967b7",
+      "",
+      "Passage",
+      "{passage}",
+      "2023-01-19T06:00:00+00:00",
+      "pass",
+      "ocd-bill/58f3f07d-438c-46ab-ba5a-e8cc7fc24fb7",
+      null,
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "0",
+      "http://billstatus.ls.state.ms.us/2023/pdf/votes/house/0170010.pdf#HB1125"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2d712d2f-ed82-4bbf-9e73-9ad50b3c22ce",
+        "yes",
+        "78",
+        "ocd-vote/84e58986-ca4f-4515-bf48-905d83a967b7"
+      ],
+      [
+        "1daff899-3811-4da6-b5f9-66ffcb3bef27",
+        "no",
+        "29",
+        "ocd-vote/84e58986-ca4f-4515-bf48-905d83a967b7"
+      ],
+      [
+        "3d1f257a-19e8-41e1-a4c7-cc17212c310a",
+        "absent",
+        "0",
+        "ocd-vote/84e58986-ca4f-4515-bf48-905d83a967b7"
+      ],
+      [
+        "f1b37ea0-c331-4e99-ab35-ffe944fb4429",
+        "not voting",
+        "10",
+        "ocd-vote/84e58986-ca4f-4515-bf48-905d83a967b7"
+      ],
+      [
+        "c9ec330c-7715-4d93-b333-e23f7c6946fb",
+        "other",
+        "3",
+        "ocd-vote/84e58986-ca4f-4515-bf48-905d83a967b7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 18:35:03.334279+00",
+      "2023-03-01 02:01:42.115976+00",
+      "{\"summary\": \"AN ACT TO CREATE THE \\\"REGULATE EXPERIMENTAL ADOLESCENT PROCEDURES (REAP)\\\" ACT FOR ANY PERSON UNDER EIGHTEEN YEARS OF AGE; TO PROVIDE DEFINITIONS FOR THE ACT; TO PROHIBIT THE DIRECT OR INDIRECT USE, GRANT, PAYMENT OR DISTRIBUTION OF PUBLIC FUNDS TO ANY ENTITY, ORGANIZATION OR INDIVIDUAL THAT PROVIDES GENDER TRANSITION PROCEDURES TO A PERSON UNDER EIGHTEEN YEARS OF AGE; TO PROVIDE THAT HEALTH CARE SERVICES FURNISHED IN A STATE OR LOCALLY-OWNED HEALTH CARE FACILITY OR BY A PHYSICIAN OR OTHER HEALTH CARE PROFESSIONAL EMPLOYED BY THE STATE OR LOCAL GOVERNMENT SHALL NOT INCLUDE GENDER TRANSITION PROCEDURES FOR A PERSON UNDER  EIGHTEEN YEARS OF AGE; TO PROVIDE THAT AMOUNTS PAID DURING A TAXABLE YEAR FOR PROVISION OF GENDER TRANSITION PROCEDURES OR AS PREMIUMS FOR HEALTH CARE COVERAGE THAT INCLUDES COVERAGE FOR GENDER TRANSITION PROCEDURES ARE NOT DEDUCTIBLE UNDER THE STATE INCOME TAX LAWS; TO AUTHORIZE THE ATTORNEY GENERAL TO BRING AN ACTION TO ENFORCE COMPLIANCE WITH THIS ACT; TO CREATE NEW SECTION 43-13-117.7, MISSISSIPPI CODE OF 1972, TO PROHIBIT THE DIVISION OF MEDICAID FROM REIMBURSING OR PROVIDING COVERAGE FOR GENDER TRANSITION PROCEDURES FOR A PERSON UNDER EIGHTEEN YEARS OF AGE; TO AMEND SECTION 83-9-22, MISSISSIPPI CODE OF 1972, TO PROVIDE THAT HEALTH COVERAGE PLANS ARE NOT REQUIRED TO INCLUDE GENDER TRANSITION PROCEDURES; TO CREATE NEW SECTION 83-9-37, MISSISSIPPI CODE OF 1972, TO PROVIDE THAT A HEALTH BENEFIT PLAN UNDER AN INSURANCE POLICY OR OTHER PLAN PROVIDING HEALTH CARE COVERAGE SHALL NOT INCLUDE REIMBURSEMENT FOR GENDER TRANSITION PROCEDURES FOR A PERSON UNDER EIGHTEEN YEARS OF AGE; TO AMEND SECTIONS 27-7-17, 73-15-29 AND 73-25-29, MISSISSIPPI CODE OF 1972, TO CONFORM TO THE PROVISIONS OF THIS ACT; TO AMEND SECTION 73-25-33, MISSISSIPPI CODE OF 1972, TO EXCLUDE THE PERFORMANCE GENDER TRANSITION PROCEDURES FROM THE \\\"PRACTICE OF MEDICINE\\\" MEANING; TO AMEND SECTION 11-46-5, MISSISSIPPI CODE OF 1972, TO EXCLUDE FROM TORT IMMUNITY VIOLATIONS OF THIS ACT; TO AMEND SECTION 41-41-219, MISSISSIPPI CODE OF 1972, TO CONFORM TO THE PRECEDING SECTION; TO PROVIDE SEVERABILITY IF ANY PART OF THIS ACT IS FOUND UNCONSTITUTIONAL; AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/58f3f07d-438c-46ab-ba5a-e8cc7fc24fb7",
+      "HB 1125",
+      "Regulate Experimental Adolescent Procedures (REAP) Act; create to regulate transgender procedures and surgeries.",
+      "{bill}",
+      "{\"Judiciary, Division B\",\"Public Health and Human Services\"}",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "2023-01-16T06:00:00+00:00",
+      "2023-02-28T06:00:00+00:00",
+      "Approved by Governor",
+      "2023-02-21T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5b24a28e-760e-4f0f-b9f0-8936e9524735",
+        "Current version",
+        "",
+        "ocd-bill/58f3f07d-438c-46ab-ba5a-e8cc7fc24fb7",
+        "{}",
+        ""
+      ],
+      [
+        "32293e00-be79-4f7e-869d-1fae206c14cf",
+        "As Introduced",
+        "",
+        "ocd-bill/58f3f07d-438c-46ab-ba5a-e8cc7fc24fb7",
+        "{}",
+        ""
+      ],
+      [
+        "6f1ccb5d-6c7d-48be-99c4-d60ddc96c35e",
+        "As Passed the lower",
+        "",
+        "ocd-bill/58f3f07d-438c-46ab-ba5a-e8cc7fc24fb7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

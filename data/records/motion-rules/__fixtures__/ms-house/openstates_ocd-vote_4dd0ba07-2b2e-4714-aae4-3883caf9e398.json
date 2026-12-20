@@ -1,0 +1,166 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-27 01:33:28.598819+00",
+      "2023-05-23 06:37:33.460541+00",
+      "{}",
+      "ocd-vote/4dd0ba07-2b2e-4714-aae4-3883caf9e398",
+      "",
+      "Passage",
+      "{passage}",
+      "2023-01-26T06:00:00+00:00",
+      "pass",
+      "ocd-bill/638c8fef-a6db-4e68-b11b-514da2404d7f",
+      null,
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "0",
+      "http://billstatus.ls.state.ms.us/2023/pdf/votes/house/0240003.pdf#HB604"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2a01bc32-d347-497e-90ea-fd4d882d3773",
+        "yes",
+        "114",
+        "ocd-vote/4dd0ba07-2b2e-4714-aae4-3883caf9e398"
+      ],
+      [
+        "657d7084-6fa3-4f4a-8785-72959db77fcc",
+        "no",
+        "4",
+        "ocd-vote/4dd0ba07-2b2e-4714-aae4-3883caf9e398"
+      ],
+      [
+        "3c17433b-03ec-44b1-8601-d37194b94bad",
+        "absent",
+        "0",
+        "ocd-vote/4dd0ba07-2b2e-4714-aae4-3883caf9e398"
+      ],
+      [
+        "6114ed92-ea0f-4d4a-b27d-d1f6895a8136",
+        "not voting",
+        "2",
+        "ocd-vote/4dd0ba07-2b2e-4714-aae4-3883caf9e398"
+      ],
+      [
+        "74eabe45-fa22-41f9-ad26-4a41cfc32bd8",
+        "other",
+        "0",
+        "ocd-vote/4dd0ba07-2b2e-4714-aae4-3883caf9e398"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-17 00:20:58.742555+00",
+      "2023-03-31 22:26:02.577936+00",
+      "{\"summary\": \"AN ACT TO BRING FORWARD THE FOLLOWING SECTIONS FOR THE PURPOSE OF POSSIBLE AMENDMENT; SECTION 27-104-325, MISSISSIPPI CODE OF 1972, WHICH CREATED THE CORONAVIRUS STATE FISCAL RECOVERY LOST REVENUE FUND; SECTION 37-106-60, MISSISSIPPI CODE OF 1972, WHICH CREATED THE NURSING AND RESPIRATORY THERAPY EDUCATION INCENTIVE PROGRAM; SECTION 41-3-16.1, MISSISSIPPI CODE OF 1972, WHICH CREATED THE ARPA RURAL WATER ASSOCIATIONS INFRASTRUCTURE GRANT PROGRAM; SECTION 41-14-31, MISSISSIPPI CODE OF 1972, WHICH CREATED THE COVID-19 HOSPITAL EXPANDED CAPACITY PROGRAM; SECTION 49-2-131, MISSISSIPPI CODE OF 1972, WHICH CREATED THE MISSISSIPPI MUNICIPALITY AND COUNTY WATER INFRASTRUCTURE GRANT PROGRAM ACT; SECTION 57-123-7, MISSISSIPPI CODE OF 1972, WHICH CREATED A PROGRAM TO PROVIDE FUNDS TO ASSIST DESTINATION MARKETING ORGANIZATIONS IN PAYING COSTS FOR MARKETING ACTIVITIES; SECTION 57-123-9, MISSISSIPPI CODE OF 1972, WHICH ESTABLISHED A PROGRAM TO PROVIDE ASSISTANCE TO MISSISSIPPI NONPROFIT MUSEUMS; AND SECTION 57-123-11, MISSISSIPPI CODE OF 1972, WHICH CREATED A PROGRAM TO PROVIDE FUNDS TO THE MISSISSIPPI MAIN STREET ASSOCIATION; TO AMEND SECTION 27-104-321, MISSISSIPPI CODE OF 1972, TO AUTHORIZE FUNDS IN THE CORONAVIRUS STATE FISCAL RECOVERY FUND TO BE USED FOR PAYING EXPENSES OF THE DEPARTMENT OF FINANCE AND ADMINISTRATION IN ADMINISTERING EXPENDITURES FROM THE FUND; TO AMEND SECTION 41-139-1, MISSISSIPPI CODE OF 1972, TO REVISE CERTAIN PROVISIONS OF THE COVID-19 MISSISSIPPI LOCAL PROVIDER INNOVATION GRANT PROGRAM; TO PROVIDE THAT APPLICANTS FOR GRANTS THAT WERE APPROVED AND FUNDED IN THE FIRST ROUND OF GRANTS AWARDED DURING FISCAL YEAR 2023 ARE ELIGIBLE TO APPLY FOR THE SECOND ROUND OF GRANTS AWARDED DURING FISCAL YEAR 2024; TO PROVIDE THAT GRANTS MAY BE USED FOR REIMBURSEMENT OF EXPENSES THAT WERE INCURRED BY PROVIDERS DURING THE PERIOD BEGINNING ON MARCH 3, 2021, THROUGH DECEMBER 31, 2024; TO DELETE THE REQUIREMENT THAT THE PROGRAM BE FUNDED FROM THE CORONAVIRUS STATE FISCAL RECOVERY FUND; TO PROVIDE THAT THE DEPARTMENT OF HEALTH MAY EXPEND A PORTION OF THE AMOUNT APPROPRIATED FOR THE PROGRAM FOR THE EXPENSES OF ADMINISTERING THE PROGRAM; TO AMEND SECTION 45-2-41, MISSISSIPPI CODE OF 1972, TO REVISE THE SOURCE OF FUNDING FOR THE MISSISSIPPI LAW ENFORCEMENT AND FIRE FIGHTERS PREMIUM PAY PROGRAM; TO CLARIFY THE AMOUNT OF PREMIUM PAY THAT A PERSON MAY RECEIVE FROM THIS PROGRAM IF THEY RECEIVED PREMIUM PAY FROM THEIR EMPLOYER; TO AMEND SECTION 25-3-25, MISSISSIPPI CODE OF 1972, TO PROVIDE THAT SHERIFFS MAY RECEIVE THE PREMIUM PROVIDED FOR IN SECTION 45-2-41, AS PART OF THEIR COMPENSATION; AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/638c8fef-a6db-4e68-b11b-514da2404d7f",
+      "HB 604",
+      "New programs funded with ARPA funds; revise certain provisions and bring forward sections of.",
+      "{bill}",
+      "{Appropriations}",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "2023-01-16T06:00:00+00:00",
+      "2023-03-30T05:00:00+00:00",
+      "Died In Conference",
+      "2023-02-24T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f55231d4-d34f-480d-9b79-0398cfdbf38b",
+        "Current version",
+        "",
+        "ocd-bill/638c8fef-a6db-4e68-b11b-514da2404d7f",
+        "{}",
+        ""
+      ],
+      [
+        "a804f0b5-5327-47e0-a5a7-e4a595e81cf5",
+        "As Introduced",
+        "",
+        "ocd-bill/638c8fef-a6db-4e68-b11b-514da2404d7f",
+        "{}",
+        ""
+      ],
+      [
+        "6d01517b-8f18-456a-81d7-c4c73c1e3fea",
+        "Committee Substitute",
+        "",
+        "ocd-bill/638c8fef-a6db-4e68-b11b-514da2404d7f",
+        "{}",
+        ""
+      ],
+      [
+        "a73b850b-489f-4242-96c7-627bffff5b1a",
+        "Amendment Report for House Bill No.  604",
+        "",
+        "ocd-bill/638c8fef-a6db-4e68-b11b-514da2404d7f",
+        "{}",
+        ""
+      ],
+      [
+        "65e6a203-e254-40a7-b491-f284535ae07f",
+        "Committee Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/638c8fef-a6db-4e68-b11b-514da2404d7f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

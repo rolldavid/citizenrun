@@ -1,0 +1,190 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-10 05:53:57.966956+00",
+      "2023-05-23 06:33:08.969025+00",
+      "{}",
+      "ocd-vote/f3daa89f-51cb-4d03-a701-ee17382663eb",
+      "",
+      "Passage as Amended",
+      "{passage}",
+      "2023-02-09T06:00:00+00:00",
+      "pass",
+      "ocd-bill/6071ffec-125b-4c63-bfb8-2bb4411e0ba5",
+      null,
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0",
+      "http://billstatus.ls.state.ms.us/2023/pdf/votes/senate/0380022.pdf#SB2218"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "18f83ebe-0839-4a32-acf0-5910468e7346",
+        "yes",
+        "40",
+        "ocd-vote/f3daa89f-51cb-4d03-a701-ee17382663eb"
+      ],
+      [
+        "cd660659-02c8-4723-be5f-796fcda33bf3",
+        "no",
+        "6",
+        "ocd-vote/f3daa89f-51cb-4d03-a701-ee17382663eb"
+      ],
+      [
+        "5d005d12-ecb5-4b47-8dd5-046a6174a8ca",
+        "absent",
+        "0",
+        "ocd-vote/f3daa89f-51cb-4d03-a701-ee17382663eb"
+      ],
+      [
+        "bf3d4f27-1ded-49ab-9ad7-e75f2a68993f",
+        "not voting",
+        "6",
+        "ocd-vote/f3daa89f-51cb-4d03-a701-ee17382663eb"
+      ],
+      [
+        "877049d2-0e56-4a80-a48d-7e86869d48c7",
+        "other",
+        "0",
+        "ocd-vote/f3daa89f-51cb-4d03-a701-ee17382663eb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-14 00:18:08.563438+00",
+      "2023-03-29 02:22:56.626564+00",
+      "{\"summary\": \"AN ACT TO PROVIDE DEFINITIONS RELATING TO THIRD-PARTY DELIVERY SERVICES THAT ADVERTISE, PROMOTE OR CONVEY ANY RELATIONSHIP WITH A RESTAURANT OR USE THE MENU, LOGO OR INTELLECTUAL PROPERTY BELONGING TO A RESTAURANT ON THE THIRD-PARTY DELIVERY PLATFORM; TO PROHIBIT THIRD-PARTY DELIVERY SERVICES FROM USING THE MENU, LOGO OR ANY INTELLECTUAL PROPERTY OF A RESTAURANT WITHOUT AN AGREEMENT; TO PROHIBIT AN INDEMNITY CLAUSE IN SUCH AGREEMENT; TO PROVIDE A RIGHT TO BRING ACTION RELATING TO THIRD-PARTY DELIVERY SERVICES THAT USE THE MENU, LOGO OR INTELLECTUAL PROPERTY OF A RESTAURANT IN VIOLATION OF THIS ACT; TO PROVIDE PENALTIES RELATING TO THIRD-PARTY DELIVERY SERVICES THAT USE THE MENU, LOGO OR INTELLECTUAL PROPERTY OF A RESTAURANT IN VIOLATION OF THIS ACT; AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/6071ffec-125b-4c63-bfb8-2bb4411e0ba5",
+      "SB 2218",
+      "Third-party service; prohibit from using logo or intellectual property belonging to a restaurant without agreement.",
+      "{bill}",
+      "{\"Business and Financial Institutions\",\"Judiciary A\"}",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "2023-01-13T06:00:00+00:00",
+      "2023-03-28T05:00:00+00:00",
+      "Approved by Governor",
+      "2023-03-01T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "66220be5-8315-4a3d-829f-6ef87f63f622",
+        "Current version",
+        "",
+        "ocd-bill/6071ffec-125b-4c63-bfb8-2bb4411e0ba5",
+        "{}",
+        ""
+      ],
+      [
+        "1916ef31-ae74-4333-9faf-07d13c0b144d",
+        "As Introduced",
+        "",
+        "ocd-bill/6071ffec-125b-4c63-bfb8-2bb4411e0ba5",
+        "{}",
+        ""
+      ],
+      [
+        "463c651a-021d-42cd-a62f-e9a53158f9f6",
+        "Committee Substitute",
+        "",
+        "ocd-bill/6071ffec-125b-4c63-bfb8-2bb4411e0ba5",
+        "{}",
+        ""
+      ],
+      [
+        "9f3c52c2-1a82-4609-8126-5c723d9bbbca",
+        "As Passed the upper",
+        "",
+        "ocd-bill/6071ffec-125b-4c63-bfb8-2bb4411e0ba5",
+        "{}",
+        ""
+      ],
+      [
+        "fe41de9d-5e4c-41f3-856c-9a613d3301df",
+        "Amendment Report for Senate Bill No. 2218",
+        "",
+        "ocd-bill/6071ffec-125b-4c63-bfb8-2bb4411e0ba5",
+        "{}",
+        ""
+      ],
+      [
+        "89437920-deb4-48ef-bc5b-cbfa31c132f2",
+        "Committee Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/6071ffec-125b-4c63-bfb8-2bb4411e0ba5",
+        "{}",
+        ""
+      ],
+      [
+        "1d5d118d-10b5-48b9-82fc-15c6baf4b0c2",
+        "Amendment No 1 (Cmte Sub) (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/6071ffec-125b-4c63-bfb8-2bb4411e0ba5",
+        "{}",
+        ""
+      ],
+      [
+        "598d5e94-c3cf-4343-a966-92aa60c382d2",
+        "Amendment No 2 (Cmte Sub) (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/6071ffec-125b-4c63-bfb8-2bb4411e0ba5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

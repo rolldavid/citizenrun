@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-01-25 17:12:02.717978+00",
+      "2025-01-07 19:11:38.347976+00",
+      "{}",
+      "ocd-vote/443c6740-9d73-4833-8be1-1e0f7941a4a5",
+      "",
+      "Passage",
+      "{passage}",
+      "2024-01-24T06:00:00+00:00",
+      "pass",
+      "ocd-bill/96d04041-5d62-450e-aa8c-1cd5222aa9e4",
+      null,
+      "3c147f17-f663-44bf-8e3f-f8d060bc1641",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "0",
+      "http://billstatus.ls.state.ms.us/2024/pdf/votes/house/0230004.pdf#HC11"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6e7ce930-f248-498d-a366-4adefeddb319",
+        "yes",
+        "80",
+        "ocd-vote/443c6740-9d73-4833-8be1-1e0f7941a4a5"
+      ],
+      [
+        "cc985d74-6994-419c-9aa2-3ab1d945e66c",
+        "no",
+        "40",
+        "ocd-vote/443c6740-9d73-4833-8be1-1e0f7941a4a5"
+      ],
+      [
+        "df4fd973-db5a-486f-8e81-92390c21ed1b",
+        "absent",
+        "0",
+        "ocd-vote/443c6740-9d73-4833-8be1-1e0f7941a4a5"
+      ],
+      [
+        "349174c7-2afc-4082-8986-7746db621318",
+        "not voting",
+        "2",
+        "ocd-vote/443c6740-9d73-4833-8be1-1e0f7941a4a5"
+      ],
+      [
+        "acce6197-1b26-4c79-80da-d3d821b8f69e",
+        "other",
+        "0",
+        "ocd-vote/443c6740-9d73-4833-8be1-1e0f7941a4a5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-24 21:08:48.837325+00",
+      "2024-04-03 02:26:19.32207+00",
+      "{\"summary\": \"A CONCURRENT RESOLUTION PROPOSING AMENDMENTS TO SECTIONS 33, 56, 61 AND 72, MISSISSIPPI CONSTITUTION OF 1890, TO PROVIDE THAT THE PEOPLE RESERVE TO THEMSELVES THE RIGHT TO EXERCISE THE LEGISLATIVE POWER OF THE STATE TO PROPOSE NEW LAWS AND TO AMEND OR REPEAL EXISTING LAWS BY INITIATIVE, AND TO APPROVE OR REJECT THE SAME IN AN ELECTION INDEPENDENT OF THE LEGISLATURE; AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/96d04041-5d62-450e-aa8c-1cd5222aa9e4",
+      "HC 11",
+      "Constitution; amend to provide that the people have the right to propose new statutes and amend or repeal existing statutes.",
+      "{\"concurrent resolution\"}",
+      "{\"Accountability, Efficiency, Transparency\",Constitution}",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "3c147f17-f663-44bf-8e3f-f8d060bc1641",
+      "2024-01-24T06:00:00+00:00",
+      "2024-04-02T05:00:00+00:00",
+      "Died In Committee",
+      "2024-01-24T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d4d312d8-1520-4898-a376-b907e53e4326",
+        "Current version",
+        "",
+        "ocd-bill/96d04041-5d62-450e-aa8c-1cd5222aa9e4",
+        "{}",
+        ""
+      ],
+      [
+        "770e6861-8349-4f2e-8f71-725d91493fd0",
+        "As Introduced",
+        "",
+        "ocd-bill/96d04041-5d62-450e-aa8c-1cd5222aa9e4",
+        "{}",
+        ""
+      ],
+      [
+        "7484a74a-0737-43ea-a3ab-d5a32854dda2",
+        "Committee Substitute",
+        "",
+        "ocd-bill/96d04041-5d62-450e-aa8c-1cd5222aa9e4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
