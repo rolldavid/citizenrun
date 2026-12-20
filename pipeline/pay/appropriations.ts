@@ -15,6 +15,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.maine.gov/statutes/2/title2sec1.html',
     { from: '2027-01-06', through: null, series: 'me-governor' },
   ],
+  // RCW 43.03.012(3): the commission's July 2027 column is still a proposal.
+  [
+    'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
   [OHIO_JUDICIAL_CHART, { from: '2026-01-01', through: '2029-12-31' }],
   // Texas 2026–27 General Appropriations Act, IV-36, Strategy A.1.1.
   [
