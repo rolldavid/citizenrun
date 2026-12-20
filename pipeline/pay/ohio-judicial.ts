@@ -9,6 +9,11 @@ const LABELS = new Map([
   ['oh-justice', 'Justice'],
   ['oh-appeals', 'Court of Appeals'],
   ['oh-common-pleas', 'Common Pleas Judges'],
+  ['oh-municipal-unions', 'Full-time Municipal Court Judges1'],
+  ['oh-municipal-county-groups', 'Full-time Municipal Court Judges1'],
+  ['oh-municipal-county-first', 'Full-time Municipal Court Judges1'],
+  ['oh-municipal-county-last', 'Full-time Municipal Court Judges1'],
+  ['oh-municipal-city', 'Full-time Municipal Court Judges1'],
   ['oh-county-court', 'Part-time Municipal Court and County Court Judges2'],
 ]);
 

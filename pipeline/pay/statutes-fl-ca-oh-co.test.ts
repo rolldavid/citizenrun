@@ -199,7 +199,7 @@ const COLORADO: readonly [string, number, number, readonly string[]][] = [
 describe('the statute pay files of FL, CA, OH and CO', () => {
   it('each file parses with its state and the entry count the record lists', () => {
     expect(file('FL').entries).toHaveLength(7);
-    expect(file('OH').entries).toHaveLength(8);
+    expect(file('OH').entries).toHaveLength(13);
     expect(file('CO').entries).toHaveLength(34);
     // Every California page is behind a challenge: nothing is written until a saved copy arrives.
     expect(file('CA').entries).toEqual([]);
@@ -211,6 +211,7 @@ describe('the statute pay files of FL, CA, OH and CO', () => {
     ['oh-appeals', 'twelfth-district-court-of-appeals-judge', [187013, 196364, 206182, 216491]],
     ['oh-common-pleas', 'common-pleas-judge-1a', [171982, 180581, 189610, 199091]],
     ['oh-common-pleas', 'probate-judge', [171982, 180581, 189610, 199091]],
+    ['oh-municipal-county-first', 'municipal-court-judge-clark', [161729, 169815, 178306, 187221]],
     ['oh-county-court', 'county-court-judge-a', [93099, 97754, 102642, 107774]],
   ] as const)('uses the published Ohio chart column for %s on %s', (key, template, amounts) => {
     const item = entry('OH', key);
@@ -251,6 +252,34 @@ describe('the statute pay files of FL, CA, OH and CO', () => {
       expect(cachedPayInForce(source, String(year + 1) + '-01-01', annual)).toBe(false);
       expect(payForRules(annual, source?.source_url)).toBeNull();
     }
+  });
+
+  it('keeps the part-time courts in R.C. 1901.08 out of the full-time rate', () => {
+    const rules = file('OH').entries.filter((e) => e.pay?.kind === 'salary');
+    const matches = (kind: string, template: string, name: string) =>
+      rules.filter((rule) =>
+        statuteApplies(rule.applies_to, {
+          source_key: 'fixture',
+          jurisdiction_key: 'fixture',
+          jurisdiction_kind: kind,
+          template_key: template,
+          special_district_function: null,
+          unit_name: name,
+          population: null,
+          office_type_id: 'trial-judge',
+          title: 'Judge',
+          placeholder: false,
+        }),
+      );
+    expect(matches('county', 'county-municipal-court-judge-b', 'Hardin County')).toHaveLength(0);
+    expect(matches('county', 'county-municipal-court-judge-b', 'Jackson County')).toHaveLength(1);
+    expect(matches('county', 'municipal-court-judge-franklin', 'Franklin County')).toHaveLength(1);
+    expect(matches('city', 'municipal-court-judge-oakwood', 'Oakwood city')).toHaveLength(0);
+    expect(matches('city', 'municipal-court-judge-dayton', 'Dayton city')).toHaveLength(1);
+    for (const location of ['franklin', 'huron', 'lawrence-county']) {
+      expect(matches('state', location + '-municipal-court-judge', 'Ohio')).toHaveLength(0);
+    }
+    expect(matches('state', 'ironton-municipal-court-judge', 'Ohio')).toHaveLength(1);
   });
 
   it('excludes unrelated judges, mismatched headings and dates beyond the published columns', () => {

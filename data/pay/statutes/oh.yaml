@@ -170,3 +170,87 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'The 2026 amount checks the column position. Use the calendar year of the published chart through 2029.'
+  # R.C. 1901.08 names these courts as full-time. In particular, the
+  # Franklin County court differs from the Franklin municipal court, and
+  # Hardin shares a seat-count template with full-time courts but is part-time.
+  - key: oh-municipal-unions
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^(?:ashtabula|ironton|hillsboro)-municipal-court-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: &municipal-full-time
+      kind: salary
+      amount_cents: 16172900
+      period: year
+      source_url: https://www.supremecourt.ohio.gov/judicial-officers/judicial-salary-chart/
+      quote: 'Judicial Salary Chart | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 Chief Justice | $189,927 | $193,251 | $196,633 | $200,074 | $203,575 | $213,754 | $224,442 | $235,664 | $247,447 Justice | $178,280 | $181,400 | $184,575 | $187,805 | $191,092 | $200,647 | $210,679 | $221,213 | $232,274 Court of Appeals | $166,167 | $169,075 | $172,034 | $175,045 | $178,108 | $187,013 | $196,364 | $206,182 | $216,491 Common Pleas Judges | $152,811 | $155,485 | $158,206 | $160,975 | $163,792 | $171,982 | $180,581 | $189,610 | $199,091 Full-time Municipal Court Judges1 | $143,701 | $146,216 | $148,775 | $151,379 | $154,028 | $161,729 | $169,815 | $178,306 | $187,221'
+      citation: 'R.C. 141.04(A)(5)(d) and 1901.08, Supreme Court of Ohio Judicial Salary Chart, Full-time Municipal Court Judges'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Full-time courts under R.C. 1901.08 only. Excludes acting assignments and administrative supplements.'
+  - key: oh-municipal-county-groups
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-municipal-court-judge-[a-d]$'
+      special_district_functions: null
+      name_pattern: '^(Auglaize|Brown|Fulton|Madison|Morrow|Perry|Putnam|Champaign|Crawford|Hocking|Holmes|Jackson|Ottawa|Paulding|Athens|Carroll|Clinton|Fairfield|Wayne) County$'
+      population_min: null
+      population_max: null
+    pay: *municipal-full-time
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Full-time courts under R.C. 1901.08 only. Excludes acting assignments and administrative supplements.'
+  - key: oh-municipal-county-first
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^municipal-court-judge-(?:clark|clermont|columbiana|franklin|licking|portage|ashland|bellefontaine|bryan|cambridge|celina|chardon|chillicothe|circleville|coshocton|defiance|delaware)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: *municipal-full-time
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Full-time courts under R.C. 1901.08 only. Excludes acting assignments and administrative supplements.'
+  - key: oh-municipal-county-last
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^municipal-court-judge-(?:eaton|gallipolis|lima|marietta|marion|marysville|mount-vernon|napoleon|portsmouth|sidney|upper-sandusky|van-wert|washington-court-house|findlay|tiffin-fostoria)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: *municipal-full-time
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Full-time courts under R.C. 1901.08 only. Excludes acting assignments and administrative supplements.'
+  - key: oh-municipal-city
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^municipal-court-judge-(?:cleveland-heights|dayton|east-cleveland|euclid|fairfield|lakewood|south-euclid|steubenville|youngstown|zanesville)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: *municipal-full-time
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Full-time courts under R.C. 1901.08 only. Excludes acting assignments and administrative supplements.'
