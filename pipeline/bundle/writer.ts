@@ -103,7 +103,7 @@ import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFileAsync } from './files.ts';
 import { planGeometry } from './geometry.ts';
-import { staleCalendar } from './stage-plan.ts';
+import { calendarSnapshots, staleCalendar } from './stage-plan.ts';
 import { baseStates, readInputs } from './inputs.ts';
 import type { BundleInputs } from './inputs.ts';
 import {
@@ -567,7 +567,15 @@ export async function runBundle(
       }
     }
   }
-  const read = await readInputs(ctx, await baseStates(ctx));
+  const baseScopes = await baseStates(ctx);
+  if (opts.kind === 'full') {
+    const snapshots = await calendarSnapshots(ctx.bucket, baseScopes);
+    const stale = snapshots.flatMap((snapshot) =>
+      staleCalendar(snapshot).map((reason) => `calendar_stale:${snapshot.state}:${reason}`),
+    );
+    if (stale.length > 0) return stop('checks_failed', [...failed, ...stale]);
+  }
+  const read = await readInputs(ctx, baseScopes);
   // The known offices can refresh while the stage matrix runs. Check what this bundle will use.
   if (opts.kind === 'full') {
     const stale = read.states.flatMap(({ state, known, templates, expand, deadlines }) =>

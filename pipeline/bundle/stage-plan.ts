@@ -3,6 +3,7 @@
 // host into one job, so a host's two-second spacing (PIPE-fetch rule 3) is kept by one process even
 // when two states' quotes cite the same site; every other state is a job of its own. The bundle job
 // publishes only when every state's stage outputs were written by this workflow run.
+import { readInBatches } from './batches.ts';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -99,14 +100,21 @@ export async function stagesNotRun(
   runId: string,
   stageIds: readonly StageId[] = BUNDLE_STAGE_IDS,
 ): Promise<string[]> {
-  const missing: string[] = [];
-  for (const state of [...states].sort(byteOrder)) {
-    for (const stage of stageIds) {
-      const meta = await readStageMeta(bucket, stage, state);
-      if (meta === null || !meta.run_id.startsWith(`${runId}-`)) missing.push(`${stage}:${state}`);
-    }
-  }
-  return missing;
+  const results = await readInBatches([...states].sort(byteOrder), async (state) => {
+    const metas = await Promise.all(stageIds.map((stage) => readStageMeta(bucket, stage, state)));
+    return stageIds
+      .filter((stage, i) => {
+        const meta = metas[i];
+        return (
+          !meta ||
+          meta.stage !== stage ||
+          meta.state !== state ||
+          !meta.run_id.startsWith(`${runId}-`)
+        );
+      })
+      .map((stage) => `${stage}:${state}`);
+  });
+  return results.flat();
 }
 
 type CalendarStages = {
@@ -146,6 +154,23 @@ export function staleCalendar({ known, templates, expand, deadlines }: CalendarS
   return stale;
 }
 
+/** Read the same prerequisites before planning and again before expensive bundle input reads.
+ * A concurrent change can still occur, so the writer also checks its pinned manifests. */
+export async function calendarSnapshots(bucket: DataBucket, states: readonly string[]) {
+  return (
+    await readInBatches(states, async (state) => {
+      if ((await readStageMeta(bucket, 's01-base', state)) === null) return null;
+      const [known, templates, expand, deadlines] = await Promise.all([
+        readStageMeta(bucket, 's02-known', state),
+        readStageMeta(bucket, 's03-templates', state),
+        readStageMeta(bucket, 's04-expand', state),
+        readStageMeta(bucket, 's05-deadlines', state),
+      ]);
+      return { state, known, templates, expand, deadlines };
+    })
+  ).filter((snapshot) => snapshot !== null);
+}
+
 /** Inspect metadata only. A scoped full bundle still publishes the other states' calendars. */
 export async function calendarPlan(
   bucket: DataBucket,
@@ -155,16 +180,11 @@ export async function calendarPlan(
   const selected = new Set(wanted === 'all' ? files.map((f) => f.state) : wanted);
   const coverage = { base: 0, known: 0, expanded: 0, deadlines: 0 };
   const stale: string[] = [];
-  for (const { state } of files) {
-    const base = await readStageMeta(bucket, 's01-base', state);
-    if (base === null) continue;
+  for (const { state, known, templates, expand, deadlines } of await calendarSnapshots(
+    bucket,
+    files.map((f) => f.state),
+  )) {
     coverage.base++;
-    const [known, templates, expand, deadlines] = await Promise.all([
-      readStageMeta(bucket, 's02-known', state),
-      readStageMeta(bucket, 's03-templates', state),
-      readStageMeta(bucket, 's04-expand', state),
-      readStageMeta(bucket, 's05-deadlines', state),
-    ]);
     if (known !== null) coverage.known++;
     if (expand !== null) coverage.expanded++;
     if (deadlines !== null) coverage.deadlines++;
