@@ -197,7 +197,12 @@ describe('Vermont municipal family', () => {
           t.signatures,
           t.where_to_file,
         ]),
-      ).toEqual([['nonpartisan', '2027-01-25', '17:00', 30, 'the municipal clerk']]);
+      ).toEqual([['nonpartisan', '2027-01-25', '17:00', null, 'the municipal clerk']]);
+      const [petition] = tracksOf(run, next?.source_key ?? '');
+      expect(petition?.petition_due).toBe('2027-01-25');
+      expect(petition?.field_meta.petition_due?.rule_citation).toContain(
+        'one percent of the legal voters of the municipality, whichever is less',
+      );
     }
   });
 

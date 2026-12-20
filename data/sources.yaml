@@ -27303,7 +27303,7 @@
   robots_checked_on: null
   ci_status: unknown
   state: PA
-  notes: "On 2026-12-20 the visible statewide report link offered a same-origin WebForms download (ReportToPdf.aspx?report=LocalOfficial_Excel&type=excel). The browser submits the displayed action and reads the XLS in memory only. A job without a browser defers this read. DCED reports nightly updates of annual filings. Keep only dated second-class township and borough office evidence. Withhold tax collectors in Indiana County and Lycoming County and Lycoming supervisor and auditor groups pending review of county report conflicts. No contact or sex fields are retained (D-084). A county-only review can still request the CSV."
+  notes: 'On 2026-12-20 the visible statewide report link offered a same-origin WebForms download (ReportToPdf.aspx?report=LocalOfficial_Excel&type=excel). The browser submits the displayed action and reads the XLS in memory only. A job without a browser defers this read. DCED reports nightly updates of annual filings. Keep only dated second-class township and borough office evidence. Withhold tax collectors in Indiana County and Lycoming County and Lycoming supervisor and auditor groups pending review of county report conflicts. No contact or sex fields are retained (D-084). A county-only review can still request the CSV.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
